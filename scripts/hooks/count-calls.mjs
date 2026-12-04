@@ -11,6 +11,9 @@
  * the next item boundary. Any other input (the main session, another agent type, no `agent_id`) and
  * any internal error (a missing or unreadable transcript included) let the call through silently,
  * with today's text where a reminder is due: the hook never blocks.
+ *
+ * It also counts, under tmp/cache/idle-calls/, the calls since the agent last wrote a file
+ * (`isWrite`). At IDLE calls with no write it says once per agent to write the first item now.
  */
 import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,6 +31,44 @@ export const COUNTED = new Set(["worker", "checkpoint-writer"]);
 export const CONTEXT_LIMIT = 100_000;
 /** How much of the transcript's end the hook reads. */
 export const TAIL_BYTES = 256 * 1024;
+/** Calls with no write at which the once-per-agent idle nudge fires. */
+export const IDLE = 20;
+export const IDLE_TEXT =
+  `You have made ${IDLE} tool calls and written nothing. Write and check your first item now from what you have read. ` +
+  "If no item can be written yet, stop and report **left:** and **read:**.";
+
+/** Bash shapes that write a file: `sed -i`, a `>` or `>>` redirect (not to /dev/), a `python3 -` heredoc with `open(…, "w")`. */
+const BASH_WRITES = [
+  /\bsed\s+(?:-[A-Za-z]*\s+)*-[A-Za-z]*i/,
+  /(?:^|[\s;|&(])>>?\s*(?!&|\/dev\/)[\w.~\/$"'-]/,
+  /\bpython3?\s+-[\s\S]*\bopen\([^)]*,\s*["'][wa]/,
+];
+
+/** Whether a tool call writes a file: `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, or a `Bash` write shape. */
+export function isWrite(toolName, toolInput) {
+  if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(toolName)) return true;
+  const command = toolInput?.command;
+  return toolName === "Bash" && typeof command === "string" && BASH_WRITES.some((re) => re.test(command));
+}
+
+/**
+ * Count one call for `agentId` in `dir` toward the idle nudge: a write resets the count to 0. True
+ * once, at the call that reaches IDLE with no write; after that the file holds `fired` for good.
+ */
+export function idleDue(dir, agentId, wrote) {
+  const file = join(dir, agentId.replace(/[^A-Za-z0-9_-]/g, "_"));
+  let state = "";
+  try {
+    state = readFileSync(file, "utf8");
+  } catch {
+    state = "";
+  }
+  if (state === "fired") return false;
+  const n = wrote ? 0 : (Number.parseInt(state, 10) || 0) + 1;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, n >= IDLE ? "fired" : String(n));
+  return n >= IDLE;
+}
 
 /**
  * The worker's transcript file from the hook input: `agent_transcript_path` when given, else
@@ -152,9 +193,13 @@ function main() {
       context = null;
     }
   }
-  const text = reminder(n, context);
+  let text = reminder(n, context);
+  if (text) logFire("count-calls", "nudge", input);
+  if (idleDue(tmpPath("cache", "idle-calls"), agentId, isWrite(input?.tool_name, input?.tool_input))) {
+    logFire("count-calls-idle", "nudge", input);
+    text = text ? `${IDLE_TEXT} ${text}` : IDLE_TEXT;
+  }
   if (text) {
-    logFire("count-calls", "nudge", input);
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
   }
   process.exit(0);

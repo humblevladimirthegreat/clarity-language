@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { bump, CAP, contextTokens, COUNTED, readTail, reminder, STEP, transcriptPath } from "./count-calls.mjs";
+import { bump, CAP, contextTokens, COUNTED, IDLE, IDLE_TEXT, idleDue, isWrite, readTail, reminder, STEP, transcriptPath } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
@@ -97,6 +97,52 @@ describe("count-calls", () => {
   });
 });
 
+describe("count-calls: idle nudge", () => {
+  const calls = (dir: string, agent: string, wrote: boolean[]) => wrote.map((w) => idleDue(dir, agent, w));
+
+  it("fires once at the 20th call with no write", () => {
+    const dir = mkdtempSync(join(tmpdir(), "idle-calls-"));
+    try {
+      assert.equal(IDLE, 20);
+      assert.match(IDLE_TEXT, /^You have made 20 tool calls and written nothing\./);
+      const fired = calls(dir, "a1", Array(IDLE + 15).fill(false));
+      assert.deepEqual(fired.flatMap((f, i) => (f ? [i + 1] : [])), [IDLE]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("a write at call 15 resets the count", () => {
+    const dir = mkdtempSync(join(tmpdir(), "idle-calls-"));
+    try {
+      const wrote = Array(40).fill(false);
+      wrote[14] = true;
+      const fired = calls(dir, "a1", wrote);
+      assert.deepEqual(fired.flatMap((f, i) => (f ? [i + 1] : [])), [15 + IDLE]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("counts Edit, Write and the Bash write shapes as writes, and reads as none", () => {
+    for (const tool of ["Edit", "Write", "MultiEdit", "NotebookEdit"]) assert.ok(isWrite(tool, {}), tool);
+    const bash = (command: string) => isWrite("Bash", { command });
+    assert.ok(bash("sed -i 's/a/b/' docs/x.md"));
+    assert.ok(bash("sed -E -i.bak 's/a/b/' x"));
+    assert.ok(bash("echo row > data/out.txt"));
+    assert.ok(bash("printf x >> notes.md"));
+    assert.ok(bash("cat > tmp/scratch/a.md <<'EOF'\nrow\nEOF"));
+    assert.ok(bash("python3 - <<'EOF'\np='a.ts'\nopen(p, \"w\").write(s)\nEOF"));
+    assert.ok(!bash("sed -n '1,40p' src/grammar/types.ts"));
+    assert.ok(!bash("grep -c foo src/a.ts 2>/dev/null"));
+    assert.ok(!bash("npm test -- x.test.ts 2>&1 | tail -20"));
+    assert.ok(!bash("node x.mjs > /dev/null"));
+    assert.ok(!bash("python3 - <<'EOF'\nprint(open('a.ts').read())\nEOF"));
+    assert.ok(!isWrite("Read", { file_path: "a.ts" }));
+    assert.ok(!isWrite("Grep", {}));
+  });
+});
+
 describe("count-calls: fire log", () => {
   it("logs one line for a nudge and none for a pass-through", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
@@ -118,6 +164,7 @@ describe("count-calls: fire log", () => {
       assert.deepEqual([line.hook, line.kind, line.session, line.agent, line.agentType], ["count-calls", "nudge", "s1", agent, "worker"]);
     } finally {
       rmSync(join(counts, agent), { force: true });
+      rmSync(tmpPath("cache", "idle-calls", agent), { force: true });
       rmSync(dir, { recursive: true, force: true });
     }
   });
