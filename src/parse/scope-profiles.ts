@@ -21,14 +21,7 @@ const ACT_EDGE = "speech-moves.md#speech-act-statement-question-command";
 const CALL = "speech-moves.md#vocative";
 const HINGES = "dependents.md#hinges";
 const STAND_IN_BACK = "stand-in-vowels.md#stand-in-back";
-/** A channel follows text order: first, how you know the whole generalization; after a fence or restrictor, each case. */
-const GENERALIZATION = "usually-vs-must.md#general-claims";
 const CONTRARY = "contrary-to.md#contrary-to-stance";
-/**
- * A channel is not part of what you claim, only what backs it: it is not under your feeling, your surprise or a cause
- * (attitude and mirative commute with it; it covers a hinge wherever it sits). MAY is part of the claim: text order.
- */
-const BACKING = "evidentiality.md#evidence-clause";
 const WHOSE_INTENTION = "want-and-decide.md#whose-intention";
 
 type When = Partial<Record<FrameFamily, FrameMember[]>>;
@@ -108,9 +101,6 @@ export type FamilyProfile = {
   self?: true;
 };
 
-/** Families with a `/th/` whole-clause frame that MAY right before covers. */
-const MAY_FAMILIES: FrameFamily[] = ["stance", "intention", "phase", "notional", "mirative", "sake", "attitude", "hinge"];
-
 /**
  * The profiles. Their order is the order a text-order row lists its extra anchors in, and the order of the remarks'
  * anchors on the rows where two remarks commute. A `{ fromRows }` place takes its profile from the family row in
@@ -128,31 +118,9 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
     ],
   },
   { family: "call", seat: "edge", order: "commutes", orderAnchor: CALL, self: true },
-  {
-    family: "stance",
-    seat: "body",
-    order: "text",
-    underForce: WHOSE_INTENTION,
-    holderSeam: HOLDER,
-    seamHost: true,
-    self: true,
-    text: [
-      { anchors: [MAY_BEFORE], with: MAY_FAMILIES },
-      { anchors: [GENERALIZATION], with: ["binder", "occasion"] },
-    ],
-    members: [
-      {
-        id: "channel",
-        member: "channel",
-        anchor: "evidentiality.md#evidence-clause",
-        cases: [
-          { with: "attitude", order: "commutes", anchors: [BACKING] },
-          { with: "mirative", order: "commutes", anchors: [BACKING] },
-          { with: "hinge", order: "over", anchors: [BACKING, "usually-vs-must.md#how-things-work"] },
-        ],
-      },
-    ],
-  },
+  // A channel backs the claim and is not part of it: attitude and mirative commute with it, and it covers a hinge
+  // wherever it sits. MAY is part of the claim: text order.
+  { fromRows: "stance" },
   {
     family: "hinge",
     seat: "body",
