@@ -91,6 +91,16 @@ Source: [numeric-derivation.md](/numeric-derivation).
 - **open:** A named or resumed number inside a kind has no job yet. Spellings: `zragenxezuyel vayebel.`, `zragerxezuyel vayebel.`; parser: no word. Row `numeric.seamNxRx`.
 - **open:** A stem is at least three letters, so this is no numeric prefix, and no other reading is guessable. Spellings: `zragexal vayebel.`, `zragemxal vayebel.`; parser: no word. Row `numeric.oneVowelStem`.
 - **open:** Not guessable which piece the number or the hook would cover; a separate word says it. Spellings: `zragexezuyethel vayebel.`, `zragexezuyexal vayebel.`, `guexragexezuyel zazozon vayebel.`, `zragexuexavuvul vayebel.`, `zwazragexezuyel vayebel.`; parser: no word. Row `numeric.nesting`.
+- **open:** Percentage points (`yu`) before a kind have no job yet. Spellings: `zrageyuxezuyol vayebel.`; parser: no word. Row `numeric.body.percentPoints`.
+- **open:** A plus-or-minus body (`rua`) before a kind has no job yet. Spellings: `zruabaxezuyol vayebel.`; parser: no word. Row `numeric.body.plusMinusMarker`.
+- **open:** A calendar-ordinal body (`roe`) before a kind has no job yet. Spellings: `zroebaxezuyol vayebel.`; parser: no word. Row `numeric.body.calendarMarker`.
+- **open:** Kind twin of free ones-band `g+e0`: a kind has no ones band. Spellings: `zrawamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.onesBand`.
+- **open:** Kind twin of free `…0e0`: zero at any magnitude is zero. Spellings: `zrawamoyamoxolamal vayebel.`, `zramowamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.zeroAtMagnitude`.
+- **open:** Kind twin of free scale-assert `Ne0`: a numeric prefix has no ambient magnitude to break out of. Spellings: `zrawamoyagexolamal vayebel.`; parser: no word. Row `numeric.reserved.scaleAssert`.
+- **open:** Ordinal prefix: no job. Spellings: `zrowamoyamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.rankZeroMagnitude`.
+- **open:** Only `±0e-1` assigned; no job for a wipe at another scale. Spellings: `zrawudoyamoxaram vayebel.`, `zrawadoyamoxaram vayebel.`, `zruwudoyamoxaram vayebel.`; parser: no word. Row `numeric.reserved.wipeAtScale`.
+- **open:** Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`). Spellings: `zruwumoxaram vayebel.`; parser: no word. Row `numeric.reserved.quasiZero`.
+- **open:** No job: *quasi-* with a part count past two (*as-if three-part*) has not come up. Spellings: `zruwugexezuyol vayebel.`, `zruwuzaxezuyol vayebel.`; parser: no word. Row `numeric.reserved.quasiMany`.
 <!-- /generated -->
 
 
