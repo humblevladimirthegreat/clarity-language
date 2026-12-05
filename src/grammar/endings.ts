@@ -31,6 +31,35 @@ export const grammar = {
     },
   ],
   constructions: [
+    // ---- word-endings.md#word-endings ----
+    {
+      id: "word.family.content",
+      shape: "word",
+      slots: [{}],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
+      accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
+      reject: [],
+    },
+    {
+      id: "word.reading.ordinary",
+      shape: "word",
+      slots: [{}],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
+      accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
+      reject: [],
+    },
+    // ---- word-endings.md#concrete-l ----
+    {
+      id: "word.ending.l",
+      shape: "word",
+      slots: [{ endings: ["l"] }],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#concrete-l", quote: "To mention that kind of thing for the first time, end the citation with `-l`." },
+      accept: ["azozol", "anal", "zalazun danal vayebel."],
+      reject: [],
+    },
     // ---- word-endings.md#abstract-m ----
     {
       id: "word.ending.m",
@@ -40,6 +69,16 @@ export const grammar = {
       status: "allowed",
       cite: { anchor: "word-endings.md#abstract-m", quote: "When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture." },
       accept: ["azozom", "anam", "zalazun danam vayebel."],
+      reject: [],
+    },
+    // ---- word-endings.md#named-n-beginner ----
+    {
+      id: "word.ending.n",
+      shape: "word",
+      slots: [{ endings: ["n"] }],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#named-n-beginner", quote: "To make a name from a root, end the citation with `-n`." },
+      accept: ["azozon", "zahelan vozuyen."],
       reject: [],
     },
     // ---- word-endings.md#greeting: the skeleton of a text ----
@@ -186,6 +225,17 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
       ],
       accept: ["azozon.", "alahexon."],
+      reject: [],
+    },
+    // ---- word-endings.md#citation-forms ----
+    {
+      // A word with no role letter: no slot field states the absence of one, so the slot is `{}`, as `token.content`'s is.
+      id: "token.citationFallback",
+      shape: "word",
+      slots: [{}],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
+      accept: ["azozol", "azozom", "azozon."],
       reject: [],
     },
     // ---- proper-names.md#name-instance--ln ----
