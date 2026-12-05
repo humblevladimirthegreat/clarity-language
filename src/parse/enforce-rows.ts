@@ -7,7 +7,7 @@ import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
 import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
-import type { ConstructionRow, Partner, Position, Scope, Slot, WordKind } from "../grammar/types.js";
+import type { ConstructionRow, Partner, Position, Scope, Slot, WordKind, WordRule } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
 import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
@@ -115,6 +115,16 @@ type RejectionRow = ConstructionRow & { rejection: RejectionId };
 
 // A set row comes in as its member rows (expand.ts).
 const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap((file) => (file.constructions ?? []).map((row) => [row.id, row] as const)));
+
+// The word rules of the grammar files (`wordRules`): the letters a feature goes on.
+const WORD_RULES = new Map<string, WordRule>(GRAMMAR_FILES.flatMap((file) => (file.wordRules ?? []).map((rule) => [rule.id, rule] as const)));
+
+/** Whether the word rule `id` lists the letter `pos`: a rule no file holds, or one with no letters, is a build error, not a pass. */
+export function wordRuleAllows(id: string, pos: string): boolean {
+  const letters = WORD_RULES.get(id)?.letters;
+  if (!letters) throw new Error(`word rule ${id}: no grammar file holds it with letters`);
+  return (letters as readonly string[]).includes(pos);
+}
 
 /** A slot the parser can read, or a build error that names the row. */
 function checkSlot(id: string, slot: Slot): void {

@@ -12,7 +12,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow } from "../grammar/types.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches, wordRuleAllows } from "./enforce-rows.js";
 import { parse } from "./index.js";
 import type { IslandUnit, Unit } from "./types.js";
 
@@ -304,6 +304,18 @@ describe("enforce-rows: a join's series", () => {
     assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["n"] }, xon), true);
     assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["n"] }, xon), false);
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "n", family: { kind: "hook", form: "an" } } as never), false);
+  });
+});
+
+describe("enforce-rows: a word rule's letters", () => {
+  it("reads the letters the word rule lists, and no other", () => {
+    for (const pos of ["z", "d", "b", "x", "y"]) assert.equal(wordRuleAllows("nameInstanceSlot", pos), true);
+    for (const pos of ["g", "v", "h", "w", "th"]) assert.equal(wordRuleAllows("nameInstanceSlot", pos), false);
+    for (const pos of ["th", "h", "g", "w"]) assert.equal(wordRuleAllows("unpickedHost", pos), true);
+    for (const pos of ["z", "d", "b", "v", "x", "y"]) assert.equal(wordRuleAllows("unpickedHost", pos), false);
+  });
+  it("names the rule when no grammar file holds it", () => {
+    assert.throws(() => wordRuleAllows("noSuchWordRule", "z"), /word rule noSuchWordRule/);
   });
 });
 
