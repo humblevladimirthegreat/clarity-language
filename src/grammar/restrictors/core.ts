@@ -35,6 +35,19 @@ export const grammar = {
       solve: [
         {
           fn: "Translator.body",
+          rules: [
+            { head: "holds(T)", body: ["on(Id)"], kind: "holds", when: "hual" },
+            { head: "always(T)", body: ["on(Id)"], kind: "always", when: "hualMark" },
+            { head: "holds(neg(T))", body: ["on(Id)"], kind: "holds", when: "hal" },
+            { head: "never(T)", body: ["on(Id)"], kind: "never", when: "halMark" },
+            { head: "{ holds(T[X]) }", body: ["holds(isa(X, K))", "not holds(neg(T[X]))", "on(Id)"], kind: "choice", when: "huam" },
+            { head: "holds(T[X])", body: ["holds(isa(X, K))", "not holds(neg(T[X]))", "switch(defaults)", "on(Id)"], kind: "holds", when: "huam" },
+            { head: "{ holds(T) }", body: ["on(Id)"], kind: "choice", when: "hualMay" },
+            { head: "holds(may(T))", body: ["on(Id)"], kind: "holds", when: "hualMay" },
+            { head: "always(may(T))", body: ["on(Id)"], kind: "always", when: "hualMay" },
+            { head: "clash(always(may(T)))", body: ["never(T)", "on(Id)"], kind: "clash", when: "hualMay" },
+            { head: "clash(always(may(T)))", body: ["never(P)", "fits(P, T)", "on(Id)"], kind: "clash", when: "hualMay" },
+          ],
           table: {
             row: 15,
             title: "Bare *always* / *never*",
@@ -45,6 +58,10 @@ export const grammar = {
         },
         {
           fn: "Translator.body",
+          rules: [
+            { head: "always(T)", body: ["on(Id)"], kind: "always", when: "hualMark" },
+            { head: "never(T)", body: ["on(Id)"], kind: "never", when: "halMark" },
+          ],
           table: {
             row: 38,
             title: "A restrictor's occasion clause (R4d-6)",

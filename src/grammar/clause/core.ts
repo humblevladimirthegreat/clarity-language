@@ -35,6 +35,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:vp" },
       solve: {
         fn: "Translator.body",
+        rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 1,
           title: "Plain claim",
