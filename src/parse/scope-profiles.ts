@@ -18,8 +18,6 @@ export const MAY_BEFORE = "already-still-yet.md#stage-of-change";
 /** The holder covers its clause and any dependent sentence inside it. */
 export const HOLDER = "holder.md#what-the-holder-covers";
 const ACT_EDGE = "speech-moves.md#speech-act-statement-question-command";
-const HINGES = "dependents.md#hinges";
-const STAND_IN_BACK = "stand-in-vowels.md#stand-in-back";
 const CONTRARY = "contrary-to.md#contrary-to-stance";
 
 type When = Partial<Record<FrameFamily, FrameMember[]>>;
@@ -110,13 +108,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
   // A channel backs the claim and is not part of it: attitude and mirative commute with it, and it covers a hinge
   // wherever it sits. MAY is part of the claim: text order.
   { fromRows: "stance" },
-  {
-    family: "hinge",
-    seat: "body",
-    order: "text",
-    underForce: "causation.md#if",
-    text: [{ anchors: [HINGES] }, { anchors: [STAND_IN_BACK], except: ["binder"] }],
-  },
+  { fromRows: "hinge" },
   { fromRows: "polarity" },
   { fromRows: "mirative" },
   { fromRows: "attitude" },

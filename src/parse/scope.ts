@@ -52,7 +52,7 @@ export type FrameKeyRow = { family: FrameFamily; reach: FrameReach; anchor: stri
  * family row's `forms` in `src/grammar/` (scope-rows.ts).
  */
 const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
-  "unit:writingSpan": { family: "quote", reach: "nested", anchor: "spans.md#writing" },
+  "unit:writingSpan": FROM_ROWS,
   "hookJob:zone": FROM_ROWS,
   "lexReading:sake": FROM_ROWS,
   "lexReading:sake:g": FROM_ROWS,
@@ -61,7 +61,7 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "lexReading:restrictor": FROM_ROWS,
   "lexReading:restrictor:w": FROM_ROWS,
   "lexReading:number:th": FROM_ROWS,
-  "lexReading:unknown": { family: "unknown", reach: "nested", anchor: "" },
+  "lexReading:unknown": FROM_ROWS,
   "wordFamily:say": FROM_ROWS,
   "xFamily:sake": FROM_ROWS,
   "xFamily:holder": FROM_ROWS,
