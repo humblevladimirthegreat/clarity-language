@@ -13,7 +13,6 @@
  * file itself: the script reads the pages and the registries and passes them in.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { REJECTIONS } from "../parse/constructions.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { PROFILES } from "../parse/scope-profiles.js";
 import { ConstructionError } from "../parse/enforce.js";
@@ -23,6 +22,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString } from "./expand.js";
+import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import {
@@ -187,12 +187,15 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
   return findings;
 }
 
+/** Every rejection id the row registry gives (ids.generated.ts). */
+const REJECTION_ID_SET: ReadonlySet<string> = new Set(REJECTION_IDS);
+
 /**
  * The rejection id a construction row's plain-string rejects must fail with: its `rejection`, else its `id` when that
  * is a rejection id. Undefined: any parse error passes (a row with no rejection id of its own).
  */
 function constructionRejection(row: ConstructionRow): string | undefined {
-  return row.rejection ?? (row.id in REJECTIONS ? row.id : undefined);
+  return row.rejection ?? (REJECTION_ID_SET.has(row.id) ? row.id : undefined);
 }
 
 type Add = (row: string, kind: FindingKind, message: string) => void;

@@ -24,7 +24,7 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- the roles (NUMBER_FEATURE_CONSTRUCTIONS, src/parse/constructions.ts) ----
+    // ---- the roles (their registry entries, src/grammar/registry.ts) ----
     {
       id: "number.pos.v",
       shape: "word",

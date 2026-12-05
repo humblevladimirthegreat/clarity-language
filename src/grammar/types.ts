@@ -4,7 +4,7 @@
 // literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
-import type { RejectionId } from "../parse/constructions.js";
+import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";

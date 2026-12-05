@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { ConstructionEntry } from "../parse/constructions.js";
+import type { ConstructionEntry } from "../grammar/registry.js";
 import { constructionCoverageGaps, constructionHomes, learningOrderFindings, pageDependencies } from "./construction-order.js";
 import type { ConstructionUse } from "./drill-coverage.js";
 import { learningOrder, pageSections, resolveAnchor } from "./learning-order.js";

@@ -525,7 +525,7 @@ export function walkAgebenSpans(text: string, visit: AgebenSpanVisitor): void {
 
 /**
  * Lint code spans. When `used` is given, it receives the construction IDs
- * ([constructions.ts](../parse/constructions.ts)) the page's examples exercise; `sentences` receives each sentence
+ * ([the row registry](../grammar/registry.ts)) the page's examples exercise; `sentences` receives each sentence
  * that parses.
  */
 export function lintAgebenSpans(
