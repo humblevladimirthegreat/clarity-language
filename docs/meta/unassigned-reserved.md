@@ -163,6 +163,10 @@ Source: [relations.md](/relations)
 - **closed ([D-10](design-decisions.md)):** Spellings: `zazozon vowurol harum blazurom grabal.`, `zazozon vowurol habam blazurom grugel.`; parser: `hingeOffsetWarrant`. Row `hingeOffsetWarrant`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows predication -->
+- **open:** A loose match needs the other side to match; *the same as each other* would have to guess it. Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`). Spellings: `zalazun gorem.`; parser: `looseIdentityNoLabel`. Row `reserved.looseIdentityNoLabel`.
+<!-- /generated -->
+
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 - **open:** `gorem` with no `bl-` label after it (`zalazun gorem.`). A loose match needs the other side to match ([label-reach.md](/label-reach#identity-endings)); *the same as each other* would have to guess it. Parser: `looseIdentityNoLabel`.
@@ -233,6 +237,10 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 
 Source: [label-seams.md](/label-seams#reach-vowels)
 
+<!-- generated:unassigned-rows predication -->
+- **open:** Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the `th` spot is the sake's own stance. Put the reach on the content word it labels (`gonumuthul`). Spellings: `wowurothul`, `thowurothul`, `zalazun vowurol wowurothul.`, `zalazun vowurol thowurothul.`; parser: `labelReachSlot`. Row `reserved.labelReachSlot`.
+<!-- /generated -->
+
 - **open:** label reach on `/w/` / `/th/` / `/x/` / `/y/` (`wowurothul`, `thowurothul`). Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the **`th`** spot is the sake's own stance. Parser: `labelReachSlot`.
 
 ## Role compounds
@@ -241,6 +249,10 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 
 <!-- generated:unassigned-rows compounds -->
 - **open:** A bid is said to someone when arriving or leaving; inside a clause it has no job. Say the bid as a turn of its own, your name alone (`alazuxen.`) or a call under `/y/` (`yalazuxon.`), and give the name in the clause plain `-n` (`zalazun dazozon vayebel.`). Spellings: `zalazun zazozoxon veruvol.`, `zalazun dazozoxon vayebel.`, `dazozoxan`; parser: `abilitySlot`. Row `compounds.bidInClause`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows predication -->
+- **open:** A special pronoun is neither an event nor a label. Put the reach on a content word. Spellings: `zuwethun gelazem.`, `zuwethun vowurol.`, `zuwethun`; parser: `labelReachStem`. Row `reserved.labelReachStem`.
 <!-- /generated -->
 
 - **open:** a role compound on `/v/` / `/w/` / `/th/`. A role compound names a participant or a quality of an event, and these slots take none: it fills `/z/` `/d/` `/b/` `/ɡ/`, sets a topic under `/x/`, calls under `/y/`, and on `/h/` takes a slot part for [acting as](/role-parts#acting-as). Parser: `roleCompoundSlot`.
@@ -351,6 +363,13 @@ Source: [holder.md](/holder#naming-a-holder)
 ## Identity (`IDENTITY`)
 
 Source: [predication.md](/predication)
+
+<!-- generated:unassigned-rows predication -->
+- **closed ([D-33](design-decisions.md)):** Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`. Spellings: `zalazun vudurul gadamul.`, `zodozel vudurul gadamul.`; parser: `predicateAfterVerb`. Row `predicateAfterVerb`.
+- **closed ([D-33](design-decisions.md)):** Write `gorel` (or `gorem` for basically the same). No spelling: the rule rejects a shape. Row `reserved.identityEnding`.
+- **open:** No guessable reading (*the same as a group*?). On a joined subject plain `gorel` already compares the members. No spelling: the rule rejects a shape. Row `reserved.identityPlural`.
+- **open:** The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant. Put the second label on `bl-` (`zalazun gorel blazozon.`). Spellings: `zalazun gorel zazozon.`, `zalazun gorel dazozon.`; parser: `joinlessRun`, `shortReplyNoSentence`. Row `reserved.identityLabelLetter`.
+<!-- /generated -->
 
 - **closed (D-33):** `goren` / `gorer` as identity.
 - **open:** **-x** on `gorel`. No guessable reading (*the same as a group*?); on a joined subject, plain `gorel` already compares the members.
@@ -466,6 +485,23 @@ Source: [clause.md](/clause)
 - **open:** `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective. Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`). Spellings: `zodozel welazem dogozel vayebel.`, `zodozel welazem vowurol.`, `zazozon daral varal welazem balazun.`, `zazozon wewom vowurol.`, `zazozon zol wrodol.`, `zazozon wamezem vowurol.`; parser: `wNoHost`. Row `wNoHost`.
 - **open:** A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first. To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`). Spellings: `gonumul zodozel vowurol.`, `yel gonumul zodozel vowurol.`; parser: `predicateBeforeNoun`. Row `predicateBeforeNoun`.
 - **open:** A `gl-` adjective with no noun after it: it describes the next noun, and there is none. An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`). Spellings: `zazozon globulol.`, `zazozon dedavol globulol vayebel.`, `zodozel glonumul.`; parser: `glNoNoun`. Row `glNoNoun`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows predication -->
+- **open:** No claim and no short reply. Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`. Spellings: `zalazun thudathumum.`; parser: `feelingNounNoVerb`. Row `reserved.feelingNounNoVerb`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows questions -->
+- **closed ([D-65](design-decisions.md)):** A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`). Spellings: `zazozon vowurol azozol.`; parser: `citationInClause`. Row `citationInClause`.
+- **closed ([D-65](design-decisions.md)):** A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`). Spellings: `azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`; parser: `citationFragmentOnePhrase`. Row `citationFragmentOnePhrase`.
+- **open:** A request needs one action, and a bare noun does not name it. Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`. Spellings: `yol azozon.`; parser: `citationTurn`. Row `citationTurn`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows fill-ask -->
+- **closed ([D-79](design-decisions.md)):** A blank answer keeps its blank's letter. Spellings: `yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`, `yel war guzemel zazozon. hal.`; parser: `replyLetterMismatch`. Row `replyLetterMismatch`.
+- **closed ([D-80](design-decisions.md)):** The host is written after it (`wal guzemel.`). Spellings: `welazem.`, `yel zazozon vowurol. welazem.`, `yel zazozon guzemel gelazem vowurol. wal.`; parser: `wReplyHostless`. Row `wReplyHostless`.
+- **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
+- **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
 <!-- /generated -->
 
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
