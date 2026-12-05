@@ -128,6 +128,7 @@ export const grammar = {
       seat: "body",
       order: "text",
       remark: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked" },
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["ability", "phase", "residue", "occasion"] }],
       forms: [{ key: "hookJob:zone", reach: "clause", anchor: "contrary-to.md#contrary-to-stance" }],
       boundaryColumn: "outerFrames",
       // The frame's word is the hook `uom`, not a `/th/` word, so a short reply keeps it (read-reply.ts `carries`; read
@@ -144,6 +145,7 @@ export const grammar = {
       seat: "body",
       order: "text",
       remark: { anchor: "mirative.md#mirative", quote: "In a question, the surprise is still yours." },
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "intention", "ability", "phase", "residue", "occasion"] }],
       forms: [{ key: "overlay:mirative:th", reach: "clause", anchor: "mirative.md#mirative" }],
       boundaryColumn: "outerFrames",
       // A `/th/` word drops from a short reply (read-reply.ts `carries`).

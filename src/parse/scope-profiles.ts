@@ -235,15 +235,23 @@ type Derived = { rule: string; row: PairRow };
 
 const PROFILE = new Map(PROFILES.map((p) => [p.family, p]));
 
-function textAnchors(a: FamilyProfile, b: FamilyProfile): string[] {
+/**
+ * The text-order case of a row with `a` and `b`: {@link TEXT_ORDER} first, then each profile's extra anchors in
+ * profile order, each once. A profile that cites {@link TEXT_ORDER} in `text` adds nothing, since the case lists it first.
+ */
+export function textCase(a: FamilyProfile, b: FamilyProfile, profiles: readonly FamilyProfile[] = PROFILES): PairCase {
+  return { order: "textOrder", anchors: [TEXT_ORDER, ...textAnchors(a, b, profiles)] };
+}
+
+function textAnchors(a: FamilyProfile, b: FamilyProfile, profiles: readonly FamilyProfile[]): string[] {
   const anchors: string[] = [];
-  for (const profile of PROFILES) {
+  for (const profile of profiles) {
     if (profile !== a && profile !== b) continue;
     const other = profile === a ? b : a;
     for (const t of profile.text ?? []) {
       if (t.with && !t.with.includes(other.family)) continue;
       if (t.except?.includes(other.family)) continue;
-      for (const anchor of t.anchors) if (!anchors.includes(anchor)) anchors.push(anchor);
+      for (const anchor of t.anchors) if (anchor !== TEXT_ORDER && !anchors.includes(anchor)) anchors.push(anchor);
     }
   }
   return anchors;
@@ -325,8 +333,7 @@ function derive(a: FamilyProfile, b: FamilyProfile): Derived {
     if (y.holderSeam) return { rule: `seam:${x.family}`, row: { pair, kind: "wordShape", cases: [over(x.family, y.holderSeam)] } };
     return { rule: `covers:${x.family}`, row: { pair, kind: "rule", cases: [over(x.family, x.orderAnchor ?? "")] } };
   }
-  const text: PairCase = { order: "textOrder", anchors: [TEXT_ORDER, ...textAnchors(a, b)] };
-  return { rule: "text", row: { pair, kind: "rule", cases: [...seamCases(a, b), ...memberCases(a, b), text] } };
+  return { rule: "text", row: { pair, kind: "rule", cases: [...seamCases(a, b), ...memberCases(a, b), textCase(a, b)] } };
 }
 
 function pairKey(a: FrameFamily, b: FrameFamily): string {

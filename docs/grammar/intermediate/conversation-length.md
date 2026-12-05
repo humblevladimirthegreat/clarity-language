@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #conversation-length: 2 construction homes
+- #conversation-length: 2 construction homes, 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- conversation-length.md
 -->
 

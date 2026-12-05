@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #turn-y: 1 rejection
-- #vocative: 5 construction homes, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 1 canonical choice
+- #vocative: 5 construction homes, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 1 canonical choice, 1 grammar row cite (src/grammar/)
 - #interjections-reactions: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key
 - #speech-act-statement-question-command: 8 construction homes, 4 closed words, 1 interpreter row, 1 interpreter class, 1 frame key, 8 pair-table rules
 - #speech-act-beginner: 1 canonical choice
@@ -35,6 +35,15 @@ Both words here are the body, so a `/y/` word for this turn goes in front of `zo
 
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/clause/modifiers.ts)
+row sentence.turnWord.glAdj | placement | allowed
+  template: [sentence] adjective:g call:y
+  at: turn
+  reads: frame:call | key edge:vocative
+  also cites: left-bound-adjectives.md#left-bound-adjectives
+  accept: glonumul yodozel.
+-->
 
 To call someone, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
 

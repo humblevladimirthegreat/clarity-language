@@ -6,8 +6,11 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #abstract-m: 1 construction home, 1 interpreter row, 1 interpreter class
-- #greeting: 11 construction homes, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 2 canonical choices
+- #word-endings: 1 grammar row cite (src/grammar/)
+- #abstract-m: 1 construction home, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #greeting: 11 construction homes, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 2 canonical choices, 14 grammar row cites (src/grammar/)
+- #citation-forms: 2 grammar row cites (src/grammar/)
+- #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md
 -->
 
@@ -31,6 +34,13 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 ### First mention, abstract (`-m`) {#abstract-m}
 <a id="metaphor-m"></a>
 <!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m` word (`ovemel` *face*, nothing on `-m`). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/endings.ts)
+row word.ending.m | word | allowed
+  slot: -m
+  reads: label | key ending:m
+  accept: azozom
+-->
 
 Many roots also have one **abstract** sense: an idea you can't point at, which comes from the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture. (cue: think of `m` as *meaning*: an idea, where `-l` is a thing you could look at)
 
@@ -70,6 +80,49 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 11 (src/grammar/endings.ts)
+row sentence.document.sentence | placement | allowed
+  template: [sentence] sentence:…+
+  accept: zazozon vowurol.
+row sentence.document.Period | placement | allowed
+  template: [sentence] sentence:…+
+  accept: zazozon vowurol. zalazun vayebel.
+row sentence.document.EOF | placement | allowed
+  template: [sentence] sentence:…+
+  accept: zazozon vowurol.
+row sentence.sentence.bodyClause | placement | allowed
+  template: [sentence] body:…+
+  accept: zazozon vowurol.
+row sentence.sentence.fragment | placement | allowed
+  template: [sentence] (citation:* | details:w+)
+  also cites: proper-names.md#multipart-names
+  accept: azozon.
+row sentence.bodyClause.clause | placement | allowed
+  template: [clause] clause:…+
+  accept: zazozon vowurol.
+row sentence.clause.clauseItem | placement | allowed
+  template: [clause] item:…+
+  accept: zazozon vowurol.
+row sentence.clauseItem.unit | placement | allowed
+  template: [clause] unit:…+
+  accept: zazozon vowurol.
+row sentence.unit.zCoord | placement | allowed
+  slot: z
+  template: [clause] subject:z+
+  accept: zazozon vowurol.
+row reading.greeting | predicate | allowed
+  reads: frame:force | reach clause | key reading:greeting
+  predicate: greetingHead (kept as code)
+  also cites: word-endings.md#greeting
+  accept: azozon.
+  reject: zazozon.
+row word.reading.greeting | word | allowed
+  slot: -n
+  reads: frame:force | key lexReading:greeting
+  also cites: conversation-length.md#conversation-length
+  accept: azozon.
+-->
 
 To say hello or a simple goodbye, say your own name: your named citation, followed by a period. When you arrive, it's a greeting, and when you leave, it's a goodbye. Write it exactly as the citation, with no first letter added.
 

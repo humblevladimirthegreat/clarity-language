@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { derivePairRows, EXCEPTIONS, explainPair, type PairRow } from "./scope-profiles.js";
+import { derivePairRows, EXCEPTIONS, explainPair, type FamilyProfile, type PairRow, TEXT_ORDER, textCase } from "./scope-profiles.js";
 
 /** The pair table before the profiles, one row per pair. */
 const FROZEN: readonly PairRow[] = [
@@ -204,6 +204,12 @@ describe("family profiles", () => {
     assert.equal(explainPair({ family: "stance", member: "channel" }, "sake"), "text");
     assert.equal(explainPair("hinge", "occasion"), "exception:hinge-occasion");
     assert.equal(explainPair("bar", "stance"), "never");
+  });
+
+  it("list the text-order anchor once when a profile's text cites it", () => {
+    const a: FamilyProfile = { family: "sake", seat: "body", order: "text", text: [{ anchors: [TEXT_ORDER, "for-a-sake.md#whose-stake"] }] };
+    const b: FamilyProfile = { family: "attitude", seat: "body", order: "text", text: [{ anchors: [TEXT_ORDER] }] };
+    assert.deepEqual(textCase(a, b, [a, b]).anchors, [TEXT_ORDER, "for-a-sake.md#whose-stake"]);
   });
 
   it("list each exception once, with a reason", () => {

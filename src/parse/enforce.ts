@@ -73,7 +73,7 @@ import type { LexWord, ParseResult, Unit } from "./types.js";
 import { enforceSidesRow, type Sides } from "./enforce-rows.js";
 import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACTS, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { DIRECTIVE_ACTS, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 export class ConstructionError extends SentenceParseError {
   readonly rejection: RejectionId;
@@ -185,7 +185,6 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
   });
   enforceSaySpeaker(result);
   enforceDirectiveRemarks(result);
-  enforceGlLeans(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);

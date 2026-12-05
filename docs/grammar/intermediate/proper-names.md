@@ -6,9 +6,11 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #proper-name--n: 1 canonical choice
-- #name-instance--ln: 1 construction home, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes
-- #multipart-names: 1 canonical choice
+- #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
+- #proper-name--n: 1 canonical choice, 1 grammar row cite (src/grammar/)
+- #name-instance--ln: 1 construction home, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
+- #multipart-names: 1 canonical choice, 3 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
@@ -87,6 +89,25 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 
 ### One of a name (`-ln`) {#name-instance--ln}
 <!-- Agent summary: `-ln` in place of `-n` = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`. A new mention like `-l`; the `n` says which name it falls under (cue: `l` first mention, then `n` name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `-x` after `-ln` = a set of them (`zalazun dazozolnx vayebel.` = Alazun sees some Azozons); on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r` resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln` calls one bearer (`yazozoln.`); only `-l` and `-m` under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l` on the root = the root's own sense (`dazozol` a swan). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/endings.ts)
+row sentence.npPackage.Citation | placement | allowed
+  template: [sentence] citation:* describer:g*
+  reads: label | key ending:n
+  also cites: word-endings.md#greeting, word-endings.md#word-endings, word-endings.md#citation-forms
+  accept: azozon.
+row word.ending.ln | word | allowed
+  slot: z|d|b|x|y -ln
+  reads: label | key ending:ln
+  also cites: proper-names.md#name-instance--ln
+  accept: zalazun dazozoln vayebel.
+row reserved.nameInstanceSlot | word | open | rejects nameInstanceSlot
+  slot: g|v|h|w|th -ln
+  note: **-ln** names one thing that fills a role, and these slots take no participant
+  advice: Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).
+  accept: zebahel gazozon vowurol.
+  reject: gazozoln
+-->
 
 English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section). Like `-l`, it brings a new thing into the conversation, and the `n` says which name it falls under. (cue: `l` first mention, then `n` name)
 

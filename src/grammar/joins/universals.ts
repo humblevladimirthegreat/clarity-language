@@ -208,6 +208,10 @@ export const grammar = {
           cites: [{ anchor: "joins.md#everything-ua", quote: "That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which." }],
           with: ["binder"],
         },
+        {
+          cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }],
+          with: ["polarity", "mirative", "attitude", "sake", "contrary", "say", "intention", "ability", "phase", "residue", "occasion"],
+        },
       ],
       forms: [
         { key: "joinSeries:ua", reach: "clause", anchor: "joins.md#everything-ua" },

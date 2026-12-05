@@ -1,0 +1,270 @@
+// The rows of the core of clause.md and of no-subject.md (the clause family): what the engines do today (filled in
+// P2 of grammar-tables-clause).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/clause/core.ts",
+  constructions: [
+    // ---- the unit chain (unit-rules.ts `unitChainRule`): a clause is a run of units, each a role phrase ----
+    {
+      id: "sentence.unit.unit",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "units", slot: {}, min: 1 }],
+      },
+      // `classKeyOf` reads `unit.unit` as `body:sentence` (classes.ts SENTENCE).
+      reads: { class: "structure", classKey: "body:sentence" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
+        { anchor: "clause.md#who-acts-and-the-action", quote: "With only a subject and a verb, the order is Subject – Verb." },
+      ],
+      accept: ["zodozel vowurol.", "zazozon vowurol.", "dogozel zodozel vayebel."],
+      reject: [],
+    },
+    {
+      id: "sentence.unit.vpCoord",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
+      accept: ["zodozel vowurol.", "zazozon vowurol."],
+      reject: [],
+    },
+    {
+      id: "sentence.vpCoordPart.V",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
+      accept: ["zodozel vowurol."],
+      reject: [],
+    },
+    {
+      id: "sentence.npPackage.Z",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:np" },
+      status: "allowed",
+      cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
+      accept: ["zodozel vowurol.", "zazozon vowurol."],
+      reject: [],
+    },
+    // `token.content` and `citationFallback` read an ordinary word as `lexReading:ordinary` (classes.ts), as `wordKey`
+    // does for a word that is no `/h/` and no `/w/` (read-context.ts).
+    {
+      id: "token.content",
+      shape: "word",
+      slots: [{}],
+      reads: { class: "structure", classKey: "lexReading:ordinary" },
+      status: "allowed",
+      cite: { anchor: "clause.md#who-acts-and-the-action", quote: "Each word keeps the ending of its citation." },
+      accept: ["zodozel vowurol.", "zazozon vowurol."],
+      reject: [],
+    },
+
+    // ---- the direct object ----
+    {
+      id: "sentence.unit.dCoord",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "object", slot: { letters: ["d"] }, min: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:np" },
+      status: "allowed",
+      cite: { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
+      accept: ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."],
+      reject: [],
+      differ: [["zodozel dogozel vayebel.", "zogozel dodozel vayebel."]],
+      same: [["zazozon dalazun vayebel.", "dalazun zazozon vayebel."]],
+    },
+    {
+      id: "sentence.npPackage.D",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "object", slot: { letters: ["d"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:np" },
+      status: "allowed",
+      cite: { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
+      accept: ["zodozel dogozel vayebel.", "zogozel dodozel vayebel."],
+      reject: [],
+    },
+
+    // ---- extra nouns: the receiver (plain `/b/`) and the hosted `bl-` word ----
+    {
+      id: "sentence.unit.bCoord",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "extra", slot: { letters: ["b"], notBl: true }, min: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:np" },
+      status: "allowed",
+      cite: { anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." },
+      accept: ["zazozon vezuyol balazun.", "zazozon daral varal balazun."],
+      reject: [],
+    },
+    {
+      id: "sentence.npPackage.B",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "receiver", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "unit:np" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is whoever receives what the verb passes on" },
+        { anchor: "clause.md#extra-nouns", quote: "A plain `/b/` word is never a host's partner, so the receiver can stand next to any word." },
+      ],
+      accept: ["zazozon daral varal balazun.", "zazozon hadurom balazun varal."],
+      reject: [],
+    },
+    // The hosted `bl-` word right after its `/ɡ/`, `/h/` or `/th/` host (modifier-rules.ts); `classKeyOf` reads
+    // `hUnitRule.B` as `slot:hosted`.
+    {
+      id: "sentence.hUnitRule.B",
+      shape: "placement",
+      placement: {
+        scope: "word",
+        positions: [
+          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
+          { name: "hosted", slot: { letters: ["b"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "slot:hosted" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation." },
+        { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+      ],
+      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon thezem blozulul vowurol."],
+      reject: [],
+    },
+    // A `bl-` word needs its host right before it (`enforceLocks`, enforce-word.ts). The rule stays the predicate: no
+    // slot field says *a `bl-` word* (`notBl` is the only one), and the hosted list's later `bl-` items, closed by a
+    // `/b/` join, need a list scope no partner has. Its rejection `blNoHost` is open (the reservation rows below).
+    {
+      id: "word.bl",
+      shape: "partner",
+      slots: [{ letters: ["b"] }],
+      partner: { side: "before", need: "required", adjacent: true, slot: { letters: ["g", "h", "th"] } },
+      predicate: "enforceLocks",
+      reads: { class: "structure", classKey: "slot:hosted" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
+        { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+      ],
+      accept: ["zodozel vezuvel hewem blazozon.", "zodozel gelazem blazozon vowurol.", "zazozon thezem blozulul vowurol.", "zazozon hewem blodozel blogozel bal vezuvel."],
+      reject: [],
+    },
+    // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
+    {
+      id: "overlay.ewem.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewem" }],
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps" },
+        { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
+      ],
+      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon"],
+      reject: [],
+    },
+
+    // ---- reservations: `bl-` with no host, a plain `/b/` in a hosted list, lean `l` ----
+    {
+      // A `bl-` word after `/z/`, `/d/`, `/v/` or `/w/` (the hand entry's `zazozon varal blazozon.` is one, after `/v/`).
+      id: "reserved.blAfterRole",
+      shape: "word",
+      rejection: "blNoHost",
+      slots: [{ letters: ["b"] }],
+      predicate: "enforceLocks",
+      status: "closed",
+      decision: "D-22",
+      advice: "Put the relation word in `/ɡ/`, `/h/` or `/th/` right before it (`hewem blazozon`), or write the recipient as a plain `/b/` (`balazun`).",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
+        { anchor: "clause.md#beginner-fix-it", quote: "After the verb there is no host, so the one paid takes plain `/b/`." },
+      ],
+      accept: [],
+      reject: ["zazozon varal blazozon.", "zodozel blazozon vowurol.", "zodozel dogozel blazozon vayebel.", "zodozel vowurol blazozon.", "zodozel welazem blazozon vowurol."],
+    },
+    {
+      // A `bl-` word with no word before it, or after a plain `/b/`: none of the roles D-22 closes.
+      id: "reserved.blNoHost",
+      shape: "word",
+      rejection: "blNoHost",
+      slots: [{ letters: ["b"] }],
+      predicate: "enforceLocks",
+      status: "open",
+      note: "It completes the word before it, and that word names no relation.",
+      advice: "The recipient is a plain `/b/` (`balazun`).",
+      cite: { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
+      accept: [],
+      reject: ["blazozon zodozel vowurol.", "zazozon daral varal balazun blodozel.", "blazozon."],
+    },
+    {
+      id: "blListItem",
+      shape: "word",
+      rejection: "blListItem",
+      slots: [{ letters: ["b"], notBl: true }],
+      predicate: "enforceLocks",
+      status: "open",
+      note: "Every item of the hosted slot takes `bl-`.",
+      advice: "Write each item with `bl-` (`hazam blodahal blozedel bal`).",
+      cite: { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+      accept: [],
+      reject: ["hazam blodahal bozedel bal", "zazozon hazam blodahal bozedel bal vowurol.", "zazozon hewem blodozel bogozel bal vezuvel."],
+    },
+    {
+      // Lean `l` on any role letter but `/ɡ/` and `/b/`: the word grammar has no word for it.
+      id: "reserved.leanL",
+      shape: "word",
+      slots: [{ letters: ["z", "d", "v", "h", "th", "w"] }],
+      noWord: true,
+      status: "open",
+      note: "No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host.",
+      advice: "Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain.",
+      site: "clause.md#role-letters",
+      accept: [],
+      reject: [
+        "zlodozel vowurol.",
+        "zodozel dlogozel vayebel.",
+        "zodozel vlowurol.",
+        "zodozel hlodurom vowurol.",
+        "thlevemem zodozel vowurol.",
+        "zodozel wlelazem gonumul vowurol.",
+      ],
+    },
+  ],
+  prose: {
+    judged: ["clause.md", "no-subject.md"],
+    noise: [
+      { anchor: "clause.md#stance-th", quote: "A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined.", why: "*only* is part of the content (imagined); the sentence says what a stance word means, no form is ruled out" },
+      { anchor: "clause.md#stance-th", quote: "With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.", why: "the meaning of a plain claim (solver row 1), not a parse rule" },
+      { anchor: "clause.md#which-covers-which", quote: "A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*.", why: "*always* is a word the sentence names, not an absolute" },
+    ],
+    pending: [
+      { anchor: "clause.md#which-covers-which", quote: "A name doesn't bring anyone new in, so it takes no part: `zazozon thevemem vowurol.` and `thevemem zazozon vowurol.` say the same.", why: "the stance and name pair rows (R4 of grammar-tables-clause) are written in parallel; this file cannot rely on them" },
+      { anchor: "clause.md#which-covers-which", quote: "An ordinary adverb (how, when, or where) never takes part, so it can sit anywhere, before or after a stance word.", why: "the position-free `/h/` row (`sentence.unit.hCoord`) and the stance pair rows are other units' (R3, R4), written in parallel" },
+    ],
+  },
+} satisfies GrammarFile;

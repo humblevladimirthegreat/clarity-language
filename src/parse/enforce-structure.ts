@@ -652,27 +652,6 @@ export function enforceTurnWordMods(left: LeftEdge): void {
   });
 }
 
-/** A `gl-` adjective leans on the next noun, call, or reaction (or a mention marker on its topic span); one with nothing after it is left over (left-bound-adjectives.md#left-bound-adjectives). */
-export function enforceGlLeans(result: ParseResult): void {
-  const leaning = new Set<LexWord>();
-  // The mention marker before a topic span leans on that span (spans-as-words.md#mention).
-  for (const { bodies } of result.utterances) for (const { topicMarker } of bodies) if (topicMarker) leaning.add(topicMarker);
-  // A `gl-` adjective before a call or reaction leans on it (more-turn-words.md#describe-turn-word).
-  for (const { left } of result.utterances) {
-    for (const mods of [...(left.vocativeAdjs ?? []), ...(left.interjectionMods ?? [])]) if (mods.glAdj) leaning.add(mods.glAdj.word);
-  }
-  const gl: LexWord[] = [];
-  visitResult(result, {
-    enter: (node) => {
-      if (node.kind === "npPackage" && node.pkg.glAdj) leaning.add(node.pkg.glAdj.word);
-    },
-    word: (word) => {
-      if (word.gl) gl.push(word);
-    },
-  });
-  for (const word of gl) if (!leaning.has(word)) throw new ConstructionError("glNoNoun", word.raw);
-}
-
 function islandHasBinder(island: IslandUnit): boolean {
   const walk = (units: Unit[]): boolean =>
     units.some((unit) => {
