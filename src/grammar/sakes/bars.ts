@@ -1,7 +1,221 @@
 // The rows of bars.md (the sakes family): the comparison bars and the bar family row;
 // what the engines do today (filled in P2 of grammar-tables-sakes-restrictors).
+//
+// Three groups. The bar slots: a stance word right before a rank join of `parser.BAR_SERIES` (`npJoinRule`,
+// np-rules.ts, `LABEL: "bar"` under each role's list part; marked by `barTypeAt`, mark-context.ts), read as a `bar`
+// frame nested in its fence (class key `slot:bar`). The two checks on a bar (`enforceBars`, enforce-structure.ts):
+// which stance can be a bar (`isBarStance`, classify.ts) and one item against one bar; no field states either, so
+// each row names its code, with a reservation row beside it for what the check rejects. The `bar` family row.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/sakes/bars.ts",
+  constructions: [
+    // ---- the bar: a stance word right before a rank join ----
+    {
+      id: "sentence.zCoordPart.bar",
+      shape: "placement",
+      slots: [{ letters: ["th", "h"] }],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "item", slot: { letters: ["z"] }, min: 1, max: 1 },
+          { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["z"], set: "parser.BAR_SERIES", endings: ["l", "m"] }, min: 1, max: 1 },
+        ],
+      },
+      at: ["beforeJoin"],
+      reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
+      status: "allowed",
+      cite: [
+        { anchor: "bars.md#bars", quote: "In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**." },
+        { anchor: "bars.md#bars", quote: "A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence." },
+        { anchor: "bars.md#bars", quote: "`zol` puts Azozon above the bar. Of the other rank joins, `zuol` puts the ranked item below the bar, and `zoel` puts it at the bar." },
+        { anchor: "bars.md#channel-bars", quote: "Inside the fence, the holder covers only the bar: the ranking itself is still your claim." },
+      ],
+      accept: [
+        "zazozon thagom zol bral vavurol.",
+        "zazozon thagom zuol bral vavurol.",
+        "zazozon thabem zol guzemel.",
+        "zazozon thabemalazun zol guzemel.",
+        "zazozon theyomalazun thagom zol bral vavurol.",
+        "zazozon hwuvam zol bral vavurol.",
+        "zazozon thobatham zol bral vavurol.",
+      ],
+      reject: [],
+      differ: [
+        ["zazozon thagom zol bral vavurol.", "zazozon zol bral vavurol thagom."],
+        ["zazozon thagom zol bral vavurol.", "zazozon thagom zuol bral vavurol."],
+      ],
+    },
+    {
+      id: "sentence.dCoordPart.bar",
+      shape: "placement",
+      slots: [{ letters: ["th", "h"] }],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "item", slot: { letters: ["d"] }, min: 1, max: 1 },
+          { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["d"], set: "parser.BAR_SERIES", endings: ["l", "m"] }, min: 1, max: 1 },
+        ],
+      },
+      at: ["beforeJoin"],
+      reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
+      status: "allowed",
+      cite: [
+        { anchor: "bars.md#bars", quote: "The fence can rank an object or a recipient the same way. Its join then starts with that role's letter, `dol` or `bol`, and the scale word follows the join as usual: `gral` for an amount, `hral` for how often." },
+        { anchor: "bars.md#bars", quote: "The open `-m` forms of the rank joins take a bar too." },
+        { anchor: "bars.md#bars", quote: "An [intention adverb](/can-and-cant#intention-adverbs) that sets a level can be the bar in the same place." },
+      ],
+      accept: [
+        "zazozon dodelx thagom dol gral vozedal.",
+        "zazozon dodelx thagom doel gral vozedal.",
+        "zazozon dodelx thagom doem gral vozedal.",
+        "zazozon dodelx hodaxal doel gral vozedal.",
+      ],
+      reject: [],
+    },
+    {
+      id: "sentence.bCoordPart.bar",
+      shape: "placement",
+      slots: [{ letters: ["th", "h"] }],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "item", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["b"], set: "parser.BAR_SERIES", endings: ["l", "m"] }, min: 1, max: 1 },
+        ],
+      },
+      at: ["beforeJoin"],
+      reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
+      status: "allowed",
+      cite: [
+        { anchor: "bars.md#bars", quote: "The fence can rank an object or a recipient the same way. Its join then starts with that role's letter, `dol` or `bol`, and the scale word follows the join as usual: `gral` for an amount, `hral` for how often." },
+      ],
+      accept: ["zazozon vezuyol balazun thagom bol hral."],
+      reject: [],
+    },
+
+    // ---- which stance can be a bar (`isBarStance`, classify.ts; raised by `enforceBars`) ----
+    // A stance that sets a value: an evidential, former-climate, notional, PLAN, WANT or ability overlay, a say word
+    // answering `a` or `o`, a met sake with no horizon, a holder on one of those, a content root on `/th/`. No slot
+    // states it over several sets plus the say answer and the sake stance (run-state R3, Fields).
+    {
+      id: "barKind",
+      shape: "predicate",
+      rejection: "barKind",
+      predicate: "isBarStance",
+      status: "allowed",
+      cite: [
+        { anchor: "bars.md#bars", quote: "A stance word in that place is the value that stance sets." },
+        { anchor: "bars.md#channel-bars", quote: "MAY gives no expected value to compare against, so it cannot be a bar." },
+      ],
+      accept: [
+        "zazozon thagom zol bral vavurol.",
+        "zazozon thabem zol guzemel.",
+        "zazozon thobatham zol bral vavurol.",
+        "zazozon hwuvam zol bral vavurol.",
+        "zazozon dodelx hodaxal doel gral vozedal.",
+      ],
+      reject: [
+        { text: "zazozon thomal zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon hwuvul zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thobathum zol bral vavurol.", rejection: "barKind" },
+      ],
+    },
+    {
+      id: "reserved.barKind",
+      shape: "predicate",
+      rejection: "barKind",
+      predicate: "isBarStance",
+      status: "open",
+      note: "A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, and a say word's no or *their call*. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, and *their call* sets nothing.",
+      advice: "*Than decided* is PLAN (`thagom`).",
+      site: "bars.md#bars",
+      accept: ["zazozon thagom zol bral vavurol."],
+      reject: [
+        { text: "zazozon hwuvul zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon hwudum zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon hwuvem zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thomal zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon themem zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thogel zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thewom zol bral vavurol.", rejection: "barKind" },
+        { text: "zazozon thobathum zol bral vavurol.", rejection: "barKind" },
+      ],
+    },
+
+    // ---- one item against one bar (`enforceBars`, enforce-structure.ts) ----
+    // After every bar passed `barKind`: at most one bar, and with a bar at most one other item in the list part. A
+    // holder word right before a PLAN or WANT bar is folded into that bar (`barItems`, sentence-build.ts), so it is no
+    // item. No count reads `listPart` or picks out a bar item (run-state R3, Fields).
+    {
+      id: "barCount",
+      shape: "predicate",
+      rejection: "barCount",
+      predicate: "enforceBars",
+      status: "allowed",
+      cite: [
+        { anchor: "bars.md#bars", quote: "A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar." },
+        { anchor: "bars.md#bars", quote: "A [holder](/holder#naming-a-holder) word right before a PLAN or WANT bar is not a second bar: it makes the bar that person's, and it covers only that pair, so the ranking is still your claim (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*)." },
+      ],
+      accept: ["zazozon thagom zol bral vavurol.", "zazozon theyomalazun thagom zol bral vavurol.", "zazozon thagom zol bral vavurol thagom."],
+      reject: [
+        { text: "zazozon thagom thubom zol bral vavurol.", rejection: "barCount" },
+        { text: "zazozon zalazun thagom zol bral vavurol.", rejection: "barCount" },
+      ],
+    },
+    {
+      id: "reserved.barCount",
+      shape: "predicate",
+      rejection: "barCount",
+      predicate: "enforceBars",
+      status: "open",
+      note: "A bar fence ranks one item against one bar, so a second item has nothing to rank against. A holder word right before a PLAN or WANT bar is that bar's holder and no second comparee; a holder word before any other bar, or after the bar, is still a second bar.",
+      advice: "Put a second comparee in its own sentence.",
+      site: "bars.md#bars",
+      accept: ["zazozon theyomalazun thagom zol bral vavurol."],
+      reject: [
+        { text: "zazozon thagom thubom zol bral vavurol.", rejection: "barCount" },
+        { text: "zazozon zalazun thagom zol bral vavurol.", rejection: "barCount" },
+        { text: "zazozon thagom theyomalazun zol bral vavurol.", rejection: "barCount" },
+        { text: "zazozon theyomalazun thubom zol bral vavurol.", rejection: "barCount" },
+      ],
+    },
+  ],
+  families: [
+    {
+      family: "bar",
+      anchor: "bars.md#bars",
+      // `bar` has no profile (`PROFILE_TABLE`, scope-profiles.ts): `seat` and `order` are required and read by nothing.
+      seat: "body",
+      order: "text",
+      // Never in a pair (interpreter.md); `NEVER_PAIRS` (scope.ts, equal.ts) is still a literal that reads no row
+      // (run-state R3, Fields).
+      never: true,
+      forms: [{ key: "slot:bar", reach: "nested", anchor: "bars.md#bars" }],
+      boundaryColumn: "outerFrames",
+      // A `/th/` word drops from a short reply (read-reply.ts `carries`; read from the code, not probed).
+      inShortReply: "dropped",
+    },
+  ],
+  prose: {
+    judged: ["bars.md"],
+    noise: [
+      {
+        anchor: "bars.md#bars",
+        quote: "English *more than planned* and *later than planned* rank one thing against a value that a stance sets: the plan sets how much and when, and no second person is in the comparison.",
+        why: "It explains the English comparison; it states no rule on forms.",
+      },
+    ],
+    pending: [
+      {
+        anchor: "bars.md#channel-bars",
+        quote: "With no holder the expectation is yours:",
+        why: "Whose expectation a bar with no holder ranks against is a reading that no row field states.",
+      },
+    ],
+  },
 } satisfies GrammarFile;
