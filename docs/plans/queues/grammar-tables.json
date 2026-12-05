@@ -662,7 +662,7 @@
       "id": "grammar-tables-comparatives-relations",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The comparatives and relations families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: comparatives, comparative-arity, vague-amounts, stance-bars, relations, social-ties, of-relations, exactly-like, locative-relations, as-of, same-role-words.",
-      "status": "running",
+      "status": "merging",
       "sessions": [
         "49af9d4e-74de-4da8-8423-91290b1acbb0",
         "e374d5f9-18ef-4285-a1fb-2979a0c3f56b",
@@ -670,7 +670,8 @@
         "03bbc33a-19b6-43ed-b1cd-edbc3d533eb4",
         "6d7b1ed2-51cd-4389-a1fb-2d856d7f3649",
         "79a30156-944b-4d0a-9389-1197a77372d0",
-        "caafac85-0a68-4e24-883b-3b9a1f5598c9"
+        "caafac85-0a68-4e24-883b-3b9a1f5598c9",
+        "4c439e82-0b5f-4d70-9133-2a3744e99e7e"
       ],
       "spent": [
         {
@@ -687,6 +688,22 @@
         },
         {
           "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "phase P4",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
           "points": 0
         }
       ],
@@ -713,8 +730,17 @@
           "phase": "P3",
           "units": 3,
           "delta": 0
+        },
+        {
+          "phase": "P4",
+          "units": 1,
+          "delta": 0
         }
-      ]
+      ],
+      "stop": {
+        "reason": "git merge --no-ff run/grammar-tables-comparatives-relations refused: error: Your local changes to the following files would be overwritten by merge:\n\tdocs/meta/optimization-ledger.md\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed.",
+        "at": "2026-12-05T13:26:09.910Z"
+      }
     },
     {
       "id": "grammar-tables-roles-intention",
