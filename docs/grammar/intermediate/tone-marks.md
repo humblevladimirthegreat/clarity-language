@@ -6,7 +6,10 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 5 boundary cells, 1 canonical choice
+- #tone-marks-sitting: 1 grammar row cite (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 5 boundary cells, 1 canonical choice, 37 grammar row cites (src/grammar/)
+- #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->
 
@@ -16,6 +19,76 @@ In speech your voice shows how you feel; in writing, a mark in front of a word o
 
 ### Showing your tone with a mark {#showing-your-tone}
 <!-- Agent summary: tone mark = `!` strong feeling, `?` unsure, `%` joking, `&` contrast, `;` warm. Voice only: never changes the speech act (`yel` asks; `?` sounds unsure), and the sentence still ends in a period. Never required; adds nothing when the words already say the tone. Written before what it applies to. Attached to a word → that word, any word, act words too (`?zazozon vowurol.`); attached to a span → the whole span (before the bracket = your tone; inside = the quoted speaker's: `zazozon d[?azozon] vezuyol.`); free-standing + space → the words after it, up to the period or the next free-standing mark (`? zazozon vowurol.`). An attached mark overrides the sentence's or span's mark for that word (`! zazozon ?vowurol.`); to mix tones on one word, stack them there. Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected. `&` = the only way to single out a word. Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 16 (src/grammar/speech/tone.ts)
+row tone.mark.strong | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone
+  accept: ! zazozon vowurol.
+row tone.mark.strong2 | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: zazozon !!vowurol.
+row tone.mark.unsure2 | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: zazozon ??dodozel vayebel.
+row tone.mark.joking | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: % zazozon vowurol.
+row tone.mark.joking2 | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: %% zazozon vowurol.
+row tone.mark.contrast | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: zazozon &dodozel vayebel.
+row tone.mark.contrast2 | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: zazozon &&dodozel vayebel.
+row tone.mark.warm | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: ;zalazun dodozel vayebel.
+row tone.mark.warm2 | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: ;;zalazun dodozel vayebel.
+row tone.mark.stack | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone
+  accept: ?! zalazun dodozel vayebel.
+row tone.scope.span | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: tone-marks.md#showing-your-tone
+  accept: zazozon ?d[azozon] vezuyol.
+row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
+  predicate: enforceTokens (kept as code)
+  accept: zazozon vowurol.
+  reject: zazozon vowurol!
+row toneTarget | predicate | allowed | rejects toneTarget
+  predicate: enforceTones (kept as code)
+  accept: zazozon !vowurol.
+  reject: zazozon vowurol !.
+row toneStack | predicate | closed | rejects toneStack
+  predicate: enforceTones (kept as code)
+  decision: D-23
+  advice: Write a mark at most twice.
+  also cites: tone-marks.md#showing-your-tone
+  accept: zazozon !!vowurol.
+  reject: !!! zazozon vowurol.
+row reserved.toneTilde | word | closed
+  decision: D-23
+  advice: Use one of `! ? % & ;`.
+  reject: ~zazozon vowurol.
+row reserved.newToneMark | word | open
+  note: A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation.
+  advice: Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation.
+  no spelling: the rule rejects a shape, so the row has no witness
+-->
 
 When you speak, your voice shows how you feel and which word you stress, and English writing has only *!* and italics for that. In Ageben you write a **tone mark** in front of a word or a sentence to show that voice.
 

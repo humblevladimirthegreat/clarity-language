@@ -21,18 +21,18 @@ the user sets queued or dismissed. Notified is none until the first notice.
 ### conductor-reads-unused-procedure-steps
 
 - **Cause:** every process conductor reads all of `conducting.md` *Running with workers*, though steps 2 to 4, 6 to 8, 13 and 15 do not apply to a `claude -p` conductor or are built by `npm run brief`; the read stays in context to the end (low confidence)
-- **Estimate:** about 70k to 130k weighted tokens per run, 2 retros, about 200k weighted tokens in total
+- **Estimate:** about 70k to 130k weighted tokens per run, 3 retros, about 290k weighted tokens in total
 - **Fix size:** small, one line of `.claude/agents/conductor.md` naming the steps to read
-- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`
+- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`
 - **Notified:** none
 - **Status:** open
 
 ### tests-run-twice-at-phase-end
 
 - **Cause:** at each phase end the conductor runs `npm test` and then `npm run verify -- --allow-generate`, which runs the same suite again as its `test` job; `tips-from_grammar-tables-knowing-frames.md` measured it too (4.8 min) but did not propose a fix, calling it a deliberate trade-off
-- **Estimate:** about 3.7 to 6.5 critical-path minutes per run, 2 retros, about 10.2 critical-path minutes in total
+- **Estimate:** about 3.7 to 6.5 critical-path minutes per run, 3 retros, about 16 critical-path minutes in total
 - **Fix size:** small, `conducting.md` *Commits* step 6 and *Running with workers* step 11, and `.claude/agents/conductor.md`; it removes a step, so it is for the user
-- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`
+- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`
 - **Notified:** none
 - **Status:** open
 
@@ -70,6 +70,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `count-calls-idle` fires; no worker went 20 calls without a write (most was 18, F2), none reached its cap with nothing written
   - grammar-tables-clause 2026-12-04: helped, 7 `count-calls-idle` fires (S1–S3, R1–R3, E2). R2, S2 and E2 wrote within 1–3 calls after their nudge, and R1, R3 and S3 within 7–12. No worker reached the 40-call cap with nothing written, and none needed a continuation.
+  - grammar-tables-speech-dependents 2026-12-04: helped, 12 `count-calls-idle` fires (S1–S4, R1–R8). R3, R4 and R7 wrote within 1–2 calls of the nudge, R2, R5 and R6 within 7–8, and R1 and R8 within 10–13. S1–S4 wrote their worklists at calls 42–55, as surveys do. No worker hit the cap with nothing written, and none needed a continuation.
 
 ### OPT-002 Worker reads for one item at a time, not a survey
 
@@ -80,10 +81,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 350k weighted tokens per run that has a rows unit surveying before it writes, shared with OPT-001
 - **Watch:** in rows units, the calls before a worker's first write, and whether any worker reaches its cap with nothing written
 - **Harm:** workers that write an item before reading what it must match and redo it, costing more calls than the survey did
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: helped, in 11 rows and field units the first file write came at call 4 to 19 (median 11), with no survey before writing and no unit at its cap with nothing written (KN1 had gone 40 calls before)
   - grammar-tables-clause 2026-12-04: no effect, in the rows units, R1 and R3 first wrote at call 32 (of 46 and 64), after about 30 reading calls. R2 first wrote at 23 and R4 at 12, a median of about 27 against 11 last run. None reached its cap.
+  - grammar-tables-speech-dependents 2026-12-04: no effect, the rows units R1–R8 first wrote at calls 22–33 (median about 28), against about 27 last run. None reached its cap with nothing written.
 
 ### OPT-003 Brief warns on a rows unit with no engine-site probe
 
@@ -98,6 +100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
   - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
+  - grammar-tables-speech-dependents 2026-12-04: not exercised, no rows unit spent its cap reading engine code: all 8 had written by call 33.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -112,6 +115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
   - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
+  - grammar-tables-speech-dependents 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no `for`, `while` or `pgrep` wait loop in the 22 transcripts.
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -122,5 +126,42 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 120k weighted tokens per run whose planner uses an earlier batch's plan as a model
 - **Watch:** the planner's `git log` and `git show` calls for earlier plans: whether it runs the lookup command once per plan, and the tokens those calls cost
 - **Harm:** the planner reads earlier plans it did not need, or a lookup that finds nothing and starts a longer search than before
+- **Status:** trial
+- **Runs:**
+  - grammar-tables-speech-dependents 2026-12-04: helped, the planner ran one `git log --grep` and one `git show` for the one earlier plan (calls 10–12, one of them a retry after a missing `tmp/scratch`): about 30k, against ten searches (137k) before.
+
+### OPT-006 Workers know the stale-block noise in a scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `19ba4b2c`, `tips-from_grammar-tables-speech-dependents.md` #1
+- **Cause:** in a unit worktree, `verify --changed` failed `page readers` and `grammar rows` on stale generated blocks only, listed every judged page's `--prose` line as new (about 50), and nine workers spent 2 to 6 calls each digging through `tmp/logs/verify-last.log` for the two real lines (454k weighted tokens)
+- **Change:** `.claude/agents/worker.md`
+- **Expected:** about 350k weighted tokens per run whose rows units cite pages with generated blocks
+- **Watch:** in units with rows in `src/grammar/`, the calls after a `verify --changed` FAIL of 40 or more new lines: whether the worker runs the one `grep -n 'stale'` and reports the blocks, or still digs through the log
+- **Harm:** a worker that dismisses a real `page readers` or `grammar rows` failure as stale-block noise, so the full verify after the merge catches it
+- **Status:** trial
+- **Runs:**
+
+### OPT-007 Say the shell is zsh
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `3088d55b`, `tips-from_grammar-tables-speech-dependents.md` #2
+- **Cause:** an unquoted glob that matched nothing (`--include=*.ts`, `--exclude=*.test.ts`, an empty path glob) failed the whole command under zsh with `no matches found`, and the agent ran it again; 36 calls across 21 transcripts, 30 of them in workers (about 320k weighted tokens)
+- **Change:** `.claude/agents/worker.md`, `.claude/agents/conductor.md`
+- **Expected:** about 300k weighted tokens per run, the part in workers and conductors; the planner and plan checker do not read these files
+- **Watch:** `no matches found` failures in worker and conductor transcripts, against 30 in workers this run
+- **Harm:** workers that spend calls checking globs that would have matched, or quote a glob the shell must expand, so a command finds no files
+- **Status:** trial
+- **Runs:**
+
+### OPT-008 grammar-rows --page takes the page's file name with .md
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `1c4710ba`, `tips-from_grammar-tables-speech-dependents.md` #3
+- **Cause:** `grammar-rows --page` printed `0 ids` for a page name without `.md` or for a path, and the docs said only `PAGE`; the four survey workers spent 18 calls finding the form that works (about 150k weighted tokens)
+- **Change:** `docs/meta/grammar-tables.md`
+- **Expected:** about 150k weighted tokens per run with survey units
+- **Watch:** `grammar-rows --page` calls that print `0 ids` for a page with rows, and the calls a worker spends after one finding the right form
+- **Harm:** none expected; a worker that passes the file name with `.md` where a later fix of `runPage` wants another form
 - **Status:** trial
 - **Runs:**

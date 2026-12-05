@@ -637,11 +637,14 @@ export function enforceDirectiveRemarks(result: ParseResult): void {
 
 /**
  * `/w/` grades a reaction, never a call; a number cheer or a `/y/` span takes no describing words at all
- * (more-turn-words.md#describe-turn-word).
+ * (more-turn-words.md#describe-turn-word). The call half is the row `turnWordModifier`, a forbidden partner after the
+ * `/w/`: the `/w/` words of a call stand right before it, so the last one is the word before the call.
  */
-export function enforceTurnWordMods(left: LeftEdge): void {
+export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): void {
   left.vocativeAdjs?.forEach((mods, i) => {
-    if (mods.w) throw new ConstructionError("turnWordModifier", left.vocatives[i]!.raw);
+    const call = left.vocatives[i]!;
+    const w = mods.w?.at(-1);
+    if (w) enforceAfterRow("turnWordModifier", { word: w, after: call, detail: call.raw }, tables);
   });
   left.interjectionMods?.forEach((mods, i) => {
     const word = left.interjections[i]!;

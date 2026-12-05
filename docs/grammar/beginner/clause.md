@@ -6,7 +6,7 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #who-acts-and-the-action: 4 construction homes, 4 interpreter rows, 4 interpreter classes, 6 grammar row cites (src/grammar/)
+- #who-acts-and-the-action: 4 construction homes, 4 interpreter rows, 4 interpreter classes, 8 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 2 grammar row cites (src/grammar/)
 - #adjectives-ɡ: 2 construction homes, 1 interpreter row, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 5 grammar row cites (src/grammar/)
@@ -49,6 +49,21 @@ row token.content | word | allowed
   slot: *
   reads: structure | key lexReading:ordinary
   accept: zodozel vowurol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/speech/turns.ts)
+row sentence.sentence.leftEdge | placement | allowed
+  template: [sentence] turnWords:y+ body:…*
+  at: sentenceStart
+  reads: structure | key body:sentence
+  also cites: speech-moves.md#vocative
+  accept: yalazun.
+row sentence.sentence.edgeBody | placement | allowed
+  template: [sentence] turnWords:y+ body:…+
+  at: sentenceStart
+  reads: structure | key body:sentence
+  also cites: speech-moves.md#turn-y
+  accept: yol vowurol.
 -->
 
 To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`. The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way. With only a subject and a verb, the order is Subject – Verb. A period ends the statement, so these two words are already a whole sentence.

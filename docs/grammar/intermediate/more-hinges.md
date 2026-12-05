@@ -4,8 +4,10 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #result-hinge: 1 overlay row
-- #time-hinge-on-noun: 7 overlay rows
+- #result-hinge: 1 overlay row, 3 grammar row cites (src/grammar/)
+- #time-hinge-on-noun: 7 overlay rows, 10 grammar row cites (src/grammar/)
+- #intermediate-fix-it: 1 grammar row cite (src/grammar/)
+- #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-hinges.md
 -->
 
@@ -15,6 +17,15 @@ In Beginner a hinge word tied a dependent clause to the whole main sentence. Thi
 
 ### Result (*so … that*) {#result-hinge}
 <!-- Agent summary: *so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`, kept together at the end of the main sentence, same pair shape as *because*; the main sentence says how much (`welazem` on an adjective or an adverb) and the result is the sentence after `blarl`: `zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.` = Azozon walks so hastily that Alazun runs. The result really happened. No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.` = Azozon walks, so that Alazun runs; the running is claimed). A `bl-` noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows). `hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence. Near misses: `thovam` *so that* = only your aim, outcome not claimed (`zazozon welazem hadurom vowurol thovam blarl zalazun veruvol.`); `xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`). Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/dependents/hinges.ts)
+form hahom = so-result | no job | set overlay.clauseHinge
+row overlay.ahom.h | word | allowed
+  slot: h root ahom {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
+  also cites: more-hinges.md#result-hinge
+  accept: zazozon welazem gadamul hahom blarl zazozor vezuvel.
+-->
 
 English *so … that* ties a result to how much of something there is (*so tired that they sleep*), all in one sentence. In Ageben the main sentence says how much, and in the examples here it does that with the degree word `welazem` *very*. Then come the hinge **`hahom`** and the stand-in `blarl`, kept together at the end of the main sentence the way *because* and its `blarl` are, and the result is the sentence after `blarl`. (cue: same root as `ahol` *east*: east is the way things move on, and the result is what the first event led to)
 
@@ -79,6 +90,21 @@ The two differ in more than length. With `hahom` the result is part of one claim
 
 ### Time hinges on a noun {#time-hinge-on-noun}
 <!-- Agent summary: a time hinge with `g` in place of `h`, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner). `zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when). Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit; the thing's own purpose, held by no one's mind, vs `thovam` = your aim); both describe the noun, and an obstacle to the main event stays `thezem`. `gabam` has the root of `abal` backpack; `zabal` still = a backpack. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/dependents/hinges.ts)
+form gezem = although | no job | set overlay.clauseHinge
+form govam = so-that | no job | set overlay.clauseHinge
+row overlay.ezem.g | word | allowed
+  slot: g root ezem {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  also cites: more-hinges.md#time-hinge-on-noun
+  accept: zalazun dowurol gezem blozulul vayebel.
+row overlay.ovam.g | word | allowed
+  slot: g root ovam {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  also cites: more-hinges.md#time-hinge-on-noun
+  accept: zalazun dowurol govam bluvodal vayebel.
+-->
 
 English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g` as its first letter in place of `h`, and put it right after the noun for that thing. `g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.
 

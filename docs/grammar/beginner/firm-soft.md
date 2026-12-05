@@ -6,8 +6,9 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #firm-or-soft-act: 3 closed words, 1 canonical choice
-- #act-for-now: 4 closed words
+- #firm-or-soft-act: 3 closed words, 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #act-for-now: 4 closed words, 5 grammar row cites (src/grammar/)
+- #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- firm-soft.md
 -->
 
@@ -114,6 +115,14 @@ When there's no act word because the body defaults to a statement, the hook goes
 
 ### For now (`-r`) {#act-for-now}
 <!-- Agent summary: Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r` ≠ soft `-m`: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r` word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/turns.ts)
+row actFillAsk | word | closed
+  slot: act
+  decision: design-decisions.md#closed-root-endings
+  advice: Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`).
+  no spelling: the rule rejects a shape, so the row has no witness
+-->
 
 English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. In Ageben you put the third ending, `-r`, on the act word: you hold the act for now, and you expect to revisit it. The firm prohibition forbids outright:
 

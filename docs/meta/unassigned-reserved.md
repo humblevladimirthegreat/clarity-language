@@ -367,19 +367,29 @@ An **-r** grade on a closed root without its own **-r** would take away the live
 
 Source: [dependents.md](/stand-in-vowels#stand-in)
 
-- **closed (D-32):** a stand-in on `/ɡ/` (`garl`).
-- **closed (D-82):** a forward stand-in on `/x/` (`xarl`, `xorl`, `xerl`, `xurl`, and `xarm` … `xurm`). `/x/` marks no role, so the clause would have nowhere to sit; clause *and* is `xal` / `xan`. Parser: `standInClause`.
-- **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/h/` `/w/` `/th/` (`harth`, `tharn`) and on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition, and `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`. Parser: `standInRole`.
+<!-- generated:unassigned-rows dependents -->
+- **open:** The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says). Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). Spellings: `zazozon vowurol thezem blarl hwavul.`, `zazozon vowurol thahum blarl thevemem.`; parser: `dependentStanceOnly`. Row `dependentStanceOnly`.
+- **closed ([D-64](design-decisions.md)):** Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`). Spellings: `zazozon vowurol hovam blarl zalazun vehohel.`, `zazozon vowurol hovam blozulul.`; parser: `retiredPurposeHinge`. Row `retiredPurposeHinge`.
+- **closed ([D-76](design-decisions.md)):** *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*. Spellings: `zazozon vowurol hezem blalazun.`, `zazozon vowurol hezem blozulul.`; parser: `retiredDespiteHinge`. Row `retiredDespiteHinge`.
+- **closed ([D-32](design-decisions.md)):** For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `garl`, `garth`, `garm`, `garn`; parser: `standInRole`. Row `standInRole`.
+- **open:** Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition. For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `harth`, `tharn`, `warl`, `harl`, `thorm`, `hurm`, `worth`, `thern`; parser: `standInRole`. Row `reserved.standInRole.hwth`.
+- **closed ([D-82](design-decisions.md)):** For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`). Spellings: `xarl`, `xorl`, `xerl`, `xurl`, `xarm`, `xorm`, `xerm`, `xurm`; parser: `standInClause`. Row `standInClause`.
+<!-- /generated -->
+
+- **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`.
 - **open:** **-x** on a stand-in. A stand-in stands for what a sentence says, which is not a group.
-- **open:** a stance-only dependent (`dependentStanceOnly`): the sentence after a stand-in needs a noun or a verb, except a lone sake word. A lone stance there adds nothing: `thezem blarl hwavul` says what `uom hwuvul` says.
+- **closed (D-64):** a letterless same-role `ovam` (`zazozon ovam vowurol.`). Purpose is `thovam`.
 
 ## Sentence linkers (`/x/`)
 
 Source: [dependents.md](/sentence-linkers#sentence-linkers)
 
+<!-- generated:unassigned-rows dependents -->
+- **open:** A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`). Spellings: `zalazun veruvol. xezem.`, `zalazun veruvol. xrodol.`; parser: `linkerAlone`. Row `linkerAlone`.
+- **closed ([D-90](design-decisions.md)):** Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`. Spellings: `zazozon vowurol. xen zazozor veruvol.`, `zazozon vowurol. xaen zazozor veruvol.`; parser: `choiceJoinOpens`. Row `choiceJoinOpens`.
+<!-- /generated -->
+
 - **closed (D-32):** a linker and a topic word in one sentence (`xezem xazozon …`).
-- **closed (D-90):** `xen` or `xaen` at the start of a sentence (`zazozon vowurol. xen zazozor veruvol.`). A finished, asserted sentence can't become one of two options; join the clauses in one sentence. Parser: `choiceJoinOpens`.
-- **open:** a linker with no clause after it (`xezem.`, a numbered point `xrodol.`). A linker joins the last sentence to the one it starts, so alone it links to nothing; *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Parser: `linkerAlone`.
 - **open:** firm **-l** on *meanwhile* (`xugorol`), *next* (`xevewol`), and *by the way* (`xavedal`). Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and *meanwhile*, *next* and *by the way* claim no such link. The parser rejects them.
 
 ## Turn words (`/y/`)
@@ -391,16 +401,20 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed ([D-77](design-decisions.md)):** An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`). Spellings: `yol vowurol thugem.`, `yol vowurol thevum.`, `yom vowurol thubom.`, `yur vowurol theyom.`, `yol vowurol thanam.`, `yul vowurol thabem.`, `yor vowurol thugel.`; parser: `directiveChannel`. Row `directiveChannel`.
 <!-- /generated -->
 
-- **closed (closed-root endings):** act and polar series with **-n** (`yan` / `yen` / `yon` / `yun`, `yaon` / …). On `/y/`, **-n** calls someone. Parser: `turnSeriesCall`.
-- **closed (D-59):** a third opening act word (`yul yul yul`), and anything between two [stacked act words](/more-turn-words#stacked-acts) (`yel al yol`).
-- **closed (closed-root endings):** a fill-ask blank for the act itself (*are you asking or telling?*). `yar` / `yer` / `yor` / `yur` are the [for-now acts](/firm-soft#act-for-now).
+<!-- generated:unassigned-rows speech -->
+- **closed ([closed root endings](design-decisions.md#closed-root-endings)):** On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`. Spellings: `yan.`, `yen.`, `yon.`, `yun.`, `yaon.`; parser: `turnSeriesCall`. Row `turnSeriesCall`.
+- **closed ([closed root endings](design-decisions.md#closed-root-endings)):** Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`). No spelling: the rule rejects a shape. Row `actFillAsk`.
+- **open:** The person called is not more or less called. Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`). Spellings: `welazem yalazun.`; parser: `turnWordModifier`. Row `turnWordModifier`.
+- **open:** A number cheer already carries its own size, and a span's inside is not graded. Leave a number cheer or a `/y/` span bare. Spellings: `yrawagel gelazem.`, `glolamam yrawagel.`, `welazem yrawagel.`, `welazem y<abc>.`, `y<abc> gelazem.`; parser: `turnWordModifier`. Row `reserved.turnWordModifier.numberOrSpan`.
+- **open:** Firm and soft already grade the act, and the polar word has its own strengths. Grade the act with its ending (`yom`, `yor`), not with `/w/`. Spellings: `welazem yel zazozon vowurol.`, `welazem yaol.`; parser: `turnMidSentence`. Row `reserved.wOnActOrPolar`.
+- **closed ([D-59](design-decisions.md)):** Put nothing between the two act words; a call, a reaction or a hook goes before the first. Spellings: `yel al yol zazozon vowurol.`; parser: `turnMidSentence`. Row `reserved.betweenStackedActs`.
+<!-- /generated -->
+
+- **closed (D-59):** a third opening act word (`yul yul yul`).
 - **closed (D-31):** a polar word before an act word, or two polar words in a row; a topic-only question.
 - **open:** a check-back with a body after it (`yol yael zazozon vowurol.`). The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one. Parser: `checkBackBody`.
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
 - **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
-- **open:** `/w/` on a call (`welazem yalazun`). The person called is not more or less called. Parser: `turnWordModifier`.
-- **open:** `/w/` on an act word or a polar word (`welazem yel`). Firm / soft already grades the act, and the polar particle has its own strengths. The parser rejects them.
-- **open:** `gl-`, `/ɡ/`, or `/w/` on a number cheer or a `/y/` span (`yrawagel gelazem`, `y<…> gelazem`). A number cheer already carries its own size, and a span's inside is not graded. Parser: `turnWordModifier`.
 - **open:** a mention or an aside under `/y/` (`ySpanType`). A mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
 
 ## Spans
@@ -442,8 +456,6 @@ Source: [clause.md](/clause)
 
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
-- **closed (D-64):** `/h/` on the goal root with **-m** (`hovam`), as the purpose hinge or anything else, and a letterless same-role `ovam`. Purpose is `thovam`. Parser: `retiredPurposeHinge`.
-- **closed (D-76):** `/h/` `hezem` + a `bl-` noun (`zazozon vowurol hezem blalazun.`). `hezem blarl` is *whereas*, and *despite* is `thezem` + a `bl-` noun. Parser: `retiredDespiteHinge`.
 - **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a turn after a statement, question or prohibition word or a call (`yal azozon.`, `yel azozon.`, `yul azozon.`, `yalazun azozon.`). Parser: `citationInClause`.
 - **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
 - **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
@@ -461,9 +473,13 @@ Source: [clause.md](/clause)
 
 Source: [speech-moves.md](/tone-marks#showing-your-tone), [intention.md](/can-and-cant#ability)
 
+<!-- generated:unassigned-rows speech -->
+- **closed ([D-23](design-decisions.md)):** Write a mark at most twice. Spellings: `!!! zazozon vowurol.`, `zazozon ???dodozel vayebel.`, `! ! zazozon vowurol.`; parser: `toneStack`. Row `toneStack`.
+- **closed ([D-23](design-decisions.md)):** Use one of `! ? % & ;`. Spellings: `~zazozon vowurol.`; parser: no word. Row `reserved.toneTilde`.
+- **open:** A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation. Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation. No spelling: the rule rejects a shape. Row `reserved.newToneMark`.
+<!-- /generated -->
+
 - **open:** stacked vowels after ability **x** (`xua`, …) and after sake **th** as a second stance (`guwathaol`). Not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence (polar `oe` is *decline to answer*), and *can again* is `xa` plus a sentence. Label reach uses those stacks ([predication](/label-seams#reach-stacks)). Stacked feeling urges still come after the horizon letter (`guwathamel`). The parser rejects a stacked sake stance and stacked ability.
-- **open:** a new tone mark (whisper, sarcasm, …). No voice job is left: `;` `%` `?` already cover quiet, sarcasm and hesitation.
-- **closed (D-23):** `~` as a tone mark, and a third copy of a mark (`!!!`).
 
 ## Phonology
 

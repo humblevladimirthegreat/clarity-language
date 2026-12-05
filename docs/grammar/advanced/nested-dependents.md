@@ -3,6 +3,10 @@ band: advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #nested-dependents: 2 grammar row cites (src/grammar/)
+- #advanced-english-to-ageben: 2 grammar row cites (src/grammar/)
+- #advanced-what-changes: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- nested-dependents.md
 -->
 

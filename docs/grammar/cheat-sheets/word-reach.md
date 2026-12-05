@@ -23,13 +23,13 @@ When two words both reach the whole clause, the earlier one covers the later one
 | Word | Rule | Taught in | Stage |
 |------|------|-----------|-------|
 | The act word; a stance word; a *because* or *if* hinge; *not*; MIRATIVE; your attitude; a sake word on the clause; *contrary to* with its stance; a say word; a want, plan, decision, or try; *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; NOTIONAL; a restrictor; an *every* phrase or a newly mentioned noun | The earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
+| A doubled act word | Its order with the act word changes nothing | [Doubling an act word](/more-turn-words#doubled-act) | I |
 | A greeting | Claims nothing: it takes no carried frame and ends none | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A call | Changes nothing claimed, so its place changes nothing | [Call someone (/y/ + name)](/speech-moves#vocative) | B |
 | A stance word | A holder named on the word covers it, by the word's shape | [What belongs to the holder](/holder#what-the-holder-covers) | I |
 | A channel | Its order with your attitude or MIRATIVE changes nothing | [Evidence clause (blarl)](/evidentiality#evidence-clause) | I |
 | A channel | Covers a *because* or *if* hinge, wherever it sits | [Evidence clause (blarl)](/evidentiality#evidence-clause), [How things work, and definitions](/usually-vs-must#how-things-work) | A |
 | MIRATIVE | A remark: stays yours and outside what is asked | [It turns out (themem)](/mirative#mirative) | I |
-| Your attitude | A remark: stays yours and outside what is asked | [Hopefully and other attitudes](/feelings#speaker-attitude) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -39,6 +39,7 @@ When two words both reach the whole clause, the earlier one covers the later one
 <!-- generated: scope-profiles skip=8 -->
 | Word | Rule | Taught in | Stage |
 |------|------|-----------|-------|
+| Your attitude | A remark: stays yours and outside what is asked | [Hopefully and other attitudes](/feelings#speaker-attitude) | I |
 | Your attitude | Stays yours under a holder | [What belongs to the holder](/holder#what-the-holder-covers) | I |
 | Your attitude | Stays yours, outside a carried frame | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A sake word on the clause | A remark: stays yours and outside what is asked | [Whose stake](/for-a-sake#whose-stake) | I |

@@ -1,0 +1,176 @@
+// The rows of the stand-in part of dependents.md and nested-dependents.md (the dependents family): stand-ins and dependent clauses; what the engines do today (filled in P3 of
+// grammar-tables-speech-dependents).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/dependents/stand-ins.ts",
+  constructions: [
+    // ---- the stand-in word (lexer token `standIn`; classify.ts reads it `lexReading:standIn`) ----
+    // The token and the reading cover `-rl` and `-rm`; a back (`-rth`) or named (`-rn`) stand-in is its own reading
+    // (stand-in-vowels.md, stand-in-roles.md).
+    {
+      id: "token.standIn",
+      shape: "word",
+      slots: [{ endings: ["rl", "rm"] }],
+      reads: { class: "link", classKey: "lexReading:standIn" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
+      ],
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vowurol thahum blarl zalazun veruvol."],
+      reject: [],
+    },
+    {
+      id: "word.reading.standIn",
+      shape: "word",
+      slots: [{ endings: ["rl", "rm"] }],
+      reads: { class: "link", classKey: "lexReading:standIn" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
+      ],
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol."],
+      reject: [],
+    },
+    {
+      id: "word.ending.rl",
+      shape: "word",
+      slots: [{ endings: ["rl"] }],
+      reads: { class: "link", classKey: "ending:rl" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
+      ],
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vowurol thahum blarl zalazun veruvol."],
+      reject: [],
+    },
+    // The stand-in's vowel says what kind of content it is. `standIn.o` and `standIn.u` are stand-in-vowels.md's
+    // (`stand-in-vowels.ts`), so the two here are written out rather than a set row over `parser.STAND_IN_CONSTRUCTIONS`.
+    {
+      id: "standIn.a",
+      shape: "word",
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "a" }],
+      reads: { class: "link", classKey: "lexReading:standIn" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },
+      ],
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel darl zalazun vowurol.", "zazozon vowurol thahum blarl zalazun veruvol."],
+      reject: [],
+    },
+    {
+      id: "standIn.e",
+      shape: "word",
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
+      reads: { class: "link", classKey: "lexReading:standIn" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },
+        { anchor: "dependents.md#beginner-pick-one", quote: "*Whether* leaves a yes-or-no open, so the stand-in takes **`e`**; `darl` would be *sees that Azozon runs*." },
+      ],
+      accept: ["zazozon vayebel derl zalazun vowurol."],
+      reject: [],
+      differ: [["zazozon vayebel darl zalazun vowurol.", "zazozon vayebel derl zalazun vowurol."]],
+    },
+
+    // ---- where the stand-in sits (classes.ts reads `hUnitRule.Odo` and `npPackage.Odo` as `slot:dependent`) ----
+    // The stand-in as a noun of the main sentence (`darl`, `barl`, and the named `darn`): one word in its role, never on
+    // a noun (`dodozel darl` is two `/d/` nouns, which the joins rule rejects).
+    {
+      id: "sentence.npPackage.Odo",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "standIn", slot: { endings: ["rl", "rm", "rn"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "slot:dependent" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
+        { anchor: "dependents.md#dependent-clauses", quote: "Word order is free, so you can always arrange the other words to leave `darl` at the end: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." },
+        { anchor: "dependents.md#dependent-clauses", quote: "**Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun." },
+      ],
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol."],
+      reject: ["zazozon vayebel dodozel darl zodozel veruvol."],
+      same: [["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon balazun vezuyol darl zodozel veruvol."]],
+    },
+    // The stand-in hosted on an `/h/` or `/th/` hinge (`thahum blarl`); the engine also reads the grounds after a
+    // channel's offset as this construction, which no slot here says (run-state R5, Fields).
+    {
+      id: "sentence.hUnitRule.Odo",
+      shape: "placement",
+      placement: {
+        scope: "word",
+        positions: [
+          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
+          { name: "standIn", slot: { letters: ["b"], endings: ["rl", "rm"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "slot:dependent" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
+        { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
+      ],
+      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zazozon vozuyel herom blarl zalazun vowurol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
+      reject: [],
+    },
+    // A stand-in after a host is `blarl` (or the host's own stand-in), on a listed hinge, a grounds channel, likeness
+    // `hewem` or an `/h/` hooked join (`enforceHostedStandIn`, and `enforceZone` for a stand-in after `uom` + stance,
+    // src/parse/enforce-structure.ts). The host kinds are no parser set, so the rule stays the predicate (run-state R5,
+    // Fields).
+    {
+      id: "standInHost",
+      shape: "predicate",
+      rejection: "standInHost",
+      predicate: "enforceHostedStandIn",
+      slots: [{ letters: ["h", "th"] }, { endings: ["rl", "rm"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
+        { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
+      ],
+      accept: ["zazozon vowurol thahum blarl zalazun veruvol.", "zodozel vezuvel hewem blarl zalazun vowurol."],
+      reject: ["zazozon vowurol thahum darl zalazun veruvol.", "zodozel vezuvel hewem darl zalazun vowurol."],
+    },
+
+    // ---- reservation rows ----
+    // The hand entry of unassigned-reserved.md § Stand-ins and dependents (`enforceDependentContent`,
+    // enforce-structure.ts): every unit of the dependent an `/h/` unit, except a lone sake word. No scope names the
+    // dependent clause, so the rule stays the predicate (run-state R5, Fields).
+    {
+      id: "dependentStanceOnly",
+      shape: "predicate",
+      rejection: "dependentStanceOnly",
+      predicate: "enforceDependentContent",
+      slots: [{ letters: ["b"], endings: ["rl", "rm"] }, { letters: ["th", "h"] }],
+      status: "open",
+      note: "The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says).",
+      advice: "Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).",
+      cite: { anchor: "dependents.md#hinges", quote: "A stance word by itself doesn't fill it: `thahum blarl` followed by `thevemem` and nothing else isn't a sentence." },
+      accept: ["zalazun vehohel thahum blarl thevemem zazozon vowurol.", "zazozon vowurol thahum blarl."],
+      reject: ["zazozon vowurol thezem blarl hwavul.", "zazozon vowurol thahum blarl thevemem."],
+    },
+  ],
+  prose: {
+    judged: ["dependents.md", "nested-dependents.md"],
+    noise: [
+      { anchor: "dependents.md#which-noun", quote: "Ageben has no such word.", why: "says English *who / that / which* has no one-word match; no form is ruled out" },
+      { anchor: "dependents.md#which-noun", quote: "You need the second sentence only when the description is a clause.", why: "advice on translating an English description; a one-word one is an adjective (clause.md)" },
+      { anchor: "dependents.md#dependent-clauses", quote: "After `derl` the inner sentence is question-like, because it leaves a yes or no open.", why: "the reading of `derl` (`standIn.e`); no form is ruled out" },
+      { anchor: "dependents.md#dependent-clauses", quote: "The inner sentence only fills a role.", why: "the scope of the main sentence's act and stance words, a reading; no form is ruled out" },
+      { anchor: "nested-dependents.md#nested-dependents", quote: "The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.", why: "*only if* names a hinge; no form is ruled out" },
+      { anchor: "nested-dependents.md#nested-dependents", quote: "The same holds for a stand-in with no hinge.", why: "*no* names a plain stand-in; no form is ruled out" },
+      { anchor: "nested-dependents.md#advanced-english-to-ageben", quote: "*Ahelan sits only if Azozon finds the coat because Alazun sees the shirt.*", why: "a practice sentence in English; *only if* is its meaning" },
+      { anchor: "nested-dependents.md#advanced-english-to-ageben", quote: "z-Ahelan | v-sit | [th-only-if | bl-that-clause] | z-Azozon | d-coat | v-find | [th-because | bl-that-clause] | z-Alazun | d-shirt | v-see", why: "a gloss line; *only-if* is a gloss" },
+      { anchor: "nested-dependents.md#advanced-what-changes", quote: "z-Azozon | v-wait | [th-because | bl-that-clause] | z-Alazun | d-shirt | v-find | [th-only-if | bl-that-clause] | z-Ahelan | d-basket | v-lift", why: "a gloss line; *only-if* is a gloss" },
+      { anchor: "nested-dependents.md#advanced-what-changes", quote: "The second: Alazun finds the shirt only if Ahelan lifts the basket, with no claim that Ahelan does.", why: "the meaning of a practice answer; no form is ruled out" },
+    ],
+    pending: [],
+  },
+} satisfies GrammarFile;

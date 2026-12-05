@@ -220,19 +220,16 @@ function enforceNameInstance(word: LexWord, slots: WordSlots): void {
   }
 }
 
-/** A stand-in fills a `/z/` `/d/` `/b/` slot; `/v/` has the verbal dependents (dependents.md § Stand-in vowels). */
-function enforceStandInRole(word: LexWord): void {
-  const family = word.family;
-  if (family.kind !== "joinMarker" || family.series.length !== 1 || !"aoeu".includes(family.series)) return;
-  if (!["rl", "rm", "rth", "rn"].includes(word.ending ?? "")) return;
-  if (["g", "h", "w", "th"].includes(word.pos ?? "")) throw new ConstructionError("standInRole", word.raw);
-}
-
-/** `/x/` marks no role, so a `-rl` / `-rm` stand-in on it gives its clause nowhere to sit (stand-in-vowels.md#stand-in). */
-function enforceClauseStandIn(word: LexWord): void {
-  const family = word.family;
-  if (word.pos !== "x" || family.kind !== "joinMarker" || family.hook || family.series.length !== 1 || !"aoeu".includes(family.series)) return;
-  if (word.ending === "rl" || word.ending === "rm") throw new ConstructionError("standInClause", word.raw);
+/**
+ * A stand-in fills a `/z/` `/d/` `/b/` slot, never `/ɡ/` `/h/` `/w/` `/th/` (row `standInRole` and its open half
+ * `reserved.standInRole.hwth`); `/x/` marks no role, so it takes no `-rl` / `-rm` stand-in (row `standInClause`,
+ * stand-in-vowels.md#stand-in). A hooked `/x/` join is no stand-in, which the row's slot does not say.
+ */
+function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
+  enforceWordRow("standInRole", word, tables);
+  enforceWordRow("reserved.standInRole.hwth", word, tables);
+  if (word.family.kind === "joinMarker" && word.family.hook) return;
+  enforceWordRow("standInClause", word, tables);
 }
 
 /**
@@ -333,8 +330,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceNameInstance(word, slots);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
   enforceWordRow("stackedJoinResume", word, tables);
-  enforceStandInRole(word);
-  enforceClauseStandIn(word);
+  enforceStandIn(word, tables);
   enforceWordRow("sequenceSeries", word, tables);
   enforceWordRow("stanceJoinNamed", word, tables);
   if (family.kind === "x" && family.xFamily === "sake") {

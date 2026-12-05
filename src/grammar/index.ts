@@ -2,6 +2,10 @@
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
 import { grammar as clauseCore } from "./clause/core.js";
 import { grammar as clauseModifiers } from "./clause/modifiers.js";
+import { grammar as dependentsHinges } from "./dependents/hinges.js";
+import { grammar as dependentsLinkers } from "./dependents/linkers.js";
+import { grammar as dependentsStandInVowels } from "./dependents/stand-in-vowels.js";
+import { grammar as dependentsStandIns } from "./dependents/stand-ins.js";
 import { grammar as endings } from "./endings.js";
 import { grammar as everyProgram } from "./every-program.js";
 import { grammar as hinge } from "./hinge.js";
@@ -26,6 +30,10 @@ import { grammar as numericPrefixes } from "./numeric-prefixes.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
+import { grammar as speechFrames } from "./speech/frames.js";
+import { grammar as speechMoreTurns } from "./speech/more-turns.js";
+import { grammar as speechTone } from "./speech/tone.js";
+import { grammar as speechTurns } from "./speech/turns.js";
 import type { GrammarFile } from "./types.js";
 
 export const GRAMMAR_FILES: readonly GrammarFile[] = [
@@ -55,4 +63,12 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   endings,
   clauseCore,
   clauseModifiers,
+  speechTurns,
+  speechMoreTurns,
+  speechTone,
+  speechFrames,
+  dependentsStandIns,
+  dependentsHinges,
+  dependentsLinkers,
+  dependentsStandInVowels,
 ];

@@ -172,7 +172,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       enforceHandDepthChannel(body.clause.units);
     }
     enforceForcePair(left);
-    enforceTurnWordMods(left);
+    enforceTurnWordMods(left, tables);
   }
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };
   visitResult(result, structureVisitor(tables, places));

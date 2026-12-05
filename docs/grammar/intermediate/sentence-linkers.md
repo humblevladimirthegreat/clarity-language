@@ -6,10 +6,11 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #continue-x-overview: 1 rejection
+- #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
 - #continue-x: 1 canonical choice
-- #past-a-period: 6 discourse slot cells, 1 canonical choice
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter row, 1 interpreter class, 3 discourse slot cells, 1 canonical choice
+- #past-a-period: 6 discourse slot cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter row, 1 interpreter class, 3 discourse slot cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
 
@@ -20,6 +21,16 @@ This page shows how one sentence connects to the next. The first section lists w
 ### Continue (`/x/`): overview
 <a id="continue-x"></a>
 <!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence; `xan` / `xun` may also start a sentence, linking it to the one before like a linker (`zazozon vehohel. xan zazozor vowurol.`); `xen` may not (a finished, asserted sentence can't become one of two options: join the clauses in one sentence, `zazozon vowurol xen zazozor veruvol.`). Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/dependents/linkers.ts)
+row choiceJoinOpens | predicate | closed | rejects choiceJoinOpens
+  predicate: enforceResult (kept as code)
+  decision: D-90
+  advice: Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`
+  also cites: sentence-linkers.md#continue-x-overview
+  accept: zazozon vowurol xen zazozor veruvol.
+  reject: zazozon vowurol. xen zazozor veruvol.
+-->
 
 In Beginner, an `/x/` word continued the speech move you had already started, and the ending on a content word said how to take the word's meaning. On an `/x/` word the ending also says what the word does, together with the root. An `/x/` word does one of four things:
 
@@ -139,6 +150,37 @@ A [stand-in](/dependents#dependent-clauses) is the word that holds the place of 
 
 ### Sentence linkers {#sentence-linkers}
 <!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (same settled-to-passing scale as MAY endings: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word sets the topic (`-l` / `-m` / `-n` introduce and keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker = resume, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, `-r` = plain topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`yem xevewom zawan vowurol.`, `yel xavedam zawan vebal.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/speech/turns.ts)
+row sentence.bodyClause.Linker | placement | allowed
+  template: [sentence] linker:linker body:…+
+  at: sentenceStart
+  reads: link | key unit:linker
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x
+  accept: zodozel vowurol. xahom zogozel veruvol.
+row token.linker | word | allowed
+  slot: linker
+  reads: link | key unit:linker
+  also cites: speech-moves.md#continue-x
+  accept: zodozel vowurol. xahom zogozel veruvol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/dependents/linkers.ts)
+row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
+  slot: linker
+  predicate: enforceTokens (kept as code)
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
+  accept: zalazun veruvol. xezem zazozon vowurol.
+  reject: zazozon xezem vowurol.
+row linkerAlone | predicate | open | rejects linkerAlone
+  slot: linker
+  predicate: enforceResult (kept as code)
+  note: A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own.
+  advice: Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`).
+  also cites: sentence-linkers.md#sentence-linkers
+  accept: zalazun veruvol. xevewom.
+  reject: zalazun veruvol. xezem.
+-->
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you choose says how the next claim relates to the last one.
 
