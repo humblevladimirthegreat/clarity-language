@@ -334,12 +334,29 @@
       "id": "grammar-tables-predication-questions",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The predication, questions and fill-ask roles families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: predication, label-seams, label-reach, questions, polar-inventory, fill-ask-roles, fill-ask-jobs.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "ff1bc0e0-2d18-44db-9f0c-94e7ac03f86d",
         "340d9fe2-ed31-4b95-ab73-fa755f7dd22b",
-        "cc1b1e64-b941-450d-b9f0-816063a727f4"
-      ]
+        "cc1b1e64-b941-450d-b9f0-816063a727f4",
+        "c89aa279-0181-4dd7-abeb-258c99eb83d5",
+        "24c17a0a-cb2a-4d61-9629-8a5e278bf8a9",
+        "2936e4c9-f650-4846-b927-0c6e2f83a579"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 1
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-spans-causation",
