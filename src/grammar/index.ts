@@ -60,6 +60,7 @@ import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
 import { grammar as rolesCore } from "./roles/core.js";
 import { grammar as rolesParts } from "./roles/parts.js";
+import { grammar as reviews } from "./reviews.js";
 import { grammar as restrictorsCore } from "./restrictors/core.js";
 import { grammar as restrictorsOccasions } from "./restrictors/occasions.js";
 import { grammar as sakesBars } from "./sakes/bars.js";
@@ -74,6 +75,7 @@ import { grammar as spansIslands } from "./spans/islands.js";
 import { grammar as spansWords } from "./spans/words.js";
 import { grammar as topic } from "./topic.js";
 import type { GrammarFile } from "./types.js";
+import { grammar as wordReach } from "./word-reach.js";
 
 export const GRAMMAR_FILES: readonly GrammarFile[] = [
   joinRelations,
@@ -149,4 +151,6 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   feelingsCore,
   feelingsMore,
   topic,
+  wordReach,
+  reviews,
 ];
