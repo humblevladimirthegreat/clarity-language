@@ -33,7 +33,7 @@ import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { loadSoundNames, SOUND_NAME_FILE } from "../src/sound-names.js";
 import { parseWordSlotsCsv, WORD_SLOTS_FILE } from "../src/parse/word-slots.js";
 import { FAMILY_TERMS } from "../src/interpret/inspect-notes.js";
-import { CONSTRUCTIONS, REJECTIONS } from "../src/parse/constructions.js";
+import { CONSTRUCTIONS, REJECTIONS } from "../src/grammar/registry.js";
 import { FRAME_KEYS, PAIR_ROWS } from "../src/parse/scope.js";
 import { boundaryCells } from "../src/parse/boundaries.js";
 import { DISCOURSE_SLOTS, slotCells } from "../src/parse/discourse-slots.js";
@@ -98,6 +98,8 @@ const REGISTRIES: readonly Registry[] = [
 
 /** Files that hold a registry this script reads (repo-relative). */
 const READ_FILES = new Set([
+  "src/grammar/registry.ts",
+  // The hand registry the rows replace, read by nothing here: this line goes when the file is deleted.
   "src/parse/constructions.ts",
   "data/closed-words.csv",
   "data/lexicon-overlays.csv",
@@ -294,8 +296,8 @@ function profileAnchors(value: unknown): string[] {
 
 function registryRefs(): RegistryRef[] {
   const refs: (RegistryRef | undefined)[] = [];
-  for (const [id, entry] of CONSTRUCTIONS) refs.push(anchorRef("constructions", entry.anchor, `constructions.ts ${id}`));
-  for (const [id, entry] of Object.entries(REJECTIONS)) refs.push(anchorRef("rejections", entry.anchor, `constructions.ts REJECTIONS.${id}`));
+  for (const [id, entry] of CONSTRUCTIONS) refs.push(anchorRef("constructions", entry.anchor, `registry.ts CONSTRUCTIONS ${id}`));
+  for (const [id, entry] of Object.entries(REJECTIONS)) refs.push(anchorRef("rejections", entry.anchor, `registry.ts REJECTIONS.${id}`));
   for (const w of loadClosedWords()) refs.push(anchorRef("closed-words", w.anchor, `closed-words.csv ${w.form}`));
   for (const o of parseOverlayCsv(readData("lexicon-overlays.csv"))) {
     refs.push(anchorRef("overlays", o.anchor, `lexicon-overlays.csv ${o.senseForm}.${o.pos}`));

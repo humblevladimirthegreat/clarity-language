@@ -50,7 +50,7 @@ import {
   WORD_PLURAL_CONSTRUCTIONS,
   WORD_READING_CONSTRUCTIONS,
   WORD_XFAMILY_CONSTRUCTIONS,
-} from "../src/parse/constructions.js";
+} from "../src/parse/construction-sets.js";
 import { ENDINGS } from "../src/parse/gloss-inverse.js";
 import { EXTRA_NOUN_HOOKS } from "../src/parse/hook-compounds.js";
 import { HOOK_JOBS, SPAN_ENDPOINT_KIND, SPAN_VOWELS } from "../src/parse/hook-jobs.js";

@@ -94,7 +94,7 @@ import { BANDS, pageSections, type Band } from "../src/lint/learning-order.js";
 import { grammarPath } from "../src/english-helper/cues.js";
 import { practiceItems } from "../src/lint/practice-items.js";
 import { docExamples, examplePair, loadPromptContext, tableExamples } from "../src/parse/llm-examples.js";
-import { constructionRegistry } from "../src/parse/constructions.js";
+import { constructionRegistry } from "../src/grammar/registry.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { clip } from "./lib/build-output.ts";
