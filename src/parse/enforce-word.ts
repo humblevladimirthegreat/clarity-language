@@ -288,10 +288,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x.
   if (word.plural && word.pos && !holder && !topic) enforceWordRow("pluralOnPos", word, tables);
   const stemRoot = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
-  const nounish = word.pos === "z" || word.pos === "d" || word.pos === "b" || word.pos === "x";
-  if (nounish && stemRoot === CLOSED.star && (word.ending === "r" || (word.ending === "n" && word.pos === "x"))) {
-    throw new ConstructionError("topicOfTopic", word.raw);
-  }
+  enforceWordRow("topicOfTopic", word, tables);
   if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
   enforceWordRow("holderHost", word, tables);
