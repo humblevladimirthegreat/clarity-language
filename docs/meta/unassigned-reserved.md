@@ -35,6 +35,20 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-41](design-decisions.md)):** A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`). Spellings: `zazozon thugem throdol vowurol.`, `zazozon thugel throdol vowurol.`; parser: `handDepthChannel`. Row `handDepthChannel.live`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows numbers -->
+- **open:** Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable. A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative. Spellings: `zazozon zol wragel gelazem.`, `zazozon zol wrugel gelazem.`, `zazozon zol wregel gelazem.`, `zazozon zol w+3 gelazem.`, `zanal wragel gelazem vuzuvem.`; parser: `degreeNumber`. Row `number.reserved.degreeCount`.
+- **open:** No learner reaches for these: English never says *the first biggest* or counts a scale from the end. First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`. Spellings: `zazozon zol wruodol gelazem.`, `zazozon zol wrobal gelazem.`; parser: `degreeNumber`. Row `number.reserved.degreeRank`.
+- **open:** A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading. Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure. Spellings: `zalazun vowurol thrudol.`, `zalazun vowurol th-70.`; parser: `stanceNumber`. Row `number.reserved.stanceMinus`.
+- **open:** An end-relative count of tellers has no guessable reading. Count the hands from 2 (`throdol`). Spellings: `zalazun vowurol thruodol.`, `zalazun vowurol th#-2.`, `zalazun vowurol thruol.`; parser: `stanceNumber`. Row `number.reserved.stanceFromEnd`.
+- **open:** No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words. Write a count and a rank as two number words. Spellings: `zazozon dogozelx grazal graobal vayebel.`; parser: no word. Row `number.reserved.stackRao`.
+- **open:** No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words. Write a count and a rank as two number words. Spellings: `zazozon dogozelx grazal graebal vayebel.`; parser: no word. Row `number.reserved.stackRae`.
+- **closed ([D-52](design-decisions.md)):** Open an exponent with `wa` or `wu` (`grawagel`). Spellings: `zazozon grawogel vayebel.`; parser: no word. Row `number.reserved.wo`.
+- **closed ([D-52](design-decisions.md)):** Open an exponent with `wa` or `wu` (`grawagel`). Spellings: `zazozon grawegel vayebel.`; parser: no word. Row `number.reserved.we`.
+- **closed ([D-91](design-decisions.md)):** For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`). Spellings: `zogozelx g+1,5 vuzuvem.`, `zogozelx g-1,5 vuzuvem.`; parser: `thousandsGroup`. Row `number.reserved.shortGroup`.
+- **open:** Counting from the end flips which landmark the form points at, so no reading is guessable. Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`). Spellings: `zazozon gruowal vayebel.`, `zazozon gruowul vayebel.`, `zazozon g#-e vayebel.`, `zazozon g~#-e- vayebel.`, `yruowul.`, `vruomowal.`, `zazozon gruowamol vayebel.`, `zazozon g#-e3 vayebel.`, `zazozon gruobawal vayebel.`; parser: `specialValueMarker`. Row `number.reserved.fromEndSpecial`.
+- **open:** Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`. Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`). Spellings: `xruowal zazozon vayebel.`, `x#-e zazozon vayebel.`; parser: `specialValueMarker`. Row `number.reserved.discourseFromEnd`.
+<!-- /generated -->
+
 ### `w` + `o` / `e` in a number body
 
 - **closed (D-52):** `wo` in a number body. It is a hard confusion pair with digit 6 `vo`.
