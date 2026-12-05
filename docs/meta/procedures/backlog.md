@@ -1,6 +1,6 @@
 # Backlog (editors)
 
-How to write and keep the **product backlog**, the one queue of work the runner takes stories from: the story files, `queue.json` and its standing requests, the priorities that rank epics and stories, how `npm run backlog -- next` picks the next story, and the refinement sitting that keeps it all current. Read this page before you write or edit a story, change a priority or a standing request, or sit down with the user to refine the backlog. Running the stories is [queues.md](queues.md)'s; turning an idea into an epic is [planning.md](planning.md)'s.
+How to write and keep the **product backlog**, the one queue of work the runner takes stories from: the story files, `queue.json`, the priorities that rank epics and stories and who may set them, how `npm run backlog -- next` picks the next story, the standing epics that write their own stories, and the refinement sitting that keeps it all current. Read this page before you write or edit a story, change a priority, write a standing epic, or sit down with the user to refine the backlog. Running the stories is [queues.md](queues.md)'s; turning an idea into an epic is [planning.md](planning.md)'s.
 
 ## Stories
 <a id="stories"></a>
@@ -32,6 +32,7 @@ The script writes the block as JSON indented two spaces. Write it the same way b
 - **`priority`** is a number, lower first. Decimals are allowed, so `1.5` slots between `1` and `2` with no renumbering. In an epic it ranks the story among that epic's stories only; for a lone story it ranks the story among the epics and the other lone stories. `null` means the story is not ready yet ([no priority](#no-priority-not-ready)).
 - **`size`** is the forecast in phases. Refinement compares it with what the story spent.
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
+- **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](#standing-epics)).
 
 A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it.
 
@@ -47,7 +48,7 @@ A story in an epic also waits on each epic named on its epic's **Depends on:** l
 ### Carryover stories
 <a id="carryover-stories"></a>
 
-When the planner's budget holds less than the story's part, it plans what fits and hands the rest back. The script writes the rest as a **carryover story**: a new story file with the parent's `epic` (`null` for a lone parent) and `priority`, `from` and `after` naming the parent, and the planner's words for what is left as its body. Among stories tied on priority a carryover goes first, so it runs next. The script also adds its id to the standing request that lists the parent, since the user's word on the parent covers the rest of that part.
+When the planner's budget holds less than the story's part, it plans what fits and hands the rest back. The script writes the rest as a **carryover story**: a new story file with the parent's `epic` (`null` for a lone parent) and `priority`, `from` and `after` naming the parent, and the planner's words for what is left as its body. Among stories tied on priority a carryover goes first, so it runs next. It is ready with no word from the user, since the user's word on the parent covers the rest of that part ([who sets a priority](#who-sets-a-priority)).
 
 ### Story state files
 <a id="story-state-files"></a>
@@ -59,25 +60,15 @@ The script commits a story's file and its state file alone, one story per commit
 ## The queue
 <a id="the-queue"></a>
 
-There is one queue, the product backlog, and no queue name on any command. Its file, `docs/backlog/queue.json`, holds the runner's settings ([queue settings](queues.md#queue-settings)) and a list of **standing requests**:
+There is one queue, the product backlog, and no queue name on any command. Its file, `docs/backlog/queue.json`, holds only the runner's settings ([queue settings](queues.md#queue-settings)):
 
 ```json
 {
-  "phasePrice": 1,
-  "standingRequests": [
-    {
-      "date": "2026-12-05",
-      "text": "Plan and run the later grammar-table batches.",
-      "stories": [
-        "grammar-tables-pronouns",
-        "grammar-tables-spans-causation"
-      ]
-    }
-  ]
+  "phasePrice": 1
 }
 ```
 
-A standing request is the user's word, with its date, that each story it lists is to be planned and run. It stands in for the user asking for each plan ([Definition of Ready](planning.md#definition-of-ready)), so the planner writes a story's plan with no one there to ask. Its `text` also carries anything that holds for every story it lists. A story that no standing request lists is never ready, so a story added later waits for the user's word before it runs unattended. The ceiling is never set here: it belongs to each run, in the runner's [limits file](queues.md#the-limits-file).
+What runs is never set here: a story runs once it is ready, and its priority is the user's word that it is to be built ([who sets a priority](#who-sets-a-priority)). The ceiling is never set here either: it belongs to each run, in the runner's [limits file](queues.md#the-limits-file).
 
 The repo has no `queue.json` and no stories until the first refinement writes them; with neither, the backlog reads as empty.
 
@@ -93,20 +84,32 @@ An epic nests its stories. While an epic is the next item, every story in it ran
 
 An epic with no **Priority:** line, or a story with `"priority": null`, is not ready to run yet. That is never an error. You can write stories for such an epic, `npm test` passes, and refinement lists it; `next` passes it by until it gets a priority. Leave a priority out when the work is written down but its turn has not been decided.
 
+## Who sets a priority
+<a id="who-sets-a-priority"></a>
+
+A story is ready only with a priority, and the priority is the user's word that the story is to be built. It stands in for the user asking for each plan ([Definition of Ready](planning.md#definition-of-ready)), so the planner writes the plan with no one there to ask. Only these set one:
+
+- **the user**, in refinement, with `npm run backlog -- new --priority`, or by hand;
+- **the runner**, for a [carryover](#carryover-stories) (its parent's: the user's word on the parent covers the rest of the part) and for a [refill](#refill) (`0`: the user's priority on the standing epic covers its refills);
+- **the [auditor](#auditor)**, for an `auto` story it passes (the user's priority on the standing epic covers what its charter labels `auto`).
+
+Every other story an agent writes, with `backlog new` in a planner's split or as a refinement suggestion, gets `priority: null`. The refinement report lists each story not done whose priority an agent set last outside those cases ([refinement](#refinement)), so a slip shows at the next refinement.
+
 ## Ready and next
 <a id="ready-and-next"></a>
 
 A story is **ready** when all of these hold ([Definition of Ready](planning.md#definition-of-ready) has the epic's and the plan's lists beside it):
 
-- its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and a standing request lists it;
+- its status is `todo`, it has a priority, every `after` story is `done`, and `defer_until` has passed;
 - in an epic: the epic is in `docs/backlog/epics/ready/` with a **Priority:** line, and every epic on its **Depends on:** line has landed;
 - a lone story: its body has a **Design authority:** line and no open decision.
 
 `npm run backlog -- next` names the story the runner takes next:
 
-1. It takes the highest-priority open item at the top level: a lone story that is not `done`, or an epic that holds one.
+1. It takes the highest-priority open item at the top level: a lone story that is not `done`, an epic that holds one, or a [standing epic](#standing-epics), which is never done.
 2. For an epic, it returns the epic's highest-priority ready story. Ties go to a carryover, then to the story that unblocks the most (counting stories reached through others), then to the oldest file. A lone story is returned when it is ready.
-3. When the item has open stories but none ready, `next` passes it over for the next item by priority and logs it with each story's block. A block that waits on the user, such as an epic in `refining/`, then shows in the log and in the runner's `--status` instead of holding the queue.
+3. For a standing epic with no story ready, it returns a **refill** for the epic when the [refill](#refill)'s conditions hold. `next` only names it; the runner writes the refill story and its plan ([the loop](queues.md#the-loop)).
+4. When the item has nothing to return, `next` passes it over for the next item by priority and logs it with each story's block, or with the condition that held a standing epic's refill. A block that waits on the user, such as an epic in `refining/`, then shows in the log and in the runner's `--status` instead of holding the queue.
 
 With `--explain` it prints the walk:
 
@@ -120,10 +123,78 @@ epic grammar-tables-later-batches.md (p2): 3 open
   grammar-tables-spans-causation   ready   p2  unblocks 3   <- next
   grammar-tables-numbers           blocked after grammar-tables-spans-causation (todo)
   grammar-tables-pronouns          blocked after grammar-tables-spans-causation (todo)
+epic optimization.md (p9, standing): passed over, back-off until 2026-12-19 (2 empty refills)
 epic glossary-cleanup.md (no priority): 2 open, not ready yet
 ```
 
+When `next` reaches a standing epic whose refill's conditions hold, it names the refill:
+
+```
+epic optimization.md (p9, standing): 0 ready, 2 awaiting review
+  optimization-refill-2026-12-05   refill  <- next
+```
+
 With no ready story anywhere, `next` names none, and the runner exits with the blocks it found ([stops](queues.md#stops)).
+
+## Standing epics
+<a id="standing-epics"></a>
+
+A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its own stories: when it is next and has nothing ready, the runner runs a research story that finds work in its charter and writes it as stories. It carries a **Standing:** header line, and it is never done and never deleted. With no **Priority:** line it does nothing, as any epic. The backlog loads every epic in `ready/` with a **Standing:** line, even one no story names yet.
+
+```
+## Optimization
+**Status:** READY, 2026-12-08.
+**Standing:** stories 5, auto 3, review 4, back-off 7
+**Design authority:** none (code and tooling only; output unchanged)
+```
+
+The **Standing:** line's four numbers are the most stories one refill writes, the most of those it labels `auto`, the review-pile cap, and the back-off in days. The epic's body holds four sections:
+
+- **`## Charter`**: what the epic covers, in words a scout with no other context can search from.
+- **`## Kinds`**: a table, one row per [kind](#kinds) of story: the kind, its tier (`auto` or `review`), and the rules a story of that kind must meet to run unattended.
+- **`## Turned down`**: one line per story the user [turned down](#turning-down) or reverted: date, story id, kind, reason. Scouts read it and never propose the same thing again.
+- **`## Refill`**: the refill story's plan body (`### Phases`, `### Units`, `### Rule digest`, `### Checks`, `### Commits`), with `{story}` where the refill story's id goes.
+
+A standing epic's stories carry three more fields: `kind` (`refill`, or a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. The first standing epic is `optimization.md`.
+
+### The refill
+<a id="refill"></a>
+
+When `next` reaches a standing epic with a priority and none of its stories is ready, it returns a **refill** for the epic if all of these hold:
+
+1. no refill story of this epic is open (status other than `done`);
+2. fewer of its stories than the review-pile cap await review (not `done`, `priority: null`); stories blocked only on each other do not count;
+3. its back-off has passed.
+
+Otherwise it passes the epic over as any item, and `--explain` names the condition that held it ([ready and next](#ready-and-next)). **Back-off:** after a refill that wrote no story, the next waits the back-off in days from that refill's end; after each further empty refill in a row, twice as long. A refill that wrote any story sets no wait: its stories hold the epic until they are done or await review.
+
+The runner writes the refill story, `<epic stem>-refill-<date>` (a `-2` suffix when the id is taken), in the standing epic, with `kind: "refill"` and priority `0`, so it ranks first among the epic's stories. It writes the story's plan from the epic's `## Refill` section, with the plan header lines and `{story}` filled in, and runs it with no planner and no plan checker ([the loop](queues.md#the-loop)): the template was checked when the epic was written, so a refill's cost is known.
+
+The refill's plan finds the work and writes it down. In `optimization.md` it is one phase: read-only scouts in parallel, one per lens, each writing its candidates (evidence, kind, proof commands) to the run-state folder and skipping anything on `## Turned down` or already an open story of the epic; then a synthesizer, the phase's tail, that writes at most `stories` story files with `npm run backlog -- new`, each with its whole spec, evidence, kind, `audit` label and proof commands, all with `priority: null`. It labels a story `auto` only for a kind whose tier is `auto`, and at most `auto` of them. A story for a ledger opportunity names it in `opportunity`, and the synthesizer sets the opportunity to `queued: <story id>`.
+
+### The auditor
+<a id="auditor"></a>
+
+After a refill's phases, before the retro, the runner starts an **auditor** agent in the run worktree, on the stories the refill added. It is a fresh context and made none of them. For each story labeled `auto` it checks the story against its kind's row in `## Kinds` and the [always-review list](#kinds), re-running a measurement where the story gives a command:
+
+- A story that passes gets a priority, by expected benefit, after the epic's existing priorities, in a commit whose message starts `audit <id>:`.
+- A story that fails becomes `audit: "review"`, keeps `priority: null`, and gets one line saying why.
+
+It never touches a `review` story: that one waits for the user at refinement. The runner records the refill's outcome (`written`, `auto`) in the refill story's state file, which the back-off reads. An auditor that fails leaves every new story with no priority; it is logged and does not stop the runner.
+
+### Kinds
+<a id="kinds"></a>
+
+A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules in `## Kinds`, and it touches nothing on the always-review list. An `auto` story runs once the auditor passes it; a `review` story runs once the user gives it a priority.
+
+**Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
+
+A story's proof commands are its Definition of Done: the planner copies them into its plan's checks.
+
+### Turning down
+<a id="turning-down"></a>
+
+`npm run backlog -- turn-down <id> "<reason>"` deletes a story that has not started, adds its line to its epic's `## Turned down`, and sets its opportunity, if it has one, to `dismissed`. It refuses when another story names it in `after`, and names those stories. With `--reverted`, for a done `auto` story whose merge the user reverted, it keeps the story file, adds the line, and sets its kind's tier to `review` in `## Kinds` for good.
 
 ## Commands and checks
 <a id="commands-and-checks"></a>
@@ -136,15 +207,16 @@ With no ready story anywhere, `next` names none, and the runner exits with the b
 | `ready [--epic E]` | Lists the ready stories, or those of one epic |
 | `show <id>` | Prints one story |
 | `graph [--epic E]` | Prints the top level, or one epic, as a tree or as a Mermaid block |
-| `new` | Writes a story file from flags |
+| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), and `--kind`, `--audit` and `--opportunity` a standing epic's story fields |
+| `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 
-`npm test` checks every story and the queue: each frontmatter block parses, ids are unique and match their file names, every link names a story, no `after` links form a cycle, every story not `done` names an epic that exists or none, `queue.json` parses, and every standing request names only stories that exist. A missing priority is not a check, since it only keeps a story from being ready.
+`npm test` checks every story and the queue: each frontmatter block parses, ids are unique and match their file names, every link names a story, no `after` links form a cycle, every story not `done` names an epic that exists or none, and `queue.json` parses. A missing priority is not a check, since it only keeps a story from being ready.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
 
-A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run. A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
+A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run. A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
 
 ## Refinement
 <a id="refinement"></a>
@@ -156,6 +228,8 @@ A story is **done** when its plan's run has merged into `main` with `--no-ff` af
 - ready epics with no story, and ideas older than 30 days with no epic;
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
 - each epic's stories, and the lone stories, with `size` beside what the done ones spent;
+- **awaiting review**: each standing epic's stories not `done` with `priority: null`, with their kind and `audit` label, for the user to give a priority or [turn down](#turning-down);
+- **agent-set priorities**: each story not `done` whose priority was last set by an AI commit (one whose message ends `[skip-cd]`) other than the runner's carryover or refill commit or an `audit` commit ([who sets a priority](#who-sets-a-priority));
 - the [optimization ledger](../optimization-ledger.md)'s open opportunities.
 
-A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links, priority or size into the story; a new or wider standing request, or a settings change, into `queue.json`; an epic's priority or design into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.
+A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links, priority or size into the story; a story turned down into its epic's `## Turned down`, with `turn-down`; a settings change into `queue.json`; an epic's priority, design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.

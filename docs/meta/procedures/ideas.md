@@ -14,7 +14,7 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 | `docs/backlog/epics/ready/` | epics with no user decision open | `READY` |
 | `docs/backlog/rejected/` | ideas and epics turned down, kept as they were | `REJECTED` |
 | `docs/backlog/stories/` | stories, `<id>.md`, each beside its execution state, `<id>.state.json` | none |
-| `docs/backlog/queue.json` | the queue's settings and standing requests ([queues.md](queues.md)) | none |
+| `docs/backlog/queue.json` | the queue's settings ([queues.md](queues.md)) | none |
 | `docs/plans/ready/` | plans written from a ready story, no phase started | `READY` |
 | `docs/plans/active/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
 | `docs/plans/run-state/<plan>/` | a plan's run state: phase reports and unit notes | none |

@@ -72,9 +72,8 @@ The agent writes the epic and its missing header lines; the user settles its dec
 
 A **story** is ready to run when all of these hold:
 
-- Its status is `todo`, and it has a priority.
+- Its status is `todo`, and it has a priority, which only the user, the runner or the auditor sets ([who sets a priority](backlog.md#who-sets-a-priority)).
 - Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
-- A standing request lists it.
 - For a story in an epic: the epic is in `ready/` with a **Priority:** line, and every epic on the epic's **Depends on:** line has landed.
 - For a lone story: its body has a **Design authority:** line and no open decision the user must settle.
 
@@ -86,7 +85,7 @@ A **plan** is written only from a ready story, once the user wants it built. It 
 
 The agent writes the plan and sets its Status to `READY` with the date; in a queue, the [plan check](queues.md#the-plan-check) passes it.
 
-The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A standing request there is the user's word that each story it lists is to be built. A story in an epic names the epic and, optionally, the `part` to plan. The planner writes the story's plan straight to `docs/plans/ready/` once the plan checker passes it. What does not fit in the plan comes back as a **carryover story** with a `part` naming what is left, in the same epic, or a lone story when its parent was one.
+The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A story's priority there is the user's word that it is to be built. A story in an epic names the epic and, optionally, the `part` to plan. The planner writes the story's plan straight to `docs/plans/ready/` once the plan checker passes it; a standing epic's refill story is the one exception, its plan written by the runner from the epic's `## Refill` section ([standing epics](backlog.md#standing-epics)). What does not fit in the plan comes back as a **carryover story** with a `part` naming what is left, in the same epic, or a lone story when its parent was one.
 
 A planner that meets a decision the user must settle writes it into the epic's **Open decisions**, and the runner moves the epic to `refining/` on `main`. For a lone story, the decision goes into the story's body, and the story is not ready until the user settles it.
 
