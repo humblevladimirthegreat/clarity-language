@@ -4,7 +4,7 @@
 import { join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { DEFAULT_CEILING, validCeiling } from "./run-queue-state.ts";
+import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, validCeiling } from "./run-queue-state.ts";
 
 /**
  * When `--stop` asks a stop to take effect: between any two steps (the file's `stop`), before the next phase
@@ -14,7 +14,7 @@ export const STOP_WHENS = ["now", "after-phase", "after-plan"] as const;
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /**
- * The limits file's fields; null leaves a limit unset (no ceiling means 98%, no plans means no cap). `plans` is how
+ * The limits file's fields; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
  * many more plans this run may merge, the running one included: the queue lowers it by one at each merge, 1 lets the
  * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the queue between any two steps
  * and records it. `reload` asks the queue to start itself again on its current code at the next phase or ticket
@@ -79,8 +79,12 @@ export function launchLimits(existing: RunLimits | null, flags: { ceiling?: numb
   return existing ? { ...existing, stop: reloaded && existing.stop, reload: false } : null;
 }
 
-/** One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, stop asked` and `, reload asked` when they are. */
-export function limitsLine(limits: RunLimits): string {
-  const ceiling = limits.ceiling === null ? `ceiling ${DEFAULT_CEILING}% (default)` : `ceiling ${limits.ceiling}%`;
+/**
+ * One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, stop asked` and `, reload asked` when they
+ * are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
+ */
+export function limitsLine(limits: RunLimits, fallback: number | null = null): string {
+  const unset = fallback === null ? `ceiling default (use at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%)` : `ceiling ${fallback}% (default)`;
+  const ceiling = limits.ceiling === null ? unset : `ceiling ${limits.ceiling}%`;
   return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.stop ? ", stop asked" : ""}${limits.reload ? ", reload asked" : ""}`;
 }

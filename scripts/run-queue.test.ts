@@ -11,6 +11,7 @@ import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
   blockingDirtyPaths,
   buildReads,
+  defaultCeiling,
   insertCarryover,
   phaseForecast,
   planPhases,
@@ -183,7 +184,8 @@ describe("run-queue limits file", () => {
     assert.deepEqual(launchLimits(file, {}), { ceiling: 90, plans: 3, stop: false, reload: false });
     assert.deepEqual(launchLimits(file, {}, true), { ceiling: 90, plans: 3, stop: true, reload: false }, "a reload keeps the stop");
     assert.equal(launchLimits(null, {}), null);
-    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: true, reload: false }), "ceiling 98% (default), plans 2 left, stop asked");
+    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: true, reload: false }, 70), "ceiling 70% (default), plans 2 left, stop asked");
+    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: false, reload: false }), "ceiling default (use at launch + 20, at most 98%), plans 2 left");
     assert.equal(limitsLine({ ceiling: 90, plans: null, stop: false, reload: true }), "ceiling 90%, plans no cap, reload asked");
   });
 
@@ -666,12 +668,26 @@ describe("run-queue loop", () => {
     assert.equal(w.queue().tickets[0]!.status, "done");
   });
 
-  it("with no ceiling the run's ceiling is 98", async () => {
+  it("with no ceiling the run's ceiling is its default: 98 when not given", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [97.5];
     w.limits = limitsOf({ plans: 1 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 98%/);
+  });
+
+  it("the default ceiling fixed at launch binds while the limits file sets none", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [45];
+    w.limits = limitsOf({ plans: 1 });
+    assert.equal(await new QueueRun(w.deps, { resume: false, defaultCeiling: 40 }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 40%/);
+  });
+
+  it("the default ceiling is the use at launch plus 20, at most 98, and 98 with no reading", () => {
+    assert.equal(defaultCeiling(30), 50);
+    assert.equal(defaultCeiling(80), 98);
+    assert.equal(defaultCeiling(null), 98);
   });
 
   it("a ceiling lowered mid-plan stops the run at its next phase", async () => {

@@ -20,7 +20,7 @@
 // `--ceiling` and `--plans` only write it (replacing it whole; with neither, its limits stand), every launch clears its
 // stop and reload (a launch a reload made keeps the stop), `--stop` writes its stop or lowers its plans, and `--reload` its reload. The running queue reads it again at each point that checks a limit, so an edit
 // takes effect there; a file that does not parse is logged and the last good limits stand. A run needs a limit in
-// the file or a flag; with only plans the ceiling is 98.
+// the file or a flag; with only plans the ceiling is the 7-day use at launch plus 20, at most 98.
 //
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
@@ -69,7 +69,9 @@ import {
   type Reading,
 } from "./lib/run-queue-procs.ts";
 import {
-  DEFAULT_CEILING,
+  DEFAULT_CEILING_HEADROOM,
+  DEFAULT_CEILING_MAX,
+  defaultCeiling,
   PHASE_LIMIT,
   blockingDirtyPaths,
   buildReads,
@@ -186,18 +188,22 @@ export class QueueRun {
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
   /** The retro's exit in this process; null when it ran in an earlier one (optimize then finds no tips if it failed). */
   private retroExit: number | null = null;
-  private open: { ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
+  /** The ceiling while the limits file sets none: fixed at launch, so it does not climb with the window. */
+  private readonly defaultCeiling: number;
+  private open:{ ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
 
   /**
    * The limits come from `base.limits()`, read again at each check; `resume` clears the current ticket's stop;
-   * `merged` is the plans this run merged before a reload.
+   * `merged` is the plans this run merged before a reload; `defaultCeiling` is the ceiling while the limits file sets
+   * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given.
    */
-  constructor(base: Deps, options: { resume: boolean; merged?: number }) {
+  constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number }) {
     this.deps = this.logged(base);
     this.queue = loadQueue(base.queueFile);
     this.name = basename(base.queueFile).replace(/\.json$/, "");
     this.resume = options.resume;
     this.merged = options.merged ?? 0;
+    this.defaultCeiling = options.defaultCeiling ?? DEFAULT_CEILING_MAX;
     this.refreshLimits();
   }
 
@@ -211,10 +217,10 @@ export class QueueRun {
     this.limitsText = text;
     const parsed = text === null ? "the file is missing" : parseLimits(text);
     if (typeof parsed === "string") {
-      this.deps.log(`run-queue: the limits file is not usable (${parsed}); keeping ${limitsLine(this.current)}`);
+      this.deps.log(`run-queue: the limits file is not usable (${parsed}); keeping ${limitsLine(this.current, this.defaultCeiling)}`);
       return this.current;
     }
-    if (formatLimits(parsed) !== formatLimits(this.current)) this.deps.log(`run-queue: limits: ${limitsLine(parsed)}`);
+    if (formatLimits(parsed) !== formatLimits(this.current)) this.deps.log(`run-queue: limits: ${limitsLine(parsed, this.defaultCeiling)}`);
     this.current = parsed;
     return parsed;
   }
@@ -258,7 +264,7 @@ export class QueueRun {
 
   /** The phase price and the ceiling the planner's budget, the plan budget check and the phase budget check use. */
   private get limits(): { phasePrice: number; ceiling: number } {
-    return { phasePrice: this.queue.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? DEFAULT_CEILING };
+    return { phasePrice: this.queue.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? this.defaultCeiling };
   }
 
   /**
@@ -935,6 +941,16 @@ function lockPath(name: string): string {
 const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
 /** Set in the environment of a child a reload started: the lock is its launcher's, and the limits file's stop stands. */
 const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
+/** The run's default ceiling, fixed by the launcher from its reading at launch, so every child, reloaded or not, keeps it. */
+const QUEUE_DEFAULT_CEILING_ENV = "RUN_QUEUE_DEFAULT_CEILING";
+
+/** The default ceiling and the reason for it, from one usage reading at launch. */
+function launchCeiling(): { ceiling: number; why: string } {
+  const reading = readUsage(REPO_ROOT, "queue launch");
+  const ceiling = defaultCeiling(reading?.used ?? null);
+  const why = reading ? `7d ${reading.used}% at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%` : `no usage reading at launch, so ${DEFAULT_CEILING_MAX}%`;
+  return { ceiling, why };
+}
 
 /** The queue's log, which a run's output goes to: tmp/logs/queue/<queue>.log. */
 export function queueLogPath(name: string, root = REPO_ROOT): string {
@@ -1119,7 +1135,10 @@ async function main(): Promise<void> {
     process.on("SIGINT", () => {});
     process.on("SIGTERM", () => child?.kill("SIGTERM"));
     let argv = process.argv.slice(2);
-    let env: NodeJS.ProcessEnv = { ...process.env, [QUEUE_CHILD_ENV]: "1" };
+    // Read even when the file sets a ceiling, so a ceiling cleared mid-run falls back to this run's default.
+    const fallback = launchCeiling();
+    if (limits.ceiling === null) emit(`${logStamp()} run-queue: default ceiling ${fallback.ceiling}% (${fallback.why})\n`);
+    let env: NodeJS.ProcessEnv = { ...process.env, [QUEUE_CHILD_ENV]: "1", [QUEUE_DEFAULT_CEILING_ENV]: String(fallback.ceiling) };
     let code: number;
     for (;;) {
       const c = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...argv], { cwd: process.cwd(), env, stdio: ["ignore", "pipe", "pipe"] });
@@ -1148,7 +1167,10 @@ async function main(): Promise<void> {
   }
   mkdirSync(dirname(limitsFile), { recursive: true });
   writeFileSync(limitsFile, formatLimits(limits));
-  console.log(`run-queue: limits in ${limitsRel}: ${limitsLine(limits)}`);
+  // A child an older launcher started has no default from it, and takes its own reading.
+  const passed = Number(process.env[QUEUE_DEFAULT_CEILING_ENV] ?? "");
+  const runCeiling = process.env[QUEUE_DEFAULT_CEILING_ENV] && validCeiling(passed) ? passed : launchCeiling().ceiling;
+  console.log(`run-queue: limits in ${limitsRel}: ${limitsLine(limits, runCeiling)}`);
   mkdirSync(dirname(lock), { recursive: true });
   const mergedBefore = reloaded ? mergedSoFar : 0;
   writeFileSync(lock, `${process.pid}\n${mergedBefore ? `merged ${mergedBefore}\n` : ""}`);
@@ -1187,7 +1209,7 @@ async function main(): Promise<void> {
   };
   let code = 1;
   try {
-    code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore }).run();
+    code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling }).run();
   } finally {
     if (code === RELOAD_EXIT) {
       // The launcher holds the lock until the next child takes it, keeping the plans merged so far.

@@ -95,8 +95,15 @@ export type Queue = { settings: QueueSettings; tickets: Ticket[] };
 export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "fable", effort: "high" };
 
-/** The share of the 7-day window queued plans fill when a run gives `--plans` and no `--ceiling`. */
-export const DEFAULT_CEILING = 98;
+/** A run with no ceiling of its own may fill the 7-day window this many points past its use at launch... */
+export const DEFAULT_CEILING_HEADROOM = 20;
+/** ...and never past this share. */
+export const DEFAULT_CEILING_MAX = 98;
+
+/** The ceiling of a run that sets none: its use at launch plus the headroom, at most the max; the max with no reading. */
+export function defaultCeiling(usedAtLaunch: number | null): number {
+  return usedAtLaunch === null ? DEFAULT_CEILING_MAX : Math.min(usedAtLaunch + DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX);
+}
 
 export function validCeiling(n: number): boolean {
   return Number.isFinite(n) && n > 0 && n <= 100;
