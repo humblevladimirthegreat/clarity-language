@@ -26,24 +26,24 @@ form henam / genam / wenam / thenam = as-of.ledger | no job | set overlay.clause
 form henar / genar / wenar / thenar = as-of.ledger | no job | set overlay.clauseHinge
 form hunom / gunom / wunom / thunom = as-of.bookmark | no job | set overlay.clauseHinge
 form hunor / gunor / wunor / thunor = as-of.bookmark | no job | set overlay.clauseHinge
-form thohem / gohem = if | no job | set overlay.clauseHinge
-form thohel / gohel = iff.enough | no job | set overlay.clauseHinge
-form thewum / gewum = iff | no job | set overlay.clauseHinge
-form thahum / gahum = because | no job | set overlay.clauseHinge
+form thohem = if | no job | set overlay.clauseHinge
+form thohel = iff.enough | no job | set overlay.clauseHinge
+form thewum = iff | no job | set overlay.clauseHinge
+form thahum = because | no job | set overlay.clauseHinge
 form thahul = because.fault | no job | set overlay.clauseHinge
 form thahur = because.share | no job | set overlay.clauseHinge
-form thebem / gebem = only-if | no job | set overlay.clauseHinge
-form thebel / gebel = iff.needed | no job | set overlay.clauseHinge
+form thebem = only-if | no job | set overlay.clauseHinge
+form thebel = iff.needed | no job | set overlay.clauseHinge
 form hezem = whereas | no job | set overlay.clauseHinge
-form thezem / gezem = although | no job | set overlay.clauseHinge
-form herom / gerom = while | no job | set overlay.clauseHinge
-form herol / gerol = while.only | no job | set overlay.clauseHinge
-form harum / garum = until | no job | set overlay.clauseHinge
-form huvahum / guvahum = by | no job | set overlay.clauseHinge
-form habam / gabam = before | no job | set overlay.clauseHinge
-form halam / galam = after | no job | set overlay.clauseHinge
-form thovam / govam = so-that | no job | set overlay.clauseHinge
-form thoval / goval = so-that.only | no job | set overlay.clauseHinge
+form thezem = although | no job | set overlay.clauseHinge
+form herom = while | no job | set overlay.clauseHinge
+form herol = while.only | no job | set overlay.clauseHinge
+form harum = until | no job | set overlay.clauseHinge
+form huvahum = by | no job | set overlay.clauseHinge
+form habam = before | no job | set overlay.clauseHinge
+form halam = after | no job | set overlay.clauseHinge
+form thovam = so-that | no job | set overlay.clauseHinge
+form thoval = so-that.only | no job | set overlay.clauseHinge
 form hahom = so-result | no job | set overlay.clauseHinge
 row sentence.asOfWPair.W | placement | allowed
   template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
@@ -135,14 +135,14 @@ row overlay.unor.th | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
   also cites: as-of.md#stance-as-of
   accept: zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.
-row asOfIntroduceBound | predicate | allowed | rejects asOfIntroduceBound
-  slot: h|g|w|th {overlay.clauseHinge} -m
-  predicate: enforceAsOfWord (kept as code)
+row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
+  slot: h|g|w|th root ena {overlay.clauseHinge} -m ; h|g|w|th root uno {overlay.clauseHinge} -m
+  partner: after * [required, adjacent]
   accept: zazozon henam bl_#22,7 vehohel al bohahal.
   reject: zazozon henam vehohel al bohahal. (asOfIntroduceBound)
-row asOfResumeBound | predicate | allowed | rejects asOfResumeBound
-  slot: h|g|w|th {overlay.clauseHinge} -r
-  predicate: enforceAsOfWord (kept as code)
+row asOfResumeBound | partner | allowed | rejects asOfResumeBound
+  slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
+  partner: after * [forbidden, adjacent]
   also cites: as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)

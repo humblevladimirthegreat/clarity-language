@@ -283,15 +283,14 @@ The table sets the patterns side by side. Its third row, with `e` after `th`, is
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/roles/core.ts)
 form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
-form lateral = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row labelReachArrow | predicate | allowed | rejects labelReachArrow
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   predicate: enforceWord (kept as code)
   accept: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
-row landmarkLateralBound | predicate | allowed | rejects landmarkLateralBound
-  slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  predicate: enforceAsOfWord (kept as code)
+row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
+  slot: *
+  partner: after * [required, adjacent]
   accept: zazozon vowurol honuhothel blohel.
   reject: zodozel vehohel gewuhothel.
 -->

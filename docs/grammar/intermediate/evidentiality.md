@@ -239,16 +239,14 @@ form evur = (no English: a parser set member) | no job | set parser.MEMORY_CHANN
 form ugel = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
 form ugem = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
 form uger = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-row handDepth | predicate | closed | rejects handDepth
-  slot: th
-  predicate: enforceStanceNumber (kept as code)
+row handDepth | word | closed | rejects handDepth
+  slot: th ; th
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
   accept: zazozon thebam throdol vowurol.
   reject: zazozon throbal vowurol.
-row handDepth.digitless | predicate | open | rejects handDepth
-  slot: th !-r
-  predicate: enforceStanceNumber (kept as code)
+row handDepth.digitless | word | open | rejects handDepth
+  slot: th !-r ; th -r
   note: Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
   accept: zazozon thror vowurol.

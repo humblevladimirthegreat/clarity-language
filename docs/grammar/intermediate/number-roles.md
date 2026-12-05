@@ -201,9 +201,8 @@ row number.reserved.degreeCount | predicate | open | rejects degreeNumber
   also cites: number-roles.md#number-as-degree
   accept: zazozon zol wrodol gelazem.
   reject: zazozon zol wragel gelazem.
-row number.reserved.degreeRank | predicate | open | rejects degreeNumber
-  slot: w
-  predicate: enforceDegreeNumber (kept as code)
+row number.reserved.degreeRank | word | open | rejects degreeNumber
+  slot: w ; w ; w ; w !-r ; w
   note: No learner reaches for these: English never says *the first biggest* or counts a scale from the end.
   advice: First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.
   accept: zazozon zol wrodol gelazem.
@@ -231,9 +230,8 @@ row number.pos.th | word | allowed
   slot: root pos.th {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol th+70.
-row number.reserved.stanceMinus | predicate | open | rejects stanceNumber
+row number.reserved.stanceMinus | word | open | rejects stanceNumber
   slot: th
-  predicate: enforceStanceNumber (kept as code)
   note: A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.
   advice: Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.
   accept: zalazun vowurol thrul.
