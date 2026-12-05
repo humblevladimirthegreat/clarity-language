@@ -169,6 +169,31 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 
 ### Exponents {#exponents}
 <!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (`grawanal` *e9*). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). Ordinary amounts usually omit exponent `0` (`gragel`). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/numbers/exponents.ts)
+form exponent = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form decimal = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.exponent | word | allowed
+  slot: root exponent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digitless-exponents.md#exponents
+  accept: zogozelx g+5e3,860 vuzuvem.
+  reject: zazozon grawageyal vayebel.
+row number.decimal | word | allowed
+  slot: root decimal {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zogozelx g+1.5 vuzuvem.
+row number.reserved.wo | word | closed
+  slot: *
+  decision: D-52
+  advice: Open an exponent with `wa` or `wu` (`grawagel`).
+  accept: zazozon grawagel vayebel.
+  reject: zazozon grawogel vayebel.
+row number.reserved.we | word | closed
+  slot: *
+  decision: D-52
+  advice: Open an exponent with `wa` or `wu` (`grawagel`).
+  accept: zazozon grawagel vayebel.
+  reject: zazozon grawegel vayebel.
+-->
 
 To write a large or tiny amount in one word (*27 million*, *5.2e-4*, *25%*), put an exponent in the digit group, before the ordinary digits (the mantissa). The exponent is the **order of magnitude** (the power of ten): `27e12` is 27 × 10¹². You never need a separate *times ten to the …* phrase: the size is part of the number word.
 
@@ -235,6 +260,14 @@ Ordinary amounts usually omit exponent `0`: write `gragel`. When you do write an
 ### *Hundreds*, *thousands*: a size without a count {#bare-oom}
 <a id="bare-oom-bands"></a>
 <!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya` (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/exponents.ts)
+form exp.bareOom = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.exp.bareOom | word | allowed
+  slot: root exp.bareOom {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: digitless-exponents.md#bare-oom
+  accept: zogozelx grawagel vuzuvem.
+-->
 
 English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount. In speech that is `wa` and the exponent digit with no `ya`: `grawagel`. In a sentence, `zogozelx grawagel vuzuvem.` is *There are thousands of cats*.
 
@@ -293,6 +326,16 @@ The `e0` that cancels needs a mantissa in front of it: `Ne0`, with any nonzero N
 
 ### Group separator {#group-separator}
 <!-- Agent summary: a long count is broken into groups of at most three digits where English writes its commas (*5,860*); a code into its fields; a rank takes a comma only for a place within a place. A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Code: `d_555,123,4567`. Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/exponents.ts)
+row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
+  slot: *
+  predicate: enforceThousandsGroups (kept as code)
+  decision: D-91
+  advice: For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).
+  accept: zogozelx g+5,860 vuzuvem.
+  reject: zogozelx g+1,5 vuzuvem.
+-->
 
 A long count is broken into groups of at most three digits, where English writes its commas (*5,860*). A code is broken into its fields, and a rank takes a comma only for a place within a place (below). When a number has more than one digit group, you say each comma aloud as `the`, whatever the marker. Written text keeps the comma.
 
