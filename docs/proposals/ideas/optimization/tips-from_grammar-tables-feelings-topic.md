@@ -19,20 +19,13 @@ The run cost about 8.5M weighted tokens over 49 minutes, from 14:53 to 15:42. Pl
 
 ## Sketch
 
-1. **Drop finished phases from *Phases*; let the runner skip them.**
-   - (a) In `.claude/agents/conductor.md`, add a sentence after the phase-end bullet of *No user*: *When you consolidate, delete the bullet of every finished phase from the plan's Phases list, earlier ones included, and record them on the Status line only. A bullet that names a finished phase, such as `**P1 …** and **P2 …** Done`, makes the runner relaunch that phase (feelings-topic, after P2).* Confidence **high**: it names the failure and fits how the runner reads the plan (its comment says *Consolidation drops a finished phase from the list*).
-     **Tier:** unattended
-   - (b) In `runPhases` in `scripts/run-queue.ts`, when the phase just run is missing from the new list, take the first phase that has units (`units > 0`) and that this ticket has not already finished. That means keeping the phases reported DONE on the ticket, beside `ticket.costs`. If no such phase is left, stop with a clear line. Add a test using the P2 plan text from `83892153`. Confidence **high**.
-     **Tier:** needs-user: it changes the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`)
+1. **Let the runner skip finished phases.** The conductor-side half of this fix, deleting finished phases' bullets at consolidation, landed as OPT-013.
+   In `runPhases` in `scripts/run-queue.ts`, when the phase just run is missing from the new list, take the first phase that has units (`units > 0`) and that this ticket has not already finished. That means keeping the phases reported DONE on the ticket, beside `ticket.costs`. If no such phase is left, stop with a clear line. Add a test using the P2 plan text from `83892153`. Confidence **high**.
+   **Tier:** needs-user: it changes the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`)
 2. **Print the rejection id.** This is the same fix as `tips-from_grammar-tables-sakes-restrictors.md` sketch 1. In `describeError` in `src/parse/cli-report.ts`, when the error is a `ConstructionError`, put its id on the error line (`ERROR [blNoHost] …`). In `src/parse/cli.ts`, add `rejection` to the `--json` error object. Then remove the *rejection probe* paragraph that conductors now write into survey and rows briefs. Confidence **high**.
    **Tier:** needs-user: it changes files under `src/`; third retro to measure it, about 0.25M weighted tokens in total so far
 
 ## Open questions
 
-1. Should 1(b) trust the plan or the ticket? Skipping 0-unit phases fixes this case. A finished-phase list on the ticket also covers a finished phase whose bullet still lists its units. **Recommendation:** do both, since a ticket list is cheap and the runner already stores costs per phase. Confidence **medium**.
+1. Should sketch 1 trust the plan or the ticket? Skipping 0-unit phases fixes this case. A finished-phase list on the ticket also covers a finished phase whose bullet still lists its units. **Recommendation:** do both, since a ticket list is cheap and the runner already stores costs per phase. Confidence **medium**.
 
-## Ledger watch
-
-- OPT-003: not exercised. The rows units R1 to R4 peaked at 45k to 62k over 16 to 37 calls, and none spent its cap reading engine code.
-- OPT-011: not exercised. No Bash call in the four conductors ran to its timeout. Each process exited within 0.4 s of its final report, with no task left in the background.
-- OPT-012: helped. None of the 3 working phases ran a whole-suite `npm test` between the merge and the full verify. Each ran one full verify (2.0, 2.3 and 2.4 min), and all passed the first time (19 check runs, 0 failed).
