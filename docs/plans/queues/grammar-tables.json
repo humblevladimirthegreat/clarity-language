@@ -423,12 +423,27 @@
       "id": "grammar-tables-spans-causation",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The spans and causation families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: spans, spans-as-words, quote-contents, scope-islands, span-nesting, causation, fault, because-and-iff, cause.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "da2abe0e-c542-41b6-a924-626ff366ff1e",
         "ddb22582-e409-4f1d-80f8-6ee07f01aaa7",
-        "756f79d4-4e51-4d86-b4ba-1eaed622ffed"
-      ]
+        "756f79d4-4e51-4d86-b4ba-1eaed622ffed",
+        "b822cc8e-7e5e-43ff-bb27-6196b6b40ef1"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 0
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-sakes-restrictors",
