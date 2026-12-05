@@ -136,3 +136,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a worker that dismisses a real `page readers` or `grammar rows` failure as stale-block noise, so the full verify after the merge catches it
 - **Status:** trial
 - **Runs:**
+
+### OPT-007 Say the shell is zsh
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `3088d55b`, `tips-from_grammar-tables-speech-dependents.md` #2
+- **Cause:** an unquoted glob that matched nothing (`--include=*.ts`, `--exclude=*.test.ts`, an empty path glob) failed the whole command under zsh with `no matches found`, and the agent ran it again; 36 calls across 21 transcripts, 30 of them in workers (about 320k weighted tokens)
+- **Change:** `.claude/agents/worker.md`, `.claude/agents/conductor.md`
+- **Expected:** about 300k weighted tokens per run, the part in workers and conductors; the planner and plan checker do not read these files
+- **Watch:** `no matches found` failures in worker and conductor transcripts, against 30 in workers this run
+- **Harm:** workers that spend calls checking globs that would have matched, or quote a glob the shell must expand, so a command finds no files
+- **Status:** trial
+- **Runs:**
