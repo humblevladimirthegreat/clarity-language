@@ -391,6 +391,15 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed ([D-77](design-decisions.md)):** An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`). Spellings: `yol vowurol thugem.`, `yol vowurol thevum.`, `yom vowurol thubom.`, `yur vowurol theyom.`, `yol vowurol thanam.`, `yul vowurol thabem.`, `yor vowurol thugel.`; parser: `directiveChannel`. Row `directiveChannel`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows speech -->
+- **closed ([closed root endings](design-decisions.md#closed-root-endings)):** On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`. Spellings: `yan.`, `yen.`, `yon.`, `yun.`, `yaon.`; parser: `turnSeriesCall`. Row `turnSeriesCall`.
+- **closed ([closed root endings](design-decisions.md#closed-root-endings)):** Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`). No spelling: the rule rejects a shape. Row `actFillAsk`.
+- **open:** The person called is not more or less called. Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`). Spellings: `welazem yalazun.`; parser: `turnWordModifier`. Row `turnWordModifier`.
+- **open:** A number cheer already carries its own size, and a span's inside is not graded. Leave a number cheer or a `/y/` span bare. Spellings: `yrawagel gelazem.`, `glolamam yrawagel.`, `welazem yrawagel.`, `welazem y<abc>.`, `y<abc> gelazem.`; parser: `turnWordModifier`. Row `reserved.turnWordModifier.numberOrSpan`.
+- **open:** Firm and soft already grade the act, and the polar word has its own strengths. Grade the act with its ending (`yom`, `yor`), not with `/w/`. Spellings: `welazem yel zazozon vowurol.`, `welazem yaol.`; parser: `turnMidSentence`. Row `reserved.wOnActOrPolar`.
+- **closed ([D-59](design-decisions.md)):** Put nothing between the two act words; a call, a reaction or a hook goes before the first. Spellings: `yel al yol zazozon vowurol.`; parser: `turnMidSentence`. Row `reserved.betweenStackedActs`.
+<!-- /generated -->
+
 - **closed (closed-root endings):** act and polar series with **-n** (`yan` / `yen` / `yon` / `yun`, `yaon` / …). On `/y/`, **-n** calls someone. Parser: `turnSeriesCall`.
 - **closed (D-59):** a third opening act word (`yul yul yul`), and anything between two [stacked act words](/more-turn-words#stacked-acts) (`yel al yol`).
 - **closed (closed-root endings):** a fill-ask blank for the act itself (*are you asking or telling?*). `yar` / `yer` / `yor` / `yur` are the [for-now acts](/firm-soft#act-for-now).
@@ -460,6 +469,12 @@ Source: [clause.md](/clause)
 ## Vowel series and tone marks
 
 Source: [speech-moves.md](/tone-marks#showing-your-tone), [intention.md](/can-and-cant#ability)
+
+<!-- generated:unassigned-rows speech -->
+- **closed ([D-23](design-decisions.md)):** Write a mark at most twice. Spellings: `!!! zazozon vowurol.`, `zazozon ???dodozel vayebel.`, `! ! zazozon vowurol.`; parser: `toneStack`. Row `toneStack`.
+- **closed ([D-23](design-decisions.md)):** Use one of `! ? % & ;`. Spellings: `~zazozon vowurol.`; parser: no word. Row `reserved.toneTilde`.
+- **open:** A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation. Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation. No spelling: the rule rejects a shape. Row `reserved.newToneMark`.
+<!-- /generated -->
 
 - **open:** stacked vowels after ability **x** (`xua`, …) and after sake **th** as a second stance (`guwathaol`). Not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence (polar `oe` is *decline to answer*), and *can again* is `xa` plus a sentence. Label reach uses those stacks ([predication](/label-seams#reach-stacks)). Stacked feeling urges still come after the horizon letter (`guwathamel`). The parser rejects a stacked sake stance and stacked ability.
 - **open:** a new tone mark (whisper, sarcasm, …). No voice job is left: `;` `%` `?` already cover quiet, sarcasm and hesitation.
