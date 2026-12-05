@@ -69,6 +69,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `count-calls-idle` fires; no worker went 20 calls without a write (most was 18, F2), none reached its cap with nothing written
+  - grammar-tables-clause 2026-12-04: helped, 7 `count-calls-idle` fires (S1–S3, R1–R3, E2). R2, S2 and E2 wrote within 1–3 calls after their nudge, and R1, R3 and S3 within 7–12. No worker reached the 40-call cap with nothing written, and none needed a continuation.
 
 ### OPT-002 Worker reads for one item at a time, not a survey
 
@@ -82,6 +83,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: helped, in 11 rows and field units the first file write came at call 4 to 19 (median 11), with no survey before writing and no unit at its cap with nothing written (KN1 had gone 40 calls before)
+  - grammar-tables-clause 2026-12-04: no effect, in the rows units, R1 and R3 first wrote at call 32 (of 46 and 64), after about 30 reading calls. R2 first wrote at 23 and R4 at 12, a median of about 27 against 11 last run. None reached its cap.
 
 ### OPT-003 Brief warns on a rows unit with no engine-site probe
 
@@ -95,6 +97,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another rows unit that spent its cap reading engine code
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
+  - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -108,6 +111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
+  - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
 
 ### OPT-005 Tell the planner where a landed plan is
 
