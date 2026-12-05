@@ -288,15 +288,14 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.
   const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word);
-  if (word.plural && word.pos && !slotAllows(slots, "plural -x", word.pos) && !holder && !topic) {
-    throw new ConstructionError("pluralOnPos", word.raw);
-  }
+  // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x.
+  if (word.plural && word.pos && !holder && !topic) enforceWordRow("pluralOnPos", word, tables);
   const stemRoot = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
   const nounish = word.pos === "z" || word.pos === "d" || word.pos === "b" || word.pos === "x";
   if (nounish && stemRoot === CLOSED.star && (word.ending === "r" || (word.ending === "n" && word.pos === "x"))) {
     throw new ConstructionError("topicOfTopic", word.raw);
   }
-  if (word.family.kind === "tag") enforceTag(word, slots);
+  if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
   enforceWordRow("holderHost", word, tables);
   // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
@@ -449,9 +448,10 @@ function enforceDegreeNumber(word: LexWord, stem: NumberStem): void {
  * Tag pronouns (tag-pronouns.md#naming-with-a-tag): `/z/` `/d/` `/b/` only (`/y/` `/x/` closed by D-24, the rest open),
  * gl- never; **-l** / **-r** / **-m** / **-n**; **-x** only on **-r** / **-n** (*A and associates*); a pair (`zwaor`) recalls or shares only.
  */
-function enforceTag(word: LexWord, slots: WordSlots): void {
-  if (word.gl || !word.pos || !slotAllows(slots, "tag pronoun", word.pos)) throw new ConstructionError("tagSlot", word.raw);
-  if (word.ending !== "l" && word.ending !== "r" && word.ending !== "m" && word.ending !== "n") throw new ConstructionError("tagEnding", word.raw);
+function enforceTag(word: LexWord, tables: ClassifyTables): void {
+  enforceWordRow("tagSlot", word, tables);
+  enforceWordRow("tagEnding", word, tables);
+  // No slot field counts the tag vowels or says plural, so these two stay code (their rows name `enforceTag`).
   if (word.ending === "l" && word.family.kind === "tag" && word.family.vowels.length > 1) throw new ConstructionError("tagPairAssign", word.raw);
   if (word.plural && word.ending !== "r" && word.ending !== "n") throw new ConstructionError("tagPlural", word.raw);
 }

@@ -6,6 +6,9 @@ band: beginner
 Page shape read by code:
 - tables: tables headed Second consonant, Last vowel and Middle vowel give each tail letter and size vowel, wording before a colon, for flashcard letter lines (src/flashcards-letters.ts)
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+Sections named by data:
+- #root-tails: 9 grammar row cites (src/grammar/)
+- #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- root-tails.md
 -->
 

@@ -6,7 +6,9 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #conversation-length: 2 construction homes, 1 grammar row cite (src/grammar/)
+- #conversation-length: 2 construction homes, 8 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- conversation-length.md
 -->
 
@@ -14,6 +16,14 @@ Inbound links: npm run page-refs -- conversation-length.md
 
 ### Saying how long you can talk {#conversation-length}
 <!-- Agent summary: bid = `x` + one vowel before `-n` on a greeting (your own name + period) or a call (their name under `/y/`): your offer of how much time you have; about the conversation, not a grade of the person. At arrival the vowel sets how long you expect the conversation to last: `a` open-ended (`SELFxan.` we can stay), `o` a few minutes (`yalazuxon.`), `e` one slot, one ask or comment (`alazuxen.`), `u` passing, just acknowledging and not opening a talk (`yalazuxun.`). At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a` has no departure reading. The other person can answer with their own bid; the lesser bid sets the shared limit, `a` > `o` > `e` > `u`. One scale throughout a conversation: a smaller level narrows the remaining time. Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x` + vowel on a `/ɡ/` word is ability). `-n` is still the named ending; without the vowel, `SELFn.` is the basic hello. Near misses: on a verb or adjective `x` + vowel is ability; a sake word takes `th` + vowel (`guwathal`); a bid sits only on a named citation or a `/y/` call with `-n`; in a clause body, a name with `x`, a vowel and `-n` is not a word. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/compounds.ts)
+row token.greeting | word | allowed
+  slot: -n
+  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length
+  accept: alazuxen.
+  reject: alazuxexon.
+-->
 
 English *I can stay a while* or *I only have a minute* tells the other person how long you can talk. In Ageben, add `x` and one vowel before `-n` on a [greeting](/word-endings#greeting) (your own name with a period, `SELFn.`) or a [call](/speech-moves#vocative) (their name under `/y/`, `yalazun.`). A name with this vowel is a **bid**: your offer of how much time you have. The vowel is about the conversation, not a grade of the person.
 

@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (6): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #marker-vowel-referential-identity: 1 construction home
-- #number-endings: 4 construction homes, 1 rejection
+- #number-endings: 4 construction homes, 1 rejection, 1 grammar row cite (src/grammar/)
 - #writing-style-numeric-vs-spelled: 1 canonical choice
 - #letter-codes: 1 construction home
 Inbound links: npm run page-refs -- number-markers.md

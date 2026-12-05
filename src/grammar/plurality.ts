@@ -1,0 +1,212 @@
+// The rows of plurality.md and collectives.md (the plurality family): what the engines do today (filled in P3 of
+// grammar-tables-compounds-pronouns).
+import type { GrammarFile } from "./types.js";
+
+// The associative `-x` on a word, by its letter (`word.plural.${pos}`, construction-trace.ts). No slot field says *the
+// word carries `-x`* (the parser reads `word.plural`), so each row's slot names the letter only (run-state R5, Fields).
+// Every row reads `word:plural`, whose hand anchor is plurality.md#associative: each cites it first.
+
+export const grammar = {
+  file: "src/grammar/plurality.ts",
+  constructions: [
+    // ---- the associative `-x` on each letter that takes it (parser.WORD_PLURAL_CONSTRUCTIONS) ----
+    {
+      id: "word.plural.z",
+      shape: "word",
+      slots: [{ letters: ["z"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [
+        { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
+        { anchor: "plurality.md#associative", quote: "With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on." },
+      ],
+      accept: ["zazozonx vowurol.", "zogozelx vehohel."],
+      reject: [],
+    },
+    {
+      id: "word.plural.d",
+      shape: "word",
+      slots: [{ letters: ["d"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }],
+      accept: ["zazozon dodozelx vayebel.", "zazozon dobevamx vayebel."],
+      reject: [],
+    },
+    {
+      id: "word.plural.b",
+      shape: "word",
+      slots: [{ letters: ["b"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }],
+      accept: ["zazozon vezuyol balazunx."],
+      reject: [],
+    },
+    {
+      id: "word.plural.v",
+      shape: "word",
+      slots: [{ letters: ["v"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [
+        { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
+        { anchor: "collectives.md#verbs-v", quote: "Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act)." },
+        { anchor: "collectives.md#verbs-v", quote: "That's why `-x` on the verb adds no associates to a plain name:" },
+        { anchor: "collectives.md#verbs-v", quote: "So a plain `-r` resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:" },
+        { anchor: "collectives.md#intermediate-fix-it", quote: "**-x** on the noun says who is in the group; on the verb it only says Ahelan sang jointly." },
+      ],
+      accept: ["zazozonx vozuyelx.", "zazozon vozuyelx.", "zuvayal vowurolx."],
+      reject: [],
+      differ: [["zazozon vozuyelx. zalazun vozuyer.", "zazozon vozuyelx. zalazun vozuyerx."]],
+    },
+    {
+      id: "word.plural.g",
+      shape: "word",
+      slots: [{ letters: ["g"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [
+        { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
+        { anchor: "collectives.md#adjectives-g", quote: "Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit." },
+        { anchor: "collectives.md#adjectives-g", quote: "With `-x`, a pile can be heavy when no single box is." },
+      ],
+      accept: ["zavonalx garolemx."],
+      reject: [],
+      differ: [["zavonalx garolem.", "zavonalx garolemx."]],
+    },
+    {
+      id: "word.plural.y",
+      shape: "word",
+      slots: [{ letters: ["y"] }],
+      reads: { class: "label", classKey: "word:plural" },
+      status: "allowed",
+      cite: [
+        { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
+        { anchor: "collectives.md#vocatives-y", quote: "To call a group at the start of a turn, put `-x` on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun." },
+        { anchor: "collectives.md#vocatives-y", quote: "When you have no name to use, **`yawanx`** calls the people you are addressing now:" },
+      ],
+      accept: ["yazozonx.", "yogozenx.", "yawanx.", "yazozon. yazozorx."],
+      reject: [],
+    },
+
+    // ---- SHARED `/ɡ/` with `-x` after an `a` join: the list as one unit (`classifySharedRole`, resolve.ts) ----
+    // The class's hand anchor is collectives.md#verbs-v, while the rule is taught under #adjectives-g (run-state R5,
+    // Differences). No slot field says *plural `-x`*, so the predicate names the code.
+    {
+      id: "shared.collective",
+      shape: "partner",
+      slots: [{ letters: ["g"] }],
+      partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } },
+      at: ["afterListJoin"],
+      predicate: "classifySharedRole",
+      reads: { class: "link", classKey: "shared:collective" },
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
+        { anchor: "collectives.md#adjectives-g", quote: "With `-x`, it applies to the list as one unit: `zavonal zuwal zal garolemx.` is *the file-box and the tool are heavy together*." },
+        { anchor: "collectives.md#intermediate-pick-one", quote: "A plain adjective after an *and*-list applies to each member; **-x** would make them heavy only together." },
+      ],
+      accept: ["zavonal zuwal zal garolemx."],
+      reject: [],
+      differ: [["zavonal zuwal zal garolem.", "zavonal zuwal zal garolemx."]],
+    },
+
+    // ---- `awanx`: everyone this turn addresses (`buildHeadTerm`, read-terms.ts). No field says *plural* ----
+    {
+      id: "link.addressees",
+      shape: "predicate",
+      slots: [{ set: "closed.pronoun", root: "awan" }],
+      predicate: "buildHeadTerm",
+      reads: { class: "link", classKey: "slot:addressees" },
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#addressing-several-people", quote: "Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses." },
+        { anchor: "collectives.md#addressing-several-people", quote: "If you have called no one, `awanx` is everyone else in the conversation." },
+        { anchor: "plurality.md#person-role-x", quote: "English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to." },
+      ],
+      accept: ["zawanx vehohel.", "yazozon yalazun zawanx vehohel.", "yazozon. zawan vowurol. yalazun. zawanx vehohel."],
+      reject: [],
+    },
+
+    // ---- rejections: `-x` where the word names no group (`enforceWord`, enforce-word.ts) ----
+    // `pluralOnPos` is a letter test with two exceptions no field holds (a holder, and an `/x/` topic word that is not a
+    // published linker): `enforceWord` skips those two and runs this row on any other word with `-x` and a letter. The
+    // reservation rows say why each other letter takes none, and name the code. The say words' `/h/` row is
+    // `reserved.sayPlural` (knowing/say.ts); `-x` on a join word is `joinPlural` (joins/clauses.ts).
+    {
+      id: "pluralOnPos",
+      shape: "word",
+      rejection: "pluralOnPos",
+      slots: [{ letters: ["z", "d", "b", "v", "g", "y"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#where-x-sits", quote: "The table adds the rest of the words that take it:" },
+        { anchor: "collectives.md#where-x-sits", quote: "On a verb or an adjective, `-x` doesn't say who is in the group." },
+      ],
+      accept: ["zazozonx vowurol.", "zazozon vowurolx.", "zodozelx garolemx.", "yogozenx.", "xazozonx zazozon vowurol.", "zalazun theyomazozonx vudurul."],
+      reject: ["zazozon vowurol hurolx.", "zazozon wowurolx vowurol.", "zazozon thomamx vowurol."],
+    },
+    {
+      id: "reserved.pluralOnPos",
+      shape: "word",
+      rejection: "pluralOnPos",
+      predicate: "enforceWord",
+      slots: [{ letters: ["h", "w"] }, { letters: ["x"], set: "parser.LINKER_ENGLISH" }],
+      status: "open",
+      note: "An adverb, a degree word, or a linker names no group.",
+      advice: "Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.",
+      cite: { anchor: "collectives.md#associate-set-resolution", quote: "The six [sentence linkers](sentence-linkers.md#sentence-linkers) take no `-x`." },
+      accept: ["xazozonx zazozon vowurol."],
+      reject: ["zazozon vowurol hurolx.", "zazozon wowurolx vowurol.", "xahomx zazozon vowurol."],
+    },
+    {
+      // A holder on `/th/` takes `-x` (`theyomazozonx`): the code's `holder` exception, which no field holds.
+      id: "reserved.pluralStance",
+      shape: "word",
+      rejection: "pluralOnPos",
+      predicate: "enforceWord",
+      slots: [{ letters: ["th"] }],
+      status: "closed",
+      decision: "D-37",
+      advice: "Put the group on the holder (`theyomazozonx`), or on the subject.",
+      site: "plurality.md#associative",
+      accept: ["zalazun theyomazozonx vudurul."],
+      reject: ["zazozon thomamx vowurol."],
+    },
+    {
+      // The code tests the token branch (`yInterjection`, classifyTokenBranch), not the ending; no field names a branch.
+      id: "pluralInterjection",
+      shape: "word",
+      rejection: "pluralInterjection",
+      predicate: "enforceWord",
+      slots: [{ letters: ["y"], endings: ["l", "m"] }],
+      status: "open",
+      note: "An interjection addresses no one.",
+      advice: "Turn the kind into a title in `-n` and call it (`yogozenx`).",
+      cite: { anchor: "collectives.md#vocatives-y", quote: "An interjection (`-l` / `-m`) calls no one, so it takes no `-x`." },
+      accept: ["yogozenx."],
+      reject: ["yogozelx.", "yogozemx."],
+    },
+  ],
+  prose: {
+    judged: ["plurality.md", "collectives.md"],
+    noise: [
+      { anchor: "plurality.md#person-role-x", quote: "It means *you and I* with no `-x`.", why: "a lexicon gloss of `ayan`" },
+      { anchor: "collectives.md#groups-further", quote: "It covers who counts when you leave the group open; the same ending on a verb for one shared act, and on an adjective for a property of the whole group; how to say *each other*; how to address several people, in a sentence and in a call; and a table of every word that takes the ending.", why: "a page overview" },
+      { anchor: "collectives.md#verbs-v", quote: "**Related form:** *three times* uses a [number](/numbers) under `/h/`; *always* uses `hual`.", why: "points to other pages' forms" },
+      { anchor: "collectives.md#reciprocal", quote: "`-m` is the everyday *each other* / *one another*, where it only has to go both ways in general.", why: "a lexicon sense of `ewum`; no plurality rule" },
+      { anchor: "collectives.md#reciprocal", quote: "With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one.", why: "a lexicon sense of `ewul`; no plurality rule" },
+      { anchor: "collectives.md#reciprocal", quote: "**Compare with:** `thewum blarl` on `/th/` is *if and only if* ([causation](/causation#only-if)).", why: "compares another page's form" },
+      { anchor: "collectives.md#reciprocal", quote: "On `/h/` with no `/b/`, the same root is *each other*.", why: "the overlay family's reading of the root" },
+      { anchor: "collectives.md#adjectives-g", quote: "A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*.", why: "usage advice: no form is ruled out" },
+      { anchor: "collectives.md#where-x-sits", quote: "An [opaque](/spans#loans) span is taken exactly as spelled, so its inside isn't read as Ageben words and has no `-x` to read.", why: "the spans family's rule" },
+      { anchor: "collectives.md#intermediate-pick-one", quote: "`zahelanx` only names Ahelan and associates; it calls no one.", why: "a practice answer" },
+    ],
+    pending: [
+      { anchor: "plurality.md#associative", quote: "With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates.", why: "no field reads `-lx` / `-mx` apart from `-nx` / `-rx`: the reader gives `zogozelx` a plain term" },
+      { anchor: "collectives.md#verbs-v", quote: "Azozon is the only one named here, and still this is no solo, because unnamed others share the act.", why: "no field or engine reads the unnamed co-agents of a collective act" },
+    ],
+  },
+} satisfies GrammarFile;

@@ -6,7 +6,11 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #two-roots-one-word: 1 construction home, 2 interpreter rows, 2 interpreter classes
+- #compounds: 1 grammar row cite (src/grammar/)
+- #two-roots-one-word: 1 construction home, 2 interpreter rows, 2 interpreter classes, 5 grammar row cites (src/grammar/)
+- #words-you-look-up-not-build: 2 grammar row cites (src/grammar/)
+- #one-thing-or-two: 1 grammar row cite (src/grammar/)
+- #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md
 -->
 
@@ -19,6 +23,19 @@ English names many things by putting two words together (*peanut butter*, *doorb
 
 ### Two roots, one word
 <!-- Agent summary: two roots in one word with `x` between them = one thing: one role letter in front, one ending for the whole word, no ending on the root before `x` (`uwedal` + `ubudal` → `zuwedaxubudal` = peanut butter). The last root = the kind of thing; the root before `x` specifies it (its field, an extra label): `zodozexohahal` = a dog house, `zohahaxodozel` = a house dog. The word fills one role under any role letter: `zazozon dodozexohahal vayebel.` = Azozon sees a dog house; `gagamaxolamal` = in love (the crush kind). Two names join the same way: `zazozoxalazun` = one person. Not this: a role compound (`zwuzeduyol`: opens with `w`, a reach vowel and a part consonant; only a noun inside its stem takes `x`, before the event: `zwuzodozexowurol veruvol.` = someone who walks dogs runs, `zwozodozexowurol` = a dog walker; the noun's part in the event is open, exact part → a hook or a second sentence); a word that starts with `x` (continues the speech move); mid-word `th` (the second piece is your view: `guwathal`). Cue: `x` ≈ plus. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/compounds.ts)
+row word.family.x | word | allowed
+  slot: *
+  reads: structure | key wordFamily:x
+  accept: zazozon dodozexohahal vayebel.
+row word.xFamily.compound | word | allowed
+  template: [word] PoS:z|d|b|v|g|w|h|th|y|x? ROOT:* x:* ROOT:* ((x:* ROOT:*))* ending:* plural:*?
+  reads: label | key xFamily:compound
+  also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word
+  accept: zazozon dodozexohahal vayebel.
+  reject: zuwedalxubudal
+-->
 
 English often names one thing with two words (*peanut butter*), or joins two names with a hyphen. In Ageben you write both roots in one word and put `x` between them. The word still has one [role letter](clause.md) at the front, for its part in the sentence, and one [ending](word-endings.md) at the end, for the whole word. The root before `x` is written without an ending: `uwedal` *peanut* and `ubudal` *butter* make `uwedaxubudal`. (cue: `x` ≈ plus: two pieces make one word)
 

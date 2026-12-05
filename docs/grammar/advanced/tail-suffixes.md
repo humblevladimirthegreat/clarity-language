@@ -3,6 +3,8 @@ band: advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #tail-suffixes: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tail-suffixes.md
 -->
 
