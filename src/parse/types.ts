@@ -472,7 +472,7 @@ export type AmbiguityConflict = {
 export type ParseOptions = {
   /** When set, collect first-match collisions that the grammar does not resolve. */
   checkAmbiguity?: boolean;
-  /** When set, report the construction IDs the parse used ([constructions.ts](./constructions.ts)). */
+  /** When set, report the construction IDs the parse used ([the grammar registry](../grammar/registry.ts)). */
   constructions?: boolean;
   /**
    * Who says each sentence, in text order: one entry per body, or per bodiless utterance. Each speaker's carried frame

@@ -13,7 +13,6 @@ const tables = createClassifyTables(
   readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "word-slots.csv"), "utf8"),
 );
 /** The values on the subject of a one-word-subject sentence (`zNUMxROOTl vayebel.`). */
 const subject = (text: string): Record<string, string> | undefined => {

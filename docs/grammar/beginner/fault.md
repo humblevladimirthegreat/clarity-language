@@ -24,7 +24,7 @@ form thahur = because.share | no job | set overlay.clauseHinge
 row overlay.ahul.th | word | allowed
   slot: th root ahul {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
-  also cites: fault.md#fault, because-and-iff.md#closed-hinges
+  also cites: fault.md#fault, because-and-iff.md#closed-hinges, review.md#beginner-pick-one
   accept: zazozon vudurul thahul blarl zalazun vezuyol.
 row overlay.ahur.th | word | allowed
   slot: th root ahur {overlay.clauseHinge}

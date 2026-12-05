@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #turn-y: 1 rejection, 4 grammar row cites (src/grammar/)
-- #vocative: 5 construction homes, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 1 canonical choice, 20 grammar row cites (src/grammar/)
+- #vocative: 5 construction homes, 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 1 canonical choice, 20 grammar row cites (src/grammar/)
 - #interjections-reactions: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
 - #speech-act-statement-question-command: 8 construction homes, 4 closed words, 1 interpreter row, 1 interpreter class, 1 frame key, 8 pair-table rules, 12 grammar row cites (src/grammar/)
 - #speech-act-beginner: 1 canonical choice
@@ -91,7 +91,7 @@ row link.listener | predicate | allowed
   slot: root awan {closed.pronoun}
   reads: link | key slot:listener
   predicate: buildHeadTerm (kept as code)
-  also cites: speech-moves.md#vocative
+  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period
   accept: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)

@@ -49,7 +49,7 @@ form weyul = NOTIONAL-rehearse | no job | set overlay.notional
 row overlay.evidential.w | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:w
-  also cites: universality.md#mood-on-one-adjective
+  also cites: universality.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
   accept: zazozon dahobal w{member} gerulol vayebel.
 row overlay.aram.w | word | allowed
   slot: w root aram {overlay.residue}

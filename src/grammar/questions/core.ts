@@ -32,6 +32,7 @@ export const grammar = {
     {
       id: "force.soft",
       shape: "word",
+      summary: "soft speech act (-m)",
       slots: [{ letters: ["y"], kind: "act", endings: ["m"] }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
@@ -46,6 +47,7 @@ export const grammar = {
     {
       id: "reading.bareQuestion",
       shape: "placement",
+      summary: "yol. / yom. with no body: Huh? / Hm?",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -90,6 +92,8 @@ export const grammar = {
     {
       id: "reading.blankAnswer",
       shape: "placement",
+      summary: "a verbless reply that fills the blank of the question before",
+      reader: "A sentence with no `v-` verb right after a question with a blank (`z-wh`, `h-when`, …) answers it: its words fill the blank, and the rest of the question's clause carries over. `y-question | z-wh | v-walk . z-X` = *Who walks? X.* Translate it as a short answer, without repeating the question's verb.",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -113,6 +117,7 @@ export const grammar = {
     {
       id: "tone.mark.unsure",
       shape: "word",
+      summary: "? unsure",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -126,6 +131,7 @@ export const grammar = {
     {
       id: "tone.scope.word",
       shape: "word",
+      summary: "mark attached to a word",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -138,6 +144,7 @@ export const grammar = {
     {
       id: "tone.scope.rest",
       shape: "word",
+      summary: "free-standing mark: rest of the sentence",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -156,6 +163,7 @@ export const grammar = {
       status: "closed",
       decision: "D-65",
       advice: "A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`).",
+      message: "a word with no role letter fills no slot, so it is never part of a clause; it stands only as a sentence of its own (`azozon.`)",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A full-sentence answer uses ordinary role letters." },
       ],
@@ -170,6 +178,7 @@ export const grammar = {
       status: "closed",
       decision: "D-65",
       advice: "A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`).",
+      message: "a bare answer or fragment is one noun phrase (`azozon.`, `alon golowon.`); for more, keep the letters (`zazozon zahelan zal.`)",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },
         { anchor: "questions.md#fill-ask", quote: "Without the letters, two bare words could be a list, a name, or two separate answers." },
@@ -186,6 +195,7 @@ export const grammar = {
       status: "open",
       note: "A request needs one action, and a bare noun does not name it.",
       advice: "Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`.",
+      message: "a turn of one citation opens with a statement word (`yal azozon.`), a question word (`yel azozon.`, *Azozon?*) or a prohibition word (`yul azozon.`, *not Azozon!*); a command word needs a verb, since a bare noun does not name the action (`yol vowurol.`)",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "The command word `yol` doesn't open a turn of one citation." },
         { anchor: "questions.md#fill-ask", quote: "A call can open the turn too, with no act word after it: `yalazun azozon.` is a reply addressed to Alazun, read like `yalazun yal azozon.`" },

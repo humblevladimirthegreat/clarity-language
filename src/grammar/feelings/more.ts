@@ -35,6 +35,8 @@ export const grammar = {
     {
       id: "reading.feelingStake",
       shape: "predicate",
+      summary: "a bl- word after a STAYING, HELD, or UNPLACED feeling: whose stake it is",
+      reader: "After a feeling with the urge STAYING, HELD, or UNPLACED, a `bl-` word says whose stake it is: the payoff is that person's, and the feeling is still the speaker's. `th-autonomy-unmet-irreversible-STAYING-LINGERING | bl-X` = X lost their say for good, and I'm sitting with that.",
       predicate: "addFeelingHost",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
       reads: { class: "structure", classKey: "reading:feelingStake" },
@@ -52,6 +54,9 @@ export const grammar = {
     {
       id: "reading.feelingLandmark",
       shape: "predicate",
+      summary: "a bl- word after a feeling whose urge moves you: what the urge moves you toward, at, or away from",
+      reader: "After a feeling with the urge AIMED, TOWARD, GIVING, RESISTING, AWAY, RELEASING, or PLACATING, a `bl-` word names who or what the pull is about: `th-relatedness-unmet-modifiable-AIMED-SETTLED | bl-X` = I resent X. With no `bl-` it is about the `g-stimulus` noun, if there is one.",
+      taughtAt: "how-you-feel.md#urge-landmark",
       predicate: "addFeelingHost",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
       reads: { class: "structure", classKey: "reading:feelingLandmark" },

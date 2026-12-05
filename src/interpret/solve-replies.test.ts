@@ -15,7 +15,6 @@ const tables = createClassifyTables(
   readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "word-slots.csv"), "utf8"),
 );
 const base: SolveOptions = { lexicon: tables };
 const turns = (...pairs: [string, string][]) => buildLog(pairs.map(([speaker, text], at) => ({ speaker, at, text })), tables);

@@ -16,6 +16,7 @@ export const grammar = {
       status: "open",
       note: "`w#N` needs one name before the fence to rank within.",
       advice: "Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`).",
+      message: "a place on a scale (w#N) needs one name before zol or zuol, then the shared adjective",
       cite: [
         { anchor: "comparative-arity.md#place-on-a-scale", quote: "Write it only with one name before `zol` or `zuol`." },
         {
@@ -45,6 +46,8 @@ export const grammar = {
       at: ["afterListJoin"],
       predicate: "enforceShared",
       status: "allowed",
+      message: "the /h/ after a rank join is a manner word; the only number there is digitless h+ (how often)",
+      messageAt: "comparative-arity.md#manner-scale",
       cite: { anchor: "comparative-arity.md#frequency-scale", quote: "Only digitless `hral` sets this scale; other number words do not rank how often." },
       accept: [
         "zazozon zalazun zol hral vowurol.",
@@ -65,6 +68,8 @@ export const grammar = {
     {
       id: "reading.amountScale",
       shape: "partner",
+      summary: "digitless gral after a rank join: how many",
+      taughtAt: "comparative-arity.md#amount-scale",
       slots: [{ letters: ["g"], body: { markers: ["ra"], digits: { min: 0, max: 0 } } }],
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.RANK_SERIES" } },
       at: ["afterListJoin"],
@@ -83,6 +88,7 @@ export const grammar = {
     {
       id: "reading.frequencyScale",
       shape: "partner",
+      summary: "digitless hral after a rank join: how often",
       slots: [{ letters: ["h"], body: { markers: ["ra"], digits: { min: 0, max: 0 } } }],
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.RANK_SERIES" } },
       at: ["afterListJoin"],
@@ -95,6 +101,8 @@ export const grammar = {
     {
       id: "sentence.sharedAfterJoin.scale",
       shape: "placement",
+      summary: "digitless bral after a rank join: how late",
+      taughtAt: "comparative-arity.md#time-scale",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["b"], body: { markers: ["ra"], digits: { min: 0, max: 0 } } }, min: 1, max: 1 }] },
       reads: { class: "link", classKey: "shared:scale" },
@@ -112,6 +120,7 @@ export const grammar = {
     {
       id: "reading.covarying",
       shape: "predicate",
+      summary: "digitless gral, hral or bral in each of two clauses joined with xoel or xuol: the two scales move together or apart",
       predicate: "covaryingScales",
       reads: { class: "link", classKey: "reading:covarying" },
       status: "allowed",
@@ -129,6 +138,8 @@ export const grammar = {
     {
       id: "sentence.npJoinClose.factor",
       shape: "partner",
+      summary: "ratio number after an equative scale",
+      taughtAt: "comparative-arity.md#factor",
       slots: [{ letters: ["h"], body: { markers: ["ra", "ru"], digits: { min: 1 } } }],
       partner: { side: "before", need: "required", adjacent: true, slot: { letters: ["g"] } },
       at: ["afterListJoin"],

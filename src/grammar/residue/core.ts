@@ -69,6 +69,7 @@ export const grammar = {
         { anchor: "notional.md#notional-as-if-framing", quote: "This word is called **NOTIONAL**, and its default form is `theyum`." },
         // The `uom` zone takes no NOTIONAL: `zoneKind` (the contrary-to page's row) rejects it.
         { anchor: "notional.md#follow-up-endings-notional", quote: "an imagined scene is not something the event could go against" },
+        { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking." },
       ],
       accept: ["zahelan th{member} vozuyel."],
       reject: [{ text: "zazozon vowurol uom th{member}.", rejection: "zoneKind" }],

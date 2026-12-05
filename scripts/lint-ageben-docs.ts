@@ -95,7 +95,7 @@ import {
   duplicateDrills,
   type ConstructionUse,
 } from "../src/lint/drill-coverage.js";
-import { CONSTRUCTIONS as STATIC_CONSTRUCTIONS } from "../src/parse/constructions.js";
+import { CONSTRUCTIONS as STATIC_CONSTRUCTIONS } from "../src/grammar/registry.js";
 import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.js";
 import {
   isLevelReview,
@@ -216,7 +216,8 @@ function extraPagesFromPeels(): Map<string, string[]> {
 }
 
 function checkConstructionCoverage(uses: readonly ConstructionUse[]): number {
-  const gaps = constructionCoverageGaps(STATIC_CONSTRUCTIONS, uses, extraPagesFromPeels());
+  // By id, so the list does not move with the rows (the registry lists ids in row order).
+  const gaps = constructionCoverageGaps(STATIC_CONSTRUCTIONS, uses, extraPagesFromPeels()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   if (gaps.length === 0) return 0;
   console.error(
     `\n${gaps.length} construction(s) not exercised by their anchor page. ` +

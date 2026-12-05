@@ -18,6 +18,7 @@ export const grammar = {
     {
       id: "sentence.vpCoordPart.vpItemUnit",
       shape: "placement",
+      summary: "words before a later verb of a /v/ list",
       placement: {
         scope: "list",
         positions: [
@@ -44,6 +45,7 @@ export const grammar = {
     {
       id: "sentence.vpItemUnit.dCoord",
       shape: "placement",
+      summary: "/d/ phrase inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["d"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp" },
       status: "allowed",
@@ -54,6 +56,7 @@ export const grammar = {
     {
       id: "sentence.vpItemUnit.bCoord",
       shape: "placement",
+      summary: "/b/ phrase inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["b"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp" },
       status: "allowed",
@@ -64,6 +67,7 @@ export const grammar = {
     {
       id: "sentence.vpItemUnit.hCoord",
       shape: "placement",
+      summary: "/h/ unit inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["h"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp" },
       status: "allowed",
@@ -74,6 +78,7 @@ export const grammar = {
     {
       id: "sentence.vpItemUnit.hookUnit",
       shape: "placement",
+      summary: "extra-noun hook inside a verb item",
       placement: {
         scope: "list",
         positions: [
@@ -92,6 +97,7 @@ export const grammar = {
     {
       id: "sentence.vJoinClose.sharedAfterJoin",
       shape: "placement",
+      summary: "shared /h/ after a verb join (covers every verb)",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["d", "b", "h"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp" },
@@ -106,6 +112,7 @@ export const grammar = {
     {
       id: "sentence.sharedAfterJoin.hUnitRule",
       shape: "placement",
+      summary: "shared /h/ after a join",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["h"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
@@ -119,6 +126,7 @@ export const grammar = {
     {
       id: "reading.verbFirstItem",
       shape: "placement",
+      summary: "words between the subject and the first joined verb: that verb's own",
       at: ["listFirst"],
       placement: {
         scope: "list",
@@ -139,6 +147,7 @@ export const grammar = {
     {
       id: "reading.verbSharedNoun",
       shape: "placement",
+      summary: "/d/, /b/ or /h/ right after a verb join: every verb's",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["d", "b"] }, min: 1 }] },
       reads: { class: "link", classKey: "reading:verbSharedNoun" },
@@ -159,6 +168,7 @@ export const grammar = {
       status: "closed",
       decision: "D-47",
       advice: "Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.",
+      message: "a joined verb with its own object or recipient takes no shared one: say it in that verb's item, or share it and drop the item's own",
       cite: [
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A verb that has its own object takes no shared object, and a verb that has its own recipient takes no shared recipient." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Before the subject, a word covers every verb." },
@@ -191,6 +201,7 @@ export const grammar = {
       status: "open",
       note: "No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.",
       advice: "For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).",
+      message: "stacked join vowels take no -r on /z/ /d/ /b/ /v/ /x/ /ɡ/ /h/ /th/ (only a / o / e / u do); the one exception is a /th/ stance join under a question, the fill-ask for the grounds",
       cite: [
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A two-vowel join takes no `-r` under `/v/` or `/x/`, which is why those cells say *none*." },
@@ -217,6 +228,7 @@ export const grammar = {
     {
       id: "sentence.hCoord.hCoordPart",
       shape: "placement",
+      summary: "/h/ phrase parts",
       placement: {
         scope: "list",
         positions: [
@@ -234,6 +246,8 @@ export const grammar = {
     {
       id: "sentence.hCoordPart.hJoinClose",
       shape: "placement",
+      summary: "/h/ join after its adverbs",
+      taughtAt: "verb-and-stance-joins.md#stance-joins",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
@@ -249,6 +263,7 @@ export const grammar = {
     {
       id: "sentence.hJoinClose.JoinH",
       shape: "word",
+      summary: "/h/ join fence",
       slots: [{ letters: ["th"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -262,6 +277,7 @@ export const grammar = {
     {
       id: "sentence.hCoordPart.lateBound",
       shape: "placement",
+      summary: "stance join between a hinge and its blarl",
       placement: {
         scope: "list",
         positions: [
@@ -289,6 +305,7 @@ export const grammar = {
     {
       id: "sentence.hCoordPart.standaloneJoin",
       shape: "placement",
+      summary: "standalone stance /th/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",

@@ -15,6 +15,7 @@ export const grammar = {
     {
       id: "sentence.npPackage.WritingSpan",
       shape: "placement",
+      summary: "written span as a noun",
       placement: {
         scope: "clause",
         positions: [{ name: "span", slot: {}, min: 1, max: 1 }],
@@ -32,6 +33,7 @@ export const grammar = {
     {
       id: "token.writingSpan",
       shape: "word",
+      summary: "written span as a noun",
       reads: { class: "structure", classKey: "wordFamily:writingSpan" },
       status: "allowed",
       cite: [
@@ -44,6 +46,8 @@ export const grammar = {
     {
       id: "token.writingSpanSlot",
       shape: "word",
+      summary: "written span in a non-noun slot",
+      taughtAt: "spans.md#asides-th",
       reads: { class: "structure", classKey: "wordFamily:writingSpan" },
       status: "allowed",
       cite: [
@@ -56,6 +60,7 @@ export const grammar = {
     {
       id: "word.family.writingSpan",
       shape: "word",
+      summary: "written span",
       reads: { class: "structure", classKey: "wordFamily:writingSpan" },
       status: "allowed",
       cite: [
@@ -69,6 +74,7 @@ export const grammar = {
     {
       id: "word.reading.unknown",
       shape: "word",
+      summary: "unclassified root",
       status: "allowed",
       cite: { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
       accept: ["zazozon d[azozon] vezuyol.", "zazozon vezuvel th(odoze)."],
@@ -79,6 +85,8 @@ export const grammar = {
     {
       id: "span.mark.~",
       shape: "word",
+      summary: "~ approximate span",
+      taughtAt: "spans.md#exact-approximate-proper",
       reads: { class: "structure", classKey: "wordFamily:writingSpan" },
       status: "allowed",
       cite: [
@@ -93,6 +101,8 @@ export const grammar = {
     {
       id: "span.mark.@",
       shape: "word",
+      summary: "@ proper span",
+      taughtAt: "spans.md#exact-approximate-proper",
       reads: { class: "structure", classKey: "wordFamily:writingSpan" },
       status: "allowed",
       cite: [
@@ -108,6 +118,7 @@ export const grammar = {
     {
       id: "word.family.foreign",
       shape: "word",
+      summary: "foreign / opaque payload",
       reads: { class: "label", classKey: "wordFamily:foreign" },
       status: "allowed",
       cite: { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
@@ -116,7 +127,7 @@ export const grammar = {
     },
 
     // ---- which letter a span goes under (`enforceSpanSlot`, enforce-word.ts) ----
-    // The `word-slots.csv` rows `aside span` and `cite, mention or opaque span`, one row each. No slot field tells an
+    // Two rows, one for an aside span and one for a cite, mention or opaque span. No slot field tells an
     // aside from a cite, so the site picks the row by the span's bracket. A span under `/y/` is `ySpanType`'s; an aside
     // under `/x/` mid-sentence fails `linkerMidSentence` first.
     {
@@ -126,6 +137,7 @@ export const grammar = {
       slots: [{ letters: ["th", "g", "w", "h"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "an aside goes only under /th/ /ɡ/ /w/ /h/; a cite, mention or opaque span fills a content slot (/z/ /d/ /b/ /v/ /ɡ/ /h/) or /w/, or sets the topic under /x/",
       cite: [
         { anchor: "spans.md#pos", quote: "An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
@@ -218,6 +230,7 @@ export const grammar = {
       status: "open",
       note: "A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.",
       advice: "Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).",
+      message: "a span under /y/ is opaque <…> or a cite […]; a mention or an aside is not a call or a reaction",
       cite: [
         { anchor: "spans.md#y-spans", quote: "Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command)." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
@@ -233,6 +246,7 @@ export const grammar = {
       rejection: "closedSpanBracket",
       predicate: "enforceSpanClosers",
       status: "allowed",
+      message: "a close-all `|` closes every span still open, whatever its brackets, so a closing bracket after it has no span left to close (`d[ azozon th(hugowul |]`)",
       cite: [
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "**`|`** closes every span still open around it at once, so you don't have to write one closing bracket for each." },
         { anchor: "span-nesting.md#closing-and-nesting-spans", quote: "Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once." },

@@ -302,6 +302,13 @@ Source: [pronouns.md](/pronouns#role-pointers)
 
 Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 
+<!-- generated:unassigned-rows joins -->
+- **closed ([D-71](design-decisions.md)):** Use `-l` (`zual gogozel zwal`). Spellings: `zual gogozel zwan vezuvel.`, `zuam gogozel zwan vezuvel.`, `zul gogozel zwan vezuvel.`; parser: `tagConstantBound`. Row `tagConstantBound`.
+- **closed ([D-73](design-decisions.md)):** For *some cat A does not …*, write `zogozel zwal … vul`. Spellings: `zual gogozel zul zwal vezuvel.`; parser: `tagNegatedEvery`. Row `tagNegatedEvery`.
+- **closed ([D-72](design-decisions.md)):** Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`). Spellings: `zual gogozel zwal vezuvel. zwar guzemel.`, `zual godozel zwal dogozel dwol vayebel. dwor guzemel.`; parser: `tagBoundExpired`. Row `tagBoundExpired`.
+- **closed ([D-72](design-decisions.md)):** Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`). Spellings: `zual gogozel zwal dogozel dwal vayebel.`, `zual godozel zwal dual gogozel dwal vayebel.`, `zual gogozel zwal vayebel thohem blarl zodozel zwal vezuvel.`; parser: `tagBoundRebind`. Row `tagBoundRebind`.
+<!-- /generated -->
+
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
 <!-- /generated -->
@@ -317,10 +324,6 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 - **open:** After a two-item list it could tag the items in order or the group as one, so neither reading is guessable. Assign each tag on its own (`zodozel zwal zogozel zwol zam`). Spellings: `zodozel zogozel zam zwael vowurol.`; parser: `tagPairAssign`. Row `tagPairAssign`.
 - **closed ([D-74](design-decisions.md)):** Recall the one and tag the other (`zwan zeyel zwon zam`). Spellings: `zeyel zwan vowurol. zwaon veruvol.`, `zwan vowurol. zwaon veruvol.`; parser: `tagPairMixed`. Row `tagPairMixed`.
 <!-- /generated -->
-
-- **closed (D-71):** a tag **-n** right after a `zual` / `zuam` / `zul` fence (`zual gogozel zwan`). A pseudonym is a constant, and a tag on such a fence binds each member in turn; use **-l**. Parser: `tagConstantBound`.
-- **closed (D-72):** a recall of a tag after its bound reach ended, with no earlier holder (`zual gogozel zwal vezuvel. zwar guzemel.`), and assigning a tag a fence bound while it is live (`zual gogozel zwal … zodozel zwal` inside the reach). The variable is out of scope, or would end early; keep the recall inside the reach, or use another tag. Parser: `tagBoundExpired`, `tagBoundRebind`.
-- **closed (D-73):** a tag on the `zul` that denies a `zual` fence (`zual gogozel zul zwal`). The denial leaves no member to name; *some cat A does not …* is `zogozel zwal … vul`. Parser: `tagNegatedEvery`.
 
 ## Role letter + `w` + vowel + consonant
 

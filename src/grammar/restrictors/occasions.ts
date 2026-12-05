@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "restrictor.ranked",
       shape: "word",
+      summary: "ranked restrictor",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "ranked" }],
       status: "allowed",
       cite: [

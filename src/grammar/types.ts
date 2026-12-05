@@ -1,10 +1,10 @@
 // The row types of the grammar tables (executable-grammar-tables pilot; a draft that the pilot's rows settle).
 //
-// Each file under src/grammar/ other than this one, index.ts, check.ts, expand.ts, render.ts and the generated files holds
+// Each file under src/grammar/ other than this one, index.ts, check.ts, expand.ts, registry.ts, render.ts and the generated files holds
 // literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
-import type { RejectionId } from "../parse/constructions.js";
+import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
@@ -56,6 +56,13 @@ export type RejectionStatus = {
   noWord?: true;
   /** What to write in place of the rejected form, as one sentence; `unassigned-reserved.md` shows it after the note or the decision link. */
   advice?: string;
+  /**
+   * The one line `ConstructionError` prints for the rejection id the row carries (its `rejection`, else its `id`): the
+   * registry's `REJECTIONS` entry (src/grammar/registry.ts). One row per rejection id carries it.
+   */
+  message?: string;
+  /** Where the rejection is taught, `page.md#id`, where that is not the row's first cite (with `message` only). */
+  messageAt?: string;
   /**
    * Where the row sits when no cite places it (an open row with only a note): a page anchor, `page.md#id`. The row's
    * block and its `unassigned-reserved.md` group take it in place of a first cite (`rowSite`, expand.ts).
@@ -171,7 +178,7 @@ export type RuleException =
   | { id: string; status: "open"; slot: Slot; note: string; noSpelling?: true; noWord?: true }
   | { id: string; status: "closed"; slot: Slot; decision: string; noSpelling?: true; noWord?: true };
 
-/** One row per feature: the letters and endings it goes on (today's `word-slots.csv` rows). */
+/** One row per feature: the letters and endings it goes on (the parser reads a rule's letters through `wordRuleAllows`). */
 export type WordRule = {
   id: string;
   feature: string;
@@ -343,11 +350,31 @@ export type Preference = {
 /** A rejected witness: the text, and the rejection id when it is not the row's own. */
 export type Reject = string | { text: string; rejection: RejectionId };
 
+/**
+ * What the construction registry says of an id (src/grammar/registry.ts): the one line for maintainers (Ageben terms
+ * allowed), where it is taught when that is not the row's first cite, and a note for the reader where a careful reader
+ * still misreads it (gloss notation, for someone who knows only the translation prompt's fixed core).
+ */
+export type RegistryEntry = {
+  summary: string;
+  /** `page.md#id`, where that is not the row's first cite. */
+  taughtAt?: string;
+  reader?: string;
+};
+
 /** A construction row: how words combine, and what that says. */
 export type ConstructionRow = {
   /** The construction id, or the rejection id the row enforces. */
   id: string;
   shape: Shape;
+  /** The registry's one line for the row's `id` as a construction id; a row without it is no registry id ({@link RegistryEntry}). */
+  summary?: string;
+  /** The registry's reader note for the row's `id` (with `summary`, or on an `overlay.*` row, whose summary is its inventory row's). */
+  reader?: string;
+  /** Where the construction is taught, `page.md#id`, where that is not the row's first cite (with `summary` only). */
+  taughtAt?: string;
+  /** On a set row (`eachMember`): the registry entry of each member row that has one, by member. */
+  memberEntries?: Partial<Record<string, RegistryEntry>>;
   rejection?: RejectionId;
   /** The word or words the row is about. */
   slots?: Slot[];
@@ -565,7 +592,16 @@ export type GrammarFile = {
   memberEnglish?: MemberEnglish[];
   /** The verdicts on the absolutes of the pages this file judges: a sentence a row's cite quotes is backed; the rest are noise or pending. */
   prose?: { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
+  /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
+  unruledMessages?: UnruledMessage[];
 };
+
+/**
+ * The registry entry of a rejection id that the parser raises from code and that no row carries, so the id keeps no
+ * status until it is ruled (a row with a cite would rule it). When a row comes to carry the id, the row takes the
+ * `message` and this entry goes: the row check fails an id that a row carries and that this list also holds.
+ */
+export type UnruledMessage = { id: string; message: string; messageAt: string };
 
 /** One page sentence with an absolute that no row backs: its anchor, its quote (checked like a cite), and why. */
 export type ProseVerdict = { anchor: string; quote: string; why: string };

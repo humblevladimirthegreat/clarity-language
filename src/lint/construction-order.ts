@@ -2,7 +2,7 @@
  * Where constructions are used relative to where they are taught: the anchor-page
  * coverage check and the learning-order check run by `lint:ageben` over the full corpus.
  */
-import { constructionRegistry, type ConstructionEntry } from "../parse/constructions.js";
+import { constructionRegistry, type ConstructionEntry } from "../grammar/registry.js";
 import { lineNumberAt } from "../retie/tokens.js";
 import { constructionFamilies, type ConstructionUse } from "./drill-coverage.js";
 import {

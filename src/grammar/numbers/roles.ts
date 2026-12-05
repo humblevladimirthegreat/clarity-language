@@ -11,6 +11,8 @@ export const grammar = {
       // a number word (`WORD_KINDS` has no `number`), so the slot is bare: run-state R2, Fields.
       id: "word.reading.number",
       shape: "word",
+      summary: "number",
+      taughtAt: "numbers.md#counts",
       slots: [{}],
       reads: { class: "structure", classKey: "lexReading:number" },
       status: "allowed",
@@ -22,10 +24,11 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- the roles (NUMBER_FEATURE_CONSTRUCTIONS, src/parse/constructions.ts) ----
+    // ---- the roles (their registry entries, src/grammar/registry.ts) ----
     {
       id: "number.pos.v",
       shape: "word",
+      summary: "number as verb",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.v" }],
       status: "allowed",
       cite: [
@@ -40,6 +43,7 @@ export const grammar = {
     {
       id: "number.pos.y",
       shape: "word",
+      summary: "number as interjection",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.y" }],
       status: "allowed",
       cite: {
@@ -52,6 +56,7 @@ export const grammar = {
     {
       id: "number.pos.x",
       shape: "word",
+      summary: "number as discourse marker",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.x" }],
       status: "allowed",
       cite: {
@@ -65,6 +70,7 @@ export const grammar = {
     {
       id: "number.pos.th",
       shape: "word",
+      summary: "number as stance",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.th" }],
       status: "allowed",
       cite: [
@@ -84,6 +90,7 @@ export const grammar = {
     {
       id: "number.marker.ordinalEnd",
       shape: "word",
+      summary: "#- ordinal from the end",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalEnd" }],
       status: "allowed",
       cite: [
@@ -103,6 +110,7 @@ export const grammar = {
     {
       id: "number.marker.negativeLabel",
       shape: "word",
+      summary: "#_ negative label",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.negativeLabel" }],
       status: "allowed",
       cite: {
@@ -116,6 +124,7 @@ export const grammar = {
     {
       id: "number.marker.errorBound",
       shape: "word",
+      summary: "+- error bound",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.errorBound" }],
       status: "allowed",
       cite: [
@@ -139,6 +148,7 @@ export const grammar = {
       status: "open",
       note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.",
       advice: "A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.",
+      message: "a number on /w/ is the how-much blank, barely / almost, or an ordinal place on a scale (wrodol); a factor goes on /h/",
       cite: [
         {
           anchor: "number-roles.md#number-as-degree",
@@ -181,6 +191,7 @@ export const grammar = {
       status: "open",
       note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
       advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
+      message: "a stance number takes + (likelihood), _ (source) or # (Nth-hand); th- with digits and th#- are not used",
       cite: { anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus is used only without digits." },
       accept: ["zalazun vowurol thrul.", "zalazun vowurol th+70."],
       reject: ["zalazun vowurol thrudol.", "zalazun vowurol th-70."],

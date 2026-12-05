@@ -9,6 +9,7 @@ export const grammar = {
     {
       id: "sentence.unit.unit",
       shape: "placement",
+      summary: "the next unit of the clause",
       placement: {
         scope: "clause",
         positions: [{ name: "units", slot: {}, min: 1 }],
@@ -26,6 +27,7 @@ export const grammar = {
     {
       id: "sentence.unit.vpCoord",
       shape: "placement",
+      summary: "/v/ verb phrase",
       placement: {
         scope: "clause",
         positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
@@ -39,6 +41,7 @@ export const grammar = {
     {
       id: "sentence.vpCoordPart.V",
       shape: "placement",
+      summary: "verb",
       placement: {
         scope: "clause",
         positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
@@ -52,6 +55,7 @@ export const grammar = {
     {
       id: "sentence.npPackage.Z",
       shape: "placement",
+      summary: "/z/ noun",
       placement: {
         scope: "clause",
         positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1, max: 1 }],
@@ -67,6 +71,8 @@ export const grammar = {
     {
       id: "token.content",
       shape: "word",
+      summary: "content word in its role slot",
+      taughtAt: "phonology.md#word-edges",
       slots: [{}],
       reads: { class: "structure", classKey: "lexReading:ordinary" },
       status: "allowed",
@@ -79,6 +85,7 @@ export const grammar = {
     {
       id: "sentence.unit.dCoord",
       shape: "placement",
+      summary: "/d/ object phrase",
       placement: {
         scope: "clause",
         positions: [{ name: "object", slot: { letters: ["d"] }, min: 1 }],
@@ -94,6 +101,7 @@ export const grammar = {
     {
       id: "sentence.npPackage.D",
       shape: "placement",
+      summary: "/d/ noun",
       placement: {
         scope: "clause",
         positions: [{ name: "object", slot: { letters: ["d"] }, min: 1, max: 1 }],
@@ -109,6 +117,7 @@ export const grammar = {
     {
       id: "sentence.unit.bCoord",
       shape: "placement",
+      summary: "unhosted /b/ phrase",
       placement: {
         scope: "clause",
         positions: [{ name: "extra", slot: { letters: ["b"], notBl: true }, min: 1 }],
@@ -122,6 +131,7 @@ export const grammar = {
     {
       id: "sentence.npPackage.B",
       shape: "placement",
+      summary: "/b/ noun",
       placement: {
         scope: "clause",
         positions: [{ name: "receiver", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 }],
@@ -140,6 +150,7 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.B",
       shape: "placement",
+      summary: "hosted /b/ after /h/",
       placement: {
         scope: "word",
         positions: [
@@ -162,6 +173,7 @@ export const grammar = {
     {
       id: "word.bl",
       shape: "partner",
+      summary: "bl- hosted extra noun: completes the /ɡ/ /h/ or /th/ word right before it",
       slots: [{ letters: ["b"] }],
       partner: { side: "before", need: "required", adjacent: true, slot: { letters: ["g", "h", "th"] } },
       predicate: "enforceLocks",
@@ -200,6 +212,7 @@ export const grammar = {
       status: "closed",
       decision: "D-22",
       advice: "Put the relation word in `/ɡ/`, `/h/` or `/th/` right before it (`hewem blazozon`), or write the recipient as a plain `/b/` (`balazun`).",
+      message: "a bl- word completes the /ɡ/ /h/ or /th/ word right before it, so it needs one there (`hewem blazozon`); a recipient is a plain /b/ (`balazun`)",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
         { anchor: "clause.md#beginner-fix-it", quote: "After the verb there is no host, so the one paid takes plain `/b/`." },
@@ -230,6 +243,7 @@ export const grammar = {
       status: "open",
       note: "Every item of the hosted slot takes `bl-`.",
       advice: "Write each item with `bl-` (`hazam blodahal blozedel bal`).",
+      message: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word does not",
       cite: { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
       accept: [],
       reject: ["hazam blodahal bozedel bal", "zazozon hazam blodahal bozedel bal vowurol.", "zazozon hewem blodozel bogozel bal vezuvel."],

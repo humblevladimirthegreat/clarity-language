@@ -13,6 +13,7 @@ export const grammar = {
     {
       id: "word.plural.z",
       shape: "word",
+      summary: "-x on /z/",
       slots: [{ letters: ["z"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
@@ -26,6 +27,7 @@ export const grammar = {
     {
       id: "word.plural.d",
       shape: "word",
+      summary: "-x on /d/",
       slots: [{ letters: ["d"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
@@ -36,6 +38,7 @@ export const grammar = {
     {
       id: "word.plural.b",
       shape: "word",
+      summary: "-x on /b/",
       slots: [{ letters: ["b"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
@@ -46,6 +49,8 @@ export const grammar = {
     {
       id: "word.plural.v",
       shape: "word",
+      summary: "collective -x on /v/",
+      taughtAt: "collectives.md#verbs-v",
       slots: [{ letters: ["v"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
@@ -63,6 +68,8 @@ export const grammar = {
     {
       id: "word.plural.g",
       shape: "word",
+      summary: "collective -x on /ɡ/",
+      taughtAt: "collectives.md#adjectives-g",
       slots: [{ letters: ["g"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
@@ -78,6 +85,8 @@ export const grammar = {
     {
       id: "word.plural.y",
       shape: "word",
+      summary: "-x on a vocative",
+      taughtAt: "collectives.md#vocatives-y",
       slots: [{ letters: ["y"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
@@ -141,6 +150,8 @@ export const grammar = {
       slots: [{ letters: ["z", "d", "b", "v", "g", "y"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "-x is unused on /w/, /h/, /th/, and the published /x/ linkers",
+      messageAt: "plurality.md#associative",
       cite: [
         { anchor: "collectives.md#where-x-sits", quote: "The table adds the rest of the words that take it:" },
         { anchor: "collectives.md#where-x-sits", quote: "On a verb or an adjective, `-x` doesn't say who is in the group." },
@@ -185,6 +196,7 @@ export const grammar = {
       status: "open",
       note: "An interjection addresses no one.",
       advice: "Turn the kind into a title in `-n` and call it (`yogozenx`).",
+      message: "-x on /y/ goes on a vocative (-n / -r), not an interjection",
       cite: { anchor: "collectives.md#vocatives-y", quote: "An interjection (`-l` / `-m`) calls no one, so it takes no `-x`." },
       accept: ["yogozenx."],
       reject: ["yogozelx.", "yogozemx."],

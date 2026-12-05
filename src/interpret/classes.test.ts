@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { constructionRegistry } from "../parse/constructions.js";
+import { constructionRegistry } from "../grammar/registry.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { FRAME_KEYS, pairRow, type FrameFamily } from "../parse/scope.js";
 import { CLASSES, constructionKey } from "./classes.js";

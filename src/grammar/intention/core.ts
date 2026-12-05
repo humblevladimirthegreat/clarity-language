@@ -46,6 +46,7 @@ export const grammar = {
       cite: [
         { anchor: "intention.md#plan", quote: "For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**." },
         { anchor: "intention.md#endings-how-much-of-the-plan-is-worked-out", quote: "The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only." },
+        { anchor: "review.md#beginner-what-changes", quote: "With **`thagor`**, I only intend to swim: the direction, details open." },
       ],
       accept: ["zuwen th{member} vowurol."],
       reject: [],
@@ -75,7 +76,10 @@ export const grammar = {
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:th", reach: "clause" },
       status: "allowed",
-      cite: { anchor: "want-and-decide.md#want", quote: "Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**." },
+      cite: [
+        { anchor: "want-and-decide.md#want", quote: "Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**." },
+        { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-l`** keeps coming back; **`-m`** holds only through these days." },
+      ],
       accept: ["zuwen th{member} vowurol."],
       reject: [],
       differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
@@ -88,7 +92,10 @@ export const grammar = {
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:th", reach: "clause" },
       status: "allowed",
-      cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb." },
+      cite: [
+        { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb." },
+        { anchor: "review-intermediate.md#intermediate-what-changes", quote: "With **`thoger`**, I have decided to pay only for now." },
+      ],
       accept: ["zuwen th{member} vowurol."],
       reject: [],
       differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
@@ -110,6 +117,7 @@ export const grammar = {
       status: "closed",
       decision: "D-46",
       advice: "Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).",
+      message: "WANT and PLAN take no /b/ person and DECISION no /b/ at all: with no holder it is your own; someone else's goes through a holder seam (`theyomazozon thagom`)",
       cite: [
         { anchor: "want-and-decide.md#whose-intention", quote: "In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is." },
         { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." },
@@ -140,6 +148,7 @@ export const grammar = {
       status: "closed",
       decision: "D-48",
       advice: "PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.",
+      message: "/h/ on the map or check root is not an intention: PLAN and DECISION are /th/ stances (`thagom`, `thogem`), someone else's through a holder",
       cite: { anchor: "intention.md#plan", quote: "Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance." },
       accept: ["zazozon thagom vowurol.", "zazozon thogem vowurol.", "zazozon hagon vowurol.", "zazozon hogen vowurol."],
       reject: [

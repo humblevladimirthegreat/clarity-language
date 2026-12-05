@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 
 import { pageRelPath, pathPages } from "../../docs/grammar/.vitepress/lib/reading-order.js";
 import { fillSelf } from "../learner-name.js";
-import type { ConstructionEntry } from "../parse/constructions.js";
+import type { ConstructionEntry } from "../grammar/registry.js";
 import { grammarFile } from "../repo-paths.js";
 import { constructionHomes } from "./construction-order.js";
 import {

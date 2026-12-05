@@ -20,6 +20,7 @@ export const grammar = {
       cite: [
         { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." },
         { anchor: "evidentiality.md#evidence-strength", quote: "In Ageben the ending on the channel word says how strong your evidence is." },
+        { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-l`** says you could show the clues; **`theyom`** only describes them." },
       ],
       accept: ["zazozon th{member} vowurol."],
       reject: [],
@@ -37,6 +38,7 @@ export const grammar = {
       status: "closed",
       decision: "D-42",
       advice: "A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL.",
+      message: "/th/ on the record or scroll root is not a channel: a record or document is REPORTED with the source in /b/, footage is LIVE or MEMORY with the device in /b/, a schedule is PLAN, and a tale is NOTIONAL",
       cite: { anchor: "evidentiality.md#evidentiality", quote: "A document is REPORTED too: someone wrote it, so it reached you from someone else." },
       accept: ["zazozon thegen vowurol.", "zazozon thebam vowurol."],
       reject: ["zazozon thegem vowurol.", "zazozon thonom vowurol.", "zazozon thegel vowurol.", "zazozon thonor vowurol."],
@@ -54,6 +56,7 @@ export const grammar = {
       status: "closed",
       decision: "D-38",
       advice: "First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).",
+      message: "th#N counts the hands between the event and you, from 2 (th#2 second-hand, a secondary source); first-hand is a channel word",
       cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
       accept: ["zazozon thebam throdol vowurol.", "zazozon throdol vowurol."],
       reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol."],
@@ -85,6 +88,7 @@ export const grammar = {
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
+      message: "th#N counts hands between the event and you, so LIVE and MEMORY (first-hand channels) cannot take it",
       cite: {
         anchor: "evidentiality.md#hand-depth",
         quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.",
@@ -149,6 +153,7 @@ export const grammar = {
       status: "closed",
       decision: "D-77",
       advice: "An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`).",
+      message: "a command, request or prohibition is not a claim, so the only channel it takes is REPORTED, a relayed order; soften it with the act word",
       cite: [
         { anchor: "evidentiality.md#carry-forward", quote: "A command, request, or prohibition takes one channel, REPORTED: the order is someone else's, and you pass it on." },
         { anchor: "evidentiality.md#carry-forward", quote: "Every other channel has no reading on an order." },

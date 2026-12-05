@@ -13,7 +13,7 @@ import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { learningOrder, pageSections, resolveAnchor, sectionAt, type LearningOrder } from "../lint/learning-order.js";
 import { practiceItems } from "../lint/practice-items.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { constructionRegistry } from "../parse/constructions.js";
+import { constructionRegistry } from "../grammar/registry.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";

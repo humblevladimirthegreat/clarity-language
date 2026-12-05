@@ -13,6 +13,8 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.G",
       shape: "placement",
+      summary: "amount on a hosted /b/ (signed offset)",
+      taughtAt: "measures-and-percent.md#measure-phrases",
       placement: {
         scope: "word",
         positions: [
@@ -37,6 +39,7 @@ export const grammar = {
     {
       id: "number.percent",
       shape: "word",
+      summary: "percent / percentage points",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "percent" }],
       status: "allowed",
       cite: {
@@ -60,6 +63,7 @@ export const grammar = {
       status: "closed",
       decision: "D-45",
       advice: "A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).",
+      message: "a measure amount or an equative's factor takes no bl- word after it; a plain /b/ there is the recipient",
       cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount itself hosts nothing, so no `bl-` word comes after it." },
       accept: ["zazozon thevum blugorum grugel vowurol bahelan.", "zazozon duberem grazal balazun varal."],
       reject: ["zazozon thevum blugorum grugel blahelan vowurol."],

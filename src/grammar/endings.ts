@@ -12,8 +12,8 @@ export const grammar = {
   file: "src/grammar/endings.ts",
   wordRules: [
     {
-      // Restates data/word-slots.csv's `name instance -ln` row (the parser keeps reading the CSV). enforceNameInstance
-      // (src/parse/enforce-word.ts) also passes a word with no role letter (the citation `azozoln.`), and rejects a
+      // enforceNameInstance (src/parse/enforce-word.ts) reads this rule's letters through `wordRuleAllows`; it
+      // also passes a word with no role letter (the citation `azozoln.`), and rejects a
       // `gl-` word and a role-pronoun root (`uwen`, `awan`, `ayan`, `eyen`, `alen`): no field states those three. The
       // pronoun and `gl-` spellings are this row's open entry; the `/ɡ/ /v/ /h/ /w/ /th/` ones are
       // `reserved.nameInstanceSlot`.
@@ -25,16 +25,53 @@ export const grammar = {
       status: "open",
       note: "**-ln** on a role-pronoun root or on a `gl-` word has no reading yet: the section teaches one of a name, not one of a pronoun or of a name inside a `gl-` word",
       advice: "Put `-ln` on a name root, on `/z/`, `/d/`, `/b/`, `/x/` or `/y/` (`dazozoln`).",
+      message: "-ln (span ^@) is one thing a name applies to: it fills /z/ /d/ /b/, sets the topic on /x/, calls on /y/, or stands as a citation, never on /ɡ/ /v/ /h/ /w/ /th/, and never on a pronoun root",
       cite: { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
       accept: ["zalazun dazozoln vayebel.", "xazozoln zalazun dazozor vayebel.", "yazozoln.", "azozoln."],
       reject: ["zuweln", "zawaln", "zayaln", "zeyeln", "zaleln", "glazozoln"],
     },
   ],
   constructions: [
+    // ---- word-endings.md#word-endings ----
+    {
+      id: "word.family.content",
+      shape: "word",
+      summary: "content word",
+      taughtAt: "phonology.md#word-edges",
+      slots: [{}],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
+      accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
+      reject: [],
+    },
+    {
+      id: "word.reading.ordinary",
+      shape: "word",
+      summary: "ordinary content reading",
+      taughtAt: "phonology.md#word-edges",
+      slots: [{}],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
+      accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
+      reject: [],
+    },
+    // ---- word-endings.md#concrete-l ----
+    {
+      id: "word.ending.l",
+      shape: "word",
+      summary: "-l concrete / literal",
+      taughtAt: "phonology.md#word-edges",
+      slots: [{ endings: ["l"] }],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#concrete-l", quote: "To mention that kind of thing for the first time, end the citation with `-l`." },
+      accept: ["azozol", "anal", "zalazun danal vayebel."],
+      reject: [],
+    },
     // ---- word-endings.md#abstract-m ----
     {
       id: "word.ending.m",
       shape: "word",
+      summary: "-m abstract / metaphor",
       slots: [{ endings: ["m"] }],
       reads: { class: "label", classKey: "ending:m" },
       status: "allowed",
@@ -42,10 +79,23 @@ export const grammar = {
       accept: ["azozom", "anam", "zalazun danam vayebel."],
       reject: [],
     },
+    // ---- word-endings.md#named-n-beginner ----
+    {
+      id: "word.ending.n",
+      shape: "word",
+      summary: "-n proper name",
+      taughtAt: "phonology.md#word-edges",
+      slots: [{ endings: ["n"] }],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#named-n-beginner", quote: "To make a name from a root, end the citation with `-n`." },
+      accept: ["azozon", "zahelan vozuyen."],
+      reject: [],
+    },
     // ---- word-endings.md#greeting: the skeleton of a text ----
     {
       id: "sentence.document.sentence",
       shape: "placement",
+      summary: "a text is one or more sentences",
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -56,6 +106,7 @@ export const grammar = {
       // The period between sentences: no slot field names a punctuation token.
       id: "sentence.document.Period",
       shape: "placement",
+      summary: "sentence end",
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -66,6 +117,7 @@ export const grammar = {
       // The end of the text: no slot field names it.
       id: "sentence.document.EOF",
       shape: "placement",
+      summary: "end of text",
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -75,6 +127,7 @@ export const grammar = {
     {
       id: "sentence.sentence.bodyClause",
       shape: "placement",
+      summary: "body with no turn cluster (implied yal, or the turn's earlier act)",
       placement: { scope: "sentence", positions: [{ name: "body", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -85,6 +138,7 @@ export const grammar = {
       // One citation phrase alone, or a run of `/w/` words alone; no slot field says *no role letter*.
       id: "sentence.sentence.fragment",
       shape: "placement",
+      summary: "one citation phrase as the whole body (a greeting, a name, a fill answer), or a run of /w/ words alone (a short reply)",
       placement: {
         scope: "sentence",
         positions: [{ choice: [{ name: "citation", min: 1, max: 1 }, { name: "details", slot: { letters: ["w"] }, min: 1 }] }],
@@ -100,6 +154,7 @@ export const grammar = {
     {
       id: "sentence.bodyClause.clause",
       shape: "placement",
+      summary: "clause body",
       placement: { scope: "clause", positions: [{ name: "clause", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -110,6 +165,7 @@ export const grammar = {
       // A clause, or a stand-in clause join (the stand-in itself is `sentence.clauseItem.standIn`, joins/clauses.ts).
       id: "sentence.clause.clauseItem",
       shape: "placement",
+      summary: "clause, or a stand-in clause join",
       placement: { scope: "clause", positions: [{ name: "item", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -119,6 +175,7 @@ export const grammar = {
     {
       id: "sentence.clauseItem.unit",
       shape: "placement",
+      summary: "role-lettered unit in a clause",
       placement: { scope: "clause", positions: [{ name: "unit", rest: true, min: 1 }] },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -128,6 +185,7 @@ export const grammar = {
     {
       id: "sentence.unit.zCoord",
       shape: "placement",
+      summary: "/z/ subject phrase",
       slots: [{ letters: ["z"] }],
       placement: { scope: "clause", positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1 }] },
       status: "allowed",
@@ -140,6 +198,8 @@ export const grammar = {
       // (src/interpret/classes.ts), whose hand anchor is proper-names.md#name-instance--ln.
       id: "sentence.npPackage.Citation",
       shape: "placement",
+      summary: "word with no role letter, with what describes it",
+      taughtAt: "word-endings.md#greeting",
       placement: {
         scope: "sentence",
         positions: [
@@ -163,6 +223,7 @@ export const grammar = {
       // whose head is not itself a `greeting` reading.
       id: "reading.greeting",
       shape: "predicate",
+      summary: "a named citation said alone: hello / goodbye",
       predicate: "greetingHead",
       reads: { class: "frame:force", classKey: "reading:greeting", reach: "clause" },
       status: "allowed",
@@ -178,6 +239,9 @@ export const grammar = {
       // conversation-length.md, the class row here.
       id: "word.reading.greeting",
       shape: "word",
+      summary: "conversation-length bid",
+      reader: "A name joined to `-presence`, `-minutes`, `-ask`, or `-passing` is a hello (`SELF-…`) or a call (`y-X-…`) that also says how long the speaker can talk: `-presence` = I have time, we can stay; `-minutes` = I have a few minutes; `-ask` = I have one question or comment; `-passing` = just saying hi, not starting a talk. At a goodbye: leaving soon, about to leave, leaving now. It is the speaker's own time, a statement, never a question to the other person.",
+      taughtAt: "conversation-length.md#conversation-length",
       slots: [{ endings: ["n"] }],
       reads: { class: "frame:force", classKey: "lexReading:greeting" },
       status: "allowed",
@@ -188,10 +252,24 @@ export const grammar = {
       accept: ["azozon.", "alahexon."],
       reject: [],
     },
+    // ---- word-endings.md#citation-forms ----
+    {
+      // A word with no role letter: no slot field states the absence of one, so the slot is `{}`, as `token.content`'s is.
+      id: "token.citationFallback",
+      shape: "word",
+      summary: "word with no role letter: names, filling no slot",
+      taughtAt: "phonology.md#word-edges",
+      slots: [{}],
+      status: "allowed",
+      cite: { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
+      accept: ["azozol", "azozom", "azozon."],
+      reject: [],
+    },
     // ---- proper-names.md#name-instance--ln ----
     {
       id: "word.ending.ln",
       shape: "word",
+      summary: "-ln one thing the name applies to",
       slots: [{ endings: ["ln"], letters: ["z", "d", "b", "x", "y"] }],
       reads: { class: "label", classKey: "ending:ln" },
       status: "allowed",

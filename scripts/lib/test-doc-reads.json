@@ -1280,7 +1280,7 @@
     "reads": []
   },
   "src/grammar/check.test.ts": {
-    "hash": "f570b7684c7e",
+    "hash": "e773830200c1",
     "reads": []
   },
   "src/grammar/every-program.test.ts": {
@@ -1307,14 +1307,14 @@
     ]
   },
   "src/interpret/ask.test.ts": {
-    "hash": "3ffd41c00d40",
+    "hash": "fa4b15f74bd4",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/interpret/audit.test.ts": {
-    "hash": "fbc6987c8a74",
+    "hash": "a60bbd22fa4d",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1327,14 +1327,14 @@
     ]
   },
   "src/interpret/cli.test.ts": {
-    "hash": "7f56d9d8a1ef",
+    "hash": "ce4511289da7",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/interpret/coverage.test.ts": {
-    "hash": "af38f4dbc0c5",
+    "hash": "558f1d48ea48",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1354,21 +1354,25 @@
     ]
   },
   "src/interpret/log.test.ts": {
-    "hash": "71eae98fe29c",
+    "hash": "c3c42e4c91cb",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/interpret/match.test.ts": {
-    "hash": "7b40ae1b9998",
+    "hash": "0a72e7b6608a",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
+  "src/interpret/numeric-kind.test.ts": {
+    "hash": "961d185ef30c",
+    "reads": []
+  },
   "src/interpret/read-carried.test.ts": {
-    "hash": "fb008c844d69",
+    "hash": "5951739a52c7",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1379,15 +1383,15 @@
     "reads": []
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "281276ba0dc8",
+    "hash": "84410e7caf4c",
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "b638fafbdcae",
+    "hash": "b2a1b9e30b3f",
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "61b5e182d229",
+    "hash": "73205bab3a6f",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1401,7 +1405,7 @@
     ]
   },
   "src/interpret/run.test.ts": {
-    "hash": "c7e680704050",
+    "hash": "3044be5bf015",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1416,26 +1420,38 @@
     "reads": []
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "92e6edcbb21d",
+    "hash": "a3736ad6d4e3",
+    "reads": []
+  },
+  "src/interpret/solve-details.test.ts": {
+    "hash": "4cdc5bda46fa",
+    "reads": []
+  },
+  "src/interpret/solve-existence.test.ts": {
+    "hash": "de211dcb0911",
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "8e2ee953ed9c",
+    "hash": "1ccc773abad1",
+    "reads": []
+  },
+  "src/interpret/solve-replies.test.ts": {
+    "hash": "d3b65c8f7c40",
     "reads": []
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "7a6b3dc5ddce",
+    "hash": "6f4fc37a3e46",
     "reads": []
   },
   "src/interpret/solve.test.ts": {
-    "hash": "33b28118c817",
+    "hash": "1fa53f0ddd70",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/interpret/steps.test.ts": {
-    "hash": "b2affd95f5e7",
+    "hash": "1c398ffe07de",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1449,23 +1465,23 @@
     ]
   },
   "src/interpret/translate-acts.test.ts": {
-    "hash": "f73b7592382c",
+    "hash": "4514d9e97e4d",
     "reads": []
   },
   "src/interpret/translate-although.test.ts": {
-    "hash": "e98b15cc25b9",
+    "hash": "bf16a1d94de1",
     "reads": []
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "f6cf5aefd030",
+    "hash": "ddbf4078a65b",
     "reads": []
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "c1937d2b0793",
+    "hash": "84ad64b472ce",
     "reads": []
   },
   "src/interpret/translate-numeric.test.ts": {
-    "hash": "e2f7eafe0a45",
+    "hash": "daa4dcb6b743",
     "reads": []
   },
   "src/interpret/translate-rows.test.ts": {
@@ -1473,18 +1489,18 @@
     "reads": []
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "9c2f607a54d8",
+    "hash": "896c7fee7e7d",
     "reads": []
   },
   "src/interpret/translate.test.ts": {
-    "hash": "252517156df7",
+    "hash": "8064e288e7c9",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/interpret/value.test.ts": {
-    "hash": "d7976e285605",
+    "hash": "898e8b812fc5",
     "reads": []
   },
   "src/learner-name.test.ts": {
@@ -1508,7 +1524,7 @@
     "reads": []
   },
   "src/lint/ageben-docs.test.ts": {
-    "hash": "52d62fe11841",
+    "hash": "e35f613e9778",
     "reads": []
   },
   "src/lint/agent-summaries.test.ts": {
@@ -1574,7 +1590,7 @@
     "reads": []
   },
   "src/lint/morph-gloss-docs.test.ts": {
-    "hash": "b17f58e607a4",
+    "hash": "81f676e7302d",
     "reads": []
   },
   "src/lint/number-speech-docs.test.ts": {
@@ -1608,7 +1624,7 @@
     "reads": []
   },
   "src/lint/retie-format.test.ts": {
-    "hash": "d8b474f7548a",
+    "hash": "2eaa161afc0e",
     "reads": []
   },
   "src/lint/sections.test.ts": {
@@ -1616,7 +1632,7 @@
     "reads": []
   },
   "src/lint/stale-names.test.ts": {
-    "hash": "11d05f02541d",
+    "hash": "d571d0bfc57b",
     "reads": []
   },
   "src/lint/terminology-docs.test.ts": {
@@ -1628,7 +1644,7 @@
     "reads": []
   },
   "src/lint/word-bank-docs.test.ts": {
-    "hash": "570dc48dc5f2",
+    "hash": "ecaebf1f9f40",
     "reads": []
   },
   "src/lint/word-order.test.ts": {
@@ -1644,7 +1660,7 @@
     "reads": []
   },
   "src/parse/ambiguity.test.ts": {
-    "hash": "3061323c8c82",
+    "hash": "5667b76d5e24",
     "reads": []
   },
   "src/parse/boundaries.test.ts": {
@@ -1652,7 +1668,7 @@
     "reads": []
   },
   "src/parse/classify.test.ts": {
-    "hash": "ca894133832b",
+    "hash": "238337e9ec08",
     "reads": []
   },
   "src/parse/cli-args.test.ts": {
@@ -1667,8 +1683,8 @@
     "hash": "cbdce5e4a91d",
     "reads": []
   },
-  "src/parse/constructions.test.ts": {
-    "hash": "e1de149c58d3",
+  "src/parse/construction-registry.test.ts": {
+    "hash": "60d9a5372300",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1679,15 +1695,19 @@
     "reads": []
   },
   "src/parse/discourse-hook-rulings.test.ts": {
-    "hash": "6272768e7753",
+    "hash": "26e15e69d554",
     "reads": []
   },
   "src/parse/discourse-slots.test.ts": {
     "hash": "bbdb7e684c44",
     "reads": []
   },
+  "src/parse/enforce-count.test.ts": {
+    "hash": "e04dd3236b71",
+    "reads": []
+  },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "05f82510e488",
+    "hash": "dddfea0a1903",
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
@@ -1701,15 +1721,15 @@
     "reads": []
   },
   "src/parse/holder-rulings.test.ts": {
-    "hash": "36fc6ecc1aa9",
+    "hash": "af80e11f7583",
     "reads": []
   },
   "src/parse/inspect.test.ts": {
-    "hash": "2fc804122958",
+    "hash": "270d8296ec4c",
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "0b0b589714ca",
+    "hash": "d91feb4a9c76",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1724,7 +1744,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "d440b4d4cef4",
+    "hash": "0fb5abc70a00",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1734,11 +1754,11 @@
     "reads": []
   },
   "src/parse/parse.test.ts": {
-    "hash": "05eef5da66dc",
+    "hash": "8d53c1b2cc41",
     "reads": []
   },
   "src/parse/resolve.test.ts": {
-    "hash": "0519650b09f2",
+    "hash": "3ffb7c26d82d",
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
@@ -1750,14 +1770,14 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "753bdda1a6df",
+    "hash": "96a5c33ead64",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/parse/sentence-parser.test.ts": {
-    "hash": "1e70ed6de7dc",
+    "hash": "e2b274b03786",
     "reads": []
   },
   "src/parse/series.test.ts": {
@@ -1765,29 +1785,8 @@
     "reads": []
   },
   "src/parse/tokens.test.ts": {
-    "hash": "e445e0398808",
+    "hash": "dd518a5f6261",
     "reads": []
-  },
-  "src/parse/word-slots.test.ts": {
-    "hash": "f6f5002a4f3c",
-    "reads": [
-      "docs/grammar/advanced/hook-compounds.md",
-      "docs/grammar/advanced/hooked-joins.md",
-      "docs/grammar/beginner/can-and-cant.md",
-      "docs/grammar/beginner/how-you-feel.md",
-      "docs/grammar/beginner/label-seams.md",
-      "docs/grammar/beginner/ought-for-a-sake.md",
-      "docs/grammar/beginner/plurality.md",
-      "docs/grammar/beginner/pronouns.md",
-      "docs/grammar/beginner/roles.md",
-      "docs/grammar/beginner/sakes.md",
-      "docs/grammar/beginner/spans.md",
-      "docs/grammar/beginner/speech-moves.md",
-      "docs/grammar/intermediate/collectives.md",
-      "docs/grammar/intermediate/proper-names.md",
-      "docs/grammar/intermediate/scope-islands.md",
-      "docs/grammar/intermediate/tag-pronouns.md"
-    ]
   },
   "src/parse/word.test.ts": {
     "hash": "3ec71b3be3bb",

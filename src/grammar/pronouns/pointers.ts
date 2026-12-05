@@ -10,6 +10,8 @@ export const grammar = {
     {
       id: "word.xFamily.pointer",
       shape: "word",
+      summary: "role pointer",
+      reader: "`←REACH-PART.WHICH` is a pointer: the participant or quality who had that part in an earlier event. `.same` the latest event with that part filled, `.other` the nearest one with someone else in it, `.self` this sentence's own, `.unsaid` the one whose filler was left unsaid. `.new` is a new one of that participant's kind, `.part` that participant's part in the event (what they did or had done to them). `z-←episode-agent.same` = they (the latest doer); `d-←episode-agent.self` = themself; `d-←episode-manner.same` = the way it was done; `d-←episode-event.same` = that event.",
       placement: {
         scope: "word",
         positions: [
@@ -34,6 +36,7 @@ export const grammar = {
     {
       id: "resolve.pointer.bound",
       shape: "word",
+      summary: "role pointer binds a participant of an earlier or this predicate",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       reads: { class: "link", classKey: "anaphor:pointer" },
       status: "allowed",
@@ -47,6 +50,7 @@ export const grammar = {
     {
       id: "pointer.scope.u",
       shape: "word",
+      summary: "this episode u",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: { anchor: "pronouns.md#role-pointers", quote: "`wu` is the same in every role pointer on this page." },
@@ -57,6 +61,7 @@ export const grammar = {
     {
       id: "pointer.part.z",
       shape: "word",
+      summary: "pointer to the doer",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -69,6 +74,7 @@ export const grammar = {
     {
       id: "pointer.part.d",
       shape: "word",
+      summary: "pointer to the undergoer",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -81,6 +87,7 @@ export const grammar = {
     {
       id: "pointer.part.b",
       shape: "word",
+      summary: "pointer to the extra party",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -94,6 +101,7 @@ export const grammar = {
     {
       id: "pointer.vowel.e",
       shape: "word",
+      summary: "same: the latest predicate with that role",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -106,6 +114,7 @@ export const grammar = {
     {
       id: "pointer.vowel.o",
       shape: "word",
+      summary: "self: this clause's predicate",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: { anchor: "pronouns.md#themself", quote: "Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer." },
@@ -115,6 +124,7 @@ export const grammar = {
     {
       id: "pointer.vowel.a",
       shape: "word",
+      summary: "other: the nearest predicate with someone else in that role",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -127,6 +137,7 @@ export const grammar = {
     {
       id: "pointer.vowel.u",
       shape: "word",
+      summary: "unsaid: the latest predicate that left that role unsaid",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -140,6 +151,7 @@ export const grammar = {
     {
       id: "pointer.new",
       shape: "word",
+      summary: "-l a new one of the participant's kind",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["l"] }],
       status: "allowed",
       cite: [
@@ -159,6 +171,7 @@ export const grammar = {
     {
       id: "pointer.share",
       shape: "word",
+      summary: "-m the participant's part in the event",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["m"] }],
       status: "allowed",
       cite: [
@@ -177,6 +190,7 @@ export const grammar = {
       slots: [{ letters: ["z", "d", "b"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "a role pointer fills /z/, /d/, or /b/: a pointer picks a participant, and other slots take none; in a holder seam or a viewpoint lateral, resume the person instead",
       cite: { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
       accept: ["zazozon vowurol. zwuzer vehohel.", "zazozon dalazun vabuvul. zahelan dwuder vayebel.", "zazozon vowurol. zalazun bwuzer vehohel."],
       reject: ["zazozon vowurol. vwuzer.", "zazozon vowurol. zalazun gwuzer vehohel.", "zazozon vowurol. ywuzul.", "zazozon vowurol. xwuzul."],
@@ -191,6 +205,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       reach: "antecedent",
       status: "allowed",
+      message: "a role pointer needs an earlier predicate with that role filled (a: with someone else in it; u: with that role unsaid)",
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence." },
         { anchor: "pronouns.md#role-pointers", quote: "Only a topic change (an `/x/` word that says what the talk is about from here on) stops it." },
@@ -206,6 +221,7 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       reach: "antecedent",
       status: "allowed",
+      message: "a self pointer (o) names another slot of its own clause, not the one it fills",
       cite: { anchor: "pronouns.md#themself", quote: "A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it isn't a sentence." },
       accept: ["zazozon dwuzor vayebel."],
       reject: ["zwuzor dazozon vayebel.", "zwuzor vowurol."],
@@ -254,6 +270,7 @@ export const grammar = {
       status: "open",
       note: "A new-one pointer copies a kind, and an unsaid filler has none.",
       advice: "Write the noun out (`dugedel`).",
+      message: "a new one (-l) needs a filler to copy the kind of; an unsaid pointer (u) has none",
       cite: { anchor: "pronouns.md#a-new-one", quote: "It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*." },
       accept: [],
       // `zwuzul` with no antecedent still gives pointerNewUnsaid: enforcePointer tests it before pointerUnbound.
@@ -269,6 +286,7 @@ export const grammar = {
       status: "open",
       note: "A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.",
       advice: "Write the noun out (`dugedel`).",
+      message: "a new one (-l) copies a kind; a special, topic, or generic pronoun names a role in the talk, not a kind",
       cite: { anchor: "pronouns.md#a-new-one", quote: "It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*." },
       accept: [],
       reject: ["zuwen vowurol. zwuzel veruvol.", "zeyen vowurol. zwuzel veruvol."],
@@ -282,6 +300,7 @@ export const grammar = {
       status: "open",
       note: "A share is a part of an event, so it cannot be the very event it describes.",
       advice: "Use pointer vowel `e`, `a` or `u` (`zwuzem`).",
+      message: "a share (-m) never takes the self vowel (o): it would name a part in the very event being described",
       cite: { anchor: "pronouns.md#share", quote: "`o` and `-x` have no reading with `-m`, because a share can't be part of the very event being described (`o`), and it isn't a group of people (`-x`)." },
       accept: [],
       reject: ["zazozon dalazun vabuvul. zahelan dwuzom vayebel."],
@@ -295,6 +314,7 @@ export const grammar = {
       status: "open",
       note: "A share is a part of an event, so it names no group.",
       advice: "For the group, use **-r** (`zwuzerx`).",
+      message: "a share (-m) is a part, not a group of people, so it takes no -x",
       cite: { anchor: "pronouns.md#share", quote: "`o` and `-x` have no reading with `-m`, because a share can't be part of the very event being described (`o`), and it isn't a group of people (`-x`)." },
       accept: ["zazozon dalazun vabuvul. zwuzerx vehohel."],
       reject: ["zazozon dalazun vabuvul. zahelan dwuzemx vayebel."],

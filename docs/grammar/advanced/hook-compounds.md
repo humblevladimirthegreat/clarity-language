@@ -5,7 +5,7 @@ band: advanced
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #hook-compounds: 1 construction home, 1 interpreter row, 1 interpreter class, 1 canonical choice, 12 grammar row cites (src/grammar/)
-- #hook-prefixes: 1 construction home, 1 rejection, 1 slot rule, 1 interpreter row, 1 interpreter class, 5 grammar row cites (src/grammar/)
+- #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hook-compounds.md
 -->
 
@@ -20,7 +20,7 @@ rows: 1 (src/grammar/hooks/joined.ts)
 row word.family.hookCompound | word | allowed
   template: [word] ROOT:* ending:* HOOK:{parser.HOOK_EXTRA_NOUN}
   reads: label | key wordFamily:hookCompound
-  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds
+  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes
   accept: zazozon dezahol vowurolul.
 -->
 

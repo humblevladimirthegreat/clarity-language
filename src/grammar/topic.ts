@@ -12,6 +12,7 @@ export const grammar = {
       // a holder's right root, so the slot covers `/z/ /d/ /b/` only.
       id: "resolve.topic.bound",
       shape: "reach",
+      summary: "topic pronoun: the one the talk is about now",
       reach: "antecedent",
       slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["n"] }],
       reads: { class: "link", classKey: "anaphor:topic" },
@@ -48,6 +49,7 @@ export const grammar = {
       rejection: "topicUnbound",
       predicate: "enforceBindings",
       status: "allowed",
+      message: "the topic pronoun needs a topic set by an /x/ word in the current talk",
       cite: [
         { anchor: "topic.md#topic-pronoun", quote: "A topic pronoun with no topic set is not a sentence." },
         { anchor: "topic.md#topic-pronoun", quote: "The one exception is quoted words, which a later page covers: in a cite with no `/x/` word inside the brackets, `zalen` is the quoted speaker's own topic, which the cite doesn't show, and never yours." },
@@ -91,6 +93,7 @@ export const grammar = {
       status: "open",
       note: "The topic pronoun is the topic itself, so there is nothing to set or return to.",
       advice: "To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.",
+      message: "the topic pronoun is the topic itself: it is never its own topic word or a resume (`zalen`, never `xalen` or `zaler`)",
       cite: { anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." },
       accept: ["zalel vowurol.", "xazozon zalem gugowul.", "xalel zazozon dalen vayebel.", "xalem zazozon vowurol.", "xazozon zalenx vowurol."],
       reject: [

@@ -37,6 +37,7 @@ row word.reading.standInNamed | word | allowed
 row word.ending.rn | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
   reads: link | key ending:rn
+  also cites: review-advanced.md#advanced-pick-one
   accept: zazozon varn zalazun vehohel.
 -->
 

@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #scope-islands: 5 construction homes, 6 rejections, 1 slot rule, 1 interpreter row, 1 interpreter class, 3 boundary cells, 1 canonical choice, 27 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 6 rejections, 1 interpreter row, 1 interpreter class, 3 boundary cells, 1 canonical choice, 27 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
 -->
@@ -17,7 +17,7 @@ Inbound links: npm run page-refs -- scope-islands.md
 rows: 10 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, review-intermediate.md#intermediate-pick-one
   accept: zazozon { hogugem zodozel gerulol } vayebel.
 row sentence.islandUnit.IslandOpen | placement | allowed
   reads: structure | key unit:island

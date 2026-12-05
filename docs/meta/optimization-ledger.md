@@ -110,6 +110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-comparatives-relations 2026-12-05: not exercised, no rows unit came near its cap (R1 to R6 peaked at 48k to 76k), so the trigger was not met
   - grammar-tables-roles-intention 2026-12-05: not exercised, no rows unit came near its cap on engine code: R1 to R4 made 25 to 41 tool calls with 1 to 3 engine-code calls each, and first wrote at calls 10 to 17
   - grammar-tables-feelings-topic 2026-12-05: not exercised, the rows units R1 to R4 peaked at 45k to 62k over 16 to 37 calls, and none spent its cap reading engine code
+  - grammar-tables-close 2026-12-05: not exercised, no rows unit came near its cap: R1 to R4 ran 10 to 23 calls and peaked at 28k to 50k.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -239,6 +240,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-comparatives-relations 2026-12-05: not exercised, no Bash call ran to its timeout, and the 4 conductors exited 3 to 7 s after writing their reports
   - grammar-tables-roles-intention 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 4.5 s to 5.6 s after their last call
   - grammar-tables-feelings-topic 2026-12-05: not exercised, no Bash call in the four conductors ran to its timeout, and each process exited within 0.4 s of its final report, with no task left in the background
+  - grammar-tables-close 2026-12-05: helped, the one call that ran to its timeout (P1 call 54, a `tail -f` wait, not an empty file variable) was moved to the background, and the conductor killed it (call 55) before it went on. P1's process exited 10 s after its report, and the other 3 conductors left no task running.
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -249,10 +251,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 3.5 to 6.8 critical-path minutes per run of three or four phases
 - **Watch:** the conductors' calls between the merge and the full verify: whether any runs a whole-suite `npm test` there, and whether a failing verify is fixed with its `rerun: npm test -- …` line and one more full verify
 - **Harm:** a phase whose full verify fails on a test the old `npm test` would have caught first, and then needs more than one extra full verify to clear it
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-roles-intention 2026-12-05: helped, P1 and P3 ran no whole-suite `npm test` between the merge and the full verify. P2 ran one (call 46, 1.1 min) because `.claude/agents/conductor.md` line 38 still says to, which contradicts line 41. The P1 conductor named the contradiction too. P2's second full verify came from a stale read-by block, not a test, so it is no harm
   - grammar-tables-feelings-topic 2026-12-05: helped, none of the 3 working phases ran a whole-suite `npm test` between the merge and the full verify; each ran one full verify (2.0, 2.3 and 2.4 min), and all passed the first time (19 check runs, 0 failed)
+  - grammar-tables-close 2026-12-05: helped, none of the 4 phases ran a whole-suite `npm test` between the merge and the full verify. P2's failing verify was fixed with its one test file (`npm test -- <file>`, call 85) and one more full verify (2.1 min). The other 3 passed on the first try.
 
 ### OPT-013 Conductors drop finished phases from the Phases list
 
@@ -265,3 +268,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that deletes the bullet of a phase not yet finished, so the runner skips it
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-close 2026-12-05: helped, after each of the 3 consolidations (`07c98dba`, `3da212b8`, `1686f869`) the Phases list held only the phases still to run, and the runner launched each of P1 to P4 once.

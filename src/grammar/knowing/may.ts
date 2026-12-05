@@ -53,6 +53,7 @@ export const grammar = {
       status: "closed",
       decision: "D-77",
       advice: "Leave MAY off a command and give the command as it is (`yol vowurol.`).",
+      message: "a command, request or prohibition is not a claim, so MAY has no reading on it",
       cite: [
         { anchor: "knowing.md#may", quote: "MAY goes only on a claim, a sentence that says how things are or could be." },
         { anchor: "knowing.md#may", quote: "so it isn't a claim, and MAY has no meaning there" },

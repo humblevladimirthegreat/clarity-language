@@ -122,6 +122,7 @@ export const grammar = {
     {
       id: "word.family.hookCompound",
       shape: "word",
+      summary: "fused extra-noun hook compound",
       placement: {
         scope: "word",
         positions: [
@@ -140,6 +141,7 @@ export const grammar = {
         { anchor: "hook-compounds.md#hook-compounds", quote: "The left word keeps its own ending inside the fused verb, so you can always find the two pieces" },
         { anchor: "hook-compounds.md#hook-compounds", quote: "same-role *including* / *rather* / *instead* / *except* never fuse." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "They are always separate hook words." },
+        { anchor: "review-advanced.md#advanced-what-changes", quote: "With **`um`**, Azozon only recedes from it, moving away without leaving it behind." },
       ],
       accept: ["zazozon dezahol vowurolul.", "zazozon dezahol vowurolum.", "zazozon vowurolul."],
       reject: [],
@@ -148,6 +150,8 @@ export const grammar = {
     {
       id: "word.xFamily.hookPrefix",
       shape: "word",
+      summary: "hook prefix",
+      reader: "`HOOK-x-STEM` is a hook prefix, one word like English *anti-*, *pro-*, *in-*, *trans-*, *-ward*: something that stands in that hook's relation to the stem. On `g-` it is a property, on `z-` `d-` `b-` someone or something with it, on `h-` how the clause stands to the stem. `g-against-x-fight` = anti-fighting; `z-against-x-fight` = an opponent of fighting; `g-in-x-house` = indoor; `g-through-x-ocean` = transoceanic; `g-using-x-water` = water-powered; `h-toward-x-house` = toward the house. A zone hook (`amid`, `near`, `contrary-to`, `over`, …) makes the stem the setting: `g-amid-x-catastrophe` = crisis-era; `g-contrary-to-x-memo` = off-policy. An abstract stem keeps the hook's picture: `in` a state, `on` a plan, `out-of` a condition (`g-out-of-x-debt` = debt-free).",
       placement: {
         scope: "word",
         positions: [
@@ -179,8 +183,8 @@ export const grammar = {
       differ: [["zazozon gexohahal.", "zazozon gemxohahal."]],
     },
     {
-      // A hook prefix on /v/ /w/ /th/ /x/ /y/ (unassigned-reserved.md § Hook prefixes): the letters come from
-      // `word-slots.csv` (the `hook prefix` row), which no parser set holds.
+      // A hook prefix on /v/ /w/ /th/ /x/ /y/ (unassigned-reserved.md § Hook prefixes): the parser reads the letters
+      // from this row (`enforceWordRow`), since no parser set holds them.
       id: "hookPrefixSlot",
       shape: "word",
       rejection: "hookPrefixSlot",
@@ -188,6 +192,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?).",
+      message: "a hook prefix goes on /ɡ/, /z/, /d/, /b/, or /h/; not on /v/, /w/, /th/, /x/, or /y/",
       cite: { anchor: "hook-compounds.md#hook-prefixes", quote: "The role letter gives the word's role, as on any content word:" },
       accept: ["zazozon guoxuvuvul.", "zuoxuvuvul vowurol.", "zazozon vowurol hoexohahal."],
       reject: ["zazozon vuoxuvuvul.", "zazozon wuoxuvuvul.", "zazozon thuoxuvuvul.", "zazozon xuoxuvuvul.", "yuoxuvuvul."],
@@ -196,6 +201,8 @@ export const grammar = {
     {
       id: "word.hookedJoin",
       shape: "word",
+      summary: "hooked join: role letter + hook + x + join, bounded by the bl- landmark after it",
+      reader: "`z-HOOK-x-JOIN | bl-LANDMARK` is one join whose set is bounded by the landmark: the members that stand in that hook's relation to it, not where the event happens. `[z-at-x-everything | bl-house] | v-sleep` = everyone at the house sleeps; `[z-near-x-everything | bl-speaker]` = everyone here; `[d-for-x-wh | bl-speaker]` under a question = what is there for me?; `[z-against-x-everything | bl-speaker]` = everyone against me. Items before it are the whole list within that set: `[z-X | z-at-x-and | bl-house]` = of everyone at the house, only X. `.open` on the join = as far as I know. A point-back hook (`thero`, `from.there`, `on.it`) has no `bl-` word: the landmark is the place already named (`z-there-x-everything` = everyone there). On `h-` it bounds a time word: `[h-from-x-never | bl-storm]` = never since the storm, `[h-toward-x-always | bl-…]` = always, until …, `[h-near-x-always | bl-…]` = always around the time of …, `[h-in-x-always | bl-…]` = always, during …; `h-since.then-x-never` = never since then; with `bl-that-clause` the next sentence names the time.",
       placement: {
         scope: "word",
         positions: [
@@ -225,6 +232,7 @@ export const grammar = {
       // a hosted `bl-` word (`notBl` is its negation only).
       id: "sentence.npJoinClose.joinLandmark",
       shape: "partner",
+      summary: "a hooked join's bl- landmark",
       slots: [{ letters: ["z", "d", "b", "h"], seam: "lx" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       reads: { class: "detail:bound", classKey: "word:hookedJoin" },
@@ -237,7 +245,7 @@ export const grammar = {
       reject: [],
     },
     {
-      // A hooked join on /ɡ/ /v/ /w/ /th/ /x/ /y/ or as a hosted `bl-` word (word-slots.csv, the `hooked join` row).
+      // A hooked join on /ɡ/ /v/ /w/ /th/ /x/ /y/ or as a hosted `bl-` word.
       id: "hookedJoinSlot",
       shape: "word",
       rejection: "hookedJoinSlot",
@@ -245,6 +253,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "An adjective, act, stance, clause, or call has no set a landmark could bound.",
+      message: "a hooked join goes on /z/, /d/, /b/, or /h/; not on /ɡ/, /v/, /w/, /th/, /x/, or /y/, and never as a hosted bl- word",
       cite: { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
       accept: ["zexual blohahal vezuvel."],
       reject: ["zazozon gexual vezuvel.", "zazozon blexual vezuvel.", "zazozon vexual."],
@@ -258,6 +267,8 @@ export const grammar = {
       slots: [{ letters: ["z", "d", "b", "h"], seam: "lx" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
+      message: "a hooked join on hook -l or -m takes its landmark: the bl- word right after it",
+      messageAt: "hooked-joins.md#hooked-joins",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." },
       accept: ["zexual blohahal vezuvel.", "zemxual blohahal vezuvel."],
       reject: ["zexual vezuvel.", "zemxual vezuvel."],
@@ -272,6 +283,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "Those hooks' **-r** is a range.",
+      message: "r before the seam is a hook that points back on its own (`ar` `aor` `or` `ur` `uer` `er` `aer`)",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hooks that point back on their own are the ones that take `r` here." },
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
       reject: ["zoerxual vezuvel."],
@@ -283,6 +295,7 @@ export const grammar = {
       slots: [{ seam: "rx" }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: {} },
       status: "allowed",
+      message: "a hooked join on hook -r points back to the landmark in play, so no bl- word follows it",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "To do the same, write `r` before the seam and leave out the `bl-` word." },
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
       reject: ["zerxual blohahal vezuvel."],
@@ -296,6 +309,7 @@ export const grammar = {
       reach: "antecedent",
       slots: [{ seam: "rx" }],
       status: "allowed",
+      message: "a hooked join on hook -r needs a landmark in play (on /h/, a time landmark)",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." },
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel.", "zazozon vowurol halam blozulul. zawan vebal hurxal."],
       reject: ["zerxual vezuvel."],
@@ -303,6 +317,7 @@ export const grammar = {
     {
       id: "resolve.landmark.bound",
       shape: "reach",
+      summary: "a hooked join's point-back binds the landmark already in play",
       reach: "antecedent",
       slots: [{ seam: "rx" }],
       reads: { class: "link", classKey: "anaphor:landmark" },
@@ -324,6 +339,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "Another join bounded by a time has no reading yet.",
+      message: "an /h/ hooked join's join is a bare restrictor (`al` `am` `ual` `uam` `ar` `or` `ur` `er`)",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "On `/h/`, the join part of a hooked join is a bare" },
         { anchor: "hooked-joins.md#hooked-joins-time", quote: "Its spelling is what follows the `h` of `hal` *never*, `ham`, `hual` *always*, `huam`, `har` *sometimes*, `her`, `hur`, or `hor`." },
@@ -341,6 +357,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "*Away from*, *by way of*, or *over* a time has no reading a reader could guess.",
+      message: "an /h/ hooked join takes a hook with a time reading: `a` `e` `u` `oe` `ue`, the zones `am` `em` `oem`, or point-back `ar` `er` `ur`",
       cite: { anchor: "hooked-joins.md#hooked-joins-time", quote: "A time landmark bounds which times it covers, so the restrictor still says how often, and the hook says over which stretch." },
       accept: ["zawan vebal huxam blozulul.", "zazozon vowurol halam blozulul. zawan vebal hurxal."],
       reject: ["zawan vebal hoxal blozulul.", "zawan vebal humxal blozulul.", "zawan vebal huemxal blozulul."],
@@ -356,6 +373,7 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" } },
       status: "open",
       note: "No reading for a set bounded by a clause yet.",
+      message: "only an /h/ hooked join takes blarl: the time the next sentence names",
       cite: { anchor: "hooked-joins.md#hooked-joins-clause", quote: "put the stand-in `blarl` after an `/h/` hooked join" },
       accept: ["zawan vebal huxal blarl zayan vavobol al bohahal."],
       reject: ["zexual blarl zazozon vowurol.", "zoxual blarl zazozon vowurol."],

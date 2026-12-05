@@ -30,6 +30,7 @@ export const grammar = {
     {
       id: "word.reading.restrictor",
       shape: "word",
+      summary: "restrictor",
       reads: { class: "frame:occasion", family: "occasion", classKey: "lexReading:restrictor", reach: "clause" },
       status: "allowed",
       cite: [
@@ -48,6 +49,7 @@ export const grammar = {
     {
       id: "restrictor.onlyWhen",
       shape: "word",
+      summary: "hal only when / never",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "onlyWhen" }],
       status: "allowed",
       cite: [
@@ -56,6 +58,7 @@ export const grammar = {
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "On `w`, *never* is about *sleepy*." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "With no occasion before it, `ham` is the open form of *never*:" },
+        { anchor: "review.md#beginner-pick-one", quote: "Closed **`hal`** says night is the only time; open **`ham`** leaves room for other times." },
       ],
       accept: [
         "zazozon vowurol herulal hal.",
@@ -76,6 +79,7 @@ export const grammar = {
     {
       id: "restrictor.always",
       shape: "word",
+      summary: "hual always",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "always" }],
       status: "allowed",
       cite: [
@@ -85,6 +89,7 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "The next sentence has the same words as *Azozon walks only when it rains*, with `hual` in place of `hal`, and the rainy times are now the ones the claim leaves out:" },
         { anchor: "restrictors.md#listed-occasions-open", quote: "The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed." },
         { anchor: "more-occasions.md#more-occasions", quote: "`hual` you know: it's *always except when…*, every time minus the exceptions you list." },
+        { anchor: "review-intermediate.md#intermediate-what-changes", quote: "With **`hual`**, Alazun fights at every time except at night." },
       ],
       accept: ["zahelan vozuyel hual.", "zahelan vozuyel huam.", "zazozon vowurol herulal hual.", "zazozon vowurol herulal huam.", "zalazun wual guzemel."],
       reject: [],
@@ -97,6 +102,7 @@ export const grammar = {
       // `hur` *some other time*; `hul` / `hum` (more-occasions.md) trace it too.
       id: "restrictor.sometimes",
       shape: "word",
+      summary: "sometimes / anytime / some other time",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "sometimes" }],
       status: "allowed",
       cite: [
@@ -112,6 +118,7 @@ export const grammar = {
       // `her` *anytime*; the set words of more-occasions.md (`hel`, `hael`, `huel`) trace it too.
       id: "restrictor.set",
       shape: "word",
+      summary: "set / invert / inclusive restrictor",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "set" }],
       status: "allowed",
       cite: [

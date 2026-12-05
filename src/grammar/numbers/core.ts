@@ -10,6 +10,7 @@ export const grammar = {
     {
       id: "word.family.number",
       shape: "word",
+      summary: "number word",
       slots: [{}],
       reads: { class: "structure", classKey: "wordFamily:number" },
       status: "allowed",
@@ -27,6 +28,7 @@ export const grammar = {
     {
       id: "number.marker.scalarPos",
       shape: "word",
+      summary: "+ count",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
       status: "allowed",
       cite: { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
@@ -36,6 +38,7 @@ export const grammar = {
     {
       id: "number.marker.ordinalFwd",
       shape: "word",
+      summary: "# ordinal",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalFwd" }],
       status: "allowed",
       cite: { anchor: "numbers.md#ordinals", quote: "To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**." },
@@ -45,6 +48,7 @@ export const grammar = {
     {
       id: "number.digitless",
       shape: "word",
+      summary: "number with no digits",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "digitless" }],
       status: "allowed",
       cite: { anchor: "numbers.md#more-than-one", quote: "To say the count is more than one without naming how many, keep the count marker and leave the digits off: **`gral`**." },
@@ -54,6 +58,7 @@ export const grammar = {
     {
       id: "number.marker.label",
       shape: "word",
+      summary: "_ label / digit string",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.label" }],
       status: "allowed",
       cite: {
@@ -66,6 +71,7 @@ export const grammar = {
     {
       id: "number.groups",
       shape: "word",
+      summary: "more than one digit group",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "groups" }],
       status: "allowed",
       cite: { anchor: "digit-strings.md#digit-strings", quote: "Each comma is said as `the`." },
@@ -75,6 +81,8 @@ export const grammar = {
     {
       id: "number.calendar",
       shape: "word",
+      summary: "calendar ordinal (date)",
+      reader: "A date: `_22,7` is day 22 of month 7 (22 July); a third field is the year (`_22,7,2026`).",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "calendar" }],
       status: "allowed",
       cite: { anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." },
@@ -84,6 +92,7 @@ export const grammar = {
     {
       id: "number.pos.h",
       shape: "word",
+      summary: "number as adverb",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.h" }],
       status: "allowed",
       cite: {
@@ -101,6 +110,7 @@ export const grammar = {
       rejection: "numberPlural",
       predicate: "isPluralLabel",
       status: "allowed",
+      message: "a number takes -x only as a plural label (z_90x)",
       cite: { anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." },
       accept: ["zazozon vowurol herom bl_90x.", "zazozon danalx gragel vayebel."],
       reject: ["zazozon danalx gragelx vayebel.", "zazozon vowurol herom blranamolx.", "zazozon vowurol herom bl_x."],
@@ -110,6 +120,7 @@ export const grammar = {
     {
       id: "reading.fromTo",
       shape: "word",
+      summary: "ul + /b/ + oel + /b/: one from … to unit",
       slots: [{ kind: "hook", job: ["extraNoun"] }],
       status: "allowed",
       cite: [

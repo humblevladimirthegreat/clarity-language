@@ -11,7 +11,7 @@ export const grammar = {
   wordRules: [
     {
       // The bid of conversation-length.md in a clause body (unassigned-reserved.md § Role compounds): the parser raises
-      // `abilitySlot` (enforce-word.ts, the `word-slots.csv` row `ability`, letters v g). No slot field says *x + one
+      // `abilitySlot` (enforce-word.ts, letters v g). No slot field says *x + one
       // vowel*, so the row names the ending only.
       id: "compounds.bidInClause",
       feature: "a conversation-length bid (name + x + vowel + -n) in a clause body",
@@ -32,6 +32,8 @@ export const grammar = {
     {
       id: "word.family.x",
       shape: "word",
+      summary: "mid-word x compound",
+      taughtAt: "sakes.md#met",
       slots: [{}],
       reads: { class: "structure", classKey: "wordFamily:x" },
       status: "allowed",
@@ -47,6 +49,7 @@ export const grammar = {
     {
       id: "word.xFamily.compound",
       shape: "word",
+      summary: "ordinary x compound",
       placement: {
         scope: "word",
         positions: [
@@ -89,6 +92,7 @@ export const grammar = {
     {
       id: "token.greeting",
       shape: "word",
+      summary: "conversation-length bid (citation + x + vowel + -n)",
       slots: [{ endings: ["n"] }],
       status: "allowed",
       cite: [

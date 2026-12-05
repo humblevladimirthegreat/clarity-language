@@ -52,6 +52,7 @@ export const grammar = {
       // Taught in *So that*, anchored on #hinges.
       id: "overlay.ovam.th",
       shape: "word",
+      reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ovam" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       status: "allowed",
@@ -255,6 +256,7 @@ export const grammar = {
     {
       id: "overlay.ovam.g",
       shape: "word",
+      reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
       slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ovam" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
@@ -279,6 +281,7 @@ export const grammar = {
       status: "closed",
       decision: "D-64",
       advice: "Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).",
+      message: "/h/ on the goal root is not the purpose hinge: an aim is in a mind, so so-that is `thovam`, the speaker's aim; someone else's aim goes through a holder",
       cite: { anchor: "dependents.md#so-that", quote: "An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's." },
       accept: ["zazozon vowurol thovam blarl zalazun vehohel."],
       reject: ["zazozon vowurol hovam blarl zalazun vehohel.", "zazozon vowurol hovam blozulul."],
@@ -294,6 +297,7 @@ export const grammar = {
       status: "closed",
       decision: "D-76",
       advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
+      message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
       cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
       accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun."],
       reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul."],

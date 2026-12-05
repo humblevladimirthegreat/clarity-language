@@ -222,6 +222,7 @@ export const grammar = {
       status: "closed",
       decision: "D-76",
       advice: "NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).",
+      message: "/h/ on the seedling root is not NOT YET: it waits on an expectation, which is in a mind, so NOT YET is a /th/ stance (`thelom`); someone else's expectation goes through a holder",
       cite: { anchor: "already-still-yet.md#stage-of-change", quote: "*Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind." },
       accept: ["zazozon thelom vowurol.", "zazozon helon vowurol."],
       reject: ["zazozon helom vowurol.", "zazozon helol vowurol.", "zazozon helor vowurol."],

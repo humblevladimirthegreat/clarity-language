@@ -507,7 +507,7 @@ form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
-  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command
+  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes
   accept: zalazun dogozel vayebel.
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}

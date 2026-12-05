@@ -1,7 +1,7 @@
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
-import { POLAR_GROUP, RESTRICTOR_GROUP, type JoinSeries } from "./constructions.js";
+import { POLAR_GROUP, RESTRICTOR_GROUP, type JoinSeries } from "./construction-sets.js";
 import { actWord, isDigitless, isScaleStem, stackKind } from "./series.js";
 import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";

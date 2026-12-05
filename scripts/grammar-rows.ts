@@ -40,7 +40,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
 import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
+import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
 import { BLOCK_START, blockSite, pageBlocks, placeBlocks, type Inventory } from "../src/grammar/render.js";
 import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
@@ -49,7 +51,6 @@ import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulin
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
-import { constructionRegistry, REJECTIONS } from "../src/parse/constructions.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { PAIR_ROWS } from "../src/parse/scope.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
@@ -135,13 +136,17 @@ function runCheck(names: string[]): boolean {
   return findings.length === 0;
 }
 
-/** The registries coverage reads: the parser's, the classification table (classes.ts and interpreter.md), the pair table. */
+/**
+ * The registries coverage reads: the row registry's construction and rejection ids (by code point, so `--page` lists
+ * its ids no row names in an order that does not move with the rows), the classification table (classes.ts and
+ * interpreter.md), the pair table.
+ */
 function registries(): CoverageRegistries {
   const constructions = constructionRegistry(loadDefaultTables().overlays.values());
   const classTable = parseClassTable(readFileSync(join(REPO_ROOT, "docs/meta/interpreter.md"), "utf8"));
   return {
-    construction: [...constructions].map(([id, e]) => ({ id, anchors: [e.anchor] })),
-    rejection: Object.entries(REJECTIONS).map(([id, e]) => ({ id, anchors: [e.anchor] })),
+    construction: [...constructions].sort(([a], [b]) => byCodePoint(a, b)).map(([id, e]) => ({ id, anchors: [e.anchor] })),
+    rejection: REJECTION_IDS.map((id) => ({ id, anchors: [REJECTIONS[id]!.anchor] })),
     class: [
       ...Object.entries(CLASSES).map(([id, row]) => ({ id, anchors: [row.anchor] })),
       ...classTable.map((row) => ({ id: fullKey(row), anchors: [row.anchor] })),
@@ -149,6 +154,8 @@ function registries(): CoverageRegistries {
     pair: PAIR_ROWS.map((row) => ({ id: pairId(row.pair[0], row.pair[1]), anchors: row.cases.flatMap((c) => c.anchors) })),
   };
 }
+
+const byCodePoint = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 function runPage(page: string): boolean {
   const items = coverage(page, GRAMMAR_FILES, registries());
@@ -167,9 +174,9 @@ function runLint(names: string[]): boolean {
   return findings.length === 0;
 }
 
-/** The rejection ids with no status: a count, with the list in the log. Never a failure. */
+/** The rejection ids with no status: a count, with the list in the log (each section by code point). Never a failure. */
 function runStatuses(): boolean {
-  const items = rejectionStatuses(GRAMMAR_FILES, Object.keys(REJECTIONS));
+  const items = rejectionStatuses(GRAMMAR_FILES, REJECTION_IDS);
   const count = (status: string) => items.filter((i) => i.status === status).length;
   const without = items.filter((i) => i.status === "noStatus" || i.status === "noRow");
   const path = tmpPath("logs", ...STATUSES_LOG);

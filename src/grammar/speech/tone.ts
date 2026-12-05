@@ -15,6 +15,7 @@ export const grammar = {
     {
       id: "tone.mark.strong",
       shape: "word",
+      summary: "! strong feeling",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -28,6 +29,7 @@ export const grammar = {
     {
       id: "tone.mark.strong2",
       shape: "word",
+      summary: "!! stronger feeling",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -40,6 +42,7 @@ export const grammar = {
     {
       id: "tone.mark.unsure2",
       shape: "word",
+      summary: "?? very unsure",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -52,6 +55,7 @@ export const grammar = {
     {
       id: "tone.mark.joking",
       shape: "word",
+      summary: "% joking, not literal",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -64,6 +68,7 @@ export const grammar = {
     {
       id: "tone.mark.joking2",
       shape: "word",
+      summary: "%% broadly joking",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -76,6 +81,7 @@ export const grammar = {
     {
       id: "tone.mark.contrast",
       shape: "word",
+      summary: "& contrastive focus",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -88,6 +94,7 @@ export const grammar = {
     {
       id: "tone.mark.contrast2",
       shape: "word",
+      summary: "&& strong contrast",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -100,6 +107,7 @@ export const grammar = {
     {
       id: "tone.mark.warm",
       shape: "word",
+      summary: "; warm, affectionate",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -112,6 +120,7 @@ export const grammar = {
     {
       id: "tone.mark.warm2",
       shape: "word",
+      summary: ";; very warm",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -126,6 +135,7 @@ export const grammar = {
     {
       id: "tone.mark.stack",
       shape: "word",
+      summary: "two or more marks combined (`?!`, `&;`)",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -140,6 +150,7 @@ export const grammar = {
     {
       id: "tone.scope.span",
       shape: "word",
+      summary: "mark attached to a span",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -158,6 +169,7 @@ export const grammar = {
       rejection: "sentenceEndMark",
       predicate: "enforceTokens",
       status: "allowed",
+      message: "a sentence ends in `.`; `?` / `!` are tone-mark prefixes",
       cite: { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
       accept: ["zazozon vowurol.", "! zazozon vowurol."],
       reject: ["zazozon vowurol!", "yel zazozon vowurol?"],
@@ -169,6 +181,7 @@ export const grammar = {
       rejection: "toneTarget",
       predicate: "enforceTones",
       status: "allowed",
+      message: "a tone mark goes before a word, an island open {, or a span",
       cite: { anchor: "tone-marks.md#showing-your-tone", quote: "Write the mark *before* what it applies to, so you see the tone before you say the words." },
       accept: ["zazozon !vowurol.", "! zazozon vowurol."],
       reject: ["zazozon vowurol !.", "zazozon vowurol ?."],
@@ -183,6 +196,7 @@ export const grammar = {
       status: "closed",
       decision: "D-23",
       advice: "Write a mark at most twice.",
+      message: "a tone mark stack uses ! ? % & ; in any order, each at most twice; a space between marks is not a stack",
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "Each mark can appear at most twice, so `!!!` isn't a mark." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Marks in a row with a space between them (`! !`) aren't one either." },

@@ -11,6 +11,8 @@ export const grammar = {
     {
       id: "sentence.gCoordPart.standaloneJoin",
       shape: "placement",
+      summary: "/ɡ/ join closing the adjective on the noun before it",
+      taughtAt: "fill-ask-jobs.md#what-kind",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -29,6 +31,8 @@ export const grammar = {
     {
       id: "reading.shortReply",
       shape: "predicate",
+      summary: "a verbless body that is not a claim: a short reply that reaches back to the sentence before",
+      reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed.",
       predicate: "verblessKind",
       reads: { class: "structure", classKey: "reading:shortReply" },
       status: "allowed",
@@ -39,6 +43,8 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "It answers a yes/no question with a plain `vul` *no*, or with how often or how sure" },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "In the next example the statement has no `/b/` noun, so `balazun` is added." },
+        { anchor: "word-reach.md#past-the-period", quote: "A short reply is a piece of a sentence with no verb, such as *sometimes*, and it adds its words to the sentence before ([short replies](/fill-ask-jobs#short-replies))." },
+        { anchor: "word-reach.md#past-the-period", quote: "For a short reply, a sentence with no clause in it, such as a lone *no*, is skipped." },
       ],
       accept: [
         "yel zahelan vowurol. har.",
@@ -63,6 +69,7 @@ export const grammar = {
       status: "closed",
       decision: "D-79",
       advice: "A blank answer keeps its blank's letter.",
+      message: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply that fills a blank keeps the blank's letter." },
         { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
@@ -80,6 +87,7 @@ export const grammar = {
       status: "closed",
       decision: "D-80",
       advice: "The host is written after it (`wal guzemel.`).",
+      message: "a reply of /w/ words alone grades the blank it answers, the predicate adjective of a claim before, or the one /ɡ/, /h/ or /th/ word before; with none or several, write its host after it (`welazem gelazem.`)",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." },
@@ -99,6 +107,7 @@ export const grammar = {
       status: "closed",
       decision: "D-81",
       advice: "Give it the sentence it answers, a verb, or a subject + predicate.",
+      message: "a body with no verb and no subject + predicate is a short reply, and a short reply needs a sentence before it to answer: write that sentence first, give the body a verb, or make it a subject + predicate (`zodozel gelazem.`)",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A short reply needs that earlier sentence." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },

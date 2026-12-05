@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { constructionRegistry, REJECTIONS } from "../grammar/registry.js";
 import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { sentenceGrammarKeys } from "./construction-trace.js";
-import { constructionRegistry, REJECTIONS, SENTENCE_CONSTRUCTIONS } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
 import { wReplyHost } from "./enforce-structure.js";
 import { loadDefaultTables, parse } from "./index.js";
@@ -18,7 +18,7 @@ import { sentenceGrammar } from "./sentence-parser.js";
 describe("construction registry", () => {
   it("covers every sentence-grammar production, and only those", () => {
     const grammar = sentenceGrammarKeys(sentenceGrammar());
-    const registered = new Set(Object.keys(SENTENCE_CONSTRUCTIONS).map((key) => `sentence.${key}`));
+    const registered = new Set([...CONSTRUCTIONS.keys()].filter((id) => id.startsWith("sentence.")));
     assert.deepEqual([...grammar].filter((key) => !registered.has(key)).sort(), [], "grammar keys with no entry");
     assert.deepEqual([...registered].filter((key) => !grammar.has(key)).sort(), [], "entries with no grammar key");
   });

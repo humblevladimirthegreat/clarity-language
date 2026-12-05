@@ -11,6 +11,8 @@ export const grammar = {
     {
       id: "sentence.unit.sameRolePair",
       shape: "placement",
+      summary: "same-role word + fill-ask blank as one unit (`abam zar`); fronted, it takes A from the same-role phrase after it",
+      reader: "A prefix-less `before`, `after`, `while` or `like` word right before a blank (`before.open | z-wh`) at the start of a question asks for the right-hand member, and the left one is the phrase with the blank's prefix after the pair: `y-question | before.open | z-wh | z-X | v-walk` = Before whom does X walk? (X walks ahead of someone, who walks too).",
       placement: {
         scope: "clause",
         positions: [
@@ -30,6 +32,7 @@ export const grammar = {
     {
       id: "sentence.sameRolePair.Hook",
       shape: "placement",
+      summary: "the same-role word of a pair",
       placement: { scope: "clause", positions: [{ name: "word", min: 1, max: 1 }] },
       reads: { class: "detail:time", classKey: "lexReading:sameRole" },
       status: "allowed",
@@ -40,6 +43,7 @@ export const grammar = {
     {
       id: "sentence.sameRolePair.Blank",
       shape: "placement",
+      summary: "the fill-ask blank a same-role word relates",
       placement: { scope: "clause", positions: [{ name: "blank", min: 1, max: 1 }] },
       reads: { class: "detail:time", classKey: "lexReading:sameRole" },
       status: "allowed",
@@ -51,6 +55,8 @@ export const grammar = {
     {
       id: "token.sameRole",
       shape: "word",
+      summary: "listed citation between two phrases of one role (`zazozon abam zahelan vowurol.`): a same-role relation word",
+      reader: "A word with no prefix glossed `before`, `after`, `while` or `like` (`.open` or `.closed`) between two phrases of the same prefix relates them: both fill that role in the same event, and the right one is the background. `z-X | before.open | z-Y | v-walk` = X walks before (ahead of) Y, and Y walks too; `z-X | v-walk | before.open | v-swim` = X walks before swimming; `after` = after or behind; `while` = at the same time; `z-X | like.open | z-Y | v-walk` = X, like Y, walks. The left phrase is the nearest one with the same prefix. `.open` leaves room for others (*and maybe others*); `.closed` says the right one is the whole of it: `while.closed` = only while, `like.closed` = like that one alone (not *exactly like*).",
       reads: { class: "detail:time", classKey: "lexReading:sameRole" },
       status: "allowed",
       cite: [
@@ -177,6 +183,7 @@ export const grammar = {
       status: "closed",
       decision: "D-66",
       advice: "A landmark goes on the `/h/` relation (`habam blahelan`).",
+      message: "a same-role word takes no /b/ after it: B keeps A's /z/, /d/ or /v/; a landmark goes on the /h/ relation with bl- (`habam blohahal`)",
       site: "same-role-words.md#before-and-after",
       accept: ["zazozon vowurol habam blahelan."],
       reject: ["zazozon vowurol abam bahelan.", "bazozon abam bahelan.", "zazozon vowurol ewem bahelan."],
@@ -208,6 +215,7 @@ export const grammar = {
       predicate: "enforceSameRoleEndings",
       status: "open",
       note: "No reading yet: **-m** is open and **-l** closed.",
+      message: "a same-role word ends in -m (open) or -l (closed); -n and -r have no reading",
       site: "same-role-words.md#before-and-after",
       accept: ["aban.", "ewer."],
       reject: [

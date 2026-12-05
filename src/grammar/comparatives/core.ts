@@ -16,6 +16,8 @@ export const grammar = {
     {
       id: "sentence.npJoinClose.W",
       shape: "partner",
+      summary: "a /w/ word before a noun join word: the unpicked marker `wohevem` on the tie `zoem`, later respectively `wubam`",
+      taughtAt: "comparatives.md#equatives-oe-shared-scale",
       slots: [{ letters: ["w"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES" } },
       at: ["listLast"],
@@ -45,6 +47,7 @@ export const grammar = {
       status: "closed",
       decision: "D-83",
       advice: "Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).",
+      message: "no /w/ word between a tie (zoel / zoem) and its adjective: a tie has no gap to size; a factor goes on /h/ after the adjective",
       cite: {
         anchor: "comparatives.md#equatives-oe-shared-scale",
         quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`.",

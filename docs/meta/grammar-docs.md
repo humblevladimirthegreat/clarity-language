@@ -71,7 +71,7 @@ When you rename a section, **change the heading and the id to the current name**
 
 Every heading id and `<a id>` on a grammar page is unique. `lint:ageben` fails on a repeat. Never rely on VitePress's `-1` / `-2` suffixes, and never link to one. When heading text must repeat (`### Practice` on each stage), pin a distinct id on each with `{#id}`. To give a heading a stable short id, pin it on the heading (`### Right-close fence {#right-close}`); do not add an `<a id>` that repeats the heading's own id.
 
-A construction's registry anchor in [constructions.ts](../../src/parse/constructions.ts) is always a **heading** id, never an `<a id>` inside a section: the anchor names the home section that the [learning-order check](learning-levels.md#learning-order-check) measures against.
+A construction's registry anchor (its row's `taughtAt`, else the row's first cite; [`registry.ts`](../../src/grammar/registry.ts)) is always a **heading** id, never an `<a id>` inside a section: the anchor names the home section that the [learning-order check](learning-levels.md#learning-order-check) measures against.
 
 ### Omit denials of former constructions
 <a id="omit-former-construction-denials"></a>
@@ -526,7 +526,7 @@ Pages stay dual-role (learner text + source of truth): Intermediate / Advanced i
 
 | Section introduces… | Goes |
 |---------------------|------|
-| a root, closed word or overlay, a new ending meaning, a role-letter use, a word-order or attachment rule, or a construction [home](../../src/parse/constructions.ts) | stage page (mechanism) |
+| a root, closed word or overlay, a new ending meaning, a role-letter use, a word-order or attachment rule, or a construction [home](../../src/grammar/registry.ts) | stage page (mechanism) |
 | nothing new, but everyday talk needs it early (*who / that / which*, *since*, *unless*, *thanks*) | stage page, kept to a short recipe (≤ ~10 lines + example) |
 | nothing new, and it answers a less common English need (*whose*, *two meters taller*, *most of*, *would have*, echo questions) | recipe track |
 | a lookup grid that restates forms taught above | the page's `## Reference tables` tail (before **See also**) |

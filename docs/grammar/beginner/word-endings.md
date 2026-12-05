@@ -6,15 +6,26 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #word-endings: 1 grammar row cite (src/grammar/)
+- #word-endings: 3 grammar row cites (src/grammar/)
+- #concrete-l: 1 grammar row cite (src/grammar/)
 - #abstract-m: 1 construction home, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #named-n-beginner: 1 grammar row cite (src/grammar/)
 - #greeting: 11 construction homes, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 2 canonical choices, 16 grammar row cites (src/grammar/)
-- #citation-forms: 2 grammar row cites (src/grammar/)
+- #citation-forms: 3 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md
 -->
 
 # Word endings
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/endings.ts)
+row word.family.content | word | allowed
+  slot: *
+  accept: azozol
+row word.reading.ordinary | word | allowed
+  slot: *
+  accept: azozol
+-->
 
 A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name. That last letter is the **word ending**.
 
@@ -24,6 +35,12 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 ### First mention, concrete (`-l`) {#concrete-l}
 <a id="literal-l"></a>
 <!-- Agent summary: `-l` = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`: `azozo` → `azozol` *swan*. Cue: `l` ≈ look. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/endings.ts)
+row word.ending.l | word | allowed
+  slot: -l
+  accept: azozol
+-->
 
 A root's everyday meaning is **concrete**: a thing or a scene you could point at. To mention that kind of thing for the first time, end the citation with `-l`. The word then means a new, ordinary one of its kind, so the root `azozo` with `-l` is a swan. (cue: think of `l` as *look*: a concrete thing is one you could look at)
 
@@ -65,6 +82,12 @@ A root with no published abstract has no `-m` word at all. `oveme`, the face roo
 ### Named (`-n`)
 <a id="named-n-beginner"></a>
 <!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/endings.ts)
+row word.ending.n | word | allowed
+  slot: -n
+  accept: azozon
+-->
 
 A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`. The word is then the name of one person or place. (cue: think of `n` as *name*)
 
@@ -147,6 +170,12 @@ Since the greeting doesn't name the other person, it works the same for a strang
 ### Writing {#citation-forms}
 <a id="prefix-less-citation"></a>
 <!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). Table: the three endings on `azozo`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/endings.ts)
+row token.citationFallback | word | allowed
+  slot: *
+  accept: azozol
+-->
 
 Write a citation in lowercase, a name included: the root, then the ending (`azozol`, `azozom`, `azozon`). Its English is the bare sense, with no *a* or *the* in front: *swan*, *grace*, *Azozon*.
 

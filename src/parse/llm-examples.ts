@@ -10,7 +10,7 @@ import { basename, dirname, join } from "node:path";
 import { exampleBlocks, extractFreeEnglish, extraParens, splitFreeEnglish, tableEnglish } from "../lint/free-english.js";
 import { fillSelf } from "../learner-name.js";
 import type { ClassifyTables } from "./classify.js";
-import { constructionRegistry } from "./constructions.js";
+import { constructionRegistry } from "../grammar/registry.js";
 import { glossLabels, type ExamplePair, type PromptContext } from "./llm-prompt.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { parseWithTables } from "./parse-core.js";

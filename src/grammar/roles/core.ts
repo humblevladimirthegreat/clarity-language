@@ -9,6 +9,8 @@ export const grammar = {
     {
       id: "word.xFamily.role",
       shape: "word",
+      summary: "role compound",
+      reader: "A role word `REACH-PART-verb` names one part of the verb's event: `agent` the one who does it, `patient` what it acts on or makes, `recipient` the one it is given or told to, or the other party of a relation; or a quality of that event: `manner` how, `state` what it left, `stance` the reason or feeling, `extent` how much, `move` the remark, `outcome` what followed. The reach word first says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role). `z-episode-agent-teach` = someone who teaches (this time), `z-role-agent-teach` = a teacher, `g-role-agent-teach` = is a teacher, `h-role-agent-teach` = as a teacher (the role the act is done in), `d-episode-manner-walk` = a way of walking.",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       reads: { class: "label", classKey: "xFamily:role" },
       status: "allowed",
@@ -25,6 +27,7 @@ export const grammar = {
     {
       id: "role.part.z",
       shape: "word",
+      summary: "agent z",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "roles.md#role-compounds", quote: "After `w` comes `u`, which says one act is enough, and then a second `z`, which says the person is the doer of the event." },
@@ -34,6 +37,7 @@ export const grammar = {
     {
       id: "role.part.d",
       shape: "word",
+      summary: "patient d",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "roles.md#the-undergoer-d", quote: "In the event's own sentence that person sat in `/d/`, the direct object's letter, so write `d` as the part consonant." },
@@ -43,6 +47,7 @@ export const grammar = {
     {
       id: "role.part.b",
       shape: "word",
+      summary: "recipient b",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -56,6 +61,7 @@ export const grammar = {
     {
       id: "role.scope.u",
       shape: "word",
+      summary: "this episode u",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -69,6 +75,7 @@ export const grammar = {
     {
       id: "role.scope.o",
       shape: "word",
+      summary: "practiced role o",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: { anchor: "roles.md#one-time-or-a-practice", quote: "To say that, write `o` as the reach vowel instead of `u`." },
@@ -81,6 +88,7 @@ export const grammar = {
     {
       id: "role.instance",
       shape: "word",
+      summary: "-r this instance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["r"] }],
       status: "allowed",
       cite: { anchor: "roles.md#this-instance-r", quote: "For that, put the ending `-r` on the role compound." },
@@ -90,6 +98,8 @@ export const grammar = {
     {
       id: "resolve.role.unbound",
       shape: "reach",
+      summary: "role -r with no earlier match",
+      taughtAt: "roles.md#role-compounds",
       reach: "none",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:role" },
@@ -116,6 +126,8 @@ export const grammar = {
       slots: [{ letters: ["z", "d", "b", "g", "x"] }, { letters: ["y"], endings: ["n", "r"] }, { letters: ["h"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "a role compound goes on /z/, /d/, /b/, /ɡ/, as a topic under /x/, as a call under /y/ (-n / -r), or under /h/ with a slot part (acting as); not on /v/, /w/, or /th/, and not a content part on /h/",
+      messageAt: "roles.md#role-compounds",
       cite: [
         { anchor: "roles.md#saying-someone-does-it", quote: "So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`." },
         { anchor: "roles.md#saying-someone-does-it", quote: "Under `/y/` with `-n` or `-r` it calls someone (`ywozebebun` calls the doctor)." },
@@ -177,6 +189,8 @@ export const grammar = {
       status: "open",
       note: "It is neither an event nor a label.",
       advice: "Use the root on `-l` as the stem (`zwuzuwel`).",
+      message: "a role compound names a role of an event; a special pronoun is not an event",
+      messageAt: "roles.md#role-compounds",
       cite: [
         { anchor: "roles.md#the-extra-b-party-b", quote: "A [special pronoun](pronouns.md#special-pronouns) such as `uwen` (*the speaker*) names a person, not an event, so `zwuzuwen` is not a word." },
         { anchor: "roles.md#the-extra-b-party-b", quote: "The same root on `-l` is an ordinary content word with a verb sense (*perform*), so it can be a stem: `zwuzuwel` is *someone who performs*." },
@@ -189,6 +203,8 @@ export const grammar = {
     {
       id: "word.xFamily.lateral",
       shape: "word",
+      summary: "viewpoint lateral",
+      reader: "A direction joined by `-th-` to a person (or `←X`, one already named) is a side of that one's facing, not a compass point: north-th = ahead of them, south-th = behind, west-th = on their left, east-th = on their right (`h-west-th-X` = on X's left). `-th-landmark` with a `bl-` noun is that thing's own front: `[g-north-th-landmark | bl-car]` = in front of the car. A bare direction is the compass point.",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
       reads: { class: "label", classKey: "xFamily:lateral" },
       status: "allowed",
@@ -211,6 +227,7 @@ export const grammar = {
       predicate: "enforceWord",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       status: "allowed",
+      message: "on a direction root the th seam takes only e (the landmark's own facing)",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "Arrow roots take no other reach vowel." },
       accept: ["zodozel vehohel gewuhothel blohahal."],
       reject: [
@@ -229,6 +246,7 @@ export const grammar = {
       predicate: "enforceAsOfWord",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
       status: "allowed",
+      message: "a landmark lateral (DIR th e) needs its landmark in hosted /b/",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`, then `e`) always takes a `/b/` landmark, because the landmark is where the facing comes from." },
       accept: ["zazozon vowurol honuhothel blohel.", "zodozel vehohel gewuhothel blohahal."],
       reject: ["zodozel vehohel gewuhothel.", "zazozon vowurol honuhothel.", "zodozel vehohel gewuhothel dohahal."],

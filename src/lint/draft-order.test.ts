@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { ConstructionEntry } from "../parse/constructions.js";
+import type { ConstructionEntry } from "../grammar/registry.js";
 import { formatLater, laterConstructions, orderPoint } from "./draft-order.js";
 import { learningOrder, pageSections } from "./learning-order.js";
 

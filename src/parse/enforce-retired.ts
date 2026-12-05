@@ -5,7 +5,7 @@
 import { standInKind } from "./classify.js";
 import { CLOSED } from "../closed-roots.js";
 import { ConstructionError } from "./enforce.js";
-import type { RejectionId } from "./constructions.js";
+import type { RejectionId } from "../grammar/ids.generated.js";
 import type { HUnit, LexWord } from "./types.js";
 
 // `retiredSomeone` (**-n** on the neutral root, D-69) and `retiredChannelRoot` (the record and scroll roots on `/th/`, D-42)

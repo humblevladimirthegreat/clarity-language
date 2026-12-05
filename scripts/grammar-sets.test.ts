@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { camelKind, collectSets, inventorySet, kindSets, OUTPUT, renderSets, syncSets, typeBase } from "./grammar-sets.ts";
+import { camelKind, collectRejectionIds, collectSets, IDS_OUTPUT, inventorySet, kindSets, OUTPUT, renderIds, renderSets, syncSets, typeBase } from "./grammar-sets.ts";
 
 describe("grammar-sets", () => {
   it("names sets by source and camelCased kind, and type bases in PascalCase", () => {
@@ -62,6 +62,10 @@ describe("grammar-sets", () => {
       assert.equal(syncSets(root, "a\n", true), false);
       assert.equal(readFileSync(join(root, OUTPUT), "utf8"), "a\n");
       assert.equal(syncSets(root, "a\n", false), true);
+      assert.equal(syncSets(root, "b\n", false, IDS_OUTPUT), false);
+      assert.equal(syncSets(root, "b\n", true, IDS_OUTPUT), false);
+      assert.equal(readFileSync(join(root, IDS_OUTPUT), "utf8"), "b\n");
+      assert.equal(readFileSync(join(root, OUTPUT), "utf8"), "a\n");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -72,5 +76,16 @@ describe("grammar-sets", () => {
     const hook = sets.find((set) => set.name === "closed.discourseHook");
     assert.ok(hook && hook.jobs.length > 0, "closed.discourseHook has jobs");
     assert.equal(readFileSync(join(import.meta.dirname, "..", OUTPUT), "utf8"), renderSets(sets));
+  });
+
+  it("renders the rejection ids as a sorted union and list, and never with none", () => {
+    const text = renderIds(["sakeSlot", "barKind", "sakeSlot"]);
+    assert.match(text, /export type RejectionId = "barKind" \| "sakeSlot";/);
+    assert.match(text, /export const REJECTION_IDS = \["barKind", "sakeSlot"\] as const satisfies readonly RejectionId\[\];/);
+    assert.match(renderIds([]), /export type RejectionId = never;\n[\s\S]*export const REJECTION_IDS = \[\] as const/);
+  });
+
+  it("the generated rejection ids are current (fix: npm run grammar-sets -- --write)", () => {
+    assert.equal(readFileSync(join(import.meta.dirname, "..", IDS_OUTPUT), "utf8"), renderIds(collectRejectionIds()));
   });
 });

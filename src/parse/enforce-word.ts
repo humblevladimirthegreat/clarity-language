@@ -3,7 +3,7 @@ import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
-import { enforceAfterRow, enforceWordRow } from "./enforce-rows.js";
+import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
@@ -11,7 +11,6 @@ import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
-import { slotAllows, type WordSlots } from "./word-slots.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS = new Set(["z", "d", "b"]);
@@ -208,9 +207,9 @@ function enforceSpanSlot(word: LexWord, tables: ClassifyTables): void {
 }
 
 /** **-ln** and span `^@` name one thing a name applies to: a noun slot, an `/x/` topic, a `/y/` call, or a citation only (proper-names.md#name-instance--ln). */
-function enforceNameInstance(word: LexWord, slots: WordSlots): void {
+function enforceNameInstance(word: LexWord): void {
   if (word.ending !== "ln") return;
-  if (word.gl || (word.pos && !slotAllows(slots, "name instance -ln", word.pos))) throw new ConstructionError("nameInstanceSlot", word.raw);
+  if (word.gl || (word.pos && !wordRuleAllows("nameInstanceSlot", word.pos))) throw new ConstructionError("nameInstanceSlot", word.raw);
   const roots = word.family.kind === "content" ? word.family.roots : [];
   if (roots.some((root) => rolePronounRoots().has(root) || root === CLOSED.star || root === CLOSED.person)) {
     throw new ConstructionError("nameInstanceSlot", word.raw);
@@ -254,7 +253,7 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
   const next = tokenWord(tokens[i + 1]);
   if (!next?.pos) return;
   if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
-  if (!slotAllows(tables.wordSlots, "unpicked marker host", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
+  if (!wordRuleAllows("unpickedHost", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
   enforceAfterRow("unpickedEnding", { word, after: next }, tables);
   if (next.reading === "ordinary") throw new ConstructionError("unpickedContent", `${word.raw} ${next.raw}`);
 }
@@ -279,7 +278,6 @@ function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): vo
 }
 
 export function enforceWord(word: LexWord, tables: ClassifyTables): void {
-  const slots = tables.wordSlots;
   enforceHookedJoinWord(word, tables);
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
@@ -321,7 +319,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
     if (family.kind === "writingSpan" && family.bracket === "(") throw new ConstructionError("ySpanType", word.raw);
   }
   enforceSpanSlot(word, tables);
-  enforceNameInstance(word, slots);
+  enforceNameInstance(word);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
   enforceWordRow("stackedJoinResume", word, tables);
   enforceStandIn(word, tables);

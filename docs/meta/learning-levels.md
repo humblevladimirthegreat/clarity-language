@@ -77,7 +77,7 @@ Soft dependency (“easier after fluent X”) may swap two sittings that are alr
 ### Learning-order check
 <a id="learning-order-check"></a>
 
-`lint:ageben` enforces the hard dependency on examples. Each construction in [constructions.ts](../../src/parse/constructions.ts) names one **home** section (a heading id, never an `<a id>`), and the banded sections of the sidebar, Beginner then Intermediate then Advanced, give every section a position. The check fails when:
+`lint:ageben` enforces the hard dependency on examples. Each construction in the registry ([`registry.ts`](../../src/grammar/registry.ts), derived from the grammar rows) names one **home** section, its anchor: its row's `taughtAt`, else the row's first cite (a heading id, never an `<a id>`), and the banded sections of the sidebar, Beginner then Intermediate then Advanced, give every section a position. The check fails when:
 
 - an example in a stage page uses a construction whose home comes later on the path. Fix it by rewriting the example with forms already taught by that point, or, when the form belongs earlier, by moving the home section earlier (a sitting move or a registry anchor change, per [how to apply](#how-to-apply))
 - no example in the home section (or its subsections) uses any construction of its family. Add a teach example there.
@@ -111,7 +111,7 @@ Check a reorder or a new unit table with `npm run plan-units -- --units <table> 
 - Stacked → later **in the same band**, unless it fails corpus or usable. Dense but freestanding stays Beginner when it is usable and first-corpus. Easy + not first-corpus is Intermediate, not Advanced.
 - When examples need a later home, first try **thinning examples** or **a smaller slice**, not a silent band shift.
 - Do **not** empty a Beginner parent URL. Demote ineligible H3s by peeling them onto a new Intermediate sitting. Promote a whole Intermediate sitting by changing `band:` and the sidebar row only (URL and content stay). To add a Beginner slice of an Intermediate-only topic, make a **new** Beginner file named by job.
-- A split keeps `{#id}`s. Rewrite `parent.md#id` in docs, `constructions.ts`, overlay CSV, lexicon `core`, game `source`, cheat sheets, and Claritish `<!-- Source -->`. `AGENTS.md` stays a routing table of topic nouns: edit the parent’s Owns line when a job leaves; add a row only for a new topic.
+- A split keeps `{#id}`s. Rewrite `parent.md#id` in docs, the grammar rows (cites, `taughtAt`, `messageAt`), overlay CSV, lexicon `core`, game `source`, cheat sheets, and Claritish `<!-- Source -->`. `AGENTS.md` stays a routing table of topic nouns: edit the parent’s Owns line when a job leaves; add a row only for a new topic.
 - A band move moves that sitting’s review item. A split gives the new sitting its own item at the end of its group (or in that group’s review).
 - Grammar prose: [teach now; don’t preview later](grammar-docs.md#teach-now-dont-preview-later) — no teaser links to peers the path has not reached yet. Later-stage H3s: [Intermediate and Advanced stage shape](grammar-docs.md#later-stage-shape).
 - A thin Beginner that only says “see Intermediate” does **not** earn a Beginner sitting. Give one usable pattern, or drop the page from the Beginner path.

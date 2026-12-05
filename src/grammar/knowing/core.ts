@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/knowing/core.ts",
   wordRules: [
     {
-      // The word right after `wohevem` (word-slots.csv, feature *unpicked marker host*); a join word and a stand-in are
+      // The word right after `wohevem` (enforceUnpicked reads this rule's letters through `wordRuleAllows`); a join word and a stand-in are
       // their own pages' rules (enforceUnpicked, src/parse/enforce-word.ts).
       id: "unpickedHost",
       feature: "unpicked marker host",
@@ -15,6 +15,7 @@ export const grammar = {
       endings: ["m"],
       status: "closed",
       decision: "D-85",
+      message: "the unpicked marker `wohevem` goes right before a /th/, /h/, /ɡ/ or /w/ word whose ending it leaves unclaimed; never before a /y/ act word, since how firmly you hold your own act is yours to set",
       cite: {
         anchor: "knowing.md#when-unsure",
         quote: "The marker never goes before an act word such as `yel`, since how firmly you hold your own act is yours to set.",
@@ -30,6 +31,7 @@ export const grammar = {
       // values only, so that part is not stated here (F5).
       id: "overlay.ohevem.w",
       shape: "word",
+      reader: "`w-UNPICKED` before a word in `-m` leaves that word's ending choice open: `z-X | [w-UNPICKED | th-MAY] | v-cry` = X may cry, said with no claim about what follows (MAY alone, not *we'll see*). It never adds a meaning of its own; drop it and the `-m` word reads as its usual middle.",
       slots: [{ letters: ["w"], set: "overlay.unpicked" }],
       reads: { class: "detail:unpicked", classKey: "overlay:unpicked:w", attaches: "word" },
       status: "allowed",
@@ -49,6 +51,7 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["th", "h", "g", "w"], notEndings: ["m"] } },
       status: "closed",
       decision: "D-87",
+      message: "the word after the unpicked marker `wohevem` ends in -m, the placeholder, and a stand-in beside `gohevem` / `glohevem` ends in -rm; with another ending you have picked, so drop the marker",
       cite: {
         anchor: "knowing.md#when-unsure",
         quote: "It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.",
@@ -66,6 +69,7 @@ export const grammar = {
       predicate: "enforceUnpicked",
       status: "closed",
       decision: "D-86",
+      message: "the unpicked marker `wohevem` goes before a word whose ending picks from a set, such as MAY `thomam`; an ordinary noun or adjective's ending picks a sense, which is never left open",
       cite: {
         anchor: "knowing.md#when-unsure",
         quote: "It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance.",
@@ -85,6 +89,7 @@ export const grammar = {
       predicate: "enforceOffsets",
       status: "closed",
       decision: "D-10",
+      message: "MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one",
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "Not every channel takes both signs:" },
         {
@@ -140,6 +145,7 @@ export const grammar = {
       status: "open",
       note: "After a channel the number is the offset, a signed time measure; a rank counts no time from now.",
       advice: "Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).",
+      message: "a number in /b/ right after a channel word is the offset, a signed time measure (`blugorum grugel`); a rank number there (`blrol`, `blrogel`, `blruol`) has no reading",
       cite: { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
       accept: [
         "zazozon thebam blrel vowurol.",
@@ -178,6 +184,7 @@ export const grammar = {
       predicate: "enforceOffsets",
       status: "closed",
       decision: "D-10",
+      message: "a signed offset on a time hinge needs a command, request, prohibition, PLAN, or channel in its clause",
       cite: [
         {
           anchor: "dated-channel.md#counting-from-now",

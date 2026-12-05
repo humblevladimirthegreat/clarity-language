@@ -175,7 +175,7 @@ rows: 5 (src/grammar/fill-ask.ts)
 row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
   predicate: verblessKind (kept as code)
-  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period
   accept: yel zahelan vowurol. har.
 row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
   predicate: fillAnswers (kept as code)

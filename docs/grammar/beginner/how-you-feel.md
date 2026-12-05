@@ -6,7 +6,7 @@ band: beginner
 Sections named by data:
 - #body-sensation: 2 grammar row cites (src/grammar/)
 - #feeling-label: 1 grammar row cite (src/grammar/)
-- #feeling-word: 1 construction home, 1 rejection, 1 slot rule, 1 pair-table rule, 1 canonical choice, 4 grammar row cites (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 1 canonical choice, 4 grammar row cites (src/grammar/)
 - #urges: 1 grammar row cite (src/grammar/)
 - #urge-landmark: 1 construction home, 1 canonical choice, 4 grammar row cites (src/grammar/)
 - #feeling-about-a-thing: 3 grammar row cites (src/grammar/)

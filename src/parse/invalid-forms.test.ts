@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "./classify.js";
-import type { RejectionId } from "./constructions.js";
+import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { parse } from "./index.js";
 
@@ -21,7 +21,6 @@ const tables = createClassifyTables(
   readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "word-slots.csv"), "utf8"),
 );
 
 type Row = { invalid: string; rejection: RejectionId | undefined; valid: string };

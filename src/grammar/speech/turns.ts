@@ -10,6 +10,8 @@ export const grammar = {
     {
       id: "sentence.sentence.leftEdge",
       shape: "placement",
+      summary: "turn cluster before the body",
+      taughtAt: "speech-moves.md#vocative",
       at: ["sentenceStart"],
       placement: {
         scope: "sentence",
@@ -30,6 +32,8 @@ export const grammar = {
     {
       id: "sentence.sentence.edgeBody",
       shape: "placement",
+      summary: "body after a turn cluster",
+      taughtAt: "speech-moves.md#speech-act-statement-question-command",
       at: ["sentenceStart"],
       placement: {
         scope: "sentence",
@@ -57,6 +61,7 @@ export const grammar = {
       predicate: "diagnoseParseError",
       slots: [{ letters: ["y"] }],
       status: "allowed",
+      message: "a /y/ word starts a turn, before its body; end the sentence before it with a period",
       cite: [
         { anchor: "speech-moves.md#turn-y", quote: "A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause)." },
         { anchor: "speech-moves.md#turn-y", quote: "One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn." },
@@ -71,6 +76,7 @@ export const grammar = {
     {
       id: "sentence.leftEdge.turnWord",
       shape: "placement",
+      summary: "call, greeting, or reaction at the left edge",
       at: ["turn"],
       placement: { scope: "sentence", positions: [{ name: "turnWord", slot: { letters: ["y"] }, min: 1, max: 1 }] },
       reads: { class: "frame:call", classKey: "edge:vocative" },
@@ -85,6 +91,7 @@ export const grammar = {
     {
       id: "sentence.turnWord.Vocative",
       shape: "placement",
+      summary: "the call or greeting name",
       at: ["turn"],
       placement: { scope: "sentence", positions: [{ name: "call", slot: { letters: ["y"], endings: ["n"] }, min: 1, max: 1 }] },
       reads: { class: "frame:call", classKey: "edge:vocative" },
@@ -101,6 +108,7 @@ export const grammar = {
     {
       id: "token.yVocative",
       shape: "word",
+      summary: "/y/ name (-n), named span, or resume (-r): a vocative",
       slots: [{ letters: ["y"], endings: ["n"] }],
       reads: { class: "frame:call", classKey: "edge:vocative" },
       status: "allowed",
@@ -116,6 +124,7 @@ export const grammar = {
     {
       id: "sentence.turnWord.gPackage",
       shape: "placement",
+      summary: "/ɡ/ after a call or reaction describes it (family name, *big surprise*)",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -145,6 +154,7 @@ export const grammar = {
       status: "closed",
       decision: "design-decisions.md#closed-root-endings",
       advice: "On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.",
+      message: "an act or polar series word takes -l / -m / -r, never the call ending -n (`yan`, `yaen`)",
       cite: { anchor: "speech-moves.md#vocative", quote: "A `/y/` word that ends in `-n` is always a call." },
       accept: ["yalazun.", "yel zodozel vowurol."],
       reject: ["yan.", "yen.", "yon.", "yun.", "yaon."],
@@ -161,6 +171,8 @@ export const grammar = {
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "After a call, `zawan` (*you*) is the one you called, until you call someone else or someone says goodbye." },
         { anchor: "speech-moves.md#vocative", quote: "The second sentence has no call of its own, and its `zawan` is still Alazun: in a turn with no call, *you* is whoever you last called." },
+        { anchor: "word-reach.md#past-the-period", quote: "A call closed by a period reaches only its own turn, but it still settles who *you* is." },
+        { anchor: "word-reach.md#past-the-period", quote: "In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second sentence has no call of its own, and its `zawan` is Alazun." },
       ],
       accept: ["yalazun. zawan vowurol."],
       reject: [],
@@ -170,6 +182,7 @@ export const grammar = {
     {
       id: "sentence.turnWord.Interjection",
       shape: "placement",
+      summary: "interjection at the left edge",
       at: ["turn"],
       placement: { scope: "sentence", positions: [{ name: "reaction", slot: { letters: ["y"], endings: ["l", "m"] }, min: 1, max: 1 }] },
       reads: { class: "frame:attitude", classKey: "edge:interjection" },
@@ -185,6 +198,7 @@ export const grammar = {
     {
       id: "token.yInterjection",
       shape: "word",
+      summary: "/y/ word in -l / -m, or an unnamed span: an interjection",
       slots: [{ letters: ["y"], endings: ["l", "m"] }],
       reads: { class: "frame:attitude", classKey: "edge:interjection" },
       status: "allowed",
@@ -201,6 +215,7 @@ export const grammar = {
     {
       id: "sentence.leftEdge.Force",
       shape: "placement",
+      summary: "speech-act word",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -223,6 +238,7 @@ export const grammar = {
     {
       id: "token.force",
       shape: "word",
+      summary: "speech-act word",
       slots: [{ kind: "act" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
@@ -238,6 +254,7 @@ export const grammar = {
     {
       id: "force.a",
       shape: "word",
+      summary: "yal statement",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "a" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
@@ -253,6 +270,7 @@ export const grammar = {
     {
       id: "force.e",
       shape: "word",
+      summary: "yel question",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "e" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
@@ -268,6 +286,7 @@ export const grammar = {
     {
       id: "force.o",
       shape: "word",
+      summary: "yol command",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "o" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
@@ -283,6 +302,7 @@ export const grammar = {
     {
       id: "force.u",
       shape: "word",
+      summary: "yul prohibition",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "u" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
@@ -300,6 +320,8 @@ export const grammar = {
     {
       id: "word.family.joinMarker",
       shape: "word",
+      summary: "vowel-series join / turn word",
+      taughtAt: "speech-moves.md#speech-act-statement-question-command",
       slots: [{ set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -330,6 +352,8 @@ export const grammar = {
     {
       id: "sentence.bodyClause.Linker",
       shape: "placement",
+      summary: "sentence linker before a clause",
+      taughtAt: "speech-moves.md#continue-x",
       at: ["sentenceStart"],
       placement: {
         scope: "sentence",
@@ -351,6 +375,8 @@ export const grammar = {
     {
       id: "token.linker",
       shape: "word",
+      summary: "/x/ content word: a sentence linker, or a topic word",
+      taughtAt: "speech-moves.md#continue-x",
       slots: [{ kind: "linker" }],
       reads: { class: "link", classKey: "unit:linker" },
       status: "allowed",

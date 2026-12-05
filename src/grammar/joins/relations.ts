@@ -15,6 +15,7 @@ export const grammar = {
     {
       id: "token.joinRelationG",
       shape: "word",
+      summary: "join-relation on /ɡ/",
       slots: [{ letters: ["g"], endings: ["n"], set: "overlay.joinRelation" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "lexReading:joinRelation", attaches: "noun" },
@@ -61,6 +62,7 @@ export const grammar = {
     {
       id: "token.joinRelationH",
       shape: "word",
+      summary: "join-relation on /h/ or /th/",
       slots: [{ letters: ["h"], endings: ["n"], set: "overlay.joinRelation" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "lexReading:joinRelation", attaches: "clause" },
@@ -108,6 +110,8 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.boundJoinTail",
       shape: "placement",
+      summary: "hosted /b/ slot filled by a join",
+      taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
       slots: [{ letters: ["h", "th"] }],
       placement: {
@@ -134,6 +138,8 @@ export const grammar = {
     {
       id: "sentence.gPackage.boundJoinTail",
       shape: "placement",
+      summary: "hosted /b/ slot on /ɡ/ filled by a join",
+      taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
       slots: [{ letters: ["g"] }],
       placement: {
@@ -156,6 +162,8 @@ export const grammar = {
     {
       id: "sentence.boundJoinTail.B",
       shape: "placement",
+      summary: "later member of a hosted /b/ join",
+      taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
       status: "allowed",
@@ -166,6 +174,8 @@ export const grammar = {
     {
       id: "sentence.boundJoinTail.JoinB",
       shape: "placement",
+      summary: "join word closing a hosted /b/ slot",
+      taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",

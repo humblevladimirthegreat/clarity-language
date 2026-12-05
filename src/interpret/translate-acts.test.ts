@@ -16,7 +16,6 @@ const tables = createClassifyTables(
   readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
   readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "word-slots.csv"), "utf8"),
 );
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const program = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });

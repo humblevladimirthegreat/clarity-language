@@ -9,6 +9,7 @@ export const grammar = {
     {
       id: "word.family.hook",
       shape: "word",
+      summary: "hook",
       slots: [{ kind: "hook" }],
       reads: { class: "structure", classKey: "wordFamily:hook" },
       status: "allowed",
@@ -24,6 +25,7 @@ export const grammar = {
     {
       id: "token.hook",
       shape: "word",
+      summary: "prefix-less hook",
       slots: [{ kind: "hook" }],
       reads: { class: "structure", classKey: "wordFamily:hook" },
       status: "allowed",
@@ -56,6 +58,7 @@ export const grammar = {
     {
       id: "sentence.unit.hookUnit",
       shape: "placement",
+      summary: "in-clause hook",
       slots: [{ kind: "hook" }],
       placement: {
         scope: "clause",
@@ -83,6 +86,7 @@ export const grammar = {
       partner: { side: "both", need: "optional", adjacent: true, slot: {}, skip: ["w"], agree: "letter", scope: "unitList" },
       status: "open",
       note: "A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.",
+      message: "an in-clause hook goes between two phrases in the same clause role (A HOOK B)",
       cite: { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
       accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
       reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun."],
@@ -97,6 +101,8 @@ export const grammar = {
       status: "open",
       note: "The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`; extra-noun and discourse uses are unaffected.",
       advice: "For *such as*, use `am`.",
+      message: "between same-role words only the plain hooks (al el ol ul) and the range hooks (oel uel ual uol aol) have a reading; for such as, use am",
+      messageAt: "hooks.md#including-am-al",
       accept: ["zazozon vehohel ael behohel.", "ael zalazun vowurol.", "zazozon vehohel aem bedohel."],
       reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
     },
@@ -113,6 +119,7 @@ export const grammar = {
       status: "open",
       note: "A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.",
       advice: "For *contrary to* an event, use `thezem blarl`.",
+      message: "the only hook that takes a stand-in is `ul barl` (since); contrary to an event is `thezem blarl`",
       cite: [
         { anchor: "hooks.md#since", quote: "`ul` is the only hook that takes `barl`." },
         { anchor: "hooks.md#since", quote: "Every other hook takes a noun in `/b/`, or `bar` when you ask (`el bar` *where?*), and never a sentence." },
@@ -183,6 +190,8 @@ export const grammar = {
     {
       id: "hook.oel",
       shape: "word",
+      summary: "oel toward / through",
+      reader: "Range hooks between two same-role words: `through` A, B and all between; `through-excluding` A up to B, B (the end said second) left out; `outside` only what lies beyond the A–B band; `strictly-between` only what lies between; `taking-turns` A through B one after another. `.approx` softens the ends, `.named` names the band, `some.` is one unnamed member. A hook + `b-` right after a landmark always describes that landmark, never a range.",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oel", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`oel` names where a path *ends*" },
@@ -192,6 +201,7 @@ export const grammar = {
     {
       id: "hook.oem",
       shape: "word",
+      summary: "oem",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oem", job: ["extraNoun"] }],
       status: "allowed",
       cite: [
@@ -209,6 +219,8 @@ export const grammar = {
     {
       id: "hook.ual",
       shape: "word",
+      summary: "ual out of / outside",
+      reader: "`A | outside | B` between two values is everything beyond the band: `z-two | outside | z-nine` = below 2 or above 9.",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "ual", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`ual` *out of* has the `u` of `ul` *from* and the `a` of `al` *in*" },
@@ -218,6 +230,7 @@ export const grammar = {
     {
       id: "hook.uam",
       shape: "word",
+      summary: "uam",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uam", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uam buvayal` is *out from among the family*" },
@@ -228,6 +241,8 @@ export const grammar = {
     {
       id: "hook.uol",
       shape: "word",
+      summary: "uol against / strictly-between",
+      reader: "`A | strictly-between | B` is only what lies between the ends, both ends left out: `z-two | strictly-between | z-nine` = above 2 and below 9.",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uol", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the third group, `aol` names the tool and `uol` names the opponent" },
@@ -237,6 +252,8 @@ export const grammar = {
     {
       id: "hook.uom",
       shape: "word",
+      summary: "uom contrary-to",
+      reader: "`[contrary-to | th-…]` = against that one stance (my plan, my wishes). A holder first makes it that person's, as one stance: `[contrary-to | th-CLUES-X | th-plan-itinerary]` = against X's plan, as far as I can tell.",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uom", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uom` names something the act is contrary to, which English often says with *despite*" },
@@ -246,6 +263,8 @@ export const grammar = {
     {
       id: "hook.uel",
       shape: "word",
+      summary: "uel through / through-excluding",
+      reader: "`A | through-excluding | B` = from A up to B, the end said second left out: `z-3 | through-excluding | z-5` = 3 up to but not including 5; `z-5 | through-excluding | z-3` leaves 3 out.",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uel", job: ["extraNoun"] }],
       status: "allowed",
       cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "Path: `oel` *toward*, `ul` *from*, `ual` *out of*, `uel` *through*." },
@@ -255,6 +274,7 @@ export const grammar = {
     {
       id: "hook.uem",
       shape: "word",
+      summary: "uem by-way-of",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uem", job: ["extraNoun"] }],
       status: "allowed",
       cite: [

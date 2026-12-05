@@ -10,6 +10,7 @@ export const grammar = {
     {
       id: "sentence.npPackage.gPackage",
       shape: "placement",
+      summary: "adjective on a noun (gl- before, /ɡ/ after)",
       placement: {
         scope: "clause",
         positions: [
@@ -32,6 +33,8 @@ export const grammar = {
     {
       id: "sentence.gPackage.G",
       shape: "placement",
+      summary: "/ɡ/ adjective",
+      taughtAt: "clause.md#adjectives-ɡ",
       placement: { scope: "clause", positions: [{ name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "slot:hosted" },
       status: "allowed",
@@ -47,6 +50,7 @@ export const grammar = {
     {
       id: "sentence.gPackage.W",
       shape: "placement",
+      summary: "/w/ detail on an adjective",
       placement: {
         scope: "clause",
         positions: [
@@ -67,6 +71,7 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.W",
       shape: "placement",
+      summary: "/w/ detail on an adverb",
       placement: {
         scope: "clause",
         positions: [
@@ -98,6 +103,7 @@ export const grammar = {
       status: "open",
       note: "`/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.",
       advice: "Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).",
+      message: "a /w/ word grades the word right after it, such as an adjective; a noun or a verb takes none: describe a noun with /ɡ/ and the action with /h/",
       cite: [
         { anchor: "clause.md#adjective-detail-w", quote: "After `gonumul`, `welazem` would stand right before the verb `vowurol`, and a verb takes no `/w/` word, so that sentence isn't well formed." },
         { anchor: "clause.md#adjective-detail-w", quote: "A noun takes none either: to describe the dog itself, use a `/ɡ/` word." },
@@ -118,6 +124,7 @@ export const grammar = {
     {
       id: "sentence.unit.hCoord",
       shape: "placement",
+      summary: "/h/ or stance /th/ unit",
       placement: { scope: "clause", positions: [{ name: "adverbs", slot: { letters: ["h", "th"] }, min: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
       status: "allowed",
@@ -132,6 +139,7 @@ export const grammar = {
     {
       id: "sentence.hCoordPart.hUnitRule",
       shape: "placement",
+      summary: "adverb or stance word",
       placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
       status: "allowed",
@@ -142,6 +150,7 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.H",
       shape: "placement",
+      summary: "/h/ or /th/ word",
       placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
       status: "allowed",
@@ -159,6 +168,7 @@ export const grammar = {
     {
       id: "word.gl",
       shape: "word",
+      summary: "gl- left-bound adjective",
       slots: [{ letters: ["g"] }],
       reads: { class: "detail:adjective", classKey: "slot:gl" },
       status: "allowed",
@@ -173,6 +183,8 @@ export const grammar = {
     {
       id: "sentence.turnWord.glAdj",
       shape: "placement",
+      summary: "gl- adjective before a call or reaction",
+      taughtAt: "left-bound-adjectives.md#left-bound-adjectives",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -201,6 +213,7 @@ export const grammar = {
       status: "open",
       note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.",
       advice: "To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).",
+      message: "a plain /ɡ/ word describes the noun before it, so with no noun before it has no reading; to put the adjective first, use gl- (`glonumul zodozel`)",
       cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.`" },
       accept: ["glonumul zodozel vowurol.", "gonumul zodozel."],
       reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol."],
@@ -217,6 +230,7 @@ export const grammar = {
       status: "open",
       note: "A `gl-` adjective with no noun after it: it describes the next noun, and there is none.",
       advice: "An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).",
+      message: "a gl- adjective describes the next noun, so a noun must follow it (`globulol zodozel`); with no noun after it, use a plain /ɡ/ word",
       cite: [
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A noun must come after a `gl-` word." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "With no noun after it, write a plain `/ɡ/` adjective after the noun instead (`zodozel gonumul`)." },
@@ -230,6 +244,8 @@ export const grammar = {
     {
       id: "sentence.gPackage.gPackage",
       shape: "placement",
+      summary: "adjective on the landmark after a /ɡ/ host",
+      taughtAt: "longer-chains.md#complex-chaining",
       at: ["hosted"],
       slots: [{ letters: ["g"] }],
       placement: {
@@ -254,6 +270,8 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.gPackage",
       shape: "placement",
+      summary: "adjective on the landmark after an /h/ host",
+      taughtAt: "longer-chains.md#complex-chaining",
       at: ["hosted"],
       slots: [{ letters: ["h", "th"] }],
       placement: {

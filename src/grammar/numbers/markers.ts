@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "number.marker.scalarNeg",
       shape: "word",
+      summary: "- negative",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarNeg" }],
       status: "allowed",
       cite: {
@@ -23,6 +24,8 @@ export const grammar = {
     {
       id: "number.code",
       shape: "word",
+      summary: "code with letters",
+      reader: "A `_` code may hold letters as well as digits, read as the letters themselves: `_b12` = B12, `_4b` = 4B, `_v16` = F-16 (Ageben `v`, `b`, `d`, `g`, `z` stand for English f, p, t, k, s). With `@` (`.named`) and only letters it is usually a title's initials (`@_nl` = the NL, short for a long two-root title).",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "code" }],
       status: "allowed",
       cite: [
@@ -35,6 +38,7 @@ export const grammar = {
     {
       id: "number.writingMark.~",
       shape: "word",
+      summary: "~ = -m in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.~" }],
       status: "allowed",
       cite: [
@@ -51,6 +55,7 @@ export const grammar = {
     {
       id: "number.writingMark.@",
       shape: "word",
+      summary: "@ = -n in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.@" }],
       status: "allowed",
       cite: { anchor: "number-markers.md#number-endings", quote: "Shorthand writing shows the ending as a mark right after the role letter (the same marks as on [spans](/spans))." },
@@ -60,6 +65,7 @@ export const grammar = {
     {
       id: "number.writingMark.=",
       shape: "word",
+      summary: "= = -r in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.=" }],
       status: "allowed",
       cite: [
@@ -80,6 +86,7 @@ export const grammar = {
       rejection: "numberResumeUnbound",
       predicate: "enforceBindings",
       status: "allowed",
+      message: "a number -r needs an earlier number to match",
       cite: [
         { anchor: "number-markers.md#number-endings", quote: "resume of a previously stated number, code, or rank (at least one digit)" },
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },

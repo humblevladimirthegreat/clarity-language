@@ -318,30 +318,38 @@ Once the set is named, the listener can name someone in it, which an unbounded *
 <!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x` on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/joins/universals.ts)
-row tagConstantBound | partner | allowed | rejects tagConstantBound
+row tagConstantBound | partner | closed | rejects tagConstantBound
   slot: -n
   partner: before root ua !-n [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceFenceTag (kept as code)
+  decision: D-71
+  advice: Use `-l` (`zual gogozel zwal`).
   accept: zual gogozel zwal vezuvel.
   reject: zual gogozel zwan vezuvel.
-row tagNegatedEvery | partner | allowed | rejects tagNegatedEvery
+row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   slot: *
   partner: before root u -l [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceFenceTag (kept as code)
+  decision: D-73
+  advice: For *some cat A does not …*, write `zogozel zwal … vul`.
   also cites: universals-domains.md#bound-tags
   accept: zogozel zwal vezuvel vul.
   reject: zual gogozel zul zwal vezuvel.
-row tagBoundExpired | reach | allowed | rejects tagBoundExpired
+row tagBoundExpired | reach | closed | rejects tagBoundExpired
   reach: fence
   predicate: enforceBindings (kept as code)
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags
+  decision: D-72
+  advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
+  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
   reject: zual gogozel zwal vezuvel. zwar guzemel.
-row tagBoundRebind | reach | allowed | rejects tagBoundRebind
+row tagBoundRebind | reach | closed | rejects tagBoundRebind
   reach: fence
   predicate: enforceBindings (kept as code)
+  decision: D-72
+  advice: Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).
   accept: zual gogozel zwal dual gogozel dwol vayebel.
   reject: zual gogozel zwal dogozel dwal vayebel.
 -->

@@ -40,6 +40,8 @@ export const grammar = {
       slots: [{ letters: ["g", "th", "w"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "a sake form goes on /ɡ/, /th/, or /w/ only",
+      messageAt: "sakes.md#sake-inventory",
       cite: [
         { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
         { anchor: "sakes.md#personal-possession", quote: "Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it." },
@@ -56,6 +58,7 @@ export const grammar = {
       status: "open",
       note: "A sake stance is one vowel, and two vowels after `th` have no reading as a stance.",
       advice: "Write one stance vowel after `th`: `a` for serves, `u` for detracts from.",
+      message: "a sake stance is one vowel; stacked vowels after th are the emotion urge after the horizon letter",
       cite: { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
       accept: ["zazozon guwatham."],
       reject: ["zazozon guwathaol.", "zazozon vezuyol thuwathaom."],
@@ -69,6 +72,7 @@ export const grammar = {
       slots: [{ endings: ["n"] }],
       slotsList: "rejected",
       status: "allowed",
+      message: "a sake word ends in -l / -m / -r (its stance's ending table), with or without an emotion tail",
       cite: { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, with the meaning from that stance's table, and never `-n`." },
       accept: ["zazozon vezuyol thuwatham.", "zewal gawethal.", "zewal gawethar.", "zewal wawethal goyom."],
       reject: ["zazozon vezuyol thuwathan.", "zewal gawethan.", "zewal wawethan goyom."],
@@ -77,6 +81,9 @@ export const grammar = {
     {
       id: "word.xFamily.sake",
       shape: "word",
+      summary: "sake word",
+      reader: "A sake word `SAKE-STANCE-ending` (competence, relatedness, pleasure, purpose, …) says how something stands toward that payoff, for the speaker unless a holder, or a `b-` right after it, says whose (after a feeling whose urge moves you, that `b-` is instead what the urge is about). `met` = it serves it, `unmet` = it costs it, `motive` = done for that payoff, `ought` = advice that the act would serve it (`-unasked` not asked for, `-invited` asked for, `-tryout` worth a try); on `met` and `motive` the ending says how far the payoff reaches (`-lasting`, `-for-a-while` a stretch such as this week, `-immediate`); with `ought` the verb is what ought to happen, not what happens. On `g-` after a noun it is about that thing of mine; on `th-` it is about the whole event: `z-X | v-sing | th-pleasure-met-for-a-while` = X sings, and I enjoy it. With a capital tail (`-STAYING-FLEETING`, `-AIMED-LINGERING`) it is the speaker's feeling about it, said piece by piece: the sake part says what happened to the payoff, the urge says which way the feeling pulls (STAYING stay with it, AIMED act on someone, TOWARD turn to someone, GIVING do something for someone, RESISTING push back, AWAY get away, RELEASING let go, PLACATING keep the peace, HELD frozen or holding it in, UNPLACED no clear pull), and the last part how long the feeling lasts (SETTLED it has set in, LINGERING it stays a while, then passes, FLEETING a passing wave). An English emotion word may sum it up (`th-competence-met-for-a-while-TOWARD-LINGERING` = proud, and I want to show someone), but keep the pull it names. `[w-FEELING | g-stimulus]` after a noun = that feeling about the noun.",
+      taughtAt: "sakes.md#met",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "sake" }],
       reads: { class: "frame:sake", family: "sake", classKey: "xFamily:sake", reach: "clause" },
       status: "allowed",
@@ -92,6 +99,8 @@ export const grammar = {
     {
       id: "word.reading.sake",
       shape: "word",
+      summary: "sake reading",
+      taughtAt: "sakes.md#met",
       slots: [{ letters: ["th"], set: "overlay.sake" }],
       reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
       status: "allowed",
@@ -110,6 +119,7 @@ export const grammar = {
     {
       id: "sake.stance.a",
       shape: "word",
+      summary: "met tha",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.a" }],
       status: "allowed",
       cite: { anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." },
@@ -120,6 +130,7 @@ export const grammar = {
     {
       id: "sake.ending.a.m",
       shape: "word",
+      summary: "met time horizon -m",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.m" }],
       status: "allowed",
       cite: [
@@ -133,6 +144,7 @@ export const grammar = {
     {
       id: "sake.ending.a.l",
       shape: "word",
+      summary: "met time horizon -l",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.l" }],
       status: "allowed",
       cite: { anchor: "sakes.md#time-horizon-endings-on-met", quote: "On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` *for a while* (the payoff covers a stretch, such as this week or this project), `-r` immediate." },
@@ -143,6 +155,7 @@ export const grammar = {
     {
       id: "sake.ending.a.r",
       shape: "word",
+      summary: "met time horizon -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.r" }],
       status: "allowed",
       cite: { anchor: "sakes.md#time-horizon-endings-on-met", quote: "On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` *for a while* (the payoff covers a stretch, such as this week or this project), `-r` immediate." },
@@ -153,6 +166,7 @@ export const grammar = {
     {
       id: "sake.stance.u",
       shape: "word",
+      summary: "unmet thu",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.u" }],
       status: "allowed",
       cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending." },
@@ -162,6 +176,7 @@ export const grammar = {
     {
       id: "sake.ending.u.l",
       shape: "word",
+      summary: "unmet -l",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.l" }],
       status: "allowed",
       cite: [
@@ -175,6 +190,7 @@ export const grammar = {
     {
       id: "sake.ending.u.m",
       shape: "word",
+      summary: "unmet -m",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.m" }],
       status: "allowed",
       cite: [
@@ -188,6 +204,7 @@ export const grammar = {
     {
       id: "sake.ending.u.r",
       shape: "word",
+      summary: "unmet -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.r" }],
       status: "allowed",
       cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: how lasting the harm to the sake is, on the same settled-to-passing scale as met." },

@@ -6,13 +6,13 @@
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
- * of its page. A set row (`eachMember`) is checked as its member rows (expand.ts).
+ * of its page; no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
+ * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { REJECTIONS } from "../parse/constructions.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { PROFILES } from "../parse/scope-profiles.js";
 import { ConstructionError } from "../parse/enforce.js";
@@ -21,7 +21,9 @@ import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
-import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, sideRefs, sideString } from "./expand.js";
+import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString } from "./expand.js";
+import { REJECTION_IDS } from "./ids.generated.js";
+import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import {
   COUNT_KEYS,
@@ -41,7 +43,7 @@ import {
   type WordRule,
 } from "./types.js";
 
-export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field";
+export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
 /** A pair exception's row name: `pair OVER/UNDER`. */
 const pairName = (r: PairException) => `pair ${sideString(r.over)}/${sideString(r.under)}`;
@@ -116,15 +118,101 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       }
     }
   }
+  findings.push(...checkWordRuleKeys(files));
+  findings.push(...checkRegistryFields(files, sectionsOf));
   return { rows, findings };
 }
+
+/** No two word rules share an `id` (the parser reads a rule by id, `wordRuleAllows`) or a `feature`, across the files. */
+function checkWordRuleKeys(files: readonly GrammarFile[]): Finding[] {
+  const findings: Finding[] = [];
+  for (const key of ["id", "feature"] as const) {
+    const first = new Map<string, string>();
+    for (const file of files) {
+      for (const r of file.wordRules ?? []) {
+        const seen = first.get(r[key]);
+        if (seen === undefined) first.set(r[key], file.file);
+        else findings.push({ file: file.file, row: r.id, kind: "field", message: `word rule ${key} ${r[key]}: also a word rule of ${seen}` });
+      }
+    }
+  }
+  return findings;
+}
+
+/**
+ * The registry fields of the rows (registry.ts), on the rows as written (a set row once, not as its members): a
+ * `reader` or `taughtAt` goes with a `summary` (an `overlay.*` row takes a `reader` alone, and no `summary`, since its
+ * summary is its inventory row's), a `messageAt` with a `message`; each anchor names a section; an entry with no
+ * `taughtAt` (`messageAt`) has a row that sits somewhere; a `memberEntries` key is a member of the set row's set; and
+ * no two rows give one construction id a summary, or one rejection id a message. An `unruledMessages` entry's
+ * `messageAt` names a section, and no row carries its id.
+ */
+function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): Finding[] {
+  const findings: Finding[] = [];
+  for (const file of files) {
+    const add = (row: string, message: string) => findings.push({ file: file.file, row, kind: "registry", message });
+    const anchor = (row: string, field: string, at: string | undefined) => {
+      const problem = at === undefined ? undefined : citeProblem({ anchor: at }, sectionsOf);
+      if (problem) add(row, `${field} ${problem}`);
+    };
+    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
+      if (row.messageAt !== undefined && row.message === undefined) add(row.id, "messageAt goes with a message");
+      anchor(row.id, "messageAt", row.messageAt);
+      if (row.message !== undefined && row.messageAt === undefined && rowSite(row) === undefined) add(row.id, "a message needs messageAt where the row has no cite");
+    }
+    for (const m of file.unruledMessages ?? []) anchor(m.id, "messageAt", m.messageAt);
+    for (const row of file.constructions ?? []) {
+      const overlay = row.id.startsWith(OVERLAY_PREFIX);
+      if (overlay && row.summary !== undefined) add(row.id, "an overlay row takes no summary: its summary is its inventory row's");
+      if (row.reader !== undefined && row.summary === undefined && !overlay) add(row.id, "reader goes with a summary");
+      if (row.taughtAt !== undefined && row.summary === undefined) add(row.id, "taughtAt goes with a summary");
+      anchor(row.id, "taughtAt", row.taughtAt);
+      if (row.summary !== undefined && row.taughtAt === undefined && rowSite(row) === undefined) add(row.id, "a summary needs taughtAt where the row has no cite");
+      if (!row.memberEntries) continue;
+      const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === undefined);
+      const set = row.eachMember && at >= 0 ? row.slots![at]!.set! : undefined;
+      const members = set ? ((GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? []) : [];
+      for (const [member, entry] of Object.entries(row.memberEntries)) {
+        if (!members.includes(member)) add(row.id, `memberEntries ${member} is no member of the row's set${set ? ` ${set}` : " (it has no eachMember set)"}`);
+        anchor(row.id, `memberEntries ${member} taughtAt`, entry?.taughtAt);
+        if (entry && entry.taughtAt === undefined && rowSite(row) === undefined) add(row.id, `memberEntries ${member} needs taughtAt where the row has no cite`);
+      }
+    }
+  }
+  const twice = <T extends { id: string; file: string }>(sources: T[], what: string, rowOf: (s: T) => string) => {
+    const first = new Map<string, T>();
+    for (const s of sources) {
+      const earlier = first.get(s.id);
+      if (!earlier) first.set(s.id, s);
+      else findings.push({ file: s.file, row: rowOf(s), kind: "registry", message: `${what} ${s.id} is given twice: ${earlier.file} ${rowOf(earlier)} gives it first` });
+    }
+  };
+  twice(entrySources(files), "the summary of construction id", (s) => s.id);
+  twice(messageSources(files), "the message of rejection id", (s) => s.row);
+  const carriers = new Map<string, string>();
+  for (const file of files) {
+    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
+      for (const id of [row.id, row.rejection]) if (id !== undefined && !carriers.has(id)) carriers.set(id, `${file.file} ${row.id}`);
+    }
+  }
+  for (const file of files) {
+    for (const m of file.unruledMessages ?? []) {
+      const carrier = carriers.get(m.id);
+      if (carrier) findings.push({ file: file.file, row: m.id, kind: "registry", message: `${carrier} carries rejection id ${m.id}: its message goes on that row, not in unruledMessages` });
+    }
+  }
+  return findings;
+}
+
+/** Every rejection id the row registry gives (ids.generated.ts). */
+const REJECTION_ID_SET: ReadonlySet<string> = new Set(REJECTION_IDS);
 
 /**
  * The rejection id a construction row's plain-string rejects must fail with: its `rejection`, else its `id` when that
  * is a rejection id. Undefined: any parse error passes (a row with no rejection id of its own).
  */
 function constructionRejection(row: ConstructionRow): string | undefined {
-  return row.rejection ?? (row.id in REJECTIONS ? row.id : undefined);
+  return row.rejection ?? (REJECTION_ID_SET.has(row.id) ? row.id : undefined);
 }
 
 type Add = (row: string, kind: FindingKind, message: string) => void;
