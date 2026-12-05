@@ -206,8 +206,8 @@ export const grammar = {
       reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol."],
     },
     // A `gl-` word with no noun after it. Raised after the parse fails (`diagnoseParseError`, enforce.ts): from where it
-    // stopped, forward past hosted `bl-`, amounts, joins, `/w/` and plain `/ɡ/` to a head in `LEAN_HEADS`. The tree
-    // check `enforceGlLeans` (enforce-structure.ts) raises the same id; no probe reaches it, and P3 decides it.
+    // stopped, forward past hosted `bl-`, amounts, joins, `/w/` and plain `/ɡ/` to a head in `LEAN_HEADS`. The parsed
+    // tree's check `enforceGlLeans` is gone: a `gl-` word reaches a tree only where the grammar takes it.
     {
       id: "glNoNoun",
       shape: "predicate",
