@@ -3,6 +3,11 @@ band: beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #beginner-review: 4 grammar row cites (src/grammar/)
+- #beginner-ageben-to-english: 4 grammar row cites (src/grammar/)
+- #beginner-pick-one: 7 grammar row cites (src/grammar/)
+- #beginner-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- review.md
 -->
 

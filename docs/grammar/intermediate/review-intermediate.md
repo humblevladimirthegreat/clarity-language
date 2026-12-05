@@ -3,6 +3,10 @@ band: intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #intermediate-review: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 8 grammar row cites (src/grammar/)
+- #intermediate-what-changes: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- review-intermediate.md
 -->
 

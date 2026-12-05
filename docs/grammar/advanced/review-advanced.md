@@ -3,6 +3,10 @@ band: advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #advanced-review: 1 grammar row cite (src/grammar/)
+- #advanced-pick-one: 4 grammar row cites (src/grammar/)
+- #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- review-advanced.md
 -->
 

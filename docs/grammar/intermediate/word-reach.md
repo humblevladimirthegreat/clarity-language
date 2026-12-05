@@ -3,6 +3,14 @@ band: intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #word-reach: 1 grammar row cite (src/grammar/)
+- #reach-sizes: 6 grammar row cites (src/grammar/)
+- #earlier-covers-later: 1 pair-table rule, 6 grammar row cites (src/grammar/)
+- #boxes: 6 grammar row cites (src/grammar/)
+- #whose-it-is: 4 grammar row cites (src/grammar/)
+- #past-the-period: 13 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- word-reach.md
 -->
 
