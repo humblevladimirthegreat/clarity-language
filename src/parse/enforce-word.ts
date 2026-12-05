@@ -6,7 +6,7 @@ import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
-import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
+import { rolePronounRoots } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
@@ -267,8 +267,12 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.
   const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word);
-  // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x.
-  if (word.plural && word.pos && !holder && !topic) enforceWordRow("pluralOnPos", word, tables);
+  // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x, and
+  // `reserved.pluralOnPos` the words that take none (`/h/`, `/w/`, a published linker), with the same rejection.
+  if (word.plural && word.pos && !holder && !topic) {
+    enforceWordRow("reserved.pluralOnPos", word, tables);
+    enforceWordRow("pluralOnPos", word, tables);
+  }
   enforceWordRow("topicOfTopic", word, tables);
   if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
@@ -286,7 +290,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
   if (word.pos === "w" && word.family.kind === "number") {
     enforceWordRow("number.reserved.degreeRank", word, tables);
-    enforceDegreeNumber(word, word.family.stem);
+    // The rest of `/w/` + number (number-roles.md#number-as-degree): a rank, the *how much?* blank, or *barely* / *almost*.
+    enforceWordRow("number.reserved.degreeCount", word, tables);
   }
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
@@ -296,10 +301,10 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
   // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
   if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
-  if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
-  if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
-    throw new ConstructionError("numberPlural", word.raw);
-  }
+  // The generic pronoun (`zeyen`) takes no -x, as a noun or a holder's right root (pronouns.md#generic-pronoun).
+  enforceWordRow("genericPlural", word, tables);
+  // Only a digit-string label with digits takes -x on a number: `z_90x` *the ’90s* (digit-strings.md#plural-labels).
+  if (word.plural && word.family.kind === "number") enforceWordRow("numberPlural", word, tables);
   // After `joinPlural` and `numberPlural`, which raise first on a plural `/y/` force, polar or number word.
   enforceWordRow("pluralInterjection", word, tables);
   const family = word.family;
@@ -377,19 +382,6 @@ function enforcePrefixSpecialValueMarker(word: LexWord, stem: NumberStem): void 
 }
 
 /**
- * `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame).
- * The rank half (`#`, `#-`) is the row `number.reserved.degreeRank`, run before this; the count half stays code (row
- * `number.reserved.degreeCount`): no slot field tells a label's blank `wrewar` from the blank `wrer`.
- */
-function enforceDegreeNumber(word: LexWord, stem: NumberStem): void {
-  const { marker, groups } = stem;
-  if (isRankMarker(marker) || marker === "#-" || marker === "ruo") return;
-  const blank = word.ending === "r" && groups.length === 0 && !stem.digitlessExp;
-  const hairs = groups.length === 0 && stem.digitlessExp === "e-" && (marker === "+" || marker === "ra" || isMinus(marker));
-  if (!blank && !hairs) throw new ConstructionError("degreeNumber", word.raw);
-}
-
-/**
  * Tag pronouns (tag-pronouns.md#naming-with-a-tag): `/z/` `/d/` `/b/` only (`/y/` `/x/` closed by D-24, the rest open),
  * gl- never; **-l** / **-r** / **-m** / **-n**; **-x** only on **-r** / **-n** (*A and associates*); a pair (`zwaor`) recalls or shares only.
  */
@@ -398,11 +390,4 @@ function enforceTag(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("tagEnding", word, tables);
   enforceWordRow("tagPairAssign", word, tables);
   enforceWordRow("tagPlural", word, tables);
-}
-
-/** A digit-string label with digits takes **-x** for the group English pluralizes: `z_90x` *the ’90s* (digit-strings.md#plural-labels). */
-function isPluralLabel(word: LexWord): boolean {
-  if (word.family.kind !== "number" || !(word.pos === "z" || word.pos === "d" || word.pos === "b")) return false;
-  const stem = word.family.stem;
-  return stem.marker === "_" && stem.groups.some((group) => group.mantissa !== undefined || group.code !== undefined);
 }
