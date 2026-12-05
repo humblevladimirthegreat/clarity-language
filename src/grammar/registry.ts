@@ -1,5 +1,4 @@
-// The construction registry, derived from the grammar rows: what `src/parse/constructions.ts` holds by hand today
-// (`CONSTRUCTIONS`, `constructionRegistry`, `REJECTIONS`), under the same names and shapes. A row with a `summary` is
+// The construction registry, derived from the grammar rows (`CONSTRUCTIONS`, `constructionRegistry`, `REJECTIONS`). A row with a `summary` is
 // a construction id, a set row's `memberEntries` give its member rows theirs, and the row that carries a `message` owns
 // its rejection id's entry (an id no row carries takes its entry from the file's `unruledMessages`). An entry's anchor is its `taughtAt` (`messageAt`), else where the row sits (its first
 // cite). The row check (`checkRegistryFields`, check.ts) holds the fields to this: one message per rejection id, one

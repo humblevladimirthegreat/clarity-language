@@ -99,8 +99,6 @@ const REGISTRIES: readonly Registry[] = [
 /** Files that hold a registry this script reads (repo-relative). */
 const READ_FILES = new Set([
   "src/grammar/registry.ts",
-  // The hand registry the rows replace, read by nothing here: this line goes when the file is deleted.
-  "src/parse/constructions.ts",
   "data/closed-words.csv",
   "data/lexicon-overlays.csv",
   "data/sound-names.csv",
