@@ -114,6 +114,14 @@ When there's no act word because the body defaults to a statement, the hook goes
 
 ### For now (`-r`) {#act-for-now}
 <!-- Agent summary: Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r` ≠ soft `-m`: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r` word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/turns.ts)
+row actFillAsk | word | closed
+  slot: act
+  decision: design-decisions.md#closed-root-endings
+  advice: Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`).
+  no spelling: the rule rejects a shape, so the row has no witness
+-->
 
 English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. In Ageben you put the third ending, `-r`, on the act word: you hold the act for now, and you expect to revisit it. The firm prohibition forbids outright:
 

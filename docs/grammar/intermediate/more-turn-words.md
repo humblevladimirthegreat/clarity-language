@@ -20,6 +20,15 @@ This page does more with the act words that open a turn. Saying an act word twic
 
 ### Doubling an act word {#doubled-act}
 <!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. Tone mark `!` = louder, more stressed voice; a doubled act word = a more insistent act, also in a calm voice; the two can go together. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/more-turns.ts)
+row sentence.leftEdge.ForceEcho | placement | allowed
+  template: [sentence] act:y echo:y
+  reads: frame:force | family force | key edge:force
+  predicate: stackKind (kept as code)
+  also cites: more-turn-words.md#doubled-act
+  accept: yul yul vozuyul.
+-->
 
 In English you insist with extra words: *I mean it*, *I'm telling you*, *now*. In Ageben you say the act word twice among the opening `/y/` words. The act is still the same one, and you mean it more insistently. The repeat never cancels it, so two prohibition words still forbid.
 
@@ -69,6 +78,21 @@ English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only
 
 ### Stacking two act words {#stacked-acts}
 <!-- Agent summary: two different act words in a row: the first = what you really do, the second = how it sounds. The listener knows the real act from the first word and answers that act. The body takes the first word's default order; the second word never moves the verb: `yol yul vabuvul dubogal.` (command that sounds like a prohibition, verb first) vs `yul yol dubogal vabuvul.` (prohibition that sounds like a command, verb late). `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. Firm pairs: `yol yel` command → question (`yol yel vabuvul dubogal zawan.` = Could you punch the box?), `yol yal` command → statement, `yol yul` command → prohibition (teasing: do), `yul yal` prohibition → statement (house rule), `yul yel` prohibition → question (*Must you?*), `yul yol` prohibition → command (sarcastic: don't), `yal yol` statement → command (*Note that…*), `yal yul` statement → prohibition (said anyway). Each word's ending describes its own act: first ending = how firmly you really mean the act, second = how it sounds. `yom yel` soft request that sounds like a question (they may say no); `yol yem` firm command that sounds like a gentle ask (they may not say no); `yol yom` command with a *please* that is not optional; `yom yol` soft offer that sounds like a command; `yor yal` rule for now that sounds like a description; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*. Two act words at most, nothing between them; a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). The first word is always written, even `yal`: without it the second word would be the act. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/speech/more-turns.ts)
+row sentence.leftEdge.ForceStack | placement | allowed
+  template: [sentence] act:y sound:y
+  reads: frame:force | family force | key edge:force
+  predicate: stackKind (kept as code)
+  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-questions
+  accept: yol yel vabuvul dubogal zawan.
+row reserved.betweenStackedActs | predicate | closed | rejects turnMidSentence
+  slot: y ; y
+  predicate: diagnoseParseError (kept as code)
+  decision: D-59
+  advice: Put nothing between the two act words; a call, a reaction or a hook goes before the first.
+  reject: yel al yol zazozon vowurol.
+-->
 
 People often do one act while sounding like another. *Could you pass the salt?* is a request that sounds like a question. *We don't hit in this house* is a prohibition that sounds like a statement. Two different act words say both: the *first* is what you really do, and the *second* is how it sounds.
 
@@ -171,6 +195,21 @@ A stack has two act words at most, with nothing between them. A call, a reaction
 
 ### Rhetorical question {#rhetorical}
 <!-- Agent summary: rhetorical question = statement word then question word (`yal yel`): a claim is what you really make, a question is how it sounds; you think the answer is obvious and wait for no reply. Body = an ordinary yes/no question or fill-ask, in a statement's default order. Contrast: `yel zar vegemal.` = Who cares? (asks) vs `yal yel ?zar vegemal.` = Who cares? (nobody does); `yal yel ? zazozon vowurol.` = Doesn't Azozon walk? (of course). It sounds like a question, so it takes `?` where a plain question does (on the fill-ask word, or after both act words in a yes/no body). The listener may still reply, but no reply is owed. First word's ending = how you hold the claim: `yam yel` musing (lean toward an answer, put it forward lightly), `yar yel` rhetorical for now. Second word's ending = how the question sounds: `yal yem` sounds like idle wondering, `yal yer` sounds like a check (you know the answer). ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm; a rhetorical question asks for nothing. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/speech/more-turns.ts)
+row sentence.leftEdge.ForceAnswer | placement | allowed
+  template: [sentence] statement:y question:y
+  reads: frame:force | family force | key edge:force
+  predicate: stackKind (kept as code)
+  also cites: more-turn-words.md#rhetorical, more-turn-words.md#rhetorical
+  accept: yal yel ?zar vegemal.
+row force.ask.rhetorical | predicate | allowed
+  slot: y
+  reads: frame:force | family force | key ask:rhetorical
+  predicate: isQuestionForce (kept as code)
+  also cites: more-turn-words.md#rhetorical
+  accept: yal yel ?zar vegemal.
+-->
 
 A **rhetorical question** sounds like a question, but you are not waiting for a reply: you think the answer is obvious. It [stacks two act words](#stacked-acts), the first for what you really do and the second for how it sounds. The statement word goes first, because a claim is what you really make, and the question word follows. The body is an ordinary yes/no question or fill-ask, in a statement's default order.
 
@@ -221,6 +260,15 @@ As in any stack, each word's ending describes its own act. The first three rows 
 
 ### Quiz {#quiz}
 <!-- Agent summary: quiz = question word then statement word (`yel yal`): a question is what you really ask, and you already hold the answer; you want the other person to say it. Body = an ordinary yes/no question or fill-ask, in a question's default order: `yel yal ?zar dubogal vabuvul.` = So who punched the box? (I know who; you say it). The answer is the one the asker already holds. Soft `yem yal` = gentle quiz (*I think you know this one…*). ≠ rhetorical `yal yel` (statement first: you state the answer and ask for nothing): `yel yal ? zazozon vowurol.` (quiz) vs `yal yel ? zazozon vowurol.` (rhetorical). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/more-turns.ts)
+row sentence.leftEdge.ForceQuiz | placement | allowed
+  template: [sentence] question:y statement:y
+  reads: frame:force | family force | key edge:force
+  predicate: stackKind (kept as code)
+  also cites: more-turn-words.md#quiz
+  accept: yel yal ?zar dubogal vabuvul.
+-->
 
 A **quiz** asks something you already know, because you want the other person to say it. Put the question word first, because a question is what you really ask, then the statement word: you already hold the answer. The body is an ordinary yes/no question or fill-ask, in a question's default order.
 
@@ -317,6 +365,36 @@ The `/ɡ/` word asks for the state. When you want the doing instead, use the ver
 
 ### Describing a call or reaction {#describe-turn-word}
 <!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol bazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/speech/more-turns.ts)
+row sentence.turnWord.W | partner | allowed
+  slot: y
+  partner: before w [optional, adjacent]
+  reads: structure | key edge:vocative
+  predicate: turnWord (kept as code)
+  also cites: more-turn-words.md#describe-turn-word
+  accept: welazem yemem.
+row turnWordModifier | partner | open | rejects turnWordModifier
+  slot: w
+  partner: after y -n [forbidden, adjacent]
+  predicate: enforceTurnWordMods (kept as code)
+  note: The person called is not more or less called.
+  advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
+  accept: welazem glolamam yalazun.
+  reject: welazem yalazun.
+row reserved.turnWordModifier.numberOrSpan | word | open | rejects turnWordModifier
+  slot: y
+  predicate: enforceTurnWordMods (kept as code)
+  note: A number cheer already carries its own size, and a span's inside is not graded.
+  advice: Leave a number cheer or a `/y/` span bare.
+  reject: yrawagel gelazem.
+row reserved.wOnActOrPolar | predicate | open | rejects turnMidSentence
+  slot: w ; y
+  predicate: diagnoseParseError (kept as code)
+  note: Firm and soft already grade the act, and the polar word has its own strengths.
+  advice: Grade the act with its ending (`yom`, `yor`), not with `/w/`.
+  reject: welazem yel zazozon vowurol.
+-->
 
 English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!* In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does. A `gl-` adjective describes the noun that follows it, and here the call or the reaction stands where that noun would. The brackets in the gloss show the two words as one phrase.
 

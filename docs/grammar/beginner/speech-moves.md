@@ -22,6 +22,15 @@ To start a new speech move (one statement, question, command, or other act), use
 
 ### Turn (`/y/`): start a new speech move {#turn-y}
 <!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/turns.ts)
+row turnMidSentence | predicate | allowed | rejects turnMidSentence
+  slot: y
+  predicate: diagnoseParseError (kept as code)
+  also cites: speech-moves.md#turn-y
+  accept: yel zodozel vowurol.
+  reject: zodozel yel vowurol.
+-->
 
 A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
 
@@ -43,6 +52,52 @@ row sentence.turnWord.glAdj | placement | allowed
   reads: frame:call | key edge:vocative
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 6 (src/grammar/speech/turns.ts)
+form awan = you (the listener) | no job | set closed.pronoun
+row sentence.leftEdge.turnWord | placement | allowed
+  template: [sentence] turnWord:y
+  at: turn
+  reads: frame:call | key edge:vocative
+  also cites: speech-moves.md#vocative
+  accept: yalazun.
+row sentence.turnWord.Vocative | placement | allowed
+  template: [sentence] call:(y -n)
+  at: turn
+  reads: frame:call | key edge:vocative
+  also cites: speech-moves.md#vocative, speech-moves.md#vocative
+  accept: yalazun.
+row token.yVocative | word | allowed
+  slot: y -n
+  reads: frame:call | key edge:vocative
+  also cites: speech-moves.md#vocative
+  accept: yalazun.
+row sentence.turnWord.gPackage | placement | allowed
+  template: [sentence] turnWord:y adjectives:g+
+  at: turn
+  reads: frame:call | key edge:vocative
+  also cites: speech-moves.md#vocative, speech-moves.md#interjections-reactions
+  accept: yalon golowon.
+row turnSeriesCall | word | closed | rejects turnSeriesCall
+  slot: y -n
+  predicate: enforceForcePair (kept as code)
+  decision: design-decisions.md#closed-root-endings
+  advice: On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.
+  accept: yalazun.
+  reject: yan.
+row link.listener | predicate | allowed
+  slot: root awan {closed.pronoun}
+  reads: link | key slot:listener
+  predicate: buildHeadTerm (kept as code)
+  also cites: speech-moves.md#vocative
+  accept: yalazun. zawan vowurol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/frames.ts)
+family call | seat edge | order commutes | forms edge:vocative/clause
+  in a short reply: dropped
+  boundary: outerFrames
 -->
 
 To call someone, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
@@ -89,6 +144,20 @@ The second sentence has no call of its own, and its `zawan` is still Alazun: in 
 
 ### Interjections: reactions
 <!-- Agent summary: interjection = a short reaction or exclamation standing on its own: the reaction under `/y/` with an ordinary ending, `-l` everyday sense, `-m` abstract sense: `yemel.` = What a surprise!, `yemem.` = Amazing!. The ending tells a reaction from a call: `-n` calls (`yalazun`, `yagayun`), `-l` / `-m` react: `yagayul` = Guard! shouted as an alarm, `yagayun` calls the guard over. A `/ɡ/` word right after a reaction describes it: `yemel gelazem.` = What a big surprise!, still one reaction. To react and then say something is big: period after the reaction, then a new sentence. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/speech/turns.ts)
+row sentence.turnWord.Interjection | placement | allowed
+  template: [sentence] reaction:(y -l|m)
+  at: turn
+  reads: frame:attitude | key edge:interjection
+  also cites: speech-moves.md#interjections-reactions
+  accept: yemel.
+row token.yInterjection | word | allowed
+  slot: y -l|m
+  reads: frame:attitude | key edge:interjection
+  also cites: speech-moves.md#interjections-reactions
+  accept: yagayul.
+-->
 
 An **interjection** is a short reaction or exclamation that stands on its own. Write the reaction as a `/y/` word with an ordinary ending: `-l` for the everyday sense, `-m` for the abstract sense, as on any [first mention](word-endings.md). Here is one root with each ending:
 
@@ -119,6 +188,50 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 ### Speech act: statement, question, command
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 6 (src/grammar/speech/turns.ts)
+form a = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
+form e = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
+form o = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
+form u = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
+row sentence.leftEdge.Force | placement | allowed
+  template: [sentence] calls:(y -n)* act:act body:…*
+  at: turn
+  reads: frame:force | key edge:force
+  also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act
+  accept: yol vowurol.
+row token.force | word | allowed
+  slot: act
+  reads: frame:force | key edge:force
+  also cites: speech-moves.md#speech-act-statement-question-command
+  accept: yol vowurol.
+row force.a | word | allowed
+  slot: root a {parser.FORCE_CONSTRUCTIONS}
+  reads: frame:force | key edge:force
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
+  accept: yal zodozel vowurol.
+row force.e | word | allowed
+  slot: root e {parser.FORCE_CONSTRUCTIONS}
+  reads: frame:force | key edge:force
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
+  accept: yel zodozel vowurol.
+row force.o | word | allowed
+  slot: root o {parser.FORCE_CONSTRUCTIONS}
+  reads: frame:force | key edge:force
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
+  accept: yol vowurol.
+row force.u | word | allowed
+  slot: root u {parser.FORCE_CONSTRUCTIONS}
+  reads: frame:force | key edge:force
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
+  accept: yul vowurol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/frames.ts)
+family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
+  in a short reply: dropped
+  boundary: outerFrames
+-->
 
 Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:
 

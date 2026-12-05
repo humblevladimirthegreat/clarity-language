@@ -241,6 +241,24 @@ row joinlessRun | placement | allowed | rejects joinlessRun
   accept: zazozon zalazun zal vowurol.
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/speech/turns.ts)
+form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+row word.family.joinMarker | word | allowed
+  slot: {parser.JOIN_SERIES}
+  reads: structure | key wordFamily:joinMarker
+  also cites: speech-moves.md#speech-act-statement-question-command
+  accept: zazozon zalazun zal vowurol.
+-->
 
 Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end.
 
