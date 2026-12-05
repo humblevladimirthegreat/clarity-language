@@ -120,8 +120,8 @@ export const grammar = {
     },
     {
       // `th#N` in the body's main clause (never a clause-join member or a dependent sentence) with MEMORY: the
-      // partner reads the `mainClause` scope. enforceHandDepthChannel (enforce-structure.ts, per clause body) still
-      // runs the rule. Two rows, one per set: a slot names one set.
+      // partner reads the `mainClause` scope, which `enforceMainClause` (enforce-rows.ts) runs per clause body
+      // (enforce.ts). Two rows, one per set: a slot names one set.
       id: "handDepthChannel",
       shape: "partner",
       rejection: "handDepthChannel",

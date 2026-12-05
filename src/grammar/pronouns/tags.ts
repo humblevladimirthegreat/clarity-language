@@ -229,7 +229,7 @@ export const grammar = {
       accept: ["zwal vowurol. zwar veruvol."],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarm veruvol."],
     },
-    // `-x` on a tag `-l` or `-m`; the site (`enforceTag`, a tag family) chooses the word and still runs the code.
+    // `-x` on a tag `-l` or `-m`; the site (`enforceTag`, a tag family) chooses the word and runs this row.
     {
       id: "tagPlural",
       shape: "word",

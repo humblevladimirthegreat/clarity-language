@@ -205,8 +205,8 @@ export const grammar = {
       reject: ["zazozon thomamx vowurol."],
     },
     {
-      // `-x` on a `/y/` interjection (`-l` / `-m`); the site (`enforceWord`) still runs the code, which tests the
-      // token branch (`yInterjection`, classifyTokenBranch) after `joinPlural` and `numberPlural`.
+      // `-x` on a `/y/` interjection (`-l` / `-m`); the site (`enforceWord`) runs this row after `joinPlural` and
+      // `numberPlural`, which raise first on a plural `/y/` join or number word; a `/y/` writing span takes no `-x`.
       id: "pluralInterjection",
       shape: "word",
       rejection: "pluralInterjection",

@@ -315,7 +315,7 @@ export const grammar = {
       accept: [],
       reject: ["zazozon dalazun vabuvul. zahelan dwuzom vayebel."],
     },
-    // `-x` on a pointer share `-m`; the site (`enforcePointer`, a pointer) chooses the word and still runs the code.
+    // `-x` on a pointer share `-m`; the site (`enforcePointer`, a pointer) chooses the word and runs this row.
     {
       id: "reserved.pointerSharePlural",
       shape: "word",
