@@ -94,15 +94,14 @@ export const grammar = {
       differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
     },
     // A `/w/` with no `/ɡ/`, `/h/` or `/th/` after it. Raised only after the parse fails, at the token where it stopped
-    // (`diagnoseParseError`, enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`). A partner row
-    // cannot state it: the partner is past a run of `/w/` and an as-of `/b/`, its slot is token categories
-    // (`W_TARGETS`), and no dispatcher runs on a failed parse. A `/w/` that opens the sentence fails with no id
+    // (`diagnoseParseError`, enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`), which still runs
+    // its code; `onFailure` states it on the failed stream. A `/w/` that opens the sentence fails with no id
     // (`welazem zodozel vowurol.`; run-state R3, Differences).
     {
       id: "wNoHost",
       shape: "predicate",
       rejection: "wNoHost",
-      predicate: "diagnoseParseError",
+      onFailure: { at: ["WBeforeOther"] },
       slots: [{ letters: ["w"] }],
       status: "open",
       note: "`/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.",

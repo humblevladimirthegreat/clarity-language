@@ -53,12 +53,12 @@ export const grammar = {
     },
     // A turn word after a body word. Raised only after the parse fails, at the token where it stopped
     // (`diagnoseParseError`, enforce.ts: a `Force`, `Polar`, `Vocative` or `Interjection` token after a token that is none
-    // of those). No position states *a turn word after a body word* (run-state R1, Fields).
+    // of those), which still runs its code; `onFailure` states it on the failed stream.
     {
       id: "turnMidSentence",
       shape: "predicate",
       rejection: "turnMidSentence",
-      predicate: "diagnoseParseError",
+      onFailure: { at: ["Force", "Polar", "Vocative", "Interjection"], before: [{ tokens: ["Force", "Polar", "Vocative", "Interjection"], not: true }] },
       slots: [{ letters: ["y"] }],
       status: "allowed",
       message: "a /y/ word starts a turn, before its body; end the sentence before it with a period",

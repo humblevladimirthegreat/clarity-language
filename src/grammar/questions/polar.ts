@@ -140,12 +140,13 @@ export const grammar = {
       reject: [],
     },
     // A check-back with a body after it. Raised only after the parse fails (`diagnoseParseError`, enforce.ts: a run of
-    // polar words after an act word, right before the token where the parse stopped): no field (run-state R5, Fields).
+    // polar words after an act word, right before the token where the parse stopped), which still runs its code;
+    // `onFailure` states it on the failed stream.
     {
       id: "checkBackBody",
       shape: "predicate",
       rejection: "checkBackBody",
-      predicate: "diagnoseParseError",
+      onFailure: { before: [{ tokens: ["Force"] }, { tokens: ["Polar"], many: true }] },
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
       status: "open",
       note: "The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.",

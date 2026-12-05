@@ -180,13 +180,14 @@ export const grammar = {
       accept: [],
       reject: ["yrawagel gelazem.", "glolamam yrawagel.", "welazem yrawagel.", "welazem y<abc>.", "y<abc> gelazem."],
     },
-    // `/w/` on an act word or a polar word: the parse stops at the act word (`diagnoseParseError`, src/parse/enforce.ts).
+    // `/w/` on an act word or a polar word: the parse stops at the act word (`diagnoseParseError`, src/parse/enforce.ts,
+    // which still runs its code). The pattern is a part of `turnMidSentence`'s, so the failure keeps that id.
     {
       id: "reserved.wOnActOrPolar",
       shape: "predicate",
       rejection: "turnMidSentence",
       slots: [{ letters: ["w"] }, { letters: ["y"] }],
-      predicate: "diagnoseParseError",
+      onFailure: { at: ["Force", "Polar"], before: [{ tokens: ["W"] }] },
       status: "open",
       note: "Firm and soft already grade the act, and the polar word has its own strengths.",
       advice: "Grade the act with its ending (`yom`, `yor`), not with `/w/`.",
