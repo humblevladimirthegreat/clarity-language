@@ -1,6 +1,6 @@
 # Backlog tracker: epics and stories in the one queue the runner picks from
 
-**Status:** READY, 2026-12-05. Planned at the user's request. Revised the same day for the proposal's one queue: its top level holds epics, which nest their stories, and lone stories, and a missing priority means not ready yet.
+**Status:** IN PROGRESS, 2026-12-05 (P1 started). Planned at the user's request. Revised the same day for the proposal's one queue: its top level holds epics, which nest their stories, and lone stories, and a missing priority means not ready yet.
 
 **Proposal:** `backlog-tracker.md` (all of it).
 
