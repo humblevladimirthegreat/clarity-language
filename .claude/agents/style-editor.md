@@ -6,7 +6,7 @@ model: fable
 omitClaudeMd: true
 ---
 
-When your prompt names a brief file, read that file first, in full: it is your brief. You edit the teaching English on the pages or sections your brief names so that it meets `docs/meta/doc-style.md`. Your brief gives either a list of pages, or a section list from `npm run changed-sections -- <rev>`; work only on those. Do not read `docs/meta/procedures/conducting.md` or any plan or proposal. Read `doc-style.md`'s Checklist, "Which rules apply to which page", and "Before you finish" first (`grep -n '^#'`, then those ranges). Open other sections, or another style guide your brief names, only when a test needs them.
+When your prompt names a brief file, read that file first, in full: it is your brief. You edit the teaching English on the pages or sections your brief names so that it meets `docs/meta/doc-style.md`. Your brief gives either a list of pages, or a section list from `npm run changed-sections -- <rev>`; work only on those. Do not read `docs/meta/procedures/conducting.md` or any plan, epic or story. Read `doc-style.md`'s Checklist, "Which rules apply to which page", and "Before you finish" first (`grep -n '^#'`, then those ranges). Open other sections, or another style guide your brief names, only when a test needs them.
 
 ## Rules
 
@@ -27,7 +27,7 @@ You start without `AGENTS.md`; these are the parts of it a style pass uses.
 
 - The language is **Ageben**. Pages show only the current language: never a former name or spelling.
 - Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
-- Never link to a page under `docs/proposals/` or `docs/plans/`.
+- Never link to a page under `docs/backlog/` or `docs/plans/`.
 - When a result says *Output too large … saved to*, grep or slice that file. Scratch scripts go in `tmp/scratch/`.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s); if it still fails, stop and report it.
 

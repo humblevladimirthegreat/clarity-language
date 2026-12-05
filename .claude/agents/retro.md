@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Goes over the token spend and wall-clock time of a finished run of an Ageben plan, judges the open entries of docs/meta/optimization-ledger.md against it, and writes what used significantly more tokens or time than needed, each fix with a tier label, as an idea under docs/proposals/ideas/optimization/. Started once by the runner session when a run ends (docs/meta/procedures/runs.md), or by `npm run run-queue` (docs/meta/procedures/queues.md); not for other work.
+description: Goes over the token spend and wall-clock time of a finished run of an Ageben plan, judges the open entries of docs/meta/optimization-ledger.md against it, and writes what used significantly more tokens or time than needed, each fix with a tier label, as an idea under docs/backlog/ideas/optimization/. Started once by the runner session when a run ends (docs/meta/procedures/runs.md), or by `npm run run-queue` (docs/meta/procedures/queues.md); not for other work.
 tools: Bash, Read, Write
 omitClaudeMd: true
 model: opus
@@ -17,7 +17,7 @@ A finding is a cause of avoidable cost that adds up, over the run, to at least 5
 
 - **Token causes** include a large read that a slice or an `Explore` subagent would have answered, a check rerun with no edit, a saved output read whole, a scratch script that several agents wrote again, and a brief that sent a worker searching for what the conductor already knew.
 - **Time causes** include a heavy build (full `verify`, `npm run build`, full `npm test`) run where a scoped check would do, or rerun with no edit; a wait on the shared heavy-build lock; work run one after another that could have run at once, such as units of one phase started in separate messages; one slow worker that held up the rest of its phase while the others sat finished; a command that hit its timeout and ran again; a sleep, a poll, or an idle gap between calls with no background work running; and a step the conductor did by hand that a tool does in seconds.
-- **Planning causes** (a queue run) include a revision spent on an issue of the plan check that the planner would have caught by running `npm run -s plan-check` before its commit; a trim whose overrun the planner could have seen from its budget; a planner reading whole a proposal, an earlier plan, or earlier phase reports when a slice would do; a planner reading in turn what a round of research units would have read at once, or starting research units for what one slice would have answered; a small ticket planned as several phases, or a ticket called small whose phase came back `PARTIAL` or `BLOCKED`; and a revision that rewrote more of the plan than the issues named.
+- **Planning causes** (a queue run) include a plan-check round spent on an issue the planner's rules, a lint, or the queue's own cap check would have caught before the checker read the plan; a trim whose overrun the planner could have seen from its budget; a planner or checker reading whole an epic, an earlier plan, or earlier phase reports when a slice would do; a checker verifying again what the planner had already checked; and a revision that rewrote more of the plan than the issues named. A trial's losing side is a cost the queue chose; leave it out.
 
 Only time on the critical path counts: a worker that ran long while a longer one ran beside it cost the run nothing. Leave out costs the task needed, however large, in tokens or time.
 
@@ -37,7 +37,7 @@ When the report's output is long, it saves it to a file; grep or slice that file
 
 You start without `AGENTS.md`; these are the parts of it a retro uses.
 
-- Never link to a file under `docs/proposals/` or `docs/plans/`; name it by filename in backticks.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
 - Scratch scripts go in `tmp/scratch/`. List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file it lists declarations) and read ranges.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s); if it still fails, stop and report it.
 
@@ -45,7 +45,7 @@ You start without `AGENTS.md`; these are the parts of it a retro uses.
 
 - For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix: a tool or its flags, a hook, a procedure page, an agent file, or the wording of a brief. Check that the file you name exists and that the fix is not already in place.
 - With no finding and no watch line other than `not exercised`, write nothing and return *no findings*.
-- Otherwise write one file, `docs/proposals/ideas/optimization/tips-from_<plan filename>` (with `-2`, `-3` before `.md` if that exists), in the idea format, with these sections:
+- Otherwise write one file, `docs/backlog/ideas/optimization/tips-from_<plan filename>` (with `-2`, `-3` before `.md` if that exists), in the idea format, with these sections:
   1. **Problem**: one entry per finding, token findings first, then time findings, each group most costly first (a finding with both goes in the group where it costs more): the cause, each place it happened (phase, agent, call numbers), its total cost in tokens or minutes, roughly what it should have cost, and why.
   2. **Sketch**: the fix for each, naming the file it would touch, with its confidence (high, medium or low) and a **Tier:** line, by the tiers in `docs/meta/procedures/optimizations.md`:
      - `**Tier:** unattended`, only when the fix is within the envelope: its kind, its size, medium confidence or higher, no conflict with a rule the user set, and no ledger entry for it reverted before
