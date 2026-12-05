@@ -239,7 +239,7 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
   if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
   if (!wordRuleAllows("unpickedHost", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
   enforceAfterRow("unpickedEnding", { word, after: next }, tables);
-  if (next.reading === "ordinary") throw new ConstructionError("unpickedContent", `${word.raw} ${next.raw}`);
+  enforceAfterRow("unpickedContent", { word, after: next }, tables);
 }
 
 /** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
