@@ -251,16 +251,16 @@ row handDepth.digitless | word | open | rejects handDepth
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
   accept: zazozon thror vowurol.
   reject: zazozon throl vowurol.
-row handDepthChannel | predicate | closed | rejects handDepthChannel
+row handDepthChannel | partner | closed | rejects handDepthChannel
   slot: th {parser.MEMORY_CHANNELS}
-  predicate: enforceHandDepthChannel (kept as code)
+  partner: both th [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).
   accept: zazozon thevum vowurol.
   reject: zazozon thevum throdol vowurol.
-row handDepthChannel.live | predicate | closed | rejects handDepthChannel
+row handDepthChannel.live | partner | closed | rejects handDepthChannel
   slot: th {parser.LIVE_CHANNELS}
-  predicate: enforceHandDepthChannel (kept as code)
+  partner: both th [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).
   accept: zazozon thugem vowurol.

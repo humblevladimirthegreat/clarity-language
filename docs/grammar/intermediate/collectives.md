@@ -353,7 +353,6 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m
-  predicate: enforceWord (kept as code)
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
   accept: yogozenx.
