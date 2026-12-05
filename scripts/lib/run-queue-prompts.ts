@@ -31,12 +31,12 @@ function ticketLine(t: Pick<Ticket, "proposal" | "part">): string {
   return t.part ? `Proposal \`${file}\`, the part to plan: ${t.part}` : `Proposal \`${file}\`, the whole of it.`;
 }
 
-/** The unit cap in one line, for the planner and the plan checker. */
+/** The unit cap in one line, for the planner: it bounds a phase's wave and the research units of one round. */
 function unitCapLine(cap: number): string {
-  return `Unit cap: a phase's wave may hold at most ${cap} units, the machine's \`${UNIT_CAP_ENV}\`; its tail does not count.`;
+  return `Unit cap: a phase's wave may hold at most ${cap} units, the machine's \`${UNIT_CAP_ENV}\`; its tail does not count. The same cap bounds the research units you start at once.`;
 }
 
-/** The checker's issues as a list, one per line. */
+/** The plan check's issues as a list, one per line. */
 function issueList(issues: string[]): string {
   return issues.map((i) => `- ${i}`).join("\n");
 }
@@ -47,8 +47,8 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
   // The session that wrote the plan has read the rest already; it needs the issues and the new result file.
   if (a.ask.mode === "revise" && a.ask.resumed)
     return [
-      `The plan checker, a separate agent, read your plan \`${plan}\` and asks for a revision. Revise it as the Revise rule of your agent file says, and commit the change alone. Your budget, the unit cap and the carryover and blocked rules stand as given above. The checker's issues:\n${issueList(a.ask.issues)}`,
-      `Write your result to \`${a.result}\` as your last act, a new file: \`{ "outcome": "planned", "carryover": … }\` (the carryover as it now stands) or the \`blocked\` result.`,
+      `The queue's plan check, a script (\`npm run -s plan-check -- ${plan}\`), found issues in your plan \`${plan}\`. Revise it as the Revise rule of your agent file says, and commit the change alone. Your budget, the unit cap and the carryover and blocked rules stand as given above. The issues:\n${issueList(a.ask.issues)}`,
+      `Write your result to \`${a.result}\` as your last act, a new file: \`{ "outcome": "planned", "carryover": …, "small": … }\` (both as they now stand) or the \`blocked\` result.`,
     ].join("\n\n");
   const budget = a.ask.fresh
     ? `The window has less than one phase of room now, so plan for a fresh window: at most ${a.ask.maxPhases} phases. The queue will stop before running it.`
@@ -57,7 +57,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     a.ask.mode === "plan"
       ? `Plan ticket \`${a.ticket.id}\` as the queue's planner: read the proposal and the part below, write \`${plan}\` and commit it alone.`
       : a.ask.mode === "revise"
-        ? `Revise your plan \`${plan}\` for ticket \`${a.ticket.id}\`, as the plan checker asks, and commit the change alone. The checker's issues:\n${issueList(a.ask.issues)}`
+        ? `Revise your plan \`${plan}\` for ticket \`${a.ticket.id}\`, which the queue's plan check, a script (\`npm run -s plan-check -- ${plan}\`), found issues in, and commit the change alone. The issues:\n${issueList(a.ask.issues)}`
         : `Trim your plan \`${plan}\` for ticket \`${a.ticket.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover ticket. Commit the change alone. Why:\n${issueList(a.ask.issues)}`;
   return [
     task,
@@ -69,31 +69,8 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     `What does not fit the budget comes back as a carryover ticket for the same proposal: \`"carryover": { "id": "<next plan file name>", "part": "<the part of \`${proposal}\` left to plan>" }\`, or \`null\` when the plan covers the whole ticket.`,
     `A decision the user must settle: write it into the proposal's **Open decisions** in \`${PROPOSALS_ACCEPTED_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The queue moves the proposal to \`${PROPOSALS_DRAFT_DIR}/\` on \`main\`.`,
     a.previous ? `The ticket before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No ticket ran before this one.",
-    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": … }\` or the \`blocked\` result above.`,
-  ].join("\n\n");
-}
-
-export type CheckPromptArgs = {
-  ticket: Pick<Ticket, "id" | "proposal" | "part">;
-  maxPhases: number;
-  unitCap: number;
-  cwd: string;
-  result: string;
-  /** Two plans to compare (a planner trial), or one to check. */
-  plans: [string] | [string, string];
-};
-
-export function checkPrompt(a: CheckPromptArgs): string {
-  const what =
-    a.plans.length === 2
-      ? `Compare two plans for ticket \`${a.ticket.id}\`, written from the same commit by two planners, each already passed by its own plan check: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run.`
-      : `Check the plan \`${a.plans[0]}\` for ticket \`${a.ticket.id}\`.`;
-  return [
-    what,
-    `Worktree: \`${a.cwd}\`. Ticket: ${ticketLine(a.ticket)} What the plan leaves out must be in its carryover ticket.`,
-    `The plan may have at most ${a.maxPhases} phases.`,
-    unitCapLine(a.unitCap),
-    `Write your result to \`${a.result}\` as your last act.`,
+    `A small ticket, one whose whole part is a single phase of units with no order between them, gets a one-phase plan and \`"small": true\` in the result: the queue then starts that phase at once, with no plan budget check.`,
+    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": …, "small": true | false }\` or the \`blocked\` result above.`,
   ].join("\n\n");
 }
 
@@ -108,7 +85,7 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
 export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session, planning included.`,
-    `Session ids (planners, plan checkers, conductors, merger): ${sessions.join(", ")}`,
+    `Session ids (planners, conductors, merger): ${sessions.join(", ")}`,
     `Each step's share of the 7-day window: ${spent}`,
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");

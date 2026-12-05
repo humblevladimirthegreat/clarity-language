@@ -1,5 +1,5 @@
 /**
- * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan checker, run merger,
+ * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, run merger,
  * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, the run worktree's setup,
  * and `npm run optimize`, waited for, after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
@@ -12,12 +12,11 @@ import { dirname, join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { recordEnd, recordStart } from "../conduct.ts";
 
-export type AgentRole = "planner" | "plan-checker" | "run-merger" | "retro" | "optimization-applier";
+export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier";
 
 /** The agent file each role runs. */
 export const AGENT_FILE: Record<AgentRole, string> = {
   planner: "planner",
-  "plan-checker": "plan-checker",
   "run-merger": "run-merger",
   retro: "retro",
   "optimization-applier": "optimization-applier",
@@ -55,7 +54,7 @@ export type AgentLaunch = {
   role: AgentRole;
   /** The ticket's plan id; names the log, the result file and the launch-log line. */
   id: string;
-  /** Distinguishes two launches of one role for one ticket (a trial, a revision). */
+  /** Distinguishes two launches of one role for one ticket (a revision, a trim). */
   tag?: string;
   model: string;
   effort: string;
@@ -102,7 +101,7 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
 }
 
 /**
- * Runs one queue agent as a `claude -p` process and waits for it. The planner, plan checker and run merger keep
+ * Runs one queue agent as a `claude -p` process and waits for it. The planner and run merger keep
  * AGENTS.md (they work as the session the user talks to would), and `claude -p` waits for any worker one starts. Its result is
  * the JSON file its prompt names, read only when written during this run.
  */

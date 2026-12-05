@@ -26,7 +26,7 @@ When a plan lands, its last phase adds its clause to the proposal's Status line.
 ## What a plan holds
 <a id="what-a-plan-holds"></a>
 
-A **plan** breaks a ready proposal, or one part of it, into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it after the plan checker reads it, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
+A **plan** breaks a ready proposal, or one part of it, into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it when the queue's plan check finds an issue, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
 
 **Header lines**, in this order:
 
@@ -68,9 +68,9 @@ A **plan** is written only from a ready proposal, or a part of one, once the use
 - The plan section is complete per [the plan section](#the-plan-section).
 - Every plan or proposal named under **Depends on:** has landed.
 
-The agent writes the plan and sets its Status to `READY` with the date; the plan checker passes it.
+The agent writes the plan and sets its Status to `READY` with the date; in a queue, the [plan check](queues.md#the-plan-check) passes it.
 
-A queue's standing request is the user's word that each of its tickets is to be built ([queues.md](queues.md#the-queue-file)). A **ticket** names a ready proposal and, optionally, the `part` to plan. The planner writes the ticket's plan straight to `docs/plans/ready/` once the plan checker passes it. What does not fit in the plan comes back as a **carryover ticket** for the same proposal, with a `part` naming what is left. A planner that meets a decision the user must settle writes it into the proposal's **Open decisions**, and the queue moves the proposal to `draft/` on `main` and stops ([a blocked proposal](queues.md#a-blocked-proposal)).
+A queue's standing request is the user's word that each of its tickets is to be built ([queues.md](queues.md#the-queue-file)). A **ticket** names a ready proposal and, optionally, the `part` to plan. The planner writes the ticket's plan straight to `docs/plans/ready/`, and the queue's plan check passes it. What does not fit in the plan comes back as a **carryover ticket** for the same proposal, with a `part` naming what is left. A ticket whose whole part is one phase of units with no order between them is a small ticket, and its one-phase plan runs at once ([small tickets](queues.md#small-tickets)). A planner that meets a decision the user must settle writes it into the proposal's **Open decisions**, and the queue moves the proposal to `draft/` on `main` and stops ([a blocked proposal](queues.md#a-blocked-proposal)).
 
 ## One session or several workers
 <a id="one-session-or-several-subagents"></a>
@@ -124,7 +124,7 @@ A phase's wave holds at most the machine's **unit cap**: the `MAX_WORKERS` envir
 
 Set it in the main checkout's `.env` (`.env.example` shows the line), or in the environment, which wins. The tools read the main checkout's `.env` from a run or unit worktree too, since a worktree has none of its own. A plan is sized to the cap where it is planned and checked against the cap where it runs:
 
-- `npm run run-queue` tells its planner and plan checker the cap, and sends a plan with a phase over it back to the planner without a plan check.
+- `npm run run-queue` tells its planner the cap, and its plan check sends a plan with a phase over it back to the planner.
 - `run-queue` before each phase, `npm run conduct`, and `npm run brief -- PLAN --phase ID` each refuse a phase over the cap and name it.
 
 So a plan with a phase of eight, made on the desktop, stops in the cloud: run it where the cap allows it, or replan the phase.

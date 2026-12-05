@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 
 import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading } from "./lib/run-queue-procs.ts";
+import type { PlanCheck } from "./lib/plan-check.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
   blockingDirtyPaths,
@@ -56,13 +57,15 @@ describe("run-queue state", () => {
     assert.throws(() => validateQueue(part), /empty `part`/);
   });
 
-  it("gives a queue file with no planner or checker Opus to plan and Fable to check, and no trial", () => {
+  it("gives a queue file with no planner or checker Opus to plan and Fable to check, and drops a trial setting", () => {
     const bare = queueOf(["a"]);
     const raw: Partial<Queue["settings"]> = bare.settings;
     delete raw.planner;
     delete raw.checker;
     const s = validateQueue(bare).settings;
-    assert.deepEqual([s.planner, s.checker, s.trial], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }, undefined]);
+    assert.deepEqual([s.planner, s.checker], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }]);
+    const old = queueOf(["a"], { trial: { status: "pending", models: ["opus", "fable"], every: true } } as Partial<Queue["settings"]>);
+    assert.equal("trial" in validateQueue(old).settings, false);
     assert.throws(() => validateQueue(queueOf(["a"], { checker: { model: "fable" } as Queue["settings"]["checker"] })), /settings\.checker needs/);
   });
 
@@ -237,8 +240,11 @@ type World = {
   afterPhase: ((count: number) => void) | null;
   /** The counts the run reported after each merge. */
   merges: number[];
-  /** Answers a plan checker before the default pass (B wins a comparison), or null to fall through. */
-  checkHook: ((launch: AgentLaunch) => unknown) | null;
+  /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
+  checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
+  /** How often the plan check ran. */
+  checks: number;
+  lines: string[];
   queue(): Queue;
 };
 
@@ -248,7 +254,7 @@ function limitsOf(limits: Partial<RunLimits>): string {
 }
 
 /** A fake world: a temp main checkout, worktrees under it, agents that write plans, phases that write reports. */
-function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; unitCap?: number } = {}): World {
+function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean } = {}): World {
   const root = mkdtempSync(join(tmpdir(), "run-queue-"));
   const file = queueFile(root, "q");
   mkdirSync(dirname(file), { recursive: true });
@@ -272,6 +278,8 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
     afterPhase: null,
     merges: [],
     checkHook: null,
+    checks: 0,
+    lines: [],
     queue: () => JSON.parse(readFileSync(file, "utf8")) as Queue,
     deps: undefined as unknown as Deps,
   };
@@ -282,8 +290,9 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
     root,
     queueFile: file,
     unitCap: opts.unitCap ?? 4,
+    planCheck: () => ({ issues: [], notes: [], ...w.checkHook?.(w.checks++) }),
     now: () => new Date("2026-12-05T00:00:00Z"),
-    log: () => {},
+    log: (line) => w.lines.push(line),
     usage: (): Reading => ({ used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 }),
     worktree,
     makeWorktree: (id) => {
@@ -299,9 +308,8 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
         writeFileSync(plan(launch.cwd, launch.id), planWith(n));
         // Only the first ticket hands back a carryover ticket, so a test queue ends.
         const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
-        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null };
+        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}) };
       }
-      if (launch.role === "plan-checker") result = w.checkHook?.(launch) ?? (launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" });
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
@@ -351,10 +359,10 @@ describe("run-queue loop", () => {
     assert.equal(w.queue().tickets[0]!.status, "done");
     assert.deepEqual(
       w.agents.map((a) => a.role),
-      ["planner", "plan-checker", "retro"],
+      ["planner", "retro"],
     );
     assert.match(w.agents[0]!.prompt, /at most 88 phases/);
-    assert.match(w.agents[2]!.prompt, /share of the 7-day window: alpha used .*planning/, "the retro sees what planning cost");
+    assert.match(w.agents[1]!.prompt, /share of the 7-day window: alpha used .*planning/, "the retro sees what planning cost");
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
   });
 
@@ -516,7 +524,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
   });
 
-  it("tells the planner and checker the unit cap, and sends a plan over it back to the planner without a checker", async () => {
+  it("tells the planner the unit cap, and sends a plan over it back to the planner", async () => {
     const ok = world(queueOf(["alpha"]));
     ok.usage = [10];
     assert.equal(await new QueueRun(ok.deps, { resume: false }).run(), 0);
@@ -535,16 +543,18 @@ describe("run-queue loop", () => {
   it("the planner revises by going on with the session that wrote the plan, recorded once", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
-    w.checkHook = (launch) => (launch.tag === undefined ? { verdict: "revise", issues: ["unit B1 cites `x.md#gone`: no such id; cite `x.md#here`"] } : null);
+    w.checkHook = (count) => (count === 0 ? { issues: ["unit B1 (phase 1): cite x.md#gone: no such section"], notes: ["`src/gone.ts` is not in the worktree"] } : null);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.agents.filter((a) => a.id === "alpha" && a.role !== "retro");
     assert.deepEqual(
       alpha.map((a) => `${a.role}:${a.tag ?? ""}:${a.resume ?? ""}`),
-      ["planner::", "plan-checker::", "planner:revise:s-1", "plan-checker:r1:"],
+      ["planner::", "planner:revise:s-1"],
     );
-    const revise = alpha[2]!.prompt;
-    assert.match(revise, /plan checker, a separate agent, read your plan/);
-    assert.match(revise, /- unit B1 cites `x\.md#gone`/);
+    assert.equal(w.checks, 2, "the revised plan is checked again");
+    const revise = alpha[1]!.prompt;
+    assert.match(revise, /The queue's plan check, a script .*found issues in your plan/);
+    assert.match(revise, /- unit B1 \(phase 1\): cite x\.md#gone/);
+    assert.match(revise, /- `src\/gone\.ts` is not in the worktree/, "a note goes to the planner beside an issue");
     assert.match(revise, /alpha-planner-revise\.json/);
     assert.doesNotMatch(revise, /Standing request/, "the resumed session has the ticket already");
     const sessions = w.queue().tickets[0]!.sessions ?? [];
@@ -854,69 +864,57 @@ describe("run-queue loop", () => {
     assert.match(w.queue().tickets[0]!.stop!.reason, /is not in .*accepted\/ \(it is in .*draft\/\)/);
   });
 
-  it("a pending planner trial plans twice, has each plan checked by the other model, keeps the judge's pick, and records the winning model", async () => {
-    const w = world(queueOf(["alpha"], { trial: { status: "pending", models: ["opus", "fable"] } }));
+  it("issues that outlast the one revision stop the queue; a note alone holds nothing back", async () => {
+    const w = world(queueOf(["alpha"]));
     w.usage = [10];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const planners = w.agents.filter((a) => a.role === "planner");
+    w.checkHook = () => ({ issues: ["unit B1 (phase 1): no May edit line"] });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(
-      planners.map((a) => a.model),
-      ["opus", "fable"],
+      w.agents.map((a) => `${a.role}:${a.tag ?? ""}`),
+      ["planner:", "planner:revise"],
     );
-    // Side A's plan is checked by fable, side B's by opus; the judge (the checker's setting) picks, and no check follows.
-    const checks = w.agents.filter((a) => a.role === "plan-checker" && a.id === "alpha");
+    assert.match(w.queue().tickets[0]!.stop!.reason, /still fails the plan check after one revision: unit B1 \(phase 1\): no May edit line/);
+    const noted = world(queueOf(["alpha"]));
+    noted.usage = [10];
+    noted.checkHook = () => ({ notes: ["`src/new.ts` is not in the worktree"] });
+    assert.equal(await new QueueRun(noted.deps, { resume: false }).run(), 0);
     assert.deepEqual(
-      checks.map((a) => `${a.tag}=${a.model}`),
-      ["a=fable", "b=opus", "trial=opus"],
+      noted.agents.map((a) => a.role),
+      ["planner", "retro"],
     );
-    const s = w.queue().settings;
-    assert.equal(s.planner.model, "fable");
-    assert.equal(s.checker.model, "opus");
-    assert.equal(s.trial?.status, "done");
+    assert.ok(noted.lines.includes("run-queue: alpha plan check note: `src/new.ts` is not in the worktree"));
   });
 
-  it("a trial side whose plan fails its check twice loses without a judge", async () => {
-    const w = world(queueOf(["alpha"], { trial: { status: "pending", models: ["opus", "fable"], every: true } }));
-    w.usage = [10];
-    w.checkHook = (launch) => (launch.tag === "b" || launch.tag === "b-r1" ? { verdict: "revise", issues: ["a dead anchor"] } : null);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const alpha = w.agents.filter((a) => a.id === "alpha" && a.role !== "retro");
-    assert.deepEqual(
-      alpha.map((a) => `${a.role}:${a.tag}=${a.model}`),
-      ["planner:a=opus", "planner:b=fable", "plan-checker:a=fable", "plan-checker:b=opus", "planner:b-revise=fable", "plan-checker:b-r1=opus"],
-    );
-    const b = alpha.find((a) => a.role === "planner" && a.tag === "b")!;
-    const bRevise = alpha.find((a) => a.tag === "b-revise")!;
-    assert.equal(bRevise.resume, `s-${w.agents.indexOf(b) + 1}`, "side B's revision goes on with side B's planner session");
-    const t = w.queue().settings.trial;
-    const r = t?.status === "pending" ? t.results?.[0] : undefined;
-    assert.equal(r?.winner, "opus");
-    assert.equal(r?.judge, "none");
-    assert.deepEqual(r?.rounds, [1, null]);
-    assert.match(r?.reason ?? "", /plan B failed its check: the plan still fails the plan check after one revision: a dead anchor/);
+  it("a plan with more phases than its budget goes back to the planner", async () => {
+    const w = world(queueOf(["alpha"]), { planPhases: 3 });
+    // 96% of a 98% ceiling leaves room for two phases; the fake planner writes three both times.
+    w.usage = [96];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(w.agents[1]!.prompt, /- the plan has 3 phases, over the budget of 2/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /still fails the plan check after one revision: the plan has 3 phases/);
   });
 
-  it("a trial on every ticket stays pending, swaps sides, asks the judge, and keeps each result", async () => {
-    const judge = { model: "fable", effort: "high" };
-    const w = world(queueOf(["alpha", "beta"], { trial: { status: "pending", models: ["opus", "fable"], every: true, judge } }));
+  it("a small ticket's one phase runs with no plan budget check", async () => {
+    const w = world(queueOf(["alpha"]), { planPhases: 1, small: true });
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const planners = w.agents.filter((a) => a.role === "planner" && (a.tag === "a" || a.tag === "b"));
-    assert.deepEqual(
-      planners.map((a) => `${a.id}:${a.tag}=${a.model}`),
-      ["alpha:a=opus", "alpha:b=fable", "beta:a=fable", "beta:b=opus"],
-    );
-    const trialChecks = w.agents.filter((a) => a.role === "plan-checker" && a.tag === "trial");
-    assert.deepEqual(
-      trialChecks.map((a) => a.model),
-      ["fable", "fable"],
-    );
-    const t = w.queue().settings.trial;
-    assert.equal(t?.status, "pending");
-    assert.deepEqual(
-      t?.status === "pending" ? t.results?.map((r) => `${r.ticket} ${r.a}/${r.b} checked ${r.checkedBy?.join("/")} ${r.winner} by ${r.judge}`) : null,
-      ["alpha opus/fable checked fable/opus fable by fable", "beta fable/opus checked opus/fable opus by fable"],
-    );
+    assert.deepEqual(w.phases, ["alpha:P1"]);
+    assert.ok(w.commits.some((c) => /planned alpha: 1 phase\(s\), a small ticket/.test(c)));
+    assert.ok(w.lines.some((l) => /alpha is a small ticket: its one phase runs with no plan budget check/.test(l)));
+    assert.ok(!w.lines.some((l) => /alpha plan budget ok/.test(l)));
+    assert.match(w.agents[0]!.prompt, /"small": true \| false/);
+  });
+
+  it("a plan called small that has two phases, or hands work back, gets the plan budget check", async () => {
+    const two = world(queueOf(["alpha"]), { planPhases: 2, small: true });
+    two.usage = [10];
+    assert.equal(await new QueueRun(two.deps, { resume: false }).run(), 0);
+    assert.ok(two.lines.some((l) => /alpha plan budget ok: 2 phase\(s\)/.test(l)));
+    const carried = world(queueOf(["alpha"]), { planPhases: 1, small: true, carryover: true });
+    carried.usage = [10];
+    assert.equal(await new QueueRun(carried.deps, { resume: false }).run(), 0);
+    assert.ok(carried.lines.some((l) => /alpha plan budget ok: 1 phase\(s\)/.test(l)));
+    assert.ok(carried.lines.some((l) => /alpha-rest is a small ticket/.test(l)), "the carryover ticket hands nothing back, so it is small");
   });
 });
 

@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { parsePlan } from "./brief-plan.ts";
+import { missingPaths, planIssues } from "./plan-check.ts";
+import { PLANS_READY_DIR, PROPOSALS_ACCEPTED_DIR } from "./plan-paths.ts";
+
+/** A one-phase plan of the units given, each a paragraph, with a **Proposal:** line. */
+function planOf(units: string[], wave = "A1, A2"): string {
+  return ["# Plan", "", "**Status:** READY", "**Proposal:** `thing.md`, all of it.", "", "## Implementation plan", "", "### Phases", "", `- **P1, the work (wave: ${wave}).** Text.`, "", "### Units", "", units.join("\n\n"), ""].join("\n");
+}
+
+const unit = (id: string, body: string, mayEdit: string | null = "`src/a.ts`", agent = "Agent `worker`, `model: opus`, effort `high`.") =>
+  `**${id} a unit.**\n${agent}\n(1) ${body}${mayEdit === null ? "" : `\n**May edit:** ${mayEdit}.`}`;
+
+/** A temp checkout holding the files given, the proposal `thing.md` with one section, and the plan. */
+function checkout(plan: string, files: string[] = ["src/a.ts", "src/b.ts"]): { root: string; plan: string } {
+  const root = mkdtempSync(join(tmpdir(), "plan-check-"));
+  const write = (rel: string, text: string) => {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
+    writeFileSync(join(root, rel), text);
+  };
+  for (const f of files) write(f, "x\n");
+  write(`${PROPOSALS_ACCEPTED_DIR}/thing.md`, "# Thing\n\n## Design\n\n<a id=\"rows\"></a>\n\nRows.\n");
+  write(`${PLANS_READY_DIR}/p.md`, plan);
+  return { root, plan: join(root, PLANS_READY_DIR, "p.md") };
+}
+
+describe("plan check", () => {
+  it("passes a plan whose units have their lines, share no file and cite what exists", () => {
+    const c = checkout(planOf([unit("A1", "Edit `src/a.ts` as `thing.md#rows` says."), unit("A2", "Edit `src/b.ts`.", "`src/b.ts`")]));
+    assert.deepEqual(planIssues(c.root, c.plan), { issues: [], notes: [] });
+  });
+
+  it("names a unit with no paragraph, no May edit line, or an agent line without model and effort", () => {
+    const missing = checkout(planOf([unit("A1", "Edit `src/a.ts`.")]));
+    assert.match(planIssues(missing.root, missing.plan).issues.join("\n"), /^phase 1: no unit paragraph for A2 under ### Units$/);
+    const bare = checkout(planOf([unit("A1", "Edit `src/a.ts`.", null), unit("A2", "Edit.", "`src/b.ts`", "Agent `worker`, opus, high.")]));
+    assert.deepEqual(planIssues(bare.root, bare.plan).issues, ["unit A1 (phase 1): no May edit line", "unit A2 (phase 1): agent line without model", "unit A2 (phase 1): agent line without effort"]);
+  });
+
+  it("names two units of one wave that share a file, but not a shared folder", () => {
+    const file = checkout(planOf([unit("A1", "Edit."), unit("A2", "Edit.")]));
+    assert.deepEqual(planIssues(file.root, file.plan).issues, ["unit A1 (phase 1): shares `src/a.ts` with unit A2 of the same wave", "unit A2 (phase 1): shares `src/a.ts` with unit A1 of the same wave"]);
+    const folder = checkout(planOf([unit("A1", "Edit.", "`src/`"), unit("A2", "Edit.", "`src/`")]));
+    assert.deepEqual(planIssues(folder.root, folder.plan).issues, []);
+  });
+
+  it("names a same-page link and a proposal cite that resolve to nothing", () => {
+    const c = checkout(planOf([unit("A1", "See [the digest](#digest) and `thing.md#gone`."), unit("A2", "Edit.", "`src/b.ts`")]));
+    assert.deepEqual(planIssues(c.root, c.plan).issues, ["unit A1 (phase 1): the same-page link `#digest` resolves to no section of the plan", "unit A1 (phase 1): cite thing.md#gone: no such section"]);
+  });
+
+  it("notes a path that is neither in the worktree nor on a May edit line, and nothing a unit may create", () => {
+    const text = planOf([
+      unit("A1", "Move `src/a.ts:12` to `src/new/a.ts`; read `src/gone.ts`, `docs/meta/x.md#id` and `docs/plans/ready/other.md`.", "`src/a.ts`, `src/new/`"),
+      unit("A2", "Write `scripts/made.test.ts`.", "`scripts/made*.ts`"),
+    ]);
+    const c = checkout(text);
+    assert.deepEqual(missingPaths(text, parsePlan(text).units, c.root), ["src/gone.ts", "docs/meta/x.md"]);
+    const found = planIssues(c.root, c.plan);
+    assert.deepEqual(found.issues, []);
+    assert.equal(found.notes.length, 2);
+    assert.match(found.notes[0]!, /^`src\/gone\.ts` is not in the worktree and on no unit's \*\*May edit\*\* line/);
+  });
+});

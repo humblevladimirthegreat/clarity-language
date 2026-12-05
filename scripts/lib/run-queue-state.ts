@@ -12,43 +12,15 @@ import { isEditorNote } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
-/**
- * One planner trial's outcome, kept when trials repeat (`every`). `a` and `b` are the planners' models, `checkedBy`
- * the models that checked plans A and B, and `rounds` the check rounds each plan took to pass (null when it did
- * not); `judge` is the model that picked, or `none`.
- */
-export type TrialResult = {
-  ticket: string;
-  a: string;
-  b: string;
-  checkedBy?: [string, string];
-  rounds?: [number | null, number | null];
-  winner: string;
-  judge: string;
-  date: string;
-  reason: string;
-};
-
-/**
- * Each side of a trial is one model's plan checked by the other model; the judge (else the checker's setting) picks
- * between the plans that passed. A pending trial with `every` stays pending: each ticket is a trial, the two models
- * swap sides A and B from one trial to the next, and each outcome is added to `results`.
- */
-export type Trial =
-  | { status: "pending"; models: [string, string]; every?: boolean; judge?: AgentSetting; results?: TrialResult[] }
-  | { status: "done"; winner: string; date: string; reason: string };
-
 export type QueueSettings = {
   /** The user's standing request to plan and run every ticket: its date and wording. */
   standingRequest: { date: string; text: string };
   /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
   planner: AgentSetting;
-  /** The plan checker's model and effort, also used for the run merger and the retro; `DEFAULT_CHECKER` when the file leaves it out. */
+  /** The model and effort of the run merger and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` when the file leaves it out. */
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
   phasePrice: number;
-  /** A planner trial, only when the user asks for one: the first ticket planned while it is pending is planned by both models, each plan checked by the other model, and the judge picks. */
-  trial?: Trial;
 };
 
 export type TicketStatus = "todo" | "planned" | "running" | "merging" | "done";
@@ -57,7 +29,7 @@ export type TicketStatus = "todo" | "planned" | "running" | "merging" | "done";
 export type PhaseCost = { phase: string; units: number; delta: number };
 
 /**
- * What one step of a ticket used of the 7-day window (planning, a plan check, a trim, a phase, a rebase, the retro),
+ * What one step of a ticket used of the 7-day window (planning, a plan check's revision, a trim, a phase, a rebase, the retro),
  * in points; null when a reading failed or the window reset between the two readings, so the step went unmeasured.
  */
 export type StepCost = { step: string; points: number | null };
@@ -77,10 +49,12 @@ export type Ticket = {
   rest?: boolean;
   /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
   trimmed?: boolean;
+  /** Set when the planner called the ticket small and its plan is one phase with no carryover: it runs with no plan budget check. */
+  small?: boolean;
   costs?: PhaseCost[];
   /** Every step's usage, in the order the steps ran, for the per-plan and per-queue totals. */
   spent?: StepCost[];
-  /** Every claude session the ticket started (planners, plan checkers, conductors, merger, retro), for the token report. */
+  /** Every claude session the ticket started (planners, conductors, merger, retro), for the token report. */
   sessions?: string[];
   /** Why the queue stopped on this ticket; cleared by `--resume`. */
   stop?: { reason: string; at: string };
@@ -91,7 +65,7 @@ export type Carryover = { id: string; part: string };
 
 export type Queue = { settings: QueueSettings; tickets: Ticket[] };
 
-/** The planner and plan checker a queue file that names neither gets: Opus plans, Fable checks. */
+/** The planner and checker a queue file that names neither gets: Opus plans, Fable merges and writes the retro. */
 export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "fable", effort: "high" };
 
@@ -134,6 +108,8 @@ export function validateQueue(value: unknown): Queue {
   if (!(s.phasePrice > 0)) fail("settings.phasePrice must be a positive number");
   // The ceiling is the run's (`--ceiling`), never the queue file's, so one run's window limit cannot outlive it.
   if ("ceiling" in s) fail("settings.ceiling is not read: give the run `--ceiling PERCENT` or `--plans N` instead");
+  // A queue file written while the queue held planner trials: the setting is dropped, and the next save leaves it out.
+  delete (s as { trial?: unknown }).trial;
   const ids = new Set<string>();
   for (const t of q.tickets) {
     if (!PLAN_ID.test(t.id ?? "")) fail(`ticket id \`${t.id}\` is not a plan file name`);
