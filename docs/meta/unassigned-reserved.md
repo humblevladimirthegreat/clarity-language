@@ -251,7 +251,6 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **open:** a role compound as a piece of an ordinary compound, or two part consonants in a word. Not guessable: an inner `w` + vowel + part reads as part of the stem. *Noun + agent* is the role compound's own stem (`zwuzodozexowurol`).
 - **open:** a special pronoun (root + **-n**) as a role-compound stem or a label-reach host (`zwuzuwen`, `zuwethun`). It is neither an event nor a label. Parser: `roleCompoundStem`, `labelReachStem`.
 - **open:** ability (`x` + vowel) on a `/z/` / `/d/` / `/b/` noun, a name, a pronoun, `/h/`, `/w/`, `/th/`, `/x/`, or `/y/` (`zodozexal`, `wowuroxal`). *Can* belongs to an act or a quality, and a noun, an adverb, a degree, a stance, a topic or a call is none of those. Ability is on `/v/` and `/ɡ/` (plus hostless `oda`). Parser: `abilitySlot`.
-- **open:** name + `x` + vowel + **-n** in a clause body (`zalazun zazozoxon veruvol.`). A bid is said to someone when arriving or leaving; inside a clause it has no job. That shape is a conversation-length bid only as a citation or a `/y/` call.
 
 ## Role pointers
 
@@ -271,10 +270,6 @@ Source: [pronouns.md](/pronouns#role-pointers)
 - **open:** A share is a part of an event, so it names no group. For the group, use **-r** (`zwuzerx`). Spellings: `zazozon dalazun vabuvul. zahelan dwuzemx vayebel.`; parser: `pointerSharePlural`. Row `reserved.pointerSharePlural`.
 <!-- /generated -->
 
-- **open:** a role pointer on `/v/` / `/ɡ/` / `/w/` / `/th/` (`vwuzer`, `thwuzer`). A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**. Parser: `pointerSlot`. On `/h/` the pointer shape is a [say word](/permission-consent#say-words) (`hwuzam`).
-- **closed (D-24):** a role pointer on `/y/` / `/x/`.
-- **open:** a new-one pointer (**-l**) with pointer vowel `u`, or after a special, topic or generic pronoun (`zwuzul`). A new-one pointer copies a kind, and an unsaid filler or a conversation role has none. Parser: `pointerNewUnsaid`, `pointerNewSpecial`.
-- **open:** a share (**-m**) with pointer vowel `o` or with **-x** (`zwuzom`, `zwuzemx`). A share is a part of an event, so it names no group and cannot be the very event it describes. Parser: `pointerShareSelf`, `pointerSharePlural`.
 - **closed:** `dwugar`, `dwuwar`. No clause names a resulting state or an amount for *the other* to differ from. Parser: `pointerOtherState`, `pointerOtherExtent`.
 
 ## Tag pronouns
@@ -297,18 +292,9 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 - **closed ([D-74](design-decisions.md)):** Recall the one and tag the other (`zwan zeyel zwon zam`). Spellings: `zeyel zwan vowurol. zwaon veruvol.`, `zwan vowurol. zwaon veruvol.`; parser: `tagPairMixed`. Row `tagPairMixed`.
 <!-- /generated -->
 
-- **closed (D-24):** a tag on `/y/` / `/x/` (`ywar`, `xwar`).
-- **open:** a tag on `/v/` / `/ɡ/` / `/h/` / `/w/` / `/th/`, or with `gl-` (`vwar`). A tag names a participant, and these slots take none. Parser: `tagSlot`.
-- **open:** the stand-in endings on a tag (`zwarl`, `zwarm`). No job yet. Parser: `tagEnding`.
-- **open:** **-x** on a tag **-l** or **-m** (`zwalx`, `zwamx`). A share is a part, not a group; a group is tagged through its plural phrase (`zodozelx zwal`). Parser: `tagPlural`.
-- **open:** a tag on a word that is already a fixed pronoun: a special pronoun, the generic or topic pronoun, or another tag (`zuwen zwal`, `zalen zwal`, `zwar zwel`). It already has one short form, and a second label for the same pronoun would only rename it. Parser: `tagPronoun`.
-- **open:** a tag pair with **-l** (`zwael`). After a two-item list it could tag the items in order or the group as one, so neither reading is guessable; each tag is assigned on its own. Parser: `tagPairAssign`.
-- **open:** **-x** on a tag pair **-m** (`zwaemx`), as on any share.
 - **closed (D-71):** a tag **-n** right after a `zual` / `zuam` / `zul` fence (`zual gogozel zwan`). A pseudonym is a constant, and a tag on such a fence binds each member in turn; use **-l**. Parser: `tagConstantBound`.
 - **closed (D-72):** a recall of a tag after its bound reach ended, with no earlier holder (`zual gogozel zwal vezuvel. zwar guzemel.`), and assigning a tag a fence bound while it is live (`zual gogozel zwal … zodozel zwal` inside the reach). The variable is out of scope, or would end early; keep the recall inside the reach, or use another tag. Parser: `tagBoundExpired`, `tagBoundRebind`.
 - **closed (D-73):** a tag on the `zul` that denies a `zual` fence (`zual gogozel zul zwal`). The denial leaves no member to name; *some cat A does not …* is `zogozel zwal … vul`. Parser: `tagNegatedEvery`.
-- **closed (D-70):** a bare tag **-n** while a **-l** assignment holds that tag (`zodozel zwal vowurol. zwan vayebel.`), and a pair or **-x** on **-n** over such a tag (`zwaon`, `zwanx`), also when the pair's other tag is free. Parser: `tagNameHeld`.
-- **closed (D-74):** a pair on **-n** with one tag free and one held by a `zwan` (`zeyel zwan vowurol. zwaon veruvol.`). A pair's two tags are in the same state: both free (it brings two people in) or both held by a `zwan` (it recalls them); *A and a new person O* is `zwan zeyel zwon zam`. Parser: `tagPairMixed`.
 
 ## Role letter + `w` + vowel + consonant
 
