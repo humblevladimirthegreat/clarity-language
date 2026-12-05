@@ -302,6 +302,13 @@ Source: [pronouns.md](/pronouns#role-pointers)
 
 Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 
+<!-- generated:unassigned-rows joins -->
+- **closed ([D-71](design-decisions.md)):** Use `-l` (`zual gogozel zwal`). Spellings: `zual gogozel zwan vezuvel.`, `zuam gogozel zwan vezuvel.`, `zul gogozel zwan vezuvel.`; parser: `tagConstantBound`. Row `tagConstantBound`.
+- **closed ([D-73](design-decisions.md)):** For *some cat A does not …*, write `zogozel zwal … vul`. Spellings: `zual gogozel zul zwal vezuvel.`; parser: `tagNegatedEvery`. Row `tagNegatedEvery`.
+- **closed ([D-72](design-decisions.md)):** Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`). Spellings: `zual gogozel zwal vezuvel. zwar guzemel.`, `zual godozel zwal dogozel dwol vayebel. dwor guzemel.`; parser: `tagBoundExpired`. Row `tagBoundExpired`.
+- **closed ([D-72](design-decisions.md)):** Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`). Spellings: `zual gogozel zwal dogozel dwal vayebel.`, `zual godozel zwal dual gogozel dwal vayebel.`, `zual gogozel zwal vayebel thohem blarl zodozel zwal vezuvel.`; parser: `tagBoundRebind`. Row `tagBoundRebind`.
+<!-- /generated -->
+
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
 <!-- /generated -->
