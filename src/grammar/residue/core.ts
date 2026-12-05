@@ -88,6 +88,7 @@ export const grammar = {
       anchor: "residue-and-former.md#residue",
       seat: "body",
       order: "text",
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "attitude", "sake", "intention", "ability"] }],
       members: [
         {
           id: "former",

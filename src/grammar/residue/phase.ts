@@ -9,6 +9,7 @@ export const grammar = {
       anchor: "already-still-yet.md#stage-of-change",
       seat: "body",
       order: "text",
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "attitude", "sake", "intention", "ability", "residue", "occasion"] }],
       // The three forms of `FRAME_KEY_TABLE` (scope.ts): the `/h/` and `/th/` words reach the clause, the `/w/` word its adjective.
       forms: [
         { key: "overlay:phasal:h", reach: "clause", anchor: "already-still-yet.md#stage-of-change" },

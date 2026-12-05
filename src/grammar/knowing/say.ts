@@ -98,6 +98,7 @@ export const grammar = {
       seat: "body",
       order: "text",
       orderCite: { anchor: "permission-consent.md#say-words", quote: "the earlier of the two words covers the later" },
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "sake", "intention", "ability", "occasion"] }],
       forms: [{ key: "wordFamily:say", reach: "clause", anchor: "permission-consent.md#say-words" }],
       boundaryColumn: "outerFrames",
       // A say word is an `/h/` word, so a short reply keeps it (read-reply.ts `carries`).
