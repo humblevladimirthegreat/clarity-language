@@ -304,20 +304,20 @@ export const grammar = {
     },
     // ---- the retired hinge shapes ----
     {
-      // `/h/` on the goal root with `-m`. A slot names one root, so the rule stays the retired-shape code
+      // `/h/` on the goal root (`CLOSED.goal`) with `-m`. The parser still runs the retired-shape code
       // (`RETIRED.retiredPurposeHinge`, enforce-retired.ts). The hand entry's letterless same-role `ovam` fails with
       // another error (a bare word, questions.md#fill-ask), so it is no witness here.
       id: "retiredPurposeHinge",
-      shape: "predicate",
+      shape: "word",
       rejection: "retiredPurposeHinge",
-      slots: [{ letters: ["h"], root: "ovam" }],
-      predicate: "enforceRetiredWord",
+      slots: [{ letters: ["h"], root: "ova", endings: ["m"] }],
+      slotsList: "rejected",
       status: "closed",
       decision: "D-64",
       advice: "Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).",
       message: "/h/ on the goal root is not the purpose hinge: an aim is in a mind, so so-that is `thovam`, the speaker's aim; someone else's aim goes through a holder",
       cite: { anchor: "dependents.md#so-that", quote: "An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's." },
-      accept: ["zazozon vowurol thovam blarl zalazun vehohel."],
+      accept: ["zazozon vowurol thovam blarl zalazun vehohel.", "zazozon vowurol hovan."],
       reject: ["zazozon vowurol hovam blarl zalazun vehohel.", "zazozon vowurol hovam blozulul."],
     },
     {

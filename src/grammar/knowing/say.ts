@@ -44,19 +44,18 @@ export const grammar = {
     // ---- reservations: the say-word spellings with no reading ----
     {
       // `/th/` on the green, no-entry or memo root (`CLOSED.green`, `CLOSED.noEntry`, `CLOSED.memo`), any ending but
-      // `-n`. A slot names one root, so the rule stays the retired-shape code (`RETIRED.retiredDeonticRoot`,
-      // enforce-retired.ts).
+      // `-n`. The parser still runs the retired-shape code (`RETIRED.retiredDeonticRoot`, enforce-retired.ts).
       id: "retiredDeonticRoot",
-      shape: "predicate",
+      shape: "word",
       rejection: "retiredDeonticRoot",
-      slots: [{ letters: ["th"], notEndings: ["n"] }],
-      predicate: "enforceRetiredWord",
+      slots: [{ letters: ["th"], roots: ["olo", "egu", "ona"], notEndings: ["n"] }],
+      slotsList: "rejected",
       status: "closed",
       decision: "D-46",
       advice: "Permission, a ban and a requirement are say words on `/h/` (`hwuvam`, `hwuvul`, `hwuvom`).",
       message: "/th/ on the green, no-entry, or memo root is no stance: permission, a ban, and a requirement are say words on /h/ (`hwuvam`, `hwuvul`, `hwuvom`)",
       site: "permission-consent.md#say-words",
-      accept: ["zazozon vowurol hwuvam.", "zazozon vowurol hwuvum."],
+      accept: ["zazozon vowurol hwuvam.", "zazozon vowurol hwuvum.", "zazozon tholon vowurol."],
       reject: ["zazozon tholom vowurol.", "zazozon thegul vowurol.", "zazozon thonam vowurol."],
     },
     {
