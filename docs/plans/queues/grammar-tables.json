@@ -946,7 +946,7 @@
       "id": "grammar-tables-close",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The close of the migration, the last batch in the proposal's Design: word-reach judged; word-slots.csv and constructions.ts gone; the classification and translation tables of interpreter.md and solver.md read from rows; every rejection id with a status or ruled; every stage page judged but the phonology pages; the refactor that moves the named functions that recur into the tables. Keep the template's rules for every unit, checks and commits.",
-      "status": "running",
+      "status": "merging",
       "sessions": [
         "228b65cf-0d6e-49bc-9e7b-7c101382ed79",
         "fbd96f14-6f72-4715-a16c-c748e08cdc85",
@@ -959,7 +959,8 @@
         "44731812-ff47-4508-b190-93ed99f300c9",
         "c7e192d3-a7ee-4734-9b2c-fe8eb29e8ff7",
         "2ebc489b-8629-4e61-820c-0fb078514a3f",
-        "8f75e017-6630-46b7-94ca-14e03ae41eee"
+        "8f75e017-6630-46b7-94ca-14e03ae41eee",
+        "d9d09b08-c36c-4e98-a312-55ea9d6a3a12"
       ],
       "spent": [
         {
@@ -976,6 +977,22 @@
         },
         {
           "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "phase P4",
+          "points": 1
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
           "points": 0
         }
       ],
@@ -1002,8 +1019,17 @@
           "phase": "P3",
           "units": 3,
           "delta": 0
+        },
+        {
+          "phase": "P4",
+          "units": 2,
+          "delta": 1
         }
-      ]
+      ],
+      "stop": {
+        "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree",
+        "at": "2026-12-05T18:05:15.235Z"
+      }
     },
     {
       "id": "grammar-tables-close-tables",
