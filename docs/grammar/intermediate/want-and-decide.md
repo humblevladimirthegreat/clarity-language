@@ -26,6 +26,7 @@ form thalor = WANT-passing | no job | set overlay.want
 row overlay.want.th | word | allowed | each member of overlay.want
   slot: th {overlay.want}
   reads: frame:intention | family intention | reach clause | key overlay:want:th
+  also cites: review-intermediate.md#intermediate-pick-one
   accept: zuwen th{member} vowurol.
 -->
 
@@ -135,6 +136,7 @@ form thoger = DECISION-temporary | no job | set overlay.decision
 row overlay.decision.th | word | allowed | each member of overlay.decision
   slot: th {overlay.decision}
   reads: frame:intention | family intention | reach clause | key overlay:decision:th
+  also cites: review-intermediate.md#intermediate-what-changes
   accept: zuwen th{member} vowurol.
 -->
 

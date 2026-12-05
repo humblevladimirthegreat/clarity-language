@@ -29,7 +29,7 @@ family intention | seat body | order text | forms overlay:plan:th/clause, overla
 row overlay.plan.th | word | allowed | each member of overlay.plan
   slot: th {overlay.plan}
   reads: frame:intention | family intention | reach clause | key overlay:plan:th
-  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out
+  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes
   accept: zuwen th{member} vowurol.
 row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
   slot: h root ago !-n ; h root oge !-n

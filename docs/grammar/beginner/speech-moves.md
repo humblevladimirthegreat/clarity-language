@@ -91,7 +91,7 @@ row link.listener | predicate | allowed
   slot: root awan {closed.pronoun}
   reads: link | key slot:listener
   predicate: buildHeadTerm (kept as code)
-  also cites: speech-moves.md#vocative
+  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period
   accept: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)

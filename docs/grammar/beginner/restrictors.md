@@ -41,7 +41,7 @@ row word.reading.restrictor | word | allowed
   accept: zazozon vowurol herulal hal.
 row restrictor.onlyWhen | word | allowed
   slot: root onlyWhen {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open
+  also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one
   accept: zazozon vowurol herulal hal.
 -->
 
@@ -90,7 +90,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form always = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions
+  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes
   accept: zahelan vozuyel hual.
 -->
 
