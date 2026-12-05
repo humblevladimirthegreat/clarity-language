@@ -6,7 +6,8 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #bars: 3 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice
+- #bars: 3 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice, 13 grammar row cites (src/grammar/)
+- #channel-bars: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- bars.md
 -->
 
@@ -16,6 +17,54 @@ English *more than planned*, *sleepier than usual*, *enough*, and *too much* com
 
 ### Comparing against a stance (bars) {#bars}
 <!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/` that sets a level (`zazozon dodelx hodaxal doel gral vozedal.` = as many strawberries as possible), in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. One item against one bar: no second name, no second bar. A holder word right before a PLAN or WANT bar is that bar's holder, not a second bar: it covers only that pair and the ranking stays yours (`zazozon theyomalazun thagom zol bral vavurol.` = later than Alazun planned). Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em buwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 8 (src/grammar/sakes/bars.ts)
+family bar | seat body | order text | forms slot:bar/nested
+  in a short reply: dropped
+  boundary: outerFrames
+row sentence.zCoordPart.bar | placement | allowed
+  slot: th|h
+  template: [list] item:z bar:th|h join:(z {parser.BAR_SERIES} -l|m)
+  at: beforeJoin
+  reads: frame:bar | family bar | reach nested | key slot:bar
+  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars
+  accept: zazozon thagom zol bral vavurol.
+row sentence.dCoordPart.bar | placement | allowed
+  slot: th|h
+  template: [list] item:d bar:th|h join:(d {parser.BAR_SERIES} -l|m)
+  at: beforeJoin
+  reads: frame:bar | family bar | reach nested | key slot:bar
+  also cites: bars.md#bars, bars.md#bars
+  accept: zazozon dodelx thagom dol gral vozedal.
+row sentence.bCoordPart.bar | placement | allowed
+  slot: th|h
+  template: [list] item:b bar:th|h join:(b {parser.BAR_SERIES} -l|m)
+  at: beforeJoin
+  reads: frame:bar | family bar | reach nested | key slot:bar
+  accept: zazozon vezuyol balazun thagom bol hral.
+row barKind | predicate | allowed | rejects barKind
+  predicate: isBarStance (kept as code)
+  also cites: bars.md#channel-bars
+  accept: zazozon thagom zol bral vavurol.
+  reject: zazozon thomal zol bral vavurol. (barKind)
+row reserved.barKind | predicate | open | rejects barKind
+  predicate: isBarStance (kept as code)
+  note: A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, and a say word's no or *their call*. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, and *their call* sets nothing.
+  advice: *Than decided* is PLAN (`thagom`).
+  accept: zazozon thagom zol bral vavurol.
+  reject: zazozon hwuvul zol bral vavurol. (barKind)
+row barCount | predicate | allowed | rejects barCount
+  predicate: enforceBars (kept as code)
+  also cites: bars.md#bars
+  accept: zazozon thagom zol bral vavurol.
+  reject: zazozon thagom thubom zol bral vavurol. (barCount)
+row reserved.barCount | predicate | open | rejects barCount
+  predicate: enforceBars (kept as code)
+  note: A bar fence ranks one item against one bar, so a second item has nothing to rank against. A holder word right before a PLAN or WANT bar is that bar's holder and no second comparee; a holder word before any other bar, or after the bar, is still a second bar.
+  advice: Put a second comparee in its own sentence.
+  accept: zazozon theyomalazun thagom zol bral vavurol.
+  reject: zazozon thagom thubom zol bral vavurol. (barCount)
+-->
 
 English *more than planned* and *later than planned* rank one thing against a value that a stance sets: the plan sets how much and when, and no second person is in the comparison. In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**. A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence.
 

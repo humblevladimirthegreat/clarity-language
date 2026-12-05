@@ -120,10 +120,13 @@ Source: [restrictors.md](/restrictors)
 - **open:** `/w/` is never a phrase-list item, so there is no package to name. A join-relation goes on `/ɡ/` or `/h/` (`zugedal gan bluwedal.`, `zazozon han blalazun vowurol.`). Spellings: `zazozon wan vowurol.`, `zugedal wan.`; parser: no word. Row `reserved.wJoinRelation`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows restrictors -->
+- **open:** *Respectively something* has no reading. Spellings: `zazozon zalazun zal gelazem gamezem wubam gar.`, `zazozon zalazun zal gelazem gamezem wubam gan.`, `zazozon zalazun zal vowurol veruvol wubam var.`, `zazozon zalazun zal vowurol veruvol wubam van.`; parser: `joinDetail`. Row `reserved.joinDetail`.
+- **open:** Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job. Spellings: `zazozon vowurol haer.`, `zazozon vowurol huar.`; parser: `stackedJoinResume`. Row `reserved.stackedJoinResume`.
+<!-- /generated -->
+
 - **open:** bare restrictors beyond `hal` / `hual` / `har` / `her` / `hur` / `hor`: **`hel` / `hem`**, **`hael` / `haem`**, **`hul` / `hum`**, **`huel` / `huem`**, **`hol` / `hom`**, **`haol` / `haom`**. With no occasions two readings compete: the restrictor's empty list (*never* / *always*) and the matching standalone join (`zel` *no options*, `zael` *nothing more needed*, `zuel` *anything goes*, `zol` *no favorite*, `zaol` *in no particular order*), so none is guessable.
 - **open:** further `/w/` bare forms beyond **`wal` / `wam` / `wual` / `wuam` / `war` / `wer` / `wur` / `wor`** and the non-bare Intermediate core: the same competing readings.
-- **open:** **`wubam`** before **-r** / **-n**. *Respectively something* has no reading.
-- **open:** other join spellings under `/h/` / `/w/` beyond the [defined restrictor core](/more-occasions#defined-core-full) and the join-relations, such as stacked **-r** (`haer`, `huar`; parser: `stackedJoinResume`): a stacked blank has no statement job. See also [phrase join inventory](/join-limits#phrase-reserved-forms).
 
 ## Joins
 
@@ -147,8 +150,10 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 
 Source: [bars.md](/bars#bars)
 
-- **open:** a stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, and a say word's no or *their call* (`hwuvul`, `hwudum`, `hwuvem`). None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, and *their call* sets nothing. *Than decided* is PLAN. Parser: `barKind`.
-- **open:** a second comparee next to a bar (`barCount`). A bar fence ranks one item against one bar, so a second item has nothing to rank against. A holder word right before a PLAN or WANT bar is that bar's holder and no second comparee (`bars.md#bars`); a holder word before any other bar, or after the bar, is still a second bar.
+<!-- generated:unassigned-rows sakes -->
+- **open:** A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, and a say word's no or *their call*. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, and *their call* sets nothing. *Than decided* is PLAN (`thagom`). Spellings: `zazozon hwuvul zol bral vavurol.`, `zazozon hwudum zol bral vavurol.`, `zazozon hwuvem zol bral vavurol.`, `zazozon thomal zol bral vavurol.`, `zazozon themem zol bral vavurol.`, `zazozon thogel zol bral vavurol.`, `zazozon thewom zol bral vavurol.`, `zazozon thobathum zol bral vavurol.`; parser: `barKind`. Row `reserved.barKind`.
+- **open:** A bar fence ranks one item against one bar, so a second item has nothing to rank against. A holder word right before a PLAN or WANT bar is that bar's holder and no second comparee; a holder word before any other bar, or after the bar, is still a second bar. Put a second comparee in its own sentence. Spellings: `zazozon thagom thubom zol bral vavurol.`, `zazozon zalazun thagom zol bral vavurol.`, `zazozon thagom theyomalazun zol bral vavurol.`, `zazozon theyomalazun thubom zol bral vavurol.`; parser: `barCount`. Row `reserved.barCount`.
+<!-- /generated -->
 
 ## Hosted relations
 
@@ -469,10 +474,14 @@ Source: [spans.md](/spans)
 
 Source: [sakes.md](/sakes)
 
+<!-- generated:unassigned-rows sakes -->
+- **open:** A sake stance is one vowel, and two vowels after `th` have no reading as a stance. Write one stance vowel after `th`: `a` for serves, `u` for detracts from. Spellings: `zazozon guwathaol.`, `zazozon vezuyol thuwathaom.`; parser: `sakeStackedVowel`. Row `sakeStackedVowel`.
+- **open:** A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those. For *walks healthily*, use the clause stance (`thobatham`). Spellings: `zuwatham vezuyol.`, `zazozon vezuyol duwatham.`, `zazozon vezuyol buwatham.`, `zazozon vuwatham.`, `zazozon vezuyol huwatham.`, `xuwatham zazozon vezuyol.`, `yawetham zazozon vowurol.`; parser: `sakeSlot`. Row `reserved.sakeSlot`.
+- **closed ([D-36](design-decisions.md)):** End the sake word in `-l`, `-m` or `-r`. Spellings: `zazozon vezuyol thuwathan.`, `zewal gawethan.`, `zewal wawethan goyom.`; parser: `sakeEnding`. Row `reserved.sakeEnding`.
+- **open:** Its endings are the warrant for a move, and a noun is not a move. For what a noun is for, use `tho` (`gawethom`). Spellings: `zewal gawethel.`, `zewal wawethel goyom.`; parser: `prescriptionSlot`. Row `reserved.prescriptionSlot`.
+<!-- /generated -->
+
 - **open:** forced listener / third-person possessives on sake ascription. A `/ɡ/` sake already means the speaker's belonging ([personal possession](/sakes#personal-possession)); anyone else's noun is **`goyom`** or ownership (`gegunum`), so a second possessive reading would compete.
-- **open:** a sake word on `/z/` `/d/` `/b/` `/v/` `/h/` `/x/` `/y/` (`sakeSlot`). A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those. *Walks healthily* is the clause stance (`thobatham`).
-- **open:** prescription **`the`** on a noun (`gawethel`, `wawethel goyom`). Its endings are the warrant for a move, and a noun is not a move; what a noun is for is **`tho`** (`gawethom`). Parser: `prescriptionSlot`.
-- **closed (D-36):** **-n** on a sake word.
 - **closed ([feeling words](design-decisions.md#feeling-words)):** a second `bl-` word after a feeling word (`thudathumem blazozon blalazun`, `blNoHost`). The one `bl-` is the landmark or whose stake; someone else's stake with a landmark urge is a sentence of its own (`thunathul blazozon. thudathumoem blazozon.`).
 
 ## Role-letter structure

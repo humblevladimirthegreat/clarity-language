@@ -42,6 +42,11 @@ import { grammar as questionsPolar } from "./questions/polar.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
+import { grammar as restrictorsCore } from "./restrictors/core.js";
+import { grammar as restrictorsOccasions } from "./restrictors/occasions.js";
+import { grammar as sakesBars } from "./sakes/bars.js";
+import { grammar as sakesCore } from "./sakes/core.js";
+import { grammar as sakesStances } from "./sakes/stances.js";
 import { grammar as speechFrames } from "./speech/frames.js";
 import { grammar as speechMoreTurns } from "./speech/more-turns.js";
 import { grammar as speechTone } from "./speech/tone.js";
@@ -100,5 +105,10 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   spansIslands,
   causationCore,
   causationBecause,
+  sakesCore,
+  sakesStances,
+  sakesBars,
+  restrictorsCore,
+  restrictorsOccasions,
   fillAsk,
 ];

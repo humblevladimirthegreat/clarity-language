@@ -1,0 +1,296 @@
+// The rows of sakes.md (the sakes family): the sake inventory, the met and unmet stances, the word shape, and the sake family row;
+// what the engines do today (filled in P2 of grammar-tables-sakes-restrictors).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/sakes/core.ts",
+  families: [
+    {
+      family: "sake",
+      anchor: "sakes.md#word-shape",
+      seat: "body",
+      order: "text",
+      // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
+      remark: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves" },
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] }],
+      members: [{ id: "feeling", feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" }],
+      // The six forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
+      forms: [
+        { key: "lexReading:sake", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped" },
+        { key: "lexReading:sake:g", reach: "noun", anchor: "for-a-sake.md#whose-stake" },
+        { key: "xFamily:sake", reach: "clause", anchor: "sakes.md#word-shape" },
+        { key: "overlay:sake:th", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped" },
+        { key: "overlay:sake:w", reach: "adjective", anchor: "sakes.md#personal-possession" },
+        { key: "overlay:stimulus:g", reach: "noun", anchor: "sakes.md#personal-possession" },
+      ],
+      boundaryColumn: "outerFrames",
+      // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`).
+      inShortReply: "carried",
+      // No wrap and no composesWith: the solver's sake rows (`sakeRow`, `motiveRow`, translate-sake.ts) stay code.
+    },
+  ],
+  constructions: [
+    // ---- the sake word (`enforceWord`, enforce-word.ts, runs these three rows in this order) ----
+    // The guard (a sake word with a letter) stays in `enforceWord`. No sentence of #sake-inventory states the three
+    // slots; #word-shape and #personal-possession teach them.
+    {
+      id: "sakeSlot",
+      shape: "word",
+      rejection: "sakeSlot",
+      slots: [{ letters: ["g", "th", "w"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
+        { anchor: "sakes.md#personal-possession", quote: "Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it." },
+      ],
+      accept: ["zewal gawethal.", "zazozon vezuyol thuwatham.", "zewal wawethal goyom."],
+      reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol.", "zazozon vezuyol blawethal."],
+    },
+    // A stance of two vowels after `th`: no slot field holds the stance vowel (`family.stanceVowel`).
+    {
+      id: "sakeStackedVowel",
+      shape: "predicate",
+      rejection: "sakeStackedVowel",
+      predicate: "enforceWord",
+      status: "open",
+      note: "A sake stance is one vowel, and two vowels after `th` have no reading as a stance.",
+      advice: "Write one stance vowel after `th`: `a` for serves, `u` for detracts from.",
+      cite: { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
+      accept: ["zazozon guwatham."],
+      reject: ["zazozon guwathaol.", "zazozon vezuyol thuwathaom."],
+    },
+    // The engine tests the ending `n` only, so `-rl`, `-rm` and `-rn` are accepted on a sake word. A lateral whose
+    // left root is a sake root (`zewal gawethawer.`) raises this id too, in code.
+    {
+      id: "sakeEnding",
+      shape: "word",
+      rejection: "sakeEnding",
+      slots: [{ endings: ["n"] }],
+      slotsList: "rejected",
+      status: "allowed",
+      cite: { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, with the meaning from that stance's table, and never `-n`." },
+      accept: ["zazozon vezuyol thuwatham.", "zewal gawethal.", "zewal gawethar.", "zewal wawethal goyom."],
+      reject: ["zazozon vezuyol thuwathan.", "zewal gawethan.", "zewal wawethan goyom."],
+    },
+    // ---- the sake inventory and the sake reading ----
+    {
+      id: "word.xFamily.sake",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "sake" }],
+      reads: { class: "frame:sake", family: "sake", classKey: "xFamily:sake", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#word-shape", quote: "Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending." },
+        { anchor: "sakes.md#sake-inventory", quote: "Nine roots are the sakes you can name, and no other root takes the sake form." },
+      ],
+      accept: ["zazozon vezuyol thuwatham.", "zewal gawethal.", "zewal wawethal goyom."],
+      reject: [],
+      // Another root takes no sake form: on `/ɡ/` it is a label reach word.
+      differ: [["zewal gawethal.", "zewal gazotham."]],
+    },
+    {
+      id: "word.reading.sake",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.sake" }],
+      reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
+        { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." },
+        { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*." },
+      ],
+      accept: ["zazozon vezuyol thuwatham.", "zuwen vudurol thunatham thodethar."],
+      reject: [],
+      // Without the stance vowel the root keeps its everyday sense.
+      differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],
+    },
+    // ---- the stance vowel and the ending (`SAKE_FEATURE_CONSTRUCTIONS`): written one by one, since a set row would
+    // also write the `e` and `o` stances (the stances file's) and `emotion` (how-you-feel.md) ----
+    {
+      id: "sake.stance.a",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.a" }],
+      status: "allowed",
+      cite: { anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." },
+      accept: ["zohahal guwatham.", "zazozon vezuyol thuwatham."],
+      reject: [],
+      differ: [["zanal guwatham.", "zanal guwathum."]],
+    },
+    {
+      id: "sake.ending.a.m",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.m" }],
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#met", quote: "The ending says the payoff's **time horizon**, which is whether the payoff lasts, covers a stretch, or arrives right away." },
+        { anchor: "sakes.md#met", quote: "The most common is `-m`, *for a while*:" },
+      ],
+      accept: ["zohahal guwatham.", "zazozon vezuyol thuwatham."],
+      reject: [],
+      differ: [["zanal guwatham.", "zanal guwathal."]],
+    },
+    {
+      id: "sake.ending.a.l",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.l" }],
+      status: "allowed",
+      cite: { anchor: "sakes.md#time-horizon-endings-on-met", quote: "On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` *for a while* (the payoff covers a stretch, such as this week or this project), `-r` immediate." },
+      accept: ["zanal guwathal.", "zewal gawethal."],
+      reject: [],
+      differ: [["zanal guwathal.", "zanal guwathar."]],
+    },
+    {
+      id: "sake.ending.a.r",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.r" }],
+      status: "allowed",
+      cite: { anchor: "sakes.md#time-horizon-endings-on-met", quote: "On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` *for a while* (the payoff covers a stretch, such as this week or this project), `-r` immediate." },
+      accept: ["zanal guwathar.", "zodel godethar."],
+      reject: [],
+      differ: [["zanal guwathar.", "zanal guwatham."]],
+    },
+    {
+      id: "sake.stance.u",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.u" }],
+      status: "allowed",
+      cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending." },
+      accept: ["zanal guwathum.", "zazozon vezuyol thuwathum."],
+      reject: [],
+    },
+    {
+      id: "sake.ending.u.l",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.l" }],
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: how lasting the harm to the sake is, on the same settled-to-passing scale as met." },
+        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "At the settled end, `-l`, the harm is fixed as far as you can tell:" },
+      ],
+      accept: ["zanal guwathul."],
+      reject: [],
+      differ: [["zanal guwathul.", "zanal guwathum."]],
+    },
+    {
+      id: "sake.ending.u.m",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.m" }],
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: how lasting the harm to the sake is, on the same settled-to-passing scale as met." },
+        { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "If you don't know, use `-m`." },
+      ],
+      accept: ["zanal guwathum.", "zazozon vezuyol thuwathum."],
+      reject: [],
+      differ: [["zanal guwathum.", "zanal guwathur."]],
+    },
+    {
+      id: "sake.ending.u.r",
+      shape: "word",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.r" }],
+      status: "allowed",
+      cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: how lasting the harm to the sake is, on the same settled-to-passing scale as met." },
+      accept: ["zabowam wunathur goyom.", "zanal godethur guwathal gal."],
+      reject: [],
+      differ: [["zanal guwathur.", "zanal guwathul."]],
+    },
+    // ---- the overlay rows (`lexicon-overlays.csv`, kind `sake`): every sake root on `/th/` and on `/w/` ----
+    // A member is the overlay form (`uwam`), not the root a sake word is built on (`uwa`), so `{member}` cannot spell
+    // the member's own sake word: every member row carries the page's fixed sentences.
+    {
+      id: "overlay.sake.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.sake" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:th", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "sakes.md#word-shape", quote: "Every sake root works the same way on `/th/`:" },
+      accept: [
+        "zuwen vudurol thunatham thodethar.",
+        "zuwen varuyol thurotham.",
+        "zazozon vahuyal buwen thawetham.",
+        "zuwen veduyol balazun thewatham.",
+        "zuwen vazuvol thobathal.",
+        "zuwen veluyol thowetham.",
+        "zazozon vozuyel thudatham.",
+        "zazozon vezuyol thuwatham.",
+      ],
+      reject: [],
+    },
+    {
+      id: "overlay.sake.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.sake" }],
+      eachMember: true,
+      memberId: "overlay.{member}.w",
+      reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:w", reach: "adjective" },
+      status: "allowed",
+      cite: { anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" },
+      accept: [
+        "zobeval wuwatham goyom.",
+        "zehahal wurotham goyom.",
+        "zabowam wawetham goyom.",
+        "zuzahal wewatham goyom.",
+        "zerulal wobathum goyom.",
+        "zalel wowetham goyom.",
+        "zobahal wudatham goyom.",
+        "zabowam wunathur goyom.",
+        "zedudal wodetham goyom.",
+      ],
+      reject: [],
+    },
+    {
+      id: "overlay.oyom.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.stimulus", root: "oyom" }],
+      reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:g", reach: "noun" },
+      status: "allowed",
+      cite: [
+        { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." },
+        { anchor: "sakes.md#personal-possession", quote: "When the noun is not yours (weather, a gathering, another person's church), follow it with the adjective **`goyom`**, *as stimulus*, which marks it as the thing you react to (cue: same root as `oyol` *emphasis*: you point at the thing instead of keeping it)." },
+      ],
+      accept: ["zewal goyom.", "zewal wawethal goyom.", "zanal wuwatham goyom."],
+      reject: [],
+    },
+    // ---- reservations (§ Values and sakes) ----
+    {
+      id: "reserved.sakeSlot",
+      shape: "word",
+      rejection: "sakeSlot",
+      slots: [{ letters: ["z", "d", "b", "v", "h", "x", "y"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those.",
+      advice: "For *walks healthily*, use the clause stance (`thobatham`).",
+      site: "sakes.md#sake-inventory",
+      accept: ["zewal gawethal.", "zazozon vezuyol thuwatham."],
+      reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol."],
+    },
+    {
+      id: "reserved.sakeEnding",
+      shape: "word",
+      rejection: "sakeEnding",
+      slots: [{ endings: ["n"] }],
+      slotsList: "rejected",
+      status: "closed",
+      decision: "D-36",
+      advice: "End the sake word in `-l`, `-m` or `-r`.",
+      cite: { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, with the meaning from that stance's table, and never `-n`." },
+      accept: ["zewal gawethal."],
+      reject: ["zazozon vezuyol thuwathan.", "zewal gawethan.", "zewal wawethan goyom."],
+    },
+  ],
+  prose: {
+    judged: ["sakes.md"],
+    noise: [
+      { anchor: "sakes.md#which-sake", quote: "You can fix a machine you don't understand, and you can understand stars that you can never change.", why: "an English illustration of two sakes apart, not a rule of the language" },
+      { anchor: "sakes.md#which-sake", quote: "An anonymous donation serves beneficence and leaves relatedness alone, and an easy evening with friends serves relatedness with no one helped.", why: "an English illustration of two sakes apart, not a rule of the language" },
+      { anchor: "sakes.md#which-sake", quote: "Writing a novel serves purpose with no one helped.", why: "an English illustration of a sake, not a rule of the language" },
+      { anchor: "sakes.md#met", quote: "No word in that sentence means *my*.", why: "describes the example above it; the reading is the sake word's own (word.reading.sake)" },
+      { anchor: "sakes.md#personal-possession", quote: "To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` *owned by* plus a `bl-` word for the owner, and never a sake word alone on `/ɡ/`:", why: "advice on which form says someone else's thing; a sake word alone on `/ɡ/` is well formed and reads as yours" },
+    ],
+    pending: [],
+  },
+} satisfies GrammarFile;

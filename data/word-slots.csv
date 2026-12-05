@@ -1,8 +1,5 @@
 feature,rejection,letters,endings,note,anchor
-sake word,sakeSlot,g th w,,,sakes.md#sake-inventory
-sake word ending,sakeEnding,,l m r,"code rejects -n (enforceWord, enforce-word.ts), and a lateral whose left root is a sake root",sakes.md#word-shape
 emotion tail,emotionTail,,l m r,"also rejected after the prescription stance vowel e (enforceWord, enforce-word.ts)",how-you-feel.md#feeling-word
-prescription,prescriptionSlot,th,,the sake stance vowel e,ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
 role compound,roleCompoundSlot,z d b g h x y,,"on /y/ only with -n or -r, on /h/ only with a slot part z d b (enforceWord, enforce-word.ts); overlay words skip the check",roles.md#role-compounds
 hook prefix,hookPrefixSlot,g z d b h,,,hook-compounds.md#hook-prefixes
 hooked join,hookedJoinSlot,z d b h,,"never as a hosted bl- word (enforceHookedJoinWord, enforce-word.ts)",hooked-joins.md#hooked-joins

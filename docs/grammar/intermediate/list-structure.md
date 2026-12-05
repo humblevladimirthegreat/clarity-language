@@ -213,6 +213,12 @@ row respectivePartner | partner | allowed | rejects respectivePartner
   accept: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
   reject: zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/restrictors/core.ts)
+row reserved.joinDetail | word | open | rejects joinDetail
+  note: *Respectively something* has no reading.
+  reject: zazozon zalazun zal gelazem gamezem wubam gar.
+-->
 
 Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
 

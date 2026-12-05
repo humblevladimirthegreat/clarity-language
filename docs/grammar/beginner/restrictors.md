@@ -6,10 +6,17 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #only-when-never-hal: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice
-- #always-hual: 1 construction home
-- #sometimes-anytime-some-other-time: 2 construction homes
-- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 1 canonical choice
+- #restrictors: 2 grammar row cites (src/grammar/)
+- #only-when-never-hal: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #always-hual: 1 construction home, 8 grammar row cites (src/grammar/)
+- #sometimes-anytime-some-other-time: 2 construction homes, 5 grammar row cites (src/grammar/)
+- #again: 1 grammar row cite (src/grammar/)
+- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 1 canonical choice, 3 grammar row cites (src/grammar/)
+- #listed-occasions-open: 3 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
+- #beginner-ageben-to-english: 5 grammar row cites (src/grammar/)
+- #beginner-pick-one: 3 grammar row cites (src/grammar/)
+- #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- restrictors.md
 -->
 
@@ -22,6 +29,21 @@ Use a **restrictor** when you want to say *when* a claim counts: *only when it r
 
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each a content word on `/h/`), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/restrictors/core.ts)
+form onlyWhen = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:w/adjective
+  in a short reply: carried
+  boundary: outerFrames
+row word.reading.restrictor | word | allowed
+  reads: frame:occasion | family occasion | reach clause | key lexReading:restrictor
+  also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w
+  accept: zazozon vowurol herulal hal.
+row restrictor.onlyWhen | word | allowed
+  slot: root onlyWhen {parser.RESTRICTOR_CONSTRUCTIONS}
+  also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open
+  accept: zazozon vowurol herulal hal.
+-->
 
 English *only when it rains* names the times when a claim is true and rules out every other time. In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**. It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l` means what it means on a join: the list is complete, so these are all the times the claim holds. (cue: think of `a` as *add*: the listed times add up to all the times you mean)
 
@@ -63,6 +85,14 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 
 ### Always (`hual`)
 <!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/restrictors/core.ts)
+form always = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+row restrictor.always | word | allowed
+  slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
+  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions
+  accept: zahelan vozuyel hual.
+-->
 
 To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u` then `a`. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u` as *undo*, then `a` as *add*)
 
@@ -102,6 +132,19 @@ You can use `hual` together with [MAY](/knowing#may), the stance word `thomam` t
 
 ### Sometimes / anytime / some other time
 <!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; vowels as on joins (`zar` / `zer` / `zur`). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/restrictors/core.ts)
+form sometimes = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+form set = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+row restrictor.sometimes | word | allowed
+  slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
+  also cites: restrictors.md#sometimes-anytime-some-other-time, more-occasions.md#more-occasions
+  accept: zahelan vowurol hur.
+row restrictor.set | word | allowed
+  slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
+  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
+  accept: zahelan vowurol her.
+-->
 
 To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. The vowels keep their join meanings as well, so learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.
 

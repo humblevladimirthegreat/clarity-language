@@ -522,6 +522,26 @@ export type ParserRespectivelyEndingsMember = "l" | "m";
 // parser.RESTRICTOR_CONSTRUCTIONS
 export type ParserRestrictorConstructionsMember = "always" | "onlyWhen" | "ranked" | "set" | "sometimes";
 
+// parser.SAKE_FEATURE_CONSTRUCTIONS
+export type ParserSakeFeatureConstructionsMember =
+  | "emotion"
+  | "ending.a.l"
+  | "ending.a.m"
+  | "ending.a.r"
+  | "ending.e.l"
+  | "ending.e.m"
+  | "ending.e.r"
+  | "ending.o.l"
+  | "ending.o.m"
+  | "ending.o.r"
+  | "ending.u.l"
+  | "ending.u.m"
+  | "ending.u.r"
+  | "stance.a"
+  | "stance.e"
+  | "stance.o"
+  | "stance.u";
+
 // parser.SCALE_SERIES
 export type ParserScaleSeriesMember = "ao" | "o" | "uo";
 
@@ -691,6 +711,7 @@ export type SetName =
   | "parser.RESOLVE_TIME_HINGES"
   | "parser.RESPECTIVELY_ENDINGS"
   | "parser.RESTRICTOR_CONSTRUCTIONS"
+  | "parser.SAKE_FEATURE_CONSTRUCTIONS"
   | "parser.SCALE_SERIES"
   | "parser.SCOPE_TIME_HINGES"
   | "parser.SEQUENCE_SERIES"
@@ -982,6 +1003,13 @@ export const GRAMMAR_SETS = {
   },
   "parser.RESTRICTOR_CONSTRUCTIONS": {
     members: ["always", "onlyWhen", "ranked", "set", "sometimes"],
+  },
+  "parser.SAKE_FEATURE_CONSTRUCTIONS": {
+    members: [
+      "emotion", "ending.a.l", "ending.a.m", "ending.a.r", "ending.e.l", "ending.e.m", "ending.e.r", "ending.o.l",
+      "ending.o.m", "ending.o.r", "ending.u.l", "ending.u.m", "ending.u.r", "stance.a", "stance.e", "stance.o",
+      "stance.u",
+    ],
   },
   "parser.SCALE_SERIES": {
     members: ["ao", "o", "uo"],

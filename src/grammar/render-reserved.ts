@@ -120,6 +120,12 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "spans|spans.md#y-spans": "Turn words (`/y/`)",
   "spans|scope-islands.md#scope-islands": "Role-letter structure",
   "causation|because-and-iff.md#choosing-a-hinge": "Stand-ins and dependents",
+  "sakes|sakes.md#sake-inventory": "Values and sakes",
+  "sakes|sakes.md#word-shape": "Values and sakes",
+  "sakes|ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake": "Values and sakes",
+  "sakes|bars.md#bars": "Comparison bars",
+  "restrictors|list-structure.md#respectively": "Restrictors (`/h/` / `/w/`)",
+  "restrictors|more-occasions.md#defined-core-full": "Restrictors (`/h/` / `/w/`)",
 };
 
 /** One reservation row as the page shows it. */
