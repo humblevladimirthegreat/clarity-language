@@ -380,7 +380,6 @@ row sentence.turnWord.W | partner | allowed
 row turnWordModifier | partner | open | rejects turnWordModifier
   slot: w
   partner: after y -n [forbidden, adjacent]
-  predicate: enforceTurnWordMods (kept as code)
   note: The person called is not more or less called.
   advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
   accept: welazem glolamam yalazun.
