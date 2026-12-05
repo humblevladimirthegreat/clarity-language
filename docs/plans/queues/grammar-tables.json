@@ -510,12 +510,26 @@
       "id": "grammar-tables-sakes-restrictors",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The sakes and restrictors families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: sakes, ought-for-a-sake, for-a-sake, bars, restrictors, more-occasions.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "fe71dc4f-fe4d-4c53-92a5-c8b0e26c6c95",
         "6aef472d-01e1-4aa9-abb6-4658ffdefc11",
-        "f2705c88-ad73-491a-bf59-0fb28e514e86"
-      ]
+        "f2705c88-ad73-491a-bf59-0fb28e514e86",
+        "9b72db3a-de69-4f27-a9b7-37e978c02a72"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 0
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-numbers",
