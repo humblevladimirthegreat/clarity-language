@@ -86,9 +86,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 
-### Number markers on `/w/`, `/th/`, and stacks
-
-- **open:** `w#N` outside a single-name `zol` / `zuol` frame: `w#N` needs one name before the fence to rank within.
 
 ## Numbers — numeric prefixes {#numeric-prefixes}
 
@@ -152,7 +149,6 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 <!-- /generated -->
 
 - **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. A number right after a rank or route join is a shared word that counts the list (`zodozel zogozel zel gragel vowurol.`, also after `zuel` and `zael`), so a threshold reading has no form. Ranges use hooks and [rays](/open-ranges#rays).
-- **closed (D-83):** a `/w/` word between a tie (`zoel` / `zoem`) and its adjective (`zazozon zalazun zoel wohalal gamahum.`). A tie has no gap to size ([comparatives.md](/comparatives#equatives)). Parser: `tieDegree`.
 
 ## Comparison bars
 
@@ -184,7 +180,6 @@ Source: [relations.md](/relations)
 - **open:** With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Put the model as a plain `/b/` word right after `wewem`. Spellings: `zodozel wewem gelazem vowurol.`, `wewem gelazem`, `zodozel wewem gelazem.`; parser: `likenessIntroduceModel`. Row `reserved.likenessIntroduceModel`.
 <!-- /generated -->
 
-- **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 
 ## Hooks — in-clause
