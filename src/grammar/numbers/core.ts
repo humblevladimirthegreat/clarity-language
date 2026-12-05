@@ -148,5 +148,6 @@ export const grammar = {
       },
       { anchor: "digit-strings.md#digit-strings", quote: "Every code so far ends in `-l`.", why: "describes the lesson's examples so far" },
     ],
+    pending: [],
   },
 } satisfies GrammarFile;
