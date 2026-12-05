@@ -851,7 +851,7 @@
       "id": "grammar-tables-feelings-topic",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The feelings and topic families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: feelings, how-you-feel, thanks-and-sorry, permission-consent, topic.",
-      "status": "running",
+      "status": "done",
       "sessions": [
         "8c5879cc-01eb-44be-bffd-02b71fc2cb6b",
         "5a372e0e-5ee6-4b85-a11e-9ab6b978fd4c",
@@ -860,7 +860,8 @@
         "fe118585-c1a9-4e59-a0ec-56010245d572",
         "d263e860-4bbe-482d-8f28-ff66a4dd3bf2",
         "50fbb6c4-0224-4e0c-8191-d00520f5d112",
-        "55507a6a-04d0-4eed-8485-91e458c34f6a"
+        "55507a6a-04d0-4eed-8485-91e458c34f6a",
+        "9a47bb02-36f5-46ca-acc1-c55e1e755a8c"
       ],
       "spent": [
         {
@@ -878,6 +879,22 @@
         {
           "step": "phase P1",
           "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 1
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ],
       "phases": [
@@ -885,8 +902,6 @@
         "P2",
         "P3"
       ],
-      "phase": "P3",
-      "rest": false,
       "costs": [
         {
           "phase": "P1",
@@ -902,6 +917,11 @@
           "phase": "P1",
           "units": 0,
           "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 2,
+          "delta": 1
         }
       ]
     },
