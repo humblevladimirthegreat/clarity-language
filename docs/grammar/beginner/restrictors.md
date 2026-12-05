@@ -90,7 +90,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form always = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open
+  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions
   accept: zahelan vozuyel hual.
 -->
 
@@ -138,10 +138,11 @@ form sometimes = (no English: a parser set member) | no job | set parser.RESTRIC
 form set = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#sometimes-anytime-some-other-time
+  also cites: restrictors.md#sometimes-anytime-some-other-time, more-occasions.md#more-occasions
   accept: zahelan vowurol hur.
 row restrictor.set | word | allowed
   slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
+  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
   accept: zahelan vowurol her.
 -->
 
