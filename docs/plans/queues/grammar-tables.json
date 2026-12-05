@@ -857,12 +857,17 @@
         "5a372e0e-5ee6-4b85-a11e-9ab6b978fd4c",
         "3a044653-156c-4abd-9d25-3f912eabc5d3",
         "b873ec86-e1bb-4643-b2c5-fb9c43f8920c",
-        "fe118585-c1a9-4e59-a0ec-56010245d572"
+        "fe118585-c1a9-4e59-a0ec-56010245d572",
+        "d263e860-4bbe-482d-8f28-ff66a4dd3bf2"
       ],
       "spent": [
         {
           "step": "planning",
           "points": 1
+        },
+        {
+          "step": "phase P1",
+          "points": 0
         }
       ],
       "phases": [
@@ -870,8 +875,15 @@
         "P2",
         "P3"
       ],
-      "phase": "P1",
-      "rest": false
+      "phase": "P2",
+      "rest": false,
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 4,
+          "delta": 0
+        }
+      ]
     },
     {
       "id": "grammar-tables-close",
