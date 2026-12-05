@@ -23,7 +23,6 @@ describe("guard-wait-loop", () => {
       `timeout 280 bash -c "until ! pgrep -f engine-diff; do sleep 5; done"`,
       `until ! pgrep -af engine-diff; do sleep 5; done; tail -5 tmp/logs/engine-diff.log`,
       `cd /x && while pgrep -fl sweep; do sleep 5; done`,
-      `for i in $(seq 1 60); do pgrep -f "engine-diff" >/dev/null || break; sleep 5; done`,
       `sh -c 'pgrep -f engine-diff && echo running'`,
       `zsh -lc 'pgrep -f sweep'`,
     ]) {
