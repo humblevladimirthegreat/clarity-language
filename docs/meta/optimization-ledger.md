@@ -104,6 +104,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-speech-dependents 2026-12-04: not exercised, no rows unit spent its cap reading engine code: all 8 had written by call 33.
   - grammar-tables-compounds-pronouns 2026-12-04: not exercised, R1 to R5 first wrote at calls 24 to 37, and their early reads were the row schema and `judged` handling, not engine sites. The P2 and P3 notes carried probe output.
   - grammar-tables-predication-questions 2026-12-05: not exercised, no `probe` warning on the 7 brief summary lines (P2, P3), and no rows unit ran out its cap (R1 to R5 finished in 39 to 51 calls)
+  - grammar-tables-spans-causation 2026-12-05: not exercised, no rows unit spent its cap on engine code: R1 to R5 made 0 to 6 reads under `src/parse/` or `src/interpret/` each
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -121,6 +122,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-speech-dependents 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no `for`, `while` or `pgrep` wait loop in the 22 transcripts.
   - grammar-tables-compounds-pronouns 2026-12-04: not exercised, 0 `guard-wait-loop` fires.
   - grammar-tables-predication-questions 2026-12-05: not exercised, 0 `guard-wait-loop` fires and no `for` wait loop in any transcript
+  - grammar-tables-spans-causation 2026-12-05: not exercised, 0 `guard-wait-loop` fires and 0 `pgrep` calls in 20 transcripts
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -146,10 +148,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 350k weighted tokens per run whose rows units cite pages with generated blocks
 - **Watch:** in units with rows in `src/grammar/`, the calls after a `verify --changed` FAIL of 40 or more new lines: whether the worker runs the one `grep -n 'stale'` and reports the blocks, or still digs through the log
 - **Harm:** a worker that dismisses a real `page readers` or `grammar rows` failure as stale-block noise, so the full verify after the merge catches it
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, 7 units (R1 to R5, E1, E3) had a `verify --changed` FAIL of 58 to 68 new lines. Each ran the one `grep -n 'stale'` on the next call and dug no further. No dismissed failure surfaced later: P3's stale block on `pronouns.md` came after the conductor's own post-merge edit.
   - grammar-tables-predication-questions 2026-12-05: helped, all 5 rows units (R1 to R5) failed the scoped verify on 67 to 74 stale-block lines, ran one combined `grep -n stale` and `--last` filter (R4 two), and then reported, against 2 to 6 calls each before
+  - grammar-tables-spans-causation 2026-12-05: helped, R2 and R5 hit `verify --changed` FAILs of 78 and 84 new lines; each spent 2 log calls (about 17k) filtering the `(judged)` lines, then reported without digging into source
 
 ### OPT-007 Say the shell is zsh
 
@@ -160,10 +163,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 300k weighted tokens per run, the part in workers and conductors; the planner and plan checker do not read these files
 - **Watch:** `no matches found` failures in worker and conductor transcripts, against 30 in workers this run
 - **Harm:** workers that spend calls checking globs that would have matched, or quote a glob the shell must expand, so a command finds no files
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, there were 2 `no matches found` failures across 13 workers (S1, R3) and 0 in the conductors, against 30 in the workers of the run it came from.
   - grammar-tables-predication-questions 2026-12-05: helped, 3 `no matches found` failures in 10 workers (S2, S3, R5, one each) against 30 before, and 0 in the 4 conductors
+  - grammar-tables-spans-causation 2026-12-05: helped, at most 5 `no matches found` results across 4 of 13 workers (S2, R1, R5, E1), against 30 in workers in the run that set it
 
 ### OPT-008 grammar-rows --page takes the page's file name with .md
 
@@ -174,10 +178,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 150k weighted tokens per run with survey units
 - **Watch:** `grammar-rows --page` calls that print `0 ids` for a page with rows, and the calls a worker spends after one finding the right form
 - **Harm:** none expected; a worker that passes the file name with `.md` where a later fix of `runPage` wants another form
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, 6 `grammar-rows --page` calls in S1, S3, R1 and R2 all passed the `.md` name. Their `0 ids` lines were for pages with no ids (`root-tails.md`, `resume-sense.md`), and no worker spent a call looking for the right form.
   - grammar-tables-predication-questions 2026-12-05: helped, every `grammar-rows --page` call (planner, plan checker, S1, S3) used the `.md` form, and 0 calls were spent finding it. The one `0 ids` result was `fill-ask-roles.md`, which had no rows yet
+  - grammar-tables-spans-causation 2026-12-05: helped, every `grammar-rows --page` call in the run used the `.md` form; the only `0 ids` lines were for `quote-contents.md`, a page with no rows, and no worker spent calls finding the form
 
 ### OPT-009 Conductors read only the steps of Running with workers they use
 
@@ -190,6 +195,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that gets a stub, reserved-list or brief rule wrong that a skipped step holds, or reads the skipped steps later anyway at a higher cost
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-spans-causation 2026-12-05: helped, all four conductors read *Running with workers* by its step lines (200, 225 to 233, 237 to 239, 243 to 258), not whole; the largest opening procedure read carried about 8k tokens
 
 ### OPT-010 Gate the conductor's rebase on a real count
 
