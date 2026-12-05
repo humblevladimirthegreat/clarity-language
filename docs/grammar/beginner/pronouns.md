@@ -129,7 +129,7 @@ That's also what you get when you cut a two-root stem short. `debaher` is *the b
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs and other speakers; only a topic change (an `/x/` word) stops it. Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Cue: `e` ≈ latest. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 10 (src/grammar/pronouns/pointers.ts)
+rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
   template: [word] PoS:z|d|b scope:* part:* vowel:* ending:* plural:*?
@@ -160,6 +160,10 @@ row pointer.vowel.e | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon vowurol. verulal. zwuzer vehohel.
+row pointerSlot | word | allowed | rejects pointerSlot
+  slot: z|d|b
+  accept: zazozon vowurol. zwuzer vehohel.
+  reject: zazozon vowurol. vwuzer.
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reach: antecedent

@@ -20,6 +20,25 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 ### Who counts in the group {#associate-set-resolution}
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x` leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x` (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x` like any noun (`xazozonx`); the published linkers take none. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/plurality.ts)
+form ahol = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form ahom = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form avedam = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form evewom = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form ezel = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form ezem = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form ugohul = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form ugohum = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+form ugorom = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
+row reserved.pluralOnPos | word | open | rejects pluralOnPos
+  slot: h|w ; x {parser.LINKER_ENGLISH}
+  predicate: enforceWord (kept as code)
+  note: An adverb, a degree word, or a linker names no group.
+  advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
+  accept: xazozonx zazozon vowurol.
+  reject: zazozon vowurol hurolx.
+-->
 
 English *Azozon and them* doesn't say who belongs. Ageben [`-x`](/plurality#associative), the ending that adds the associates around a person or thing, is the same: who counts is **open** unless you say.
 
@@ -81,6 +100,17 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row join.plural.v | word | allowed
   slot: v {parser.JOIN_SERIES}
   accept: zayan varx.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/plurality.ts)
+row shared.collective | partner | allowed
+  slot: g
+  partner: before root a {parser.JOIN_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:collective
+  predicate: classifySharedRole (kept as code)
+  also cites: collectives.md#adjectives-g, collectives.md#intermediate-pick-one
+  accept: zavonal zuwal zal garolemx.
 -->
 
 English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, except with a counted object (below).
@@ -263,6 +293,16 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/plurality.ts)
+form awan = you (the listener) | no job | set closed.pronoun
+row link.addressees | predicate | allowed
+  slot: root awan {closed.pronoun}
+  reads: link | key slot:addressees
+  predicate: buildHeadTerm (kept as code)
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x
+  accept: zawanx vehohel.
+-->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
 
@@ -302,6 +342,16 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 
 ### Vocatives (`/y/`)
 <!-- Agent summary: group call at the start of a turn = `-x` on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as an associative group (`yazozon.` vs `yazozonx.`). A call ends in `-n` (or resumes with `-r`) → a kind you address takes `-n` as a title (`yogozenx.` = hey, cats). `-nx` = a name, or a kind as a title, and associates; `-rx` = prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l` / `-m`) calls no one → no `-x`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/plurality.ts)
+row pluralInterjection | word | open | rejects pluralInterjection
+  slot: y -l|m
+  predicate: enforceWord (kept as code)
+  note: An interjection addresses no one.
+  advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
+  accept: yogozenx.
+  reject: yogozelx.
+-->
 
 To call a group at the start of a turn, put `-x` on the call word (the vocative, `/y/`) after its ending, the same way you mark associates on a noun. That names who you are talking to as an associative group.
 

@@ -17,6 +17,46 @@ English *they* and *the Smiths* often mean a named person plus people around the
 
 ### Associative group (`-x`) {#associative}
 <!-- Agent summary: `-x` after the ending = associative group; no `-x` → one person or thing. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` adds the people around it. Resume `-rx` = a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); a role pointer takes `-x` the same way (`zazozon vowurol. zwuzerx vehohel.`), = the whole group when that part held a joined list. First mention `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ set with the named anchor. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 7 (src/grammar/plurality.ts)
+row word.plural.z | word | allowed
+  slot: z
+  reads: label | key word:plural
+  also cites: plurality.md#associative
+  accept: zazozonx vowurol.
+row word.plural.d | word | allowed
+  slot: d
+  reads: label | key word:plural
+  also cites: plurality.md#associative
+  accept: zazozon dodozelx vayebel.
+row word.plural.b | word | allowed
+  slot: b
+  reads: label | key word:plural
+  also cites: plurality.md#associative
+  accept: zazozon vezuyol balazunx.
+row word.plural.v | word | allowed
+  slot: v
+  reads: label | key word:plural
+  also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it
+  accept: zazozonx vozuyelx.
+row word.plural.g | word | allowed
+  slot: g
+  reads: label | key word:plural
+  also cites: collectives.md#adjectives-g, collectives.md#adjectives-g
+  accept: zavonalx garolemx.
+row word.plural.y | word | allowed
+  slot: y
+  reads: label | key word:plural
+  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
+  accept: yazozonx.
+row reserved.pluralStance | word | closed | rejects pluralOnPos
+  slot: th
+  predicate: enforceWord (kept as code)
+  decision: D-37
+  advice: Put the group on the holder (`theyomazozonx`), or on the subject.
+  accept: zalazun theyomazozonx vudurul.
+  reject: zazozon thomamx vowurol.
+-->
 
 Without `-x`, a word means one person or thing. With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation. (cue: think of `-x` as a set with the named anchor in it)
 
