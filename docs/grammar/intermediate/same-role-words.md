@@ -6,9 +6,14 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter row, 1 interpreter class, 1 grammar row cite (src/grammar/)
-- #same-role-while: 2 overlay rows
-- #same-role-like: 2 overlay rows, 1 interpreter row, 1 interpreter class
+- #same-role-words: 2 grammar row cites (src/grammar/)
+- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter row, 1 interpreter class, 14 grammar row cites (src/grammar/)
+- #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 2 grammar row cites (src/grammar/)
+- #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- same-role-words.md
 -->
 
