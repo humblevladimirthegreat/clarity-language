@@ -318,10 +318,6 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 - **closed ([D-74](design-decisions.md)):** Recall the one and tag the other (`zwan zeyel zwon zam`). Spellings: `zeyel zwan vowurol. zwaon veruvol.`, `zwan vowurol. zwaon veruvol.`; parser: `tagPairMixed`. Row `tagPairMixed`.
 <!-- /generated -->
 
-- **closed (D-71):** a tag **-n** right after a `zual` / `zuam` / `zul` fence (`zual gogozel zwan`). A pseudonym is a constant, and a tag on such a fence binds each member in turn; use **-l**. Parser: `tagConstantBound`.
-- **closed (D-72):** a recall of a tag after its bound reach ended, with no earlier holder (`zual gogozel zwal vezuvel. zwar guzemel.`), and assigning a tag a fence bound while it is live (`zual gogozel zwal … zodozel zwal` inside the reach). The variable is out of scope, or would end early; keep the recall inside the reach, or use another tag. Parser: `tagBoundExpired`, `tagBoundRebind`.
-- **closed (D-73):** a tag on the `zul` that denies a `zual` fence (`zual gogozel zul zwal`). The denial leaves no member to name; *some cat A does not …* is `zogozel zwal … vul`. Parser: `tagNegatedEvery`.
-
 ## Role letter + `w` + vowel + consonant
 
 Source: [roles.md](/role-parts#content-of-the-event)
