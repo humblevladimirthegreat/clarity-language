@@ -67,8 +67,6 @@ export const grammar = {
       { anchor: "thanks-and-sorry.md#saying-sorry", quote: "With `-l` the harm can't be undone as far as you can tell, and with `-r` it has no lasting impact:", why: "restates the changeability readings of sake.ending.u.l and sake.ending.u.r (cite sakes.md)" },
     ],
     pending: [
-      { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one.", why: "the landmark rows are feelings/more.ts's (reading.feelingLandmark): backed there when that row quotes it" },
-      { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about.", why: "the stake rows are feelings/more.ts's (reading.feelingStake): backed there when that row quotes it" },
       { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "With no `bl-` word, `e`, `o`, or `u` points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.", why: "nothing fires or links the urge to the noun without a `bl-` word, and no field could state it" },
       { anchor: "how-you-feel.md#feeling-no-object", quote: "A feeling word alone on `/th/`, with no noun and no event beside it, is still a whole sentence.", why: "the engine runs it in code (`isLoneSake` in `verblessKind`), and no row field states an exemption from `shortReplyNoSentence`" },
       { anchor: "thanks-and-sorry.md#saying-sorry", quote: "You saw with [advice for a sake](ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) that a sake word with no `/b/` is about *your* sake, and that holds here too.", why: "Whose stake a sake word serves is a reading no row states yet." },
