@@ -2,7 +2,7 @@
 
 **Status:** IN PROGRESS. P1 done 2026-12-05 (A1 to A4: `scripts/lib/backlog.ts`, the new names in `plan-paths.ts`, and `planning.md`, `ideas.md`, `optimizations.md`, `backlog.md`, `queues.md`, `conducting.md` and `runs.md` in the end state's terms; the `AGENTS.md` draft in the run-state folder). P2 stopped before any unit on 2026-12-05 17:40 UTC (stop and alert, **Order** not met: the `grammar-tables` queue was still running). **User decision (2026-12-05):** delete the existing queue on the run branch: `docs/plans/queues/grammar-tables.json` is removed there, and the queue will have finished on `main` before the run branch merges, which waits for the user's word. Settled; P2 restarts from the top, with no queue file present. Planned at the user's request. Revised the same day for the proposal's one queue: its top level holds epics, which nest their stories, and lone stories, and a missing priority means not ready yet.
 
-**Proposal:** `backlog-tracker.md` (all of it).
+**Epic:** `backlog-tracker.md` (all of it).
 
 **Related:** [planning.md](../../meta/procedures/planning.md), [ideas.md](../../meta/procedures/ideas.md), [queues.md](../../meta/procedures/queues.md), [conducting.md](../../meta/procedures/conducting.md), [runs.md](../../meta/procedures/runs.md), [optimizations.md](../../meta/procedures/optimizations.md), [agents-md.md](../../meta/agents-md.md), `AGENTS.md`, `.claude/agents/`, `scripts/lib/plan-paths.ts` and its 21 importers, `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/brief.ts`, `scripts/lib/brief-plan.ts`, `scripts/hooks/deny-run-queue.mjs`, `scripts/lint-md-balance.mjs`, `src/lint/hints.ts`, `src/lint/prose-style.ts`.
 
