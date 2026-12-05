@@ -48,7 +48,7 @@ export const TURN_CAP =
 
 /** The registry files step 2 of *Running with subagents* reserves when the digest names none. */
 export const DEFAULT_RESERVED =
-  "the lexicon CSVs, `word-slots.csv`, `docs/meta/interpreter.md`, `docs/meta/design-decisions.md`, `docs/meta/unassigned-reserved.md`, the drill allowlist, level reviews, the round-trip ratchet, `scripts/lib/test-doc-reads.json`, `AGENTS.md`";
+  "the lexicon CSVs, `docs/meta/interpreter.md`, `docs/meta/design-decisions.md`, `docs/meta/unassigned-reserved.md`, the drill allowlist, level reviews, the round-trip ratchet, `scripts/lib/test-doc-reads.json`, `AGENTS.md`";
 
 const USAGE = "usage: npm run -s brief -- PLAN (--phase ID | UNIT…) [--write DIR] [--notes DIR]";
 

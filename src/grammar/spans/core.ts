@@ -127,7 +127,7 @@ export const grammar = {
     },
 
     // ---- which letter a span goes under (`enforceSpanSlot`, enforce-word.ts) ----
-    // The `word-slots.csv` rows `aside span` and `cite, mention or opaque span`, one row each. No slot field tells an
+    // Two rows, one for an aside span and one for a cite, mention or opaque span. No slot field tells an
     // aside from a cite, so the site picks the row by the span's bracket. A span under `/y/` is `ySpanType`'s; an aside
     // under `/x/` mid-sentence fails `linkerMidSentence` first.
     {

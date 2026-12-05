@@ -79,7 +79,7 @@ export const grammar = {
       reject: ["zazozon zwozeduyoxul vowurol.", "zazozon dwozeduyoxul vayebel."],
     },
     // ---- which letters take the ability vowel (`enforceWord`, enforce-word.ts) ----
-    // The hostless root `oda` goes on any letter (the `word-slots.csv` row `ability`): a guard in `enforceWord`.
+    // The hostless root `oda` goes on any letter: a guard in `enforceWord`.
     {
       id: "abilitySlot",
       shape: "word",

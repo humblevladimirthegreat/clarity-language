@@ -114,8 +114,8 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- prescription `the` on `/th/` only (`enforce-word.ts`, `prescriptionSlot`; the `word-slots.csv` row
-    // `prescription`). The guard (a sake word whose stance vowel is `e`) and its place before `sakeEnding` stay at the call
+    // ---- prescription `the` on `/th/` only (`enforce-word.ts`, `prescriptionSlot`).
+    // The guard (a sake word whose stance vowel is `e`) and its place before `sakeEnding` stay at the call
     // site: no slot field names the sake stance vowel. The row states the letters. ----
     {
       id: "prescriptionSlot",

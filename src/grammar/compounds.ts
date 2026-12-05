@@ -11,7 +11,7 @@ export const grammar = {
   wordRules: [
     {
       // The bid of conversation-length.md in a clause body (unassigned-reserved.md § Role compounds): the parser raises
-      // `abilitySlot` (enforce-word.ts, the `word-slots.csv` row `ability`, letters v g). No slot field says *x + one
+      // `abilitySlot` (enforce-word.ts, letters v g). No slot field says *x + one
       // vowel*, so the row names the ending only.
       id: "compounds.bidInClause",
       feature: "a conversation-length bid (name + x + vowel + -n) in a clause body",

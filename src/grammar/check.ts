@@ -6,7 +6,7 @@
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
- * of its page. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
+ * of its page; no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
@@ -118,8 +118,25 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       }
     }
   }
+  findings.push(...checkWordRuleKeys(files));
   findings.push(...checkRegistryFields(files, sectionsOf));
   return { rows, findings };
+}
+
+/** No two word rules share an `id` (the parser reads a rule by id, `wordRuleAllows`) or a `feature`, across the files. */
+function checkWordRuleKeys(files: readonly GrammarFile[]): Finding[] {
+  const findings: Finding[] = [];
+  for (const key of ["id", "feature"] as const) {
+    const first = new Map<string, string>();
+    for (const file of files) {
+      for (const r of file.wordRules ?? []) {
+        const seen = first.get(r[key]);
+        if (seen === undefined) first.set(r[key], file.file);
+        else findings.push({ file: file.file, row: r.id, kind: "field", message: `word rule ${key} ${r[key]}: also a word rule of ${seen}` });
+      }
+    }
+  }
+  return findings;
 }
 
 /**

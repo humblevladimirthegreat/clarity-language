@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { loadDefaultTables } from "../parse/index.js";
 
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { emptyPosEnglish } from "../lexicon-search.js";
@@ -19,7 +18,7 @@ function tablesOf(roots: string[]): ClassifyTables {
       englishByPos: "",
       posEnglish: emptyPosEnglish(),
     })),
-    [], [], loadDefaultTables().wordSlots,
+    [], [],
   );
 }
 

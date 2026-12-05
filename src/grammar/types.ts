@@ -178,7 +178,7 @@ export type RuleException =
   | { id: string; status: "open"; slot: Slot; note: string; noSpelling?: true; noWord?: true }
   | { id: string; status: "closed"; slot: Slot; decision: string; noSpelling?: true; noWord?: true };
 
-/** One row per feature: the letters and endings it goes on (today's `word-slots.csv` rows). */
+/** One row per feature: the letters and endings it goes on (the parser reads a rule's letters through `wordRuleAllows`). */
 export type WordRule = {
   id: string;
   feature: string;

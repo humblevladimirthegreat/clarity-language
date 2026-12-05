@@ -12,8 +12,8 @@ export const grammar = {
   file: "src/grammar/endings.ts",
   wordRules: [
     {
-      // Restates data/word-slots.csv's `name instance -ln` row (the parser keeps reading the CSV). enforceNameInstance
-      // (src/parse/enforce-word.ts) also passes a word with no role letter (the citation `azozoln.`), and rejects a
+      // enforceNameInstance (src/parse/enforce-word.ts) reads this rule's letters through `wordRuleAllows`; it
+      // also passes a word with no role letter (the citation `azozoln.`), and rejects a
       // `gl-` word and a role-pronoun root (`uwen`, `awan`, `ayan`, `eyen`, `alen`): no field states those three. The
       // pronoun and `gl-` spellings are this row's open entry; the `/ɡ/ /v/ /h/ /w/ /th/` ones are
       // `reserved.nameInstanceSlot`.

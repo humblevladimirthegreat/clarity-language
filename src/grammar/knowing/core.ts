@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/knowing/core.ts",
   wordRules: [
     {
-      // The word right after `wohevem` (word-slots.csv, feature *unpicked marker host*); a join word and a stand-in are
+      // The word right after `wohevem` (enforceUnpicked reads this rule's letters through `wordRuleAllows`); a join word and a stand-in are
       // their own pages' rules (enforceUnpicked, src/parse/enforce-word.ts).
       id: "unpickedHost",
       feature: "unpicked marker host",

@@ -151,6 +151,15 @@ describe("grammar row statuses", () => {
     assert.deepEqual(run([{ ...rule, status: "open", note: "n", exceptions }]), ["rule exception plural status"]);
   });
 
+  it("reports two word rules with one id or one feature, across files", () => {
+    const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, status: "open" as const, note: "n", accept: [], reject: ["zazozon vowurol?"] };
+    const file = (name: string, wordRules: GrammarFile["wordRules"]): GrammarFile => ({ file: `src/grammar/${name}.ts`, wordRules });
+    const run = (...files: GrammarFile[]) => checkGrammarFiles(files, { tables, readPage }).findings.map((f) => `${f.file} ${f.row} ${f.kind} ${f.message}`);
+    assert.deepEqual(run(file("a", [rule, { ...rule, id: "other", feature: "g" }])), []);
+    assert.deepEqual(run(file("a", [rule]), file("b", [{ ...rule, feature: "g" }])), ["src/grammar/b.ts rule field word rule id rule: also a word rule of src/grammar/a.ts"]);
+    assert.deepEqual(run(file("a", [rule, { ...rule, id: "other" }])), ["src/grammar/a.ts other field word rule feature f: also a word rule of src/grammar/a.ts"]);
+  });
+
   it("holds a no-word row's witnesses to giving no word", () => {
     const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: ["zazozon dragemxezuyol vayebel."] };
     const run = (reject: string[]) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, reject }] }], { tables, readPage }).findings.map((f) => f.message);

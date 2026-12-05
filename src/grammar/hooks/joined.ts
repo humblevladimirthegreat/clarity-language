@@ -183,8 +183,8 @@ export const grammar = {
       differ: [["zazozon gexohahal.", "zazozon gemxohahal."]],
     },
     {
-      // A hook prefix on /v/ /w/ /th/ /x/ /y/ (unassigned-reserved.md § Hook prefixes): the letters come from
-      // `word-slots.csv` (the `hook prefix` row), which no parser set holds.
+      // A hook prefix on /v/ /w/ /th/ /x/ /y/ (unassigned-reserved.md § Hook prefixes): the parser reads the letters
+      // from this row (`enforceWordRow`), since no parser set holds them.
       id: "hookPrefixSlot",
       shape: "word",
       rejection: "hookPrefixSlot",
@@ -245,7 +245,7 @@ export const grammar = {
       reject: [],
     },
     {
-      // A hooked join on /ɡ/ /v/ /w/ /th/ /x/ /y/ or as a hosted `bl-` word (word-slots.csv, the `hooked join` row).
+      // A hooked join on /ɡ/ /v/ /w/ /th/ /x/ /y/ or as a hosted `bl-` word.
       id: "hookedJoinSlot",
       shape: "word",
       rejection: "hookedJoinSlot",

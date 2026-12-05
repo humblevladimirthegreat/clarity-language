@@ -265,8 +265,7 @@ export const grammar = {
 
     // ---- where label reach goes (`enforceWord`, enforce-word.ts, on an `x` family `scope`) ----
     {
-      // The letters label reach takes: the `word-slots.csv` row `label reach`, which `enforceWord` reads through `slotAllows`
-      // today; the reservation row below says why each other letter takes none.
+      // The letters label reach takes; the reservation row below says why each other letter takes none.
       id: "labelReachSlot",
       shape: "word",
       rejection: "labelReachSlot",
