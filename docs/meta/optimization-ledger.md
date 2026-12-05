@@ -70,6 +70,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `count-calls-idle` fires; no worker went 20 calls without a write (most was 18, F2), none reached its cap with nothing written
   - grammar-tables-clause 2026-12-04: helped, 7 `count-calls-idle` fires (S1–S3, R1–R3, E2). R2, S2 and E2 wrote within 1–3 calls after their nudge, and R1, R3 and S3 within 7–12. No worker reached the 40-call cap with nothing written, and none needed a continuation.
+  - grammar-tables-speech-dependents 2026-12-04: helped, 12 `count-calls-idle` fires (S1–S4, R1–R8). R3, R4 and R7 wrote within 1–2 calls of the nudge, R2, R5 and R6 within 7–8, and R1 and R8 within 10–13. S1–S4 wrote their worklists at calls 42–55, as surveys do. No worker hit the cap with nothing written, and none needed a continuation.
 
 ### OPT-002 Worker reads for one item at a time, not a survey
 
@@ -80,10 +81,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 350k weighted tokens per run that has a rows unit surveying before it writes, shared with OPT-001
 - **Watch:** in rows units, the calls before a worker's first write, and whether any worker reaches its cap with nothing written
 - **Harm:** workers that write an item before reading what it must match and redo it, costing more calls than the survey did
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: helped, in 11 rows and field units the first file write came at call 4 to 19 (median 11), with no survey before writing and no unit at its cap with nothing written (KN1 had gone 40 calls before)
   - grammar-tables-clause 2026-12-04: no effect, in the rows units, R1 and R3 first wrote at call 32 (of 46 and 64), after about 30 reading calls. R2 first wrote at 23 and R4 at 12, a median of about 27 against 11 last run. None reached its cap.
+  - grammar-tables-speech-dependents 2026-12-04: no effect, the rows units R1–R8 first wrote at calls 22–33 (median about 28), against about 27 last run. None reached its cap with nothing written.
 
 ### OPT-003 Brief warns on a rows unit with no engine-site probe
 
@@ -98,6 +100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
   - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
+  - grammar-tables-speech-dependents 2026-12-04: not exercised, no rows unit spent its cap reading engine code: all 8 had written by call 33.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -112,6 +115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
   - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
+  - grammar-tables-speech-dependents 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no `for`, `while` or `pgrep` wait loop in the 22 transcripts.
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -124,6 +128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** the planner reads earlier plans it did not need, or a lookup that finds nothing and starts a longer search than before
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-speech-dependents 2026-12-04: helped, the planner ran one `git log --grep` and one `git show` for the one earlier plan (calls 10–12, one of them a retry after a missing `tmp/scratch`): about 30k, against ten searches (137k) before.
 
 ### OPT-006 Workers know the stale-block noise in a scoped verify
 
