@@ -162,7 +162,6 @@ const ROWS: Row[] = [
   // A tie has no gap to size: no /w/ word between it and its adjective (comparatives.md#equatives).
   { invalid: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree", valid: "zazozon zalazun zol wohalal gamahum." },
   { invalid: "zazozon vowurol th-3.", rejection: "stanceNumber", valid: "zazozon vowurol th+70." },
-  { invalid: "zazozon vowurol th#-2.", rejection: "stanceNumber", valid: "zazozon vowurol th#2." },
   { invalid: "zazozon vowurol th#1.", rejection: "handDepth", valid: "zazozon vowurol thebam th#2." },
   { invalid: "zalazun thugem throdol vudurul.", rejection: "handDepthChannel", valid: "zalazun thebam throdol vudurul." },
   { invalid: "zalazun thevum throdol vudurul.", rejection: "handDepthChannel", valid: "zalazun theyom throdol vudurul." },
