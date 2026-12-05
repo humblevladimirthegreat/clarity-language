@@ -230,7 +230,7 @@ describe("grammar row fields", () => {
       ...partner,
       at: ["afterJoin", "afterNoun"],
       partner: { ...partner.partner!, scope: "paragraph", slot: { kind: "particle" } },
-      count: { slot: {}, key: "perWord", scope: "page" },
+      count: { slot: {}, max: 1, key: "perWord", scope: "page" },
     } as unknown as ConstructionRow;
     assert.deepEqual(fieldsOf(bad), [
       "at afterNoun is not in POSITIONS",
@@ -239,6 +239,14 @@ describe("grammar row fields", () => {
       "count scope page is not in SCOPES",
       "count key perWord is not in COUNT_KEYS",
     ]);
+  });
+
+  it("reports a count that bounds nothing, and one whose min is above its max", () => {
+    const counted = (count: object) => fieldsOf({ ...partner, count } as ConstructionRow);
+    assert.deepEqual(counted({ slot: {}, scope: "island" }), ["count bounds nothing: give it a min, a max or both"]);
+    assert.deepEqual(counted({ slot: {}, min: 2, max: 1, scope: "island" }), ["count min 2 is above its max 1"]);
+    assert.deepEqual(counted({ slot: {}, min: 1, max: 1, scope: "island" }), []);
+    assert.deepEqual(counted({ slot: {}, min: 1, scope: "island" }), []);
   });
 
   it("reads a slot's notKind against WORD_KINDS, with a kind at least and not the slot's own kind", () => {

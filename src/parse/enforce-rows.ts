@@ -1,7 +1,8 @@
 // The parser's rejections that it reads from the grammar rows (src/grammar/): one generic check per row shape, and one
 // dispatcher that runs the rows by where they say they run. A row with a rejection and an `at` runs at each position
 // it names (`enforceAt`); a row whose partner has a `scope` runs over that scope (`enforceScope`). The sites
-// (enforce-structure.ts) hand over the word and name no row. A `word` row is still run by its id (`enforceWordRow`).
+// (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
+// scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
@@ -12,7 +13,7 @@ import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import { isLinkerWord } from "./tokens.js";
-import type { LexWord } from "./types.js";
+import type { LexWord, Unit } from "./types.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -107,6 +108,8 @@ const JOIN_SEAMS: readonly string[] = ["rx", "mx", "lx"];
  */
 export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb"];
 export const SITED_SCOPES: readonly Scope[] = ["clause"];
+/** The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. */
+export const COUNTED_SCOPES: readonly Scope[] = ["island"];
 
 type RejectionRow = ConstructionRow & { rejection: RejectionId };
 
@@ -507,6 +510,80 @@ export function enforceScope(scope: Scope, words: readonly LexWord[], tables: Cl
   }
 }
 
+/** The phrase role a unit fills: an `np` its level, `v` a verb phrase, `g` a predicate or a `/ɡ/` join; binders (`/h/`, `/th/`) and hooks fill none. */
+export function unitRole(unit: Unit): string | undefined {
+  if (unit.kind === "np") return unit.coord.level;
+  if (unit.kind === "vp") return "v";
+  if (unit.kind === "predicate" || unit.kind === "gCoord") return "g";
+  return undefined;
+}
+
+/** What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more than one. */
+const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readonly string[]) => string>> = {
+  island: (units, roles) => (units.length === 0 ? "{ }" : roles.length > 1 ? `{ … } (${roles.join(" + ")})` : "{ … }"),
+};
+
+/**
+ * A row as the count dispatcher runs it: its `count` alone, over every unit (a `{}` slot), whole or by
+ * `distinctRoles`, with a bound. Any other field it would need read, or a scope with no site, is a build error that
+ * names the row.
+ */
+function countedRow(row: RejectionRow): RejectionRow {
+  const refuse = (what: string): never => {
+    throw new Error(`grammar row ${row.id}: ${what}`);
+  };
+  const count = row.count!;
+  if (!COUNTED_SCOPES.includes(count.scope)) refuse(`the parser counts only over ${COUNTED_SCOPES.join(", ")}, not ${count.scope}`);
+  if (Object.keys(count.slot).length) refuse("the parser counts every unit of a scope (a {} slot), not the units a slot picks out");
+  if (count.key !== undefined && count.key !== "distinctRoles") refuse(`the parser counts units whole or by distinctRoles, not ${count.key}`);
+  if (count.min === undefined && count.max === undefined) refuse("a count with no min and no max bounds nothing");
+  if (row.predicate || row.partner || row.slots?.length || row.at || row.notAt || row.atOnly) {
+    refuse("the parser reads a counted row's count alone: no predicate, partner, slots, at, notAt or atOnly");
+  }
+  return row;
+}
+
+let countedRows: Map<Scope, RejectionRow[]> | undefined;
+
+/** The rows with a rejection whose count names a counted scope, by scope, in file order. Built at the first count. */
+function rowsByCount(): Map<Scope, RejectionRow[]> {
+  if (countedRows) return countedRows;
+  const byScope = new Map<Scope, RejectionRow[]>();
+  for (const row of ROWS.values()) {
+    const scope = row.count?.scope;
+    if (!row.rejection || scope === undefined || !COUNTED_SCOPES.includes(scope)) continue;
+    byScope.set(scope, [...(byScope.get(scope) ?? []), countedRow(row as RejectionRow)]);
+  }
+  return (countedRows = byScope);
+}
+
+/** Counts a scope's units as the row's `count` says, and throws its rejection when the count is below `min` or above `max`. */
+function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[]): void {
+  const { min, max, key } = row.count!;
+  const roles = [...new Set(units.map(unitRole).filter((role) => role !== undefined))];
+  const found = key === "distinctRoles" ? roles.length : units.length;
+  if ((min !== undefined && found < min) || (max !== undefined && found > max)) {
+    throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(units, key === "distinctRoles" ? roles : []) ?? row.rejection);
+  }
+}
+
+/**
+ * The dispatcher by count: runs, in file order, every row with a rejection whose `count` names `scope`, over the
+ * scope's units as the site finds them (an island's own units, top level). A `{}` slot counts every unit;
+ * `distinctRoles` counts the distinct phrase roles among them (`unitRole`).
+ */
+export function enforceCount(scope: Scope, units: readonly Unit[]): void {
+  if (!COUNTED_SCOPES.includes(scope)) throw new Error(`enforceCount: the parser does not count over ${scope}`);
+  for (const row of rowsByCount().get(scope) ?? []) runCount(row, scope, units);
+}
+
+/** `enforceCount` with one row given whole, not by the grammar files (the tests' rows): it runs only when its count names `scope`. */
+export function readCountRow(row: ConstructionRow, scope: Scope, units: readonly Unit[]): void {
+  if (!row.rejection || !row.count) throw new Error(`grammar row ${row.id}: no row with a rejection and a count`);
+  const counted = countedRow(row as RejectionRow);
+  if (counted.count!.scope === scope) runCount(counted, scope, units);
+}
+
 /**
  * The rows the parser runs on each hook of a unit list, by id: they name no `at` (no `anywhere` site exists yet), so
  * this list stands in for one. A `placement` row rejects the hook its slots pick out; a `partner` row reads the unit
@@ -615,4 +692,41 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides): void {
     return;
   }
   if (!agree.same(before, after)) throw new ConstructionError(row.rejection, `${before.raw} ${placed.word.raw} ${after.raw}`);
+}
+
+/** A rule a row names as `predicate` over a scope's units: a test no count or slot field can state, kept as code under the row's id. */
+type UnitsPredicate = (units: readonly Unit[]) => boolean;
+
+/**
+ * Some unit, at any depth, is a binder: an `/h/` word or a join (a clause join, a `/ɡ/` join, a joined `/v/` or noun
+ * part, or an island inside a noun part that has one). No field says *at any depth* or names a binder.
+ */
+function islandHasBinder(units: readonly Unit[]): boolean {
+  return units.some((unit) => {
+    if (unit.kind === "h" || unit.kind === "clauseCoord") return true;
+    if (unit.kind === "island") return islandHasBinder(unit.island.units);
+    if (unit.kind === "vp") return unit.coord.parts.some((p) => p.join);
+    if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
+    if (unit.kind === "gCoord") return true;
+    if (unit.kind !== "np") return false;
+    return unit.coord.parts.some((p) => p.join || p.items.some((item) => item.kind === "island" && islandHasBinder(item.island.units)));
+  });
+}
+
+/** The named predicates over a scope's units, by the id a row's `predicate` gives: each says what the scope needs. */
+const UNITS_PREDICATES: Record<string, UnitsPredicate> = {
+  // An island needs a binder inside it (scope-islands.md#scope-islands).
+  islandHasBinder,
+};
+
+/**
+ * Runs a `predicate` row (by id) over a counted scope's units as the site finds them: the parser raises the row's
+ * rejection when its predicate does not hold. A missing row, rejection or registered predicate is a build error.
+ */
+export function enforceUnitsRow(id: string, scope: Scope, units: readonly Unit[]): void {
+  const row = rejectionRow(id, "predicate");
+  const predicate = row.predicate ? UNITS_PREDICATES[row.predicate] : undefined;
+  if (!predicate) throw new Error(`grammar row ${id}: no registered units predicate ${row.predicate}`);
+  if (!COUNTED_SCOPES.includes(scope)) throw new Error(`enforceUnitsRow: the parser has no units site over ${scope}`);
+  if (!predicate(units)) throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(units, []) ?? row.rejection);
 }

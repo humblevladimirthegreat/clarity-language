@@ -6,7 +6,10 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #fault: 2 overlay rows
+- #fault: 2 overlay rows, 7 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- fault.md
 -->
 
@@ -14,6 +17,21 @@ Inbound links: npm run page-refs -- fault.md
 
 ### Fault {#fault}
 <!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The three endings are the hinge's own set, not the settled-to-passing scale (`-l` fault, `-m` plain cause, `-r` one share). Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person: never `thahul blalazun`; fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Unsure whether there was fault → `thahum` (#when-unsure). Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/causation/because.ts)
+form thahul = because.fault | no job | set overlay.clauseHinge
+form thahur = because.share | no job | set overlay.clauseHinge
+row overlay.ahul.th | word | allowed
+  slot: th root ahul {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  also cites: fault.md#fault, because-and-iff.md#closed-hinges
+  accept: zazozon vudurul thahul blarl zalazun vezuyol.
+row overlay.ahur.th | word | allowed
+  slot: th root ahur {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  also cites: fault.md#fault, fault.md#fault
+  accept: zazozon vudurul thahur blarl zalazun vezuyol.
+-->
 
 English *because* names what made something happen without saying anyone did wrong, and *it was their fault* adds the blame. In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending. You know `thahum`, with `-m`, as the plain cause. With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others.
 

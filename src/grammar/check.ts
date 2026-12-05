@@ -165,7 +165,8 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
 
 /**
  * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
- * each scope in `SCOPES`, a count's key in `COUNT_KEYS`, a slot's kind and notKind in `WORD_KINDS`. `at` goes on a `placement` or
+ * each scope in `SCOPES`, a count's key in `COUNT_KEYS` (and the count gives a `min`, a `max` or both, `min` no
+ * higher than `max`), a slot's kind and notKind in `WORD_KINDS`. `at` goes on a `placement` or
  * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`, and its `when` a test on
  * the word or unit next to the row's word (adjacent), required or forbidden, since an optional one always holds (the
  * parser reads it before the word at a sited position, and after an opening hook: enforce-rows.ts). `slotsList` is on
@@ -198,6 +199,9 @@ function checkFields(row: ConstructionRow, add: Add): void {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
     checkSlot(row.count.slot, "count slot", inList, field);
+    const { min, max } = row.count;
+    if (min === undefined && max === undefined) field("count bounds nothing: give it a min, a max or both");
+    if (min !== undefined && max !== undefined && min > max) field(`count min ${min} is above its max ${max}`);
   }
   for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList, field);
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;

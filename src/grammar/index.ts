@@ -1,5 +1,7 @@
 // The grammar files the engines and the row check read, one per owning grammar page, or a family folder's files.
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
+import { grammar as causationBecause } from "./causation/because.js";
+import { grammar as causationCore } from "./causation/core.js";
 import { grammar as clauseCore } from "./clause/core.js";
 import { grammar as clauseModifiers } from "./clause/modifiers.js";
 import { grammar as compounds } from "./compounds.js";
@@ -44,6 +46,9 @@ import { grammar as speechFrames } from "./speech/frames.js";
 import { grammar as speechMoreTurns } from "./speech/more-turns.js";
 import { grammar as speechTone } from "./speech/tone.js";
 import { grammar as speechTurns } from "./speech/turns.js";
+import { grammar as spansCore } from "./spans/core.js";
+import { grammar as spansIslands } from "./spans/islands.js";
+import { grammar as spansWords } from "./spans/words.js";
 import type { GrammarFile } from "./types.js";
 
 export const GRAMMAR_FILES: readonly GrammarFile[] = [
@@ -90,5 +95,10 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   predicationReach,
   questionsCore,
   questionsPolar,
+  spansCore,
+  spansWords,
+  spansIslands,
+  causationCore,
+  causationBecause,
   fillAsk,
 ];

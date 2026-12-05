@@ -1,0 +1,269 @@
+// The rows of spans.md and span-nesting.md (the spans family): the span kinds, marks, slots and closing brackets;
+// what the engines do today (filled in P2 of grammar-tables-spans-causation).
+//
+// No slot picks a span: `kind` has no `writingSpan`, and no set part holds the word families, so the span tokens,
+// families and marks are `word` rows with no slot (as `tone.mark.*`). `classKeyOf` reads `token.writingSpan`,
+// `token.writingSpanSlot`, `npPackage.WritingSpan` and every `span.*` id as `wordFamily:writingSpan` (classes.ts).
+// `unit:writingSpan` (family `quote`) stays by hand in `FRAME_KEY_TABLE` (scope.ts): a `quote` family row would carry
+// a seat, order, boundary column and short-reply cell that nothing reads (run-state R1, Fields).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/spans/core.ts",
+  constructions: [
+    // ---- a span as one role of the outer sentence ----
+    {
+      id: "sentence.npPackage.WritingSpan",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "span", slot: {}, min: 1, max: 1 }],
+      },
+      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+        { anchor: "spans.md#writing", quote: "That span is a **cite**, and the whole of it fills one role: *said “…”* is built like *said something*, with the quote where the object goes." },
+      ],
+      accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel.", "zazozon d[zalazun vezuvel] vezuyol."],
+      reject: [],
+    },
+    // A cite `[…]` or an opaque `<…>` span is one token; an aside `(…)` is `token.writingSpanSlot`.
+    {
+      id: "token.writingSpan",
+      shape: "word",
+      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+        { anchor: "spans.md#loans", quote: "To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it." },
+      ],
+      accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel."],
+      reject: [],
+    },
+    {
+      id: "token.writingSpanSlot",
+      shape: "word",
+      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+        { anchor: "spans.md#asides-th", quote: "To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**." },
+      ],
+      accept: ["zazozon vezuvel th(odoze).", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zodozel g(gerulol) vowurol."],
+      reject: [],
+    },
+    {
+      id: "word.family.writingSpan",
+      shape: "word",
+      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+        { anchor: "spans.md#spans", quote: "Ageben sets such a part apart as a **span**: a role letter, then a pair of brackets around the words." },
+      ],
+      accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel.", "zazozon vezuvel th(odoze)."],
+      reject: [],
+    },
+    // Every span word is listed with this reading; `lexReading:unknown` has no classification-table row, so no `reads`.
+    {
+      id: "word.reading.unknown",
+      shape: "word",
+      status: "allowed",
+      cite: { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+      accept: ["zazozon d[azozon] vezuyol.", "zazozon vezuvel th(odoze)."],
+      reject: [],
+    },
+
+    // ---- the marks before the bracket (`~` approximate, `@` proper); no parser set holds them ----
+    {
+      id: "span.mark.~",
+      shape: "word",
+      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+        { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
+        { anchor: "spans.md#exact-approximate-proper", quote: "`~` makes an **approximate** quote, for when you aren’t sure of every word." },
+        { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
+      ],
+      accept: ["zalazun d~[zazozon vozuyel] varuyol.", "zahelan d~@[onuren alazun] vozuyel.", "zazozon d@~[onuren alazun] vayebel.", "zazozon d~<kimchi> vayebel."],
+      reject: [],
+    },
+    {
+      id: "span.mark.@",
+      shape: "word",
+      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
+        { anchor: "spans.md#exact-approximate-proper", quote: "The two marks are `~` for wording you recall only roughly and `@` for the title of a work." },
+        { anchor: "spans.md#loans", quote: "No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:" },
+      ],
+      accept: ["zahelan d@[onuren alazun] vozuyel.", "zahelan d~@[onuren alazun] vozuyel.", "zazozon d@<Sam> vayebel."],
+      reject: [],
+    },
+
+    // ---- an opaque span: a loan or foreign spelling ----
+    {
+      id: "word.family.foreign",
+      shape: "word",
+      reads: { class: "label", classKey: "wordFamily:foreign" },
+      status: "allowed",
+      cite: { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
+      accept: ["zazozon d<kimchi> vayebel.", "zazozon d@<Sam> vayebel."],
+      reject: [],
+    },
+
+    // ---- which letter a span goes under (`enforceSpanSlot`, enforce-word.ts) ----
+    // The `word-slots.csv` rows `aside span` and `cite, mention or opaque span`, one row each. No slot field tells an
+    // aside from a cite, so the site picks the row by the span's bracket. A span under `/y/` is `ySpanType`'s; an aside
+    // under `/x/` mid-sentence fails `linkerMidSentence` first.
+    {
+      id: "spanSlot.aside",
+      shape: "word",
+      rejection: "spanSlot",
+      slots: [{ letters: ["th", "g", "w", "h"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#pos", quote: "An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
+        { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
+        { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
+      ],
+      accept: ["zazozon vowurol th(zemem gelazem).", "zodozel g(gerulol) vowurol.", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zazozon vowurol h(hugowul)."],
+      reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
+    },
+    {
+      id: "spanSlot.cite",
+      shape: "word",
+      rejection: "spanSlot",
+      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "w", "x"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`." },
+        { anchor: "spans.md#pos", quote: "A span can fill any role a word can, not only the object." },
+        { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
+        { anchor: "span-nesting.md#nesting", quote: "The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>." },
+      ],
+      accept: [
+        "zazozon d[azozon] vezuyol.",
+        "z@<Sam> vezuyol.",
+        "zazozon b@<Sam> vezuyol.",
+        "yul zalazun v[vezohul].",
+        "zodozel g<rouge> vowurol.",
+        "zazozon vowurol h<allegro>.",
+        "zazozon vowurol w<molto> hugowul.",
+        "x[odoze] zalen gamezem.",
+        "zazozon d[ z<abc> vezuvel ] vezuyol.",
+        "zazozon d~[ d<abc> vayebel ] vezuyol.",
+      ],
+      reject: ["zazozon vezuvel th[odoze].", "zazozon vezuvel th<abc>.", "zazozon vezuvel glegol th[odoze]."],
+    },
+    // § Spans: the hand entries' spellings, `open`.
+    {
+      id: "reserved.spanSlot",
+      shape: "word",
+      rejection: "spanSlot",
+      predicate: "enforceSpanSlot",
+      status: "open",
+      note: "An aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`), or a cite, opaque or mention under `/th/` (`th[…]`): an aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word.",
+      advice: "Put an aside under `/th/`, `/ɡ/`, `/w/` or `/h/`, and a quoted or foreign phrase in a role slot, an aside or a `/y/` interjection.",
+      cite: { anchor: "spans.md#pos", quote: "A cite or an opaque span goes under every letter except `/th/`." },
+      accept: [],
+      reject: [
+        "zazozon d(zalazun vezuvel) vayebel.",
+        "z(odoze) vezuvel.",
+        "zazozon b(odoze) dodozel vayebel.",
+        "zazozon v(odoze).",
+        "zazozon vezuvel th[odoze].",
+        "zazozon vezuvel th<abc>.",
+        "zazozon vezuvel glegol th[odoze].",
+      ],
+    },
+    {
+      // At the sentence start; mid-sentence (`zazozon x(odoze) vezuvel.`) `linkerMidSentence` comes first.
+      id: "reserved.spanSlotTopicAside",
+      shape: "word",
+      rejection: "spanSlot",
+      predicate: "enforceSpanSlot",
+      status: "open",
+      note: "An aside under `/x/` (`x(…)`): an aside comments and sets no topic.",
+      advice: "Set a topic with a cite or opaque span (`x[odoze]`), not an aside.",
+      cite: { anchor: "spans.md#pos", quote: "An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`." },
+      accept: ["x[odoze] zalen gamezem."],
+      reject: ["x(odoze) zazozon vezuvel."],
+    },
+    {
+      // The word grammar gives no word for `d[=]`.
+      id: "reserved.spanResume",
+      shape: "word",
+      noWord: true,
+      status: "open",
+      note: "A span resume (`d[=]`): the shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`).",
+      advice: "Resume a span with a role pointer, as any noun (`dwuder`).",
+      site: "spans.md#pos",
+      accept: [],
+      reject: ["zazozon d[=] vayebel."],
+    },
+
+    // ---- a span under `/y/` (`enforceWord`, enforce-word.ts: a `/y/` span whose bracket is `(`) ----
+    // The mention `glegol y[odoze].` fails `turnWordModifier` first, not this id (run-state R1, Differences).
+    {
+      id: "ySpanType",
+      shape: "predicate",
+      rejection: "ySpanType",
+      predicate: "enforceWord",
+      status: "open",
+      note: "A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.",
+      advice: "Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).",
+      cite: [
+        { anchor: "spans.md#y-spans", quote: "Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command)." },
+        { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
+      ],
+      accept: ["y<Wow>.", "y[odoze].", "y@[azozon alazun]."],
+      reject: ["y(odoze).", "y(zalazun vezuvel).", { text: "glegol y[odoze].", rejection: "turnWordModifier" }],
+    },
+
+    // ---- the close-all `|` (`enforceSpanClosers`, enforce.ts: on the text, before any word exists) ----
+    {
+      id: "closedSpanBracket",
+      shape: "predicate",
+      rejection: "closedSpanBracket",
+      predicate: "enforceSpanClosers",
+      status: "allowed",
+      cite: [
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "**`|`** closes every span still open around it at once, so you don't have to write one closing bracket for each." },
+        { anchor: "span-nesting.md#closing-and-nesting-spans", quote: "Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once." },
+      ],
+      accept: ["zazozon d[azozon th(hugowul |] vezuyol.", "zazozon d[abezum#|] vezuyol.", "zazozon d[azozon th(hugowul)] vezuyol."],
+      reject: ["zazozon d[azozon th(hugowul |]) vezuyol."],
+    },
+  ],
+  prose: {
+    judged: ["spans.md", "span-nesting.md"],
+    noise: [
+      { anchor: "spans.md#spans", quote: "A span exists only in writing: there’s no spoken word for its opening or closing bracket.", why: "how a span is said; no form is ruled out" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "English shows how closely a quote follows the original with extra words, such as *something like “…”* when you aren’t sure of every word.", why: "*every* is about English; no form is ruled out" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "When you give only the meaning, in your own words, don’t quote at all.", why: "advice to use a dependent clause (`darl`) instead; no form is ruled out" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "A work or a person with a one-word name needs no span.", why: "advice: `d@[onuren]` parses, and the page names it a usage choice; no form is ruled out" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "The span still names the work, so use the pair when you remember its title only roughly.", why: "when to use `~@` (`span.mark.~`, `span.mark.@`); no form is ruled out" },
+      { anchor: "spans.md#loans", quote: "When the lexicon already has a matching root, write the ordinary word, not a span: *Azozon saw a cat* is `zazozon dogozel vayebel.`, with no span around an English *cat*.", why: "advice on choosing a root over a loan; no form is ruled out" },
+      { anchor: "spans.md#loans", quote: "On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either.", why: "a citation form outside a sentence, which the sentence grammar does not parse; no sentence form is ruled out" },
+      { anchor: "spans.md#loans", quote: "The span is still correct anywhere else, only less usual.", why: "a usage convention (respelling a name); no form is ruled out" },
+      { anchor: "spans.md#asides-th", quote: "A one-word comment needs no aside.", why: "advice: `zazozon vowurol h(hugowul).` parses (`spanSlot.aside`); no form is ruled out" },
+      { anchor: "spans.md#beginner-pick-one", quote: "What was said is the object, so it is a cite in `/d/`; an aside only comments on the sentence. :::", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Only one span is open here, so that one is what `|` closes.", why: "the reading of one example (`d[abezum#|]`, a `closedSpanBracket` witness); no form is ruled out" },
+      { anchor: "span-nesting.md#advanced-english-to-ageben", quote: "*Ahelan said “flaw…”* (the quote trails off; close every open bracket at once)", why: "a practice prompt; no form is ruled out" },
+      { anchor: "span-nesting.md#advanced-what-changes", quote: "Both quotes trail off; with **`|`**, the closer also shuts every span still open. :::", why: "a practice answer; the rule is `closedSpanBracket`" },
+    ],
+    pending: [
+      { anchor: "spans.md#exact-approximate-proper", quote: "With no mark, you claim the **exact** words as they were said.", why: "a reading of the bare span: the solver leaves every turn with a span (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#exact-approximate-proper", quote: "You claim its whole meaning, and its words only roughly.", why: "a reading of `~`: the solver leaves every turn with a span (`noRow unit:writingSpan`), so no row reads it" },
+      { anchor: "spans.md#loans", quote: "Write no letter after the closing `>`.", why: "`zazozon d<kimchi>l vayebel.` fails in the word grammar with no rejection id, so no row can name it" },
+      { anchor: "spans.md#loans", quote: "Ageben letters outside the brackets are always [lowercase](phonology.md).", why: "the engine accepts `zazozon D<kimchi> vayebel.` (run-state R1, Differences)" },
+      { anchor: "spans.md#asides-th", quote: "Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:", why: "a reading of a `w(…)` aside: the solver leaves the turn (`noRow unit:writingSpan`), so no row reads it" },
+    ],
+  },
+} satisfies GrammarFile;

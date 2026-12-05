@@ -6,7 +6,7 @@ import { enforceRetiredWord } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
-import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
+import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
@@ -196,18 +196,15 @@ function tokenWord(token: IToken | undefined): LexWord | undefined {
 }
 
 /**
- * Which slots a span fence fills (spans.md#pos): an aside only under `/th/`, `/ɡ/` (and `gl-`), `/w/`,
+ * Which slots a span fence fills (spans.md#pos, rows `spanSlot.aside` and `spanSlot.cite`): an aside only under `/th/`, `/ɡ/` (and `gl-`), `/w/`,
  * or `/h/`; a cite, mention or opaque in a content slot or `/w/` (never `/th/`) or as an `/x/` topic word.
  * An aside resume (`dexur`) may recast the aside into another slot.
  */
-function enforceSpanSlot(word: LexWord, slots: WordSlots): void {
+function enforceSpanSlot(word: LexWord, tables: ClassifyTables): void {
   const family = word.family;
   if (family.kind !== "writingSpan" || word.pos === "y" || !word.pos) return;
-  if (word.pos === "x") {
-    if (!isTopicSpan(word)) throw new ConstructionError("spanSlot", word.raw);
-    return;
-  }
-  if (!slotAllows(slots, family.bracket === "(" ? "aside span" : "cite, mention or opaque span", word.pos)) throw new ConstructionError("spanSlot", word.raw);
+  // No slot field tells an aside from a cite, so the site picks the row by the span's bracket.
+  enforceWordRow(family.bracket === "(" ? "spanSlot.aside" : "spanSlot.cite", word, tables);
 }
 
 /** **-ln** and span `^@` name one thing a name applies to: a noun slot, an `/x/` topic, a `/y/` call, or a citation only (proper-names.md#name-instance--ln). */
@@ -325,7 +322,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (word.pos === "y") {
     if (family.kind === "writingSpan" && family.bracket === "(") throw new ConstructionError("ySpanType", word.raw);
   }
-  enforceSpanSlot(word, slots);
+  enforceSpanSlot(word, tables);
   enforceNameInstance(word, slots);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
   enforceWordRow("stackedJoinResume", word, tables);

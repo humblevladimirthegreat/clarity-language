@@ -4,7 +4,10 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #mechanism: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #cause-sitting: 1 grammar row cite (src/grammar/)
+- #mechanism: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #make: 2 grammar row cites (src/grammar/)
+- #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- cause.md
 -->
 
@@ -14,6 +17,20 @@ English *makes it happen* can name how a result comes about or the one who makes
 
 ### What makes it happen {#mechanism}
 <!-- Agent summary: CAUSE = root `ewo` as a stance word. `thewom` right before a hinge: the hinge still names the condition (its `bl-` word), and CAUSE says that condition is how the result is produced (the mechanism). Contrast: `zalazun vobuvul thahum blavulul.` (fire named as the reason; plain `thahum` leaves the mechanism unstated) vs `zalazun vobuvul thewom thahum blavulul.` (fire is what makes Alazun pour). English *habit* / *triggered by*, when the trigger is how the act is produced = this same stack: trigger in the hinge's `/b/`, verb stays the ordinary act; `thahum` = trigger claimed as a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = not claimed (`zazozon vowurol thewom thohem blerulal.`). ≠ `hual` *always* (the act holds at every time, no trigger: `zazozon vowurol hual.`); ≠ `herulal hal` *only when it rains* (when the walking counts, not that rain produces it: `zazozon vowurol herulal hal.`). `wewom` right before an adjective → CAUSE applies only to that adjective: the mechanism produces that one property (`zazozon wewom gelunem vowurol.`). Plain words: `zewol` a machine, `vewol` to operate / engage. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/causation/core.ts)
+form thewom / wewom = CAUSE | no job | set overlay.cause
+row overlay.ewom.th | word | allowed
+  slot: th root ewom {overlay.cause}
+  reads: frame:hinge | family hinge | reach clause | key overlay:cause:th
+  also cites: cause.md#make, cause.md#cause-sitting
+  accept: zalazun vobuvul thewom thahum blavulul.
+row overlay.ewom.w | word | allowed
+  slot: w root ewom {overlay.cause}
+  reads: frame:hinge | family hinge | reach adjective | key overlay:cause:w
+  also cites: cause.md#mechanism
+  accept: zazozon wewom gelunem vowurol.
+-->
 
 English *that is what makes it happen* says more than that a condition holds: it also says how the result comes about (the mechanism). You already have the condition from a [hinge](/dependents#hinges), the word that names the link: `thahum` for *because*, `thohem` for *if*. To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge. The hinge still names the condition, and CAUSE says that condition is how the result is produced. (cue: same root as `ewol` *machine*: a machine is how a result gets produced)
 

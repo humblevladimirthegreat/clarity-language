@@ -401,6 +401,10 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 - **closed ([D-82](design-decisions.md)):** For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`). Spellings: `xarl`, `xorl`, `xerl`, `xurl`, `xarm`, `xorm`, `xerm`, `xurm`; parser: `standInClause`. Row `standInClause`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows causation -->
+- **open:** Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`; parser: `hingeStack`. Row `hingeStack`.
+<!-- /generated -->
+
 - **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`.
 - **open:** **-x** on a stand-in. A stand-in stands for what a sentence says, which is not a group.
 - **closed (D-64):** a letterless same-role `ovam` (`zazozon ovam vowurol.`). Purpose is `thovam`.
@@ -441,18 +445,24 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **open:** The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one. End the check-back with a period (`zazozon vowurol. yol yael.`). Spellings: `yol yael zazozon vowurol.`, `yel yaol zazozon vowurol.`, `zazozon vowurol. yel yael zazozon vowurol.`; parser: `checkBackBody`. Row `checkBackBody`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows spans -->
+- **open:** A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts. Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`). Spellings: `y(odoze).`, `y(zalazun vezuvel).`, `glegol y[odoze].`; parser: `ySpanType`, `turnWordModifier`. Row `ySpanType`.
+<!-- /generated -->
+
 - **closed (D-59):** a third opening act word (`yul yul yul`).
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
 - **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
-- **open:** a mention or an aside under `/y/` (`ySpanType`). A mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
 
 ## Spans
 
 Source: [spans.md](/spans)
 
-- **open:** an aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`); a cite, opaque or mention under `/th/` (`th[…]`). An aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word: a foreign phrase goes in an aside or a `/y/` interjection. Parser: `spanSlot`.
-- **open:** an aside under `/x/` (`x(…)`). An aside comments and sets no topic. Parser: `spanSlot`.
-- **open:** a span resume (`d[=]`). The shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`).
+<!-- generated:unassigned-rows spans -->
+- **open:** An aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`), or a cite, opaque or mention under `/th/` (`th[…]`): an aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word. Put an aside under `/th/`, `/ɡ/`, `/w/` or `/h/`, and a quoted or foreign phrase in a role slot, an aside or a `/y/` interjection. Spellings: `zazozon d(zalazun vezuvel) vayebel.`, `z(odoze) vezuvel.`, `zazozon b(odoze) dodozel vayebel.`, `zazozon v(odoze).`, `zazozon vezuvel th[odoze].`, `zazozon vezuvel th<abc>.`, `zazozon vezuvel glegol th[odoze].`; parser: `spanSlot`. Row `reserved.spanSlot`.
+- **open:** An aside under `/x/` (`x(…)`): an aside comments and sets no topic. Set a topic with a cite or opaque span (`x[odoze]`), not an aside. Spellings: `x(odoze) zazozon vezuvel.`; parser: `spanSlot`. Row `reserved.spanSlotTopicAside`.
+- **open:** A span resume (`d[=]`): the shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`). Resume a span with a role pointer, as any noun (`dwuder`). Spellings: `zazozon d[=] vayebel.`; parser: no word. Row `reserved.spanResume`.
+<!-- /generated -->
+
 - **open:** a resume pronoun for a span in a `/v/` slot (`v[vezohul]`). A verb span echoes wording, so there is no stem to resume.
 
 ## Values and sakes
@@ -491,6 +501,10 @@ Source: [clause.md](/clause)
 - **closed ([D-65](design-decisions.md)):** A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`). Spellings: `zazozon vowurol azozol.`; parser: `citationInClause`. Row `citationInClause`.
 - **closed ([D-65](design-decisions.md)):** A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`). Spellings: `azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`; parser: `citationFragmentOnePhrase`. Row `citationFragmentOnePhrase`.
 - **open:** A request needs one action, and a bare noun does not name it. Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`. Spellings: `yol azozon.`; parser: `citationTurn`. Row `citationTurn`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows spans -->
+- **open:** A `}` with no `{` before it: the page teaches braces only as a pair. Put a `{` before the chunk the `}` closes, or drop the `}`. Spellings: `zazozon hogugem zodozel } vayebel.`, `zazozon { hogugem dodozel } vayebel } .`; parser: `islandStrayClose`. Row `islandStrayClose`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows fill-ask -->

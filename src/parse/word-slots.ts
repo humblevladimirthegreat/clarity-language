@@ -27,8 +27,6 @@ export const SLOT_FEATURES = [
   "hook prefix",
   "hooked join",
   "ability",
-  "aside span",
-  "cite, mention or opaque span",
   "name instance -ln",
   "unpicked marker host",
 ] as const;

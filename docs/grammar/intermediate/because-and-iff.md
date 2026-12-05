@@ -4,8 +4,12 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #choosing-a-hinge: 1 rejection, 2 overlay rows, 2 canonical choices, 1 grammar row cite (src/grammar/)
-- #closed-hinges: 8 overlay rows, 1 interpreter row, 1 interpreter class
+- #because-and-iff: 1 grammar row cite (src/grammar/)
+- #choosing-a-hinge: 1 rejection, 2 overlay rows, 2 canonical choices, 14 grammar row cites (src/grammar/)
+- #closed-hinges: 8 overlay rows, 1 interpreter row, 1 interpreter class, 19 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 8 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 5 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- because-and-iff.md
 -->
 
@@ -15,6 +19,26 @@ English *if*, *only if*, *if and only if*, and *because* each tie an outcome to 
 
 ### Choosing the hinge {#choosing-a-hinge}
 <!-- Agent summary: choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact. `thohem` *if* = enough, not claimed. `thahum` *because* = enough, claimed as the reason. `thebem` *only if* = needed, not claimed. `thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum` (`zazozon vowurol thebem thahum blerulal.`; without `thahum`, `zazozon vowurol thebem blerulal.` leaves the rain open). `thewum` *if and only if* = both ways, not claimed. All end `-m`: `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`). `gebem gahum` is one hinge sharing the `bl-` word after `gahum`: with no verb the pair is the predicate (`zerulal gebem gahum blugalal.` = there is rain only because there are clouds). Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason). Several conditions → a join in `/b/` (`thohem blugalal blozulal baem`). Plain words keep ordinary endings (`zahul` a wall, `zewum` reciprocity). Noun after a condition hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place. A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence: `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason. Fact as the reason, outcome only possible → hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`). *If and only if* also = `thohel` / `thebel` (hinge closed with `-l`); `thewum` says both ways in one word. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/causation/because.ts)
+form gahum = because | no job | set overlay.clauseHinge
+form gewum = iff | no job | set overlay.clauseHinge
+row overlay.ahum.g | word | allowed
+  slot: g root ahum {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  also cites: because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge
+  accept: zerulal gahum blugalal.
+row overlay.ewum.g | word | allowed
+  slot: g root ewum {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  accept: zerulal gewum blugalal.
+row hingeStack | predicate | open | rejects hingeStack
+  predicate: enforceHostedStandIn (kept as code)
+  note: Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet.
+  advice: Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*).
+  accept: zazozon vowurol thebem thahum blarl zalazun vezuvel.
+  reject: zazozon vowurol thahum thebem blarl zalazun vezuvel.
+-->
 
 Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*. The table sets them side by side and adds *only because*. To pick one, ask two questions. Which way does the link run: is the condition enough for the outcome, does the outcome need it, or both? And do you claim that the condition is a fact?
 
@@ -150,6 +174,50 @@ With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds e
 
 ### Closed hinges {#closed-hinges}
 <!-- Agent summary: a hinge takes a B (the `/b/` word after it) as a hook does, so the hook endings apply: `-m` = room for more than B, `-l` = B is the whole of it. A closed hinge keeps its own reading and adds *and B is the only one*; use `-l` to rule the other conditions out in the same word; unsure whether B is the only one → keep `-m` (knowing.md#when-unsure). `thohel` = B is enough and the only route = *if and only if* (`zazozon vowurol thohel blarl zalazun vezuvel.`; `thohem` leaves other routes open). `herol` = during B and at no other time, *only while* / *as long as* (`zazozon vowurol herol blozulul.` vs `zazozon vowurol herom blozulul.` = *while*, other times left open). `thebel` = B is needed and the only requirement = *all it takes is B*, so also *if and only if* (`thebem`: other things may be needed too). `thoval` = B is the whole aim, *only so that* / *just so that* (`thovam` = *so that*). `/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`). Closing *if* → *if and only if*; for *only if* keep `thebem`. Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first. Exception: `thahul` keeps its fault reading, so *only because* stays `thebem thahum`. No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 8 (src/grammar/causation/because.ts)
+form thohel / gohel = iff.enough | no job | set overlay.clauseHinge
+form thebel / gebel = iff.needed | no job | set overlay.clauseHinge
+form thoval / goval = so-that.only | no job | set overlay.clauseHinge
+form herol / gerol = while.only | no job | set overlay.clauseHinge
+row overlay.ohel.th | word | allowed
+  slot: th root ohel {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  also cites: because-and-iff.md#closed-hinges
+  accept: zazozon vowurol thohel blarl zalazun vezuvel.
+row overlay.ohel.g | word | allowed
+  slot: g root ohel {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  accept: zerulal gohel blugalal.
+row overlay.ebel.th | word | allowed
+  slot: th root ebel {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  also cites: because-and-iff.md#closed-hinges
+  accept: zazozon vowurol thebel blarl zalazun vezuvel.
+row overlay.ebel.g | word | allowed
+  slot: g root ebel {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  accept: zerulal gebel blugalal.
+row overlay.oval.th | word | allowed
+  slot: th root oval {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  also cites: because-and-iff.md#closed-hinges
+  accept: zazozon vowurol thoval blarl zalazun vezuvel.
+row overlay.oval.g | word | allowed
+  slot: g root oval {overlay.clauseHinge}
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  accept: zalazun goval blugalal.
+row overlay.erol.h | word | allowed
+  slot: h root erol {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:while.only
+  also cites: because-and-iff.md#closed-hinges
+  accept: zazozon vowurol herol blozulul.
+row overlay.erol.g | word | allowed
+  slot: g root erol {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:while.only
+  also cites: because-and-iff.md#closed-hinges
+  accept: zalazun dowurol gerol blozulul vayebel.
+-->
 
 A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-and-open-endings) of hooks apply to hinges too. `-m` leaves room for more than B, and `-l` says B is the whole of it. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Use `-l` when you want to rule the other conditions out in the same word, and keep `-m` when you're not sure B is the only one ([when unsure](/knowing#when-unsure)).
 

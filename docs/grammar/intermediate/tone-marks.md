@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 5 boundary cells, 1 canonical choice, 37 grammar row cites (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 5 boundary cells, 1 canonical choice, 38 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
@@ -88,6 +88,13 @@ row reserved.newToneMark | word | open
   note: A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation.
   advice: Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation.
   no spelling: the rule rejects a shape, so the row has no witness
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/spans/islands.ts)
+row tone.scope.island | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: scope-islands.md#scope-islands
+  accept: zazozon !{ hogugem zodozel gerulol } vayebel.
 -->
 
 When you speak, your voice shows how you feel and which word you stress, and English writing has only *!* and italics for that. In Ageben you write a **tone mark** in front of a word or a sentence to show that voice.

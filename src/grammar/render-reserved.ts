@@ -116,6 +116,10 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "questions|questions.md#polar-particle": "Turn words (`/y/`)",
   "questions|polar-inventory.md#check-backs": "Turn words (`/y/`)",
   "fill-ask|fill-ask-jobs.md#short-replies": "Role-letter structure",
+  "spans|spans.md#pos": "Spans",
+  "spans|spans.md#y-spans": "Turn words (`/y/`)",
+  "spans|scope-islands.md#scope-islands": "Role-letter structure",
+  "causation|because-and-iff.md#choosing-a-hinge": "Stand-ins and dependents",
 };
 
 /** One reservation row as the page shows it. */
