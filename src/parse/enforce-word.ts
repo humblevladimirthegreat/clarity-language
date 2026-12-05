@@ -301,6 +301,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);
   enforceWordRow("retiredNotYet", word, tables);
+  enforceWordRow("retiredIntentionRoot", word, tables);
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem, tables);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
@@ -350,23 +351,20 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
     if (family.leftRoots.some((root) => arrowRoots().has(root))) throw new ConstructionError("labelReachArrow", word.raw);
     if (word.ending === "n" && family.leftRoots.some((root) => rolePronounRoots().has(root))) throw new ConstructionError("labelReachStem", word.raw);
   }
+  // A role compound (roles.md#saying-someone-does-it): an overlay word skips the check. The row `roleCompoundSlot` gives
+  // its slots; on `/h/` only a slot part `z d b` acts as one, which no slot field holds, so that test stays code.
   if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
-    const callEnding = word.ending === "n" || word.ending === "r";
-    const actingAs = word.pos === "h" && !!family.part && SLOT_PARTS.has(family.part);
-    if (
-      word.pos &&
-      (!slotAllows(slots, "role compound", word.pos) || (word.pos === "y" && !callEnding) || (word.pos === "h" && !actingAs))
-    ) {
-      throw new ConstructionError("roleCompoundSlot", word.raw);
-    }
+    if (word.pos) enforceWordRow("roleCompoundSlot", word, tables);
+    if (word.pos === "h" && !(family.part && SLOT_PARTS.has(family.part))) throw new ConstructionError("roleCompoundSlot", word.raw);
     if (word.ending === "n" && (family.rightRoots ?? []).some((root) => rolePronounRoots().has(root))) {
       throw new ConstructionError("roleCompoundStem", word.raw);
     }
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos) enforceWordRow("hookPrefixSlot", word, tables);
+  // An ability word on the row `abilitySlot`'s letters; the hostless ability root goes anywhere (can-and-cant.md#can-xa).
   if (family.kind === "x" && family.xFamily === "ability" && word.reading === "ability" && word.pos) {
     const hostless = tables.hostlessAbilityRoot !== null && family.leftRoots[0] === tables.hostlessAbilityRoot;
-    if (!slotAllows(slots, "ability", word.pos) && !hostless) throw new ConstructionError("abilitySlot", word.raw);
+    if (!hostless) enforceWordRow("abilitySlot", word, tables);
   }
 }
 
