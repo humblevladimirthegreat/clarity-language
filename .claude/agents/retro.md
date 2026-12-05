@@ -44,7 +44,7 @@ You start without `AGENTS.md`; these are the parts of it a retro uses.
 ## Write
 
 - For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix: a tool or its flags, a hook, a procedure page, an agent file, or the wording of a brief. Check that the file you name exists and that the fix is not already in place.
-- With no finding and no watch line other than `not exercised`, write nothing and return *no findings*.
+- With no finding and no watch line other than `not exercised`, write no idea file and return *no findings*.
 - Otherwise write one file, `docs/backlog/ideas/optimization/tips-from_<plan filename>` (with `-2`, `-3` before `.md` if that exists), in the idea format, with these sections:
   1. **Problem**: one entry per finding, token findings first, then time findings, each group most costly first (a finding with both goes in the group where it costs more): the cause, each place it happened (phase, agent, call numbers), its total cost in tokens or minutes, roughly what it should have cost, and why.
   2. **Sketch**: the fix for each, naming the file it would touch, with its confidence (high, medium or low) and a **Tier:** line, by the tiers in `docs/meta/procedures/optimizations.md`:
@@ -54,8 +54,9 @@ You start without `AGENTS.md`; these are the parts of it a retro uses.
      - `**Tier:** opportunity: <cause key>, <cost per run>`, with a stable kebab-case cause key (an open opportunity's key from *Measure* step 7 when it is the same cause) and the cause's cost per run, in weighted tokens, critical-path minutes or both
   3. **Open questions**: where a fix has more than one shape, with a recommendation and its confidence.
   4. **Ledger watch** (`## Ledger watch`): one line per open entry from *Measure* step 7, `OPT-NNN: <verdict>, <evidence>`, the evidence in a few words with its numbers (fires, calls, tokens or minutes, and the units or workers). With watch lines and no finding, leave out the other three sections.
+- Follow-ups: a small fix that is not about cost, which the run's reports or transcripts name and nobody made (a dead link, a stale name, a test failing in the baseline), and which `docs/backlog/follow-ups.md` does not list yet: append it as one item at the end of that file's `## Items`, in the shape the file's top describes, with `(retro of <plan filename>)` as where it was found. Do this even with no finding.
 - Edit no other file, including the procedure pages and agent files your fixes would change, and `docs/meta/optimization-ledger.md`: the `optimization-applier` applies the `unattended` fixes and records the watch lines, and the rest wait for the user.
-- Commit only that file: `git add <file>` and `git commit -m "retro of <plan filename> [skip-cd]" -- <file>`, ending the message with the attribution lines the session gives you, if any.
+- Commit only those files: `git add <files>` and `git commit -m "retro of <plan filename> [skip-cd]" -- <files>`, ending the message with the attribution lines the session gives you, if any.
 
 ## Report
 
@@ -63,5 +64,6 @@ At most about 100 words:
 
 - File: its path and the commit hash, or *no findings*
 - Findings: one line each, in the file's order, with the avoidable cost in tokens or minutes and its tier
+- Follow-ups: how many items you added to `follow-ups.md`, or none
 - Watch: the count of each verdict, such as *2 helped, 1 no effect, 0 harm, 3 not exercised, 0 promote*, or *no open entries*
 - Inefficient: anything wasteful in your own run, or none

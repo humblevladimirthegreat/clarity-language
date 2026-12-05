@@ -64,4 +64,5 @@ Use the format the brief asks for. If it gives none, report in at most 10 lines.
 - Skipped: item, reason, and any open decision (problem, options, your recommendation with its confidence: high, medium or low)
 - Left: steps not done, if you stopped early
 - Read: when you stopped early, the file ranges you read and the facts you found there, one line each, at most about 10; a continuation's brief copies them
+- Follow-ups: small fixes outside your brief that you noticed and left alone (a dead link, a stale name, a page that disagrees with the code, a tooling bug), one line each with file and line, or none
 - Inefficient: anything wasteful in your run, or none

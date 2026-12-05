@@ -5,6 +5,7 @@
  * refill story's id, frontmatter and plan. It imports only types from `backlog.ts`, which calls it; no CLI.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import type { Backlog, Story, StoryAudit, StoryFront, StoryState } from "./backlog.ts";
 import { storyStateFile } from "./plan-paths.ts";
@@ -19,6 +20,8 @@ export type Standing = {
   review: number;
   /** The back-off in days after a refill that wrote no story. */
   backOff: number;
+  /** The repo-relative file of the **Source:** line, whose `## Items` the refill reads; absent when the epic names none. */
+  source?: string;
 };
 
 /** One row of the `## Kinds` table: the kind, its tier, and the rules a story of that kind must meet to run unattended. */
@@ -45,12 +48,13 @@ export function setsPriorityByRule(subject: string): boolean {
 }
 
 const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+),\s*auto\s+(\d+),\s*review\s+(\d+),\s*back-off\s+(\d+)\s*$/m;
+const SOURCE_LINE = /^\*\*Source:\*\*\s*`([^`]+)`/m;
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /**
- * The **Standing:** line's numbers of an epic's text; null when it has no such line, or one that does not parse. Only the
- * header counts (the lines before the first `## ` heading, outside code fences), so a page that shows the line as an
- * example is not a standing epic.
+ * The **Standing:** line's numbers of an epic's text, and the file of its **Source:** line when it has one; null when it
+ * has no **Standing:** line, or one that does not parse. Only the header counts (the lines before the first `## `
+ * heading, outside code fences), so a page that shows the line as an example is not a standing epic.
  */
 export function epicStanding(text: string): Standing | null {
   const header: string[] = [];
@@ -61,7 +65,16 @@ export function epicStanding(text: string): Standing | null {
     else if (!fenced) header.push(line);
   }
   const m = header.join("\n").match(STANDING_LINE);
-  return m ? { stories: Number(m[1]), auto: Number(m[2]), review: Number(m[3]), backOff: Number(m[4]) } : null;
+  if (!m) return null;
+  const source = header.join("\n").match(SOURCE_LINE)?.[1];
+  return { stories: Number(m[1]), auto: Number(m[2]), review: Number(m[3]), backOff: Number(m[4]), ...(source ? { source } : {}) };
+}
+
+/** How many items the `## Items` section of source file `source` (repo-relative, under `root`) holds: its `- ` bullets; 0 when the file or the section is missing. */
+export function sourceItems(root: string, source: string): number {
+  const file = join(root, source);
+  if (!existsSync(file)) return 0;
+  return (h2Section(readFileSync(file, "utf8"), "Items") ?? []).filter((line) => /^- \S/.test(line)).length;
 }
 
 /** The lines of section `## title` of a text, up to the next `## ` heading; null when it has none. */
@@ -139,6 +152,7 @@ export function refillDue(backlog: Backlog, epic: string, standing: Standing): R
   const open = epicStories(backlog, epic).find((s) => s.kind === REFILL_KIND && s.status !== "done");
   if (open) return { due: false, awaiting, reason: `refill ${open.id} open (${open.status})` };
   if (awaiting >= standing.review) return { due: false, awaiting, reason: `review pile full (${awaiting} awaiting review, cap ${standing.review})` };
+  if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return { due: false, awaiting, reason: `no items in ${standing.source}` };
   const wait = backOffUntil(backlog, epic, standing);
   if (wait && backlog.today < wait.until) return { due: false, awaiting, reason: `back-off until ${wait.until} (${wait.empty} empty refill${wait.empty === 1 ? "" : "s"})` };
   return { due: true, awaiting };

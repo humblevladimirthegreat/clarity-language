@@ -148,14 +148,14 @@ A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its ow
 **Design authority:** none (code and tooling only; output unchanged)
 ```
 
-The **Standing:** line's four numbers are the most stories one refill writes, the most of those it labels `auto`, the review-pile cap, and the back-off in days. The epic's body holds four sections:
+The **Standing:** line's four numbers are the most stories one refill writes, the most of those it labels `auto`, the review-pile cap, and the back-off in days. An epic whose refill reads a list of items, rather than searching, also carries a **Source:** line naming that file in backticks, such as **Source:** `` `docs/backlog/follow-ups.md` ``; the items are the `- ` bullets of the file's `## Items` section. The epic's body holds four sections:
 
 - **`## Charter`**: what the epic covers, in words a scout with no other context can search from.
 - **`## Kinds`**: a table, one row per [kind](#kinds) of story: the kind, its tier (`auto` or `review`), and the rules a story of that kind must meet to run unattended.
 - **`## Turned down`**: one line per story the user [turned down](#turning-down) or reverted: date, story id, kind, reason. Scouts read it and never propose the same thing again.
 - **`## Refill`**: the refill story's plan body (`### Phases`, `### Units`, `### Rule digest`, `### Checks`, `### Commits`), with `{story}` where the refill story's id goes.
 
-A standing epic's stories carry three more fields: `kind` (`refill`, or a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. The first standing epic is `optimization.md`.
+A standing epic's stories carry three more fields: `kind` (`refill`, or a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. The standing epics are `optimization.md` and `follow-ups.md` ([follow-ups](#follow-ups)).
 
 ### The refill
 <a id="refill"></a>
@@ -164,7 +164,8 @@ When `next` reaches a standing epic with a priority and none of its stories is r
 
 1. no refill story of this epic is open (status other than `done`);
 2. fewer of its stories than the review-pile cap await review (not `done`, `priority: null`); stories blocked only on each other do not count;
-3. its back-off has passed.
+3. when it has a **Source:** line, the source file's `## Items` holds at least one item;
+4. its back-off has passed.
 
 Otherwise it passes the epic over as any item, and `--explain` names the condition that held it ([ready and next](#ready-and-next)). **Back-off:** after a refill that wrote no story, the next waits the back-off in days from that refill's end; after each further empty refill in a row, twice as long. A refill that wrote any story sets no wait: its stories hold the epic until they are done or await review.
 
@@ -195,6 +196,14 @@ A story's proof commands are its Definition of Done: the planner copies them int
 <a id="turning-down"></a>
 
 `npm run backlog -- turn-down <id> "<reason>"` deletes a story that has not started, adds its line to its epic's `## Turned down`, and sets its opportunity, if it has one, to `dismissed`. It refuses when another story names it in `after`, and names those stories. With `--reverted`, for a done `auto` story whose merge the user reverted, it keeps the story file, adds the line, and sets its kind's tier to `review` in `## Kinds` for good.
+
+### Follow-ups
+<a id="follow-ups"></a>
+
+`follow-ups.md` is the standing epic for small fixes someone noticed and left alone. Its **Source:** file, `docs/backlog/follow-ups.md`, lists them as items under `## Items`, one bullet each: the date, where it was found in parentheses (a plan and phase, a retro, or *user*), then what is wrong and where. An item needs no design decision and about one phase of work at most; a design question goes to an epic's **Open decisions** or an idea instead.
+
+- **Who adds:** the user, a conductor at the end of a phase for what it or its workers noticed outside the plan ([phases](conducting.md#phases)), and the retro for a small fix, not about cost, that the run named and nobody made. Each appends at the end of `## Items` and commits the file with its own work. Git merges the file by keeping both sides' lines (`.gitattributes`), so two runs that append never conflict.
+- **The refill** is one unit, the grouper: it drops items already fixed, covered by an open or done story of any epic, or turned down; groups the rest by similarity (the same files, subsystem or procedure page, or the same kind of fix) into at most `stories` stories, each quoting the items it takes; writes an item too big for a story as an idea; and removes from `## Items` every item it wrote or dropped. Items past the cap stay for the next refill.
 
 ## Commands and checks
 <a id="commands-and-checks"></a>

@@ -185,6 +185,19 @@ describe("backlog-standing: the trigger", () => {
     assert.equal(next(b).refill?.epic, "opt.md");
   });
 
+  it("passes over a standing epic whose Source file has no items, and refills it once an item is there", () => {
+    const source = "docs/backlog/follow-ups.md";
+    checkout([]);
+    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `**Priority:** 9\n${STANDING}\n**Source:** \`${source}\``));
+    const load = (): Backlog => Object.assign(loadBacklog(root), { today: "2026-12-05" });
+    assert.equal(load().epics.get("opt.md")!.standing!.source, source);
+    assert.equal(reason(load()), `no items in ${source}`, "a missing file holds no items");
+    writeFileSync(join(root, source), "# Follow-ups\n\nHow to add one.\n\n- an example outside the section\n\n## Items\n\n");
+    assert.equal(reason(load()), `no items in ${source}`);
+    writeFileSync(join(root, source), "# Follow-ups\n\n## Items\n\n- 2026-12-05 (`x.md` P1): fix the dead link in `y.md`\n");
+    assert.equal(next(load()).refill?.epic, "opt.md");
+  });
+
   it("doubles the back-off after two empty refills in a row, and sets none after a refill that wrote a story", () => {
     const states = {
       "opt-refill-2026-11-01": { at: "2026-11-01", written: 3, auto: 1 },
