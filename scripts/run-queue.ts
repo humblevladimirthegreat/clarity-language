@@ -220,7 +220,7 @@ export class QueueRun {
       agent: async (launch) => {
         const what = `${launch.id} ${launch.role}${launch.tag ? `[${launch.tag}]` : ""}`;
         const since = base.now();
-        base.log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch))}`);
+        base.log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch, base.root))}`);
         const run = await base.agent(launch);
         base.log(`run-queue: ${what} finished, exit ${run.exit}${run.result === null ? ", no result file" : ""}, ${elapsed(since)}`);
         return run;

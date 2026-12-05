@@ -60,7 +60,7 @@ export type AgentLaunch = {
   model: string;
   effort: string;
   prompt: string;
-  /** The checkout the process runs in; its tmp/ gets the log, the result file and the launch-log line. */
+  /** The checkout the process runs in; its tmp/ gets the result file and the launch-log line (the log goes to the main checkout's). */
   cwd: string;
 };
 
@@ -69,9 +69,12 @@ export function resultPath(cwd: string, launch: Pick<AgentLaunch, "id" | "role" 
   return join(cwd, "tmp", "state", "queues", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.json`);
 }
 
-/** Where an agent's output goes in its checkout, so the queue's start line can name it. */
-export function agentLogPath(launch: Pick<AgentLaunch, "id" | "role" | "tag" | "cwd">): string {
-  return join(launch.cwd, "tmp", "logs", "queue", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);
+/**
+ * Where an agent's output goes: the main checkout's tmp/logs/queue/, beside the queue's own log, so it outlives a
+ * run worktree's removal and the queue's start line can name it.
+ */
+export function agentLogPath(launch: Pick<AgentLaunch, "id" | "role" | "tag">, root = REPO_ROOT): string {
+  return join(root, "tmp", "logs", "queue", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);
 }
 
 /** The `claude` arguments for one queue agent. */
