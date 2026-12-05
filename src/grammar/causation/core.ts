@@ -1,7 +1,164 @@
-// The rows of causation.md and cause.md (the causation family): if, only if, iff and CAUSE;
-// what the engines do today (filled in P2 of grammar-tables-spans-causation).
+// The rows of causation.md and cause.md (the causation family): if, only if, iff and CAUSE; what the engines do today
+// (filled in P2 of grammar-tables-spans-causation).
+//
+// The hinge family row, with its forms `overlay:clause_hinge:th`, `:g` and `overlay:cause:th`, `:w`, and the solver
+// pairs over MAY, are in hinge.ts. Here: one word row per hinge overlay these pages anchor, reading the family row's
+// form keys. `overlay.ewum.g` is anchored on because-and-iff.md, so its row is not here.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/causation/core.ts",
+  constructions: [
+    // ---- if (causation.md#if) ----
+    {
+      id: "overlay.ohem.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ohem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "causation.md#if", quote: "Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**." },
+        { anchor: "causation.md#if", quote: "Put it first to make the outcome only a guess (*if Azozon walks, maybe Alazun sits*)." },
+        { anchor: "causation.md#if", quote: "The *if* pair stays last, so MAY covers the whole sentence: you claim neither the walking nor the sitting, only that the sitting could follow from the walking." },
+      ],
+      accept: [
+        "zazozon vowurol thohem blerulal.",
+        "zalazun vehohel thohem blarl zazozon vowurol.",
+        "thomam zalazun vehohel thohem blarl zazozon vowurol.",
+        "yol vowurol thohem blarl zalazun vehohel.",
+        "yel zazozon vowurol thohem blerulal.",
+      ],
+      reject: [],
+      differ: [
+        ["zazozon vowurol thohem blerulal.", "zazozon vowurol thebem blerulal."],
+        ["zazozon vowurol thohem blerulal.", "zazozon vowurol thewum blerulal."],
+      ],
+    },
+    {
+      id: "overlay.ohem.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ohem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      status: "allowed",
+      cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." },
+      accept: ["zerulal gohem blugalal."],
+      reject: [],
+      differ: [["zerulal gohem blugalal.", "zerulal gebem blugalal."]],
+    },
+    // ---- only if, and if and only if (causation.md#only-if) ----
+    {
+      id: "overlay.ebem.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ebem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." },
+      accept: ["zazozon vowurol thebem blerulal.", "zazozon vowurol thebem blarl zalazun vezuvel."],
+      reject: [],
+      differ: [["zazozon vowurol thebem blerulal.", "zazozon vowurol thohem blerulal."]],
+    },
+    {
+      id: "overlay.ebem.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ebem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      status: "allowed",
+      cite: [
+        { anchor: "causation.md#only-if", quote: "After a noun with no verb, the hinge is `gebem`:" },
+        { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." },
+      ],
+      accept: ["zerulal gebem blugalal."],
+      reject: [],
+      differ: [["zerulal gebem blugalal.", "zerulal gohem blugalal."]],
+    },
+    {
+      id: "overlay.ewum.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ewum" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." },
+      accept: ["zazozon vowurol thewum blerulal.", "zazozon vowurol thewum blarl zalazun vezuvel."],
+      reject: [],
+      differ: [["zazozon vowurol thewum blerulal.", "zazozon vowurol thebem blerulal."]],
+    },
+    // ---- CAUSE (cause.md#mechanism, #make) ----
+    {
+      id: "overlay.ewom.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.cause", root: "ewom" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "cause.md#mechanism", quote: "To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge." },
+        { anchor: "cause.md#make", quote: "Put the one who makes it happen, the causer, in a `bl-` word right after `thewom`, with no hinge." },
+        { anchor: "cause.md#cause-sitting", quote: "With no hinge and a `bl-` word after it, it names the one who makes someone else act." },
+      ],
+      accept: [
+        "zalazun vobuvul thewom thahum blavulul.",
+        "zazozon vowurol thewom thahum blarl zalazun vezuvel.",
+        "zazozon vowurol thewom thohem blerulal.",
+        "zalazun vezuyol thewom blazozon.",
+      ],
+      reject: [],
+      differ: [
+        ["zalazun vobuvul thewom thahum blavulul.", "zalazun vobuvul thahum blavulul."],
+        ["zalazun vezuyol thewom blazozon.", "zazozon vezuyol thewom blalazun."],
+      ],
+    },
+    {
+      id: "overlay.ewom.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.cause", root: "ewom" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:w", reach: "adjective" },
+      status: "allowed",
+      cite: [
+        { anchor: "cause.md#mechanism", quote: "CAUSE also has a `/w/` form, `wewom`, which goes right before an adjective." },
+        { anchor: "cause.md#mechanism", quote: "There it applies only to that adjective: the mechanism produces that one property." },
+      ],
+      accept: ["zazozon wewom gelunem vowurol."],
+      reject: [],
+      differ: [["zazozon wewom gelunem vowurol.", "zazozon gelunem vowurol."]],
+    },
+  ],
+  prose: {
+    judged: ["causation.md", "cause.md"],
+    noise: [
+      // causation.md
+      { anchor: "causation.md#causation", quote: "English *if*, *only if*, and *if and only if* each tie a condition to an outcome.", why: "names the English words the page covers; no form is ruled out" },
+      { anchor: "causation.md#if", quote: "That sentence sets no condition on the seeing.", why: "a reading claim about English *if* as *whether*, which `derl` (dependents.md) covers; no hinge form is ruled out" },
+      { anchor: "causation.md#if", quote: "It says what Alazun sees, a yes-or-no question left open, and that's", why: "points to `derl`, which dependents.md owns; no hinge form is ruled out" },
+      { anchor: "causation.md#only-if", quote: "English *only if* (or *needs*) says the outcome can't hold without the condition.", why: "describes the English words; the hinge's shape is the next sentence, which `overlay.ebem.th` quotes" },
+      { anchor: "causation.md#only-if", quote: "English *if and only if* says both at once: the condition is enough, and the outcome needs it.", why: "describes the English words; the hinge is the next sentence, which `overlay.ewum.th` quotes" },
+      { anchor: "causation.md#only-if", quote: "(cue: same root as `ewul` *lock-and-key*: each works only with the other)", why: "a memory cue for the root; no form is ruled out" },
+      { anchor: "causation.md#beginner-english-to-ageben", quote: "*Ahelan sees a flower only if there is sun.*", why: "a practice prompt" },
+      { anchor: "causation.md#beginner-english-to-ageben", quote: "z-Ahelan | d-flower | v-see | [th-only-if | bl-sun]", why: "a practice answer's gloss" },
+      { anchor: "causation.md#beginner-english-to-ageben", quote: "*There is a flower only if there is a seedling.*", why: "a practice prompt" },
+      { anchor: "causation.md#beginner-english-to-ageben", quote: "z-flower | [g-only-if | bl-seedling]", why: "a practice answer's gloss" },
+      { anchor: "causation.md#beginner-english-to-ageben", quote: "*Azozon sings if and only if Ahelan sees a flower.*", why: "a practice prompt" },
+      { anchor: "causation.md#beginner-ageben-to-english", quote: "z-Ahelan | d-bucket | v-find | [th-only-if | bl-rain]", why: "a practice answer's gloss" },
+      { anchor: "causation.md#beginner-ageben-to-english", quote: "*Ahelan finds a bucket only if it rains.*", why: "a practice answer's translation" },
+      { anchor: "causation.md#beginner-ageben-to-english", quote: "z-seedling | [g-only-if | bl-bucket]", why: "a practice answer's gloss" },
+      { anchor: "causation.md#beginner-ageben-to-english", quote: "*There is a seedling only if there is a bucket.*", why: "a practice answer's translation" },
+      { anchor: "causation.md#beginner-ageben-to-english", quote: "z-Alazun | v-sing | [th-only-if | bl-that-clause] | z-Ahelan | d-flower | v-see", why: "a practice answer's gloss" },
+      { anchor: "causation.md#beginner-ageben-to-english", quote: "*Alazun sings only if Ahelan sees a flower.*", why: "a practice answer's translation" },
+      { anchor: "causation.md#beginner-fix-it", quote: "*Ahelan sings only if there is sun.*", why: "a practice prompt" },
+      { anchor: "causation.md#beginner-fix-it", quote: "z-Ahelan | v-sing | [th-only-if | bl-sun]", why: "a practice answer's gloss" },
+      { anchor: "causation.md#beginner-fix-it", quote: "*Whether* leaves a yes-or-no open as what Alazun sees, so it is **`derl`**.", why: "a practice answer pointing to `derl`, which dependents.md owns" },
+      { anchor: "causation.md#beginner-fix-it", quote: "The outcome is a noun (there is a flower), so the hinge is **`gohem`**; **`thohem`** hangs it on an event, and this sentence has no verb.", why: "a practice answer; `overlay.ohem.g` states the `/ɡ/` hinge after a noun, and the engine rejects `zevelal thohem blerulal.` with the short-reply message (fill-ask-jobs.md#short-replies), no hinge id" },
+      // cause.md
+      { anchor: "cause.md#mechanism", quote: "The fire could be what produces it, or only the reason Alazun chooses to pour.", why: "a reading claim about plain `thahum`; no form is ruled out" },
+      { anchor: "cause.md#mechanism", quote: "**Compare with:** *always* (`hual`) says the act holds at every time, with no trigger:", why: "a contrast with `hual`, which other pages own; no form is ruled out" },
+      { anchor: "cause.md#mechanism", quote: "*Only when it rains* (`herulal hal`) says when the walking counts, not that rain produces it:", why: "a contrast with `herulal hal`, which other pages own; no form is ruled out" },
+      { anchor: "cause.md#make", quote: "This reports the instruction only.", why: "a reading claim about the `dorl` stand-in, which stand-in-vowels.md owns; no form is ruled out" },
+      { anchor: "cause.md#intermediate-fix-it", quote: "For *make*, the causer comes right after **`thewom`** with no hinge; a because hinge takes an act or a thing, not a person.", why: "a practice answer; `overlay.ewom.th` quotes the rule in #make" },
+    ],
+    pending: [
+      { anchor: "causation.md#if", quote: "*If* doesn't say the condition is the only case where the outcome holds, so Azozon may walk on dry days too.", why: "a reading the solver gives (row 5: other routes stay open); no word row states a reading" },
+      { anchor: "causation.md#if", quote: "A command or request makes no claim, so an *if* hinge on it limits the instruction instead: do this only in that case.", why: "the engine accepts `yol vowurol thohem blarl zalazun vehohel.`, and the solver reads a hinge on a command as `beyond` (solver.md); no field states the limited instruction" },
+      { anchor: "causation.md#if", quote: "A yes-or-no question with an *if* hinge asks whether the condition is enough for the outcome:", why: "a reading the solver gives (row 19); no word row states a reading" },
+      { anchor: "causation.md#only-if", quote: "With `thebem`, there's no walk without rain, but rain alone may not be enough, because other things may also be required.", why: "a reading the solver gives (rows 5 and 6); no word row states a reading" },
+      { anchor: "causation.md#only-if", quote: "That rules out a walk on a dry day, and it rules out a rainy day with no walk.", why: "a reading the solver gives (row 7); no word row states a reading" },
+    ],
+  },
 } satisfies GrammarFile;
