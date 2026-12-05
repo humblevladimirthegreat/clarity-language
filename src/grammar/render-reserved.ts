@@ -132,6 +132,12 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "sakes|bars.md#bars": "Comparison bars",
   "restrictors|list-structure.md#respectively": "Restrictors (`/h/` / `/w/`)",
   "restrictors|more-occasions.md#defined-core-full": "Restrictors (`/h/` / `/w/`)",
+  "roles|*": "Role compounds",
+  "roles|role-parts.md#content-of-the-event": "Role letter + `w` + vowel + consonant",
+  "intention|intention.md#plan": "Role-letter structure",
+  "intention|want-and-decide.md#whose-intention": "Role-letter structure",
+  "intention|can-and-cant.md#ability": "Role compounds",
+  "intention|can-and-cant.md#can-t-xe-xo-xu": "Vowel series and tone marks",
 };
 
 /** One reservation row as the page shows it. */
