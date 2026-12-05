@@ -115,10 +115,8 @@
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
-    "hash": "a3c25980a157",
-    "reads": [
-      "docs/meta/interpreter.md"
-    ]
+    "hash": "241878caa124",
+    "reads": []
   },
   "scripts/lib/deps.test.ts": {
     "hash": "b687968a4e68",
@@ -1321,10 +1319,8 @@
     ]
   },
   "src/interpret/classes.test.ts": {
-    "hash": "8010da9f12e5",
-    "reads": [
-      "docs/meta/interpreter.md"
-    ]
+    "hash": "cf84ccdc9a37",
+    "reads": []
   },
   "src/interpret/cli.test.ts": {
     "hash": "ce4511289da7",
@@ -1433,6 +1429,10 @@
   },
   "src/interpret/solve-fill.test.ts": {
     "hash": "1ccc773abad1",
+    "reads": []
+  },
+  "src/interpret/solve-fns.test.ts": {
+    "hash": "e41b99d0780f",
     "reads": []
   },
   "src/interpret/solve-replies.test.ts": {
@@ -1762,11 +1762,11 @@
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "b10ca80f070b",
+    "hash": "955082c4d75d",
     "reads": []
   },
   "src/parse/scope-rows.test.ts": {
-    "hash": "65f2d646fdcd",
+    "hash": "a8170e26ce69",
     "reads": []
   },
   "src/parse/scope.test.ts": {
