@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #can-and-cant: 2 grammar row cites (src/grammar/)
-- #ability: 2 construction homes, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #ability: 2 construction homes, 1 rejection, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 6 grammar row cites (src/grammar/)
 - #can-xa: 2 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 2 grammar row cites (src/grammar/)
