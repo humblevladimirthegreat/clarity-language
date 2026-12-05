@@ -27,17 +27,7 @@ The P3 conductor also ran `npm run engine-diff -- --save --reuse` in the foregro
 
 1. **Print the rejection id.** In `describeError` in `src/parse/cli-report.ts`, when the error is a `ConstructionError`, add its id to the error line: `ERROR [shortReplyNoSentence] <message>`. In the `--json` branch of `src/parse/cli.ts`, add `rejection` to the error object. Then add one line to the usage text, and one to the *Survey* step of `docs/meta/grammar-tables.md` (line 148), saying the id is there. Confidence **high**: S3's probe showed that the id is on the error, and both units that needed it spent calls on it.
    **Tier:** needs-user: it changes `src/parse/cli-report.ts` and `src/parse/cli.ts`, which are under `src/`
-2. **Drop the `npm test` before the phase-end verify**, or keep it and read the result once. This is the same fix the open opportunity names: `conducting.md` *Commits* step 6 and *Running with workers* step 11, and `.claude/agents/conductor.md`. This run adds 4.3 minutes to its total. A smaller fix would be within the envelope on its own: telling conductors to pipe `npm test` through a filter that keeps the shard summary lines, not `tail -15`, so a failure needs no rerun. It would save about 0.7 minutes per failing run, which is below the bar.
-   **Tier:** opportunity: tests-run-twice-at-phase-end, about 4.3 critical-path minutes per run
 
 ## Open questions
 
 1. Should the rejection id be in the default error line, or only behind a flag (`--constructions`, or a new `--rejections`)? A default change is the simplest for workers to find, but tests or scripts that match `ERROR <message>` may need updating. A flag changes no output that other code reads. **Recommendation:** put it in the default line in brackets after `ERROR`, and check `src/parse/*.test.ts` for exact matches first. Confidence **medium**.
-
-## Ledger watch
-
-OPT-003: not exercised, trigger not met: the 5 rows units (R1 to R5) made 0 to 3 engine-code calls out of 27 to 39, and none came near its cap
-OPT-004: not exercised, 0 `guard-wait-loop` fires and no `for` wait loop on `pgrep -f` in 3 conductors and 10 workers; the conductors used background tasks with completion notices
-OPT-009: helped, all 3 conductors read *Running with workers* by its step lines (P1: 200, 225, 237, 243–253; P2: 195–199, 237–258; P3: 200, 237–239, 243–258), and the largest opening `conducting.md` read carried about 8k
-OPT-010: helped, P1 (call 83) and P2 (call 91) gated on `git rev-list -1 HEAD..origin/main`, with no rebase and no `reset`; P3 ran no rebase check before its verify
-OPT-011: not exercised, no Bash call ran to its timeout, and each of the 3 conductors exited 6 to 7 s after writing its report
