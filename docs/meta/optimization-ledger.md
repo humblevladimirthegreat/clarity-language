@@ -111,6 +111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-roles-intention 2026-12-05: not exercised, no rows unit came near its cap on engine code: R1 to R4 made 25 to 41 tool calls with 1 to 3 engine-code calls each, and first wrote at calls 10 to 17
   - grammar-tables-feelings-topic 2026-12-05: not exercised, the rows units R1 to R4 peaked at 45k to 62k over 16 to 37 calls, and none spent its cap reading engine code
   - grammar-tables-close 2026-12-05: not exercised, no rows unit came near its cap: R1 to R4 ran 10 to 23 calls and peaked at 28k to 50k.
+  - grammar-tables-close-tables 2026-12-05: not exercised, trigger not met: the rows units (R1, R4 to R7, Q1 to Q5) first wrote at calls 7 to 22 and peaked at 29k to 85k. None needed a continuation, and R1 (57 tool calls) spent its early calls on row schema and grammar files.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -241,6 +242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-roles-intention 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 4.5 s to 5.6 s after their last call
   - grammar-tables-feelings-topic 2026-12-05: not exercised, no Bash call in the four conductors ran to its timeout, and each process exited within 0.4 s of its final report, with no task left in the background
   - grammar-tables-close 2026-12-05: helped, the one call that ran to its timeout (P1 call 54, a `tail -f` wait, not an empty file variable) was moved to the background, and the conductor killed it (call 55) before it went on. P1's process exited 10 s after its report, and the other 3 conductors left no task running.
+  - grammar-tables-close-tables 2026-12-05: not exercised, no Bash call in the 7 conductors ran to its timeout, and each process exited within 0.35 s of its transcript's last entry.
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -269,3 +271,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-close 2026-12-05: helped, after each of the 3 consolidations (`07c98dba`, `3da212b8`, `1686f869`) the Phases list held only the phases still to run, and the runner launched each of P1 to P4 once.
+  - grammar-tables-close-tables 2026-12-05: helped, after each of the 6 consolidations (`7a964950` to `9576f48e`) the Phases list held only the phases still to run, and the runner launched each of P1 to P7 once.
