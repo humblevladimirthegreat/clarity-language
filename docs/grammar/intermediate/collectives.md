@@ -6,10 +6,16 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #verbs-v: 1 construction home, 1 interpreter row, 1 interpreter class, 1 grammar row cite (src/grammar/)
-- #adjectives-g: 1 construction home, 1 canonical choice
-- #addressing-several-people: 1 interpreter row, 1 interpreter class, 9 discourse slot cells
-- #vocatives-y: 1 construction home, 1 rejection, 1 slot rule
+- #groups-further: 1 grammar row cite (src/grammar/)
+- #associate-set-resolution: 1 grammar row cite (src/grammar/)
+- #verbs-v: 1 construction home, 1 interpreter row, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #reciprocal: 4 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 canonical choice, 4 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 interpreter row, 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
+- #vocatives-y: 1 construction home, 1 rejection, 1 slot rule, 3 grammar row cites (src/grammar/)
+- #where-x-sits: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 2 grammar row cites (src/grammar/)
+- #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md
 -->
 
