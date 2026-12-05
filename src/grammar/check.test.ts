@@ -256,6 +256,13 @@ describe("grammar row class fields", () => {
     assert.deepEqual(at("fixture.md#gone"), ["sentenceEndMark: classAnchor fixture.md#gone: no such anchor on fixture.md"]);
   });
 
+  it("reads a family form's empty anchor as no cite, and its other anchors as cites", () => {
+    const cites = (anchor: string) =>
+      checkGrammarFiles([{ ...fileWith(), families: [{ ...family, forms: [{ ...family.forms[0]!, anchor }] }] }], { tables, readPage }).findings.filter((f) => f.kind === "cite" && f.message.startsWith(`${anchor}: `)).map((f) => `${f.row}: ${f.message}`);
+    assert.deepEqual(cites(""), []);
+    assert.deepEqual(cites("ends"), ["family holder: ends: names no page; write page.md#ends"]);
+  });
+
   it("reports two notes for one key, from two rows or from a row and a form", () => {
     const noted = (id: string): ConstructionRow => ({ ...base, id, reads: { ...reads, classNote: `${id}'s note` } });
     assert.deepEqual(run([noted("a"), noted("b")]), ["b: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);

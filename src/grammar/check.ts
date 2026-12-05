@@ -78,7 +78,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     const rowsOf: [string, unknown][] = [
       ...(file.wordRules ?? []).map((r): [string, unknown] => [r.id, r]),
       ...constructions.map((r): [string, unknown] => [r.id, r]),
-      ...(file.families ?? []).map((r): [string, unknown] => [`family ${r.family}`, r]),
+      // A form's empty `anchor` is the key whose page has no section for it (`FamilyRow.forms`), not a cite.
+      ...(file.families ?? []).map((r): [string, unknown] => [`family ${r.family}`, { ...r, forms: r.forms.filter((f) => f.anchor !== "") }]),
       ...(file.everyProgram ?? []).map((r): [string, unknown] => [r.id, r]),
       ...(file.pairExceptions ?? []).map((r): [string, unknown] => [pairName(r), r]),
     ];

@@ -20,6 +20,7 @@ export const grammar = {
       slots: [{ set: "parser.JOIN_SERIES" }],
       eachMember: true,
       memberId: "join.{member}",
+      idKey: "joinSeries:{member}",
       status: "allowed",
       cite: [
         { anchor: "joins.md#joins", quote: "The join's vowel says how the items combine" },
