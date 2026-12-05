@@ -202,3 +202,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that skips a needed rebase because its gate reads empty when `main` has moved, so the full verify runs on a stale base
 - **Status:** trial
 - **Runs:**
+
+### OPT-011 Name the stdin hang and the leftover background task
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `5574b5fc`, `tips-from_grammar-tables-spans-causation.md` #2
+- **Cause:** the P2 conductor ran `grep -n '…' $f` with `$f` empty, so grep read stdin until the 120 s Bash timeout; the call moved to the background, `pkill` missed it, and it kept the `claude -p` process idle after the final report until it was killed (about 8.3 critical-path minutes)
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 8 critical-path minutes per run where a conductor's variable file list is empty
+- **Watch:** Bash calls in conductor transcripts that run to the timeout on a command with an empty file variable, and the time between a conductor's final report and its process's exit
+- **Harm:** a conductor that stops a background task it still needed, such as the baseline or the recall check, and has to rerun it
+- **Status:** trial
+- **Runs:**
