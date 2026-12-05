@@ -1,5 +1,5 @@
 /**
- * `npm run backlog -- <command>`: the product backlog from the command line (`backlog-tracker.md#commands-and-checks`).
+ * `npm run backlog -- <command>`: the product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`).
  *
  *   next [--explain]                      the story to run next; `--explain` logs each item passed over and why
  *   ready [--epic E]                      the ready stories, in an epic or all

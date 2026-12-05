@@ -654,7 +654,7 @@ export class QueueRun {
   }
 
   /**
-   * The story is ready to plan (`backlog-tracker.md#definition-of-ready`): a resumed story whose epic is still in
+   * The story is ready to plan (`docs/meta/procedures/backlog.md#ready-and-next`): a resumed story whose epic is still in
    * refining/, or whose decision is still open, stops here with its blocks.
    */
   private checkReady(story: StoryRun): void {

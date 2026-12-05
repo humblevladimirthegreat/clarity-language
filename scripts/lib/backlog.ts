@@ -1,6 +1,6 @@
 /**
- * The product backlog: stories, their epics and `queue.json`, read from a checkout (`backlog-tracker.md`, *Stories*,
- * *The queue and the product backlog*, *Definition of Ready*). It reads and writes story files and their `.state.json`
+ * The product backlog: stories, their epics and `queue.json`, read from a checkout (`docs/meta/procedures/backlog.md`, *Stories*,
+ * *The queue*, *Ready and next*). It reads and writes story files and their `.state.json`
  * execution state, decides which story is ready and which runs next, and checks the backlog for `npm test`. Every
  * function that reads files takes the checkout's root; the folders come from `plan-paths.ts`. No CLI.
  *
@@ -331,7 +331,7 @@ function standingStories(backlog: Backlog): Set<string> {
 }
 
 /**
- * Whether `story` is ready (`backlog-tracker.md#definition-of-ready`), or each block as a reason in the shape of the
+ * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block as a reason in the shape of the
  * `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`, `epic in refining/`).
  */
 export function readiness(backlog: Backlog, story: Story): Readiness {
@@ -439,7 +439,7 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
 }
 
 /**
- * The story to run next (`backlog-tracker.md#the-queue-and-the-product-backlog`): the open top-level items (lone
+ * The story to run next (`docs/meta/procedures/backlog.md#ready-and-next`): the open top-level items (lone
  * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  */
@@ -512,7 +512,7 @@ export function explainNext(result: NextResult): string {
 // ---------------------------------------------------------------------------
 // Checks
 
-/** The backlog's problems as messages (`backlog-tracker.md#commands-and-checks`); a missing priority is not one. */
+/** The backlog's problems as messages (`docs/meta/procedures/backlog.md#commands-and-checks`); a missing priority is not one. */
 export function validate(backlog: Backlog): string[] {
   const out = [...backlog.problems];
   const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);

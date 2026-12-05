@@ -1,5 +1,5 @@
 /**
- * The refinement report, `npm run backlog -- refine` (`backlog-tracker.md#refinement`): what a refinement sitting with
+ * The refinement report, `npm run backlog -- refine` (`docs/meta/procedures/backlog.md#refinement`): what a refinement sitting with
  * the user walks, one section per question. Git dates come from one `git log` call per file set: the stories' and the
  * epics' last edits, and the ideas' first commits (renames followed). Read-only.
  */

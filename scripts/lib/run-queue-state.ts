@@ -109,7 +109,7 @@ export function writeTrial(root: string, trial: Trial, planner: AgentSetting): v
 }
 
 /**
- * Writes the carryover story of `parent` (`backlog-tracker.md#carryover-stories`): the parent's epic (none for a lone
+ * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`): the parent's epic (none for a lone
  * parent) and priority, `from` and `after` naming the parent, and the planner's words as its body, with a lone
  * parent's **Design authority:** line, which a lone story needs to be ready. A taken id gets `-2`, `-3`, … Its id joins
  * each standing request in `queue.json` that lists the parent. Returns the story and the repo-relative files written.
