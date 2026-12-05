@@ -4,4 +4,158 @@ import type { GrammarFile } from "./types.js";
 
 export const grammar = {
   file: "src/grammar/fill-ask.ts",
+  constructions: [
+    // ---- the what-kind blank: the `/ɡ/` standalone join (modifier-rules.ts `gCoordPart`) ----
+    // `construction-trace.ts` traces it on a `/ɡ/` join that is not `-r` closing a non-join `/ɡ/` word, and on the blank
+    // `gar` itself; the sibling rows are `joins/lists.ts`'s and `joins/verbs.ts`'s.
+    {
+      id: "sentence.gCoordPart.standaloneJoin",
+      shape: "placement",
+      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**." },
+        { anchor: "fill-ask-jobs.md#what-kind", quote: "So `yel gur zodozel.` is *What else is the dog like?*" },
+      ],
+      accept: ["yel gar zodozel.", "yel gur zodozel.", "yel ger zodozel.", "zalazun gorel blazozon gul."],
+      reject: [],
+    },
+
+    // ---- short replies (resolve.ts `verblessKind`, `sentenceBeforeReply`; enforce-structure.ts `enforceVerbless`) ----
+    // A verbless body that is not a claim and not a kept reading; no slot or shape states that body kind (run-state R4,
+    // Fields).
+    {
+      id: "reading.shortReply",
+      shape: "predicate",
+      predicate: "verblessKind",
+      reads: { class: "structure", classKey: "reading:shortReply" },
+      status: "allowed",
+      cite: [
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "(a subject with a `/ɡ/` word, for example) is a **short reply**." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A sentence with no clause in it, such as a polar word (a word for *yes* or *no*, like `yuol` *no*), a call, or an interjection, is skipped, so a reply can follow *No*." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "It answers a yes/no question with a plain `vul` *no*, or with how often or how sure" },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "In the next example the statement has no `/b/` noun, so `balazun` is added." },
+      ],
+      accept: [
+        "yel zahelan vowurol. har.",
+        "yel zahelan vowurol. yuol. hur.",
+        "yel zodozel gelazem. thomam.",
+        "zazozon vowurol. hadurom.",
+        "zazozon varuyol. balazun.",
+        "zuwen vowurol. hal.",
+        "zahelan vowurol hal. har.",
+        "zodozer welazem gelazem. wamezem.",
+        "zazozon vowurol. azozon. hanurul.",
+      ],
+      reject: [],
+    },
+    // The reply's letters against the blank's letters in the question before (`fillAnswers`, resolve.ts): no field
+    // compares letters across sentences (run-state R4, Fields).
+    {
+      id: "replyLetterMismatch",
+      shape: "predicate",
+      rejection: "replyLetterMismatch",
+      predicate: "fillAnswers",
+      status: "closed",
+      decision: "D-79",
+      advice: "A blank answer keeps its blank's letter.",
+      cite: [
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply that fills a blank keeps the blank's letter." },
+        { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
+      ],
+      accept: ["yel bar zahelan vowurol. bazozon.", "yel war guzemel zazozon. wal.", "yel zar vowurol. zazozon.", "yel zodozel gelazem. thomam."],
+      reject: ["yel bar zahelan vowurol. zazozon.", "yel war guzemel zazozon. hanurul.", "yel war guzemel zazozon. hal."],
+    },
+    // One gradable word in the sentence before, or none to reach (`wReplyHost`, enforce-structure.ts): no field counts
+    // over the sentence before (run-state R4, Fields).
+    {
+      id: "wReplyHostless",
+      shape: "predicate",
+      rejection: "wReplyHostless",
+      predicate: "wReplyHost",
+      status: "closed",
+      decision: "D-80",
+      advice: "The host is written after it (`wal guzemel.`).",
+      cite: [
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A `/w/` reply with no sentence before it is not well formed either." },
+      ],
+      accept: ["yel war guzemel zazozon. wal.", "yel zodozel gelazem. welazem.", "zodozer welazem gelazem. wamezem."],
+      reject: ["welazem.", "yel zazozon vowurol. welazem.", "yel zazozon guzemel gelazem vowurol. wal."],
+    },
+    // A short reply with no sentence before it (`enforceVerbless` after `verblessKind` and `sentenceBeforeReply`): no
+    // position names the sentence before (run-state R4, Fields). Two rows on the one rejection: this and the lone `/b/`
+    // noun below.
+    {
+      id: "shortReplyNoSentence",
+      shape: "predicate",
+      rejection: "shortReplyNoSentence",
+      predicate: "enforceVerbless",
+      status: "closed",
+      decision: "D-81",
+      advice: "Give it the sentence it answers, a verb, or a subject + predicate.",
+      cite: [
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A short reply needs that earlier sentence." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either." },
+      ],
+      accept: ["yel zahelan vowurol. har.", "zodozel gelazem.", "zazozon vowurol. azozon. hanurul."],
+      reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul."],
+    },
+    {
+      id: "reserved.loneBNoun",
+      shape: "predicate",
+      rejection: "shortReplyNoSentence",
+      predicate: "enforceVerbless",
+      status: "open",
+      note: "A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence.",
+      site: "fill-ask-jobs.md#short-replies",
+      accept: [],
+      reject: ["bazozon."],
+    },
+
+    // ---- a blank inside a dependent (solver row 49: a reported question's blank stays open in the content) ----
+    // The `e` stand-in's blank belongs to it, not to the outer act word; the solver's row-49 rule stays a kept function.
+    {
+      id: "standIn.e.blank",
+      shape: "word",
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
+      reads: { class: "link", classKey: "lexReading:standIn" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },
+        { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "In Ageben the blank stays in the inner clause both times (it never moves to the front of the outer sentence), and the stand-in's vowel says which question it belongs to." },
+        { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "`derl` (*whether*) is itself question-like, so its blank belongs to it, and the outer `yel` is yes/no." },
+        { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "the whole sentence is a statement, with no `yel` at its start." },
+      ],
+      accept: ["zazozon vanam derl zar vowurol.", "yel zawan vanam derl zar vowurol.", "yel zar vanam derl zar vowurol."],
+      reject: [],
+      differ: [["yel zawan vanam derl zar vowurol.", "yel zawan vanam darl zar vowurol."]],
+    },
+  ],
+  prose: {
+    judged: ["fill-ask-roles.md", "fill-ask-jobs.md"],
+    noise: [
+      { anchor: "fill-ask-roles.md#who-which-and-any", quote: "How to ask for *yes* or *no*, and how to answer, is in [questions](/questions).", why: "a pointer to another page; the word *no* in *yes* or *no*" },
+      { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "In the first, *who* is part of the inner clause, and you ask only whether the listener knows; in the second, you ask *who* with the main question.", why: "describes the two English questions; no Ageben form is ruled out" },
+      { anchor: "fill-ask-roles.md#intermediate-what-changes", quote: "With **`zer`**, Azozon knows only *whether anyone* finds it.", why: "a practice answer's English for `zer` under `derl`; no form is ruled out" },
+      { anchor: "fill-ask-jobs.md#where", quote: "Occasions are times or cases, so a place never goes there.", why: "says why *where* takes a hook and `bar`, not `har`; a place-meaning `/h/` root is a lexicon matter, and no spelling is ruled out" },
+      { anchor: "fill-ask-jobs.md#why", quote: "People can report only their own aims, so make the listener the subject:", why: "advice on what to ask, from the meaning of `thovam`; the parser checks no subject" },
+      { anchor: "fill-ask-jobs.md#beginner-english-to-ageben", quote: "*No, slightly.*", why: "English prompt text" },
+      { anchor: "fill-ask-jobs.md#beginner-ageben-to-english", quote: "y-question | z-Ahelan | g-sleepy . v-no", why: "a gloss line" },
+      { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "y-question | [w-when | g-sleepy] | z-Azozon . w-never", why: "a gloss line" },
+    ],
+    pending: [
+      { anchor: "fill-ask-jobs.md#what-kind", quote: "to `zar` or `dar` may be written as a citation with no letter.", why: "the engine accepts a citation reply after other blanks (`yel bar zahelan vowurol. azozon.` reads as a greeting), so nothing rejects it (run-state R4, Differences)" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does.", why: "a lone `vul` parses as a standalone `/v/` join (`reading.join`), and the rebuild is the reader's (`read-reply.ts`); no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence already denies its verb, the reply's `vul` takes the place of that denial, so the two never cancel out and the reply agrees:", why: "the reader's rebuild (`read-reply.ts`); no field states which word a reply replaces" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "After a claim with no verb, such as a subject with a `/ɡ/` word, a lone `vul` denies the `/ɡ/` word:", why: "a lone `vul` after a verbless claim is no short reply to the parser (`zodozer gelazem. vul.` lists `reading.join`), and the rebuild is the reader's; no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "A word for something the sentence has only once replaces it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
+    ],
+  },
 } satisfies GrammarFile;
