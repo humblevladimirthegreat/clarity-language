@@ -382,8 +382,9 @@ describe("run-queue loop", () => {
     const w = world(queueOf(["alpha"]));
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
-    // main moved, the rebase conflicts, and the merger (no result) hands it to the user: a stop inside the rebase step.
-    w.gitHook = (_cwd, args) => ((args[0] === "merge-base" && args[1] === "--is-ancestor") || args[0] === "rebase" ? { ok: false, out: "" } : null);
+    // main moved after the last phase, the rebase conflicts, and the merger (no result) hands it to the user: a stop
+    // inside the rebase step.
+    w.gitHook = (_cwd, args) => (w.phases.length === 2 && ((args[0] === "merge-base" && args[1] === "--is-ancestor") || args[0] === "rebase") ? { ok: false, out: "" } : null);
     w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const alpha = w.queue().tickets[0]!;
@@ -397,6 +398,76 @@ describe("run-queue loop", () => {
       { step: "rebase", points: 2 },
     ]);
     assert.equal(lines.at(-1), "run-queue: q has used 13.0 points over 1 ticket(s) so far");
+  });
+
+  it("rebases onto main before a phase when main moved, with no verify, and records the step", async () => {
+    const w = world(queueOf(["alpha"]));
+    const calls: string[] = [];
+    let verifies = 0;
+    w.deps.npm = async (_cwd, script) => {
+      if (script === "verify") verifies++;
+      return true;
+    };
+    // main moves while P1 runs; the rebase before P2 catches the branch up.
+    let moved = false;
+    w.afterPhase = (n) => {
+      if (n === 1) moved = true;
+    };
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "rebase") {
+        calls.push(`rebase after ${w.phases.length}`);
+        moved = false;
+      }
+      return args[0] === "merge-base" && args[1] === "--is-ancestor" && moved ? { ok: false, out: "" } : null;
+    };
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(calls, ["rebase after 1"]);
+    assert.equal(verifies, 0, "the next conductor's baseline takes main in");
+    assert.ok(w.queue().tickets[0]!.spent!.some((e) => e.step === "rebase before phase P2"));
+    assert.equal(w.queue().tickets[0]!.status, "done");
+  });
+
+  it("a conflict between phases goes to the run merger, which settles it or stops the queue", async () => {
+    for (const outcome of ["rebased", "stopped"] as const) {
+      const w = world(queueOf(["alpha"]));
+      // main moved during P1, and the plain rebase before P2 conflicts.
+      w.gitHook = (_cwd, args) =>
+        w.phases.length === 1 && ((args[0] === "merge-base" && args[1] === "--is-ancestor") || (args[0] === "rebase" && args[1] === "main")) ? { ok: false, out: "" } : null;
+      const agent = w.deps.agent;
+      w.deps.agent = async (launch) => (launch.role === "run-merger" ? { session: "m", exit: 0, result: { outcome, note: "both sides changed X" }, log: "log" } : agent(launch));
+      w.usage = [10];
+      const code = await new QueueRun(w.deps, { resume: false }).run();
+      if (outcome === "rebased") {
+        assert.equal(code, 0);
+        assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+      } else {
+        assert.equal(code, 3);
+        assert.deepEqual(w.phases, ["alpha:P1"]);
+        assert.match(w.queue().tickets[0]!.stop!.reason, /rebase onto main needs the user: both sides changed X/);
+      }
+    }
+  });
+
+  it("never rebases before a partial phase's rest, and waits while the worktree has uncommitted changes", async () => {
+    const w = world(queueOf(["alpha"]));
+    const rebases: number[] = [];
+    // main moved from the start; P1 is partial, so its rest runs on the old base; a dirty tree defers the next one.
+    w.outcomes = ["PARTIAL"];
+    let dirtyOnce = true;
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "rebase") rebases.push(w.phases.length);
+      if (args[0] === "status" && args[1] === "--porcelain" && w.phases.length === 0 && dirtyOnce) {
+        dirtyOnce = false;
+        return { ok: true, out: " M docs/meta/doc-style.md" };
+      }
+      return args[0] === "merge-base" && args[1] === "--is-ancestor" ? { ok: false, out: "" } : null;
+    };
+    w.usage = [10];
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.deepEqual(w.phases.slice(0, 3), ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
+    // Deferred before P1, none before P1's rest, then before P2, and the end-of-run rebase.
+    assert.deepEqual(rebases, [2, 3]);
   });
 
   it("queues the planner's carryover ticket as the next ticket", async () => {

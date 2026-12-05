@@ -24,7 +24,8 @@
 //
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
-// through `conduct` with the runner's phase budget check and checks, then rebase, merge into main, fold the
+// through `conduct` with the runner's phase budget check and checks, rebasing onto main before each phase when main
+// has moved, then rebase, merge into main, fold the
 // run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a retro that exits 0
 // `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge carries both. Git writes in the main checkout
 // retry while the launcher holds its index.lock. Any stop records its reason in the queue file, commits it,
@@ -751,6 +752,7 @@ export class QueueRun {
       // A graceful stop lets a partial phase finish its rest: only a new phase waits.
       if (!partial) this.checkStop(ticket, `phase ${phase.name}`, true);
       partial = false;
+      await this.rebaseBeforePhase(ticket, cwd, phase.name);
       const before = this.deps.usage(cwd, `before ${ticket.id}.md phase ${phase.name}`);
       if (!before) this.stop(ticket, `the usage reading failed before phase ${phase.name}`);
       const forecast = phaseForecast(phase.units, ticket.costs ?? [], this.earlierCosts(ticket));
@@ -833,22 +835,9 @@ export class QueueRun {
     // The retro and the optimize run in the run worktree, so the merge below carries their commits to main.
     await this.retro(ticket, cwd);
     await this.optimize(ticket, cwd);
-    if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) {
+    if (this.mainMoved(ticket)) {
       this.checkStop(ticket, "the rebase onto main");
-      this.deps.log(`run-queue: ${ticket.id} rebasing ${branch} onto main`);
-      this.begin(ticket, cwd, "rebase");
-      const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
-      const changed = this.deps.git(root, "diff", "--name-only", base, "main").out.split("\n");
-      if (!this.deps.git(cwd, "rebase", "main").ok) {
-        this.deps.git(cwd, "rebase", "--abort");
-        this.deps.log(`run-queue: ${ticket.id} rebase conflicted; the run-merger agent takes over`);
-        const result = resultPath(cwd, { id: ticket.id, role: "run-merger" });
-        const s = this.queue.settings;
-        const run = await this.deps.agent({ role: "run-merger", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(ticket.id, cwd, result) });
-        this.session(ticket, run.session);
-        const r = run.result as MergerResult | null;
-        if (r?.outcome !== "rebased") this.stop(ticket, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
-      }
+      const changed = await this.rebaseOntoMain(ticket, cwd, "rebase");
       if (buildReads(changed)) {
         this.checkStop(ticket, "the verify after the rebase");
         if (!(await this.deps.npm(cwd, "verify"))) this.stop(ticket, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
@@ -878,6 +867,51 @@ export class QueueRun {
     this.save();
     this.commitQueue(`${ticket.id} merged`);
     this.deps.log(`run-queue: ${ticket.id} merged into main`);
+  }
+
+  /** Whether local main has commits the run branch lacks. */
+  private mainMoved(ticket: Ticket): boolean {
+    return !this.deps.git(this.deps.root, "merge-base", "--is-ancestor", "main", `run/${ticket.id}`).ok;
+  }
+
+  /**
+   * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
+   * queue stops for the user. Returns the paths main changed since the branch's old base. The caller ends the step.
+   */
+  private async rebaseOntoMain(ticket: Ticket, cwd: string, step: string): Promise<string[]> {
+    const branch = `run/${ticket.id}`;
+    this.deps.log(`run-queue: ${ticket.id} rebasing ${branch} onto main (${step})`);
+    this.begin(ticket, cwd, step);
+    const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
+    const changed = this.deps.git(this.deps.root, "diff", "--name-only", base, "main").out.split("\n");
+    if (!this.deps.git(cwd, "rebase", "main").ok) {
+      this.deps.git(cwd, "rebase", "--abort");
+      this.deps.log(`run-queue: ${ticket.id} rebase conflicted; the run-merger agent takes over`);
+      const result = resultPath(cwd, { id: ticket.id, role: "run-merger" });
+      const s = this.queue.settings;
+      const run = await this.deps.agent({ role: "run-merger", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(ticket.id, cwd, result) });
+      this.session(ticket, run.session);
+      const r = run.result as MergerResult | null;
+      if (r?.outcome !== "rebased") this.stop(ticket, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
+    }
+    return changed;
+  }
+
+  /**
+   * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
+   * partial phase's rest, whose unit worktrees may still branch from the old commits. No verify follows: the next
+   * conductor's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
+   */
+  private async rebaseBeforePhase(ticket: Ticket, cwd: string, phase: string): Promise<void> {
+    if (ticket.rest || !this.mainMoved(ticket)) return;
+    const dirty = this.deps.git(cwd, "status", "--porcelain", "--untracked-files=no").out.trim();
+    if (dirty) {
+      this.deps.log(`run-queue: ${ticket.id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
+      return;
+    }
+    await this.rebaseOntoMain(ticket, cwd, `rebase before phase ${phase}`);
+    this.spend();
+    this.save();
   }
 
   private stepDone(ticket: Ticket, step: string): boolean {

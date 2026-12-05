@@ -184,7 +184,7 @@ A **phase** is the part of a plan that one conductor session carries out: its un
 
 At the end of each phase the conductor:
 
-1. Merges the phase's units, runs the steps after the merge, [rebases onto `main`](#rebase-before-the-final-check), and ends with the full `verify` ([commits](#commits)). A phase the conductor carries out with no unit worktrees rebases before its full `verify` the same way.
+1. Merges the phase's units, runs the steps after the merge, outside a run [rebases onto `main`](#rebasing-onto-main), and ends with the full `verify` ([commits](#commits)). A phase the conductor carries out with no unit worktrees rebases before its full `verify` the same way.
 2. [Consolidates the plan](#consolidate), records the finished phase on the plan's Status line, and commits the plan.
 3. Stops. It tells the user what the phase settled, which open decisions wait on them, and the prompt that starts the next phase in a fresh session, such as *Carry out phase 2 of `name.md`*. It does not start the next phase in the same session, even when its context seems to have room.
 
@@ -262,7 +262,7 @@ A plan carried out with workers is exempt from the usual rule that agents never 
 
 - commit once per unit, after its check is green (for a unit in a worktree, its scoped check)
 - start the message with the plan's name and the unit ID, then `[skip-cd]`, then the co-author line
-- stage only that unit's files, and never amend or force-push, except the `--force-with-lease` push that follows the [rebase before the final check](#rebase-before-the-final-check)
+- stage only that unit's files, and never amend or force-push, except the `--force-with-lease` push that follows a [rebase onto `main`](#rebasing-onto-main)
 - let only the conductor commit, never a worker
 - give the expected commit count in the plan
 - end each phase with a commit of the consolidated plan ([phases](#phases))
@@ -275,22 +275,27 @@ For a phase's units ([step 9](#running-with-subagents)), the conductor commits e
 2. the registry edits
 3. `npm run round-trip -- --lower`. When the only question is whether anything rose, run `npm run round-trip -- --check` first: it makes the same comparison and writes nothing. A unit that touches `src/realize/` or adds doc examples runs `--check` once before its report, since a worker in a worktree never writes the ratchet. When `--lower` names a key that rose, sort the rise now, while it is this phase's alone: `npm run round-trip -- --texts KEY` lists its trips. A failing text on a page this phase changed and new in its diff is coverage: record it with `npm run round-trip -- --lower --accept KEY … --reason "coverage: PAGE"`. A text that was there before and now fails is a regression: send it back to its unit ([step 14](#running-with-subagents)), or record it on the plan's Status line as a stop-and-alert finding when no unit owns it.
 4. the tail, if the phase has one
-5. the [rebase onto `main`](#rebase-before-the-final-check)
+5. outside a run, the [rebase onto `main`](#rebasing-onto-main); in a run the runner rebases between phases instead
 6. the one full `verify` of the phase. Its `test` job runs the whole suite, which no unit's scoped check does: those skip the tests that reach a changed file only through another file, and anything after the merge's generator writes. So no separate `npm test` runs before it. When it fails, fix every error it prints, check them with its `rerun: npm test -- …` line, and run the full `verify` once more.
 
 Then `npm run unit-worktree -- remove <ID>…` deletes the worktrees and their branches.
 
 When the plan has a per-phase harness diff (`npm run engine-diff -- --diff --save`, or `npm run sweep -- --diff`), the conductor starts it in the background right before step 6's full verify and reads it after that verify. After a 0 diff, `--diff --save` writes the record from the same run; on any difference it writes nothing and exits 1, so the record stays at the phase's start until a later save. At the phase's start, after the commit that opens the phase and before `unit-worktree add`, it runs the start-of-phase save, `npm run engine-diff -- --save --reuse`. When a unit of the phase runs `engine-diff`, it runs the save in the foreground (Bash timeout 600000 ms) before `add`; otherwise it starts the save in the background and creates the worktrees and launches the units without waiting on it. It never waits on a background save with a loop. That prints `engine-diff: record reused (<sha>)` and exits at once when the saved record ran on `HEAD` with no tracked change and the tree is still clean; otherwise it saves as `--save` does. `add` copies the record into each worktree, so it must have run on the commit the worktrees fork from: `add` warns when it did not, and a worker's `--diff` refuses it. Outside a unit worktree, `--diff` ends with a line naming the record's commit and how many commits it is behind `HEAD`, and how many of those touch `docs/grammar/`, `src/` or `data/`.
 
-### Rebase before the final check
-<a id="rebase-before-the-final-check"></a>
+### Rebasing onto main
+<a id="rebasing-onto-main"></a>
 
-The phase's full `verify` runs on the branch as it will merge, so other work that landed on `main` during the phase meets this phase's work before the check, not after it. Right before the full `verify` (or the check the plan names for a phase with no unit worktrees), the conductor runs `git fetch origin main` and, when `origin/main` has commits the branch lacks, `git rebase origin/main`. At each conflict:
+Other work that lands on `main` meets a plan's work before the plan merges, not after it. Who rebases depends on what sits above the phase:
+
+- **In a run**, the runner rebases the run branch between phases and at the run's end ([rebase between phases](runs.md#rebase-between-phases); [running in a worktree](runs.md#running-in-a-worktree), step 5), and the conductor never rebases. Each phase's start baseline then already holds `main` as it stood, so the phase's full `verify` shows only the phase's own errors.
+- **Outside a run**, the session conducting the phase rebases right before the full `verify` (or the check the plan names for a phase with no unit worktrees): `git fetch origin main` and, when `origin/main` has commits the branch lacks, `git rebase origin/main`. Gate it on a real count, as in `[ -n "$(git rev-list -1 HEAD..origin/main)" ] && git rebase origin/main`: chaining `… | wc -l && git rebase` always rebases, and a plain rebase flattens the branch's merge commits even when `main` is already an ancestor.
+
+Whoever rebases settles each conflict the same way:
 
 - **A file a tool writes** (a generated cheat sheet block, `scripts/lib/test-doc-reads.json`, a file under `src/generated/`, a `*.generated.ts` realizer table, the round-trip ratchet): take `main`'s side and go on. During a rebase, git's *ours* is the branch being rebased onto, so `git checkout --ours FILE` takes `main`'s side. After the rebase, rerun each tool that writes such a file (`cheat-sheet-blocks --write`, `realizer-tables --write`, `test-doc-reads --write FILE…`, the baseline's `--write-baseline`, `round-trip -- --lower` and `--variants --lower`, with `--accept` again for any rise the branch had accepted) and commit its output alone ([fence automated rewrites](#fence-automated-rewrites)).
-- **A file written by hand:** keep both sides' changes. When both sides changed the same rule, reading or teaching, so that keeping both means choosing between them, run `git rebase --abort` and treat it as a [stop-and-alert](#stop-and-alert) finding.
+- **A file written by hand:** keep both sides' changes. When both sides changed the same rule, reading or teaching, so that keeping both means choosing between them, run `git rebase --abort` and stop: for a conductor it is a [stop-and-alert](#stop-and-alert) finding, and a runner, or the queue's run merger, stops the run for the user.
 
-After the rebase, the check runs as usual. Its baseline predates the rebase, so an error in a file the phase did not change (outside `git diff --name-only origin/main...HEAD`) came from `main`: name it in the phase's report and leave it. Rerun any other check the plan names that reads what `main` changed (such as recall `--check`). When the branch was pushed before the rebase, its next push is `git push --force-with-lease`, to the phase's own branch only, never to `main` or a branch someone else pushes to.
+After a conductor's rebase, the check runs as usual. Its baseline predates the rebase, so an error in a file the phase did not change (outside `git diff --name-only origin/main...HEAD`) came from `main`: name it in the phase's report and leave it. Rerun any other check the plan names that reads what `main` changed (such as recall `--check`). When the branch was pushed before the rebase, its next push is `git push --force-with-lease`, to the phase's own branch only, never to `main` or a branch someone else pushes to.
 
 ### Fence automated rewrites
 <a id="fence-automated-rewrites"></a>
