@@ -119,14 +119,14 @@ export const grammar = {
       reject: ["zazozon throl vowurol.", "zazozon throwar vowurol."],
     },
     {
-      // `th#N` in a clause with MEMORY (enforceHandDepthChannel, enforce-structure.ts, per clause body). A partner
-      // with `scope: "clause"` would run in enforce-rows.ts beside the code, so the row names the code. Two rows, one
-      // per set: a slot names one set.
+      // `th#N` in the body's main clause (never a clause-join member or a dependent sentence) with MEMORY: the
+      // partner reads the `mainClause` scope. enforceHandDepthChannel (enforce-structure.ts, per clause body) still
+      // runs the rule. Two rows, one per set: a slot names one set.
       id: "handDepthChannel",
-      shape: "predicate",
+      shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      predicate: "enforceHandDepthChannel",
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
@@ -140,10 +140,10 @@ export const grammar = {
     },
     {
       id: "handDepthChannel.live",
-      shape: "predicate",
+      shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      predicate: "enforceHandDepthChannel",
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",
