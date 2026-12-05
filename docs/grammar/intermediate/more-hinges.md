@@ -4,8 +4,10 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #result-hinge: 1 overlay row
-- #time-hinge-on-noun: 7 overlay rows
+- #result-hinge: 1 overlay row, 3 grammar row cites (src/grammar/)
+- #time-hinge-on-noun: 7 overlay rows, 10 grammar row cites (src/grammar/)
+- #intermediate-fix-it: 1 grammar row cite (src/grammar/)
+- #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-hinges.md
 -->
 
