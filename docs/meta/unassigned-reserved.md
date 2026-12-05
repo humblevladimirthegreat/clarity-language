@@ -169,7 +169,6 @@ Source: [relations.md](/relations)
 
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
-- **open:** `gorem` with no `bl-` label after it (`zalazun gorem.`). A loose match needs the other side to match ([label-reach.md](/label-reach#identity-endings)); *the same as each other* would have to guess it. Parser: `looseIdentityNoLabel`.
 
 ## Hooks — in-clause
 
@@ -241,8 +240,6 @@ Source: [label-seams.md](/label-seams#reach-vowels)
 - **open:** Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the `th` spot is the sake's own stance. Put the reach on the content word it labels (`gonumuthul`). Spellings: `wowurothul`, `thowurothul`, `zalazun vowurol wowurothul.`, `zalazun vowurol thowurothul.`; parser: `labelReachSlot`. Row `reserved.labelReachSlot`.
 <!-- /generated -->
 
-- **open:** label reach on `/w/` / `/th/` / `/x/` / `/y/` (`wowurothul`, `thowurothul`). Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the **`th`** spot is the sake's own stance. Parser: `labelReachSlot`.
-
 ## Role compounds
 
 Source: [roles.md](/roles), [compounds.md](/compounds)
@@ -261,7 +258,7 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **closed ([hooked parts](design-decisions.md#hooked-parts-and-the-result)):** a role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result. No part consonant names one. Parser: no word.
 - **closed ([reach written once](design-decisions.md#role-reach-at-the-front)):** a **`th`** reach after a role word's stem (`zwazuduyethel`). Parser: no word.
 - **open:** a role compound as a piece of an ordinary compound, or two part consonants in a word. Not guessable: an inner `w` + vowel + part reads as part of the stem. *Noun + agent* is the role compound's own stem (`zwuzodozexowurol`).
-- **open:** a special pronoun (root + **-n**) as a role-compound stem or a label-reach host (`zwuzuwen`, `zuwethun`). It is neither an event nor a label. Parser: `roleCompoundStem`, `labelReachStem`.
+- **open:** a special pronoun (root + **-n**) as a role-compound stem (`zwuzuwen`). It is neither an event nor a label. Parser: `roleCompoundStem`.
 - **open:** ability (`x` + vowel) on a `/z/` / `/d/` / `/b/` noun, a name, a pronoun, `/h/`, `/w/`, `/th/`, `/x/`, or `/y/` (`zodozexal`, `wowuroxal`). *Can* belongs to an act or a quality, and a noun, an adverb, a degree, a stance, a topic or a call is none of those. Ability is on `/v/` and `/ɡ/` (plus hostless `oda`). Parser: `abilitySlot`.
 
 ## Role pointers
@@ -370,11 +367,6 @@ Source: [predication.md](/predication)
 - **open:** No guessable reading (*the same as a group*?). On a joined subject plain `gorel` already compares the members. No spelling: the rule rejects a shape. Row `reserved.identityPlural`.
 - **open:** The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant. Put the second label on `bl-` (`zalazun gorel blazozon.`). Spellings: `zalazun gorel zazozon.`, `zalazun gorel dazozon.`; parser: `joinlessRun`, `shortReplyNoSentence`. Row `reserved.identityLabelLetter`.
 <!-- /generated -->
-
-- **closed (D-33):** `goren` / `gorer` as identity.
-- **open:** **-x** on `gorel`. No guessable reading (*the same as a group*?); on a joined subject, plain `gorel` already compares the members.
-- **open:** a `/z/` or `/d/` as the second identity label. The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
-- **closed (D-33):** a bare `/ɡ/` right after the verb (depictive / resultative).
 
 ## Closed-root endings
 
@@ -506,18 +498,10 @@ Source: [clause.md](/clause)
 
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
-- **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a turn after a statement, question or prohibition word or a call (`yal azozon.`, `yel azozon.`, `yul azozon.`, `yalazun azozon.`). Parser: `citationInClause`.
 - **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
 - **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
 - **closed (D-67):** a same-role form of any other relation (`zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`). The list is the four words of D-66. Parser: `citationInClause`.
 - **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
-- **open:** a citation after the command word (`yol azozon.`). A request needs one action, and a bare noun does not name it: *Coffee!* can be *bring me coffee*, *I want coffee* or *make coffee*. Parser: `citationTurn`.
-- **closed (D-65):** a bare fragment of more than one phrase (`azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`). One citation with its adjectives, or a full name, is one phrase. Parser: `citationFragmentOnePhrase`.
-- **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
-- **closed (D-80):** a reply of `/w/` words alone with no host before it: nothing before (`welazem.`), no `/ɡ/`, `/h/` or `/th/` word in the sentence before (`yel zazozon vowurol. welazem.`), or two or more and no blank or claim to pick one (`yel zazozon guzemel gelazem vowurol. wal.`). The host is written after it (`wal guzemel.`). Parser: `wReplyHostless`.
-- **open:** nouns with a feeling or sake word and no verb (`zalazun thudathumum.`). No claim and no short reply; existence is `zalazun vuzuvem thudathumum.`. Parser: `feelingNounNoVerb`.
-- **closed (D-81):** a short reply with no sentence before it (`hanurul.` alone, `zevelal thohem blerulal.` as the first sentence): a verbless body that is not a claim and not a kept reading. Give it the sentence it answers, a verb, or a subject + predicate. Parser: `shortReplyNoSentence`.
-- **open:** a lone `/b/` noun with nothing before it (`bazozon.`, as on a gift tag: *For Azozon.*). Rejected for now as a short reply with no sentence (`shortReplyNoSentence`); no reading of its own is assigned.
 
 ## Vowel series and tone marks
 
