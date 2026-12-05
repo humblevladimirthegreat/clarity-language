@@ -112,13 +112,14 @@ export const grammar = {
         { text: "zodozel wewel bladozal gelazem vowurol.", rejection: "blNoHost" },
       ],
     },
-    // A `gPackage` with a likeness `/w/` word and no bound `/b/` model (`enforceLikenessPair`, enforce-binding.ts): the
-    // test reads a package's bound model, not one word's slots.
+    // A likeness `/w/` word with no bound `/b/` model right after it (the site still runs `enforceLikenessPair`,
+    // enforce-binding.ts, on a `gPackage`).
     {
       id: "likenessIntroduceModel",
-      shape: "predicate",
+      shape: "partner",
       rejection: "likenessIntroduceModel",
-      predicate: "enforceLikenessPair",
+      slots: [{ letters: ["w"], set: "overlay.likeness" }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       message: "a likeness /w/ word introduces its model with a /b/ word",
       cite: [{ anchor: "relations.md#likeness", quote: "Leave the `/b/` model out and what's left is not a sentence." }],
@@ -130,9 +131,10 @@ export const grammar = {
     },
     {
       id: "reserved.likenessIntroduceModel",
-      shape: "predicate",
+      shape: "partner",
       rejection: "likenessIntroduceModel",
-      predicate: "enforceLikenessPair",
+      slots: [{ letters: ["w"], set: "overlay.likeness" }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "open",
       note: "With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.",
       advice: "Put the model as a plain `/b/` word right after `wewem`.",

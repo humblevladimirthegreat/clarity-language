@@ -244,13 +244,13 @@ export const grammar = {
         "gewuhothul",
       ],
     },
-    // The landmark flag (`DIR th e`, `family.landmark`) and the missing bound `/b/` have no field: `enforceAsOfWord`.
+    // A landmark lateral (`DIR th e`) needs its bound `/b/` right after it (the site still runs `enforceAsOfWord`).
     {
       id: "landmarkLateralBound",
-      shape: "predicate",
+      shape: "partner",
       rejection: "landmarkLateralBound",
-      predicate: "enforceAsOfWord",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
+      slots: [{ landmark: true }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       message: "a landmark lateral (DIR th e) needs its landmark in hosted /b/",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`, then `e`) always takes a `/b/` landmark, because the landmark is where the facing comes from." },
