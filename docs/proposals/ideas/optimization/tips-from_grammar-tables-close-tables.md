@@ -23,14 +23,9 @@ The run cost about 20.5M weighted tokens over 158 minutes, from 18:11 to 20:50. 
    > *A survey or census writes one worklist but is sized by what it reads: when its items cover subjects that read different code (shapes, row ranges, modules) and the phase is under the unit cap, split it into one unit per subject, each with its own worklist file. When a worker stops with several such subjects left, brief one continuation per subject, all in one message.*
 
    This narrows the *items that all write one file stay one unit* rule of `conducting.md` step 1 for read-heavy units only. A rows unit still writes its one file alone. Confidence medium: the split costs a few extra conductor turns (briefs, merges of separate worklist files) and saves the phase's longest worker chain.
-   **Tier:** unattended
+   **Tier:** needs-user: the applier's re-check found it conflicts with `.claude/agents/conductor.md` (*never reorder a phase's units or split a phase yourself*, briefs built with `npm run brief`), and `brief` and `unit-worktree` take only the plan's unit ids, so split survey units and parallel continuations of one unit need tooling changes; it also raises how many workers a phase runs at once (spending)
 
 ## Open questions
 
 1. **Should the planner split it too?** S3 was written by the planner, and `planning.md` (line 161, the *more than two items over more than one file* rule) and `planner.md` have no survey-sizing sentence. Options: the conductor rule alone, which splits at brief time; or the same sentence in `planning.md` as well, so the plan's phases show the real unit count. **Recommendation:** start with the conductor rule. Add the planning sentence if a later retro finds a plan whose survey split would have passed the unit cap. Confidence medium.
 
-## Ledger watch
-
-OPT-003: not exercised, trigger not met: the rows units (R1, R4 to R7, Q1 to Q5) first wrote at calls 7 to 22 and peaked at 29k to 85k. None needed a continuation, and R1 (57 tool calls) spent its early calls on row schema and grammar files.
-OPT-011: not exercised, no Bash call in the 7 conductors ran to its timeout, and each process exited within 0.35 s of its transcript's last entry.
-OPT-013: helped, after each of the 6 consolidations (`7a964950` to `9576f48e`) the Phases list held only the phases still to run, and the runner launched each of P1 to P7 once.
