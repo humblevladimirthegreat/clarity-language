@@ -87,6 +87,13 @@ As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *fr
 
 ### Count, rank, or label: the marker vowel {#marker-vowel-referential-identity}
 <!-- Agent summary: marker vowel V = the kind of number. `a` (`+`) positive scalar, a count or measure amount (`gragel`); `u` (`-`) negative scalar (`drugel` −3); `o` (`#`) ordinal, rank from the start (`grogel`); `e` (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o` = direction from the start; a label is unsigned. Cues: `a` ≈ add, `u` ≈ undo, `o` ≈ rank, `e` ≈ choice (one string). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/markers.ts)
+form marker.scalarNeg = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.marker.scalarNeg | word | allowed
+  slot: root marker.scalarNeg {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zalazun drugel vayebel.
+-->
 
 English uses different words for a count (*three*), a rank (*third*), and a code you read digit by digit (*room 12*). In Ageben you make that choice with the vowel of the number marker, the marker vowel V. You know three of them from Beginner: `ra` for a count (*how many*), `ro` for a rank (*which place from the start*), and `re` for a code. The fourth is `ru`, a negative amount: on an amount, the vowel also gives the sign of the whole number.
 
@@ -146,6 +153,28 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 
 ### Number endings {#number-endings}
 <!-- Agent summary: a number word takes the four ending letters with meanings of their own. `-l` exact, newly stated: the default, written with no mark (`gragel`, `g+3`). `-m` approximate / non-literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). `-n` named designation: a title or official label (`grodon`, `g@#2`). `-r` resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/numbers/markers.ts)
+form writingMark.~ = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form writingMark.@ = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form writingMark.= = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.writingMark.~ | word | allowed
+  slot: root writingMark.~ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-markers.md#writing-preferred-shorthand
+  accept: zalazun d~+3 vayebel.
+row number.writingMark.@ | word | allowed
+  slot: root writingMark.@ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zazozon d@_7 vayebel.
+row number.writingMark.= | word | allowed
+  slot: root writingMark.= {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-markers.md#ending-marks-second-slot-after-pos
+  accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
+row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
+  predicate: enforceBindings (kept as code)
+  also cites: number-markers.md#number-endings
+  accept: zalazun dragel vayebel. zazozon drager vayebel.
+  reject: zalazun d=_7 vayebel.
+-->
 
 A number word takes the same four ending letters as any other word, but on a number they have their own meanings. Beginner already used `-l`: the number is exact, and you are stating it for the first time. That is the default. The other three let you give a rough count (*about three*), use a number as a title (*the Second …*), or point back to a number you already gave without saying it fresh.
 
@@ -216,6 +245,17 @@ Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and
 Read it left to right: the role letter, an ending mark when the ending is not `-l`, the marker symbol, then the digits.
 
 #### Ending marks (second slot, after PoS)
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/numbers/markers.ts)
+row number.writingMarkOne | word | allowed
+  slot: *
+  accept: zalazun d@+3 vayebel.
+  reject: zalazun d@~+3 vayebel.
+row number.resumeMarkAlone | word | allowed
+  slot: *
+  accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
+  reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
+-->
 
 These are the same marks, with the same meanings, as on [spans](/spans#writing): `~` soft, `@` proper. A resume uses `=`.
 
@@ -254,6 +294,14 @@ The marks sit on a code or a clock time the same way. In Beginner you spelled ou
 > "Around 15:30 Azozon walks."
 
 #### Marker (not written as `r`+V)
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/markers.ts)
+row number.labelUnsigned | word | allowed
+  slot: *
+  also cites: number-markers.md#sign
+  accept: zazozon debebul g_3 vozedal.
+  reject: zazozon debebul g_-3 vozedal.
+-->
 
 In shorthand you write one symbol where speech has `r` and the marker vowel.
 
@@ -317,6 +365,33 @@ A free number can be written either way, `g~+3` in shorthand or `gragem` spelled
 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between letters and digits (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent; a final letter is a character, so the ending shows as a mark (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/numbers/markers.ts)
+form code = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.code | word | allowed
+  slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-markers.md#letter-codes
+  accept: zazozon debebul g_b12 vozedal.
+row number.reserved.codeX | word | closed
+  slot: *
+  decision: D-60
+  advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
+  accept: zazozon debebul g_b12 vozedal.
+  reject: zazozon debebul g_1xzy vozedal.
+row number.reserved.codeExponent | word | closed
+  slot: *
+  decision: D-61
+  advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
+  also cites: digit-strings.md#digit-strings
+  accept: zazozon debebul g+5% vozedal.
+  reject: zazozon debebul g_e- vozedal.
+row number.reserved.letterMarker | word | closed
+  slot: *
+  decision: D-62
+  advice: Only `_` takes letters: write the code with `_` (`g_b12`).
+  accept: zazozon debebul g_b12 vozedal.
+  reject: zazozon debebul g+b12 vozedal.
+-->
 
 English names many things with letters as well as digits: a vitamin (*B12*), a flat (*4B*), a jet (*F-16*). A `_` code may hold letters too. Write each letter in lowercase, in shorthand, as you write the digits: `g_b12`.
 

@@ -398,6 +398,14 @@ row sentence.gPackage.B | placement | allowed
   also cites: predication.md#identity
   accept: zalazun gorel blazozon.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/measures.ts)
+row sentence.hUnitRule.G | placement | allowed
+  template: [word] host:h|th hosted:b amount:g
+  reads: structure | key slot:hosted
+  also cites: measures-and-percent.md#measure-phrases
+  accept: zazozon danal heham bluberem grazal veham.
+-->
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.
 
