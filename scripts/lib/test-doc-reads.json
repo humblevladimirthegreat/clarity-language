@@ -33,6 +33,17 @@
     "hash": "13cb8c7af1fd",
     "reads": []
   },
+  "scripts/backlog-data.test.ts": {
+    "hash": "9b9ebd6a69ea",
+    "reads": [
+      "docs/backlog/queue.json",
+      "docs/backlog/stories"
+    ]
+  },
+  "scripts/backlog.test.ts": {
+    "hash": "6891086a3079",
+    "reads": []
+  },
   "scripts/brief.test.ts": {
     "hash": "a8ecdf01f98d",
     "reads": []
@@ -63,6 +74,10 @@
   },
   "scripts/hooks/deny-prettier.test.ts": {
     "hash": "082c39bf4ced",
+    "reads": []
+  },
+  "scripts/hooks/deny-run-queue.test.ts": {
+    "hash": "d839a94ea13e",
     "reads": []
   },
   "scripts/hooks/fire-log.test.ts": {
@@ -105,6 +120,14 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "scripts/lib/backlog-refine.test.ts": {
+    "hash": "6ebb08a7dee5",
+    "reads": []
+  },
+  "scripts/lib/backlog.test.ts": {
+    "hash": "14eb4ce5664f",
+    "reads": []
   },
   "scripts/lib/build-output.test.ts": {
     "hash": "1161561cd081",
@@ -571,7 +594,7 @@
     "reads": []
   },
   "scripts/lib/plan-paths.test.ts": {
-    "hash": "df6030ce0f27",
+    "hash": "c03fd7b14310",
     "reads": []
   },
   "scripts/lib/retarget-id.test.ts": {
@@ -756,7 +779,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "936889db4dbc",
+    "hash": "914245875c68",
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
