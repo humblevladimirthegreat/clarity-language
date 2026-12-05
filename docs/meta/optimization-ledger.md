@@ -25,7 +25,7 @@ the user sets queued or dismissed. Notified is none until the first notice.
 - **Fix size:** small, one line of `.claude/agents/conductor.md` naming the steps to read
 - **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`
 - **Notified:** none
-- **Status:** open
+- **Status:** done
 
 ### tests-run-twice-at-phase-end
 
@@ -34,7 +34,7 @@ the user sets queued or dismissed. Notified is none until the first notice.
 - **Fix size:** small, `conducting.md` *Commits* step 6 and *Running with workers* step 11, and `.claude/agents/conductor.md`; it removes a step, so it is for the user
 - **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`, `tips-from_grammar-tables-predication-questions.md`, `tips-from_grammar-tables-spans-causation.md`, `tips-from_grammar-tables-sakes-restrictors.md`, `tips-from_grammar-tables-numbers.md`
 - **Notified:** 2026-12-05, about 33 critical-path minutes
-- **Status:** open
+- **Status:** done
 
 ## Entries
 
