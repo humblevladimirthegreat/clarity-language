@@ -5,4 +5,285 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/clause/modifiers.ts",
+  constructions: [
+    // ---- adjectives: `/ɡ/` after its noun (np-rules.ts, package-rules.ts) ----
+    {
+      id: "sentence.npPackage.gPackage",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "noun", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+        ],
+      },
+      reads: { class: "detail:adjective", classKey: "slot:adj" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
+        { anchor: "clause.md#adjectives-ɡ", quote: "Since an adjective follows its noun, moving it changes which noun it describes." },
+      ],
+      accept: ["zodozel gonumul vowurol.", "zodozel dogozel gonumul vayebel.", "zodozel gadurom vowurol."],
+      reject: [],
+      differ: [["zodozel gonumul dogozel vayebel.", "zodozel dogozel gonumul vayebel."]],
+    },
+    // The `/ɡ/` word of a package reads `slot:hosted` (classes.ts, `/^(hUnitRule|gPackage)\.[BG]$/`), the hosted `/b/`
+    // key, not `slot:adj`: the row follows the engine (run-state R3, Differences).
+    {
+      id: "sentence.gPackage.G",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 }] },
+      reads: { class: "structure", classKey: "slot:hosted" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`." },
+        { anchor: "clause.md#adjectives-ɡ", quote: "A noun can have several adjectives after it, and each one describes that noun." },
+      ],
+      accept: ["zodozel gonumul gowurol dogozel vayebel."],
+      reject: [],
+    },
+
+    // ---- `/w/`: detail on the word right after it (modifier-rules.ts, package-rules.ts) ----
+    {
+      id: "sentence.gPackage.W",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "degree", slot: { letters: ["w"] }, min: 1 },
+          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:degree", classKey: "slot:w" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adjective-detail-w", quote: "put a word marked with `/w/` immediately before the adjective." },
+        { anchor: "clause.md#adjective-detail-w", quote: "It describes the adjective right after it and not the noun" },
+      ],
+      accept: ["zodozel welazem gonumul vowurol.", "zodozel wamezem gonumul vowurol.", "zazozon wewom gelazem vowurol."],
+      reject: [],
+      differ: [["zodozel welazem gonumul vowurol.", "zodozel gonumul vowurol."]],
+    },
+    {
+      id: "sentence.hUnitRule.W",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "degree", slot: { letters: ["w"] }, min: 1 },
+          { name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:degree", classKey: "slot:w" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adjective-detail-w", quote: "put a word marked with `/w/` immediately before the adjective." },
+        { anchor: "clause.md#adverbs-h", quote: "A `/w/` word goes before an adverb as it does before an adjective, so `welazem hadurom` is *very hastily*." },
+      ],
+      accept: ["zodozel welazem hadurom vowurol."],
+      reject: [],
+      differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
+    },
+    // A `/w/` with no `/ɡ/`, `/h/` or `/th/` after it. Raised only after the parse fails, at the token where it stopped
+    // (`diagnoseParseError`, enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`). A partner row
+    // cannot state it: the partner is past a run of `/w/` and an as-of `/b/`, its slot is token categories
+    // (`W_TARGETS`), and no dispatcher runs on a failed parse. A `/w/` that opens the sentence fails with no id
+    // (`welazem zodozel vowurol.`; run-state R3, Differences).
+    {
+      id: "wNoHost",
+      shape: "predicate",
+      rejection: "wNoHost",
+      predicate: "diagnoseParseError",
+      slots: [{ letters: ["w"] }],
+      status: "open",
+      note: "`/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.",
+      advice: "Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).",
+      cite: [
+        { anchor: "clause.md#adjective-detail-w", quote: "After `gonumul`, `welazem` would stand right before the verb `vowurol`, and a verb takes no `/w/` word, so that sentence isn't well formed." },
+        { anchor: "clause.md#adjective-detail-w", quote: "A noun takes none either: to describe the dog itself, use a `/ɡ/` word." },
+        { anchor: "very-and-slightly.md#grading-the-action", quote: "A `/w/` degree word can't do this job, because it grades the adjective or adverb right after it and a verb takes no `/w/` word." },
+      ],
+      accept: ["zodozel welazem gonumul vowurol.", "zodozel welazem hadurom vowurol."],
+      reject: [
+        "zodozel welazem dogozel vayebel.",
+        "zodozel welazem vowurol.",
+        "zazozon daral varal welazem balazun.",
+        "zazozon wewom vowurol.",
+        "zazozon zol wrodol.",
+        "zazozon wamezem vowurol.",
+      ],
+    },
+
+    // ---- adverbs: `/h/` anywhere (modifier-rules.ts) ----
+    {
+      id: "sentence.unit.hCoord",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "adverbs", slot: { letters: ["h", "th"] }, min: 1 }] },
+      reads: { class: "detail:adverb", classKey: "unit:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adverbs-h", quote: "It describes the action whichever word it's next to, so you can put it anywhere in the sentence." },
+        { anchor: "clause.md#adverbs-h", quote: "Several adverbs can sit together, as in `hadurom halozum` (*hastily and quietly*)." },
+      ],
+      accept: ["zodozel hadurom vowurol.", "zodozel vowurol hadurom.", "zodozel hadurom halozum vowurol."],
+      reject: [],
+      same: [["zodozel hadurom vowurol.", "zodozel vowurol hadurom."]],
+    },
+    {
+      id: "sentence.hCoordPart.hUnitRule",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
+      reads: { class: "detail:adverb", classKey: "unit:h" },
+      status: "allowed",
+      cite: { anchor: "clause.md#adverbs-h", quote: "It describes the action whichever word it's next to, so you can put it anywhere in the sentence." },
+      accept: ["zodozel hadurom vowurol.", "zodozel welazem hadurom vowurol."],
+      reject: [],
+    },
+    {
+      id: "sentence.hUnitRule.H",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
+      reads: { class: "detail:adverb", classKey: "unit:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adverbs-h", quote: "Mark it with `/h/`." },
+        { anchor: "clause.md#adverbs-h", quote: "Use `/h/` when the word says how the action happens." },
+      ],
+      accept: ["zodozel hadurom vowurol.", "zazozon thevemem vowurol."],
+      reject: [],
+      differ: [["zodozel hadurom vowurol.", "zodozel gadurom vowurol."]],
+    },
+
+    // ---- `gl-`: an adjective before its noun (left-bound-adjectives.md) ----
+    // The lean `l` has no slot field (`LexWord.gl`, token `GGl`): the slot names the letter only (run-state R3, Fields).
+    {
+      id: "word.gl",
+      shape: "word",
+      slots: [{ letters: ["g"] }],
+      reads: { class: "detail:adjective", classKey: "slot:gl" },
+      status: "allowed",
+      cite: [
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "add `l` as the second letter (`/ɡ/` + `l` + root + ending), and the adjective describes the *next* noun instead of the one before it." },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "The extra `l` only moves the adjective, so the phrase below means the same as `zodozel gonumul`." },
+      ],
+      accept: ["glonumul zodozel vowurol.", "glonumul zodozel gelazem vowurol.", "zodozel glonumul dogozel vayebel.", "welazem glonumul zodozel vowurol."],
+      reject: [],
+      differ: [["zodozel glonumul dogozel vayebel.", "zodozel gonumul dogozel vayebel."]],
+    },
+    {
+      id: "sentence.turnWord.glAdj",
+      shape: "placement",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "frame:call", classKey: "edge:vocative" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "That noun can also be a [call](speech-moves.md#vocative), the word you address someone with:" },
+      ],
+      accept: ["glonumul yodozel.", "glonumul yodozel. zazozon vowurol."],
+      reject: [],
+    },
+    // A plain `/ɡ/` that opens a clause with a verb: a rule on units (the clause's first unit is an unhosted predicate,
+    // and a verb follows somewhere later), which no position or partner field holds (run-state R3, Fields).
+    {
+      id: "predicateBeforeNoun",
+      shape: "predicate",
+      rejection: "predicateBeforeNoun",
+      predicate: "enforceLeadingPredicate",
+      slots: [{ letters: ["g"] }],
+      status: "open",
+      note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.",
+      advice: "To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).",
+      cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.`" },
+      accept: ["glonumul zodozel vowurol.", "gonumul zodozel."],
+      reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol."],
+    },
+    // A `gl-` word with no noun after it. Raised after the parse fails (`diagnoseParseError`, enforce.ts): from where it
+    // stopped, forward past hosted `bl-`, amounts, joins, `/w/` and plain `/ɡ/` to a head in `LEAN_HEADS`. The tree
+    // check `enforceGlLeans` (enforce-structure.ts) raises the same id; no probe reaches it, and P3 decides it.
+    {
+      id: "glNoNoun",
+      shape: "predicate",
+      rejection: "glNoNoun",
+      predicate: "diagnoseParseError",
+      slots: [{ letters: ["g"] }],
+      status: "open",
+      note: "A `gl-` adjective with no noun after it: it describes the next noun, and there is none.",
+      advice: "An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).",
+      cite: [
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A noun must come after a `gl-` word." },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "With no noun after it, write a plain `/ɡ/` adjective after the noun instead (`zodozel gonumul`)." },
+      ],
+      accept: ["glonumul yodozel.", "glorel blazozon zagayul gorel blebayol", "glonumul zodozel vowurol."],
+      reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul."],
+    },
+
+    // ---- adjectives on a host's `bl-` noun (longer-chains.md): package-rules.ts `gPackageRule`, modifier-rules.ts
+    // `trailingAdjRun` ----
+    {
+      id: "sentence.gPackage.gPackage",
+      shape: "placement",
+      at: ["hosted"],
+      slots: [{ letters: ["g"] }],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "host", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+        ],
+      },
+      reads: { class: "detail:adjective", classKey: "slot:adj" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
+        { anchor: "longer-chains.md#complex-chaining", quote: "A plain adjective after the pair describes the extra noun, the one on `bl-`." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "In this phrase the second `gorel` is about Azozon, and the guard has only the first one:" },
+      ],
+      accept: ["zagayul gorel blazozon guzemel", "zagayul gorel blazozon gorel blebayol"],
+      reject: [],
+      differ: [["zagayul gorel blazozon guzemel", "zagayul guzemel gorel blazozon"]],
+    },
+    {
+      id: "sentence.hUnitRule.gPackage",
+      shape: "placement",
+      at: ["hosted"],
+      slots: [{ letters: ["h", "th"] }],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+        ],
+      },
+      reads: { class: "detail:adjective", classKey: "slot:adj" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
+        { anchor: "longer-chains.md#complex-chaining", quote: "The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun." },
+      ],
+      accept: ["zazozon vezuvel hewem blodozel gadamul.", "zazozon vowurol thezem blozulul gelazem."],
+      reject: [],
+    },
+  ],
+  prose: {
+    judged: ["left-bound-adjectives.md", "very-and-slightly.md", "longer-chains.md"],
+    noise: [
+      { anchor: "very-and-slightly.md#very-and-slightly", quote: "One fixed word in `/h/` grades the action itself, saying it happened only to some degree, not fully.", why: "the meaning of `haburom`; no form is ruled out" },
+      { anchor: "very-and-slightly.md#grading-a-quality", quote: "With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does.", why: "what a bare adjective claims; no form is ruled out" },
+      { anchor: "very-and-slightly.md#grading-a-quality", quote: "In *a dog about as big as a house*, which a later page teaches with likeness, the adjective names the scale and claims only the match: it doesn't say the dog is big.", why: "a likeness reading, taught on a later page; no form is ruled out" },
+      { anchor: "very-and-slightly.md#grading-the-action", quote: "It takes `/h/`, the letter for adverbs, because it grades the verb itself: it says the action happened only to some degree, not fully.", why: "the meaning of `haburom`; no form is ruled out" },
+      { anchor: "very-and-slightly.md#beginner-what-changes", quote: "The first pours the wine once more; the second only sort of pours it, a hedged pour.", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "longer-chains.md#complex-chaining", quote: "A landmark is never a `bl-` word.", why: "a pointer to the hooks page; the rule is `blNoHost` of `clause.md#extra-nouns` (`zazozon vowurol al blohahal.`)" },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
