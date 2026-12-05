@@ -172,3 +172,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, 6 `grammar-rows --page` calls in S1, S3, R1 and R2 all passed the `.md` name. Their `0 ids` lines were for pages with no ids (`root-tails.md`, `resume-sense.md`), and no worker spent a call looking for the right form.
+
+### OPT-009 Conductors read only the steps of Running with workers they use
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `d478a4da`, `tips-from_grammar-tables-predication-questions.md` #1
+- **Cause:** every conductor read all of `conducting.md` *Running with workers* (about 15k tokens) and carried it to the end of its phase, though step 2's brief contents and steps 3, 4, 6, 7, 8, 10, 13 and 15 are covered by `npm run brief` and `conductor.md` or used only by workers; the `conductor-reads-unused-procedure-steps` opportunity
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 70k to 90k weighted tokens per run of four phases
+- **Watch:** the conductors' opening reads of `conducting.md`: whether they read only steps 1, 5, 9, 11, 12, 14 and 16 of *Running with workers*, and the tokens that read carries
+- **Harm:** a conductor that gets a stub, reserved-list or brief rule wrong that a skipped step holds, or reads the skipped steps later anyway at a higher cost
+- **Status:** trial
+- **Runs:**
