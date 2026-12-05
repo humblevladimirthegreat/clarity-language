@@ -231,10 +231,7 @@ export const grammar = {
       self: true,
       textCites: [
         {
-          cites: [
-            { anchor: "joins.md#everything-ua", quote: "That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which." },
-            { anchor: "word-reach.md#earlier-covers-later", quote: "An *every* phrase and a noun you mention for the first time take part in the same order, so you choose which covers which by moving one of them to the front." },
-          ],
+          cites: [{ anchor: "joins.md#everything-ua", quote: "That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which." }],
           with: ["binder"],
         },
         {
