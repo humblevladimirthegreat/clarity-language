@@ -6,9 +6,16 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #the-six-polar-words: 1 construction home, 3 closed words
-- #polar-endings: 9 closed words
-- #check-backs: 1 rejection
+- #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
+- #the-six-polar-words: 1 construction home, 3 closed words, 5 grammar row cites (src/grammar/)
+- #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
+- #answer-command: 6 grammar row cites (src/grammar/)
+- #check-backs: 1 rejection, 1 grammar row cite (src/grammar/)
+- #confirming-a-negative: 1 grammar row cite (src/grammar/)
+- #yes-no-with-single-item-standalone: 4 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- polar-inventory.md
 -->
 
