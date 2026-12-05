@@ -35,15 +35,15 @@ export const grammar = {
     },
 
     // ---- no degree after a tie (`enforceShared`, enforce-structure.ts) ----
-    // A modifier of the shared `/ɡ/` after a join whose root is `oe`: the rule reads the join before and the adjective
-    // after, two partners, so the predicate names the code (run-state R1, Fields).
+    // A modifier of the shared `/ɡ/` after a join whose root is `oe`: the `afterListJoin` site hands over the shared
+    // `/ɡ/`'s first modifier with the list's join word `before` it.
     {
       id: "reserved.tieDegree",
       shape: "partner",
       rejection: "tieDegree",
       slots: [{ letters: ["w"] }],
       at: ["afterListJoin"],
-      predicate: "enforceShared",
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "oe" } },
       status: "closed",
       decision: "D-83",
       advice: "Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).",

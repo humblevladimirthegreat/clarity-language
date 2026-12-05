@@ -25,15 +25,14 @@ export const grammar = {
       reject: [],
     },
     // The shared `/ɡ/` word after a join in parser.KIND_SERIES takes no plural `-x` (`enforceShared`,
-    // enforce-structure.ts). No slot field names plural `-x` (the parser reads `word.plural`), and the partner is the
-    // list's join word, so the predicate names the code. `afterListJoin` has no parser site yet: the row is not live.
+    // enforce-structure.ts). The `afterListJoin` site hands over each shared `/ɡ/` with the list's join word `before`
+    // it; that site does not read rows yet, so the code still raises.
     {
       id: "pluralKindAfterUniversal",
       shape: "partner",
       rejection: "pluralKindAfterUniversal",
-      slots: [{ letters: ["g"] }],
+      slots: [{ letters: ["g"], plural: true }],
       at: ["afterListJoin"],
-      predicate: "enforceShared",
       partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
       status: "allowed",
       message: "the kind word after a universal join (`zual` / `zuam` / `zuan`, `zuel` / `zuem`) takes no -x; the less-than join `zuol` and the denial `zul` take it",
@@ -123,7 +122,7 @@ export const grammar = {
       reject: [],
     },
     // A tag `-n` (a constant) right after a quantifier fence (`enforceFenceTag`, enforce-structure.ts). The fence set
-    // and the partner (the list's join word) have no field, so the predicate names the code; not live.
+    // (`ua` not on `-n`, or `u` on any ending) is no one partner slot, so the predicate names the code; not live.
     {
       id: "tagConstantBound",
       shape: "partner",

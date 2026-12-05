@@ -588,14 +588,14 @@ export const grammar = {
 
     // ---- the list checks ----
     // A join on an empty first part of a list with two or more parts (`enforceLeadingFence`, enforce-structure.ts;
-    // also named by `diagnoseParseError` on a failed parse). No field says *a list of two or more parts*.
+    // also named by `diagnoseParseError` on a failed parse). The `listFirst` site hands over the join word of an empty
+    // first part of a list of two parts or more.
     {
       id: "leftFence",
       shape: "placement",
       rejection: "leftFence",
       at: ["listFirst"],
       slots: [{ set: "parser.JOIN_SERIES" }],
-      predicate: "enforceLeadingFence",
       status: "allowed",
       message: "a join word closes its conjuncts; it never comes before them",
       messageAt: "joins.md#right-close",
