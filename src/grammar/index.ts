@@ -47,8 +47,10 @@ import { grammar as pronounsResume } from "./pronouns/resume.js";
 import { grammar as pronounsTags } from "./pronouns/tags.js";
 import { grammar as questionsCore } from "./questions/core.js";
 import { grammar as questionsPolar } from "./questions/polar.js";
+import { grammar as relationsAsOf } from "./relations/as-of.js";
 import { grammar as relationsCore } from "./relations/core.js";
 import { grammar as relationsOfAndLocative } from "./relations/of-and-locative.js";
+import { grammar as relationsSameRole } from "./relations/same-role.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
@@ -131,4 +133,6 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   comparativesArity,
   relationsCore,
   relationsOfAndLocative,
+  relationsAsOf,
+  relationsSameRole,
 ];

@@ -42,6 +42,8 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "comparatives|comparative-arity.md#place-on-a-scale": "Numbers — free forms",
   "comparatives|*": "Joins",
   "relations|relations.md#likeness": "Hosted relations",
+  "relations|same-role-words.md#before-and-after": "Role-letter structure",
+  "relations|same-role-words.md#same-role-words": "Role-letter structure",
   "knowing|knowing.md#when-unsure": "Closed-root endings",
   "knowing|dated-channel.md#counting-from-now": "Hosted relations",
   "knowing|evidentiality.md#hand-depth": "Numbers — free forms",
