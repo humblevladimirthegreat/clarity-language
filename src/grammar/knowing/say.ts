@@ -4,6 +4,42 @@ import type { GrammarFile } from "../types.js";
 export const grammar = {
   file: "src/grammar/knowing/say.ts",
   constructions: [
+    // ---- the say word ----
+    {
+      // The trace id from `WORD_FAMILY_CONSTRUCTIONS.say`; the word grammar is `sayWord` (word.peggy). The slot states
+      // the letter, the family and the ending; the reach vowel, the part letter (`z d b v`) and the answer vowel
+      // (`a e o u`) stay the word grammar's (no slot field states them).
+      id: "word.family.say",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "parser.WORD_FAMILY_CONSTRUCTIONS", root: "say", endings: ["l", "m", "r"] }],
+      reads: { class: "frame:say", family: "say", classKey: "wordFamily:say", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "permission-consent.md#say-words", quote: "A say word is built in a fixed order." },
+        {
+          anchor: "permission-consent.md#say-words",
+          quote: "A say word needs no channel (no word for how you know it), because a grant, a ban, a demand, or a yes is said openly.",
+        },
+        { anchor: "permission-consent.md#consent", quote: "Put `v` in the second sentence, and the yes is no longer Alazun's." },
+        { anchor: "permission-consent.md#consent", quote: "None of these sentences says that the act takes place, because a say word states the say only." },
+        { anchor: "permission-consent.md#consent", quote: "*No answer yet* needs no vowel: ask it (`yem zazozon vayebel dalazun hwudam.`)." },
+        {
+          anchor: "permission-consent.md#consent",
+          quote: "The role letter names whoever holds that role in this clause, and the say never passes to anyone else.",
+        },
+        {
+          anchor: "permission-consent.md#consent",
+          quote: "The book is the one it's done to, and you appear only inside its phrase (`om bawan`), so `hwudam` there would say the book agreed.",
+        },
+        { anchor: "permission-consent.md#consent", quote: "By the same rule, a parent's yes is never the child's." },
+      ],
+      accept: ["zazozon vowurol hwuvam.", "zalazun vezuvel hwuzam.", "zazozon dalazun vayebel hwudam.", "yem zazozon vayebel dalazun hwudam."],
+      reject: [],
+      differ: [
+        ["zalazun vezuvel hwuzam.", "zalazun vezuvel hwuvam."],
+        ["zuwen dodozel om balazun vowurol hwudam.", "zuwen dodozel om balazun vowurol hwuvam blalazun."],
+      ],
+    },
     // ---- reservations: the say-word spellings with no reading ----
     {
       // `/th/` on the green, no-entry or memo root (`CLOSED.green`, `CLOSED.noEntry`, `CLOSED.memo`), any ending but
@@ -55,12 +91,26 @@ export const grammar = {
       cite: [
         { anchor: "permission-consent.md#consent", quote: "They are already in the clause, so the say word needs no `bl-` word." },
         { anchor: "permission-consent.md#say-reach", quote: "Only `v` and pair reach `e` take a `bl-` word." },
+        {
+          anchor: "permission-consent.md#consent",
+          quote: "Write `v`, give it pair reach `e` (their say covers only their own part; more in the next section), and name them in a `bl-` word.",
+        },
+        {
+          anchor: "permission-consent.md#consent",
+          quote: "Because the letter never passes on, the yes of the one it's done to and the yes of the one it belongs to stay apart, and you can say both:",
+        },
+        {
+          anchor: "permission-consent.md#say-reach",
+          quote: "On `d` or `b`, it is a yes given to that party alone, and it covers no one else who acts: `zahelan dalazun vayebel hwedam blazozon.` is *the yes to Ahelan looking at Alazun is one Alazun gave Azozon*, not one Alazun gave Ahelan.",
+        },
       ],
       accept: [
         "zazozon vowurol hwevam blalazun.",
         "zazozon vowurol hwuvam blalazun.",
         "zahelan dalazun vayebel hwedam blazozon.",
         "zazozon dalazun vayebel hwudam.",
+        "zuwen danal om bawan vanalayebel hwevar blawan.",
+        "zuwen dodozel om balazun vowurol hwudar hwevam blalazun.",
       ],
       reject: ["zazozon vowurol hwudam blalazun."],
     },
@@ -133,4 +183,45 @@ export const grammar = {
       cite: { anchor: "contrary-to.md#contrary-to-say" },
     },
   ],
+  prose: {
+    judged: ["permission-consent.md"],
+    noise: [
+      { anchor: "permission-consent.md#say-words", quote: "You can then say who allows or demands an act, not only that it is allowed.", why: "the page's motivation; it states no rule" },
+      {
+        anchor: "permission-consent.md#say-words",
+        quote: "Here the answer is `u` where the first example had `a`, the same two vowels as in `yaol` (*yes*) and `yuol` (*no*):",
+        why: "*no* is the word `yuol`, not an absolute",
+      },
+      { anchor: "permission-consent.md#permission", quote: "`hwuvur`, for example, is a *no* that nobody said aloud: *people won't like it*.", why: "*no* is a gloss of the answer vowel" },
+      {
+        anchor: "permission-consent.md#permission",
+        quote: "**Compare with:** [prescription](/ought-for-a-sake#sake-force) `the` says the act *ought* to serve a named sake, which is a reason you can check, and a say word says only who allows or demands it.",
+        why: "a contrast with another page's form, not a rule",
+      },
+      { anchor: "permission-consent.md#say-reach", quote: "`hwodam` can still be taken back, and only `-l` binds.", why: "glosses the ending's meaning, a value the reader passes on" },
+      { anchor: "permission-consent.md#intermediate-english-to-ageben", quote: "*No one's stopping Azozon from hugging.*", why: "an English exercise prompt" },
+      {
+        anchor: "permission-consent.md#intermediate-fix-it",
+        quote: "When the speaker is in the clause, a bare **`v`** on **-m** has no reading; **`hwuzom`** is a demand you put on yourself.",
+        why: "a Practice answer restating #permission (row saySpeaker)",
+      },
+    ],
+    pending: [
+      {
+        anchor: "permission-consent.md#say-reach",
+        quote: "Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same `bl-` word, or none), whose say, reach, and ending.",
+        why: "the solver runs it across turns (`say.clash.a`, src/grammar/every-program.ts), the row a further cite belongs on; that file is not edited here",
+      },
+      {
+        anchor: "permission-consent.md#say-reach",
+        quote: "A different person, part, ending, or reach never clashes, so you can give a standing permission (`hwovam`) and a ban on this one walk (`hwuvum`) together, as in `zazozon vowurol hwovam hwuvum.`",
+        why: "the example is one clause, and the solver leaves two say words in one clause out (`noRow wordFamily:say`); across two turns there is no clash, as the page says",
+      },
+      {
+        anchor: "permission-consent.md#say-reach",
+        quote: "When a say word covers a list or an *every*, an allow or a require applies to each member: `zazozon zalazun zal vowurol hwuval.` lets each of them walk.",
+        why: "the solver runs it (`members`, translate.ts), but no field states the spread over a list's members",
+      },
+    ],
+  },
 } satisfies GrammarFile;
