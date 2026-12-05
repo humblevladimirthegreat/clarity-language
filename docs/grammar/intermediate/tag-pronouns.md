@@ -25,6 +25,88 @@ row resolve.tag.each | reach | allowed
   also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 13 (src/grammar/pronouns/tags.ts)
+row word.family.tag | word | allowed
+  reads: link | key wordFamily:tag
+  also cites: tag-pronouns.md#naming-with-a-tag
+  accept: zwal vowurol.
+row token.tagAssign | placement | allowed
+  slot: z|d|b -l|n
+  reads: link | key wordFamily:tag
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag
+  accept: zwal vezuyol bwol. zwor dugedel vozedal.
+row sentence.npPackage.tag | placement | allowed
+  template: [clause] phrase:z|d|b tag:z|d|b
+  reads: link | key slot:tag
+  also cites: tag-pronouns.md#naming-with-a-tag
+  accept: zodozel zwal vowurol.
+row sentence.npCoordPart.groupTag | placement | allowed
+  template: [list] items:z|d|b+ join:{parser.JOIN_SERIES} tag:z|d|b
+  reads: link | key slot:tag
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag
+  accept: zodozel zogozel zam zwal vowurol.
+row resolve.tag.bound | reach | allowed
+  reach: antecedent
+  reads: link | key anaphor:tag
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs
+  accept: zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.
+row tagUnbound | reach | allowed | rejects tagUnbound
+  reach: antecedent
+  predicate: enforceBindings (kept as code)
+  also cites: tag-pronouns.md#naming-with-a-tag
+  accept: zwal vowurol. zwar veruvol.
+  reject: zwar vowurol.
+row tagNameHeld | reach | closed | rejects tagNameHeld
+  reach: antecedent
+  predicate: enforceBindings (kept as code)
+  decision: D-70
+  advice: Assign with a phrase (`zeyel zwan`), or recall with `-r`.
+  also cites: tag-pronouns.md#tag-pairs
+  accept: zodozel zwal vowurol. zeyel zwan vayebel.
+  reject: zodozel zwal vowurol. zwan vayebel.
+row reserved.tagSlot.yx | word | closed | rejects tagSlot
+  slot: y|x
+  decision: D-24
+  advice: To call someone, use their name (`yalazun`).
+  accept: yalazun.
+  reject: ywar vowurol.
+row reserved.tagSlot.other | word | open | rejects tagSlot
+  slot: v|g|h|w|th
+  note: A tag names a participant, and these slots take none.
+  advice: Put the tag on `/z/`, `/d/` or `/b/`.
+  accept: zwal vowurol. dwar vayebel.
+  reject: zwal vowurol. vwar.
+row tagEnding | word | open | rejects tagEnding
+  slot: -rl|rm
+  note: No job yet.
+  advice: Use `-l`, `-r`, `-m` or `-n`.
+  accept: zwal vowurol. zwar veruvol.
+  reject: zwal vowurol. zwarl veruvol.
+row tagPlural | word | open | rejects tagPlural
+  slot: -l|m
+  predicate: enforceTag (kept as code)
+  note: A share is a part, not a group; a group is tagged through its plural phrase.
+  advice: Tag the plural phrase (`zodozelx zwal`).
+  also cites: tag-pronouns.md#naming-with-a-tag
+  accept: zodozelx zwal vowurol.
+  reject: zwalx vowurol.
+row reserved.tagPairPlural | word | open | rejects tagPlural
+  slot: -m
+  predicate: enforceTag (kept as code)
+  note: As on any share: a share is a part of an event, not a group.
+  advice: Write the pair's share with no `-x` (`zwaom`).
+  accept: zodozel zwal zogozel zwol zam vowurol. zazozon dwaom vayebel.
+  reject: zodozel zwal zogozel zwol zam vowurol. zwaemx veruvol.
+row tagPronoun | partner | open | rejects tagPronoun
+  slot: z|d|b
+  partner: before {closed.pronoun} [forbidden, not adjacent]
+  predicate: enforceTagHost (kept as code)
+  note: It already has one short form, and a second label for the same pronoun would only rename it.
+  advice: Leave the pronoun untagged; a resume or a role pointer takes a tag.
+  accept: zodozel vowurol. zodozer zwol veruvol.
+  reject: zuwen zwal vowurol.
+-->
 
 English sometimes labels people to keep them apart: *call the first one A*, *suppose A tells O*. A **tag** is that label. You choose it, and it stays on the same person or thing however many others you mention afterward. Write the role letter, `w`, a tag vowel, and an ending. (cue: `w` ≈ *we call it*: the label you and the listener agree on)
 
@@ -156,6 +238,23 @@ A tag on a phrase, a list, or nothing lasts until it is assigned again or the co
 
 ### Two tags at once {#tag-pairs}
 <!-- Agent summary: pair = role letter + `w` + two stacked tag vowels + ending: one word for two tagged people or things together. Six stacks, one spelling each whichever tag you name first: `zwaor` A+O (the everyday pair), `zwaer` A+E, `zwoer` O+E, `zwuar` U+A, `zwuor` U+O, `zwuer` U+E (memory aid: `u` first, otherwise `a` before `o` before `e`). `-r` = both together: `zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.` says what `zodozel zwal zogozel zwol zam vowurol. zwar zwor zam veruvol.` says. `-m` (`zwaom`) = their parts in the latest earlier event both took part in. `zwaorx` = A, O, and associates. On `-r` and `-m` both tags must already be assigned. A pair never names a phrase → tag each item (`zodozel zwal zogozel zwol zam`) or the group as one (`zodozel zogozel zam zwal`). `-n` (`zwaon`) = two pseudonyms: both tags free → brings in two real people, and each letter then recalls its own person (`zwaon vowurol. zwan dwon vayebel.`); a `zwan` holds each → recalls both; one held and one free = not a sentence → recall the one and tag the other (`zwan zeyel zwon zam`); a `-l` holds either tag = not a sentence. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/pronouns/tags.ts)
+row tagPairAssign | word | open | rejects tagPairAssign
+  slot: -l
+  predicate: enforceTag (kept as code)
+  note: After a two-item list it could tag the items in order or the group as one, so neither reading is guessable.
+  advice: Assign each tag on its own (`zodozel zwal zogozel zwol zam`).
+  accept: zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
+  reject: zodozel zogozel zam zwael vowurol.
+row tagPairMixed | reach | closed | rejects tagPairMixed
+  reach: antecedent
+  predicate: enforceBindings (kept as code)
+  decision: D-74
+  advice: Recall the one and tag the other (`zwan zeyel zwon zam`).
+  accept: zwan zeyel zwon zam vowurol.
+  reject: zeyel zwan vowurol. zwaon veruvol.
+-->
 
 To refer to two tagged people or things together (*A and O*) in one word, stack their two tag vowels. There are six stacks, one for each pair of tags. The everyday pair is the first two: `zwaor` is *A and O*. The others are `zwaer` *A and E*, `zwoer` *O and E*, `zwuar` *U and A*, `zwuor` *U and O*, and `zwuer` *U and E*. Each pair has this one spelling, whichever tag you name first.
 

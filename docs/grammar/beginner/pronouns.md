@@ -26,6 +26,42 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 ### Resume with **-r** {#resume-r}
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`). Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The dog that walked* → say it as its own sentence, then resume; no *who / that / which* clause. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match + lexicon word → the one you both know (`zodozer vowurol.`), so `-r` can open a conversation; a name not in the lexicon needs the name earlier. Cue: `r` ≈ resume. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 6 (src/grammar/pronouns/resume.ts)
+row word.ending.r | word | allowed
+  slot: -r
+  reads: link | key ending:r
+  also cites: pronouns.md#resume-r
+  accept: zazozon vowurol. zazozor vehohel.
+row resolve.content.bound | reach | allowed
+  slot: -r
+  reach: antecedent
+  reads: link | key anaphor:content
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
+  accept: zazozon vowurol. zazozor vehohel.
+row resolve.content.unbound | reach | allowed
+  slot: -r
+  reach: none
+  reads: link | key anaphor:content
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
+  accept: zodozer vowurol.
+row resumeUnbound | predicate | allowed | rejects resumeUnbound
+  predicate: enforceBindings (kept as code)
+  accept: zalazun vowurol. zalazur vehohel.
+  reject: zabubur vowurol.
+row resolve.number.bound | reach | allowed
+  slot: -r
+  reach: antecedent
+  reads: link | key anaphor:number
+  also cites: number-markers.md#number-endings
+  accept: zalazun dragel vayebel. zazozon drager vayebel.
+row resolve.role.bound | reach | allowed
+  slot: -r
+  reach: antecedent
+  reads: link | key anaphor:role
+  also cites: roles.md#roles
+  accept: zazozon vehohel. zwuzehoher vowurol.
+-->
 
 Once you've named a person or thing, the next sentence can point back to them instead of naming them fresh. The word you point back to is the **antecedent**. Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`. A word built this way is a resume, and it means the most recent word with that same stem. (cue: think of `r` as *resume*: you pick the earlier word up again)
 
@@ -91,6 +127,58 @@ That's also what you get when you cut a two-root stem short. `debaher` is *the b
 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`). Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs and other speakers; only a topic change (an `/x/` word) stops it. Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Cue: `e` ≈ latest. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 10 (src/grammar/pronouns/pointers.ts)
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row word.xFamily.pointer | word | allowed
+  template: [word] PoS:z|d|b scope:* part:* vowel:* ending:* plural:*?
+  reads: link | key xFamily:pointer
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
+  accept: zazozon vowurol. zwuzer vehohel.
+row resolve.pointer.bound | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reads: link | key anaphor:pointer
+  also cites: pronouns.md#role-pointers
+  accept: zazozon dalazun vayebel. zwuder veruvol.
+row pointer.scope.u | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon vowurol. zwuzer vehohel.
+row pointer.part.z | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#role-pointers
+  accept: zazozon dalazun vayebel. zwuzer veruvol.
+row pointer.part.d | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#role-pointers
+  accept: zazozon dalazun vayebel. zwuder veruvol.
+row pointer.part.b | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#role-pointers
+  accept: zazozon vezuyol balazun. zwuber veruvol.
+row pointer.vowel.e | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#role-pointers
+  accept: zazozon vowurol. verulal. zwuzer vehohel.
+row pointerUnbound | predicate | allowed | rejects pointerUnbound
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reach: antecedent
+  predicate: enforcePointer (kept as code)
+  also cites: pronouns.md#role-pointers
+  accept: zazozon vowurol. zwuzer vehohel.
+  reject: zwuzer vehohel.
+row reserved.pointerSlot | word | open | rejects pointerSlot
+  slot: v|g|w|th root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  predicate: enforcePointer (kept as code)
+  note: A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**.
+  advice: For *does so* or *such*, resume the whole stem with **-r**.
+  reject: zazozon vowurol. vwuzer.
+row reserved.pointerSlot.turn | word | closed | rejects pointerSlot
+  slot: y|x root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  predicate: enforcePointer (kept as code)
+  decision: D-24
+  advice: Name the stem in a call or a topic return (`yazozor`, `xazozor`).
+  reject: zazozon vowurol. ywuzer zalazun vehohel.
+-->
 
 English *they* can point back to someone from a recent sentence without repeating their name. A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told. It's shorter than a resume, because it doesn't spell the stem again. The resume is the usual way to point back, and a role pointer is for a run of sentences about the same people and for *the other one*, which you meet below.
 
@@ -166,6 +254,19 @@ A pointer takes associative `-x` (the ending in *Azozon and associates*) like a 
 
 ### Themself (`o`) {#themself}
 <!-- Agent summary: pointer vowel `o` = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o` ≈ this sentence's own event. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/pronouns/pointers.ts)
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row pointer.vowel.o | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon dwuzor vayebel.
+row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reach: antecedent
+  predicate: enforcePointer (kept as code)
+  accept: zazozon dwuzor vayebel.
+  reject: zwuzor dazozon vayebel.
+-->
 
 English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer. (cue: think of `o` as this sentence's *own* event)
 
@@ -201,6 +302,14 @@ A pointer never points at its own role: `zwuzor` as the subject would be the sub
 
 ### The other one (`a`) {#the-other-one}
 <!-- Agent summary: pointer vowel `a` = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a` ≈ a different one. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/pronouns/pointers.ts)
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row pointer.vowel.a | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#the-other-one
+  accept: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.
+-->
 
 English *the other one* skips the person you just mentioned. Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: think of `a` as *a different one*)
 
@@ -228,6 +337,14 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a` d
 
 ### Whoever it was (`u`) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u` = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e` rule turned around: `e` skips a sentence with nobody in that part, `u` looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u` ≈ unsaid. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/pronouns/pointers.ts)
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row pointer.vowel.u | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: pronouns.md#whoever-it-was
+  accept: dugedel vayebel. zwuzur veruvol.
+-->
 
 Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: think of `u` as *unsaid*)
 
@@ -273,6 +390,27 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 
 ### A new one (-l) {#a-new-one}
 <!-- Agent summary: pointer + `-l` (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r` = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l` copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`, `a`, `o` and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/pronouns/pointers.ts)
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row pointer.new | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
+  accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
+row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
+  predicate: enforcePointer (kept as code)
+  note: A new-one pointer copies a kind, and an unsaid filler has none.
+  advice: Write the noun out (`dugedel`).
+  reject: dugedel vayebel. zwuzul veruvol.
+row reserved.pointerNewSpecial | word | open | rejects pointerNewSpecial
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
+  reach: antecedent
+  predicate: enforcePointer (kept as code)
+  note: A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.
+  advice: Write the noun out (`dugedel`).
+  reject: zuwen vowurol. zwuzel veruvol.
+-->
 
 A pointer with `-r` is the same one again. To say a *new* one of the same kind, English uses *one* (*Azozon sees a cookie. Alazun sees **one** too.*), and the second cookie is a different cookie. Write the same pointer with `-l`, the ending of a first mention: a new thing, of the kind the pointer reaches.
 
@@ -328,6 +466,27 @@ It has no reading with `u`, because an unsaid part has no kind to copy, and none
 
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant; lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` and `-x` have no reading with `-m`. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/pronouns/pointers.ts)
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row pointer.share | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
+  also cites: pronouns.md#share
+  accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
+row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
+  predicate: enforcePointer (kept as code)
+  note: A share is a part of an event, so it cannot be the very event it describes.
+  advice: Use pointer vowel `e`, `a` or `u` (`zwuzem`).
+  reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.
+row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
+  predicate: enforcePointer (kept as code)
+  note: A share is a part of an event, so it names no group.
+  advice: For the group, use **-r** (`zwuzerx`).
+  accept: zazozon dalazun vabuvul. zwuzerx vehohel.
+  reject: zazozon dalazun vabuvul. zahelan dwuzemx vayebel.
+-->
 
 English often doesn't separate *what they did* from *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
 
@@ -406,6 +565,13 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 
 ### Generic pronoun {#generic-pronoun}
 <!-- Agent summary: generic pronoun = `eye` + `-n` in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/pronouns/resume.ts)
+row genericPlural | predicate | allowed | rejects genericPlural
+  predicate: enforceWord (kept as code)
+  accept: zeyen vezuvel.
+  reject: zeyenx vezuvel.
+-->
 
 English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening. Ageben gives that its own pronoun: **`eye`** *person* with `-n`, in `/z/`, `/d/`, or `/b/`. It means any person, as a rule, with exceptions allowed. (cue: same root as `eyel` *person*: a person in general)
 
