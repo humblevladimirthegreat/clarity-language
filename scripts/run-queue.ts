@@ -179,7 +179,7 @@ function planText(cwd: string, id: string): string | null {
 function passedOverLines(result: NextResult): string[] {
   if (!result.passedOver.length) return [];
   // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
-  return explainNext({ story: null, item: null, passedOver: result.passedOver, noPriority: [] }).split("\n").slice(0, -1);
+  return explainNext({ story: null, refill: null, item: null, passedOver: result.passedOver, noPriority: [] }).split("\n").slice(0, -1);
 }
 
 // ── The loop ──

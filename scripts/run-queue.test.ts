@@ -33,10 +33,9 @@ function planWith(phases: number, prefix = "P"): string {
   return `# Plan\n\n**Status:** READY\n\n## Implementation plan\n\n### Phases\n\n${bullets.join("\n")}\n\n### Units\n\n${units.join("\n\n")}\n`;
 }
 
-/** `queue.json` with one standing request listing `stories`. */
-function settingsOf(stories: string[], extra: Partial<QueueSettings> = {}): QueueSettings {
+/** `queue.json`: the runner's settings. */
+function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
-    standingRequests: [{ date: "2026-12-04", text: "plan and run every story", stories }],
     planner: { model: "opus", effort: "high" },
     checker: { model: "opus", effort: "high" },
     phasePrice: 1,
@@ -66,13 +65,13 @@ function writeEpic(root: string, name: string, priority: number | null, dir = EP
 
 describe("run-queue state", () => {
   it("gives a queue.json with no planner or checker Opus to plan and Fable to check, and no trial", () => {
-    const bare: Partial<QueueSettings> = settingsOf(["a"]);
+    const bare: Partial<QueueSettings> = settingsOf();
     delete bare.planner;
     delete bare.checker;
     const s = validateQueueSettings(bare);
     assert.deepEqual([s.planner, s.checker, s.trial], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }, undefined]);
-    assert.throws(() => validateQueueSettings(settingsOf(["a"], { checker: { model: "fable" } as QueueSettings["checker"] })), /`checker` needs/);
-    assert.throws(() => validateQueueSettings({ ...settingsOf(["a"]), ceiling: 90 }), /`ceiling` is not read/);
+    assert.throws(() => validateQueueSettings(settingsOf({ checker: { model: "fable" } as QueueSettings["checker"] })), /`checker` needs/);
+    assert.throws(() => validateQueueSettings({ ...settingsOf(), ceiling: 90 }), /`ceiling` is not read/);
   });
 
   it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
@@ -151,9 +150,8 @@ describe("run-queue state", () => {
     assert.equal(buildReads(["docs/grammar/a.md"]), true);
   });
 
-  it("writes a carryover story after its parent, in the parent's epic and priority, with a fresh id, and adds it to the parent's standing requests", () => {
-    const settings = settingsOf(["a", "b"]);
-    settings.standingRequests.push({ date: "2026-12-05", text: "only b", stories: ["b"] });
+  it("writes a carryover story after its parent, in the parent's epic and priority, with a fresh id", () => {
+    const settings = settingsOf();
     const parent = storyOf("a", { epic: "e.md", priority: 2 });
     const root = backlogRoot(settings, [parent, storyOf("b")]);
     const { story, files } = writeCarryover(root, parent, { id: "b", part: "the rest" });
@@ -164,17 +162,11 @@ describe("run-queue state", () => {
       [written.status, written.epic, written.priority, written.after, written.from, written.body],
       ["todo", "e.md", 2, ["a"], "a", "the rest\n"],
     );
-    const requests = (JSON.parse(readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8")) as QueueSettings).standingRequests;
-    assert.deepEqual(
-      requests.map((r) => r.stories),
-      [["a", "b", "b-2"], ["b"]],
-      "only the standing request that lists the parent",
-    );
   });
 
   it("gives a lone parent's carryover no epic, and its Design authority line", () => {
     const parent = storyOf("solo", { epic: null, priority: 1.5, body: "Fix the brief's cite messages.\n\n**Design authority:** `brief.ts`\n" });
-    const root = backlogRoot(settingsOf(["solo"]), [parent]);
+    const root = backlogRoot(settingsOf(), [parent]);
     const { story } = writeCarryover(root, parent, { id: "solo-rest", part: "the second half" });
     assert.deepEqual([story.epic, story.priority], [null, 1.5]);
     assert.equal(readStory(root, "solo-rest").body, "the second half\n\n**Design authority:** `brief.ts`\n");
@@ -290,11 +282,11 @@ type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number
 
 /**
  * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
- * i + 1), each listed by the one standing request; worktrees under it, agents that write plans, phases that write reports.
+ * i + 1); worktrees under it, agents that write plans, phases that write reports.
  */
 function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(
-    settingsOf(ids, opts.settings),
+    settingsOf(opts.settings),
     ids.map((id) => storyOf(id)),
   );
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
@@ -389,12 +381,9 @@ function world(ids: string[], opts: WorldOptions = {}): World {
   return w;
 }
 
-/** Adds lone story `id` to the world's backlog, with a Design authority line, listed by the standing request. */
+/** Adds lone story `id` to the world's backlog, with a Design authority line. */
 function addLone(w: World, id: string, priority: number | null): void {
   writeStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n` }));
-  const settings = w.settings();
-  settings.standingRequests[0]!.stories.push(id);
-  writeFileSync(join(w.root, BACKLOG_QUEUE_FILE), JSON.stringify(settings, null, 2));
 }
 
 describe("run-queue loop", () => {
@@ -525,7 +514,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(rebases, [2, 3]);
   });
 
-  it("writes the planner's carryover story after its story, lists it in the standing request, and runs it next", async () => {
+  it("writes the planner's carryover story after its story and runs it next", async () => {
     const w = world(["alpha", "beta"], { carryover: true });
     w.usage = [10];
     w.limits = limitsOf({ plans: 2 });
@@ -537,13 +526,11 @@ describe("run-queue loop", () => {
     );
     const rest = w.story("alpha-rest");
     assert.deepEqual([rest.epic, rest.priority, rest.after, rest.from, rest.body], ["alpha-epic.md", 1, ["alpha"], "alpha", "the rest\n"]);
-    assert.deepEqual(w.settings().standingRequests[0]!.stories, ["alpha", "beta", "alpha-rest"]);
     // The carryover story's file and queue.json ride in its parent's `planned` commit.
     const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest [skip-cd]")!;
     assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`, BACKLOG_QUEUE_FILE]);
     const restPrompt = w.agents.find((a) => a.role === "planner" && a.id === "alpha-rest")!.prompt;
     assert.match(restPrompt, /Story `[^`]*stories\/alpha-rest\.md`, of the epic `[^`]*ready\/alpha-epic\.md`/);
-    assert.match(restPrompt, /Standing request \(2026-12-04\): plan and run every story/);
   });
 
   it("trims a plan that does not fit once, then runs the part that does", async () => {
@@ -847,9 +834,6 @@ describe("run-queue loop", () => {
     addLone(w, "mid", 1.5);
     addLone(w, "later", null);
     writeStory(w.root, storyOf("alpha-2", { epic: "alpha-epic.md", priority: 5 }));
-    const settings = w.settings();
-    settings.standingRequests[0]!.stories.push("alpha-2");
-    writeFileSync(join(w.root, BACKLOG_QUEUE_FILE), JSON.stringify(settings));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(
@@ -1137,25 +1121,23 @@ describe("run-queue and the optimize launcher", () => {
 describe("run-queue prompts", () => {
   const args = {
     previous: null,
-    settings: { standingRequests: [{ date: "2026-12-04", text: "plan and run every story", stories: ["pronouns"] }], phasePrice: 1, ceiling: 98 },
+    settings: { phasePrice: 1, ceiling: 98 },
     unitCap: 4,
     ask: { mode: "plan" as const, maxPhases: 3, fresh: false },
     cwd: "/wt",
     result: "/wt/r.json",
   };
 
-  it("names the story file and its epic, the standing request that lists it, and how to hand back a user decision", () => {
+  it("names the story file and its epic, and how to hand back a user decision", () => {
     const prompt = plannerPrompt({ ...args, story: { id: "pronouns", epic: "grammar-tables.md" } });
     assert.match(prompt, /Story `[^`]*stories\/pronouns\.md`, of the epic `[^`]*ready\/grammar-tables\.md`/);
     assert.match(prompt, /pronouns\.md/);
-    assert.match(prompt, /Standing request \(2026-12-04\): plan and run every story/);
     assert.match(prompt, /Open decisions\*\* in `[^`]*ready\/`, leave the file uncommitted/);
     assert.match(prompt, /The runner moves the epic to `[^`]*refining\/` on `main`/);
     assert.match(prompt, /"outcome": "blocked"/);
     assert.match(prompt, /"carryover"/);
     const other = plannerPrompt({ ...args, story: { id: "p", epic: "x" } });
     assert.match(other, /of the epic `[^`]*ready\/x\.md`/);
-    assert.doesNotMatch(other, /Standing request/, "no standing request lists p");
   });
 
   it("gives a lone story its body as the whole spec, and the decision goes into that body", () => {

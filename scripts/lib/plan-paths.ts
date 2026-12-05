@@ -36,7 +36,7 @@ export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
 export const EPICS_READY_DIR = "docs/backlog/epics/ready";
 /** Epic folders, in the order `epicFile` tries them. */
 export const EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
-/** The product backlog's settings and standing requests. */
+/** The runner's settings: models, efforts, the phase price and a planner trial. */
 export const BACKLOG_QUEUE_FILE = "docs/backlog/queue.json";
 /** Stories, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
 export const STORIES_DIR = "docs/backlog/stories";

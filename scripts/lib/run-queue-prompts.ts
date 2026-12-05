@@ -19,7 +19,7 @@ export type PlannerPromptArgs = {
   story: PromptStory;
   /** The story run before this one, whose reports and costs the planner learns from. */
   previous: string | null;
-  settings: Pick<QueueSettings, "standingRequests" | "phasePrice"> & { ceiling: number };
+  settings: Pick<QueueSettings, "phasePrice"> & { ceiling: number };
   /** This machine's unit cap (scripts/lib/unit-cap.ts). */
   unitCap: number;
   ask: PlanAsk;
@@ -73,12 +73,10 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
       : a.ask.mode === "revise"
         ? `Revise your plan \`${plan}\` for story \`${a.story.id}\`, as the plan checker asks, and commit the change alone. The checker's issues:\n${issueList(a.ask.issues)}`
         : `Trim your plan \`${plan}\` for story \`${a.story.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover story. Commit the change alone. Why:\n${issueList(a.ask.issues)}`;
-  const requests = a.settings.standingRequests.filter((r) => r.stories.includes(a.story.id));
   return [
     task,
     `Your worktree is \`${a.cwd}\` (branch \`run/${a.story.id}\`); the queue's settings are \`${BACKLOG_QUEUE_FILE}\`.`,
     storyLine(a.story),
-    ...requests.map((r) => `Standing request (${r.date}): ${r.text}`),
     budget,
     unitCapLine(a.unitCap),
     `What does not fit the budget comes back as a carryover story: \`"carryover": { "id": "<the new story's id, a plan file name>", "part": "<what is left of story \`${a.story.id}\`>" }\`, which the runner writes as a story file; \`null\` when the plan covers the whole story.`,

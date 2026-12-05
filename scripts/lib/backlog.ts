@@ -12,10 +12,13 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, relative } from "node:path";
 
 import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
 import { type AgentSetting, DEFAULT_CHECKER, DEFAULT_PLANNER, type PhaseCost, PLAN_ID, type StepCost, type Trial, type TrialResult } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "merging", "done"];
+export type StoryAudit = "auto" | "review";
+export const STORY_AUDITS: readonly StoryAudit[] = ["auto", "review"];
 
 /** A story's links: `after` blocks (a story of any epic); `related` and `supersedes` never block; `from` names the story a carryover came from. */
 export type StoryLinks = { after: string[]; related: string[]; supersedes?: string[]; from?: string | null };
@@ -31,6 +34,12 @@ export type StoryFront = StoryLinks & {
   size: number | null;
   /** An ISO date before which the story is not ready. */
   defer_until: string | null;
+  /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md#a-standing-epic`). */
+  kind?: string;
+  /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
+  audit?: StoryAudit;
+  /** The optimization ledger's cause key the story acts on. */
+  opportunity?: string;
   [extra: string]: unknown;
 };
 
@@ -55,14 +64,12 @@ export type StoryState = {
   stop?: { reason: string; at: string };
   /** The planner trial's outcome when the story was planned as one; `queue.json` keeps only the trial's settings. */
   trial?: TrialResult;
+  /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
+  refill?: { at: string; written: number; auto: number };
 };
 
-/** The user's word on the stories it lists; a story no standing request lists is never ready. */
-export type StandingRequest = { date: string; text: string; stories: string[] };
-
-/** `queue.json`: the settings a queue file held, and the standing requests. The ceiling is the run's, never here. */
+/** `queue.json`: the runner's settings. The ceiling is the run's, never here. */
 export type QueueSettings = {
-  standingRequests: StandingRequest[];
   /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
   planner: AgentSetting;
   /** The plan checker's model and effort; `DEFAULT_CHECKER` when the file leaves it out. */
@@ -72,15 +79,18 @@ export type QueueSettings = {
   trial?: Trial;
 };
 
-/** An epic a story names: its folder (`null` when no epic folder has it), its **Priority:** and its **Depends on:** names. */
-export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[] };
+/**
+ * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
+ * **Depends on:** names, and its **Standing:** numbers (null for an epic that is not standing, or not in `ready/`).
+ */
+export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null };
 
 export type Backlog = {
   root: string;
   /** The queue's settings; null when `queue.json` is missing or does not parse. */
   settings: QueueSettings | null;
   stories: Story[];
-  /** Each epic a story names, by file name with `.md`. */
+  /** Each epic a story names, and each standing epic, by file name with `.md`. */
   epics: Map<string, EpicInfo>;
   /** Story files and `queue.json` that did not parse, as `validate` messages. */
   problems: string[];
@@ -93,6 +103,8 @@ export type Backlog = {
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A cause key of the optimization ledger: an H3 of its `## Opportunities`, lowercase words joined by `-`. */
+const CAUSE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // ---------------------------------------------------------------------------
 // Story files
@@ -127,6 +139,9 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.from !== undefined && raw.from !== null && typeof raw.from !== "string") fail("`from` must be a story id or null");
   if (raw.size !== undefined && raw.size !== null && !(typeof raw.size === "number" && raw.size >= 0)) fail("`size` must be a number of phases or null");
   if (raw.defer_until !== undefined && raw.defer_until !== null && !(typeof raw.defer_until === "string" && ISO_DATE.test(raw.defer_until))) fail("`defer_until` must be an ISO date or null");
+  if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
+  if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
+  if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
   return {
     ...raw,
     status: raw.status as StoryStatus,
@@ -139,8 +154,9 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   };
 }
 
-/** The model's keys in the order a story file writes them; `supersedes` and `from` only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until"] as const;
+/** The model's keys in the order a story file writes them; the optional ones only when set. */
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "kind", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "kind", "audit", "opportunity"];
 
 /** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
 export function storyText(story: Story): string {
@@ -148,7 +164,7 @@ export function storyText(story: Story): string {
   const front: Record<string, unknown> = {};
   for (const key of FRONT_KEYS) {
     const value = rest[key];
-    if ((key === "supersedes" || key === "from") && (value === undefined || value === null)) continue;
+    if (OPTIONAL_KEYS.includes(key) && (value === undefined || value === null)) continue;
     front[key] = value ?? (key === "after" || key === "related" ? [] : null);
   }
   for (const [key, value] of Object.entries(rest)) if (!(FRONT_KEYS as readonly string[]).includes(key)) front[key] = value;
@@ -215,11 +231,7 @@ export function validateQueueSettings(value: unknown): QueueSettings {
     throw new Error(what);
   };
   if (!s || typeof s !== "object" || Array.isArray(s)) fail("is not a JSON object");
-  if (!Array.isArray(s.standingRequests)) fail("needs `standingRequests`, a list");
-  for (const r of s.standingRequests) {
-    if (!r || typeof r.date !== "string" || !ISO_DATE.test(r.date) || typeof r.text !== "string" || !r.text.trim()) fail("each standing request needs `date` and `text`");
-    if (!isStringArray(r.stories)) fail(`the standing request of ${r.date} needs \`stories\`, a list of story ids`);
-  }
+  if ("standingRequests" in s) fail("`standingRequests` is not read: a story's priority is the user's word; remove the key");
   s.planner ??= { ...DEFAULT_PLANNER };
   s.checker ??= { ...DEFAULT_CHECKER };
   for (const key of ["planner", "checker"] as const) if (!s[key].model || !s[key].effort) fail(`\`${key}\` needs \`model\` and \`effort\``);
@@ -262,7 +274,8 @@ function epicInfo(root: string, epic: string): EpicInfo {
   const name = md(epic);
   const file = epicFile(root, name);
   const folder = !file ? null : relative(root, dirname(file)).replace(/\\/g, "/") === EPICS_READY_DIR ? "ready" : "refining";
-  return { name, folder, priority: epicPriority(root, name), dependsOn: epicDependencies(root, name) };
+  const standing = folder === "ready" ? epicStanding(readFileSync(file!, "utf8")) : null;
+  return { name, folder, priority: epicPriority(root, name), dependsOn: epicDependencies(root, name), standing };
 }
 
 // ---------------------------------------------------------------------------
@@ -272,7 +285,7 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** The backlog of the checkout at `root`: `queue.json`, every story, and each epic a story names. Never throws on content. */
+/** The backlog of the checkout at `root`: `queue.json`, every story, each epic a story names, and each standing epic. Never throws on content. */
 export function loadBacklog(root: string): Backlog {
   const backlog: Backlog = { root, settings: null, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
   const queue = `${root}/${BACKLOG_QUEUE_FILE}`;
@@ -298,6 +311,12 @@ export function loadBacklog(root: string): Backlog {
     if (story.epic === null) continue;
     const name = md(story.epic);
     if (!backlog.epics.has(name)) backlog.epics.set(name, epicInfo(root, name));
+  }
+  const ready = join(root, EPICS_READY_DIR);
+  for (const name of existsSync(ready) ? readdirSync(ready).filter((f) => f.endsWith(".md")).sort() : []) {
+    if (backlog.epics.has(name)) continue;
+    const info = epicInfo(root, name);
+    if (info.standing) backlog.epics.set(name, info);
   }
   return backlog;
 }
@@ -326,10 +345,6 @@ function hasOpenDecision(body: string): boolean {
   return false;
 }
 
-function standingStories(backlog: Backlog): Set<string> {
-  return new Set((backlog.settings?.standingRequests ?? []).flatMap((r) => r.stories));
-}
-
 /**
  * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block as a reason in the shape of the
  * `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`, `epic in refining/`).
@@ -345,7 +360,6 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
     else if (other.status !== "done") blocks.push(`after ${id} (${other.status})`);
   }
   if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
-  if (!standingStories(backlog).has(story.id)) blocks.push("no standing request lists it");
   if (story.epic !== null) {
     const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
     if (epic.folder === null) blocks.push(`epic ${epic.name} not found`);
@@ -407,13 +421,18 @@ const byAge = (a: number | null, b: number | null): number => (a ?? Infinity) - 
 /** One story's line in an item's report. */
 export type StoryReport = { id: string; priority: number | null; status: StoryStatus; blocks: string[]; unblocks: number };
 
-/** A top-level item: an epic and its open stories, or a lone story. */
-export type ItemReport = { kind: "epic" | "story"; name: string; priority: number | null; stories: StoryReport[] };
+/**
+ * A top-level item: an epic and its open stories, or a lone story. A standing epic's report has `standing`: how many of
+ * its stories await review, and, when it was passed over with none ready, the condition that held its refill.
+ */
+export type ItemReport = { kind: "epic" | "story"; name: string; priority: number | null; stories: StoryReport[]; standing?: { awaiting: number; reason?: string } };
 
 export type NextResult = {
-  /** The story to run next; null when no story anywhere is ready. */
+  /** The story to run next; null when no story anywhere is ready, or when a refill is next. */
   story: Story | null;
-  /** The item `story` belongs to, with every open story in it. */
+  /** A standing epic due a refill, next in place of a story, and the refill story's id (`standing-epics.md#the-trigger`). */
+  refill: { epic: string; id: string } | null;
+  /** The item `story` or `refill` belongs to, with every open story in it. */
   item: ItemReport | null;
   /** The items with a priority passed over before it, in priority order, with each story's blocks. */
   passedOver: ItemReport[];
@@ -442,6 +461,8 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
  * The story to run next (`docs/meta/procedures/backlog.md#ready-and-next`): the open top-level items (lone
  * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
+ * A standing epic is an item even with no open story; with none ready, it is next as a refill when `refillDue` says
+ * so (`standing-epics.md#the-trigger`), and is passed over with the reason when not. Writes nothing.
  */
 export function next(backlog: Backlog): NextResult {
   const open = backlog.stories.filter((s) => s.status !== "done");
@@ -465,38 +486,64 @@ export function next(backlog: Backlog): NextResult {
     }
     item.stories.push(s);
   }
+  for (const [name, info] of backlog.epics) {
+    if (!info.standing || epics.has(name)) continue;
+    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+    epics.set(name, item);
+    items.push(item);
+  }
   const age = (i: Item) => (i.file ? ages(i.file, i.kind === "epic") : null);
   items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || byAge(age(a), age(b)) || a.name.localeCompare(b.name));
   const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s)) });
-  const result: NextResult = { story: null, item: null, passedOver: [], noPriority: [] };
+  const result: NextResult = { story: null, refill: null, item: null, passedOver: [], noPriority: [] };
   for (const item of items) {
+    const standing = item.kind === "epic" ? (backlog.epics.get(item.name)?.standing ?? null) : null;
     if (item.priority === null) {
-      result.noPriority.push(report(item));
+      result.noPriority.push({ ...report(item), ...(standing ? { standing: { awaiting: 0 } } : {}) });
       continue;
     }
-    if (result.story) continue;
+    if (result.story || result.refill) continue;
     const ready = item.stories.filter((s) => readiness(backlog, s).ready).sort(order);
     if (ready.length) {
       result.story = ready[0]!;
       result.item = report(item);
-    } else result.passedOver.push(report(item));
+    } else if (!standing) result.passedOver.push(report(item));
+    else {
+      const due = refillDue(backlog, item.name, standing);
+      if (due.due) {
+        result.refill = { epic: item.name, id: refillId(item.name, backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]) };
+        result.item = { ...report(item), standing: { awaiting: due.awaiting } };
+      } else result.passedOver.push({ ...report(item), standing: { awaiting: due.awaiting, reason: due.reason } });
+    }
   }
   return result;
 }
 
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
-/** The `next --explain` log of a result: each passed-over item, the chosen one, then the items with no priority. */
+/**
+ * The `next --explain` log of a result: each passed-over item, the chosen one, then the items with no priority. A
+ * standing epic's head says so; passed over, it names the condition that held its refill; next as a refill, it counts
+ * its stories awaiting review and ends with the refill's line (`standing-epics.md#the-trigger`).
+ */
 export function explainNext(result: NextResult): string {
   const out: string[] = [];
   const blockLines = (r: StoryReport) => r.blocks.map((b, i) => `  ${(i ? "" : r.id).padEnd(32)} blocked ${b}`);
-  const head = (i: ItemReport, words: string) =>
-    i.kind === "epic" ? `epic ${i.name} (${p(i.priority)}): ${i.stories.length} open${words ? `, ${words}` : ""}` : `story ${i.name} (${p(i.priority)}):${words ? ` ${words}` : ""}`;
+  const head = (i: ItemReport, words: string) => {
+    if (i.kind === "story") return `story ${i.name} (${p(i.priority)}):${words ? ` ${words}` : ""}`;
+    const label = `epic ${i.name} (${p(i.priority)}${i.standing ? ", standing" : ""}):`;
+    if (i.standing?.reason) return `${label} ${words}, ${i.standing.reason}`;
+    return `${label} ${i.stories.length} open${words ? `, ${words}` : ""}`;
+  };
   for (const item of result.passedOver) {
     out.push(head(item, "passed over"));
     for (const r of item.stories) out.push(...blockLines(r));
   }
-  if (result.item) {
+  if (result.refill && result.item) {
+    out.push(`epic ${result.item.name} (${p(result.item.priority)}, standing): 0 ready, ${result.item.standing?.awaiting ?? 0} awaiting review`);
+    for (const r of result.item.stories) out.push(...blockLines(r));
+    out.push(`  ${result.refill.id.padEnd(32)} refill  <- next`);
+  } else if (result.item) {
     out.push(head(result.item, ""));
     for (const r of result.item.stories) {
       if (!r.blocks.length) {
@@ -536,8 +583,6 @@ export function validate(backlog: Backlog): string[] {
     if (s.status !== "done" && s.epic !== null && epicFile(backlog.root, s.epic) === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
   }
   out.push(...afterCycles(backlog));
-  for (const r of backlog.settings?.standingRequests ?? [])
-    for (const id of r.stories) if (!known.has(id)) out.push(`queue.json: the standing request of ${r.date} names \`${id}\`, no story`);
   return out;
 }
 

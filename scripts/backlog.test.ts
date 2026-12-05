@@ -12,7 +12,7 @@ let root = "";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
-/** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1, listed by the standing request). */
+/** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
   return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
@@ -20,7 +20,7 @@ function story(id: string, spec: StorySpec = {}): Story {
 
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
-/** A checkout with epics `e.md` (p1) and `f.md` (p2) in ready/, `r.md` in refining/, the stories, and one standing request listing them. */
+/** A checkout with epics `e.md` (p1) and `f.md` (p2) in ready/, `r.md` in refining/, the stories, and a `queue.json` of the runner's settings. */
 function checkout(stories: Story[]): string {
   root = mkdtempSync(join(tmpdir(), "backlog-cli-"));
   const epics: [string, string][] = [
@@ -34,7 +34,7 @@ function checkout(stories: Story[]): string {
   }
   for (const s of stories) writeStory(root, s);
   mkdirSync(join(root, BACKLOG_QUEUE_FILE, ".."), { recursive: true });
-  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify({ standingRequests: [{ date: "2026-12-05", text: "Run them.", stories: stories.map((s) => s.id) }], phasePrice: 1 }));
+  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify({ phasePrice: 1 }));
   return root;
 }
 
@@ -149,7 +149,7 @@ describe("backlog: new", () => {
     const { lines, code } = cli("new", "b", "--epic", "e", "--priority", "1.5", "--after", "a", "--part", "The second part.");
     assert.equal(code, 0);
     assert.match(lines[0]!, /wrote .*b\.md \(e\.md, p1\.5\)/);
-    assert.match(lines[1]!, /no standing request lists it/);
+    assert.equal(lines.length, 1);
     const s = readStory(root, "b");
     assert.deepEqual({ ...s }, { status: "todo", epic: "e.md", priority: 1.5, after: ["a"], related: [], size: null, defer_until: null, id: "b", body: "The second part.\n" });
   });

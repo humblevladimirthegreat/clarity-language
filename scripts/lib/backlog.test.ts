@@ -30,7 +30,7 @@ let root = "";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
-/** A story in an epic unless `epic: null`; ready by default (todo, priority 1, listed by the standing request). */
+/** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
   return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
@@ -42,15 +42,15 @@ function epic(name: string, header: string): [string, string] {
   return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
 }
 
-/** A checkout with `files`, `stories`, and a `queue.json` whose one standing request lists `listed` (every story by default). */
-function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "**Priority:** 1\n")], listed?: string[]): Backlog {
+/** A checkout with `files`, `stories`, and a `queue.json` of the runner's settings. */
+function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "**Priority:** 1\n")]): Backlog {
   root = mkdtempSync(join(tmpdir(), "backlog-"));
   for (const [rel, text] of files) {
     mkdirSync(join(root, rel, ".."), { recursive: true });
     writeFileSync(join(root, rel), text);
   }
   for (const s of stories) writeStory(root, s);
-  const queue = { standingRequests: [{ date: "2026-12-05", text: "Run them.", stories: listed ?? stories.map((s) => s.id) }], phasePrice: 1 };
+  const queue = { phasePrice: 1 };
   mkdirSync(join(root, BACKLOG_QUEUE_FILE, ".."), { recursive: true });
   writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify(queue));
   const backlog = loadBacklog(root);
@@ -113,6 +113,38 @@ describe("backlog: story files", () => {
     assert.deepEqual(readStoryState(b.root, "a"), state);
   });
 
+  it("writes kind, audit and opportunity after the model's other keys, only when set", () => {
+    const b = checkout([story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }), story("b")]);
+    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    assert.match(text, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end",\n {2}"note": "kept"\n/);
+    const a = readStory(b.root, "a");
+    assert.deepEqual([a.kind, a.audit, a.opportunity], ["dead-code", "auto", "tests-run-twice-at-phase-end"]);
+    assert.equal(storyText(a), text);
+    assert.doesNotMatch(readFileSync(storyFile(b.root, "b"), "utf8"), /kind|audit|opportunity/);
+  });
+
+  it("rejects a bad kind, audit or opportunity", () => {
+    const b = checkout([]);
+    mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
+    const bad: [string, RegExp][] = [
+      ['"kind": ""', /`kind` must be a kind's name/],
+      ['"kind": 3', /`kind` must be a kind's name/],
+      ['"audit": "later"', /`audit` must be one of auto, review/],
+      ['"opportunity": "Not A Key"', /`opportunity` must be a ledger cause key/],
+    ];
+    for (const [field, re] of bad) {
+      writeFileSync(storyFile(b.root, "x"), `---\n{ "status": "todo", "epic": null, "priority": 1, ${field} }\n---\n`);
+      assert.throws(() => readStory(b.root, "x"), re);
+    }
+  });
+
+  it("reads and writes a refill's state", () => {
+    const b = checkout([story("a")]);
+    const state = { refill: { at: "2026-12-05", written: 3, auto: 1 } };
+    writeStoryState(b.root, "a", state);
+    assert.deepEqual(readStoryState(b.root, "a"), state);
+  });
+
   it("reads an epic's header lines", () => {
     const b = checkout([], [epic("e.md", "**Priority:** 2.5\n**Depends on:** `d.md` and `f.md`; not `x`\n"), epic("g.md", "")]);
     assert.equal(epicPriority(b.root, "e"), 2.5);
@@ -140,6 +172,15 @@ describe("backlog: story files", () => {
 describe("backlog: readiness", () => {
   afterEach(cleanup);
 
+  it("finds a story with a priority ready, with no request and with no queue.json", () => {
+    const b = checkout([story("a"), lone("l")]);
+    rmSync(join(b.root, BACKLOG_QUEUE_FILE));
+    const again = loadBacklog(b.root);
+    assert.equal(again.settings, null);
+    assert.equal(next(again).story?.id, "a");
+    assert.deepEqual(blocksOf(again, "l"), []);
+  });
+
   it("finds a story in a ready epic and a lone story ready", () => {
     const b = checkout([story("a"), lone("l")]);
     assert.deepEqual(readiness(b, b.stories[0]!), { ready: true });
@@ -155,7 +196,6 @@ describe("backlog: readiness", () => {
         story("done", { status: "done" }),
         story("later", { defer_until: "2026-12-06" }),
         story("past", { defer_until: "2026-12-05" }),
-        story("unlisted"),
         story("refining", { epic: "r.md" }),
         story("nopri", { epic: "n.md" }),
         story("waits", { epic: "w.md" }),
@@ -172,14 +212,12 @@ describe("backlog: readiness", () => {
         epic("w.md", "**Priority:** 1\n**Depends on:** `e.md`\n"),
         epic("x.md", "**Priority:** 1\n**Depends on:** `landed-long-ago.md`\n"),
       ],
-      ["planned", "nop", "after", "done", "later", "past", "refining", "nopri", "waits", "lifted", "missing", "noauth", "decision", "settled"],
     );
     assert.deepEqual(blocksOf(b, "planned"), ["status planned"]);
     assert.deepEqual(blocksOf(b, "nop"), ["no priority"]);
     assert.deepEqual(blocksOf(b, "after"), ["after planned (planned)", "after gone (no such story)"]);
     assert.deepEqual(blocksOf(b, "later"), ["deferred until 2026-12-06"]);
     assert.deepEqual(blocksOf(b, "past"), []);
-    assert.deepEqual(blocksOf(b, "unlisted"), ["no standing request lists it"]);
     assert.deepEqual(blocksOf(b, "refining"), ["epic in refining/"]);
     assert.deepEqual(blocksOf(b, "nopri"), ["epic has no priority"]);
     assert.deepEqual(blocksOf(b, "waits"), ["epic depends on e.md (not landed)"]);
@@ -300,8 +338,6 @@ describe("backlog: validate", () => {
   it("reports each check", () => {
     const b = checkout(
       [story("a", { after: ["b"] }), story("b", { after: ["a"] }), story("c", { related: ["nope"], from: "gone", supersedes: ["old"] }), story("d", { epic: "landed.md" }), story("e", { epic: "landed.md", status: "done" }), story("f")],
-      undefined,
-      ["a", "missing"],
     );
     mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
     writeFileSync(storyFile(b.root, "bad"), "---\n{ not json }\n---\n");
@@ -322,7 +358,6 @@ describe("backlog: validate", () => {
       /^story `c`: `from` names `gone`, no story$/,
       /^story `d`: epic `landed.md` is in no epic folder$/,
       /^story `a`: `after` links form a cycle: a -> b -> a$/,
-      /^queue.json: the standing request of 2026-12-05 names `missing`, no story$/,
     ];
     for (const re of expect) assert.ok(messages.some((m) => re.test(m)), `${re} in\n${messages.join("\n")}`);
     assert.equal(messages.length, expect.length, messages.join("\n"));
@@ -331,9 +366,17 @@ describe("backlog: validate", () => {
   it("reports a duplicate id and a queue.json that does not parse", () => {
     const b = checkout([story("ab")]);
     writeFileSync(storyFile(b.root, "AB"), storyText(story("AB")));
-    writeFileSync(join(b.root, BACKLOG_QUEUE_FILE), '{ "standingRequests": [], "phasePrice": 0 }');
+    writeFileSync(join(b.root, BACKLOG_QUEUE_FILE), '{ "phasePrice": 0 }');
     const messages = validate(loadBacklog(b.root));
     assert.ok(messages.includes("queue.json: `phasePrice` must be a positive number"), messages.join("\n"));
     assert.ok(messages.some((m) => /^story `ab`: the id is not unique \(`AB`\)$/.test(m)), messages.join("\n"));
+  });
+
+  it("reports a queue.json that still has standing requests", () => {
+    const b = checkout([story("a")]);
+    writeFileSync(join(b.root, BACKLOG_QUEUE_FILE), JSON.stringify({ standingRequests: [], phasePrice: 1 }));
+    const again = loadBacklog(b.root);
+    assert.equal(again.settings, null);
+    assert.deepEqual(validate(again), ["queue.json: `standingRequests` is not read: a story's priority is the user's word; remove the key"]);
   });
 });

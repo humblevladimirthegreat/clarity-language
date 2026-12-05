@@ -39,11 +39,11 @@ function commit(date: string): void {
   assert.equal(run.status, 0, run.stderr);
 }
 
-/** An empty git repository with a queue whose standing request lists `listed`. */
-function repo(listed: string[] = []): void {
+/** An empty git repository with a queue of the runner's settings. */
+function repo(): void {
   root = mkdtempSync(join(tmpdir(), "backlog-refine-"));
   git("init", "-q");
-  write(BACKLOG_QUEUE_FILE, JSON.stringify({ standingRequests: [{ date: "2026-12-05", text: "Run them.", stories: listed }], phasePrice: 1 }));
+  write(BACKLOG_QUEUE_FILE, JSON.stringify({ phasePrice: 1 }));
 }
 
 function load(): Backlog {
@@ -92,7 +92,7 @@ describe("backlog-refine: the report", () => {
   afterEach(cleanup);
 
   it("lists stories to recheck: epic changed after the story, in refining/, or rejected", () => {
-    repo(["a", "b", "c", "d"]);
+    repo();
     write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
     write(`${EPICS_READY_DIR}/f.md`, "# f\n\n**Priority:** 2\n");
     write(`${EPICS_REFINING_DIR}/r.md`, "# r\n\n**Priority:** 3\n");
@@ -107,7 +107,7 @@ describe("backlog-refine: the report", () => {
   });
 
   it("lists items with no priority, ready epics with no story, and old ideas with no epic", () => {
-    repo(["s", "t"]);
+    repo();
     write(`${EPICS_READY_DIR}/n.md`, "# n\n");
     write(`${EPICS_READY_DIR}/empty.md`, "# empty\n\n**Priority:** 1\n");
     write(`${IDEAS_DIR}/old.md`, "# old\n");
@@ -123,7 +123,7 @@ describe("backlog-refine: the report", () => {
   });
 
   it("lists stories blocked for good and epics with every open story blocked", () => {
-    repo(["a", "b", "c", "d", "g"]);
+    repo();
     write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
     write(`${EPICS_READY_DIR}/f.md`, "# f\n\n**Priority:** 2\n**Depends on:** `x.md`\n");
     write(`${REJECTED_DIR}/x.md`, "# x\n");

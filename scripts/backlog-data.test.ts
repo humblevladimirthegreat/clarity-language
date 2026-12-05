@@ -1,8 +1,7 @@
 /**
  * The repo's own product backlog passes `validate` (`docs/meta/procedures/backlog.md#commands-and-checks`): every story file and
  * `queue.json` parse, ids are unique and match file names, every link names a story, no `after` cycle, every story not
- * done names an epic in an epic folder or none, and every standing request names only stories that exist. A missing
- * priority is not a problem.
+ * done names an epic in an epic folder or none. A missing priority is not a problem.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

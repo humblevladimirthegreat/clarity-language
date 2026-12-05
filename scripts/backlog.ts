@@ -248,7 +248,6 @@ function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   const story: Story = { status: "todo", epic: args.epic, priority: args.priority, after: args.after, related: [], size: null, defer_until: null, id: args.id, body: args.part };
   writeStory(root, story);
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
-  if (!(backlog.settings?.standingRequests ?? []).some((r) => r.stories.includes(args.id))) out.push("  no standing request lists it yet, so it is not ready");
   return out;
 }
 
