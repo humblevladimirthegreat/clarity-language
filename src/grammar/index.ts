@@ -28,6 +28,7 @@ import { grammar as may } from "./knowing/may.js";
 import { grammar as knowingMoods } from "./knowing/moods.js";
 import { grammar as say } from "./knowing/say.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
+import { grammar as plurality } from "./plurality.js";
 import { grammar as pronounsPointers } from "./pronouns/pointers.js";
 import { grammar as pronounsResume } from "./pronouns/resume.js";
 import { grammar as pronounsTags } from "./pronouns/tags.js";
@@ -79,4 +80,5 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   pronounsResume,
   pronounsPointers,
   pronounsTags,
+  plurality,
 ];
