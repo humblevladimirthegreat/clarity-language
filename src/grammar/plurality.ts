@@ -205,12 +205,13 @@ export const grammar = {
       reject: ["zazozon thomamx vowurol."],
     },
     {
-      // The code tests the token branch (`yInterjection`, classifyTokenBranch), not the ending; no field names a branch.
+      // `-x` on a `/y/` interjection (`-l` / `-m`); the site (`enforceWord`) still runs the code, which tests the
+      // token branch (`yInterjection`, classifyTokenBranch) after `joinPlural` and `numberPlural`.
       id: "pluralInterjection",
       shape: "word",
       rejection: "pluralInterjection",
-      predicate: "enforceWord",
-      slots: [{ letters: ["y"], endings: ["l", "m"] }],
+      slots: [{ letters: ["y"], endings: ["l", "m"], plural: true }],
+      slotsList: "rejected",
       status: "open",
       note: "An interjection addresses no one.",
       advice: "Turn the kind into a title in `-n` and call it (`yogozenx`).",

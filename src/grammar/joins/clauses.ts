@@ -133,14 +133,17 @@ export const grammar = {
       ],
     },
     // Reserved (unassigned-reserved.md, Joins): `-x` on a join takes `-r` on `/z/` `/d/` `/b/`, or any ending on `/v/`,
-    // as on a list verb (`enforceJoinPlural`, enforce-word.ts). No slot field holds the plural `-x` or the either-or by letter, so the
-    // predicate names the code.
+    // as on a list verb. The rejected words: a plural join on `/z/` `/d/` `/b/` with an ending other than `-r` (a stand-in's
+    // `-rl` included), or on `/g/` `/h/` `/w/` `/th/` `/x/` `/y/`; the site (`enforceWord`) reads the slots.
     {
       id: "joinPlural",
       shape: "word",
       rejection: "joinPlural",
-      slots: [{ set: "parser.JOIN_SERIES" }],
-      predicate: "enforceJoinPlural",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["z", "d", "b"], notEndings: ["r"], set: "parser.JOIN_SERIES", plural: true },
+        { letters: ["g", "h", "w", "th", "x", "y"], set: "parser.JOIN_SERIES", plural: true },
+      ],
       status: "open",
       note: "On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.",
       message: "a join takes -x after -r on /z/ /d/ /b/ (`zarx`, some ones), or on /v/ for one shared act (`varx`)",

@@ -315,12 +315,13 @@ export const grammar = {
       accept: [],
       reject: ["zazozon dalazun vabuvul. zahelan dwuzom vayebel."],
     },
+    // `-x` on a pointer share `-m`; the site (`enforcePointer`, a pointer) chooses the word and still runs the code.
     {
       id: "reserved.pointerSharePlural",
       shape: "word",
       rejection: "pointerSharePlural",
-      predicate: "enforcePointer",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["m"] }],
+      slots: [{ endings: ["m"], plural: true }],
+      slotsList: "rejected",
       status: "open",
       note: "A share is a part of an event, so it names no group.",
       advice: "For the group, use **-r** (`zwuzerx`).",

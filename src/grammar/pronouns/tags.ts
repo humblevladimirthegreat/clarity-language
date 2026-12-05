@@ -229,13 +229,13 @@ export const grammar = {
       accept: ["zwal vowurol. zwar veruvol."],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarm veruvol."],
     },
-    // `-x` on a tag `-l` or `-m` (`enforceTag`): no slot field says plural, so the predicate names the code.
+    // `-x` on a tag `-l` or `-m`; the site (`enforceTag`, a tag family) chooses the word and still runs the code.
     {
       id: "tagPlural",
       shape: "word",
       rejection: "tagPlural",
-      slots: [{ endings: ["l", "m"] }],
-      predicate: "enforceTag",
+      slots: [{ endings: ["l", "m"], plural: true }],
+      slotsList: "rejected",
       status: "open",
       note: "A share is a part, not a group; a group is tagged through its plural phrase.",
       advice: "Tag the plural phrase (`zodozelx zwal`).",
