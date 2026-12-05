@@ -6,10 +6,14 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #reach-vowels: 5 construction homes, 2 rejections, 1 slot rule, 1 interpreter row, 1 interpreter class
-- #reach-relative: 2 construction homes
-- #reach-type: 1 construction home
-- #reach-stacks: 12 construction homes
+- #how-far-a-label-reaches: 1 grammar row cite (src/grammar/)
+- #reach-vowels: 5 construction homes, 2 rejections, 1 slot rule, 1 interpreter row, 1 interpreter class, 15 grammar row cites (src/grammar/)
+- #reach-occasion: 1 grammar row cite (src/grammar/)
+- #reach-occupation: 2 grammar row cites (src/grammar/)
+- #reach-relative: 2 construction homes, 5 grammar row cites (src/grammar/)
+- #reach-type: 1 construction home, 3 grammar row cites (src/grammar/)
+- #reach-role: 4 grammar row cites (src/grammar/)
+- #reach-stacks: 12 construction homes, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-seams.md
 -->
 

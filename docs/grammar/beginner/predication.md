@@ -4,9 +4,13 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #property-is-adj: 1 rejection
-- #existence: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 canonical choice
-- #identity: 1 construction home, 1 overlay row, 2 interpreter rows, 2 interpreter classes
+- #property-is-adj: 1 rejection, 4 grammar row cites (src/grammar/)
+- #classification: 2 grammar row cites (src/grammar/)
+- #in-progress: 2 grammar row cites (src/grammar/)
+- #existence: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #identity: 1 construction home, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md
 -->
 

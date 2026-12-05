@@ -13,7 +13,7 @@ Sections named by data:
 - #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 9 canonical choices, 6 grammar row cites (src/grammar/)
 - #stance-th: 7 canonical choices, 2 grammar row cites (src/grammar/)
 - #which-covers-which: 99 pair-table rules, 9 canonical choices, 9 grammar row cites (src/grammar/)
-- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 2 canonical choices, 13 grammar row cites (src/grammar/)
+- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 2 canonical choices, 14 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->

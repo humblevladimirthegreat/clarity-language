@@ -6,7 +6,11 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #identity-endings: 1 rejection
+- #how-a-label-holds: 1 grammar row cite (src/grammar/)
+- #how-firmly-a-kind-holds: 6 grammar row cites (src/grammar/)
+- #identity-endings: 1 rejection, 3 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-reach.md
 -->
 
