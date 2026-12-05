@@ -19,6 +19,8 @@ import { grammar as coreHooks } from "./hooks/core.js";
 import { grammar as discourseHooks } from "./hooks/discourse.js";
 import { grammar as inClauseHooks } from "./hooks/in-clause.js";
 import { grammar as joinedHooks } from "./hooks/joined.js";
+import { grammar as intentionAbility } from "./intention/ability.js";
+import { grammar as intentionCore } from "./intention/core.js";
 import { grammar as joinClauses } from "./joins/clauses.js";
 import { grammar as joinListVerbs } from "./joins/list-verbs.js";
 import { grammar as joinLists } from "./joins/lists.js";
@@ -54,6 +56,8 @@ import { grammar as relationsSameRole } from "./relations/same-role.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
+import { grammar as rolesCore } from "./roles/core.js";
+import { grammar as rolesParts } from "./roles/parts.js";
 import { grammar as restrictorsCore } from "./restrictors/core.js";
 import { grammar as restrictorsOccasions } from "./restrictors/occasions.js";
 import { grammar as sakesBars } from "./sakes/bars.js";
@@ -135,4 +139,8 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   relationsOfAndLocative,
   relationsAsOf,
   relationsSameRole,
+  rolesCore,
+  rolesParts,
+  intentionCore,
+  intentionAbility,
 ];

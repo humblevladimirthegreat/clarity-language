@@ -1,0 +1,209 @@
+// The rows of role-parts.md (the roles family): the content parts, acting as and the pointer parts;
+// what the engines do today (filled in P2 of grammar-tables-roles-intention).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/roles/parts.ts",
+  constructions: [
+    // ---- acting as: a participant's role compound on `/h/` (the `z d b` limit is `roleCompoundSlot`, roles/core.ts) ----
+    {
+      id: "role.actingAs",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#acting-as", quote: "Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`." },
+        { anchor: "role-parts.md#acting-as", quote: "English *as a teacher, I …* names the role the act is done in, and adds no person to the event." },
+      ],
+      accept: ["zazozon vezuyol hwozeduyol.", "zazozon vezuyol hwuzeduyol.", "zazozon vezuyol hwezeduyol blalazun.", "zazozon vezuyol hwuozeduyol.", "zalazun vezuyol hwodebebul.", "zazozon vezuyol hwobezuyol."],
+      reject: [],
+    },
+    // ---- the content parts on a role compound (`v` has none: the event noun is the stem) ----
+    {
+      id: "role.part.h",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
+        { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
+      ],
+      accept: ["dwuhowurol vayebel."],
+      reject: [],
+    },
+    {
+      id: "role.part.g",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
+        { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
+      ],
+      accept: ["dwuguguyol vayebel."],
+      reject: [],
+    },
+    {
+      id: "role.part.th",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
+        { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
+      ],
+      accept: ["dwuthowurol vayebel."],
+      reject: [],
+    },
+    {
+      id: "role.part.w",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
+        { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
+      ],
+      accept: ["dwuwowurol vayebel."],
+      reject: [],
+    },
+    {
+      id: "role.part.y",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
+        { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
+      ],
+      accept: ["dwuyowurol vayebel."],
+      reject: [],
+    },
+    {
+      id: "role.part.x",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
+        { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
+      ],
+      accept: ["dwuxowurol vayebel."],
+      reject: [],
+    },
+    // ---- the content parts on a role pointer: the latest matching event (what each reads is `bindContentPointer`, resolve.ts) ----
+    {
+      id: "pointer.part.h",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "If that clause named no manner word, `dwuher` is the event's own manner: how walking went, unnamed." },
+      ],
+      accept: ["zazozon vowurol hadurom. zahelan dwuher vayebel."],
+      reject: [],
+    },
+    {
+      id: "pointer.part.g",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "A `g` pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise." },
+      ],
+      accept: ["zazozon dalazun vabuvul. zahelan dwuger vayebel.", "zazozon veruvol. zahelan dwuger vayebel."],
+      reject: [],
+    },
+    {
+      id: "pointer.part.th",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed." },
+      ],
+      accept: ["zazozon vowurol. zahelan dwuther vayebel."],
+      reject: [],
+    },
+    {
+      id: "pointer.part.w",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "`w` always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*." },
+      ],
+      accept: ["zazozon vowurol. zahelan dwuwer vayebel."],
+      reject: [],
+    },
+    {
+      id: "pointer.part.y",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said." },
+      ],
+      accept: ["yel zazozon vowurol. zahelan dwuyer vayebel.", "yel zazozon vowurol. zahelan dwuyem vayebel."],
+      reject: [],
+    },
+    {
+      id: "pointer.part.x",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x` pointer is that sentence's event:" },
+      ],
+      accept: ["zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel."],
+      reject: [],
+    },
+    {
+      id: "pointer.part.v",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      status: "allowed",
+      cite: [
+        { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
+        { anchor: "role-parts.md#content-of-the-event", quote: "`v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*." },
+      ],
+      accept: ["zazozon vowurol. zahelan dwuver vayebel."],
+      reject: [],
+    },
+
+    // ---- reservations: shapes with no reading yet ----
+    {
+      id: "reserved.roleNonPart",
+      shape: "word",
+      noWord: true,
+      status: "open",
+      note: "Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading.",
+      advice: "Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.",
+      cite: { anchor: "role-parts.md#content-of-the-event", quote: "Watch the part consonant, the letter after the reach vowel." },
+      accept: [],
+      reject: ["zweyual vowurol.", "zazozon veruvol hweral."],
+    },
+  ],
+  prose: {
+    judged: ["role-parts.md"],
+    noise: [
+      { anchor: "role-parts.md#role-parts", quote: "The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.", why: "the page's overview; each rule is stated in its own section" },
+      { anchor: "role-parts.md#reach", quote: "In a pair that starts with `u`, the `u` is every scene and the second vowel is the one set aside:", why: "says what a `u` pair reads; no form is ruled out" },
+      { anchor: "role-parts.md#places-tools-times", quote: "A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party.", why: "says what the three participant parts name; the hooked parts are retired on roles/core.ts's rows" },
+      { anchor: "role-parts.md#places-tools-times", quote: "A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al bohahal` *in a house*, `aol banewul` *using a knife*), and it has no role compound.", why: "says a landmark goes on a hook; the hooked parts are retired on roles/core.ts's rows" },
+      { anchor: "role-parts.md#places-tools-times", quote: "The pointer is the hook with `-r` and no `/b/` word, and it points back to the landmark already in play:", why: "restates the hook pointer, whose rule (`hookResumeNoun`) is in-clause-hooks.md's" },
+      { anchor: "role-parts.md#content-of-the-event", quote: "With no `/d/` participant, the same pointer is Azozon's state:", why: "a condition of the `g` sentence before it, which `pointer.part.g` cites" },
+    ],
+    pending: [
+      { anchor: "role-parts.md#reach", quote: "So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included.", why: "the reach rows (`role.scope.*`) are predication/reach.ts's and roles/core.ts's; a second cite there backs it" },
+      { anchor: "role-parts.md#reach", quote: "On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word.", why: "held by `role.scope.e` and `blNoHost` in predication/reach.ts; a second cite there backs it" },
+      { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from.", why: "`pointerOtherState` and `pointerOtherExtent` keep no status until they are ruled; the rule is code in `enforcePointer`" },
+    ],
+  },
+} satisfies GrammarFile;

@@ -1,9 +1,7 @@
 feature,rejection,letters,endings,note,anchor
 emotion tail,emotionTail,,l m r,"also rejected after the prescription stance vowel e (enforceWord, enforce-word.ts)",how-you-feel.md#feeling-word
-role compound,roleCompoundSlot,z d b g h x y,,"on /y/ only with -n or -r, on /h/ only with a slot part z d b (enforceWord, enforce-word.ts); overlay words skip the check",roles.md#role-compounds
 hook prefix,hookPrefixSlot,g z d b h,,,hook-compounds.md#hook-prefixes
 hooked join,hookedJoinSlot,z d b h,,"never as a hosted bl- word (enforceHookedJoinWord, enforce-word.ts)",hooked-joins.md#hooked-joins
-ability,abilitySlot,v g,,"the hostless ability root goes anywhere (tables.hostlessAbilityRoot, enforceWord, enforce-word.ts)",can-and-cant.md#ability
 name instance -ln,nameInstanceSlot,z d b x y,,"never gl-, never on a pronoun root, star or person (enforceNameInstance, enforce-word.ts)",proper-names.md#name-instance--ln
 self pointer,pointerOwnSlot,,,"not a letter rule: names its own slot (enforcePointer, enforce-binding.ts)",pronouns.md#themself
 scope island,islandOneSlot,,,"not a letter rule: at most one phrase role (islandSlot / enforceIsland, enforce-structure.ts)",scope-islands.md#scope-islands

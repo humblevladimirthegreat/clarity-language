@@ -254,7 +254,7 @@ Recovery is off. Illegal left fences and binderless islands throw `SentenceParse
 ### Word slots
 <a id="word-slots"></a>
 
-`data/word-slots.csv` is the slot table: for each word feature with a slot or ending rule (a sake word, label reach, a hook prefix, ability, plural **-x**, …), the PoS letters and endings it is allowed on, the rejection id that closes the rest, and the grammar anchor that teaches the rule. It reaches the parser in `ClassifyTables`, like the lexicon CSVs ([`src/parse/word-slots.ts`](../../src/parse/word-slots.ts)). `enforce` reads the `letters` column through `slotAllows` instead of keeping its own letter sets. Ending rules, and any condition the columns can't hold, stay in code; the row's `note` names the function that checks it.
+`data/word-slots.csv` is the slot table: for each word feature with a slot or ending rule (a sake word, label reach, a hook prefix, plural **-x**, …), the PoS letters and endings it is allowed on, the rejection id that closes the rest, and the grammar anchor that teaches the rule. It reaches the parser in `ClassifyTables`, like the lexicon CSVs ([`src/parse/word-slots.ts`](../../src/parse/word-slots.ts)). `enforce` reads the `letters` column through `slotAllows` instead of keeping its own letter sets. Ending rules, and any condition the columns can't hold, stay in code; the row's `note` names the function that checks it.
 
 ### Stage 4 — resolve (AST → discourse sidecar)
 

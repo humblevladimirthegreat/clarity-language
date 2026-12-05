@@ -139,11 +139,6 @@ export const grammar = {
       },
       {
         anchor: "stance-bars.md#who-sets-the-bar",
-        quote: "WANT takes no `/b/`.",
-        why: "The parser rejects it (`intentionHost`), but no row has that id; it is the want-and-decide batch's (`want-and-decide.md#whose-intention`, D-46).",
-      },
-      {
-        anchor: "stance-bars.md#who-sets-the-bar",
         quote: "It covers only that pair, so the want is Alazun's and the ranking is still your claim.",
         why: "The parser runs it (`barCount`), but that row is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
       },

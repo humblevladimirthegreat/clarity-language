@@ -6,8 +6,12 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #a-side-of-a-facing-person: 1 construction home, 1 interpreter row, 1 interpreter class
-- #landmark-facing: 2 rejections
+- #left-right-and-facing: 1 grammar row cite (src/grammar/)
+- #a-side-of-a-facing-person: 1 construction home, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #gravity: 4 grammar row cites (src/grammar/)
+- #viewpoint-vs-landmark: 4 grammar row cites (src/grammar/)
+- #landmark-facing: 2 rejections, 2 grammar row cites (src/grammar/)
+- #endings-and-resume: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
 
@@ -19,6 +23,16 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th` and a f
 <a id="spatial-laterals"></a>
 <a id="my-left-your-left"></a>
 <!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/roles/core.ts)
+form lateral = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row word.xFamily.lateral | word | allowed
+  slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reads: label | key xFamily:lateral
+  also cites: viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person
+  accept: yol vowurol hewuhothazozon.
+  reject: zanal gurothazozon. (sakeEnding)
+-->
 
 English *left*, *right*, *ahead* and *back* can mean a compass heading (*west*) or a side of someone who faces a certain way (*Azozon’s left*, *the car’s left*). Ageben builds both from the same arrow root, the word for a compass heading such as *west*. A bare arrow word is a compass point on a north-up map:
 
@@ -266,6 +280,21 @@ The table sets the patterns side by side. Its third row, with `e` after `th`, is
 
 ### The landmark's own front {#landmark-facing}
 <!-- Agent summary: landmark's own front = arrow root + `th` + `e` (in place of a facing person) + ending, landmark in a `bl-` word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e` = label reach `the` on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th` + `e` word always takes a `/b/` landmark. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/roles/core.ts)
+form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form lateral = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row labelReachArrow | predicate | allowed | rejects labelReachArrow
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  predicate: enforceWord (kept as code)
+  accept: zodozel vehohel gewuhothel blohahal.
+  reject: zodozel vehohel gewuhothul blohahal.
+row landmarkLateralBound | predicate | allowed | rejects landmarkLateralBound
+  slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  predicate: enforceAsOfWord (kept as code)
+  accept: zazozon vowurol honuhothel blohel.
+  reject: zodozel vehohel gewuhothel.
+-->
 
 English *behind the house* means the house's own back, which is neither a compass heading nor the speaker's back. Here the landmark is also the one whose facing counts. Write the arrow root, then `th`, then **`e`** in place of a facing person, then the ending. Put the landmark in a `bl-` word right after it.
 
