@@ -24,6 +24,8 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", quote: "The braced part is called an **island**, and that word is its **binder**: it reaches only what the braces hold." },
         { anchor: "scope-islands.md#scope-islands", quote: "Here `hogugem` reaches only *a red dog*, not the seeing." },
         { anchor: "scope-islands.md#scope-islands", quote: "`zal` is inside, so it joins only what the island holds, and `zam` is outside, so it looks back in the ordinary way:" },
+        { anchor: "word-reach.md#reach-sizes", quote: "Here `hogugem` *possibly* reaches only *a red dog*, not the seeing." },
+        { anchor: "word-reach.md#boxes", quote: "What stops at the braces is the binder inside them: in `zazozon { hogugem zodozel gerulol } vayebel.`, `hogugem` reaches only the red dog." },
       ],
       accept: [
         "zazozon { hogugem zodozel gerulol } vayebel.",

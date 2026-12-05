@@ -161,6 +161,8 @@ export const grammar = {
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "After a call, `zawan` (*you*) is the one you called, until you call someone else or someone says goodbye." },
         { anchor: "speech-moves.md#vocative", quote: "The second sentence has no call of its own, and its `zawan` is still Alazun: in a turn with no call, *you* is whoever you last called." },
+        { anchor: "word-reach.md#past-the-period", quote: "A call closed by a period reaches only its own turn, but it still settles who *you* is." },
+        { anchor: "word-reach.md#past-the-period", quote: "In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second sentence has no call of its own, and its `zawan` is Alazun." },
       ],
       accept: ["yalazun. zawan vowurol."],
       reject: [],
