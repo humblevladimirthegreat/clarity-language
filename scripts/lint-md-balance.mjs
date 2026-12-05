@@ -277,17 +277,16 @@ function blankOut(text, re) {
 function findVueHtmlTags(text) {
   /** @type {{ line: number, col: number, match: string, tag: string }[]} */
   const hits = [];
-  const lines = text.split(/\r?\n/);
+  // Blank comments over the whole text, so a comment over several lines (a generated rows block) is skipped too.
+  const lines = blankOut(text, HTML_COMMENT_RE).split(/\r?\n/);
   let inFence = false;
   for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i];
-    if (raw.trim().startsWith("```")) {
+    const s = lines[i];
+    if (s.trim().startsWith("```")) {
       inFence = !inFence;
       continue;
     }
     if (inFence) continue;
-
-    const s = blankOut(raw, HTML_COMMENT_RE);
 
     HTMLISH_TAG_RE.lastIndex = 0;
     for (const m of s.matchAll(HTMLISH_TAG_RE)) {
