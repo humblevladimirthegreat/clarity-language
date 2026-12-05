@@ -4,4 +4,378 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/relations/as-of.ts",
+  constructions: [
+    // ---- the as-of pair (`asOfWPair`, `gPackage` in package-rules.ts): `/w/` as-of word + optional `/b/` snapshot,
+    // before one `/ɡ/` adjective. All three ids read `slot:asOf` (classes.ts, the as-of-pair regex). Only `enam`, `enar`,
+    // `unom`, `unor` of `overlay.clauseHinge` have a `/w/` row in lexicon-overlays.csv, so the `/w/` slot picks them out.
+    // A second pair before the same adjective fails in the parser grammar with no rejection id (`gPackageRule`).
+    {
+      id: "sentence.asOfWPair.W",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "asOf", slot: { letters: ["w"], set: "overlay.clauseHinge" }, min: 1, max: 1 },
+          { name: "snapshot", slot: { letters: ["b"] }, min: 0, max: 1 },
+        ],
+      },
+      reads: { class: "detail:time", classKey: "slot:asOf" },
+      status: "allowed",
+      cite: { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."],
+      reject: [],
+    },
+    {
+      id: "sentence.asOfWPair.B",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "snapshot", slot: { letters: ["b"] }, min: 1, max: 1 }],
+      },
+      reads: { class: "detail:time", classKey: "slot:asOf" },
+      status: "allowed",
+      cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul.", "zalazun wunom b_#22,7 gamahum vudurul."],
+      reject: [],
+    },
+    {
+      id: "sentence.gPackage.asOfWPair",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "pair", slot: { letters: ["w"], set: "overlay.clauseHinge" }, min: 1, max: 1 },
+          { name: "snapshot", slot: { letters: ["b"] }, min: 0, max: 1 },
+          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:time", classKey: "slot:asOf" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "On an adjective, the pair comes first and the adjective follows it." },
+        { anchor: "as-of.md#as-of", quote: "In the next two sentences the snapshot covers only *challenging*:" },
+      ],
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul."],
+      reject: [],
+      differ: [["zalazun wenam b_#22,7 gamahum vudurul.", "zalazun gamahum vudurul."]],
+    },
+
+    // ---- the as-of hinges (`lexicon-overlays.csv`, kind `clause_hinge`, glosses `as-of.ledger` / `as-of.bookmark`) ----
+    // `overlay.clauseHinge` holds the other hinges too, so plain rows, one per id. The key's `*` keeps the word's own
+    // letter (read-context.ts): `/h/` the clause, `/ɡ/` one noun, `/th/` the stances.
+    {
+      id: "overlay.enam.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "enam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
+        { anchor: "as-of.md#as-of", quote: "The pair covers only its own clause." },
+      ],
+      accept: ["zazozon henam bl_#22,7 vehohel al bohahal."],
+      reject: [],
+      differ: [["zazozon henam bl_#22,7 vehohel al bohahal.", "zazozon hunom bl_#22,7 vehohel al bohahal."]],
+    },
+    {
+      id: "overlay.enam.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "enam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
+        { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
+      ],
+      accept: ["zalazun dohahal genam bl_#22,7 vudurul."],
+      reject: [],
+    },
+    {
+      // On `/w/` the word reads this key; inside an as-of pair the reader gives the pair's `slot:asOf` instead.
+      id: "overlay.enam.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "enam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
+        { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
+      ],
+      accept: ["zalazun wenam b_#22,7 gamahum vudurul."],
+      reject: [],
+    },
+    {
+      id: "overlay.enam.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "enam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
+        { anchor: "as-of.md#stance-as-of", quote: "To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`." },
+        { anchor: "as-of.md#stance-as-of", quote: "Every stance word in the clause, including MAY, WANT, CAUSE, sakes, and feelings, then counts from that now, so you can say what you thought then without a claim about what you think now." },
+        { anchor: "as-of.md#stance-as-of", quote: "`/th/` *as-of* dates only the stances, and `/h/` *as-of* sets the now the event is measured from." },
+      ],
+      accept: ["zalazun thenam bl_#22,7 thomam vudurul."],
+      reject: [],
+    },
+    {
+      id: "overlay.enar.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "enar" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol."],
+      reject: [],
+    },
+    {
+      id: "overlay.enar.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "enar" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+      ],
+      accept: ["zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel."],
+      reject: [],
+    },
+    {
+      id: "overlay.enar.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "enar" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+      ],
+      accept: ["zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.", "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."],
+      reject: [],
+    },
+    {
+      id: "overlay.enar.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "enar" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next `/x/` clause keeps the same stance-now." },
+      ],
+      accept: ["zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol."],
+      reject: [],
+    },
+    {
+      id: "overlay.unom.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "unom" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+      accept: ["zazozon hunom bl_#22,7 vehohel al bohahal."],
+      reject: [],
+      differ: [["zazozon hunom bl_#22,7 vehohel al bohahal.", "zazozon henam bl_#22,7 vehohel al bohahal."]],
+    },
+    {
+      id: "overlay.unom.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "unom" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
+      ],
+      accept: ["zalazun dohahal gunom bl_#22,7 vudurul."],
+      reject: [],
+    },
+    {
+      id: "overlay.unom.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "unom" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
+      ],
+      accept: ["zalazun wunom b_#22,7 gamahum vudurul."],
+      reject: [],
+    },
+    {
+      id: "overlay.unom.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "unom" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
+        { anchor: "as-of.md#stance-as-of", quote: "To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`." },
+      ],
+      accept: ["zalazun thunom bl_#22,7 thomam vudurul."],
+      reject: [],
+    },
+    {
+      id: "overlay.unor.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "unor" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+      accept: ["zalazun hunom bl_#22,7 vudurul. xazozon hunor vowurol."],
+      reject: [],
+    },
+    {
+      id: "overlay.unor.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "unor" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+      ],
+      accept: ["zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel."],
+      reject: [],
+    },
+    {
+      id: "overlay.unor.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "unor" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+      ],
+      accept: ["zalazun dohahal wunom b_#22,7 gamahum vayebel. xazozon dohahal wunor gamahum vayebel."],
+      reject: [],
+    },
+    {
+      id: "overlay.unor.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "unor" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next `/x/` clause keeps the same stance-now." },
+      ],
+      accept: ["zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol."],
+      reject: [],
+    },
+
+    // ---- the as-of rejections (no hand entry; each test stays code under its predicate, run-state R5, Fields) ----
+    // `enforceAsOfWord` (enforce-binding.ts), called for an `hUnit`, a `gPackage` word and the `/w/` pair
+    // (enforce-structure.ts): an as-of word ending `-m` needs its hosted or paired `/b/`. The slot is the hinge set
+    // with `-m`; `isAsOfOverlay` (classify.ts, gloss `as-of.*`) picks out the as-of words.
+    {
+      id: "asOfIntroduceBound",
+      shape: "predicate",
+      rejection: "asOfIntroduceBound",
+      predicate: "enforceAsOfWord",
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", endings: ["m"] }],
+      status: "allowed",
+      cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
+      accept: ["zazozon henam bl_#22,7 vehohel al bohahal.", "zalazun dohahal genam bl_#22,7 vudurul.", "zalazun wenam b_#22,7 gamahum vudurul.", "zalazun thenam bl_#22,7 thomam vudurul."],
+      reject: [
+        { text: "zazozon henam vehohel al bohahal.", rejection: "asOfIntroduceBound" },
+        { text: "zazozon hunom vehohel.", rejection: "asOfIntroduceBound" },
+        { text: "zalazun dohahal genam vudurul.", rejection: "asOfIntroduceBound" },
+        { text: "zalazun wenam gamahum vudurul.", rejection: "asOfIntroduceBound" },
+        { text: "zazozon thenam thomam vudurul.", rejection: "asOfIntroduceBound" },
+      ],
+    },
+    // The same function: an as-of word ending `-r` takes no `/b/`. Whether an earlier clause set the snapshot is not
+    // checked (run-state R5, Differences D4).
+    {
+      id: "asOfResumeBound",
+      shape: "predicate",
+      rejection: "asOfResumeBound",
+      predicate: "enforceAsOfWord",
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", endings: ["r"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
+        { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
+        { anchor: "as-of.md#stance-as-of", quote: "Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next `/x/` clause keeps the same stance-now." },
+      ],
+      accept: ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", "zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol."],
+      reject: [
+        { text: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
+        { text: "zazozon hunor bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
+        { text: "zazozon thenar bl_#22,7 thomam vowurol.", rejection: "asOfResumeBound" },
+        { text: "zalazun genar bl_#22,7 vudurul.", rejection: "asOfResumeBound" },
+        { text: "zalazun wenar b_#22,7 gamahum vudurul.", rejection: "asOfResumeBound" },
+        { text: "zalazun henam bl_#22,7 vudurul. xazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound" },
+      ],
+    },
+    // `enforceUnitList` (enforce-structure.ts) counts the as-of words per letter over a clause's unit list: at most one
+    // on `/h/` and one on `/th/`. A noun's pairs are not counted (run-state R5, Differences D2).
+    {
+      id: "asOfPerHost",
+      shape: "predicate",
+      rejection: "asOfPerHost",
+      predicate: "enforceUnitList",
+      slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }],
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "A clause (or a noun or adjective, below) takes at most one *as-of* pair." },
+        { anchor: "as-of.md#stance-as-of", quote: "A clause may take one of each, so a stance you held then can be about an event measured from then:" },
+      ],
+      accept: ["zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul."],
+      reject: [
+        { text: "zazozon henam bl_#22,7 hunom bl_#23,7 vehohel.", rejection: "asOfPerHost" },
+        { text: "zazozon henam bl_#22,7 henam bl_#23,7 vehohel.", rejection: "asOfPerHost" },
+        { text: "zalazun thenam bl_#22,7 thunom bl_#23,7 thomam vudurul.", rejection: "asOfPerHost" },
+        { text: "zalazun henam bl_#22,7 hunom bl_#23,7 thomam vudurul.", rejection: "asOfPerHost" },
+      ],
+    },
+    // `enforceOffsets` (enforce-structure.ts, `/h/` units only, not `/th/`) and, for the `/w/` pair, `structureVisitor`'s
+    // `gPackage` case: `offsetSign` on the hosted `/b/` (a signed time measure or a sign word such as `blrul`). A `/ɡ/`
+    // as-of word's `/b/` is not checked (run-state R5, Differences D1).
+    {
+      id: "asOfOffset",
+      shape: "predicate",
+      rejection: "asOfOffset",
+      predicate: "enforceOffsets",
+      slots: [{ letters: ["h", "w"], set: "overlay.clauseHinge" }],
+      status: "allowed",
+      cite: [
+        { anchor: "as-of.md#as-of", quote: "The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date." },
+        { anchor: "as-of.md#stance-as-of", quote: "Unlike the event pair, stance *as-of* also takes a signed offset from speech-now in its `/b/`, an amount of time earlier or later than now, because it dates only your stance." },
+      ],
+      accept: ["zalazun thenam blazurom grugel thomam vudurul.", "zalazun thenam blrul thomam vudurul."],
+      reject: [
+        { text: "zalazun henam blazurom grugel vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun henam blugorum grugel vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun henam blrul vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun hunom blrul vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun wenam brul gamahum vudurul.", rejection: "asOfOffset" },
+      ],
+    },
+  ],
+  prose: {
+    judged: ["as-of.md"],
+    noise: [
+      { anchor: "as-of.md#as-of", quote: "With no extra marking, whose-now is **speech-now**, the moment you are speaking.", why: "It names the default reading of a clause with no as-of word; it states no rule on forms." },
+      { anchor: "as-of.md#as-of", quote: "A moment that didn't happen, or may never come, takes `hunom`.", why: "It is advice on choosing between the two as-of words; it states no rule on forms." },
+      { anchor: "as-of.md#as-of", quote: "Every example so far has a date as its snapshot.", why: "It is about the page's examples." },
+      { anchor: "as-of.md#as-of", quote: "The speaking only sets the now.", why: "It explains one example's reading." },
+      { anchor: "as-of.md#as-of", quote: "A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now:", why: "It states another construction's reading (digit-strings.md), which that page's rows state." },
+      { anchor: "as-of.md#as-of", quote: "*Before the departure* places the sitting itself, and *as of 22 July* only sets the now the clause is measured from.", why: "It explains one example's reading." },
+      { anchor: "as-of.md#as-of", quote: "[FORMER](/residue-and-former#former-climate) means the pattern no longer held *at* that now.", why: "It is a meaning counted from whose-now; it states no rule on forms." },
+      { anchor: "as-of.md#as-of", quote: "[MAY](/knowing#may), [CAUSE](/cause#mechanism), and every other stance still count from speech-now.", why: "It is a meaning counted from speech-now; it states no rule on forms." },
+      { anchor: "as-of.md#stance-as-of", quote: "Digitless `blrul` is *back then*, with no amount claimed:", why: "It glosses one word." },
+      { anchor: "as-of.md#stance-as-of", quote: "That's how you report a change of mind: *I was fairly sure on the 22nd* takes `thenam`, *I'm unsure now* takes no pair, and both are true.", why: "It is usage advice on one example; it states no rule on forms." },
+      { anchor: "as-of.md#advanced-what-changes", quote: "**`henam`** claims 22 July as a real dated entry (*as of 22 July, Azozon sits*); **`hunom`** only takes it as a placeholder now (*taking 22 July as now, Azozon would sit*).", why: "It is a practice summary restating the as-of words' readings, which the overlay rows state." },
+    ],
+    pending: [
+      { anchor: "as-of.md#as-of", quote: "It is never a bare person either, to mean “from Alazun’s now.”", why: "the parser accepts a bare person as the snapshot (`zazozon henam blalazun vehohel.`; run-state R5, Differences D3)" },
+      { anchor: "as-of.md#as-of", quote: "Write `henar` only after a clause that set whose-now with `henam` and a `/b/`, because it has no snapshot of its own and takes the one that clause set.", why: "the parser accepts a resume with nothing to resume (`zalazun henar vudurul.`), and no field states a cross-sentence check (run-state R5, Differences D4)" },
+    ],
+  },
 } satisfies GrammarFile;
