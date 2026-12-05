@@ -1,6 +1,6 @@
 # Grammar tables: the close, the refactor and the migration's end
 
-**Status:** READY, 2026-12-05; planned by the run queue on the user's standing request of 2026-12-04 (`grammar-tables.json`).
+**Status:** READY, 2026-12-05; planned by the run queue on the user's standing request of 2026-12-04 (`grammar-tables.json`). P1 done 2026-12-05 (the rejection probe; F1's slot-match split, `Slot.roots`, `Slot.bracket`; the surveys S1 to S6, recorded under [Settled in P1](#settled-p1)); `engine-diff` 0, `sweep` unchanged, verify PASS. Next: P2.
 **Proposal:** `grammar-tables-later-batches.md`, the part *the close, the refactor* (the ticket `grammar-tables-close-refactor` of the table in `grammar-tables-later-batches.md#the-queue`, the end of the last batch of `grammar-tables-later-batches.md#design`), all of it: the other ten rule shapes of the named-function refactor, the rows the first four shapes left, the hosted partners left, the functions that are no parser rejection, the solver functions several translation rows name, the last check of the two rejection ids with no status, and the migration's end. Nothing is handed back.
 **Related:** [grammar tables](../../meta/grammar-tables.md), [solver.md](../../meta/solver.md#translation-table), [code layout](../../meta/code-layout.md), [`types.ts`](../../../src/grammar/types.ts), [`check.ts`](../../../src/grammar/check.ts), [`render.ts`](../../../src/grammar/render.ts), [`enforce-rows.ts`](../../../src/parse/enforce-rows.ts), [`enforce.ts`](../../../src/parse/enforce.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`enforce-structure.ts`](../../../src/parse/enforce-structure.ts), [`enforce-binding.ts`](../../../src/parse/enforce-binding.ts), [`enforce-retired.ts`](../../../src/parse/enforce-retired.ts), [`translate.ts`](../../../src/interpret/translate.ts), [`translate-rows.ts`](../../../src/interpret/translate-rows.ts), [`solve-fns.ts`](../../../src/interpret/solve-fns.ts), [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 **Depends on:** none; `grammar-tables-close-tables.md` has landed. **Order:** the last ticket of the queue `grammar-tables.json`.
@@ -151,7 +151,6 @@ The nine functions two or more translation rows name. *Rule calls* are the `this
 
 ### Phases
 
-- **P1 The first field, and the surveys.** Units: F1, S1, S2, S3, S4, S5, S6. Before the units, the conductor runs `npm run verify -- --baseline`, `npm run sweep -- --save` and `npm run engine-diff -- --save` on HEAD (the saved record is stale), and writes, checks and commits the rejection probe (above). Each survey writes only its worklist and F1 is the one unit that edits code, so no file is shared and none needs another's output. *After the merge* the conductor reads the worklists and records under *Settled in P1*: from S1 to S4, for each of the nine functions, whether it is tried as a template, the rule texts by translation row, and what F8 adds to `SolverField` and `RuleKind` (Open decision 3); from S5 and S6, the fields F6 (item 2) and F7 add, each with the rows that wait on it, and the rows marked to stay. Cut: every later unit reads a field or a worklist of this phase.
 - **P2 Shapes 5 and 8 restated; the fields of 4 and 10.** Units: F2, R1, R2. F2 edits the field files; R1 and R2 grammar files, three and two. No file is shared, and F1's fields landed in P1. Cut: P3's site units read rows restated and checked.
 - **P3 The sites of 5 and 8; shapes 4 and 10 restated; the fields of 2 and 3.** Units: F3, R3, R4, E1, E2. F3 edits the field files and a new reader; R3 and R4 grammar files; E1 `enforce-word.ts`; E2 `enforce-retired.ts`, `enforce-structure.ts` and `enforce.ts`. No file is shared: no site unit edits a field file, and each needs only P2's rows.
 - **P4 The sites of 4 and 10; shapes 2 and 3 restated; the sited positions.** Units: F4, R5, R6, E3. R5 has the two pronoun files that both shapes share, R6 the six others; E3 edits `enforce-word.ts`. No file is shared.
@@ -167,43 +166,38 @@ A site unit whose rows its row units left all with their `predicate` is left out
 
 Several units of one wave name the folder `src/realize/` for the round-trip rule and edit nothing in it, so the `shared src/realize/` warning `npm run brief` prints for P9 and P10 is expected.
 
+### Settled in P1
+<a id="settled-p1"></a>
+
+From the run-state files of F1 and S1 to S6 (`docs/plans/run-state/grammar-tables-close-refactor/`), which hold the templates line by line; each later unit's notes carry its part. Open decisions 2 and 3 are taken as recommended, (a), with the verdicts below.
+
+**F1's fields.** `Slot.roots` (read by `slotRoot`; the check refuses it empty or beside `root`) and `Slot.bracket` (read from `word.family.bracket` of a `writingSpan` family). The slot readers now live in `src/parse/slot-match.ts` (`checkSlot` exported there); `enforce-rows.ts` is 648 lines. `slotString` prints `roots`, `span`, `plural`, `landmark` and `body`. Skipped: `SET_PARTS` entries for `arrowRoots()`, `rolePronounRoots()` and the same-role roots, since `Slot.set` takes only a name of `sets.generated.ts` and those are derived functions or overlay lookups. Settled (autonomous, medium): rows of shapes 4 and 5 state those roots as literal `roots` spellings, not set names.
+
+**The solver's functions** (S1 to S4). The function stays the guard in each; the texts below move to the row's `solve` entry beside its `fn`.
+
+| Function | Tried | Texts by row (worklist) | Stays in code |
+|---|---|---|---|
+| `Translator.body` | yes | calls 823 (row 9; the `X!=m` exceptions stay a loop), 841 (row 4, with `…k`), 906 and 913 (rows 15, 38: a `hual` and a `hal` template), 928 (rows 1, 2, 8, 25, 26), 961 and 962 (row 10, and row 15's `huam`); 890 to 894 (*`hual` over MAY*) as a second rule list on row 15 (S1's recommendation, taken) | 776 and 944 (MAY), 817 (R4a-11, `T[every(K)]` computed), 917, 918, 933, 934 (the zone) |
+| `hinge` | yes | calls 1, 4, 5, 14, 16, 17, 18 from rows 5, 6, 7, 18, 22; row 22's text is call 5 alone with `T`/`T[X]`; a say-wrapped hinge takes rows 5 to 7's texts with the say wrap | calls 7 to 13 (their text is on `stance.may`'s pair exceptions in `src/grammar/hinge.ts`, read today only as a guard: S3's recommendation, taken), 2 and 3 (MAY over a hinge), 6 and 15 (the zone); the *no row* guards (185 to 215) |
+| `Translator.ranked` | yes | heads `more` row 17, `most` 23, `place` 32, `tie` and `ratio` 24 | the verb case's `T` head and `acts`, the computed letters, `pair()` claims |
+| `Translator.verbJoin` | in part | row 44's body `member(ls(Id, P), X, k)` | row 43 (its `T[v]` is the encoder's own output, no text), row 11's `member` fact, the pool, `mention()` |
+| `Translator.asOne` | yes | row 29 `isa(ls(Id, z), K)`; row 28 `T[a][b]`, which no golden holds, so T5 adds `src/interpret/solve-rounds.test.ts` to its check | the built claims |
+| `Translator.finish` | no | none | all: S2 lists the seven things it computes over the whole log, for K1 and N1 |
+| `wrapOf` | yes | row 56 `holds(W(T))` (written today in `translate-types.ts`), row 57 `via(Id, Channel)`; row 45's `view(notional(Id), T)` is on the notional family's `wrap.term` already and needs a reader only | row 56's intention name by key, row 45's reply holder name |
+| `talkRules` | yes | row 33 `holds(cause(Prior, Next))`; row 34 `holds(T)` and `holds(neg(T))`, picked by the verdict's sign | the guards |
+| `clauseSequence` | yes | row 50 `holds(then(E1, E2))` | row 51 (nothing to move), the call of `body` per member |
+
+**What F8 adds.** On the `fn` branch of `SolverField`: `rules?` (`SolverRule[]`, each optionally keyed by `when`, so a function picks one by a key it computes: row 34's sign, row 15's two lists, rows 15 and 38's `hual`/`hal`), and `heads?: { term; over: "one" | "pair" | "orderedPair" | "each" | "verb"; body?: string[] }[]` (S2; a bare term, since `body` applies the sign, the wrap and `on(Id)`), both checked with `badPlaceholders` as `checkRule` checks a template. `RuleKind` gains `always`, `never` (S1) and `via` (S4), not a reuse of `marker` or `fact`. The reader in `translate-rows.ts`, beyond `fill`'s `H`, `T`, `W`: fills `Id`, `K`, `Z`, `S`, `A`, `B`, `E`, `N`, `V`, `P` (a logic variable in `hinge`), `X`, `k`, `Out`, `Cond`, `Channel`, `Prior`, `Next`, `E1`, `E2`; expands `…k`; splits a head atom into `rule()`'s head and kind and drops `on(Id)`; takes a caller's leading body before the template's literals; applies any wrap (view, intention, say), the sign inside the wrap, and S3's slot rewrites (`c(Id, X)`, the outcome swap for a denied outcome, `neg(neg(..))` cancelled); marks `holds` and `never` premises for the `used` lines; and reads the notional holder from the family's `wrap.term` (row 45). S3's risk: no golden covers a denied outcome, a say-wrapped *only if* or *iff*, *iff* over MAY, MAY on a universal's condition, or a universal outside a view; there `engine-diff` and `sweep` are the only tripwire.
+
+**What F6 adds (item 2, from S6),** each waiting on two or more rows: `Slot.reading`, `Slot.answer` (a say family's answer), `Slot.overlayKind`, `Slot.holderKind` (a holder host's overlay row kind) and `Slot.family` (`barKind`, `reserved.barKind`, `sentence.hookUnit.zone`; `family` also `pluralOnPos`); `NumberBody.groupCount` (`number.reserved.degreeCount`, `numberPlural`); a `body` read on a numeric prefix's `numberStem` (`number.reserved.shortGroup`, `numeric.reserved.rankFromEndSpecial`; check that no word-site row with a `body` starts matching numeric prefixes); `Slot.notSet` with a `SET_PARTS` entry for `parser.LINKER_ENGLISH` (`pluralOnPos`, `reserved.pluralOnPos`). Not added, one row each: `runGroupDigits`, `hostOverlayKind`, `xFamily`, `overlay: false`, `notSeam`, and a slot list on a placement position.
+
+**What F7 adds (from S5):** `Partner.amount` (`Hosted.amount`: `channelOffsetSign`, `.live`, `.plan`, `asOfOffset`, `intentionHost`), `NumberBody.sign`, signed and not zero (the first four of those), a `parser.GROUNDS_CHANNELS` set in `SET_PARTS` (`standInHost`, `hingeStack`; `src/parse/classify.ts` 444 exports it, so F7 may edit that file for the export alone), `Partner.grounds` (`standInHost`, `retiredDespiteHinge`); `Slot.reading` (`unpickedContent`, `reserved.sameRoleExtraNoun`) is F6's. Not added, one row each: `Slot.hosts` with `Placed.before`, `Slot.zone`, `Slot.gl`, a `joinShared` scope; so F7's item 2 adds no field and lists them under **Fields**.
+
+**Rows marked to stay** (keep their `predicate`, Open decision 6 (a)): `wReplyHostless` and `replyLetterMismatch` (S5); `number.reserved.shortGroup` and `reserved.pluralStance` (S6); `barKind`'s `/h/` ability arm (so `barKind` keeps `isBarStance` unless the rest states it whole); `pluralOnPos`'s topic-compound arm; `hingeStack` (the unit before), `unpickedStandIn` at 276 (`gl`) and `reserved.degreePlaceShape` (`joinShared`), unless the row unit finds today's fields state them; `sentence.hookUnit.zone` when its alternatives need more than one slot at its position (R12 tries it). S5 finds `unpickedStandIn` at 268, `genitiveHost`, `retiredDespiteHinge` but its grounds clause, and `reserved.sameRoleExtraNoun` (as two rows) statable with today's fields. S2 settles nothing on F2's `rightRoots`: F2 states whether it means the whole list or any root of it (`genericPlural` wants exactly one).
+
+**Differences logged** (for the rulings idea): S3 one (the say pair exceptions' `C`, `S` against the program's `P`), S5 four, S6 one; F1 none.
+
 ### Units
-
-**F1 Fields: the slot readers split out; a root list and a span bracket.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [splitting a file](../../meta/code-layout.md#splitting-a-file).
-(1) `src/parse/enforce-rows.ts` is at 765 lines and every slot field of this plan would grow it past the soft target. Measure with `npm run deps`, then move the slot readers, `SLOT_FIELDS` (43), `SET_PARTS` (57), `checkSlot` (121), `slotRoot` (142), `slotMatches` (216) and what only they use, to a new file `src/parse/slot-match.ts` with `npm run move-decl`, their tests with them where a test reads only them. Nothing else changes. Check: the engine checks of the digest at 0 before item 2.
-(2) [A field unit](#field-step) for shapes 5 and 8. Shape 5: `Slot.roots`, a list of closed roots of which the word's root is one (`Slot.root` takes one, read by `slotRoot`), and entries of `SET_PARTS` for the parser's root sets the rows of shapes 4 and 5 name (`arrowRoots()`, `rolePronounRoots()`, the same-role roots of `isSameRoleRoot`), so a slot's `set` can name one. Shape 8: `Slot.bracket`, a list of brackets, read from a writing span's `family.bracket` (`src/parse/types.ts` 125). `slotString` also gains the three fields it leaves out today, `plural`, `landmark` and `body`.
-**May edit:** `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/grammar/render.ts`, `src/grammar/render.test.ts`, `src/parse/` and its tests (the one parser unit of its phase; the items name `enforce-rows.ts` and `slot-match.ts`), `docs/plans/run-state/grammar-tables-close-refactor/F1.md`.
-
-**S1 Survey: the rule texts of `Translator.body`.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
-(1) A worklist from [the solver's functions](#solver), for `Translator.body` and `open` (`src/interpret/translate.ts` 739 to 963). For each of the 19 rule calls: its line; the head, body and kind as the code builds them, written as a `SolverRule` template with `fill`'s placeholders (`src/interpret/translate-rows.ts` 39); the translation row (of 1, 2, 4, 8, 9, 10, 15, 25, 26, 38; `npm run -s solve-rows -- N`) it belongs to; what the code computes that no placeholder states (a sign, a wrap, a member loop); and a golden fixture (`src/interpret/fixtures/`) whose program holds the rule. Then the kinds the code writes that `RuleKind` lacks, and the calls that fit no row. Close with a verdict: which calls can read their text from a row with the program identical, and which stay.
-**May edit:** `docs/plans/run-state/grammar-tables-close-refactor/S1.md`.
-
-**S2 Survey: the head writers and `finish`.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
-(1) A worklist from [the solver's functions](#solver), for `Translator.ranked` (965 to 1045), `Translator.verbJoin` (1065 to 1138), `Translator.asOne` (1140 to 1173) and `Translator.finish` (1317 to 1399) of `src/interpret/translate.ts`. For each head or fact the first three write: its line, the term as a template, what it iterates over (each member, each pair, each ordered pair), its translation row, and a golden fixture that holds it; then the form a `heads` list on a `solve` entry would take so the function reads its terms from the row. For `finish`, list what it computes over the whole log, so K1 and N1 can record why it stays (Open decision 3). Close with a verdict for each function.
-**May edit:** `docs/plans/run-state/grammar-tables-close-refactor/S2.md`.
-
-**S3 Survey: the rule texts of `hinge`.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
-(1) A worklist from [the solver's functions](#solver), for `hinge` (`src/interpret/translate-conditions.ts` 169 to 301), in the shape of S1's: each of the 18 rule calls with its line, its template, its translation row (of 5, 6, 7, 18, 22), what the code computes beyond the template, and a golden fixture; the *no row* guards (186 to 216) listed as staying code; the kinds `RuleKind` lacks; and a verdict for each call.
-**May edit:** `docs/plans/run-state/grammar-tables-close-refactor/S3.md`.
-
-**S4 Survey: the wrap, the talk links and the clause sequence.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
-(1) A worklist from [the solver's functions](#solver), for `wrapOf` (`src/interpret/translate-say.ts` 79 to 145), `talkRules` (`src/interpret/translate-links.ts` 161 to 190) and `clauseSequence` with `thenRules` (227 to 298). For `wrapOf`: each wrap term it returns and its one rule, as templates, by translation row (45, 56, 57), and whether the grammar's `WrapKind` (`src/grammar/types.ts` 536) or a template on the row can state it, given that `VIEW` and `HELD_INTENTION` are read from rows already. For the other two: each rule as in S1's worklist, by row (33, 34; 50, 51). Close with a verdict for each function.
-**May edit:** `docs/plans/run-state/grammar-tables-close-refactor/S4.md`.
-
-**S5 Survey: the hosted partners left.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [positions and scopes](../../meta/grammar-tables.md#positions).
-(1) A worklist for F7, R15, R16, E13 and E14, from the rows of shape H in Findings and [the order in `enforce-structure.ts`](#order-structure). For each row: the test its code makes, as a list of properties of the host, the hosted word and their neighbors (the host's overlay kind or gloss, a grounds channel, a hosted offset's sign, a hook's job, the next unit's role, the unit before, a reading, a stand-in kind, a join's shared items, the sentence before); for each property, the field of `Slot`, `Partner` or `NumberBody` that states it today, or the field it would need and the parser type that holds the value. Then group the new fields by how many rows wait on each, name the rows no field of that list can state (`replyLetterMismatch` is raised in the resolve stage, `src/parse/resolve.ts` 1290), and give two probe sentences with their `npm run -s rejection-of` output for each site.
-**May edit:** `docs/plans/run-state/grammar-tables-close-refactor/S5.md`.
-
-**S6 Survey: the rows the first four shapes left.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [number bodies](../../meta/grammar-tables.md#positions).
-(1) A worklist for F6 (item 2), R14, E10 and E12, in the shape of S5's, from the rows of shape L in Findings and [the order in `enforce-word.ts`](#order-word): `number.reserved.degreeCount` (a code group, `src/parse/types.ts` 48), `number.reserved.shortGroup` (a run of groups, and a body read on a numeric prefix's `numberStem`, 101), `numberPlural`, `genericPlural` (a holder's right root), `reserved.pluralOnPos` and `reserved.pluralStance` (a negated seam, a topic test), `barKind`, `reserved.barKind` and `sentence.hookUnit.zone` (`isBarStance` and `isZoneStance`, `src/parse/classify.ts` 481 and 507: a say family and answer, an x family, a stance vowel, no horizon, a reading, a family kind, a holder's seam host). Say which of the fields F1 to F3 add (Findings) already state a property.
-**May edit:** `docs/plans/run-state/grammar-tables-close-refactor/S6.md`.
 
 **F2 Fields: the x-family parts and the `bl-` slot.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows).
@@ -335,7 +329,7 @@ Agent `worker`, `model: opus`, effort `high`. No procedure; [positions and scope
 Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [positions and scopes](../../meta/grammar-tables.md#positions).
 (1) [A field unit](#field-step) for the fields *Settled in P1* lists from S5 that test the host or the hosted word (your notes carry the list): the host's overlay kind or gloss, a grounds channel, a hosted offset's sign, a reading, a stand-in kind; on `Slot` or `Partner` (`src/grammar/types.ts` 130, 217), read by `slotMatches` and `partnerHolds` (`src/parse/enforce-rows.ts` 375).
 (2) The same for the fields that test a neighbor: a hook's job with the next unit's role, the unit before, a join's shared items as a scope. A field S5 marks for one row only is not added: list it under **Fields**.
-**May edit:** `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/grammar/render.ts`, `src/grammar/render.test.ts`, `src/parse/slot-match.ts`, `src/parse/slot-match.test.ts`, `src/parse/number-body.ts`, `src/parse/enforce-rows.ts`, `src/parse/enforce-rows.test.ts`, `docs/plans/run-state/grammar-tables-close-refactor/F7.md`.
+**May edit:** `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/grammar/render.ts`, `src/grammar/render.test.ts`, `src/parse/slot-match.ts`, `src/parse/slot-match.test.ts`, `src/parse/number-body.ts`, `src/parse/enforce-rows.ts`, `src/parse/enforce-rows.test.ts`, `src/parse/classify.ts` (the export of the grounds channels' set alone, [Settled in P1](#settled-p1)), `docs/plans/run-state/grammar-tables-close-refactor/F7.md`.
 
 **R12 Rows: the directive, say and citation rows of shape 9, and the zone.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [changing a family with rows](../../meta/grammar-tables.md#changing).
@@ -443,7 +437,7 @@ Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation tab
 **T3 Solver: `wrapOf` reads its wrap terms.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
 (1) A translator unit of [the solver's functions](#solver) for `wrapOf` (`src/interpret/translate-say.ts` 79 to 145) and the texts Q4 put on rows 45, 56 and 57.
-**May edit:** `src/interpret/translate-say.ts`, `src/realize/` (named for the round-trip rule; no edit is expected), `docs/plans/run-state/grammar-tables-close-refactor/T3.md`.
+**May edit:** `src/interpret/translate-say.ts`, `src/interpret/translate-types.ts` (row 56's `wrapText`), `src/interpret/translate-helpers.ts` (row 45's reader), `src/realize/` (named for the round-trip rule; no edit is expected), `docs/plans/run-state/grammar-tables-close-refactor/T3.md`.
 
 **T4 Solver: the talk links and the clause sequence read their rule texts.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
@@ -460,7 +454,7 @@ Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](.
 **T5 Solver: the head writers read their terms.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [the translation table](../../meta/solver.md#translation-table).
 (1) A translator unit of [the solver's functions](#solver) for `Translator.ranked` (`src/interpret/translate.ts` 965 to 1045) and the `heads` Q1 and Q2 put on rows 17, 23, 24 and 32; its iteration over the members and its choice of scale stay code.
-(2) The same for `Translator.verbJoin` (1065 to 1138; rows 43, 44) and `Translator.asOne` (1140 to 1173; rows 28, 29).
+(2) The same for `Translator.verbJoin` (1065 to 1138; rows 43, 44) and `Translator.asOne` (1140 to 1173; rows 28, 29). No golden program holds row 28, so add `src/interpret/solve-rounds.test.ts` to each of your test runs.
 **May edit:** `src/interpret/translate.ts`, `src/realize/` (named for the round-trip rule; no edit is expected), `docs/plans/run-state/grammar-tables-close-refactor/T5.md`.
 
 **N1 The notes.**
