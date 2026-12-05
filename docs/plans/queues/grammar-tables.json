@@ -762,7 +762,7 @@
       "id": "grammar-tables-roles-intention",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The roles and intention families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: roles, viewpoint, role-parts, intention, can-and-cant, try, want-and-decide.",
-      "status": "merging",
+      "status": "done",
       "sessions": [
         "ec9eb00c-b05b-4697-94cc-c09c5948d6b4",
         "ae9799e5-8304-4843-9ea7-9ba2950b9a4a",
@@ -801,6 +801,10 @@
         {
           "step": "rebase",
           "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 1
         }
       ],
       "phases": [
@@ -808,8 +812,6 @@
         "P2",
         "P3"
       ],
-      "phase": "P3",
-      "rest": false,
       "costs": [
         {
           "phase": "P1",
@@ -826,11 +828,7 @@
           "units": 2,
           "delta": 0
         }
-      ],
-      "stop": {
-        "reason": "git merge --no-ff run/grammar-tables-roles-intention refused: error: Your local changes to the following files would be overwritten by merge:\n  docs/proposals/accepted/backlog-tracker.md\nMerge with strategy ort failed.",
-        "at": "2026-12-05T14:42:23.340Z"
-      }
+      ]
     },
     {
       "id": "grammar-tables-feelings-topic",
