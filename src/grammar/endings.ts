@@ -1,7 +1,247 @@
 // The rows of word-endings.md, proper-names.md and place-name-roots.md (the endings family): what the engines do
 // today (filled in P2 of grammar-tables-clause).
+//
+// `word.ending.m` and `word.ending.ln` are members of `parser.WORD_ENDING_CONSTRUCTIONS`, but each carries its own
+// class key and cite, and `reads.classKey` takes no `{member}` template: two plain rows. The ten `sentence.*`
+// productions homed on word-endings.md#greeting are the parser's skeleton of a text (clause-rules.ts, unit-rules.ts,
+// package-rules.ts); no field names a punctuation token, end of text or *no role letter*, so their templates state
+// only the parts a slot can name.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
   file: "src/grammar/endings.ts",
+  wordRules: [
+    {
+      // Restates data/word-slots.csv's `name instance -ln` row (the parser keeps reading the CSV). enforceNameInstance
+      // (src/parse/enforce-word.ts) also passes a word with no role letter (the citation `azozoln.`), and rejects a
+      // `gl-` word and a role-pronoun root (`uwen`, `awan`, `ayan`, `eyen`, `alen`): no field states those three. The
+      // pronoun and `gl-` spellings are this row's open entry; the `/ɡ/ /v/ /h/ /w/ /th/` ones are
+      // `reserved.nameInstanceSlot`.
+      id: "nameInstanceSlot",
+      feature: "name instance -ln",
+      rejection: "nameInstanceSlot",
+      letters: ["z", "d", "b", "x", "y"],
+      endings: ["ln"],
+      status: "open",
+      note: "**-ln** on a role-pronoun root or on a `gl-` word has no reading yet: the section teaches one of a name, not one of a pronoun or of a name inside a `gl-` word",
+      advice: "Put `-ln` on a name root, on `/z/`, `/d/`, `/b/`, `/x/` or `/y/` (`dazozoln`).",
+      cite: { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
+      accept: ["zalazun dazozoln vayebel.", "xazozoln zalazun dazozor vayebel.", "yazozoln.", "azozoln."],
+      reject: ["zuweln", "zawaln", "zayaln", "zeyeln", "zaleln", "glazozoln"],
+    },
+  ],
+  constructions: [
+    // ---- word-endings.md#abstract-m ----
+    {
+      id: "word.ending.m",
+      shape: "word",
+      slots: [{ endings: ["m"] }],
+      reads: { class: "label", classKey: "ending:m" },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#abstract-m", quote: "When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture." },
+      accept: ["azozom", "anam", "zalazun danam vayebel."],
+      reject: [],
+    },
+    // ---- word-endings.md#greeting: the skeleton of a text ----
+    {
+      id: "sentence.document.sentence",
+      shape: "placement",
+      placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol.", "zazozon vowurol. zalazun vayebel."],
+      reject: [],
+    },
+    {
+      // The period between sentences: no slot field names a punctuation token.
+      id: "sentence.document.Period",
+      shape: "placement",
+      placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol. zalazun vayebel.", "azozon."],
+      reject: [],
+    },
+    {
+      // The end of the text: no slot field names it.
+      id: "sentence.document.EOF",
+      shape: "placement",
+      placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol.", "zazozon vowurol"],
+      reject: [],
+    },
+    {
+      id: "sentence.sentence.bodyClause",
+      shape: "placement",
+      placement: { scope: "sentence", positions: [{ name: "body", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol."],
+      reject: [],
+    },
+    {
+      // One citation phrase alone, or a run of `/w/` words alone; no slot field says *no role letter*.
+      id: "sentence.sentence.fragment",
+      shape: "placement",
+      placement: {
+        scope: "sentence",
+        positions: [{ choice: [{ name: "citation", min: 1, max: 1 }, { name: "details", slot: { letters: ["w"] }, min: 1 }] }],
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+        { anchor: "proper-names.md#multipart-names", quote: "The citation `alon golowon` has no role letter, so it only names." },
+      ],
+      accept: ["azozon.", "azozon", "alon golowon.", "alon golowon"],
+      reject: [],
+    },
+    {
+      id: "sentence.bodyClause.clause",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "clause", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol."],
+      reject: [],
+    },
+    {
+      // A clause, or a stand-in clause join (the stand-in itself is `sentence.clauseItem.standIn`, joins/clauses.ts).
+      id: "sentence.clause.clauseItem",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "item", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol."],
+      reject: [],
+    },
+    {
+      id: "sentence.clauseItem.unit",
+      shape: "placement",
+      placement: { scope: "clause", positions: [{ name: "unit", rest: true, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol.", "zalazun dazozoln vayebel."],
+      reject: [],
+    },
+    {
+      id: "sentence.unit.zCoord",
+      shape: "placement",
+      slots: [{ letters: ["z"] }],
+      placement: { scope: "clause", positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1 }] },
+      status: "allowed",
+      cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+      accept: ["zazozon vowurol.", "zazozon zalazun zal vowurol."],
+      reject: [],
+    },
+    {
+      // A word with no role letter and what describes it (`glPackageCitation`); the reader maps it to `ending:n`
+      // (src/interpret/classes.ts), whose hand anchor is proper-names.md#name-instance--ln.
+      id: "sentence.npPackage.Citation",
+      shape: "placement",
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "citation", min: 1, max: 1 },
+          { name: "describer", slot: { letters: ["g"] }, min: 0 },
+        ],
+      },
+      reads: { class: "label", classKey: "ending:n" },
+      status: "allowed",
+      cite: [
+        { anchor: "proper-names.md#name-instance--ln", quote: "With `-n`, Alazun sees the named one:" },
+        { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+        { anchor: "word-endings.md#word-endings", quote: "Outside a sentence (a list, a heading, a dictionary line) you write root + ending, with no first letter for the word’s role in a sentence." },
+        { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
+      ],
+      accept: ["azozon.", "azozon", "alon golowon."],
+      reject: [],
+    },
+    {
+      // greetingHead (src/parse/scope.ts) stays code: a bare left edge, no linker or topic marker, one named citation
+      // whose head is not itself a `greeting` reading.
+      id: "reading.greeting",
+      shape: "predicate",
+      predicate: "greetingHead",
+      reads: { class: "frame:force", classKey: "reading:greeting", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+        { anchor: "word-endings.md#greeting", quote: "Write it exactly as the citation, with no first letter added." },
+      ],
+      accept: ["azozon.", "zazozon vowurol. azozon."],
+      reject: ["zazozon."],
+    },
+    {
+      // `-n` with no role letter or `/y/` is the greeting lex reading (classify.ts); the construction is homed on
+      // conversation-length.md, the class row here.
+      id: "word.reading.greeting",
+      shape: "word",
+      slots: [{ endings: ["n"] }],
+      reads: { class: "frame:force", classKey: "lexReading:greeting" },
+      status: "allowed",
+      cite: [
+        { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
+        { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
+      ],
+      accept: ["azozon.", "alahexon."],
+      reject: [],
+    },
+    // ---- proper-names.md#name-instance--ln ----
+    {
+      id: "word.ending.ln",
+      shape: "word",
+      slots: [{ endings: ["ln"], letters: ["z", "d", "b", "x", "y"] }],
+      reads: { class: "label", classKey: "ending:ln" },
+      status: "allowed",
+      cite: [
+        { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
+        { anchor: "proper-names.md#name-instance--ln", quote: "It ends in `n`, so it calls like any `/y/` word on `-n`; only `-l` and `-m` under `/y/` give a reaction." },
+      ],
+      accept: [
+        "zalazun dazozoln vayebel.",
+        "zalazun dozuyeln vayebel.",
+        "zalazun dazozolnx vayebel.",
+        "zaloln golowon vowurol.",
+        "xazozoln zalazun dazozor vayebel.",
+        "zazozoln vuzuvem.",
+        "yazozoln.",
+        "azozoln.",
+      ],
+      reject: [],
+    },
+    {
+      // The hand entry of unassigned-reserved.md § Name instances (`-ln`).
+      id: "reserved.nameInstanceSlot",
+      shape: "word",
+      rejection: "nameInstanceSlot",
+      slotsList: "rejected",
+      slots: [{ endings: ["ln"], letters: ["g", "v", "h", "w", "th"] }],
+      status: "open",
+      note: "**-ln** names one thing that fills a role, and these slots take no participant",
+      advice: "Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).",
+      site: "proper-names.md#name-instance--ln",
+      accept: ["zebahel gazozon vowurol."],
+      reject: ["gazozoln", "vazozoln", "hazozoln", "wazozoln", "thazozoln"],
+    },
+  ],
+  prose: {
+    judged: ["word-endings.md", "proper-names.md", "place-name-roots.md"],
+    noise: [
+      { anchor: "word-endings.md#citation-forms", quote: "Its English is the bare sense, with no *a* or *the* in front: *swan*, *grace*, *Azozon*.", why: "English translation advice" },
+      { anchor: "word-endings.md#beginner-practice", quote: "Every answer is a citation (no first letter).", why: "practice instructions" },
+      { anchor: "proper-names.md#proper-names-and-titled-phrases", quote: "This page puts the name ending from Beginner on every role letter, for titles, brands, and named events.", why: "a page overview" },
+      { anchor: "proper-names.md#titled-phrases-hook-join-span", quote: "A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words.", why: "writing against speech, no rule of the parse" },
+      { anchor: "proper-names.md#multipart-names", quote: "Put the family name first, as an adjective before the noun (`golowon zalon`), only when your culture names people family first.", why: "usage advice: both orders parse" },
+      { anchor: "proper-names.md#multipart-names", quote: "A family name is an adjective, and the only noun that completes an adjective is a [`bl-` word](/clause#extra-nouns), the second person or thing of a relation word, right after it.", why: "restates clause.md#extra-nouns, whose family owns the rule" },
+    ],
+    pending: [
+      { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all.", why: "no field names a root's published abstract; the lexicon check refuses `ovemem`, with no rejection id" },
+      { anchor: "word-endings.md#abstract-m", quote: "`oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have.", why: "as the sentence before: a lexicon fact no field states" },
+      { anchor: "word-endings.md#greeting", quote: "**Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye.", why: "the reader gives `azozon` with no period the `reading:greeting` frame" },
+      { anchor: "proper-names.md#proper-name--n", quote: "On `/y/`, a word that ends in `-n` always calls: `yalazun.` calls Alazun, and `yagayun.` calls someone by the title *Guard*.", why: "the call is speech-moves.md's vocative, which no row states yet" },
+      { anchor: "place-name-roots.md#place-name-roots", quote: "A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`.", why: "a root-shape rule (`convert-word`); no field states a root's shape" },
+    ],
+  },
 } satisfies GrammarFile;
