@@ -1,7 +1,7 @@
 /**
  * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan checker, run merger,
  * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, the run worktree's setup,
- * and the detached `npm run optimize` after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
+ * and `npm run optimize`, waited for, after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
@@ -193,17 +193,18 @@ export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`)
 }
 
 /**
- * Starts `command args` in `cwd`, detached and not waited for: its output goes to `log`, and it is left out of the
- * children a hard stop ends, so it outlives the queue. Returns its pid, or null when it did not start.
+ * Runs `command args` in `cwd` and waits for it: its output goes to `log`, and it is among the children a hard stop
+ * ends. Returns its exit code, or null when it did not start.
  */
-export function spawnDetached(cwd: string, log: string, command: string, args: string[]): number | null {
+export async function runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null> {
   mkdirSync(dirname(log), { recursive: true });
   const fd = openSync(log, "w");
   try {
-    const child = spawn(command, args, { cwd, stdio: ["ignore", fd, fd], detached: true });
-    child.on("error", () => {});
-    child.unref();
-    return child.pid ?? null;
+    const child = track(spawn(command, args, { cwd, stdio: ["ignore", fd, fd], detached: true }));
+    return await new Promise<number | null>((resolve) => {
+      child.on("error", () => resolve(null));
+      child.on("close", (code) => resolve(code ?? 1));
+    });
   } finally {
     closeSync(fd);
   }

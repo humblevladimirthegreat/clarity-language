@@ -157,6 +157,20 @@ describe("optimize", () => {
     assert.equal(existsSync(lock), false);
   });
 
+  it("applies in place: no lock, worktree, landing or cleanup, only the applier on the checkout's own branch", async () => {
+    tips("tips-from_alpha.md");
+    const fake = new Fake(root);
+    fake.rules = [(_cwd, args) => (args[0] === "symbolic-ref" ? { ok: true, out: "run/alpha" } : undefined)];
+    assert.equal(await optimize("alpha", { ...fake.deps(), inPlace: true }), 0);
+    assert.deepEqual(fake.gitCalls, ["root: symbolic-ref --short HEAD"]);
+    assert.deepEqual(fake.npmCalls, []);
+    const [launch] = fake.launches;
+    assert.equal(launch!.cwd, root);
+    assert.ok(launch!.prompt.includes("branch run/alpha"));
+    assert.ok(fake.lines.some((l) => l.includes("optimize: ") && l.includes(" applied ")));
+    assert.equal(existsSync(lock), false);
+  });
+
   it("rebases again when main moves between the rebase and the merge, verifying since each old base", async () => {
     tips("tips-from_alpha-2.md");
     const fake = new Fake(root);

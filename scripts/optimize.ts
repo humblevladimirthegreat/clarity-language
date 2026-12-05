@@ -1,7 +1,7 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
 // (`optimization-ledger.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
 //
-// Run: npm run optimize -- <name>         the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in
+// Run: npm run optimize -- [--in-place] <name>         the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in
 //                                          the ideas folder's optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the
 //                                          one with the highest -N suffix
 //      npm run optimize -- <tips path>    that tips file: a path with a `/`, repo-relative or absolute, or a bare
@@ -16,6 +16,9 @@
 // removes the worktree and the branch. It prints one line `optimize: <tips file> applied N, reverted N,
 // needs-user N, session <uuid>`, then `optimize: opportunity <key> <estimate> <idea file>` for each opportunity the
 // applier marked to notify.
+//
+// With --in-place, run in a run worktree (the checkout the command starts in): the applier works on that checkout's
+// branch, and there is no lock, worktree of its own, landing or cleanup; the run's merge lands the commits.
 //
 // Exits 0 when the tips landed or there were none; 1 on `optimize: FAIL …` (a rebase conflict, a failed check, a
 // refused merge or cleanup, no applier result), which names the branch and the worktree and leaves both; 2 on a
@@ -40,8 +43,13 @@ export const LOCK_POLL_MS = 5000;
 
 /** Everything the launcher does outside its own logic, so a test can put fakes in its place. */
 export type Deps = {
-  /** The main checkout: the lock, the tips file and the merge are its. */
+  /** The main checkout: the lock, the tips file and the merge are its. With `inPlace`, the run worktree the launcher was started in. */
   root: string;
+  /**
+   * Apply in `root` itself, on its branch: no lock, no worktree of its own, no landing and no cleanup. The checkout's
+   * own merge lands the commits afterwards (the run queue's, before its rebase onto main).
+   */
+  inPlace?: boolean;
   /** This process's pid, written to the lock. */
   pid: number;
   log(line: string): void;
@@ -178,13 +186,15 @@ async function apply(arg: string, deps: Deps): Promise<number> {
     return 1;
   }
   const id = `opt-${tips.name}`;
-  const branch = `opt/${tips.name}`;
-  const made = deps.makeWorktree(id, branch);
-  if (!made.ok) {
-    log(`optimize: FAIL git worktree add for ${branch} refused: ${made.out}`);
-    return 1;
+  const branch = deps.inPlace ? deps.git(root, "symbolic-ref", "--short", "HEAD").out : `opt/${tips.name}`;
+  if (!deps.inPlace) {
+    const made = deps.makeWorktree(id, branch);
+    if (!made.ok) {
+      log(`optimize: FAIL git worktree add for ${branch} refused: ${made.out}`);
+      return 1;
+    }
   }
-  const cwd = deps.worktree(id);
+  const cwd = deps.inPlace ? root : deps.worktree(id);
   const where = `branch ${branch}, worktree ${relative(root, cwd)}`;
   const fail = (reason: string): number => {
     log(`optimize: FAIL ${reason}; left ${where}`);
@@ -196,6 +206,14 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
   if (!isResult(run.result)) return fail(`the applier wrote no result (exit ${run.exit}, session ${run.session}); see ${run.log}`);
   const result = run.result;
+  const report = (): void => {
+    log(`optimize: ${tipsRel} applied ${result.applied.length}, reverted ${result.reverted.length}, needs-user ${result.needsUser}, session ${run.session}`);
+    for (const o of result.opportunities) if (o.notify) log(`optimize: opportunity ${o.key} ${o.line}`);
+  };
+  if (deps.inPlace) {
+    report();
+    return 0;
+  }
 
   const head = deps.git(root, "symbolic-ref", "--short", "HEAD").out;
   if (head !== "main") return fail(`the main checkout is on ${head || "a detached HEAD"}, not main`);
@@ -229,13 +247,13 @@ async function apply(arg: string, deps: Deps): Promise<number> {
       }
     }
   }
-  log(`optimize: ${tipsRel} applied ${result.applied.length}, reverted ${result.reverted.length}, needs-user ${result.needsUser}, session ${run.session}`);
-  for (const o of result.opportunities) if (o.notify) log(`optimize: opportunity ${o.key} ${o.line}`);
+  report();
   return code;
 }
 
 /** The whole launcher: takes the lock, runs the steps, frees the lock; returns the exit code. */
 export async function optimize(arg: string, deps: Deps): Promise<number> {
+  if (deps.inPlace) return apply(arg, deps);
   const lock = join(deps.root, tmpRel("state", "optimize.lock"));
   await takeLock(lock, deps);
   try {
@@ -245,7 +263,7 @@ export async function optimize(arg: string, deps: Deps): Promise<number> {
   }
 }
 
-const USAGE = "Usage: npm run optimize -- <name | tips path>";
+const USAGE = "Usage: npm run optimize -- [--in-place] <name | tips path>";
 
 /** The main checkout, from any checkout of the repository. */
 function mainCheckout(): string {
@@ -264,6 +282,8 @@ function alive(pid: number): boolean {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  const inPlace = args[0] === "--in-place";
+  if (inPlace) args.shift();
   if (args.length !== 1 || args[0]!.startsWith("-")) {
     console.error(`optimize: expected one retro name or tips path\n${USAGE}`);
     process.exit(2);
@@ -275,9 +295,10 @@ async function main(): Promise<void> {
       process.exit(130);
     });
   }
-  const root = mainCheckout();
+  const root = inPlace ? REPO_ROOT : mainCheckout();
   const deps: Deps = {
     root,
+    inPlace,
     pid: process.pid,
     log: (line) => console.log(line),
     git,

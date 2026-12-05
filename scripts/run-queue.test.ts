@@ -156,7 +156,7 @@ type World = {
   commits: string[];
   stopAfterPhase: number | null;
   outcomes: string[];
-  /** The processes started detached: `cwd log command args…`. */
+  /** The logged processes run: `cwd log command args…`. */
   detached: string[];
   pauses: number[];
   /** The retro's exit code. */
@@ -239,9 +239,9 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
       return { ok: true, out: "" };
     },
     npm: async () => true,
-    spawnDetached: (cwd, log, command, args) => {
+    runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
-      return 4242;
+      return 0;
     },
     pause: (ms) => w.pauses.push(ms),
     stopRequested: () => stop,
@@ -268,8 +268,8 @@ describe("run-queue loop", () => {
     const w = world(queueOf(["alpha"]));
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
-    // Readings: planning before/after, run, P1 before/after, P2 before/after, retro before/after.
-    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21];
+    // Readings: planning before/after, run, P1 before/after, P2 before/after, retro before/after, optimize before/after.
+    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.queue().tickets[0]!;
     assert.deepEqual(alpha.spent, [
@@ -277,10 +277,11 @@ describe("run-queue loop", () => {
       { step: "phase P1", points: 3 },
       { step: "phase P2", points: 5 },
       { step: "retro", points: 1 },
+      { step: "optimize", points: 0 },
     ]);
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
+    assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0, optimize 0.0"));
     assert.equal(lines.at(-1), "run-queue: q used 11.0 points over 1 ticket(s) in all");
-    assert.ok(w.commits.includes("queue q: alpha usage [skip-cd]"));
   });
 
   it("records the step a stop ends, and logs the queue's usage so far", async () => {
@@ -289,7 +290,7 @@ describe("run-queue loop", () => {
     w.deps.log = (line) => lines.push(line);
     // main moved, the rebase conflicts, and the merger (no result) hands it to the user: a stop inside the rebase step.
     w.gitHook = (_cwd, args) => ((args[0] === "merge-base" && args[1] === "--is-ancestor") || args[0] === "rebase" ? { ok: false, out: "" } : null);
-    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 22];
+    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const alpha = w.queue().tickets[0]!;
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
@@ -297,9 +298,11 @@ describe("run-queue loop", () => {
       { step: "planning", points: 2 },
       { step: "phase P1", points: 3 },
       { step: "phase P2", points: 5 },
+      { step: "retro", points: 1 },
+      { step: "optimize", points: 0 },
       { step: "rebase", points: 2 },
     ]);
-    assert.equal(lines.at(-1), "run-queue: q has used 12.0 points over 1 ticket(s) so far");
+    assert.equal(lines.at(-1), "run-queue: q has used 13.0 points over 1 ticket(s) so far");
   });
 
   it("queues the planner's carryover ticket as the next ticket", async () => {
@@ -497,11 +500,11 @@ describe("run-queue loop", () => {
 });
 
 describe("run-queue and the optimize launcher", () => {
-  it("starts npm run optimize detached after a retro that exits 0, and none after one that fails", async () => {
+  it("runs npm run optimize and waits for it after a retro that exits 0, and none after one that fails", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.detached, [`${w.root} ${join(w.root, "tmp", "logs", "optimize-alpha.log")} npm run -s optimize -- alpha`]);
+    assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "optimize-alpha.log")} npm run -s optimize -- --in-place alpha`]);
     const failed = world(queueOf(["alpha"]));
     failed.usage = [10];
     failed.retroExit = 1;

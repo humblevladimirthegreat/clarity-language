@@ -10,7 +10,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
    - reads the open ledger entries (`npm run -s optimization-ledger -- --open`) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
 
    It writes only the tips file. It writes one when it has a finding, or a watch line other than `not exercised`.
-2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher)).
+2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher)). The run queue passes `--in-place` and starts it in the run's own worktree: the applier commits on the run's branch, and the run's merge lands them.
 3. **The applier** applies each `unattended` sketch that passes its re-check, then acts on the watch lines and the opportunities ([applier](#applier)). Everything it does not apply stays in the tips file for the user.
 
 Where the launcher starts:
@@ -183,6 +183,8 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
    - `git merge --ff-only opt/<name>` in the main checkout
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** One line, `optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then one `optimize: opportunity <key> <estimate> <idea file>` line per opportunity marked to notify.
+
+With `--in-place`, steps 1, 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch).
 
 It prints `optimize: FAIL <reason>`, naming the branch and the worktree, and exits 1 on a rebase conflict, a failed check, a refused merge or cleanup, a main checkout off `main`, a tips file not on `main`, or no result from the applier. It leaves the branch and the worktree for the user. A usage error, or a named tips file that does not exist (step 2), exits 2.
 

@@ -14,8 +14,8 @@
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
 // through `conduct` with the runner's phase budget check and checks, then rebase, merge into main, fold the
-// run state, remove the worktree and start the retro; after a retro that exits 0, start `npm run optimize -- <id>`
-// detached (its output in tmp/logs/optimize-<id>.log) and go on without waiting. Git writes in the main checkout
+// run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a retro that exits 0
+// `npm run optimize -- --in-place <id>` (output in tmp/logs/optimize-<id>.log), so the merge carries both. Git writes in the main checkout
 // retry while the launcher holds its index.lock. Any stop records its reason in the queue file, commits it,
 // and exits 3; `--resume` clears the stop and carries on from where the ticket stood. `--status`, and the queue
 // when it exits, end with the optimization ledger's open opportunities.
@@ -42,7 +42,7 @@ import {
   resultPath,
   runAgent,
   runPhase,
-  spawnDetached,
+  runLogged,
   worktreePath,
   type AgentLaunch,
   type AgentRun,
@@ -95,8 +95,8 @@ export type Deps = {
   phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): Git;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
-  /** Starts a process that outlives the queue, its output in `log`; its pid, or null when it did not start. */
-  spawnDetached(cwd: string, log: string, command: string, args: string[]): number | null;
+  /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
+  runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
   /** Waits `ms` before a retry. */
   pause(ms: number): void;
   /** True once a graceful stop was asked for. */
@@ -129,6 +129,8 @@ export class QueueRun {
   private readonly plans: number;
   private readonly deps: Deps;
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
+  /** The retro's exit in this process; null when it ran in an earlier one (optimize then finds no tips if it failed). */
+  private retroExit: number | null = null;
   private open: { ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
 
   /**
@@ -632,6 +634,9 @@ export class QueueRun {
     const { root } = this.deps;
     const cwd = this.deps.worktree(ticket.id);
     const branch = `run/${ticket.id}`;
+    // The retro and the optimize run in the run worktree, so the merge below carries their commits to main.
+    await this.retro(ticket, cwd);
+    await this.optimize(ticket, cwd);
     if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) {
       this.checkStop(ticket, "the rebase onto main");
       this.deps.log(`run-queue: ${ticket.id} rebasing ${branch} onto main`);
@@ -677,33 +682,50 @@ export class QueueRun {
     this.save();
     this.commitQueue(`${ticket.id} merged`);
     this.deps.log(`run-queue: ${ticket.id} merged into main`);
-    await this.retro(ticket);
+  }
+
+  private stepDone(ticket: Ticket, step: string): boolean {
+    return (ticket.spent ?? []).some((e) => e.step === step);
   }
 
   /**
-   * The retro, in the main checkout, waited for so the next planner can read its idea. When it exits 0, the
-   * launcher applies its tips (`npm run optimize`), started detached and not waited for.
+   * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
+   * next planner reads it. A resumed ticket that already has the step recorded skips it.
    */
-  private async retro(ticket: Ticket): Promise<void> {
-    const reports = join(this.deps.root, "tmp", "state", "full-runs");
+  private async retro(ticket: Ticket, cwd: string): Promise<void> {
+    if (this.stepDone(ticket, "retro")) return;
+    const reports = join(cwd, "tmp", "state", "full-runs");
     const inefficient = existsSync(reports)
       ? readdirSync(reports)
           .filter((f) => f.startsWith(`${ticket.id}-phase-`) && f.endsWith(".md"))
           .map((f) => `${f}: ${reportInefficient(readFileSync(join(reports, f), "utf8"))}`)
       : [];
     const s = this.queue.settings;
-    this.begin(ticket, this.deps.root, "retro");
-    const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd: this.deps.root, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
+    this.checkStop(ticket, "the retro");
+    this.begin(ticket, cwd, "retro");
+    const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
     this.deps.log(`run-queue: retro for ${ticket.id} exit ${run.exit}, log ${run.log}`);
+    this.retroExit = run.exit;
     this.spend();
     this.save();
     this.deps.log(`run-queue: ${ticketSpentLine(ticket)}`);
-    // Before the detached optimize, which lands on main too.
-    this.commitQueue(`${ticket.id} usage`);
-    if (run.exit !== 0) return;
+  }
+
+  /**
+   * When the retro exited 0, applies its tips in the run worktree (`npm run optimize -- --in-place`), waited for:
+   * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the queue.
+   */
+  private async optimize(ticket: Ticket, cwd: string): Promise<void> {
+    if (this.stepDone(ticket, "optimize") || (this.retroExit !== null && this.retroExit !== 0)) return;
+    const { root } = this.deps;
     const log = tmpRel("logs", `optimize-${ticket.id}.log`);
-    const pid = this.deps.spawnDetached(this.deps.root, join(this.deps.root, log), "npm", ["run", "-s", "optimize", "--", ticket.id]);
-    this.deps.log(pid === null ? `run-queue: optimize for ${ticket.id} did not start; run npm run optimize -- ${ticket.id}` : `run-queue: optimize for ${ticket.id} started, pid ${pid}, log ${log}`);
+    this.begin(ticket, cwd, "optimize");
+    this.deps.log(`run-queue: optimize for ${ticket.id} started in ${relative(root, cwd)}, log ${log}`);
+    const exit = await this.deps.runLogged(cwd, join(root, log), "npm", ["run", "-s", "optimize", "--", "--in-place", ticket.id]);
+    this.deps.log(exit === null ? `run-queue: optimize for ${ticket.id} did not start` : `run-queue: optimize for ${ticket.id} exit ${exit}, log ${log}`);
+    this.spend();
+    this.save();
+    this.deps.log(`run-queue: ${ticketSpentLine(ticket)}`);
   }
 }
 
@@ -838,7 +860,7 @@ async function main(): Promise<void> {
     phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
     git,
     npm: npmRun,
-    spawnDetached,
+    runLogged,
     pause,
     stopRequested: () => asked,
   };
