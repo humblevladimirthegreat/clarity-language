@@ -6,9 +6,9 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #rank-joins: 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
-- #invert-u-stacks: 2 construction homes, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 10 grammar row cites (src/grammar/)
-- #route-ao: 1 construction home, 1 interpreter row, 1 interpreter class, 4 grammar row cites (src/grammar/)
+- #rank-joins: 1 interpreter class, 2 grammar row cites (src/grammar/)
+- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 10 grammar row cites (src/grammar/)
+- #route-ao: 1 construction home, 1 interpreter class, 4 grammar row cites (src/grammar/)
 - #rank-single-standalone: 9 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- rank-joins.md

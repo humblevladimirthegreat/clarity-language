@@ -4,9 +4,9 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #want: 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 2 grammar row cites (src/grammar/)
+- #want: 3 overlay rows, 1 interpreter class, 1 frame key, 2 grammar row cites (src/grammar/)
 - #want-endings: 1 grammar row cite (src/grammar/)
-- #decision-revisability: 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 5 grammar row cites (src/grammar/)
+- #decision-revisability: 3 overlay rows, 1 interpreter class, 1 frame key, 5 grammar row cites (src/grammar/)
 - #whose-intention: 1 rejection, 3 pair-table rules, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- want-and-decide.md
 -->

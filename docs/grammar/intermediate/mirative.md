@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #mirative: 1 rejection, 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
+- #mirative: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- mirative.md

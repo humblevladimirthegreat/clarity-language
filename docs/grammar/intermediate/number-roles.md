@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #number-as-verb-by-marker: 1 construction home, 1 interpreter row, 1 interpreter class, 4 grammar row cites (src/grammar/)
+- #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 4 grammar row cites (src/grammar/)
 - #number-as-adverb-by-marker: 2 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)

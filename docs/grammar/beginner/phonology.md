@@ -4,7 +4,7 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #word-edges: 6 construction homes, 2 interpreter rows, 2 interpreter classes
+- #word-edges: 6 construction homes, 2 interpreter classes
 Inbound links: npm run page-refs -- phonology.md
 -->
 

@@ -8,10 +8,10 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 grammar row cite (src/grammar/)
-- #verbs-v: 1 construction home, 1 interpreter row, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #reciprocal: 4 grammar row cites (src/grammar/)
 - #adjectives-g: 1 construction home, 1 canonical choice, 4 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 interpreter row, 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 3 grammar row cites (src/grammar/)
 - #where-x-sits: 3 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)

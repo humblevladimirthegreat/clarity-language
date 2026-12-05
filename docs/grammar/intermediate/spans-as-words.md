@@ -6,7 +6,7 @@ band: intermediate
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
 - #written-only: 1 grammar row cite (src/grammar/)
-- #mention: 1 construction home, 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
+- #mention: 1 construction home, 2 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 - #span-noun: 2 grammar row cites (src/grammar/)
 - #gl-spans: 1 canonical choice
 - #one-of-a-title: 1 construction home, 2 grammar row cites (src/grammar/)

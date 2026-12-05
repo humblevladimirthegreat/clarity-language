@@ -6,9 +6,9 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
-- #exchange: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
-- #proxy: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
+- #exchange: 2 overlay rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
+- #proxy: 2 overlay rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- relations.md
 -->

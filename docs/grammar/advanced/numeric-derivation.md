@@ -4,7 +4,7 @@ band: advanced
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- (page): 1 interpreter row, 1 interpreter class
+- (page): 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)
 - #numeric-derivation: 1 construction home, 7 grammar row cites (src/grammar/)
 - #limit-polarity-stage: 11 grammar row cites (src/grammar/)
