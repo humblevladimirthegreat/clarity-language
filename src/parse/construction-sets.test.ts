@@ -1,27 +1,28 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { CONSTRUCTIONS } from "../grammar/registry.js";
 import * as lists from "./construction-sets.js";
-import * as groups from "./constructions.js";
 
-/** The 15 groups `scripts/grammar-sets.ts` reads as parser sets. */
-const NAMES = [
-  "WORD_FAMILY_CONSTRUCTIONS",
-  "WORD_XFAMILY_CONSTRUCTIONS",
-  "WORD_READING_CONSTRUCTIONS",
-  "WORD_ENDING_CONSTRUCTIONS",
-  "WORD_PLURAL_CONSTRUCTIONS",
-  "NUMBER_FEATURE_CONSTRUCTIONS",
-  "SAKE_FEATURE_CONSTRUCTIONS",
-  "JOIN_SERIES_CONSTRUCTIONS",
-  "JOIN_PLURAL_CONSTRUCTIONS",
-  "FORCE_CONSTRUCTIONS",
-  "POLAR_CONSTRUCTIONS",
-  "RESTRICTOR_CONSTRUCTIONS",
-  "STAND_IN_CONSTRUCTIONS",
-  "HOOK_FORM_CONSTRUCTIONS",
-  "RANGE_MEMBER_CONSTRUCTIONS",
-] as const;
+/** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
+const PREFIXES = {
+  WORD_FAMILY_CONSTRUCTIONS: "word.family",
+  WORD_XFAMILY_CONSTRUCTIONS: "word.xFamily",
+  WORD_READING_CONSTRUCTIONS: "word.reading",
+  WORD_ENDING_CONSTRUCTIONS: "word.ending",
+  WORD_PLURAL_CONSTRUCTIONS: "word.plural",
+  NUMBER_FEATURE_CONSTRUCTIONS: "number",
+  SAKE_FEATURE_CONSTRUCTIONS: "sake",
+  JOIN_SERIES_CONSTRUCTIONS: "join",
+  JOIN_PLURAL_CONSTRUCTIONS: "join",
+  FORCE_CONSTRUCTIONS: "force",
+  POLAR_CONSTRUCTIONS: "polar",
+  RESTRICTOR_CONSTRUCTIONS: "restrictor",
+  STAND_IN_CONSTRUCTIONS: "standIn",
+  HOOK_FORM_CONSTRUCTIONS: "hook",
+  RANGE_MEMBER_CONSTRUCTIONS: "rangeMember",
+} as const;
+const NAMES = Object.keys(PREFIXES) as (keyof typeof PREFIXES)[];
 
 describe("construction sets", () => {
   it("holds a list for each of the 15 groups, and no other", () => {
@@ -30,8 +31,9 @@ describe("construction sets", () => {
   });
 
   for (const name of NAMES)
-    it(`${name} equals the keys of its group, in order`, () => {
-      assert.deepEqual([...lists[name]], Object.keys(groups[name]));
+    it(`${name} lists ids of the row registry, under ${PREFIXES[name]}.`, () => {
+      assert.ok(lists[name].length > 0);
+      assert.deepEqual((lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${key}`).filter((id) => !CONSTRUCTIONS.has(id)), []);
     });
 
   it("maps each series to a member of its group", () => {

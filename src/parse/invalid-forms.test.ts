@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "./classify.js";
-import type { RejectionId } from "./constructions.js";
+import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { parse } from "./index.js";
 

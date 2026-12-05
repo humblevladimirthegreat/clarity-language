@@ -14,7 +14,7 @@ export type ExamplePair = {
   gloss: string;
   sentence: string;
   note: string | null;
-  /** Construction IDs the parse used ([constructions.ts](./constructions.ts)). */
+  /** Construction IDs the parse used ([the grammar registry](../grammar/registry.ts)). */
   constructions: string[];
   /** SMALLCAPS labels in the gloss. */
   labels: string[];

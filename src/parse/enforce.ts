@@ -13,7 +13,8 @@
 import { tokenMatcher, type IToken, type TokenType } from "chevrotain";
 
 import type { ClassifyTables } from "./classify.js";
-import { REJECTIONS, type RejectionId } from "./constructions.js";
+import type { RejectionId } from "../grammar/ids.generated.js";
+import { REJECTIONS } from "../grammar/registry.js";
 import { isChoiceSequenceJoin, isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
@@ -81,6 +82,7 @@ export class ConstructionError extends SentenceParseError {
 
   constructor(rejection: RejectionId, detail: string) {
     const entry = REJECTIONS[rejection];
+    if (!entry) throw new Error(`rejection ${rejection} has no row in the grammar registry (src/grammar/registry.ts)`);
     super(`${detail}: ${entry.summary} — ${entry.anchor}`);
     this.name = "ConstructionError";
     this.rejection = rejection;

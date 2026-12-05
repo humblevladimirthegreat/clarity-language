@@ -9,7 +9,7 @@ import { CLOSED } from "../closed-roots.js";
 import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
 import type { ConstructionRow, Partner, Position, Scope, Slot, WordKind, WordRule } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
-import type { RejectionId } from "./constructions.js";
+import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import { isLinkerWord } from "./tokens.js";

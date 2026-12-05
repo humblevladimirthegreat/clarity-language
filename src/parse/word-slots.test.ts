@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { REJECTIONS } from "../grammar/registry.js";
 import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { grammarFile, readData } from "../repo-paths.js";
-import { REJECTIONS } from "./constructions.js";
 import { parseWordSlotsCsv, SLOT_FEATURES, WORD_SLOTS_FILE } from "./word-slots.js";
 
 const slots = parseWordSlotsCsv(readData(WORD_SLOTS_FILE));
@@ -20,7 +20,7 @@ describe("word-slots.csv", () => {
     assert.deepEqual(SLOT_FEATURES.filter((feature) => !slots.get(feature)?.letters), []);
   });
 
-  // Same rule as the registry anchors (constructions.test.ts): a grammar page heading id.
+  // Same rule as the registry anchors (construction-registry.test.ts): a grammar page heading id.
   it("anchors resolve to a grammar page heading id", () => {
     const anchorsByPage = new Map<string, Set<string>>();
     const broken: string[] = [];
