@@ -17,6 +17,8 @@
 // result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
+// It exits 2 when the phase's wave holds more units than this machine's unit cap (`AGEBEN_MAX_UNITS`, default 4;
+// scripts/lib/unit-cap.ts), so a plan made where the cap is higher does not run out of memory here.
 // Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE and exits 2 with a
 // message when it is older, since an older Agent tool takes no `effort`.
 // The launcher exits with the process's exit code, or 1 when the report is missing or was not written
@@ -29,6 +31,7 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
+import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
@@ -155,8 +158,16 @@ async function main(): Promise<void> {
     console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);
   }
-  if (!planFile(REPO_ROOT, args.name)) {
+  const plan = planFile(REPO_ROOT, args.name);
+  if (!plan) {
     console.error(`conduct: no plan ${args.name}.md in ${PLAN_DIRS.map((dir) => `${dir}/`).join(" or ")}`);
+    process.exit(2);
+  }
+  try {
+    const capped = phaseOverCap(readFileSync(plan, "utf8"), args.phase, unitCap());
+    if (capped) throw new Error(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
+  } catch (e) {
+    console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);
   }
   const version = spawnSync("claude", ["--version"], { encoding: "utf8" });

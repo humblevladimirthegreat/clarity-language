@@ -97,9 +97,9 @@ A **phase** is the part of a plan that one conductor session carries out; what t
 
 Prefer more, shorter phases. The conductor's context grows with every unit's brief, report and check, and each later turn pays for all of it again, while a cut costs one cold start ([where the tokens go](#where-the-tokens-go)). In a [run](runs.md) a cut costs the user nothing either, because the runner starts each phase.
 
-A phase is its **units**: up to four, which all run at once, each in its own worktree, then an optional **tail**, one unit (the style tail, an audit) that runs after the merge and reads the merged units ([step 9](conducting.md#running-with-subagents)). A dependency between units is a phase cut, never an order inside a phase: a unit that needs another's output starts the next phase.
+A phase is its **units**: up to the [unit cap](#the-unit-cap), which all run at once, each in its own worktree, then an optional **tail**, one unit (the style tail, an audit) that runs after the merge and reads the merged units ([step 9](conducting.md#running-with-subagents)). A dependency between units is a phase cut, never an order inside a phase: a unit that needs another's output starts the next phase.
 
-Plan a phase at about 20 conductor turns and four units, and cut sooner where a cut point below falls naturally. A unit costs the conductor about four turns (brief, launch, report, commit), so four units take about 16, and the merge, the regeneration and the full verify take about four more. Four is also the memory limit: four scoped checks fit beside the one full verify, and more would not ([where the tokens go](#where-the-tokens-go)). A plan that fits in one session has one phase and names none. In a [run](runs.md), a phase also fits in one conductor process, which is killed 2 hours after it starts: the phase's units run at the same time, so four code units at about 20 minutes each, plus the merge and the full verify, leave room to spare.
+Plan a phase at up to the unit cap's units, and cut sooner where a cut point below falls naturally. A unit costs the conductor about four turns (brief, launch, report, commit), and the merge, the regeneration and the full verify take about four more: four units come to about 20 turns, eight to about 36. Where the cap is above four, a wider phase of independent units finishes sooner than two narrow ones, for the extra conductor turns. A plan that fits in one session has one phase and names none. In a [run](runs.md), a phase also fits in one conductor process, which is killed 2 hours after it starts: the phase's units run at the same time, so four code units at about 20 minutes each, plus the merge and the full verify, leave room to spare.
 
 Never leave a phase holding a single worker unit. Fold it into a neighboring phase that has room for another unit, even when that phase then runs a few turns past its budget. A cold start is cheap next to a long context, but one small unit doesn't earn a whole session of its own. A tail, such as a style tail, never forms a phase either: it rides with the units before it, as that phase's tail.
 
@@ -113,6 +113,22 @@ Cut between phases where:
 
 Never cut inside a unit or where the tree is not green.
 
+### The unit cap
+
+A phase's wave holds at most the machine's **unit cap**: the `AGEBEN_MAX_UNITS` environment variable, 4 when it is unset or empty. A tail does not count, because it runs after the merge. The cap is set by memory. One full `verify` peaked at about 4.8 GB with the build's tests in one shard, and a scoped check (`verify --changed`) stays under 1 GB. The heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of 4.8 GB and about 1 GB a unit. Two [run worktrees](runs.md#running-in-a-worktree) never wait on each other, so two phases at once add up.
+
+| Machine | Memory | Cap | Why |
+|---------|--------|-----|-----|
+| Cloud | 14.3 GB | 4, the default | One full verify and four scoped checks at once peaked at 11.35 GB. |
+| Desktop | 31 GB, about 7 GB in use before a run | 8 | Two phases of eight peak at about 16 GB, estimated from the figures above, not measured. |
+
+Set the variable in the environment of the shell that starts the session or the queue. The dev container passes the host's `AGEBEN_MAX_UNITS` through (`containerEnv` in `.devcontainer/devcontainer.json`), so on the desktop set it on the host and rebuild the container; where the host leaves it unset, the cap is 4. A plan is sized to the cap where it is planned and checked against the cap where it runs:
+
+- `npm run run-queue` tells its planner and plan checker the cap, and sends a plan with a phase over it back to the planner without a plan check.
+- `run-queue` before each phase, `npm run conduct`, and `npm run brief -- PLAN --phase ID` each refuse a phase over the cap and name it.
+
+So a plan with a phase of eight, made on the desktop, stops in the cloud: run it where the cap allows it, or replan the phase.
+
 ## Where the tokens go
 
 - **Every turn re-sends the whole context.** A subagent's earlier turns are a cached prefix, billed at a discount while the cache is warm, but they are still sent again on every turn. So a subagent's input grows with the square of its turn count: each turn costs its current context, and the context grows each turn. Rough arithmetic: one 80-turn subagent that grows from 30k to 180k tokens averages about 105k a turn, about 8M input in all. Four 20-turn subagents that each grow from 30k to 70k average about 50k a turn, about 1M each and 4M in all, for the same work.
@@ -122,7 +138,7 @@ Never cut inside a unit or where the tree is not green.
 - **A phase cut is cheap.** A fresh conductor loads `AGENTS.md`, [conducting.md](conducting.md) and the consolidated plan once, about 25k tokens. Its context then grows with the square of its turns, like a subagent's. One 80-turn phase that grows from 30k to 150k averages about 90k a turn, about 7M input. Two 40-turn phases that each grow from 30k to 90k average about 60k, about 2.4M each and 5M in all, for the same work.
 - **A fork copies the conductor's whole conversation.** By mid-run that is larger than a fresh brief.
 - **Parallel workers save time, not tokens.** Each one pays its own cold start.
-- **Memory caps a phase's units.** The figures here were measured with the build's tests in one shard. The build now runs them in four (about 2 minutes where one shard took about 10, which is past a subagent's 5-minute cache and the 10-minute limit on a Bash call), and the heavy lock keeps scoped checks from running beside it, so the two never add up. One full `verify` in one shard peaks at about 4.8 GB, and a scoped check (`verify --changed`) stays under 1 GB. One full verify and four scoped checks at once peaked at 11.35 GB of the machine's 14.34 GB. That is why a phase holds at most four units and only the conductor runs the full verify, once per phase.
+- **Memory caps a phase's units** ([the unit cap](#the-unit-cap)). The build runs its tests in four shards (about 2 minutes where one shard took about 10, which is past a subagent's 5-minute cache and the 10-minute limit on a Bash call). That is also why only the conductor runs the full verify, once per phase.
 - **Break-even for delegating a read.** T tokens read in a context that runs about 70 more calls cost about 9×T over the rest of the session (cache reads at 0.1× each call, plus the write). The short subagents measured cost 21k–120k weighted tokens, so a search that would read more than about 15k tokens, when only its conclusion is needed, is cheaper in an `Explore` subagent.
 - **Measure it.** `npm run token-report -- --since DATE` prints spend by component, carry cost by content kind, fix-loop counts, a subagent table, skills invoked, and recurring shapes (scratch scripts and greps found in three or more subagents, a sign of a missing shared tool), from this project's transcripts. Its header holds the last baseline. To read one unit's run:
   - `--agent <id prefix or description text>` keeps only the matching subagent transcripts, so name each unit's launch by its ID.

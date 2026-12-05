@@ -7,7 +7,8 @@
  *   npm run -s brief -- PLAN UNIT
  *
  * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
- * with unit IDs, for those units. It prints one line per brief: the path, its size in lines, and its
+ * with unit IDs, for those units. With `--phase` it refuses a wave over this machine's unit cap
+ * (`AGEBEN_MAX_UNITS`, default 4; scripts/lib/unit-cap.ts). It prints one line per brief: the path, its size in lines, and its
  * warnings (`split`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
  * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *
@@ -36,6 +37,7 @@ import {
   type PlanUnit,
 } from "./lib/brief-plan.ts";
 import { isEditorNote, proposalFile } from "./lib/plan-paths.ts";
+import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
 import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
 
 /** A **May edit** file this short counts as a stub the worker must Read before its first Write. */
@@ -305,6 +307,10 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
     const planPath = relative(root, planFile).split("\\").join("/");
     const planText = readFileSync(planFile, "utf8");
     const plan = parsePlan(planText);
+    if (args.phase !== null) {
+      const capped = phaseOverCap(planText, args.phase, unitCap());
+      if (capped) throw new BriefError(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
+    }
     const jobs = jobsFor(plan, args.phase, args.units);
     if (!args.write && jobs.length !== 1) throw new BriefError(`${jobs.length} briefs: name one unit, or pass --write DIR`);
     const waveIds = jobs.filter((j) => !j.tail).map((j) => j.unit.id);

@@ -239,12 +239,15 @@ export function queueSpentLine(queue: Queue): string {
   return `${totalText(tickets.flatMap((t) => t.spent!))} over ${tickets.length} ticket(s)`;
 }
 
-/** The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. */
-export function planPhases(text: string): { name: string; units: number }[] {
+/**
+ * The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. `units` counts the
+ * wave and the tail; `wave` only the units that run at once, which the unit cap bounds.
+ */
+export function planPhases(text: string): { name: string; units: number; wave: number }[] {
   const plan = parsePlan(text);
   return plan.phases.map((p) => {
     const prefixed = new RegExp(`^\\s*[-*]\\s+\\*\\*P${p.id}\\b`, "m").test(text);
-    return { name: prefixed ? `P${p.id}` : p.id, units: p.wave.length + p.tail.length };
+    return { name: prefixed ? `P${p.id}` : p.id, units: p.wave.length + p.tail.length, wave: p.wave.length };
   });
 }
 

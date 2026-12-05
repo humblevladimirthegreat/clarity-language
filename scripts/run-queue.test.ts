@@ -92,8 +92,8 @@ describe("run-queue state", () => {
 
   it("names phases as conduct takes them", () => {
     assert.deepEqual(planPhases(planWith(2)), [
-      { name: "P1", units: 2 },
-      { name: "P2", units: 2 },
+      { name: "P1", units: 2, wave: 2 },
+      { name: "P2", units: 2, wave: 2 },
     ]);
     assert.deepEqual(
       planPhases(planWith(1, "Phase ")).map((p) => p.name),
@@ -209,7 +209,7 @@ function limitsOf(limits: Partial<RunLimits>): string {
 }
 
 /** A fake world: a temp main checkout, worktrees under it, agents that write plans, phases that write reports. */
-function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } = {}): World {
+function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; unitCap?: number } = {}): World {
   const root = mkdtempSync(join(tmpdir(), "run-queue-"));
   const file = queueFile(root, "q");
   mkdirSync(dirname(file), { recursive: true });
@@ -242,6 +242,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
   w.deps = {
     root,
     queueFile: file,
+    unitCap: opts.unitCap ?? 4,
     now: () => new Date("2026-12-05T00:00:00Z"),
     log: () => {},
     usage: (): Reading => ({ used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 }),
@@ -398,6 +399,33 @@ describe("run-queue loop", () => {
     ticket = w.queue().tickets[0]!;
     assert.equal(ticket.status, "done");
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+  });
+
+  it("tells the planner and checker the unit cap, and sends a plan over it back to the planner without a checker", async () => {
+    const ok = world(queueOf(["alpha"]));
+    ok.usage = [10];
+    assert.equal(await new QueueRun(ok.deps, { resume: false }).run(), 0);
+    for (const a of ok.agents.filter((a) => a.role !== "retro")) assert.match(a.prompt, /wave may hold at most 4 units, the machine's `AGEBEN_MAX_UNITS`/);
+    const w = world(queueOf(["alpha"]), { unitCap: 1 });
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(
+      w.agents.map((a) => a.role),
+      ["planner", "planner"],
+    );
+    assert.match(w.agents[1]!.prompt, /- phase P1 runs 2 units at once, over this machine's unit cap of 1/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /still fails the plan check after one revision: phase P1 runs 2 units/);
+  });
+
+  it("refuses to run a planned phase over this machine's unit cap", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [97.5];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.equal(w.queue().tickets[0]!.status, "planned");
+    w.usage = [5];
+    assert.equal(await new QueueRun({ ...w.deps, unitCap: 1 }, { resume: true }).run(), 3);
+    assert.deepEqual(w.phases, []);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /^phase P1 runs 2 units at once, over this machine's unit cap of 1 .*; run it where AGEBEN_MAX_UNITS is at least 2/);
   });
 
   it("the limits file's ceiling is the run's ceiling", async () => {
@@ -740,6 +768,7 @@ describe("run-queue prompts", () => {
     queueFile: "q.json",
     previous: null,
     settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, phasePrice: 1, ceiling: 98 },
+    unitCap: 4,
     ask: { mode: "plan" as const, maxPhases: 3, fresh: false },
     cwd: "/wt",
     result: "/wt/r.json",

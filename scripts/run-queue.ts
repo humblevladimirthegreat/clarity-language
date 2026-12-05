@@ -105,6 +105,7 @@ import {
   type StopWhen,
 } from "./lib/run-queue-limits.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "./optimization-ledger.ts";
+import { UNIT_CAP_ENV, overCap, unitCap } from "./lib/unit-cap.ts";
 
 // ── Dependencies ──
 
@@ -132,6 +133,8 @@ export type Deps = {
   limits(): string | null;
   /** Told the count each time this run merges a plan. */
   merged(count: number): void;
+  /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
+  unitCap: number;
 };
 
 type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; blocking?: string };
@@ -423,6 +426,7 @@ export class QueueRun {
       ticket,
       previous: this.previousId(ticket),
       settings: { ...s, ...this.limits },
+      unitCap: this.deps.unitCap,
       ask,
       cwd,
       result: resultPath(cwd, { id: ticket.id, role: "planner", tag }),
@@ -432,10 +436,15 @@ export class QueueRun {
 
   private async checkPlan(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string, by: AgentSetting = this.queue.settings.checker): Promise<CheckResult | null> {
     const result = resultPath(cwd, { id: ticket.id, role: "plan-checker", tag });
-    const run = await this.deps.agent({ role: "plan-checker", id: ticket.id, tag, model: by.model, effort: by.effort, cwd, prompt: checkPrompt({ ticket, maxPhases, cwd, result, plans }) });
+    const run = await this.deps.agent({ role: "plan-checker", id: ticket.id, tag, model: by.model, effort: by.effort, cwd, prompt: checkPrompt({ ticket, maxPhases, unitCap: this.deps.unitCap, cwd, result, plans }) });
     this.session(ticket, run.session);
     const r = run.result as CheckResult | null;
     return r && (r.verdict === "pass" || r.verdict === "revise") ? r : null;
+  }
+
+  /** Why each phase of the ticket's plan is over the unit cap; empty when every wave fits. */
+  private capIssues(cwd: string, id: string): string[] {
+    return planPhases(planText(cwd, id) ?? "").flatMap((p) => overCap(p.name, p.wave, this.deps.unitCap) ?? []);
   }
 
   private session(ticket: Ticket, session: string | null): void {
@@ -465,7 +474,7 @@ export class QueueRun {
     if (!reading) this.stop(ticket, "the usage reading failed before planning");
     this.begin(ticket, cwd, "planning", reading);
     const budget = plannerBudget(reading.used, this.limits);
-    this.deps.log(`run-queue: ${ticket.id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s)`);
+    this.deps.log(`run-queue: ${ticket.id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s) of at most ${this.deps.unitCap} unit(s)`);
     const ask: PlanAsk = { mode: "plan", ...budget };
     const s = this.queue.settings;
     let result: PlannerResult;
@@ -607,7 +616,9 @@ export class QueueRun {
     for (let round = 0; ; round++) {
       this.checkStop(ticket, "the plan check");
       const tag = [by.side, round ? `r${round}` : ""].filter(Boolean).join("-") || undefined;
-      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, [plan], tag, by.checker);
+      // A phase over the unit cap goes back to the planner without spending a checker on it.
+      const capped = this.capIssues(cwd, ticket.id);
+      const verdict = capped.length ? { verdict: "revise" as const, issues: capped } : await this.checkPlan(ticket, cwd, ask.maxPhases, [plan], tag, by.checker);
       if (!verdict) return { ok: false, why: "the plan checker wrote no verdict" };
       this.deps.log(`run-queue: ${ticket.id}${who} plan check round ${round + 1}: ${verdict.verdict}${verdict.verdict === "revise" ? ` (${(verdict.issues ?? []).length} issue(s))` : ""}`);
       if (verdict.verdict === "pass") return { ok: true, result, rounds: round + 1 };
@@ -701,6 +712,9 @@ export class QueueRun {
       const at = phases.findIndex((p) => p.name === ticket.phase);
       if (at < 0) this.stop(ticket, `the plan has no phase ${ticket.phase} any more`);
       const phase = phases[at]!;
+      // A plan made on a machine with a higher cap must not run its wider phases here.
+      const capped = overCap(phase.name, phase.wave, this.deps.unitCap);
+      if (capped) this.stop(ticket, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phase.wave}, or replan the phase`);
       // A graceful stop lets a partial phase finish its rest: only a new phase waits.
       if (!partial) this.checkStop(ticket, `phase ${phase.name}`, true);
       partial = false;
@@ -926,8 +940,10 @@ export function parseArgs(argv: string[]): QueueArgs {
 
 async function main(): Promise<void> {
   let args: QueueArgs;
+  let cap: number;
   try {
     args = parseArgs(process.argv.slice(2));
+    cap = unitCap();
   } catch (e) {
     console.error(`run-queue: ${(e as Error).message}`);
     process.exit(2);
@@ -1070,6 +1086,7 @@ async function main(): Promise<void> {
   const deps: Deps = {
     root: REPO_ROOT,
     queueFile: file,
+    unitCap: cap,
     now: () => new Date(),
     log: (line) => console.log(`${new Date().toISOString().slice(0, 16)} ${line}`),
     usage: readUsage,

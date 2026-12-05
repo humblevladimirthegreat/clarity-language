@@ -4,6 +4,7 @@
  */
 import { PLANS_READY_DIR, PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR } from "./plan-paths.ts";
 import { proposalName, type QueueSettings, type Ticket } from "./run-queue-state.ts";
+import { UNIT_CAP_ENV } from "./unit-cap.ts";
 
 export type PlanAsk =
   | { mode: "plan"; maxPhases: number; fresh: boolean }
@@ -16,6 +17,8 @@ export type PlannerPromptArgs = {
   /** The ticket planned before this one, whose reports and costs the planner learns from. */
   previous: string | null;
   settings: Pick<QueueSettings, "standingRequest" | "phasePrice"> & { ceiling: number };
+  /** This machine's unit cap (scripts/lib/unit-cap.ts). */
+  unitCap: number;
   ask: PlanAsk;
   cwd: string;
   result: string;
@@ -25,6 +28,11 @@ export type PlannerPromptArgs = {
 function ticketLine(t: Pick<Ticket, "proposal" | "part">): string {
   const file = `${PROPOSALS_ACCEPTED_DIR}/${proposalName(t.proposal)}`;
   return t.part ? `Proposal \`${file}\`, the part to plan: ${t.part}` : `Proposal \`${file}\`, the whole of it.`;
+}
+
+/** The unit cap in one line, for the planner and the plan checker. */
+function unitCapLine(cap: number): string {
+  return `Unit cap: a phase's wave may hold at most ${cap} units, the machine's \`${UNIT_CAP_ENV}\`; its tail does not count.`;
 }
 
 export function plannerPrompt(a: PlannerPromptArgs): string {
@@ -45,6 +53,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     `Ticket: ${ticketLine(a.ticket)}`,
     `Standing request (${a.settings.standingRequest.date}): ${a.settings.standingRequest.text}`,
     budget,
+    unitCapLine(a.unitCap),
     `What does not fit the budget comes back as a carryover ticket for the same proposal: \`"carryover": { "id": "<next plan file name>", "part": "<the part of \`${proposal}\` left to plan>" }\`, or \`null\` when the plan covers the whole ticket.`,
     `A decision the user must settle: write it into the proposal's **Open decisions** in \`${PROPOSALS_ACCEPTED_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The queue moves the proposal to \`${PROPOSALS_DRAFT_DIR}/\` on \`main\`.`,
     a.previous ? `The ticket before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No ticket ran before this one.",
@@ -55,6 +64,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
 export type CheckPromptArgs = {
   ticket: Pick<Ticket, "id" | "proposal" | "part">;
   maxPhases: number;
+  unitCap: number;
   cwd: string;
   result: string;
   /** Two plans to compare (a planner trial), or one to check. */
@@ -70,6 +80,7 @@ export function checkPrompt(a: CheckPromptArgs): string {
     what,
     `Worktree: \`${a.cwd}\`. Ticket: ${ticketLine(a.ticket)} What the plan leaves out must be in its carryover ticket.`,
     `The plan may have at most ${a.maxPhases} phases.`,
+    unitCapLine(a.unitCap),
     `Write your result to \`${a.result}\` as your last act.`,
   ].join("\n\n");
 }
