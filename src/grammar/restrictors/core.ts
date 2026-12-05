@@ -84,6 +84,7 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "Closed `-l` leaves no room for exceptions you haven't listed." },
         { anchor: "restrictors.md#always-hual", quote: "The next sentence has the same words as *Azozon walks only when it rains*, with `hual` in place of `hal`, and the rainy times are now the ones the claim leaves out:" },
         { anchor: "restrictors.md#listed-occasions-open", quote: "The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`hual` you know: it's *always except when…*, every time minus the exceptions you list." },
       ],
       accept: ["zahelan vozuyel hual.", "zahelan vozuyel huam.", "zazozon vowurol herulal hual.", "zazozon vowurol herulal huam.", "zalazun wual guzemel."],
       reject: [],
@@ -101,9 +102,11 @@ export const grammar = {
       cite: [
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`hur` is about an occasion outside the times already under discussion." },
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "With occasion words before it, `hur` means a time other than the listed ones, so you can also name the occasion yourself:" },
+        { anchor: "more-occasions.md#more-occasions", quote: "`hul`, `hual` and `huel` start with `u`, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those." },
       ],
-      accept: ["zahelan vowurol hur.", "yuol. zahelan vowurol hur.", "zahelan vowurol herulal hur.", "zahelan wur guzemel."],
+      accept: ["zahelan vowurol hur.", "yuol. zahelan vowurol hur.", "zahelan vowurol herulal hur.", "zahelan wur guzemel.", "zazozon vowurol herulal hul.", "zazozon vowurol herulal hum."],
       reject: [],
+      differ: [["zazozon vowurol herulal hul.", "zazozon vowurol herulal hual."]],
     },
     {
       // `her` *anytime*; the set words of more-occasions.md (`hel`, `hael`, `huel`) trace it too.
@@ -113,10 +116,30 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "restrictors.md#sometimes-anytime-some-other-time", quote: "`her` says any one particular time will do, whichever you pick, and the claim about every time is `hual`:" },
+        { anchor: "more-occasions.md#more-occasions", quote: "Open `hem` also allows *or never*." },
+        { anchor: "more-occasions.md#more-occasions", quote: "The *anytime* is the one you know from `her`: any one time will do, whichever you pick, where *always* is every time." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`hul`, `hual` and `huel` start with `u`, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those." },
+        { anchor: "more-occasions.md#more-occasions", quote: "Each row pairs a closed `-l` word with an open `-m` word, and the table gives the open word's English where it has its own: `ham` is *when…, among other occasions* (bare, *never, as far as I know*), `hem` also allows *or never*, `hum` is *not when…, for one*, and bare `huam` is *usually*." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`/w/` uses that same map on the next adjective or prefix-less hook: `wal`, `wam`, `wual`, `wuam`, `war`, `wer` and `wur`, which you know, and now every row of the table." },
       ],
-      accept: ["zahelan vowurol her.", "zalazun wer guzemel."],
+      accept: [
+        "zahelan vowurol her.",
+        "zalazun wer guzemel.",
+        "zazozon vowurol herulal hanurul hel.",
+        "zazozon vowurol herulal hanurul hem.",
+        "zalazun vezuvel herulal hozulal hael.",
+        "zalazun vezuvel herulal hozulal haem.",
+        "zazozon vowurol herulal huel.",
+        "zazozon vowurol herulal huem.",
+        "zazozon werulal wanurul wael guzemel.",
+        "zazozon werulal wanurul wel guzemel.",
+      ],
       reject: [],
-      differ: [["zahelan vowurol her.", "zahelan vowurol hual."]],
+      differ: [
+        ["zahelan vowurol her.", "zahelan vowurol hual."],
+        ["zazozon vowurol herulal hanurul hel.", "zazozon vowurol herulal hanurul hem."],
+        ["zazozon vowurol herulal hual.", "zazozon vowurol herulal huel."],
+      ],
     },
 
     // ---- reservations (§ Restrictors) ----
