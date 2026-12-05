@@ -32,7 +32,6 @@ export const SLOT_FEATURES = [
   "cite, mention or opaque span",
   "name instance -ln",
   "tag pronoun",
-  "role pointer",
   "plural -x",
   "unpicked marker host",
 ] as const;

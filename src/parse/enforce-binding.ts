@@ -3,8 +3,8 @@ import { type ClassifyTables, isAsOfOverlay } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
+import { enforceWordRow } from "./enforce-rows.js";
 import type { AnaphorBind, LexWord } from "./types.js";
-import { slotAllows, type WordSlots } from "./word-slots.js";
 
 /**
  * What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. In a cite (`cite`), an
@@ -12,7 +12,7 @@ import { slotAllows, type WordSlots } from "./word-slots.js";
  */
 export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables, cite = false): void {
   for (const bind of anaphors) {
-    if (bind.kind === "pointer") enforcePointer(bind, tables.wordSlots);
+    if (bind.kind === "pointer") enforcePointer(bind, tables);
     if (bind.kind === "tag" && bind.boundRebind) throw new ConstructionError("tagBoundRebind", bind.pronoun.raw);
     if (bind.antecedent) continue;
     if (bind.kind === "tag" && bind.boundExpired) throw new ConstructionError("tagBoundExpired", bind.pronoun.raw);
@@ -32,9 +32,10 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
  * Role pointers (pronouns.md#role-pointers): nouns only, never their own slot, never unbound; the new-one and share
  * endings have their own limits.
  */
-function enforcePointer(bind: AnaphorBind, slots: WordSlots): void {
+function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
   const word = bind.pronoun;
-  if (!word.pos || !slotAllows(slots, "role pointer", word.pos)) throw new ConstructionError("pointerSlot", word.raw);
+  // The letters a pointer fills: the row `pointerSlot` (pronouns/pointers.ts).
+  enforceWordRow("pointerSlot", word, tables);
   if (word.ending === "m" && bind.pointerVowel === "o") throw new ConstructionError("pointerShareSelf", word.raw);
   if (word.ending === "m" && word.plural) throw new ConstructionError("pointerSharePlural", word.raw);
   if (word.ending === "l" && bind.pointerVowel === "u") throw new ConstructionError("pointerNewUnsaid", word.raw);

@@ -168,6 +168,19 @@ export const grammar = {
       accept: ["zazozon dalazun vabuvul. zahelan dwuzem vayebel.", "zazozon dalazun vabuvul. zahelan dwudem vayebel.", "zazozon dalazun vabuvul. zalazun dahelan vabuvul. zwuzam genemum."],
       reject: [],
     },
+    {
+      // The letters a pointer fills: `enforcePointer` (enforce-binding.ts) runs this row on each pointer word, before its
+      // other checks. The reservation rows below say why each other letter takes none.
+      id: "pointerSlot",
+      shape: "word",
+      rejection: "pointerSlot",
+      slots: [{ letters: ["z", "d", "b"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
+      accept: ["zazozon vowurol. zwuzer vehohel.", "zazozon dalazun vabuvul. zahelan dwuder vayebel.", "zazozon vowurol. zalazun bwuzer vehohel."],
+      reject: ["zazozon vowurol. vwuzer.", "zazozon vowurol. zalazun gwuzer vehohel.", "zazozon vowurol. ywuzul.", "zazozon vowurol. xwuzul."],
+    },
 
     // ---- rules the page states and the binding enforces (`enforcePointer`, enforce-binding.ts): no field holds them ----
     {
