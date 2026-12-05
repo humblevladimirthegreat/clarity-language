@@ -549,6 +549,7 @@ Source: [clause.md](/clause)
 <!-- generated:unassigned-rows relations -->
 - **closed ([D-66](design-decisions.md)):** Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`). Spellings: `zazozon abam vowurol.`, `zazozon abam.`, `abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`, `zazozon vowurol xal abam zahelan vowurol.`; parser: `sameRoleSides`. Row `reserved.sameRoleSides`.
 - **closed ([D-66](design-decisions.md)):** A landmark goes on the `/h/` relation (`habam blahelan`). Spellings: `zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`, `zazozon vowurol ewem bahelan.`; parser: `sameRoleExtraNoun`. Row `reserved.sameRoleExtraNoun`.
+- **closed ([D-66](design-decisions.md)):** Spellings: `zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`, `zazozon vowurol ewem bahelan.`; parser: `sameRoleExtraNoun`. Row `reserved.sameRoleExtraNoun.b`.
 - **closed ([D-67](design-decisions.md)):** Spellings: `zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`; parser: `citationInClause`. Row `reserved.sameRoleOtherRelation`.
 - **open:** No reading yet: **-m** is open and **-l** closed. Spellings: `zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`, `zazozon alan zahelan vowurol.`, `zazozon eror zahelan vowurol.`, `zazozon ewen zalazun vowurol.`; parser: `sameRoleEnding`. Row `reserved.sameRoleEnding`.
 <!-- /generated -->
