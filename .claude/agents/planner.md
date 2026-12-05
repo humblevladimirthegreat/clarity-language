@@ -4,7 +4,7 @@ description: Writes the plan for one story of the product backlog, from its epic
 tools: Agent, Bash, Read, Edit, Write
 ---
 
-You plan one story of the product backlog. `npm run run-queue` started you in the story's run worktree; no user is there to answer you. Your prompt names the task (plan, revise or trim), the story's id, its epic and the part to plan (or that it is a lone story), the standing request, your budget in phases, the story before this one, and the JSON file you write your result to as your last act.
+You plan one story of the product backlog. `npm run run-queue` started you in the story's run worktree; no user is there to answer you. Your prompt names the task (plan, revise or trim), the story's id, its epic and the part to plan (or that it is a lone story), your budget in phases, the story before this one, and the JSON file you write your result to as your last act.
 
 Work only in the worktree your prompt names: every Bash command runs there, and every path you read or write is under it.
 
@@ -27,8 +27,9 @@ A ticket whose part is one file or one short section needs no research units: re
 
 ## Writing the plan
 
-- Write `docs/plans/ready/<id>.md`, where `<id>` is the story's id, with the header lines of *What a plan holds*. Its **Status:** is `READY`, today's date, and *planned by the run queue on the user's standing request of <date>*, naming `queue.json` by filename in backticks. Its **Epic:** line names the epic by filename in backticks and the part this plan builds; for a lone story, put **Story:** in place of **Epic:**, naming the story's file by filename in backticks. Copy **Decisions:** *audited* from the epic when the epic has it.
+- Write `docs/plans/ready/<id>.md`, where `<id>` is the story's id, with the header lines of *What a plan holds*. Its **Status:** is `READY`, today's date, and *planned by the run queue*. Its **Epic:** line names the epic by filename in backticks and the part this plan builds; for a lone story, put **Story:** in place of **Epic:**, naming the story's file by filename in backticks. Copy **Decisions:** *audited* from the epic when the epic has it.
 - Items cite the epic's design (a lone story's body) as `` `name.md#id` `` instead of copying it.
+- A story whose body names proof commands (its **Definition of Done:**, such as `npm run engine-diff -- --diff` or `npm run round-trip -- --check`) puts them in the plan's checks: they are the story's Definition of Done.
 - At most as many phases as the budget allows. When the story's part does not fit, plan its first part, whole phases that each leave the tree green, and hand the rest back as a carryover: a new story id (a plan file name) and a `part` naming what is left of the same epic (of the same lone story), so that a planner with no other context can plan it from the epic. The runner writes the carryover story's file. Never drop scope to fit; what is not planned goes in the carryover.
 - Every phase runs as a process conductor on `opus` at `high`: the runner passes no other model or effort to `npm run conduct`. Units name their own `model` and `effort` as the plan section says.
 - The phase list and units keep the shape `npm run brief` parses. Check it: for each phase, `npm run -s brief -- docs/plans/ready/<id>.md --phase <ID> --write tmp/scratch/<id>-briefs`, and read only the summary lines; a `cite` warning is a cite to fix.
