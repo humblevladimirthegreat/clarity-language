@@ -17,6 +17,7 @@ import { overlayConstructionId } from "./construction-trace.js";
 import type { TokenBranch } from "./tokens.js";
 import type { ExtraNounHook } from "./hook-compounds.js";
 import type { AnaphorKind, Ending, LexReading, MorphWordFamily, PointerVowel, Pos, RolePart, ReachVowel, XFamily } from "./types.js";
+import type { JoinSeries } from "./construction-sets.js";
 
 /**
  * `summary` is for maintainers (Ageben terms allowed). `reader`, when set, explains the
@@ -539,9 +540,6 @@ export const SAKE_FEATURE_CONSTRUCTIONS: Record<`stance.${Vowel}` | `ending.${Vo
   "emotion": { anchor: "how-you-feel.md#feeling-word", summary: "emotion tail (urge vowel + duration ending)" },
 };
 
-/** Join fence series vowel (joins.md, comparatives.md). */
-export type JoinSeries = "a" | "o" | "ao" | "u" | "ua" | "uo" | "e" | "ae" | "oe" | "ue";
-
 export const JOIN_SERIES_CONSTRUCTIONS: Record<JoinSeries, ConstructionEntry> = {
   a: { anchor: "joins.md#and-lists-a", summary: "and" },
   o: {
@@ -585,16 +583,6 @@ export const POLAR_CONSTRUCTIONS = {
   fuller: { anchor: "polar-inventory.md#the-six-polar-words", summary: "yuel / yual / yoel" },
 } satisfies Record<string, ConstructionEntry>;
 
-/** Polar series → {@link POLAR_CONSTRUCTIONS} key. */
-export const POLAR_GROUP: Record<Exclude<JoinSeries, Vowel>, keyof typeof POLAR_CONSTRUCTIONS> = {
-  ae: "starter",
-  ue: "fuller",
-  ao: "starter",
-  uo: "starter",
-  ua: "fuller",
-  oe: "fuller",
-};
-
 /** Restrictors, grouped by the section that teaches them (restrictors.md). */
 export const RESTRICTOR_CONSTRUCTIONS = {
   onlyWhen: { anchor: "restrictors.md#only-when-never-hal", summary: "hal only when / never" },
@@ -603,20 +591,6 @@ export const RESTRICTOR_CONSTRUCTIONS = {
   set: { anchor: "restrictors.md#sometimes-anytime-some-other-time", summary: "set / invert / inclusive restrictor" },
   ranked: { anchor: "more-occasions.md#ranked-with-listed-occasions", summary: "ranked restrictor" },
 } satisfies Record<string, ConstructionEntry>;
-
-/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key. */
-export const RESTRICTOR_GROUP: Record<JoinSeries, keyof typeof RESTRICTOR_CONSTRUCTIONS> = {
-  a: "onlyWhen",
-  ua: "always",
-  u: "sometimes",
-  e: "set",
-  ae: "set",
-  ue: "set",
-  o: "ranked",
-  ao: "ranked",
-  oe: "ranked",
-  uo: "ranked",
-};
 
 /** Stand-in vowels (dependents.md). */
 export const STAND_IN_CONSTRUCTIONS: Record<Vowel, ConstructionEntry> = {
