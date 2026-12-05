@@ -6,7 +6,13 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #ranked-with-listed-occasions: 1 construction home
+- #exclusive-and-ranked-times: 2 grammar row cites (src/grammar/)
+- #occasions-vs-a-dependent-when: 1 grammar row cite (src/grammar/)
+- #more-occasions: 8 grammar row cites (src/grammar/)
+- #ranked-with-listed-occasions: 1 construction home, 4 grammar row cites (src/grammar/)
+- #unspecified-member-r: 1 grammar row cite (src/grammar/)
+- #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-occasions.md
 -->
 
