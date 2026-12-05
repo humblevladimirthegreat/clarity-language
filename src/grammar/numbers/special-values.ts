@@ -1,7 +1,117 @@
-// The rows of special-values.md (the numbers family): special values;
-// what the engines do today (filled in P2 of grammar-tables-numbers).
+// The rows of special-values.md (the numbers family): special values (a digitless exponent with no mantissa), zero ×
+// exponent, hyperbole and the shortfall, as the engines read them today. The classes come from `digitlessExpClass`
+// (construction-trace.ts), so the `body` facts of each class stay in the run-state file's Fields, not in the slot.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/numbers/special-values.ts",
+  constructions: [
+    // ---- the digitless-exponent classes (`NUMBER_FEATURE_CONSTRUCTIONS`): written one by one, since the members'
+    // homes span six files ----
+    {
+      id: "number.exp.landmark",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.landmark" }],
+      status: "allowed",
+      cite: [
+        { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
+        { anchor: "special-values.md#infinity-zero-and-hyperbole", quote: "In Ageben you say them with a number word whose exponent mark, **`wa`** or **`wu`**, has no exponent digits after it." },
+        { anchor: "special-values.md#infinity-zero-and-hyperbole", quote: "A word has only one such group, and that group takes no percent closer." },
+        { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "Digitless `e` / `e-` sits in its own group, and no `ye` / `yo` / `yu` is stacked in that group." },
+      ],
+      accept: ["zogozelx grawal vuzuvem.", "zazozon growal vayebel."],
+      reject: ["zazozon grawayol vayebel.", "zazozon grawayezal vayebel."],
+    },
+    {
+      id: "number.exp.zero",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.zero" }],
+      status: "allowed",
+      cite: { anchor: "special-values.md#zero-exponent", quote: "In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1`, an exponent with digits." },
+      accept: ["zogozelx gramowal vuzuvem.", "zogozelx grawubayamol vuzuvem.", "vramowal."],
+      reject: [],
+    },
+    {
+      id: "number.exp.hyperbole",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.hyperbole" }],
+      status: "allowed",
+      cite: { anchor: "special-values.md#hyperbole", quote: "For a joking exaggeration (*a gazillion*, *the umpteenth*), write nonzero mantissa digits and then a digitless `wa` or `wu`." },
+      accept: ["zogozelx grabawal vuzuvem."],
+      reject: [],
+    },
+    {
+      id: "number.exp.shortfall",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.shortfall" }],
+      status: "allowed",
+      cite: { anchor: "special-values.md#special-referential", quote: "`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa." },
+      accept: ["zazozon gruwul vayebel."],
+      reject: [],
+    },
+
+    // ---- a special value on `#-` (enforceSpecialValueMarker, enforce-word.ts, the free-number site) ----
+    {
+      // The test is code: a digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on
+      // `#-`; `digits` and `tails` are not read by a slot, and a `ruo` slot alone would reject `g#-3e3`. The kind
+      // twin is `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts, enforcePrefixSpecialValueMarker).
+      id: "number.reserved.fromEndSpecial",
+      shape: "predicate",
+      rejection: "specialValueMarker",
+      slots: [{ body: { markers: ["ruo"], digits: { min: 0, max: 0 } } }],
+      predicate: "enforceSpecialValueMarker",
+      status: "open",
+      note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
+      advice: "Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
+      cite: { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
+      accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel."],
+      reject: [
+        "zazozon gruowal vayebel.",
+        "zazozon gruowul vayebel.",
+        "zazozon g#-e vayebel.",
+        "zazozon g~#-e- vayebel.",
+        "yruowul.",
+        "vruomowal.",
+        "zazozon gruowamol vayebel.",
+        "zazozon g#-e3 vayebel.",
+        "zazozon gruobawal vayebel.",
+      ],
+    },
+    {
+      // The `/x/` half of the hand entry on `#-` / `rue`; the `rue` half (`xruewal`, accepted as a negative label)
+      // stays by hand. The same code as the row above.
+      id: "number.reserved.discourseFromEnd",
+      shape: "predicate",
+      rejection: "specialValueMarker",
+      slots: [{ letters: ["x"], body: { markers: ["ruo"], digits: { min: 0, max: 0 } } }],
+      predicate: "enforceSpecialValueMarker",
+      status: "open",
+      note: "Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.",
+      advice: "Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).",
+      cite: { anchor: "special-values.md#special-number-as-discourse", quote: "End-relative discourse points use `x#-N`" },
+      accept: ["xrowal zazozon vayebel.", "xruobal zazozon vayebel."],
+      reject: ["xruowal zazozon vayebel.", "x#-e zazozon vayebel."],
+    },
+  ],
+  prose: {
+    judged: ["special-values.md"],
+    noise: [
+      { anchor: "special-values.md#infinity-zero-and-hyperbole", quote: "Digitless means no power digits after that mark.", why: "a definition of *digitless*; the form is number.exp.landmark's" },
+      { anchor: "special-values.md#infinity-zero-and-hyperbole", quote: "A code has no magnitude, so it takes no exponent.", why: "a reading claim: `g_5e3` and `g_e` are accepted as codes (D-61)" },
+      { anchor: "special-values.md#special-referential", quote: "The endings on a special value with no mantissa:", why: "the lead of a table" },
+      { anchor: "special-values.md#special-referential", quote: "With no unit, they fill the [signed time offset](/dated-channel#counting-from-now), the number right after a channel word that counts time from now.", why: "a reading claim; no form is ruled out" },
+      { anchor: "special-values.md#special-number-as-verb-and-adverb", quote: "As on any `ra` verb, the object is what changes, or the subject when there is no object:", why: "a reading claim; no form is ruled out" },
+      { anchor: "special-values.md#special-number-as-verb-and-adverb", quote: "With `wa` there is no bound on it:", why: "a reading claim; no form is ruled out" },
+      { anchor: "special-values.md#special-number-as-discourse", quote: "A point can also carry its marker with no number.", why: "a permission: the digitless marker is accepted" },
+      { anchor: "special-values.md#zero-exponent-number-as-verb-and-adverb", quote: "The *never* that is a restrictor is a different word, `hal`.", why: "points to another word" },
+      { anchor: "special-values.md#hyperbole", quote: "With no mantissa, `grawal` is infinity.", why: "a reading claim; no form is ruled out" },
+      { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "The place is still finite, because this is only exaggeration.", why: "a reading claim; no form is ruled out" },
+      { anchor: "special-values.md#special-number-as-stance", quote: "put a digitless special, zero × exponent, or hyperbole on the [stance](/number-roles#number-as-stance-by-marker) letter `/th/`", why: "advice; the stance forms are number-roles.md's" },
+      { anchor: "special-values.md#special-number-as-stance", quote: "The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions.", why: "a reading claim; no form is ruled out" },
+      { anchor: "special-values.md#advanced-ageben-to-english", quote: "*There are absolutely no clouds.*", why: "*no* is in a gloss" },
+    ],
+    pending: [
+      { anchor: "special-values.md#zero-exponent-referential", quote: "Only amounts take the engineering null `±0e-1`, so its marker is `ra` or `ru`.", why: "the engine accepts `g#0e-1` (`growubayamol`) as `g-#-0e-1` (run-state R4, Differences)" },
+    ],
+  },
 } satisfies GrammarFile;
