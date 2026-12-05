@@ -395,6 +395,9 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.kind !== undefined) inList(WORD_KINDS, "WORD_KINDS", `${what} kind`, slot.kind);
   for (const kind of slot.notKind ?? []) inList(WORD_KINDS, "WORD_KINDS", `${what} notKind`, kind);
   if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
+  if (slot.roots?.length === 0) field(`${what} roots names no root; omit it`);
+  if (slot.roots !== undefined && slot.root !== undefined) field(`${what} names both root and roots; give the one root in roots, or roots alone`);
+  if (slot.bracket?.length === 0) field(`${what} bracket names no bracket; omit it`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
   if (slot.body) checkBody(slot.body, `${what} body`, field);
 }

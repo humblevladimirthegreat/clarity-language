@@ -35,6 +35,7 @@ import type {
   FamilyRow,
   GrammarFile,
   MemberEnglish,
+  NumberBody,
   PairException,
   Partner,
   Preference,
@@ -73,14 +74,41 @@ export function slotString(slot: Slot): string {
   if (slot.kind) parts.push(slot.kind);
   if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
   if (slot.root) parts.push(`root ${slot.root}`);
+  if (slot.roots?.length) parts.push(`root ${slot.roots.join("|")}`);
+  if (slot.bracket?.length) parts.push(`span ${slot.bracket.join("|")}`);
   if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
   if (slot.set) parts.push(`{${slot.set}}`);
   if (slot.endings?.length) parts.push(`-${slot.endings.join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${slot.notEndings.join("|")}`);
+  if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
   if (slot.seam) parts.push(`+${slot.seam}`);
+  if (slot.landmark) parts.push("landmark");
+  if (slot.body) parts.push(bodyString(slot.body));
   if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
   if (slot.notBl) parts.push("!bl");
   return parts.length ? parts.join(" ") : "*";
+}
+
+/** A bound as `min..max`, an open side left blank, and one number when both are one (`2`, `1..3`, `2..`). */
+function boundString(bound: { min?: number; max?: number }): string {
+  return bound.min !== undefined && bound.min === bound.max ? `${bound.min}` : `${bound.min ?? ""}..${bound.max ?? ""}`;
+}
+
+/** A number body as one string: `body` alone for any number, else its fields in parentheses (`body(markers ro|ruo, digits 1..)`). */
+export function bodyString(body: NumberBody): string {
+  const parts: string[] = [];
+  if (body.markers) parts.push(`markers ${body.markers.join("|")}`);
+  if (body.digits) parts.push(`digits ${boundString(body.digits)}`);
+  if (body.tails) parts.push(`tails ${body.tails.length ? body.tails.join("|") : "none"}`);
+  if (body.notTails) parts.push(`!tails ${body.notTails.join("|")}`);
+  if (body.value) parts.push(`value ${boundString(body.value)}`);
+  if (body.plain !== undefined) parts.push(body.plain ? "plain" : "!plain");
+  if (body.special !== undefined) parts.push(body.special ? "special" : "!special");
+  if (body.decimal) parts.push("decimal");
+  if (body.percent) parts.push("percent");
+  if (body.percentPoints) parts.push("percentPoints");
+  if (body.groups) parts.push("groups");
+  return parts.length ? `body(${parts.join(", ")})` : "body";
 }
 
 function count(p: { min: number; max?: number }): string {

@@ -6,15 +6,13 @@
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
-import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
-import type { ConstructionRow, Partner, Position, Scope, Slot, WordKind, WordRule } from "../grammar/types.js";
-import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
+import type { ConstructionRow, Partner, Position, Scope, WordRule } from "../grammar/types.js";
+import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
-import { isLinkerWord } from "./tokens.js";
 import type { LexWord, Unit } from "./types.js";
-import { BODY_FIELDS, bodyMatches } from "./number-body.js";
+import { checkSlot, slotMatches } from "./slot-match.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -38,60 +36,6 @@ const PREDICATES: Record<string, WordPredicate> = {
   // ordinary content root (contrary-to.md#contrary-to-stance); no slot field names an overlay kind or a reading.
   isZoneStance,
 };
-
-/** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "notKind", "vowels", "job", "notBl", "body", "landmark", "plural"]);
-
-/** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
-const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
-
-/** A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form. */
-const hookForm = (word: LexWord): string | undefined =>
-  word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.form : undefined;
-
-/**
- * The sets a slot's `set` may name, by the part of the word their members spell: a hook set's members are hook forms
- * (a hooked join's hook part), a join set's are a join's series and ending (a hooked join's join part). No row field
- * says which part, so the set does; a set not listed here is a build error that names the row.
- */
-const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>> = {
-  "parser.JOIN_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
-  "parser.POINT_BACK_HOOKS": hookForm,
-  // A stand-in's vowel is its join series (`a` in `darl`).
-  "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
-  "parser.TIME_HOOKS": hookForm,
-  "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
-  "overlay.ability": overlayForm,
-  "overlay.clauseHinge": overlayForm,
-  "overlay.decision": overlayForm,
-  "overlay.evidential": overlayForm,
-  "overlay.formerClimate": overlayForm,
-  "overlay.likeness": overlayForm,
-  "overlay.notional": overlayForm,
-  "overlay.plan": overlayForm,
-  "overlay.unpicked": overlayForm,
-  "overlay.want": overlayForm,
-  // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).
-  "parser.LIVE_CHANNELS": overlayForm,
-  "parser.MEMORY_CHANNELS": overlayForm,
-};
-
-/** A set's members, from the generated tables. */
-const setMembers = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
-
-/**
- * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
- * where the `-l` hook's `l` is not spelled. `x` stays the holder seam.
- */
-function joinSeam(word: LexWord): string | undefined {
-  const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
-  if (!hook) return undefined;
-  const end = hook.slice(-1);
-  return end === "r" || end === "m" || end === "l" ? `${end}x` : undefined;
-}
-
-/** The hooked-join seams `joinSeam` gives. */
-const JOIN_SEAMS: readonly string[] = ["rx", "mx", "lx"];
 
 /**
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
@@ -117,17 +61,6 @@ export function wordRuleAllows(id: string, pos: string): boolean {
   return (letters as readonly string[]).includes(pos);
 }
 
-/** A slot the parser can read, or a build error that names the row. */
-function checkSlot(id: string, slot: Slot): void {
-  const extra = Object.keys(slot).filter((key) => !SLOT_FIELDS.has(key));
-  if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
-  if (slot.seam !== undefined && slot.seam !== "x" && !JOIN_SEAMS.includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x") and a hooked join's "rx", "mx" and "lx"`);
-  if (slot.kind === "act" || slot.notKind?.includes("act")) throw new Error(`grammar row ${id}: the parser reads only the hook, stand-in and linker kinds`);
-  const bodyExtra = Object.keys(slot.body ?? {}).filter((key) => !BODY_FIELDS.has(key));
-  if (bodyExtra.length) throw new Error(`grammar row ${id}: the parser cannot read number body field ${bodyExtra.join(", ")}`);
-  if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
-}
-
 /** The row the parser runs under `id`, with its rejection id: a missing row or rejection is a build error, not a pass. */
 function rejectionRow(id: string, shape: ConstructionRow["shape"]): RejectionRow {
   const row = ROWS.get(id);
@@ -136,15 +69,6 @@ function rejectionRow(id: string, shape: ConstructionRow["shape"]): RejectionRow
   const read = row.predicate ? [] : (row.slots ?? []);
   for (const slot of [...read, ...(row.partner ? [row.partner.slot] : [])]) checkSlot(id, slot);
   return row as RejectionRow;
-}
-
-/** A word's root as a `Slot` reads it: a hook's vowels, a join's series (`o` in `xon`), a one-root content word's root. */
-function slotRoot(word: LexWord): string | undefined {
-  const family = word.family;
-  if (family.kind === "hook") return family.form.slice(0, -1);
-  if (family.kind === "joinMarker") return family.series;
-  if (family.kind === "content" && family.roots.length === 1) return family.roots[0];
-  return undefined;
 }
 
 /** The two positions a later clause's opening hooks stand at: its clause follows a clause join, or a linker. */
@@ -202,47 +126,6 @@ export function openingAt(position: OpeningPosition): Opening | undefined {
     openings = map;
   }
   return openings.get(position);
-}
-
-/** Whether the word is of a kind a slot names (`kind`, `notKind`); `checkSlot` refuses `act`, which no site reads. */
-function ofKind(word: LexWord, kind: WordKind): boolean {
-  if (kind === "hook") return word.family.kind === "hook";
-  if (kind === "standIn") return isStandIn(word);
-  if (kind === "linker") return isLinkerWord(word);
-  throw new Error(`the parser does not read the ${kind} kind in a slot`);
-}
-
-/** Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, where the site knows it. */
-export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
-  if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
-  if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
-  if (slot.notEndings?.includes(word.ending ?? "")) return false;
-  // A stand-in's root is its series (`blarl` is the `a` stand-in).
-  if (slot.kind === "standIn") {
-    if (!isStandIn(word)) return false;
-    if (slot.root !== undefined && !(word.family.kind === "joinMarker" && word.family.series === slot.root)) return false;
-  } else if (slot.root !== undefined && slotRoot(word) !== slot.root) return false;
-  if (slot.set !== undefined && !setMembers(slot.set).includes(SET_PARTS[slot.set]!(word) ?? "")) return false;
-  // A hook's vowel part, apart from its ending (a hooked join's hook part: `e` in `zerxual`).
-  if (slot.vowels && !slot.vowels.includes(hookForm(word)?.slice(0, -1) ?? "")) return false;
-  // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
-  if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
-  // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).
-  if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
-  if (slot.notBl && word.bl) return false;
-  // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
-  if (slot.body && !bodyMatches(slot.body, word)) return false;
-  // A lateral with a landmark (`gewuhothel`): a viewpoint lateral, no anchor root.
-  if (slot.landmark && !(word.family.kind === "x" && word.family.landmark)) return false;
-  // The plural `-x` (`zwalx`: ending `l`, plural), or none.
-  if (slot.plural !== undefined && Boolean(word.plural) !== slot.plural) return false;
-  // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
-  if (slot.kind === "hook" && word.family.kind !== "hook") return false;
-  if (slot.kind === "linker" && !isLinkerWord(word)) return false;
-  // `notKind`: the word is of none of these kinds (the unit before a stacked point-back hook is no hook and no linker).
-  if (slot.notKind?.some((kind) => ofKind(word, kind))) return false;
-  if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
-  return true;
 }
 
 /**

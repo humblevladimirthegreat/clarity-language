@@ -108,6 +108,10 @@ describe("grammar block render", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
     assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
+    assert.equal(slotString({ letters: ["z"], roots: ["azo", "ulo"], endings: ["l"], plural: true }), "z root azo|ulo -l plural");
+    assert.equal(slotString({ letters: ["d"], bracket: ["[", "("], plural: false }), "d span [|( !plural");
+    assert.equal(slotString({ letters: ["x"], landmark: true, body: {} }), "x landmark body");
+    assert.equal(slotString({ body: { markers: ["ro"], digits: { min: 1 }, tails: [], value: { min: 2, max: 2 }, plain: false } }), "body(markers ro, digits 1.., tails none, value 2, !plain)");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
   });
 

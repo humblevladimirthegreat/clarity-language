@@ -8,6 +8,7 @@ import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
+import type { WritingBracket } from "../parse/types.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -135,6 +136,10 @@ export type Slot = {
   set?: SetName;
   /** The word's root, or its join series / vowel, where the set is not enough. */
   root?: string;
+  /** The word's root, as `root` reads it, is one of these closed roots (`root` takes one). */
+  roots?: string[];
+  /** The word is a writing span opened by one of these brackets (`[` in `d[azozon`). */
+  bracket?: WritingBracket[];
   /**
    * A seam the word carries (`x` holder seam, `th` reach seam), or a hooked join's seam by its hook's ending (`rx` in
    * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).

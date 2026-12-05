@@ -351,6 +351,14 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ kind: "hook", notKind: ["hook"] }), ["partner slot kind hook is also in its notKind"]);
   });
 
+  it("reads a slot's roots and bracket as lists that name one at least, and roots not beside root", () => {
+    const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
+    assert.deepEqual(slotted({ roots: ["azo", "ulo"], bracket: ["[", "("] }), []);
+    assert.deepEqual(slotted({ roots: [] }), ["partner slot roots names no root; omit it"]);
+    assert.deepEqual(slotted({ root: "azo", roots: ["ulo"] }), ["partner slot names both root and roots; give the one root in roots, or roots alone"]);
+    assert.deepEqual(slotted({ bracket: [] }), ["partner slot bracket names no bracket; omit it"]);
+  });
+
   it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
     const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body } } } as ConstructionRow);
     assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 1 }, plain: false, value: { max: 1 } }), ["partner slot body value reads a plain body only, so it never holds with plain: false"]);
