@@ -13,22 +13,9 @@ No token cause passed the bar. The four surveys (0.51M to 0.57M each) and six ro
    - P3 (`bd3055a5`): call 65, 69 s, then call 66 ran `npm test` again with no edit, only to count its failures (77 s). The failure was the existing `scripts/optimization-ledger.test.ts` one, and the counts were in `tmp/logs/test-last.log`. Its *Inefficient* line names this. `conductor.md` line 18 already says to read the footer instead of rerunning.
    - It should cost about 0: the verify's `test` job finds the same failures and prints the same `rerun: npm test -- …` line. The three first runs cost 3.5 min, and the P3 rerun 1.3 min more. This is the eighth retro to see this cause.
 
-## Sketch
-
-1. **Let the full verify's test job stand in for step 6.** In `conducting.md` *Commits*, drop step 6's `npm test`, or keep it only when the phase changed `src/` or `scripts/` and skip it for a phase whose diff only touches docs (as P1's did). Change *Running with workers* step 11 ("after the merge and one passing `npm test`") and the harness-diff sentence of `.claude/agents/conductor.md` (line 40, "right before the post-merge `npm test`") to match. Confidence **medium**: it removes a step and moves failures from a 1-min run to a 1.5-min run, and the ledger already holds it as an opportunity for the user.
-   **Tier:** opportunity: tests-run-twice-at-phase-end, about 4.8 critical-path minutes per run
-
 ## Open questions
 
 1. Which shape removes the second run? (a) Drop step 6 and read the verify's `rerun:` line. (b) Keep step 6, and have `scripts/verify.ts` reuse a green `npm test` result recorded for the same tree, the way `--baseline --reuse` reuses a baseline. (c) Keep both only for phases whose diff touches `src/` or `scripts/`. (b) keeps the fast early failure and needs no change to the procedure, but it adds a tree stamp to the test log. **Recommendation:** (b), confidence **low**: (a) is smaller, and it is the better choice if the user does not value the early failure.
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit spent its cap on engine code: R1 to R6 finished in 22 to 32 calls with 0 to 3 engine reads each
-- OPT-004: not exercised, 0 `guard-wait-loop` fires, and no `for` wait loop on `pgrep -f` in 3 conductors and 12 workers
-- OPT-009: helped, all 3 conductors read *Running with workers* by its step lines or one short range (P1: 237–239, 243–251; P2: 237–258; P3: 200, 225, 237, 243–247, 251, 253–258), and the opening read was about 9k to 10k
-- OPT-010: helped, P1 (call 46) and P2 (call 38) gated on `git rev-list -1 HEAD..origin/main`, with no rebase and no `reset`
-- OPT-011: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 0.3 s to 5 s after writing their reports
 
 ## Below the bar
 
