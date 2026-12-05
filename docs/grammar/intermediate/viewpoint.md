@@ -6,8 +6,12 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #a-side-of-a-facing-person: 1 construction home, 1 interpreter row, 1 interpreter class
-- #landmark-facing: 2 rejections
+- #left-right-and-facing: 1 grammar row cite (src/grammar/)
+- #a-side-of-a-facing-person: 1 construction home, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #gravity: 4 grammar row cites (src/grammar/)
+- #viewpoint-vs-landmark: 4 grammar row cites (src/grammar/)
+- #landmark-facing: 2 rejections, 2 grammar row cites (src/grammar/)
+- #endings-and-resume: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
 
