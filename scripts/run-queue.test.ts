@@ -55,6 +55,16 @@ describe("run-queue state", () => {
     assert.throws(() => validateQueue(part), /empty `part`/);
   });
 
+  it("gives a queue file with no planner or checker Opus to plan and Fable to check, and no trial", () => {
+    const bare = queueOf(["a"]);
+    const raw: Partial<Queue["settings"]> = bare.settings;
+    delete raw.planner;
+    delete raw.checker;
+    const s = validateQueue(bare).settings;
+    assert.deepEqual([s.planner, s.checker, s.trial], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }, undefined]);
+    assert.throws(() => validateQueue(queueOf(["a"], { checker: { model: "fable" } as Queue["settings"]["checker"] })), /settings\.checker needs/);
+  });
+
   it("says what is left of the queue: the current plan's phases, then the plans after it", () => {
     const q = queueOf(["a", "b", "c", "d"]);
     const [a, b, c] = q.tickets;

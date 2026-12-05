@@ -41,12 +41,13 @@ export type Trial =
 export type QueueSettings = {
   /** The user's standing request to plan and run every ticket: its date and wording. */
   standingRequest: { date: string; text: string };
+  /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
   planner: AgentSetting;
-  /** The plan checker's model and effort, also used for the run merger and the retro. */
+  /** The plan checker's model and effort, also used for the run merger and the retro; `DEFAULT_CHECKER` when the file leaves it out. */
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
   phasePrice: number;
-  /** A planner trial: the first ticket planned while it is pending is planned by both models, each plan checked by the other model, and the judge picks. */
+  /** A planner trial, only when the user asks for one: the first ticket planned while it is pending is planned by both models, each plan checked by the other model, and the judge picks. */
   trial?: Trial;
 };
 
@@ -90,6 +91,10 @@ export type Carryover = { id: string; part: string };
 
 export type Queue = { settings: QueueSettings; tickets: Ticket[] };
 
+/** The planner and plan checker a queue file that names neither gets: Opus plans, Fable checks. */
+export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
+export const DEFAULT_CHECKER: AgentSetting = { model: "fable", effort: "high" };
+
 /** The share of the 7-day window queued plans fill when a run gives `--plans` and no `--ceiling`. */
 export const DEFAULT_CEILING = 98;
 
@@ -107,7 +112,7 @@ export function proposalName(proposal: string): string {
   return proposal.endsWith(".md") ? proposal : `${proposal}.md`;
 }
 
-/** Checks a parsed queue file; throws an Error naming the first problem. */
+/** Checks a parsed queue file and fills a left-out planner or checker with its default; throws an Error naming the first problem. */
 export function validateQueue(value: unknown): Queue {
   const q = value as Queue;
   const fail = (what: string) => {
@@ -116,7 +121,9 @@ export function validateQueue(value: unknown): Queue {
   if (!q || typeof q !== "object" || !q.settings || !Array.isArray(q.tickets)) fail("needs `settings` and `tickets`");
   const s = q.settings;
   if (!s.standingRequest?.date || !s.standingRequest?.text) fail("settings.standingRequest needs `date` and `text`");
-  for (const key of ["planner", "checker"] as const) if (!s[key]?.model || !s[key]?.effort) fail(`settings.${key} needs \`model\` and \`effort\``);
+  s.planner ??= { ...DEFAULT_PLANNER };
+  s.checker ??= { ...DEFAULT_CHECKER };
+  for (const key of ["planner", "checker"] as const) if (!s[key].model || !s[key].effort) fail(`settings.${key} needs \`model\` and \`effort\``);
   if (!(s.phasePrice > 0)) fail("settings.phasePrice must be a positive number");
   // The ceiling is the run's (`--ceiling`), never the queue file's, so one run's window limit cannot outlive it.
   if ("ceiling" in s) fail("settings.ceiling is not read: give the run `--ceiling PERCENT` or `--plans N` instead");

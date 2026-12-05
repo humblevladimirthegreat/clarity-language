@@ -732,7 +732,9 @@ export class QueueRun {
       const { ceiling } = this.limits;
       const over = before.used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : before.used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
       if (over) this.stop(ticket, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
-      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name}${ticket.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
+      // The total is the accepted plan's: consolidation drops finished phases from the plan file.
+      const total = Math.max(ticket.phases?.length ?? 0, phases.length);
+      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name} of ${total}${ticket.rest ? " (rest)" : ""} starts:${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
       this.begin(ticket, cwd, `phase ${phase.name}`, before);
       const run = await this.deps.phase(cwd, ticket.id, phase.name, ticket.rest ?? false);
       this.session(ticket, run.session);
