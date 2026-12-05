@@ -1,6 +1,6 @@
 # Translation exercises (editor guidance)
 
-How to place and write **stage checkpoints** (short translation drills plus a few decision items) in learner grammar pages under **`docs/grammar/`**. Applies **only** to that folder (not to `meta/`, `examples/`, or `proposals/`). Design authority for morphology stays in the grammar pages; this page is pedagogy only.
+How to place and write **stage checkpoints** (short translation drills plus a few decision items) in learner grammar pages under **`docs/grammar/`**. Applies **only** to that folder (not to `meta/`, `examples/`, or `backlog/`). Design authority for morphology stays in the grammar pages; this page is pedagogy only.
 
 Worked **examples** use the everyday [example root bank](procedures/drill-generation.md#root-bank). **Checkpoints** use a [setting](#checkpoint-setting) and the [core vocabulary](#core-vocabulary); they do not recycle walk/sleep as the default plot.
 

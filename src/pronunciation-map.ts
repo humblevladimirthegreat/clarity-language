@@ -1,4 +1,4 @@
-/** CMU phoneme → Ageben letter (docs/proposals/echo-metric.md). Shared by the lookup, the metric, and the converter. */
+/** CMU phoneme → Ageben letter (`echo-metric.md`). Shared by the lookup, the metric, and the converter. */
 
 /**
  * Phoneme → Ageben letter. `x` and `th` never occur in roots, so SH / ZH → h and TH / DH → v.

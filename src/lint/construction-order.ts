@@ -35,7 +35,7 @@ export function constructionHomes(order: LearningOrder, registry: Registry): Map
 export type CoverageGap = { id: string; anchor: string; summary: string; usedOn: string[] };
 
 /**
- * Check 2 of docs/proposals/parser-strictness.md: every construction is used by
+ * Check 2 of `parser-strictness.md`: every construction is used by
  * an example on the page its anchor names. Peeled sittings of that parent also
  * count (`extraPages`). One gap per construction that is not.
  */

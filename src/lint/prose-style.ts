@@ -36,7 +36,7 @@ export const RULE_FIX: Record<ProseRule, string> = {
   "empty-warmth": "cut the phrase; reassurance must change what the learner does or expects",
   exclamation: "no exclamation marks in teaching prose (examples and translations may have them)",
   "cue-first": "state the rule first; the cue follows it or goes in the Cue column",
-  "editor-path": "grammar pages never mention docs/meta/, docs/proposals/ or docs/plans/",
+  "editor-path": "grammar pages never mention docs/meta/, docs/backlog/ or docs/plans/",
   "legacy-name": "the language is Ageben",
   jargon: "say it in everyday English, or gloss the term in the same sentence",
   "long-paragraph": "split a paragraph of more than five sentences, or move part of it into a table",
@@ -231,7 +231,7 @@ export function proseStyleIssues(page: string, markdown: string): ProseIssue[] {
     const link = FILENAME_LINK.exec(line.replace(/`[^`\n]*`(?!\])/g, (m) => " ".repeat(m.length)));
     if (link) error("link-filename", n, `link text is a filename: ${link[0]}…`);
 
-    const path = /\bdocs\/(?:meta|proposals|plans)\/|\]\((?:\.\.\/)+meta\//.exec(line);
+    const path = /\bdocs\/(?:meta|backlog|proposals|plans)\/|\]\((?:\.\.\/)+meta\//.exec(line);
     if (path) error("editor-path", n, `mentions ${path[0].replace(/^\]\(/, "")}`);
 
     const reading = readingText(line);

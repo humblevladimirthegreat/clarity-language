@@ -1,5 +1,5 @@
 /**
- * Echo metric, Step 2 (docs/proposals/echo-metric.md): pronunciation data.
+ * Echo metric, Step 2 (`echo-metric.md`): pronunciation data.
  *
  * Looks up each published `concrete` label in the CMU Pronouncing Dictionary (first variant),
  * maps the phonemes to Ageben letters, and writes:

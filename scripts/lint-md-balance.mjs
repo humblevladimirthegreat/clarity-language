@@ -12,7 +12,7 @@
  * (e.g. *a* + "/" + *b* with no spaces), which historically produced the
  * same class of error.
  *
- * Tertiary: markdown links whose target is under `docs/proposals/` or
+ * Tertiary: markdown links whose target is under `docs/backlog/` or
  * `docs/plans/` (house rule — filenames in backticks only). Dead URLs on the published
  * grammar site are VitePress `ignoreDeadLinks` during `build`.
  *
@@ -24,7 +24,7 @@
  * `<code>d&lt;sushi&gt;l</code>`.
  *
  * Quinary (all scanned Markdown outside the editor notes: `docs/meta/`,
- * `docs/proposals/`, `docs/plans/`):
+ * `docs/backlog/`, `docs/plans/`):
  * the em dash (U+2014) is banned in prose; use commas, colons, parentheses,
  * or separate sentences ([doc-style](docs/meta/doc-style.md)). Fenced code,
  * hang-tree lines, and a table cell that is only an em dash (an unused slot)
@@ -186,7 +186,7 @@ const NO_LINT_DIRS = NO_LINK_ROOTS.map((root) => resolve(ROOT, root));
 async function collectMdFiles(entry, out = []) {
   const path = resolve(ROOT, entry);
   if (!(await exists(path))) return out;
-  // Ideas, proposals, plans and run state are editor scratch space: not linted.
+  // Ideas, the backlog, plans and run state are editor scratch space: not linted.
   if (NO_LINT_DIRS.some((dir) => path === dir || path.startsWith(dir + sep))) return out;
   const st = await stat(path);
   if (st.isFile()) {
@@ -312,7 +312,7 @@ function parseLinkTarget(raw) {
 }
 
 /**
- * House rule: never markdown-link into `docs/proposals/` or `docs/plans/`.
+ * House rule: never markdown-link into `docs/backlog/` or `docs/plans/`.
  * @returns {{ line: number, col: number, url: string, reason: string }[]}
  */
 function findProposalLinks(file, text) {
@@ -345,7 +345,7 @@ function findProposalLinks(file, text) {
           col: (m.index ?? 0) + 1,
           url,
           reason:
-            "do not link into docs/proposals/ or docs/plans/: name the file in backticks (see docs/meta/procedures/proposals.md)",
+            "do not link into docs/backlog/ or docs/plans/: name the file in backticks (see docs/meta/procedures/conducting.md)",
         });
       }
     }
@@ -356,7 +356,7 @@ function findProposalLinks(file, text) {
 /** Box-drawing hang tree: `├──`, `└──`, `│` continuations. */
 const HANG_TREE_LINE_RE = /^[\s│]*[├└│]/;
 
-/** Em dash ban applies to published and root Markdown, not editor notes, proposals or plans. */
+/** Em dash ban applies to published and root Markdown, not editor notes, the backlog or plans. */
 function findEmDashes(file, text) {
   const rel = relative(ROOT, file).split(sep).join("/");
   if (isEditorNote(rel)) return [];

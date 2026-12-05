@@ -21,8 +21,8 @@ describe("lint:ageben summary hints", () => {
     });
   }
 
-  it("finds proposal targets, so the outside-docs/meta check can fail", () => {
-    assert.deepEqual(hintTargets("see docs/proposals/x.md#y"), [{ file: "docs/proposals/x.md", anchor: "y" }]);
+  it("finds backlog targets, so the outside-docs/meta check can fail", () => {
+    assert.deepEqual(hintTargets("see docs/backlog/epics/ready/x.md#y"), [{ file: "docs/backlog/epics/ready/x.md", anchor: "y" }]);
   });
 
   it("finds plan targets, so the outside-docs/meta check can fail", () => {

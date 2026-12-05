@@ -4,7 +4,7 @@
 
 Editors only. What a lexicon retie still leaves to a person, and how to find each case. The procedure itself is in [lexicon editing § respelling a row](lexicon.md#respelling-a-row); this page lists its limits.
 
-The root-tails retie (2026-10-20: 1345 respelled roots, 17 of them closed roots) wrote without `--force`: 0 blocking, 1 warning (a proposal's coined form), 7 review items. Every build check on the docs and `grammar-check` passed afterwards; 17 tests failed, all of the kinds under [tests](#tests). IPA lines, syllable hints and words inside multi-sentence cites were fixed by hand; the retie now does all three ([docs](#docs)).
+The root-tails retie (2026-10-20: 1345 respelled roots, 17 of them closed roots) wrote without `--force`: 0 blocking, 1 warning (an epic's coined form), 7 review items. Every build check on the docs and `grammar-check` passed afterwards; 17 tests failed, all of the kinds under [tests](#tests). IPA lines, syllable hints and words inside multi-sentence cites were fixed by hand; the retie now does all three ([docs](#docs)).
 
 ## Before the retie {#before}
 
@@ -29,7 +29,7 @@ These keep their spellings on purpose and go stale after every retie. Never copy
 
 | Page | Why |
 |------|-----|
-| `docs/proposals/rejected/` | a past design, spelled as it was |
+| `docs/backlog/rejected/` | a past design, spelled as it was |
 | [parser-pipeline.md](../parser-pipeline.md) | tooling notes; its Ageben only illustrates a CLI call |
 | this page | its examples name old and new spellings |
 | `TODO.md` | planning notes (never retied) |
@@ -40,7 +40,7 @@ A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe wr
 
 ## Docs: what to read after `--write` {#docs}
 
-- **Review items** are text the retie could not classify: a CLI call in code, coined forms in a proposal or plan. Collisions found only in proposals and plans are warnings, not blocks.
+- **Review items** are text the retie could not classify: a CLI call in code, coined forms in an epic or plan. Collisions found only in epics and plans are warnings, not blocks.
 - **Forms that do not parse.** A rejected or reserved form (`gorxawahal`) is never rewritten: the map's new roots are often other rows' old roots, so a rewrite inside a word the parser cannot split could hit the wrong boundary. When one spells an old root, in a doc, a fixture, a comment or a string literal, the run lists it (`review … spells old root X (now Y) in a form that does not parse`); respell it by hand. In a code span of solver encoding (`holds(`, `isa(`, `:-`), a token that is exactly an old root is a root id and is rewritten; a root inside a longer token is not.
 - **Initials** ([initials.md § Initials](/initials#initials)) follow their title on the same page (`src/retie/initials.ts`): when a title root moves to one with another first consonant, the handle in every marker form, its morph copy, its 🔊 lines and the English capitals (*the NL*) move with it. Two titles on one page that share the old initials get a review line and no rewrite. Prose that names a letter's root (`n` from `ana`) is fixed by hand.
 - **Examples that rest on a spelling coincidence** still parse and lint, so nothing reports them: two roots that shared a short stem, a full-root resume that was needed only because of a neighbor. Reread the [full-root resume](/pronouns#resume-r) examples after any retie.

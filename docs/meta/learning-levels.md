@@ -1,6 +1,6 @@
 # Learning levels (beginner / intermediate / advanced)
 
-Applies **only** to learner grammar pages under **`docs/grammar/`** (not to `meta/`, `examples/`, or `proposals/`). Those pages are organized so a learner can finish the **Beginner** sidebar group before **Intermediate**, then **Advanced**.
+Applies **only** to learner grammar pages under **`docs/grammar/`** (not to `meta/`, `examples/`, or `backlog/`). Those pages are organized so a learner can finish the **Beginner** sidebar group before **Intermediate**, then **Advanced**.
 
 **Bands are milestones** (“what can you do when this group is done?”). **Dependency only places** sittings on the path. Assign a sitting with the [gates](#gates) — enough consistency for a cross-doc path, not a score for every morph.
 

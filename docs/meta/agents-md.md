@@ -28,7 +28,7 @@ A summary in `AGENTS.md` is a second copy of what the grammar docs say, and noth
 A procedure is the step-by-step for one kind of task (parsing, respelling, peeling a sitting, writing a checkpoint): commands, flags, order, and what to check after. It lives in `docs/meta/procedures/`, one file per task family, and `AGENTS.md` keeps only its pointer row. That keeps the always-loaded file small, so an agent or subagent pays for a procedure only when its task needs it.
 
 - Plain Markdown files, not tool-specific skills: every coding agent reads `AGENTS.md` and can follow a path, and one copy cannot drift from another.
-- Put a step in a procedure when only that task needs it. Keep it in `AGENTS.md` when breaking it causes silent damage in unrelated work (a hand-spelled root, a proposal link); say it there in one line and link the procedure.
+- Put a step in a procedure when only that task needs it. Keep it in `AGENTS.md` when breaking it causes silent damage in unrelated work (a hand-spelled root, an epic link); say it there in one line and link the procedure.
 - Policy and rationale (what a page should say, why a form is absent) stay in the flat `docs/meta/` files. A procedure links to them rather than restating them.
 - A custom agent definition names the procedure files its task needs in its body ("read X first").
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Review lists for the free English pass ([llm-gloss-prompt.md](../docs/proposals/llm-gloss-prompt.md),
+ * Review lists for the free English pass (`llm-gloss-prompt.md`,
  * phase 1 step 3): one JSON per top-level grammar page listing every free English line with its
  * section, Ageben, parser morph, and lint findings, so a page review cannot skip an example.
  * Output goes to `tmp/out/free-english-review/` (gitignored), plus an `index.json` of counts per page.
