@@ -14,10 +14,11 @@
 //              The only ceiling: a queue file holds none.
 //   --plans    merge at most N plans in this run, then exit 0 before planning the next ticket; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the queue sooner when they would.
+//              The queue lowers the file's `plans` by one at each merge, so it always says how many more may merge.
 //
 // The limits live in the limits file, tmp/state/queues/<queue>.limits.json (scripts/lib/run-queue-limits.ts):
 // `--ceiling` and `--plans` only write it (replacing it whole; with neither, its limits stand), every launch clears its
-// stop and reload (a launch a reload made keeps the stop), `--stop` writes its stop and `--reload` its reload. The running queue reads it again at each point that checks a limit, so an edit
+// stop and reload (a launch a reload made keeps the stop), `--stop` writes its stop or lowers its plans, and `--reload` its reload. The running queue reads it again at each point that checks a limit, so an edit
 // takes effect there; a file that does not parse is logged and the last good limits stand. A run needs a limit in
 // the file or a flag; with only plans the ceiling is 98.
 //
@@ -30,13 +31,14 @@
 // and exits 3; `--resume` clears the stop and carries on from where the ticket stood. `--status`, and the queue
 // when it exits, end with the optimization ledger's open opportunities.
 //
-// Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or a stop of `now` in the limits file, lets the running phase or agent
-// finish, then stops before anything new starts; `after-phase` waits for the next phase boundary and `after-plan`
-// for the next merge. A second signal ends every child process group and exits at once.
+// Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or `stop` true in the limits file, lets the running phase or agent
+// finish, then stops before anything new starts and records the stop. Ending sooner without a stop is the plans
+// count's: `plans` 0 ends the run at the next phase boundary and 1 after the next merge, exiting 0 (`--stop
+// after-phase` and `--stop after-plan` write those). A second signal ends every child process group and exits at once.
 //
-// Reload: `reload` in the limits file ends the child where an `after-phase` stop would, or between tickets, with no
+// Reload: `reload` in the limits file ends the child where `plans` 0 would, or between tickets, with no
 // stop recorded and the queue file saved; the child leaves the lock to the launcher (its pid, with the plans merged so
-// far), and the launcher starts a new child with only the queue's name, which keeps the limits file's stop.
+// far, for `--status`; the plans left are in the limits file), and the launcher starts a new child with only the queue's name, which keeps the limits file's stop.
 import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
@@ -102,6 +104,7 @@ import {
   limitsPath,
   parseLimits,
   STOP_WHENS,
+  stopLimits,
   type RunLimits,
   type StopWhen,
 } from "./lib/run-queue-limits.ts";
@@ -132,6 +135,8 @@ export type Deps = {
   stopRequested(): boolean;
   /** The limits file's text, or null when there is none. */
   limits(): string | null;
+  /** Writes the limits file: the queue does so only to count a merged plan off `plans`. */
+  writeLimits(text: string): void;
   /** Told the count each time this run merges a plan. */
   merged(count: number): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
@@ -147,6 +152,8 @@ type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 class Stop extends Error {}
 /** Thrown at a phase boundary when the limits file asks for a reload: nothing is half done and no stop is recorded. */
 class Reload extends Error {}
+/** Thrown at a phase boundary when the limits file has no plan left: the run ends there, and no stop is recorded. */
+class NoPlansLeft extends Error {}
 
 /** The child's exit code that asks the launcher to start the queue again, on the code as it now stands. */
 export const RELOAD_EXIT = 75;
@@ -168,8 +175,11 @@ export class QueueRun {
   private readonly name: string;
   private resume: boolean;
   /** The last good limits read from the limits file, and the text they were read from. */
-  private current: RunLimits = { ceiling: null, plans: null, stop: null, reload: false };
-  /** Plans merged in this run, counting those merged by the processes a reload replaced, so `plans` counts the whole run. */
+  private current: RunLimits = { ceiling: null, plans: null, stop: false, reload: false };
+  /**
+   * Plans merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
+   * The plans limit counts down in the limits file itself (`countMerge`), so a reload carries it with no help.
+   */
   private merged: number;
   private limitsText: string | null | undefined = undefined;
   private readonly deps: Deps;
@@ -266,7 +276,7 @@ export class QueueRun {
       // Checked before the next ticket's stop too, so a stopped ticket is left as it is. Between plans nothing is
       // half done, so any stop in the limits file ends the run here with no stop recorded.
       const { plans, stop, reload } = this.refreshLimits();
-      const end = plans !== null && this.merged >= plans ? `${this.merged} plan(s) merged, the plans limit` : stop ? `stop ${stop} in the limits file` : null;
+      const end = plans === 0 ? `${this.merged} plan(s) merged, no plan left in the plans limit` : stop ? "stop in the limits file" : null;
       if (end) {
         this.deps.log(`run-queue: ${end}; ${ticket.id} is next`);
         this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
@@ -293,12 +303,17 @@ export class QueueRun {
         await this.advance(ticket, resumed);
         this.merged++;
         this.deps.merged(this.merged);
+        this.countMerge();
       } catch (e) {
         if (e instanceof Stop) {
           this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
           return 3;
         }
         if (e instanceof Reload) return RELOAD_EXIT;
+        if (e instanceof NoPlansLeft) {
+          this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
+          return 0;
+        }
         throw e;
       }
     }
@@ -366,15 +381,20 @@ export class QueueRun {
   }
 
   /**
-   * The graceful stop: between steps, never inside one. A signal or a stop of `now` stops at any step; `after-phase`
-   * only where `next` starts a phase (`phase` true). `after-plan` waits for the top of the loop. A reload also
-   * waits for a phase, after any stop: the queue file already holds the ticket at that phase, so the reloaded queue
-   * starts it.
+   * The graceful stop: between steps, never inside one. A signal or the limits file's `stop` stops at any step and
+   * records it. `plans` 0 ends the run, with no stop recorded, only where `next` starts a phase (`phase` true); 1 waits
+   * for the top of the loop, after the merge has counted it down. A reload also waits for a phase: the queue file
+   * already holds the ticket at that phase, so the reloaded queue, or the next launch after `plans` 0, starts it.
    */
   private checkStop(ticket: Ticket, next: string, phase = false): void {
     if (this.deps.stopRequested()) this.stop(ticket, `stopped on request, before ${next}`);
-    const { stop, reload } = this.refreshLimits();
-    if (stop === "now" || (stop === "after-phase" && phase)) this.stop(ticket, `stopped on request (stop ${stop} in the limits file), before ${next}`);
+    const { plans, stop, reload } = this.refreshLimits();
+    if (stop) this.stop(ticket, `stopped on request (stop in the limits file), before ${next}`);
+    if (plans === 0 && phase) {
+      this.save();
+      this.deps.log(`run-queue: ${this.merged} plan(s) merged, no plan left in the plans limit; ${ticket.id} goes on at ${next}`);
+      throw new NoPlansLeft();
+    }
     if (reload && phase) {
       this.save();
       this.deps.log(`run-queue: reload in the limits file; starting again before ${ticket.id} ${next}`);
@@ -734,7 +754,7 @@ export class QueueRun {
       if (over) this.stop(ticket, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
       // The total is the accepted plan's: consolidation drops finished phases from the plan file.
       const total = Math.max(ticket.phases?.length ?? 0, phases.length);
-      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name} of ${total}${ticket.rest ? " (rest)" : ""} starts:${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
+      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name} of ${total}${ticket.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
       this.begin(ticket, cwd, `phase ${phase.name}`, before);
       const run = await this.deps.phase(cwd, ticket.id, phase.name, ticket.rest ?? false);
       this.session(ticket, run.session);
@@ -771,11 +791,30 @@ export class QueueRun {
     }
   }
 
+  /**
+   * Counts a merged plan off the limits file's `plans`, so the file says how many more this run may merge. The
+   * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
+   * drops in the last good limits only.
+   */
+  private countMerge(): void {
+    const { plans } = this.refreshLimits();
+    if (plans === null) return;
+    const next: RunLimits = { ...this.current, plans: Math.max(0, plans - 1) };
+    const text = this.deps.limits();
+    if (text !== null && typeof parseLimits(text) !== "string") {
+      const out = formatLimits(next);
+      this.deps.writeLimits(out);
+      this.limitsText = out;
+    }
+    this.current = next;
+    this.deps.log(`run-queue: plans limit: ${next.plans} more plan(s) may merge in this run`);
+  }
+
   /** When the plans limit ends this run before the plans after `ticket`, the note that says so; else empty. */
   private plansLimitNote(ticket: Ticket): string {
     const { plans } = this.refreshLimits();
     const after = this.queue.tickets.filter((t) => t !== ticket && t.status !== "done").length;
-    const more = plans === null ? after : Math.max(0, plans - this.merged - 1);
+    const more = plans === null ? after : Math.max(0, plans - 1);
     if (more >= after) return "";
     return more ? `; the plans limit lets ${more} more merge in this run` : `; the plans limit ends this run after ${ticket.id}`;
   }
@@ -1035,11 +1074,12 @@ async function main(): Promise<void> {
       return;
     }
     if (typeof existing === "string") {
-      console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, then set its stop`);
+      console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, then ask the stop again`);
       process.exit(2);
     }
-    writeFileSync(limitsFile, formatLimits({ ...existing, stop: when }));
-    console.log(`run-queue: asked ${name} (pid ${holder}) to stop ${when}, in ${limitsRel}`);
+    const asked = stopLimits(existing, when);
+    writeFileSync(limitsFile, formatLimits(asked));
+    console.log(`run-queue: asked ${name} (pid ${holder}) to stop ${when}, in ${limitsRel}: ${limitsLine(asked)}`);
     return;
   }
   if (running) {
@@ -1054,6 +1094,11 @@ async function main(): Promise<void> {
   const limits = launchLimits(typeof existing === "string" ? null : existing, flags, reloaded);
   if (!limits) {
     console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
+    process.exit(2);
+  }
+  // The last run merged every plan its limit allowed; a reload's child still starts, and ends at its next ticket.
+  if (limits.plans === 0 && !reloaded) {
+    console.error(`run-queue: ${limitsRel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`);
     process.exit(2);
   }
   if (process.env[QUEUE_CHILD_ENV] !== "1") {
@@ -1137,6 +1182,7 @@ async function main(): Promise<void> {
     pause,
     stopRequested: () => asked,
     limits: () => (existsSync(limitsFile) ? readFileSync(limitsFile, "utf8") : null),
+    writeLimits: (text) => writeFileSync(limitsFile, text),
     merged: (count) => writeFileSync(lock, `${process.pid}\nmerged ${count}\n`),
   };
   let code = 1;

@@ -1,4 +1,4 @@
-// A run queue's limits file (docs/meta/procedures/queues.md#the-limits-file): the ceiling, the plan cap, a stop
+// A run queue's limits file (docs/meta/procedures/queues.md#the-limits-file): the ceiling, the plans left, a stop
 // request and a reload request, which the running queue reads again at each point that checks one, so the user
 // changes them by editing it.
 import { join } from "node:path";
@@ -6,15 +6,28 @@ import { join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { DEFAULT_CEILING, validCeiling } from "./run-queue-state.ts";
 
-/** When a requested stop takes effect: between any two steps, before the next phase, or before the next plan. */
+/**
+ * When `--stop` asks a stop to take effect: between any two steps (the file's `stop`), before the next phase
+ * (`plans` 0), or before the next plan (`plans` 1).
+ */
 export const STOP_WHENS = ["now", "after-phase", "after-plan"] as const;
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /**
- * The limits file's fields; null leaves a limit unset (no ceiling means 98%, no plans means no cap). `reload` asks
- * the queue to start itself again on its current code at the next phase or ticket boundary.
+ * The limits file's fields; null leaves a limit unset (no ceiling means 98%, no plans means no cap). `plans` is how
+ * many more plans this run may merge, the running one included: the queue lowers it by one at each merge, 1 lets the
+ * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the queue between any two steps
+ * and records it. `reload` asks the queue to start itself again on its current code at the next phase or ticket
+ * boundary.
  */
-export type RunLimits = { ceiling: number | null; plans: number | null; stop: StopWhen | null; reload: boolean };
+export type RunLimits = { ceiling: number | null; plans: number | null; stop: boolean; reload: boolean };
+
+/** The limits `--stop <when>` writes over `limits`: `now` sets `stop`; the others lower `plans` to 0 or 1, never raise it. */
+export function stopLimits(limits: RunLimits, when: StopWhen): RunLimits {
+  if (when === "now") return { ...limits, stop: true };
+  const cap = when === "after-phase" ? 0 : 1;
+  return { ...limits, plans: limits.plans === null ? cap : Math.min(limits.plans, cap) };
+}
 
 /** The limits file of the queue `name`, next to its lock. */
 export function limitsPath(root: string, name: string): string {
@@ -41,9 +54,10 @@ export function parseLimits(text: string): RunLimits | string {
   const ceiling = o.ceiling ?? null;
   if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
   const plans = o.plans ?? null;
-  if (plans !== null && !(typeof plans === "number" && Number.isInteger(plans) && plans >= 1)) return "plans must be null or a whole number, at least 1";
-  const stop = o.stop ?? null;
-  if (stop !== null && !(typeof stop === "string" && isStopWhen(stop))) return `stop must be null or one of ${STOP_WHENS.map((s) => `"${s}"`).join(", ")}`;
+  if (plans !== null && !(typeof plans === "number" && Number.isInteger(plans) && plans >= 0)) return "plans must be null or a whole number, at least 0";
+  // null is an older file's unset stop.
+  const stop = o.stop ?? false;
+  if (typeof stop !== "boolean") return "stop must be true or false (for a stop after the phase or the plan, set plans to 0 or 1)";
   const reload = o.reload ?? false;
   if (typeof reload !== "boolean") return "reload must be true or false";
   if (ceiling === null && plans === null) return "set ceiling or plans: a run needs a limit";
@@ -61,12 +75,12 @@ export function formatLimits(limits: RunLimits): string {
  * reload makes: a stop asked for before it still stands. Null when there is no limit to run with.
  */
 export function launchLimits(existing: RunLimits | null, flags: { ceiling?: number; plans?: number }, reloaded = false): RunLimits | null {
-  if (flags.ceiling !== undefined || flags.plans !== undefined) return { ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, stop: null, reload: false };
-  return existing ? { ...existing, stop: reloaded ? existing.stop : null, reload: false } : null;
+  if (flags.ceiling !== undefined || flags.plans !== undefined) return { ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, stop: false, reload: false };
+  return existing ? { ...existing, stop: reloaded && existing.stop, reload: false } : null;
 }
 
-/** One line for the log and `--status`: `ceiling 90%, plans 3, stop none`, then `, reload asked` when it is. */
+/** One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, stop asked` and `, reload asked` when they are. */
 export function limitsLine(limits: RunLimits): string {
   const ceiling = limits.ceiling === null ? `ceiling ${DEFAULT_CEILING}% (default)` : `ceiling ${limits.ceiling}%`;
-  return `${ceiling}, plans ${limits.plans ?? "no cap"}, stop ${limits.stop ?? "none"}${limits.reload ? ", reload asked" : ""}`;
+  return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.stop ? ", stop asked" : ""}${limits.reload ? ", reload asked" : ""}`;
 }
