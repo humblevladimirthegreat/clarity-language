@@ -112,7 +112,7 @@ row resolve.topic.bound | reach | allowed
   also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question
   accept: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.
 row topicUnbound | predicate | allowed | rejects topicUnbound
-  predicate: enforceBindings (kept as code)
+  bind: topic unbound
   also cites: topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return
   accept: xazozon zalen vowurol.
   reject: zalen vowurol. (topicUnbound)

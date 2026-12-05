@@ -47,7 +47,7 @@ row resolve.content.unbound | reach | allowed
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
   accept: zodozer vowurol.
 row resumeUnbound | predicate | allowed | rejects resumeUnbound
-  predicate: enforceBindings (kept as code)
+  bind: content unbound
   accept: zalazun vowurol. zalazur vehohel.
   reject: zabubur vowurol.
 row resolve.number.bound | reach | allowed
@@ -174,21 +174,18 @@ row pointerSlot | word | allowed | rejects pointerSlot
   accept: zazozon vowurol. zwuzer vehohel.
   reject: zazozon vowurol. vwuzer.
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
-  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reach: antecedent
-  predicate: enforcePointer (kept as code)
+  bind: pointer unbound
   also cites: pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
   reject: zwuzer vehohel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
-  slot: v|g|w|th root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  predicate: enforcePointer (kept as code)
+  slot: v|g|w|th
   note: A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**.
   advice: For *does so* or *such*, resume the whole stem with **-r**.
   reject: zazozon vowurol. vwuzer.
 row reserved.pointerSlot.turn | word | closed | rejects pointerSlot
-  slot: y|x root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  predicate: enforcePointer (kept as code)
+  slot: y|x
   decision: D-24
   advice: Name the stem in a call or a topic return (`yazozor`, `xazozor`).
   reject: zazozon vowurol. ywuzer zalazun vehohel.
@@ -275,9 +272,8 @@ row pointer.vowel.o | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon dwuzor vayebel.
 row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
-  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reach: antecedent
-  predicate: enforcePointer (kept as code)
+  bind: pointer ownSlot
   accept: zazozon dwuzor vayebel.
   reject: zwuzor dazozon vayebel.
 -->
@@ -412,8 +408,7 @@ row pointer.new | word | allowed
   also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
-  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
-  predicate: enforcePointer (kept as code)
+  slot: -l pointer u
   note: A new-one pointer copies a kind, and an unsaid filler has none.
   advice: Write the noun out (`dugedel`).
   reject: dugedel vayebel. zwuzul veruvol.
@@ -488,8 +483,7 @@ row pointer.share | word | allowed
   also cites: pronouns.md#share
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
-  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
-  predicate: enforcePointer (kept as code)
+  slot: -m pointer o
   note: A share is a part of an event, so it cannot be the very event it describes.
   advice: Use pointer vowel `e`, `a` or `u` (`zwuzem`).
   reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.

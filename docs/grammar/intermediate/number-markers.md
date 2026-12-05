@@ -179,7 +179,7 @@ row number.writingMark.= | word | allowed
   also cites: number-markers.md#ending-marks-second-slot-after-pos
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
-  predicate: enforceBindings (kept as code)
+  bind: number unbound
   also cites: number-markers.md#number-endings
   accept: zalazun dragel vayebel. zazozon drager vayebel.
   reject: zalazun d=_7 vayebel.

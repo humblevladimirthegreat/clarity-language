@@ -340,7 +340,7 @@ row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   reject: zual gogozel zul zwal vezuvel.
 row tagBoundExpired | reach | closed | rejects tagBoundExpired
   reach: fence
-  predicate: enforceBindings (kept as code)
+  bind: tag expired
   decision: D-72
   advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
   also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
@@ -348,7 +348,7 @@ row tagBoundExpired | reach | closed | rejects tagBoundExpired
   reject: zual gogozel zwal vezuvel. zwar guzemel.
 row tagBoundRebind | reach | closed | rejects tagBoundRebind
   reach: fence
-  predicate: enforceBindings (kept as code)
+  bind: tag rebind
   decision: D-72
   advice: Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).
   accept: zual gogozel zwal dual gogozel dwol vayebel.
