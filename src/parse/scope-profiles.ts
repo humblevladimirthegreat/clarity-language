@@ -21,7 +21,6 @@ const ACT_EDGE = "speech-moves.md#speech-act-statement-question-command";
 const HINGES = "dependents.md#hinges";
 const STAND_IN_BACK = "stand-in-vowels.md#stand-in-back";
 const CONTRARY = "contrary-to.md#contrary-to-stance";
-const WHOSE_INTENTION = "want-and-decide.md#whose-intention";
 
 type When = Partial<Record<FrameFamily, FrameMember[]>>;
 
@@ -134,19 +133,8 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
   { fromRows: "contrary" },
   { family: "say", seat: "body", order: "text" },
   { fromRows: "holder" },
-  {
-    family: "intention",
-    seat: "body",
-    order: "text",
-    underForce: WHOSE_INTENTION,
-    holderSeam: WHOSE_INTENTION,
-    self: true,
-    text: [{ anchors: ["intention.md#plan"], with: ["intention"] }],
-    members: [
-      { id: "aim", keys: ["overlay:want:th", "overlay:plan:th", "overlay:decision:th"], claims: false, anchor: "evidentiality.md#carry-forward" },
-    ],
-  },
-  { family: "ability", seat: "body", order: "text" },
+  { fromRows: "intention" },
+  { fromRows: "ability" },
   { fromRows: "phase" },
   { fromRows: "residue" },
   { fromRows: "notional" },
