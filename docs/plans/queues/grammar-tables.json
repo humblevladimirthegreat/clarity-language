@@ -851,14 +851,27 @@
       "id": "grammar-tables-feelings-topic",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The feelings and topic families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: feelings, how-you-feel, thanks-and-sorry, permission-consent, topic.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "8c5879cc-01eb-44be-bffd-02b71fc2cb6b",
         "5a372e0e-5ee6-4b85-a11e-9ab6b978fd4c",
         "3a044653-156c-4abd-9d25-3f912eabc5d3",
         "b873ec86-e1bb-4643-b2c5-fb9c43f8920c",
         "fe118585-c1a9-4e59-a0ec-56010245d572"
-      ]
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 1
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-close",
