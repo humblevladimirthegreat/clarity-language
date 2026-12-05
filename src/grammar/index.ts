@@ -1,5 +1,6 @@
 // The grammar files the engines and the row check read, one per owning grammar page, or a family folder's files.
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
+import { grammar as causationBecause } from "./causation/because.js";
 import { grammar as causationCore } from "./causation/core.js";
 import { grammar as clauseCore } from "./clause/core.js";
 import { grammar as clauseModifiers } from "./clause/modifiers.js";
@@ -98,5 +99,6 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   spansWords,
   spansIslands,
   causationCore,
+  causationBecause,
   fillAsk,
 ];
