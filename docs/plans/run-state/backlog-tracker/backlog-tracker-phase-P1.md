@@ -1,0 +1,12 @@
+- Outcome: DONE
+- Phase: P1 (the library and the pages). All four units are merged, and the plan is consolidated with notes for B1, C1, C2 and C3.
+- Commits: 11e3d336 3d66a832 44b569fc fbdf0b4e c81e8e43 b81509d1 dc23a949 3f45fe0d
+- Decided by agent: none at review-later level. These were autonomous:
+  - A trial's per-story outcome goes in `StoryState.trial`. The epic says so, and I fixed A1's code to match it.
+  - `queue.json` is a flat object.
+  - A lone story's decision goes under **Open decisions** in its body.
+  - `planning.md` still allows a tooling-only plan with no Epic or Story line, so B1's `brief.ts` must accept such a plan.
+- Checks: `verify: PASS, 0 new, 0 resolved, 2 baseline still open (baseline only: test)`. The 2 baseline keys come from `optimization-ledger.test.ts`, which names ledger commits git doesn't know; this was already failing before the phase. No recall check.
+- Units: 4
+- Note: the plan's **Order** said to wait until the `grammar-tables` queue was done, but it is still running (`grammar-tables-close` at P2, `-close-tables` todo). P1 was safe on the run branch. P2 must not start until the queue finishes.
+- Inefficient: I committed the move to `active/` before the Status edit, so I needed a second commit. A3 read sibling briefs to get anchor names.
