@@ -102,11 +102,13 @@
       "id": "grammar-tables-clause",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The word endings and clause families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: word-endings, proper-names, place-name-roots, clause, no-subject, left-bound-adjectives, very-and-slightly, longer-chains.",
-      "status": "running",
+      "status": "done",
       "sessions": [
         "42bc3978-62fd-4bd5-a700-53cab60c1c2a",
         "855a40d3-c60c-4821-868f-105e83dadca6",
-        "9f2b6837-64d9-4510-8fc2-9a6d8cbe9408"
+        "9f2b6837-64d9-4510-8fc2-9a6d8cbe9408",
+        "47eab27c-7480-407d-b0d4-f6eaf1c64c9f",
+        "b9140716-5c2c-40eb-8408-781eb4dff6e6"
       ],
       "spent": [
         {
@@ -116,6 +118,26 @@
         {
           "step": "phase P1",
           "points": 1
+        },
+        {
+          "step": "phase P2",
+          "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ],
       "phases": [
@@ -123,13 +145,21 @@
         "P2",
         "P3"
       ],
-      "phase": "P2",
-      "rest": false,
       "costs": [
         {
           "phase": "P1",
           "units": 4,
           "delta": 1
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 4,
+          "delta": 0
         }
       ]
     },
