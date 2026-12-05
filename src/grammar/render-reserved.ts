@@ -138,6 +138,8 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "intention|want-and-decide.md#whose-intention": "Role-letter structure",
   "intention|can-and-cant.md#ability": "Role compounds",
   "intention|can-and-cant.md#can-t-xe-xo-xu": "Vowel series and tone marks",
+  "feelings|*": "Values and sakes",
+  "topic|topic.md#topic-pronoun": "Pronouns and plurality",
 };
 
 /** One reservation row as the page shows it. */

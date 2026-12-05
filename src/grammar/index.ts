@@ -13,6 +13,8 @@ import { grammar as dependentsStandInVowels } from "./dependents/stand-in-vowels
 import { grammar as dependentsStandIns } from "./dependents/stand-ins.js";
 import { grammar as endings } from "./endings.js";
 import { grammar as everyProgram } from "./every-program.js";
+import { grammar as feelingsCore } from "./feelings/core.js";
+import { grammar as feelingsMore } from "./feelings/more.js";
 import { grammar as fillAsk } from "./fill-ask.js";
 import { grammar as hinge } from "./hinge.js";
 import { grammar as coreHooks } from "./hooks/core.js";
@@ -70,6 +72,7 @@ import { grammar as speechTurns } from "./speech/turns.js";
 import { grammar as spansCore } from "./spans/core.js";
 import { grammar as spansIslands } from "./spans/islands.js";
 import { grammar as spansWords } from "./spans/words.js";
+import { grammar as topic } from "./topic.js";
 import type { GrammarFile } from "./types.js";
 
 export const GRAMMAR_FILES: readonly GrammarFile[] = [
@@ -143,4 +146,7 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   rolesParts,
   intentionCore,
   intentionAbility,
+  feelingsCore,
+  feelingsMore,
+  topic,
 ];
