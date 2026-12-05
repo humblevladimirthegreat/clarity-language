@@ -288,6 +288,7 @@ export const grammar = {
     },
   ],
   prose: {
+    judged: [],
     noise: [
       { anchor: "pronouns.md#whoever-it-was", quote: "Sometimes an earlier sentence has the event but never says who took part.", why: "says what `u` is for; no form is ruled out" },
       { anchor: "pronouns.md#whoever-it-was", quote: "*The cookie got eaten* has no doer, and naming one would be a guess.", why: "an English example of an event with its doer unsaid; no form is ruled out" },
