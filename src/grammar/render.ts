@@ -67,9 +67,11 @@ export function blockSite(anchor: string): { page: string; id: string } {
 
 // ---------------------------------------------------------------- dense strings
 
-/** A slot as one string: letters, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`). */
+/** A slot as one string: a unit's kind, letters, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {
   const parts: string[] = [];
+  if (slot.unit?.length) parts.push(`unit ${slot.unit.join("|")}`);
+  if (slot.hosts !== undefined) parts.push(slot.hosts ? "hosts" : "!hosts");
   if (slot.letters?.length) parts.push(slot.letters.join("|"));
   if (slot.kind) parts.push(slot.kind);
   if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
@@ -163,7 +165,10 @@ export function countString(c: Count): string {
   return `${range} of ${slotString(c.slot)}${c.key ? ` ${c.key}` : ""} in ${c.scope}`;
 }
 
-/** A row's positions as one string, each with what holds there only: `afterJoin (run max 1), afterLinker (when after b [forbidden, adjacent])`. */
+/**
+ * A row's positions as one string, each with what holds there only: `afterJoin (run max 1), afterLinker (when after b
+ * [forbidden, adjacent])`, `afterVerb (skip hook job resume)`, the slots `skip` passes over parted by `|`.
+ */
 export function atString(at: readonly string[], only: Partial<Record<string, AtPosition>> = {}): string {
   return at
     .map((p) => {
@@ -171,6 +176,7 @@ export function atString(at: readonly string[], only: Partial<Record<string, AtP
       const notes: string[] = [];
       if (o?.run) notes.push(o.run.max === undefined ? "run" : `run max ${o.run.max}`);
       if (o?.when) notes.push(`when ${partnerString(o.when)}`);
+      if (o?.skip?.length) notes.push(`skip ${o.skip.map(slotString).join(" | ")}`);
       return notes.length ? `${p} (${notes.join("; ")})` : p;
     })
     .join(", ");

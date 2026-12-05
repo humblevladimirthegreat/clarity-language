@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { slotMatches, unitMatches } from "./slot-match.js";
+import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {
@@ -145,6 +145,25 @@ describe("slot-match: a join's series", () => {
     assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["n"] }, xon), true);
     assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["n"] }, xon), false);
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "n", family: { kind: "hook", form: "an" } } as never), false);
+  });
+
+  const series = (raw: string, letter: string) => ({ raw, pos: letter, ending: raw.at(-1), family: { kind: "joinMarker", series: raw.slice(1, -1) } }) as never;
+  const hook = { raw: "ual", pos: undefined, ending: "l", family: { kind: "hook", form: "ual" } } as never;
+
+  it("reads a kind join's series as its member of parser.KIND_SERIES", () => {
+    checkSlot("kind", { set: "parser.KIND_SERIES" });
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.KIND_SERIES" }, series("zual", "z")), true);
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.KIND_SERIES" }, series("zuem", "z")), true);
+    assert.equal(slotMatches({ set: "parser.KIND_SERIES" }, series("zal", "z")), false);
+    assert.equal(slotMatches({ set: "parser.KIND_SERIES" }, hook), false);
+  });
+
+  it("reads a rank join's series as its member of parser.RANK_SERIES", () => {
+    checkSlot("rank", { set: "parser.RANK_SERIES" });
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.RANK_SERIES" }, series("zol", "z")), true);
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.RANK_SERIES" }, series("zoel", "z")), true);
+    assert.equal(slotMatches({ set: "parser.RANK_SERIES" }, series("zual", "z")), false);
+    assert.equal(slotMatches({ set: "parser.RANK_SERIES" }, hook), false);
   });
 });
 

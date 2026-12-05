@@ -41,13 +41,15 @@ const PREDICATES: Record<string, WordPredicate> = {
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
  * for (`enforceScope`). A row that names only another position or scope is not run by the parser yet.
  */
-export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb", "afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin"];
+export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb", "afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin", "sentenceStart"];
 /**
  * The unit positions: their site hands over the unit (`Placed.unit`) and the units after it (`Placed.later`), so a row
  * there may read a unit's kind, a later unit (`when` or a partner after it) and pass over units (`skip`). A row there
- * that still names a `predicate` is not run by position: its site's code runs it.
+ * that still names a `predicate` is not run by position: its site's code runs it. At `sentenceStart` the unit is the
+ * body's linker (`{ kind: "linker", word }`, the placed word) and `later` the body's clause units, all of them (none:
+ * a linker alone).
  */
-export const UNIT_POSITIONS: readonly Position[] = ["afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin"];
+export const UNIT_POSITIONS: readonly Position[] = ["afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin", "sentenceStart"];
 export const SITED_SCOPES: readonly Scope[] = ["clause", "mainClause"];
 /** The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. */
 export const COUNTED_SCOPES: readonly Scope[] = ["island"];

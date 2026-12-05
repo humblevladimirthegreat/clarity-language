@@ -279,6 +279,43 @@ describe("enforce-rows: the unit positions", () => {
     refused({ at: ["clauseStart"], atOnly: { clauseStart: { skip: [{ unit: ["phrase"] }] } } });
   });
 
+  // `sentenceStart`: the site hands over the body's linker as its unit and the body's clause units as `later`.
+  const linkerAt = (raw: string, later: Unit[]) => {
+    const linker = parseWord(raw) as never;
+    return { word: linker, unit: { kind: "linker", word: linker } as Unit, later };
+  };
+  // `linkerAlone` as R7 restates it, but for the linker's topic effect: a body linker with no clause unit after it.
+  const linkerAlone = {
+    ...base,
+    id: "linkerAlone",
+    shape: "placement",
+    rejection: "linkerAlone",
+    at: ["sentenceStart"],
+    slots: [{ unit: ["linker"] }],
+    atOnly: { sentenceStart: { when: { side: "after", need: "forbidden", adjacent: false, slot: {} } } },
+  } as unknown as ConstructionRow;
+  // `choiceJoinOpens` as R7 restates it: `xen` / `xaen` opening a sentence (`isChoiceSequenceJoin`).
+  const choiceJoinOpens = {
+    ...base,
+    id: "choiceJoinOpens",
+    shape: "placement",
+    rejection: "choiceJoinOpens",
+    at: ["sentenceStart"],
+    slots: [{ letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e", "ae"], endings: ["n"] }],
+  } as unknown as ConstructionRow;
+
+  it("reads the body's linker at sentenceStart, and the clause units after it", () => {
+    const alone = (raw: string, later: Unit[]) => raised(() => readPlacedRow(linkerAlone, "sentenceStart", linkerAt(raw, later), tables));
+    assert.equal(alone("xezem", []), "linkerAlone");
+    assert.equal(alone("xan", []), "linkerAlone");
+    assert.equal(alone("xezem", [np, vp]), undefined);
+    assert.equal(alone("xan", [vp]), undefined);
+    const opens = (raw: string) => raised(() => readPlacedRow(choiceJoinOpens, "sentenceStart", linkerAt(raw, [np, vp]), tables));
+    assert.equal(opens("xen"), "choiceJoinOpens");
+    assert.equal(opens("xaen"), "choiceJoinOpens");
+    for (const raw of ["xan", "xun", "xon", "xezem", "xrodol"]) assert.equal(opens(raw), undefined, raw);
+  });
+
   it("does not run a row at a unit position that still names a predicate: its site's code runs it", () => {
     const named = rows.filter((row) => row.predicate && (row.at ?? []).some((p) => UNIT_POSITIONS.includes(p)));
     assert.equal(named.length, 14);

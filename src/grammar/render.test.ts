@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
+import { atString, BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
 import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -127,8 +127,16 @@ describe("grammar block render", () => {
     assert.equal(slotString({ letters: ["h"], part: ["g", "w"] }), "h part g|w");
     assert.equal(slotString({ endings: ["l"], tagVowels: 2 }), "-l 2 tags");
     assert.equal(slotString({ tagVowels: 1 }), "1 tag");
+    assert.equal(slotString({ unit: ["predicate"], hosts: false }), "unit predicate !hosts");
+    assert.equal(slotString({ unit: ["h", "predicate"], hosts: true, letters: ["g"] }), "unit h|predicate hosts g");
     assert.equal(slotString({ body: { markers: ["ro"], digits: { min: 1 }, tails: [], value: { min: 2, max: 2 }, plain: false } }), "body(markers ro, digits 1.., tails none, value 2, !plain)");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
+  });
+
+  it("writes a position's skip and a when on a later unit", () => {
+    const later = { side: "after" as const, need: "required" as const, adjacent: false, slot: { unit: ["vp" as const] } };
+    assert.equal(atString(["clauseStart"], { clauseStart: { skip: [{ unit: ["h", "hook"] }, { kind: "hook", job: ["resume"] }], when: later } }), "clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook | hook job resume)");
+    assert.equal(atString(["afterVerb", "clauseEnd"], { afterVerb: { skip: [{ unit: ["hook"] }] } }), "afterVerb (skip unit hook), clauseEnd");
   });
 
   it("writes the template combinators densely", () => {

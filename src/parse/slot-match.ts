@@ -45,7 +45,11 @@ const hookForm = (word: LexWord): string | undefined =>
  */
 const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>> = {
   "parser.JOIN_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
+  // A kind join's series (`ua` in `zual`), as `parser.JOIN_SERIES` reads it.
+  "parser.KIND_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.POINT_BACK_HOOKS": hookForm,
+  // A rank join's series (`oe` in `zoel`), as `parser.JOIN_SERIES` reads it.
+  "parser.RANK_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   // A stand-in's vowel is its join series (`a` in `darl`).
   "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.TIME_HOOKS": hookForm,
