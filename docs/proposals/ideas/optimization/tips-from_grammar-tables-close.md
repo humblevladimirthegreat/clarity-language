@@ -18,15 +18,8 @@ The run cost about 19.0M weighted tokens over 125 minutes, from 15:50 to 17:55. 
    - `.claude/agents/conductor.md`, line 40 (the harness-diff rule): one sentence, *To block until a background harness diff ends, poll its log with `until grep -q '<exit line>' <log>; do sleep 5; done`. Never use `tail -f <log> \| grep -m1 …`: grep exits at the match, but `tail` runs until its next write, which never comes, so the call runs to its 600 s cap.*
 
    About 25 changed lines in two files, besides the test. It is a wider pattern on an existing deny hook, tested on the transcript's command, plus a sentence in the conductor file. OPT-004, an earlier wider pattern on this hook (`for` loops), was reverted, but this is a different pattern, not that entry again. Confidence **medium**: it fixes the one hang seen, and the harm to watch for is a deny on a `tail -f` that is not a wait.
-   **Tier:** unattended
+   **Tier:** needs-user: the wait it names, `until grep -q '<exit line>' <log>; do sleep 5; done`, contradicts `conductor.md` line 40's *Never wait on any background run with a loop* (the hook's reason and the sentence both teach it). The user decides whether that rule covers only `pgrep -f` loops; then the sketch is unattended as written.
 
 ## Open questions
 
 1. **Hook, sentence, or both?** The sentence alone costs nothing, but a conductor in a hurry may not reach line 40. The deny alone catches the command but teaches the wait only through its reason. **Recommendation:** both, as sketched; the deny's reason carries the working wait, so a blocked agent goes straight to it (**medium**).
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit came near its cap: R1 to R4 ran 10 to 23 calls and peaked at 28k to 50k.
-- OPT-011: helped, the one call that ran to its timeout (P1 call 54, a `tail -f` wait, not an empty file variable) was moved to the background, and the conductor killed it (call 55) before it went on. P1's process exited 10 s after its report, and the other 3 conductors left no task running.
-- OPT-012: helped, none of the 4 phases ran a whole-suite `npm test` between the merge and the full verify. P2's failing verify was fixed with its one test file (`npm test -- <file>`, call 85) and one more full verify (2.1 min). The other 3 passed on the first try.
-- OPT-013: helped, after each of the 3 consolidations (`07c98dba`, `3da212b8`, `1686f869`) the Phases list held only the phases still to run, and the runner launched each of P1 to P4 once.
