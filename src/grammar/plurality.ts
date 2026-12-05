@@ -114,6 +114,16 @@ export const grammar = {
         classKey: "shared:collective",
         classNote: "The list acts as one. On a `/ɡ/` adjective, the list as one, `isa(ls(..), K)`; no member facts",
       },
+      solve: {
+        fn: "Translator.asOne",
+        table: {
+          row: 29,
+          title: "Collective SHARED adjective (R4c-7)",
+          keys: "`shared:collective` (link)",
+          anchors: "`collectives.md#adjectives-g`",
+          program: "`holds(isa(ls(Id, z), K)) :- on(Id).` (`zobonol zadorol zal garolemx.`): the list as one unit, with no `member` facts and no `isa` per member, as row 11 for a collective verb",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },

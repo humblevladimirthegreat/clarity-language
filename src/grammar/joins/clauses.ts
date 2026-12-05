@@ -15,6 +15,16 @@ export const grammar = {
       shape: "predicate",
       predicate: "newMemberHead",
       reads: { class: "frame:binder", family: "binder", classKey: "slot:newMember", reach: "clause" },
+      solve: {
+        fn: "Translator.firstMention",
+        table: {
+          row: 14,
+          title: "First-mention noun",
+          keys: "`slot:newMember` (frame:binder)",
+          anchors: "`joins.md#everything-ua`",
+          program: "`nm(Id, P)` with `holds(isa(nm(Id, P), K)) :- on(Id).` and its count and details. A SHARED `/ɡ/` adjective after an *and* list of first-mention nouns is a detail of each, `detail(nm(Id, P), D)` (`zodozel zogozel zal gamayam vowurol.`); on named members with no verb it is each one's kind, `holds(isa(X, K))` through row 11 (`zazozon zalazun zal gamayam.`, as `zazozon gamayam.`). A denial *not … a dog* takes row 2 on the root's kind. One of a name (`-ln`, `proper-names.md#name-instance--ln`) is a first mention too, of the name's kind: `zalazun dazozoln vayebel.` writes `nm(Id, d)` with `isa(nm(Id, d), azozo)`, never the named one's constant, so *does Alazun see Azozon?* is unknown. **Existence** (`predication.md#existence`): every first mention's `isa(nm(Id, P), K)` is pooled with the claim *there is K* (`z` alone, no verb), so any clause with a new dog answers `yel zodozel vuzuvem.`. A `vuzuvem` clause on a new noun (`existenceClaim`) is that claim, its term the witness itself (`zodozel vuzuvem.`); on a name it keeps its verb (`zalazun vuzuvem.`). An existence question keeps its witness on, never answers itself with it, and is *no* when row 9's `none(Id)` uses it (`zul godozel vuzuvem.`)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "joins.md#everything-ua", quote: "A phrase like *every dog*, and a phrase that brings in a new member (*a cat*, someone or something you haven't mentioned yet), reaches from where it stands to the end of its sentence, so whatever comes later is inside it." },
@@ -33,6 +43,28 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ua" }],
       reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:ua", reach: "clause" },
+      solve: [
+        {
+          fn: "Translator.body",
+          table: {
+            row: 8,
+            title: "Closed every kind; *no K* with the head denied",
+            keys: "`joinSeries:ua` + `shared:kind`; `joinSeries:u:kind` (frame:binder), step `universalInstance`",
+            anchors: "`universals-domains.md#universals-domains-generics`, `usually-vs-must.md#general-claims`",
+            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).`; with the verb denied (`zual gogozel vezuvel vul.`, `zul gobozal vewobol.`) the head is `holds(neg(T[X]))`. A hinge on it runs per member, row 22",
+          },
+        },
+        {
+          fn: "Translator.body",
+          table: {
+            row: 10,
+            title: "Open every kind",
+            keys: "`joinSeries:ua` (`zuam`) + `shared:kind`",
+            anchors: "`universals-domains.md#not-every`",
+            program: "`{ holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id).`; with `switch(defaults)` the same body derives `holds(T[X])`",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
@@ -48,6 +80,16 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "o" }],
       reads: { class: "structure", classKey: "joinSeries:o", classNote: "A list term, rank" },
+      solve: {
+        fn: "Translator.ranked",
+        table: {
+          row: 17,
+          title: "*More cats than dogs* with no counts; a rank of two or more (R4c decisions 1 to 3)",
+          keys: "`joinSeries:o` with a shared scale word",
+          anchors: "`comparative-arity.md#amount-scale`, `comparatives.md#comparatives`, `comparative-arity.md#manner-scale`",
+          program: "`holds(more(amount, cats, dogs))`: data, answered only when asked as said, with no link to stated counts. The scale S keeps its `/w/` degree (`dt(Key, Word, none, w(..))`). Three or more give `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to high, so each later name ranks higher. A rank one way and the other clash: `clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).` With a verb (`zazozon zahelan zol hahunom velunel.`) the scale is the `/h/` word and each member's act holds as row 11's. Beyond two names with no verb, only with no frame: `zom` and a denied rank stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "joins.md#rank-o", quote: "When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one." },
@@ -136,6 +178,16 @@ export const grammar = {
         class: "structure",
         classKey: "unit:clauseCoord",
         classNote: "One reading per member (rule 1); the join itself is read by its `joinSeries` row",
+      },
+      solve: {
+        fn: "clauseSequence",
+        table: {
+          row: 50,
+          title: "A clause sequence: `xan` claims each clause, `xun` denies the later one",
+          keys: "`clauseJoin` (a clause list, series `a`, ending `-n`)",
+          anchors: "`clause-sequence.md#clause-sequence`",
+          program: "Rows 1 and 2 on each member, under the outer reading's `on(Id)` (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`), and for each `xan` step the data `holds(then(E1, E2)) :- on(Id).`, kept apart from `while` and `cause` (`zazozon vehohel xan zazozor vowurol.`: `then(ehohe(z(azozo)),owuro(z(azozo)))`); `xun` adds no `then`. A sequence question asks each member (a `xun` member's denial) and each `xan` step's `then`: asked back it is yes, in the other order unknown; asked with `yel`, the act word's copy on each member is stripped as the outer one is, so it asks the same (the `?` form stays left: its tone frame has no row). Only when the outer reading holds nothing but the list, and each member has a row and no frame but first mentions and a statement act word (row 52). Each member's first mentions are its own, `nm` on the member's id as *Things* in [encoding](#encoding) says (`zazozon dodozel vayebel xan zalazun dabedal vayebel.`: `nm(\"t:0.0/m0\",d)`, `nm(\"t:0.0/m1\",d)`), and a later member's resume binds the earlier member's (`zazozon dodozel vayebel xan zodozer veruvol.`: `eruvo(z(nm(\"t:0.0/m0\",d)))`); `xen`, `xam` and the rest stay left",
+        },
       },
       status: "allowed",
       cite: [

@@ -52,6 +52,16 @@ export const grammar = {
       slots: [{ root: "u", endings: ["l"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
       reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:u:kind" },
+      solve: {
+        fn: "Translator.body",
+        table: {
+          row: 9,
+          title: "*No K* with no verb: the kind is denied",
+          keys: "`joinSeries:u:kind` + `shared:kind`",
+          anchors: "`universals-domains.md#universals-domains-generics`",
+          program: "`clash(none(Id)) :- holds(isa(X, K)), on(Id).` (`zul godozel vuzuvem.`)",
+        },
+      },
       status: "allowed",
       cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" },
       accept: ["zul gogozel vehohel.", "zul godozel vuzuvem.", "zul gogozel zwal vezuvel."],

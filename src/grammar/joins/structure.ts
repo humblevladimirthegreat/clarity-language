@@ -16,6 +16,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["w"], set: "overlay.pairing", root: "ubam" }],
       reads: { class: "link", classKey: "overlay:pairing:w", classNote: "*Respectively*: pairs two lists' members by position" },
+      solve: {
+        fn: "Translator.verbJoin",
+        table: {
+          row: 44,
+          title: "*Respectively* pairs a verb list with the subject list (R4d-10)",
+          keys: "`overlay:pairing:w` (link) on a verb list",
+          anchors: "`list-structure.md#respectively`",
+          program: "Row 11 paired by index, the verb as the second list: per verb k, `holds(V_k(z(X), …)) :- member(ls(Id, z), X, k), on(Id).` and no list-term claim (`zazozon zalazun zal vowurol veruvol wubam val.`); the pool keeps each verb's claim on its member. An adjective list is row 11's paired `isa(X, K_k)` (`zazozon zalazun zal gelazem gamezem wubam gal.`). An exception skips its member, as row 42",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#respectively", quote: "put **`wubam`** right before the join word of one of the two lists" },
@@ -216,6 +226,28 @@ export const grammar = {
         classKey: "shared:distribute",
         classNote: "SHARED describes each member. A hook right after a noun list's join word (\"is SHARED, like an adjective there: it belongs to every item\") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details; the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member",
       },
+      solve: [
+        {
+          fn: "Translator.sharedDetails",
+          table: {
+            row: 27,
+            title: "SHARED details after a join (R4c-5)",
+            keys: "`shared:distribute` (link)",
+            anchors: "`list-structure.md#a-word-for-the-whole-list`",
+            program: "After a noun join of first-mention members, a hosting `/ɡ/` word (`gegunum blahelan`), a hook (`om bahelan`, its `hookJob` detail) or a likeness with its `bl-` model is a detail of each, `detail(nm(Id, P), dt(Key, Words, Hosted, w))`, as row 14's adjective; the claim stays row 11's per member. A question with the genitive on one member (`yel zogozel om bahelan vowurol.`) fits, since `match()` reads a clause-level genitive as a detail of the `/z/` noun ([matching](interpreter.md#matching-a-claim)). After a verb join on a plain claim, a SHARED `/h/` adverb or a `/d/` or `/b/` after it (the `verbShared` link) is in each verb's term: `holds(T[v]) :- on(Id).` per verb (`zazozon vowurol veruvol val hahunom.`)",
+          },
+        },
+        {
+          fn: "Translator.asOne",
+          table: {
+            row: 28,
+            title: "Likeness among the members (R4c-6)",
+            keys: "`shared:distribute` with `overlay:likeness:g`",
+            anchors: "`relations.md` (likeness)",
+            program: "Named members with no verb and a SHARED likeness with no `bl-` word (`zazozon zalazun zal gewem.`): for each ordered pair A ≠ B the term of `A gewem blB.`, `holds(T[A][B]) :- on(Id).`; no member rule",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." },
@@ -236,6 +268,28 @@ export const grammar = {
         classKey: "shared:scale",
         classNote: "A shared scale word after the join; one item before `o`: the superlative, `most(S, A)`, or with an ordinal on `/w/` a place, `place(S, A, N)` (D22)",
       },
+      solve: [
+        {
+          fn: "Translator.ranked",
+          table: {
+            row: 23,
+            title: "Superlative: one name before `zol` (R4c-1)",
+            keys: "`shared:scale` (link)",
+            anchors: "`comparatives.md#superlatives`",
+            program: "`holds(most(S, A)) :- on(Id).`, data as row 17. A `/w/` degree goes to `Translation.notes`; a place on the scale is row 32. With a verb (`zalazun zol hahunom vowurol.`) the act holds too",
+          },
+        },
+        {
+          fn: "Translator.ranked",
+          table: {
+            row: 32,
+            title: "A place on a scale (D22)",
+            keys: "`shared:scale` (link) with an ordinal on `/w/`",
+            anchors: "`comparative-arity.md#place-on-a-scale`",
+            program: "`holds(place(S, A, N)) :- on(Id).` (`zahelan zol wrogel gelazem.`), N the ordinal (`rk(3)`). One member holds one place per scale, and a place below the top denies the top: `clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.` and `holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).`, so *is Ahelan the biggest?* answers *no* and row 23 clashes with it. No `more(..)` against a named member, since the set it ranks in is unstated. With a verb, or under `zuol`, it stays left",
+          },
+        },
+      ],
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." },
       accept: ["zodozel zogozel zol garolem.", "zodozel zogozel zuol garolem.", "zodozel zogozel zaol garolem."],
@@ -307,6 +361,16 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ue" }],
       reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:ue", reach: "list" },
+      solve: {
+        fn: "Translator.body",
+        table: {
+          row: 25,
+          title: "`ue` (*anything but*) denies each listed item (R4c-3, D7)",
+          keys: "`joinSeries:ue` (frame:polarity, list reach)",
+          anchors: "`set-joins.md#set-joins-with-one-item-or-none`",
+          program: "Row 2 with a verb: `holds(neg(T[item])) :- on(Id).` per listed item (`zalazun dobodel duel vagedal.`); the outside item that holds adds no rule, as open `aem`. Marks the frame used. With no verb, a fragment ([the edge](#the-edge))",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#invert-u-stacks", quote: "**`ue`** offers everything outside the list" },
@@ -338,6 +402,16 @@ export const grammar = {
         class: "structure",
         classKey: "joinSeries:oe",
         classNote: "A list term; with a shared scale a tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17)",
+      },
+      solve: {
+        fn: "Translator.ranked",
+        table: {
+          row: 24,
+          title: "Tie: `zoel` / `zoem` (R4c-2, D17)",
+          keys: "`joinSeries:oe` + `shared:equative` (link)",
+          anchors: "`comparatives.md#equatives`",
+          program: "`holds(tie(S, A, B, E)) :- on(Id).` for each ordered pair A ≠ B, E `l` or `m`, so three or more are tied pairwise; no `isa(X, K)` for any member. The unpicked marker before `zoem` (`knowing.md#when-unsure`) gives the bare `zoem` tie, E `m`, which D21 `sameRank` matches against a `zoem` question as it does a bare `zoem`. Closed only: `clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).` With a verb, each member's act holds (row 11) and the tie is on the `/h/` scale. A closed tie of two with a factor (`comparative-arity.md#factor`, R4c decision 4) is `ratio(S, A, B, V)`, no tie and no clash; `hrudol` (*half as*) is the same ratio the other way round. `ratio` answers a question only with the same scale and ending, and the same factor and order or the inverse factor with the members swapped (*half as big* the other way round): `match()` compares a list's SHARED words and its ending (D21) and lets a ratio fit its inverse ([matching](interpreter.md#matching-a-claim))",
+        },
       },
       status: "allowed",
       cite: [
