@@ -662,12 +662,27 @@
       "id": "grammar-tables-comparatives-relations",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The comparatives and relations families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: comparatives, comparative-arity, vague-amounts, stance-bars, relations, social-ties, of-relations, exactly-like, locative-relations, as-of, same-role-words.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "49af9d4e-74de-4da8-8423-91290b1acbb0",
         "e374d5f9-18ef-4285-a1fb-2979a0c3f56b",
-        "e67bec25-eb16-4d3b-b359-3aa6eaa68823"
-      ]
+        "e67bec25-eb16-4d3b-b359-3aa6eaa68823",
+        "03bbc33a-19b6-43ed-b1cd-edbc3d533eb4"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 1
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-roles-intention",
