@@ -190,3 +190,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that gets a stub, reserved-list or brief rule wrong that a skipped step holds, or reads the skipped steps later anyway at a higher cost
 - **Status:** trial
 - **Runs:**
+
+### OPT-010 Gate the conductor's rebase on a real count
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `61a7ef81`, `tips-from_grammar-tables-spans-causation.md` #1
+- **Cause:** the P2, P3 and P4 conductors chained `git log --oneline HEAD..origin/main | wc -l && git rebase origin/main`; `wc -l` exits 0 on `0`, so the rebase always ran, flattened the branch's merge commits, and each conductor spent two calls proving the trees matched and restoring the branch (about 91k weighted tokens)
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 90k weighted tokens per run of four phases, and no rewritten history pushed
+- **Watch:** the conductors' rebase commands before the final check: whether they gate on `git rev-list -1 HEAD..origin/main`, and any `reset --keep` or `reset --hard ORIG_HEAD` after a rebase that was not needed
+- **Harm:** a conductor that skips a needed rebase because its gate reads empty when `main` has moved, so the full verify runs on a stale base
+- **Status:** trial
+- **Runs:**
