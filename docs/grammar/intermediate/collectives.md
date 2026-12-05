@@ -39,7 +39,6 @@ form ugohum = (no English: a parser set member) | no job | set parser.LINKER_ENG
 form ugorom = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
-  predicate: enforceWord (kept as code)
   note: An adverb, a degree word, or a linker names no group.
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
   accept: xazozonx zazozon vowurol.

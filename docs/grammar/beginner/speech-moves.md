@@ -56,6 +56,16 @@ row sentence.turnWord.glAdj | placement | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/speech/turns.ts)
+form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form awan = you (the listener) | no job | set closed.pronoun
 row sentence.leftEdge.turnWord | placement | allowed
   template: [sentence] turnWord:y
@@ -81,8 +91,7 @@ row sentence.turnWord.gPackage | placement | allowed
   also cites: speech-moves.md#vocative, speech-moves.md#interjections-reactions
   accept: yalon golowon.
 row turnSeriesCall | word | closed | rejects turnSeriesCall
-  slot: y -n
-  predicate: enforceForcePair (kept as code)
+  slot: y {parser.JOIN_SERIES} -n
   decision: design-decisions.md#closed-root-endings
   advice: On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.
   accept: yalazun.

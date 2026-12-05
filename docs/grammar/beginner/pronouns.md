@@ -574,8 +574,9 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 <!-- Agent summary: generic pronoun = `eye` + `-n` in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/pronouns/resume.ts)
-row genericPlural | predicate | allowed | rejects genericPlural
-  predicate: enforceWord (kept as code)
+form eye = (no English) | no job | no inventory row
+row genericPlural | word | allowed | rejects genericPlural
+  slot: z|d|b root eye -n plural ; -n plural +x right eye
   accept: zeyen vezuvel.
   reject: zeyenx vezuvel.
 -->

@@ -193,9 +193,8 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 <!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Count starts at 2: first place is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numbers/roles.ts)
-row number.reserved.degreeCount | predicate | open | rejects degreeNumber
-  slot: w body(markers ra|ru|re)
-  predicate: enforceDegreeNumber (kept as code)
+row number.reserved.degreeCount | word | open | rejects degreeNumber
+  slot: w body(markers ro|ruo) ; w -r body(tails none, groups ..0) ; w body(markers ra|ru, digits 0, tails wu, groups ..0)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.
   also cites: number-roles.md#number-as-degree
