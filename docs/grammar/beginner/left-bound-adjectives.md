@@ -12,6 +12,29 @@ Inbound links: npm run page-refs -- left-bound-adjectives.md
 
 ### Adjectives before the noun (`gl-`) {#left-bound-adjectives}
 <!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-` for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-` (`glonumul zodozel vowurol.`). A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yodozel.`). On `/b/`, `bl-` is a different job, not a different order. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/clause/modifiers.ts)
+row word.gl | word | allowed
+  slot: g
+  reads: detail:adjective | key slot:gl
+  also cites: left-bound-adjectives.md#left-bound-adjectives
+  accept: glonumul zodozel vowurol.
+row predicateBeforeNoun | predicate | open | rejects predicateBeforeNoun
+  slot: g
+  predicate: enforceLeadingPredicate (kept as code)
+  note: A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.
+  advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
+  accept: glonumul zodozel vowurol.
+  reject: gonumul zodozel vowurol.
+row glNoNoun | predicate | open | rejects glNoNoun
+  slot: g
+  predicate: diagnoseParseError (kept as code)
+  note: A `gl-` adjective with no noun after it: it describes the next noun, and there is none.
+  advice: An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).
+  also cites: left-bound-adjectives.md#left-bound-adjectives
+  accept: glonumul yodozel.
+  reject: zazozon globulol.
+-->
 
 English puts the adjective before the noun (*an angry dog*). You can do that in Ageben too: add `l` as the second letter (`/ɡ/` + `l` + root + ending), and the adjective describes the *next* noun instead of the one before it. The extra `l` only moves the adjective, so the phrase below means the same as `zodozel gonumul`. (cue: `l` ≈ lean: the word leans toward the noun ahead.)
 
