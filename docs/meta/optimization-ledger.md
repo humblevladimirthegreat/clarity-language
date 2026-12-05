@@ -66,11 +66,12 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 350k weighted tokens per run that has a rows unit surveying before it writes
 - **Watch:** `count-calls-idle` fires in the *Hook fires* section; after each fire, whether the worker writes an item within a few calls, and whether any worker still hits the 40-call cap with nothing written
 - **Harm:** a survey or read-heavy worker that stops early on the nudge with nothing worth reporting and needs a continuation it would not have needed
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `count-calls-idle` fires; no worker went 20 calls without a write (most was 18, F2), none reached its cap with nothing written
   - grammar-tables-clause 2026-12-04: helped, 7 `count-calls-idle` fires (S1–S3, R1–R3, E2). R2, S2 and E2 wrote within 1–3 calls after their nudge, and R1, R3 and S3 within 7–12. No worker reached the 40-call cap with nothing written, and none needed a continuation.
   - grammar-tables-speech-dependents 2026-12-04: helped, 12 `count-calls-idle` fires (S1–S4, R1–R8). R3, R4 and R7 wrote within 1–2 calls of the nudge, R2, R5 and R6 within 7–8, and R1 and R8 within 10–13. S1–S4 wrote their worklists at calls 42–55, as surveys do. No worker hit the cap with nothing written, and none needed a continuation.
+  - grammar-tables-compounds-pronouns 2026-12-04: helped, 8 `count-calls-idle` fires (S1 to S4, R1, R2, R4, R5). R4 and R5 wrote within 4 and 5 calls of the nudge, R1 within 8 and R2 within 15. S1 to S4 wrote their surveys at calls 40 to 50, as surveys do. No worker hit the cap with nothing written, and none needed a continuation.
 
 ### OPT-002 Worker reads for one item at a time, not a survey
 
@@ -101,6 +102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
   - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
   - grammar-tables-speech-dependents 2026-12-04: not exercised, no rows unit spent its cap reading engine code: all 8 had written by call 33.
+  - grammar-tables-compounds-pronouns 2026-12-04: not exercised, R1 to R5 first wrote at calls 24 to 37, and their early reads were the row schema and `judged` handling, not engine sites. The P2 and P3 notes carried probe output.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -116,6 +118,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
   - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
   - grammar-tables-speech-dependents 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no `for`, `while` or `pgrep` wait loop in the 22 transcripts.
+  - grammar-tables-compounds-pronouns 2026-12-04: not exercised, 0 `guard-wait-loop` fires.
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -129,6 +132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-speech-dependents 2026-12-04: helped, the planner ran one `git log --grep` and one `git show` for the one earlier plan (calls 10–12, one of them a retry after a missing `tmp/scratch`): about 30k, against ten searches (137k) before.
+  - grammar-tables-compounds-pronouns 2026-12-04: helped, the planner looked up 1 earlier plan with a single `git log --grep -1` (call 10) and a single `git show` (call 11). It read about 12k tokens and started no wider search.
 
 ### OPT-006 Workers know the stale-block noise in a scoped verify
 
@@ -141,6 +145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a worker that dismisses a real `page readers` or `grammar rows` failure as stale-block noise, so the full verify after the merge catches it
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-compounds-pronouns 2026-12-04: helped, 7 units (R1 to R5, E1, E3) had a `verify --changed` FAIL of 58 to 68 new lines. Each ran the one `grep -n 'stale'` on the next call and dug no further. No dismissed failure surfaced later: P3's stale block on `pronouns.md` came after the conductor's own post-merge edit.
 
 ### OPT-007 Say the shell is zsh
 
@@ -153,6 +158,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that spend calls checking globs that would have matched, or quote a glob the shell must expand, so a command finds no files
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-compounds-pronouns 2026-12-04: helped, there were 2 `no matches found` failures across 13 workers (S1, R3) and 0 in the conductors, against 30 in the workers of the run it came from.
 
 ### OPT-008 grammar-rows --page takes the page's file name with .md
 
@@ -165,3 +171,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** none expected; a worker that passes the file name with `.md` where a later fix of `runPage` wants another form
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-compounds-pronouns 2026-12-04: helped, 6 `grammar-rows --page` calls in S1, S3, R1 and R2 all passed the `.md` name. Their `0 ids` lines were for pages with no ids (`root-tails.md`, `resume-sense.md`), and no worker spent a call looking for the right form.
