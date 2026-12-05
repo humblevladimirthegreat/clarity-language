@@ -15,7 +15,7 @@ import { tokenMatcher, type IToken, type TokenType } from "chevrotain";
 import type { ClassifyTables } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { REJECTIONS } from "../grammar/registry.js";
-import { isChoiceSequenceJoin, isSequenceLinker, topicEffect } from "./linkers.js";
+import { isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { segmentUtterance } from "./tokenize.js";
@@ -71,7 +71,7 @@ import {
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
-import { enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
+import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
 import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
@@ -161,8 +161,9 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
-      // A finished, asserted sentence can't become one of two options, so `xen` and `xaen` don't open a sentence (sentence-linkers.md#continue-x).
-      if (body.linker && isChoiceSequenceJoin(body.linker)) throw new ConstructionError("choiceJoinOpens", body.linker.raw);
+      // The rows at `sentenceStart` (`choiceJoinOpens`: `xen` and `xaen` don't open a sentence), on the body's linker
+      // with the body's clause units after it.
+      if (body.linker) enforceAt("sentenceStart", { word: body.linker, unit: { kind: "linker", word: body.linker }, later: body.clause.units }, tables);
       // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess
       // or an echo) or a prohibition word (`yul azozon.`, *not Azozon!*); a command needs an action a bare noun does not
       // name (questions.md#fill-ask).
