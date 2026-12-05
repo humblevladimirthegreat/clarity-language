@@ -247,6 +247,17 @@ describe("backlog: standing epics", () => {
     assert.match(explained, /s-refill-\S+ +refill +<- next/);
   });
 
+  it("lists a standing epic with no priority under --explain when no story is open", () => {
+    standingCheckout([]);
+    rmSync(join(root, EPICS_READY_DIR, "e.md"));
+    writeFileSync(join(root, EPICS_READY_DIR, "s.md"), STANDING_EPIC.replace("**Priority:** 4\n", ""));
+    assert.deepEqual(cli("next").lines, ["no story is open"]);
+    const explained = cli("next", "--explain");
+    assert.equal(explained.code, 0);
+    assert.equal(explained.lines[0], "no story is open");
+    assert.match(explained.lines.join("\n"), /epic s\.md \(no priority, standing\)/);
+  });
+
   it("writes a story's kind, audit label and opportunity", () => {
     standingCheckout([]);
     assert.equal(cli("new", "m", "--epic", "s", "--kind", "move", "--audit", "auto", "--opportunity", "slow-scan").code, 0);

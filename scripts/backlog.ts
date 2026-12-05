@@ -154,8 +154,10 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 function nextLines(backlog: Backlog, explain: boolean): string[] {
   const result = next(backlog);
   const open = backlog.stories.some((s) => s.status !== "done");
-  if (!open && !result.refill) return ["no story is open"];
-  if (explain) return explainNext(result).split("\n");
+  const none = !open && !result.refill;
+  // With nothing open, `--explain` still lists the epics with no priority, standing ones included.
+  if (explain) return explainNext(result).split("\n").map((l, i) => (i === 0 && none && l === "no story is ready" ? "no story is open" : l));
+  if (none) return ["no story is open"];
   if (result.refill) return [`${result.refill.id} (refill of ${result.refill.epic}, standing)`];
   if (!result.story) return ["no story is ready (`next --explain` says why)"];
   return [`${result.story.id} (${where(result.story)}, ${p(result.story.priority)})`];
