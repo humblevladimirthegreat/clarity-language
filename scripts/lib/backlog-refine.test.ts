@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, it } from "node:test";
+
+import { type Backlog, loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
+import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
+import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+
+let root = "";
+
+type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
+
+function story(id: string, spec: StorySpec = {}): Story {
+  const { body, ...front } = spec;
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+}
+
+function write(rel: string, text: string): void {
+  mkdirSync(join(root, rel, ".."), { recursive: true });
+  writeFileSync(join(root, rel), text);
+}
+
+function git(...args: string[]): void {
+  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args], { cwd: root, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+}
+
+/** Commits everything at ISO date `date`. */
+function commit(date: string): void {
+  git("add", "-A");
+  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", date], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...process.env, GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` },
+  });
+  assert.equal(run.status, 0, run.stderr);
+}
+
+/** An empty git repository with a queue whose standing request lists `listed`. */
+function repo(listed: string[] = []): void {
+  root = mkdtempSync(join(tmpdir(), "backlog-refine-"));
+  git("init", "-q");
+  write(BACKLOG_QUEUE_FILE, JSON.stringify({ standingRequests: [{ date: "2026-12-05", text: "Run them.", stories: listed }], phasePrice: 1 }));
+}
+
+function load(): Backlog {
+  const backlog = loadBacklog(root);
+  backlog.today = "2026-12-05";
+  return backlog;
+}
+
+/** The lines under the report heading that starts with `title`, without their indent. */
+function sectionOf(lines: string[], title: string): string[] {
+  const start = lines.findIndex((l) => l.startsWith(title));
+  assert.ok(start >= 0, `no section ${title}`);
+  const out: string[] = [];
+  for (let i = start + 1; i < lines.length && lines[i]!.startsWith("  "); i++) out.push(lines[i]!.slice(2));
+  return out;
+}
+
+const report = (): string[] => refineReport(load(), join(root, "no-ledger.md"));
+
+function cleanup(): void {
+  if (root) rmSync(root, { recursive: true, force: true });
+  root = "";
+}
+
+describe("backlog-refine: git dates", () => {
+  afterEach(cleanup);
+
+  it("takes each file's last edit from one log, and an idea's first commit through its renames", () => {
+    repo();
+    write("old/i.md", "# i\n");
+    write(`${STORIES_DIR}/a.md`, "one\n");
+    commit("2026-09-01");
+    mkdirSync(join(root, IDEAS_DIR), { recursive: true });
+    git("mv", "old/i.md", `${IDEAS_DIR}/i.md`);
+    write(`${STORIES_DIR}/a.md`, "two\n");
+    commit("2026-11-01");
+    const edits = lastEdits(root, [STORIES_DIR]);
+    assert.equal(edits.get(`${STORIES_DIR}/a.md`), Date.parse("2026-11-01T12:00:00Z") / 1000);
+    const added = firstAdded(root, [`${IDEAS_DIR}/i.md`, `${IDEAS_DIR}/none.md`]);
+    assert.equal(added.get(`${IDEAS_DIR}/i.md`), Date.parse("2026-09-01T12:00:00Z") / 1000);
+    assert.equal(added.get(`${IDEAS_DIR}/none.md`), null);
+  });
+});
+
+describe("backlog-refine: the report", () => {
+  afterEach(cleanup);
+
+  it("lists stories to recheck: epic changed after the story, in refining/, or rejected", () => {
+    repo(["a", "b", "c", "d"]);
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    write(`${EPICS_READY_DIR}/f.md`, "# f\n\n**Priority:** 2\n");
+    write(`${EPICS_REFINING_DIR}/r.md`, "# r\n\n**Priority:** 3\n");
+    write(`${REJECTED_DIR}/x.md`, "# x\n");
+    commit("2026-11-01");
+    for (const s of [story("a"), story("b", { epic: "f.md" }), story("c", { epic: "r.md" }), story("d", { epic: "x.md" })]) writeStory(root, s);
+    commit("2026-11-10");
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n\nChanged.\n");
+    commit("2026-11-20");
+    const recheck = sectionOf(report(), "stories to recheck");
+    assert.deepEqual(recheck, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "c: epic r.md in refining/", "d: epic x.md in rejected/"]);
+  });
+
+  it("lists items with no priority, ready epics with no story, and old ideas with no epic", () => {
+    repo(["s", "t"]);
+    write(`${EPICS_READY_DIR}/n.md`, "# n\n");
+    write(`${EPICS_READY_DIR}/empty.md`, "# empty\n\n**Priority:** 1\n");
+    write(`${IDEAS_DIR}/old.md`, "# old\n");
+    commit("2026-10-01");
+    write(`${IDEAS_DIR}/new.md`, "# new\n");
+    commit("2026-11-30");
+    writeStory(root, story("s", { epic: "n.md" }));
+    writeStory(root, story("t", { epic: null, priority: null }));
+    const lines = report();
+    assert.deepEqual(sectionOf(lines, "no priority"), ["epic n.md (ready/)", "story t"]);
+    assert.deepEqual(sectionOf(lines, "ready epics with no story"), ["empty.md"]);
+    assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);
+  });
+
+  it("lists stories blocked for good and epics with every open story blocked", () => {
+    repo(["a", "b", "c", "d", "g"]);
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    write(`${EPICS_READY_DIR}/f.md`, "# f\n\n**Priority:** 2\n**Depends on:** `x.md`\n");
+    write(`${REJECTED_DIR}/x.md`, "# x\n");
+    for (const s of [story("a", { after: ["b"] }), story("b", { after: ["a"] }), story("c", { after: ["a"] }), story("d"), story("g", { epic: "f.md", after: ["d"] })]) writeStory(root, s);
+    const lines = report();
+    assert.deepEqual(sectionOf(lines, "stories blocked on what will never land"), [
+      "a: an `after` cycle",
+      "b: an `after` cycle",
+      "c: an `after` cycle",
+      "g: epic depends on x.md, rejected",
+    ]);
+    assert.deepEqual(sectionOf(lines, "epics whose open stories are all blocked"), ["f.md: 1 open, none ready"]);
+  });
+
+  it("sets each story's size beside what the done ones spent, and ends with the ledger's opportunities", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    writeStory(root, story("a", { status: "done", size: 2 }));
+    writeStory(root, story("b", { size: 3, priority: 2 }));
+    writeStory(root, story("c", { status: "done", epic: null, size: null }));
+    writeStoryState(root, "a", {
+      costs: [
+        { phase: "P1", units: 1, delta: 2 },
+        { phase: "P2", units: 1, delta: 2 },
+        { phase: "P2", units: 1, delta: 1 },
+      ],
+      spent: [
+        { step: "plan", points: 1.5 },
+        { step: "P1", points: 2 },
+        { step: "P2", points: null },
+      ],
+    });
+    const lines = report();
+    const sizes = sectionOf(lines, "size against spent").map((l) => l.replace(/\s+/g, " "));
+    assert.deepEqual(sizes, ["epic e.md (p1)", " a done size 2 spent 2 phases, 3.5 points", " b todo size 3", "lone stories", " c done size none spent unknown"]);
+    assert.equal(lines.at(-1), "opportunities: none");
+  });
+});

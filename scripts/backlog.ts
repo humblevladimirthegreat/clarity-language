@@ -1,0 +1,292 @@
+/**
+ * `npm run backlog -- <command>`: the product backlog from the command line (`backlog-tracker.md#commands-and-checks`).
+ *
+ *   next [--explain]                      the story to run next; `--explain` logs each item passed over and why
+ *   ready [--epic E]                      the ready stories, in an epic or all
+ *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
+ *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
+ *   new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT]
+ *                                         writes a story file; with no `--epic`, a lone story whose body is the part
+ *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
+ *
+ * Output is a short summary on stdout. The library is `scripts/lib/backlog.ts`; this file only parses flags and prints.
+ */
+import { existsSync } from "node:fs";
+import { relative } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { REPO_ROOT } from "../src/repo-paths.ts";
+import { type Backlog, explainNext, loadBacklog, next, readiness, readStoryState, type Story, unblocks, writeStory } from "./lib/backlog.ts";
+import { refineReport } from "./lib/backlog-refine.ts";
+import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
+import { PLAN_ID } from "./lib/run-queue-state.ts";
+
+export const USAGE = `Usage: npm run backlog -- next [--explain]
+       npm run backlog -- ready [--epic E]
+       npm run backlog -- show <id>
+       npm run backlog -- graph [--epic E] [--mermaid]
+       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT]
+       npm run backlog -- refine`;
+
+export type BacklogArgs =
+  | { command: "next"; explain: boolean }
+  | { command: "ready"; epic: string | null }
+  | { command: "show"; id: string }
+  | { command: "graph"; epic: string | null; mermaid: boolean }
+  | { command: "new"; id: string; epic: string | null; priority: number | null; after: string[]; part: string }
+  | { command: "refine" };
+
+const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
+
+/** Parses the command line; throws an Error whose message names the problem. */
+export function parseArgs(argv: string[]): BacklogArgs {
+  const [command, ...rest] = argv;
+  const positional: string[] = [];
+  const flags = new Map<string, string | true>();
+  const valued = new Set(["--epic", "--priority", "--after", "--part"]);
+  for (let i = 0; i < rest.length; i++) {
+    const arg = rest[i]!;
+    if (!arg.startsWith("--")) positional.push(arg);
+    else if (valued.has(arg)) {
+      const value = rest[++i];
+      if (value === undefined) throw new Error(`\`${arg}\` needs a value`);
+      flags.set(arg, value);
+    } else flags.set(arg, true);
+  }
+  const allow = (...names: string[]): void => {
+    for (const name of flags.keys()) if (!names.includes(name)) throw new Error(`\`${command}\` takes no \`${name}\``);
+  };
+  const positionals = (n: number): void => {
+    if (positional.length !== n) throw new Error(n ? `\`${command}\` takes one story id` : `\`${command}\` takes no argument \`${positional[0]}\``);
+  };
+  const epic = (): string | null => {
+    const value = flags.get("--epic");
+    return typeof value === "string" ? md(value) : null;
+  };
+  switch (command) {
+    case "next":
+      allow("--explain");
+      positionals(0);
+      return { command, explain: flags.has("--explain") };
+    case "ready":
+      allow("--epic");
+      positionals(0);
+      return { command, epic: epic() };
+    case "show":
+      allow();
+      positionals(1);
+      return { command, id: positional[0]! };
+    case "graph":
+      allow("--epic", "--mermaid");
+      positionals(0);
+      return { command, epic: epic(), mermaid: flags.has("--mermaid") };
+    case "new": {
+      allow("--epic", "--priority", "--after", "--part");
+      positionals(1);
+      const p = flags.get("--priority");
+      const priority = typeof p === "string" ? Number(p) : null;
+      if (priority !== null && (!p || !Number.isFinite(priority))) throw new Error(`\`--priority\` must be a number, not \`${String(p)}\``);
+      const after = flags.get("--after");
+      const part = flags.get("--part");
+      return {
+        command,
+        id: positional[0]!,
+        epic: epic(),
+        priority,
+        after: typeof after === "string" ? after.split(",").map((s) => s.trim()).filter(Boolean) : [],
+        part: typeof part === "string" ? part : "",
+      };
+    }
+    case "refine":
+      allow();
+      positionals(0);
+      return { command };
+    default:
+      throw new Error(command ? `no command \`${command}\`` : "no command");
+  }
+}
+
+const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
+
+/** The story's epic as the output names it: its file name, or `lone`. */
+const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
+
+function nextLines(backlog: Backlog, explain: boolean): string[] {
+  const result = next(backlog);
+  if (explain) return explainNext(result).split("\n");
+  if (!result.story) {
+    const open = backlog.stories.some((s) => s.status !== "done");
+    return [open ? "no story is ready (`next --explain` says why)" : "no story is open"];
+  }
+  return [`${result.story.id} (${where(result.story)}, ${p(result.story.priority)})`];
+}
+
+/** The ready stories, in the order `next` would take them within each item. */
+function readyLines(backlog: Backlog, epic: string | null): string[] {
+  const ready = backlog.stories.filter((s) => (epic === null || (s.epic !== null && md(s.epic) === epic)) && readiness(backlog, s).ready);
+  if (!ready.length) return [epic ? `no story of ${epic} is ready` : "no story is ready"];
+  ready.sort((a, b) => where(a).localeCompare(where(b)) || (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id));
+  return ready.map((s) => `${s.id.padEnd(32)} ${p(s.priority).padEnd(5)} ${where(s)}`.trimEnd());
+}
+
+function showLines(backlog: Backlog, id: string): string[] {
+  const s = backlog.stories.find((x) => x.id === id);
+  if (!s) throw new Error(backlog.unparsed.includes(id) ? backlog.problems.find((m) => m.startsWith(`story \`${id}\``)) ?? `story \`${id}\` does not parse` : `no story \`${id}\``);
+  const r = readiness(backlog, s);
+  const out = [
+    `${s.id}: ${s.status}, ${where(s)}, ${p(s.priority)}, size ${s.size ?? "none"}`,
+    `  file     ${relative(backlog.root, storyFile(backlog.root, s.id)).replace(/\\/g, "/")}`,
+  ];
+  const part = s.body.split("\n").find((l) => l.trim());
+  if (part) out.push(`  part     ${part.length > 100 ? `${part.slice(0, 99)}…` : part}`);
+  if (s.after.length) out.push(`  after    ${s.after.join(", ")}`);
+  if (s.related.length) out.push(`  related  ${s.related.join(", ")}`);
+  if (s.supersedes?.length) out.push(`  supersedes ${s.supersedes.join(", ")}`);
+  if (s.from) out.push(`  from     ${s.from}`);
+  if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
+  out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.join("; ")}`);
+  const unblocked = unblocks(backlog, s.id);
+  if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
+  let state;
+  try {
+    state = readStoryState(backlog.root, s.id);
+  } catch (e) {
+    out.push(`  state    does not parse (${(e as Error).message})`);
+  }
+  if (state?.phase) out.push(`  phase    ${state.phase}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.join(", ")}` : ""}`);
+  if (state?.costs?.length) out.push(`  spent    ${new Set(state.costs.map((c) => c.phase)).size} phases`);
+  if (state?.stop) out.push(`  stopped  ${state.stop.reason} (${state.stop.at})`);
+  return out;
+}
+
+/** The top-level items: each epic a story names, and each lone story, by priority, then name. */
+function topLevel(backlog: Backlog): { name: string; priority: number | null; stories: Story[]; lone: boolean }[] {
+  const items = new Map<string, { name: string; priority: number | null; stories: Story[]; lone: boolean }>();
+  for (const s of backlog.stories) {
+    if (s.epic === null) {
+      items.set(`story:${s.id}`, { name: s.id, priority: s.priority, stories: [s], lone: true });
+      continue;
+    }
+    const name = md(s.epic);
+    const key = `epic:${name}`;
+    if (!items.has(key)) items.set(key, { name, priority: backlog.epics.get(name)?.priority ?? null, stories: [], lone: false });
+    items.get(key)!.stories.push(s);
+  }
+  const order = (a: { priority: number | null; name: string }, b: { priority: number | null; name: string }) =>
+    (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.name.localeCompare(b.name);
+  const list = [...items.values()].sort(order);
+  for (const item of list) item.stories.sort((a, b) => order({ priority: a.priority, name: a.id }, { priority: b.priority, name: b.id }));
+  return list;
+}
+
+function storyMark(backlog: Backlog, s: Story): string {
+  if (s.status !== "todo") return s.status;
+  return readiness(backlog, s).ready ? "ready" : "todo";
+}
+
+function graphLines(backlog: Backlog, epic: string | null, mermaid: boolean): string[] {
+  let items = topLevel(backlog);
+  if (epic !== null) items = items.filter((i) => !i.lone && i.name === epic);
+  if (!items.length) return [epic ? `no story names ${epic}` : "the backlog has no story"];
+  if (mermaid) return mermaidLines(backlog, items);
+  const out: string[] = [];
+  for (const item of items) {
+    if (item.lone) {
+      const s = item.stories[0]!;
+      out.push(`story ${s.id} (${p(s.priority)}): ${storyMark(backlog, s)}${s.after.length ? `, after ${s.after.join(", ")}` : ""}`);
+      continue;
+    }
+    const info = backlog.epics.get(item.name);
+    const folder = info?.folder ? `${info.folder}/` : "no epic folder";
+    out.push(`epic ${item.name} (${p(item.priority)}, ${folder})`);
+    item.stories.forEach((s, i) => {
+      const branch = i === item.stories.length - 1 ? "└─" : "├─";
+      out.push(`  ${branch} ${s.id.padEnd(32)} ${storyMark(backlog, s).padEnd(7)} ${p(s.priority).padEnd(5)}${s.after.length ? ` after ${s.after.join(", ")}` : ""}`.trimEnd());
+    });
+  }
+  return out;
+}
+
+/** A Mermaid flowchart: one subgraph per epic, lone stories outside, an edge from each `after` story to the story it blocks. */
+function mermaidLines(backlog: Backlog, items: ReturnType<typeof topLevel>): string[] {
+  const node = (id: string): string => `s_${id.replace(/[^A-Za-z0-9_]/g, "_")}`;
+  const shown = new Set(items.flatMap((i) => i.stories.map((s) => s.id)));
+  const out = ["```mermaid", "flowchart TD"];
+  const label = (s: Story) => `  ${node(s.id)}["${s.id}<br/>${storyMark(backlog, s)}"]`;
+  items.forEach((item, n) => {
+    if (item.lone) out.push(label(item.stories[0]!));
+    else {
+      out.push(`  subgraph e${n}["${item.name} (${p(item.priority)})"]`);
+      for (const s of item.stories) out.push(`  ${label(s)}`);
+      out.push("  end");
+    }
+  });
+  for (const item of items)
+    for (const s of item.stories)
+      for (const dep of s.after) {
+        if (!shown.has(dep)) {
+          shown.add(dep);
+          out.push(`  ${node(dep)}["${dep}"]`);
+        }
+        out.push(`  ${node(dep)} --> ${node(s.id)}`);
+      }
+  out.push("```");
+  return out;
+}
+
+function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>): string[] {
+  if (!PLAN_ID.test(args.id)) throw new Error(`\`${args.id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
+  const file = storyFile(root, args.id);
+  if (existsSync(file) || backlog.stories.some((s) => s.id.toLowerCase() === args.id.toLowerCase())) throw new Error(`story \`${args.id}\` exists`);
+  if (args.epic !== null) {
+    const found = epicFile(root, args.epic);
+    if (!found) throw new Error(`no epic \`${args.epic}\` in an epic folder`);
+    if (relative(root, found).replace(/\\/g, "/") !== `${EPICS_READY_DIR}/${args.epic}`) throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
+  }
+  const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
+  const missing = args.after.filter((id) => !known.has(id));
+  if (missing.length) throw new Error(`\`--after\` names no story: ${missing.join(", ")}`);
+  const story: Story = { status: "todo", epic: args.epic, priority: args.priority, after: args.after, related: [], size: null, defer_until: null, id: args.id, body: args.part };
+  writeStory(root, story);
+  const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
+  if (!(backlog.settings?.standingRequests ?? []).some((r) => r.stories.includes(args.id))) out.push("  no standing request lists it yet, so it is not ready");
+  return out;
+}
+
+/** Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits 2. */
+export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: number } {
+  let args: BacklogArgs;
+  try {
+    args = parseArgs(argv);
+  } catch (e) {
+    return { lines: [`backlog: ${(e as Error).message}`, USAGE], code: 2 };
+  }
+  const backlog = loadBacklog(root);
+  try {
+    switch (args.command) {
+      case "next":
+        return { lines: nextLines(backlog, args.explain), code: 0 };
+      case "ready":
+        return { lines: readyLines(backlog, args.epic), code: 0 };
+      case "show":
+        return { lines: showLines(backlog, args.id), code: 0 };
+      case "graph":
+        return { lines: graphLines(backlog, args.epic, args.mermaid), code: 0 };
+      case "new":
+        return { lines: newStory(root, backlog, args), code: 0 };
+      case "refine":
+        return { lines: refineReport(backlog), code: 0 };
+    }
+  } catch (e) {
+    return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
+  }
+}
+
+function main(): void {
+  const { lines, code } = run(process.argv.slice(2));
+  const write = code ? console.error : console.log;
+  for (const line of lines) write(line);
+  process.exitCode = code;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();
