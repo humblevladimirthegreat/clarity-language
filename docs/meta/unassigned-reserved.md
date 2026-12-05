@@ -329,9 +329,6 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **open:** An interjection addresses no one. Turn the kind into a title in `-n` and call it (`yogozenx`). Spellings: `yogozelx.`, `yogozemx.`; parser: `pluralInterjection`. Row `pluralInterjection`.
 <!-- /generated -->
 
-- **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
-- **closed (D-37):** **-x** on a `/th/` stance word.
-- **open:** **-x** on an interjection (`/y/` **-l** / **-m**). An interjection addresses no one.
 - **open:** the topic pronoun as a topic word or a resume (`xalen`, `zaler`). The topic pronoun is the topic itself, so there is nothing to set or return to.
 
 ## Name instances (`-ln`)
