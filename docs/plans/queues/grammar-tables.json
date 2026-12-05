@@ -116,6 +116,23 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Both plans parse with no cite warnings and name only files, symbols and anchors that exist, but B's Open decision 6 settles item 9 of the rulings idea `grammar-tables-roles-intention-rulings.md` (pointerOtherState/Extent, explicitly left until a ruling, a batch may not rule an id with a hand entry), and B leaves the May edit lists of J1, R1 and R2 to *Settled in P1*, so the no-shared-file claim of P3 cannot be checked; A has concrete lists in every unit and hands that ruling, the two tables and the refactor to its carryover ticket."
+        },
+        {
+          "ticket": "grammar-tables-close-tables",
+          "a": "opus",
+          "b": "fable",
+          "checkedBy": [
+            "fable",
+            "opus"
+          ],
+          "rounds": [
+            2,
+            1
+          ],
+          "winner": "fable",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no cite warning, stay within 8 units per phase, and name only paths, symbols and line numbers that exist, but A plans only 4 of 14 phases and hands back the whole refactor (item 3) to re-survey shapes that B names at planning time and starts on (four shapes, 27 rows, in 7 phases), so B builds more of the ticket and its issues are smaller (a src/realize/ reservation that clashes with its May-edit notes, and grammar files outside every Q unit's list)."
         }
       ]
     }
@@ -1037,7 +1054,15 @@
       "id": "grammar-tables-close-tables",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The rest of the close, the last batch in the proposal's Design, after the plan grammar-tables-close.md (word-reach and the three level reviews judged; the four bound-tag hand entries of docs/meta/unassigned-reserved.md, D-71 tagConstantBound, D-72 tagBoundExpired and tagBoundRebind, D-73 tagNegatedEvery, made generated entries from their rows in src/grammar/joins/universals.ts; word-slots.csv and constructions.ts folded into the rows and deleted). Read the list 'Left by the close, part one' under Design first. Left to plan: (1) the classification table and the Construction ids table of docs/meta/interpreter.md read from rows: the keys still by hand in src/interpret/classes.ts and src/parse/scope.ts and the hinge profile come from rows, the id -> key maps of classes.ts (SENTENCE, TOKEN_TABLE, constructionKey) read the rows, the table's notes move onto the rows, class-row, grammar-rows --page, page-readers and the tests read the rows, and the page loses both tables; (2) the translation table of docs/meta/solver.md read from rows: each of its 60 rows is a solve on its grammar row, a template or a named function, the rows that cite solver.md#translation-table are re-cited, and the page loses the table; (3) the refactor that moves the named functions that recur into the tables, from the census in that list (77 functions named as predicate by 164 rows, 37 of them by two or more rows): a field for each rule shape that recurs, the rows restated with it, and the engine code they replace deleted; (4) every rejection id with a status or ruled: the two ids with no status, pointerOtherState and pointerOtherExtent, wait on item 9 of the idea grammar-tables-roles-intention-rulings.md, so check at the end that grammar-rows --statuses lists no other id and record that they wait on that ruling; (5) any bound-tag hand entry that list says part one's unit R4 left by hand (a row that had to stay allowed because something read its status): carry it out as close work, a closed reservation row with its decision (D-71, D-72 or D-73) and advice in src/grammar/joins/universals.ts replacing the hand entry, then unassigned-rows --write; when the list names none, the four are done; (6) the migration's end: what the proposal's lists still leave after that (the fields missing, the pairs unnamed, and the hand entries each earlier batch left by hand under an open decision of its plan, each with its reason) cut back to an idea, and the proposal deleted when its last plan lands. Keep the template's rules for every unit, checks and commits (docs/meta/grammar-tables.md#batch-template): no output changes, and differences logged into a rulings idea and not settled. Hand back what does not fit the budget as a further carryover, split between (1), (2) and (3).",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "f0870953-c47e-4abe-9b1e-7dbb6acd1bd3",
+        "f918b653-ac37-44f5-8b2d-5c63c4974647",
+        "ce84fe0a-2863-416f-adb6-c0d5a2737528",
+        "34392198-9987-45da-aac8-3fb3bfa0ff70",
+        "444c8452-dbe4-4640-86bc-6974009b9b9d",
+        "7e17921f-4685-41f6-98dd-33ecd96b52ee"
+      ]
     }
   ]
 }
