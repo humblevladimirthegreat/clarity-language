@@ -121,6 +121,8 @@ describe("backlog: story files", () => {
     assert.deepEqual(epicDependencies(b.root, "g.md"), []);
     assert.equal(landed(b.root, "e.md"), false);
     assert.equal(landed(b.root, "d.md"), true);
+    const r = checkout([], [epic("e.md", ""), ["docs/backlog/rejected/d.md", "# D\n"]]);
+    assert.equal(landed(r.root, "d.md"), false);
   });
 
   it("reads a missing stories folder and queue.json as an empty backlog", () => {

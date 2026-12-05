@@ -9,9 +9,9 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 import { type AgentSetting, DEFAULT_CHECKER, DEFAULT_PLANNER, type PhaseCost, PLAN_ID, type StepCost, type Trial, type TrialResult } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
@@ -253,9 +253,9 @@ export function epicPriority(root: string, epic: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** Whether epic `epic` has landed: no epic folder holds a file of that name. */
+/** Whether epic `epic` has landed: deleted, so no epic folder and not `rejected/` holds a file of that name. */
 export function landed(root: string, epic: string): boolean {
-  return epicFile(root, epic) === null;
+  return epicFile(root, epic) === null && !existsSync(join(root, REJECTED_DIR, md(epic)));
 }
 
 function epicInfo(root: string, epic: string): EpicInfo {
@@ -533,7 +533,7 @@ export function validate(backlog: Backlog): string[] {
       ["from", s.from ? [s.from] : []],
     ];
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
-    if (s.status !== "done" && s.epic !== null && landed(backlog.root, s.epic)) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
+    if (s.status !== "done" && s.epic !== null && epicFile(backlog.root, s.epic) === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
   }
   out.push(...afterCycles(backlog));
   for (const r of backlog.settings?.standingRequests ?? [])
