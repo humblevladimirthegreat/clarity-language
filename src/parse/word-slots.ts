@@ -21,10 +21,8 @@ const POS_LETTERS: ReadonlySet<string> = new Set<Pos>(["z", "d", "b", "v", "g", 
 
 /** The features `enforce` reads letters for; each must have a row with letters. */
 export const SLOT_FEATURES = [
-  "role compound",
   "hook prefix",
   "hooked join",
-  "ability",
   "name instance -ln",
   "unpicked marker host",
 ] as const;
