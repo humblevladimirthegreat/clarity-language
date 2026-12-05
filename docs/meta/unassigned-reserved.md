@@ -357,7 +357,6 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **open:** An interjection addresses no one. Turn the kind into a title in `-n` and call it (`yogozenx`). Spellings: `yogozelx.`, `yogozemx.`; parser: `pluralInterjection`. Row `pluralInterjection`.
 <!-- /generated -->
 
-- **open:** the topic pronoun as a topic word or a resume (`xalen`, `zaler`). The topic pronoun is the topic itself, so there is nothing to set or return to.
 
 ## Name instances (`-ln`)
 
@@ -496,7 +495,6 @@ Source: [sakes.md](/sakes)
 <!-- /generated -->
 
 - **open:** forced listener / third-person possessives on sake ascription. A `/ɡ/` sake already means the speaker's belonging ([personal possession](/sakes#personal-possession)); anyone else's noun is **`goyom`** or ownership (`gegunum`), so a second possessive reading would compete.
-- **closed ([feeling words](design-decisions.md#feeling-words)):** a second `bl-` word after a feeling word (`thudathumem blazozon blalazun`, `blNoHost`). The one `bl-` is the landmark or whose stake; someone else's stake with a landmark urge is a sentence of its own (`thunathul blazozon. thudathumoem blazozon.`).
 
 ## Role-letter structure
 
