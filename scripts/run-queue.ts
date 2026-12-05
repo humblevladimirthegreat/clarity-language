@@ -83,6 +83,7 @@ import {
   queueSpentLine,
   reportInefficient,
   reportOutcome,
+  remainingLine,
   reportUnits,
   saveQueue,
   ticketSpentLine,
@@ -168,8 +169,8 @@ export class QueueRun {
   private resume: boolean;
   /** The last good limits read from the limits file, and the text they were read from. */
   private current: RunLimits = { ceiling: null, plans: null, stop: null, reload: false };
-  /** Plans merged before this process, by the processes a reload replaced, so `plans` counts the whole run. */
-  private readonly mergedBefore: number;
+  /** Plans merged in this run, counting those merged by the processes a reload replaced, so `plans` counts the whole run. */
+  private merged: number;
   private limitsText: string | null | undefined = undefined;
   private readonly deps: Deps;
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
@@ -186,7 +187,7 @@ export class QueueRun {
     this.queue = loadQueue(base.queueFile);
     this.name = basename(base.queueFile).replace(/\.json$/, "");
     this.resume = options.resume;
-    this.mergedBefore = options.merged ?? 0;
+    this.merged = options.merged ?? 0;
     this.refreshLimits();
   }
 
@@ -255,7 +256,6 @@ export class QueueRun {
    * stops (3), or a reload in the limits file ends it at a phase or ticket boundary (RELOAD_EXIT).
    */
   async run(): Promise<number> {
-    let merged = this.mergedBefore;
     for (;;) {
       const ticket = nextTicket(this.queue);
       if (!ticket) {
@@ -266,7 +266,7 @@ export class QueueRun {
       // Checked before the next ticket's stop too, so a stopped ticket is left as it is. Between plans nothing is
       // half done, so any stop in the limits file ends the run here with no stop recorded.
       const { plans, stop, reload } = this.refreshLimits();
-      const end = plans !== null && merged >= plans ? `${merged} plan(s) merged, the plans limit` : stop ? `stop ${stop} in the limits file` : null;
+      const end = plans !== null && this.merged >= plans ? `${this.merged} plan(s) merged, the plans limit` : stop ? `stop ${stop} in the limits file` : null;
       if (end) {
         this.deps.log(`run-queue: ${end}; ${ticket.id} is next`);
         this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
@@ -291,8 +291,8 @@ export class QueueRun {
       }
       try {
         await this.advance(ticket, resumed);
-        merged++;
-        this.deps.merged(merged);
+        this.merged++;
+        this.deps.merged(this.merged);
       } catch (e) {
         if (e instanceof Stop) {
           this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
@@ -742,21 +742,33 @@ export class QueueRun {
       if (outcome === null) this.stop(ticket, `the report of phase ${phase.name} has no Outcome`);
       if (outcome === "BLOCKED") this.stop(ticket, `phase ${phase.name} BLOCKED; read its report in ${RUN_STATE_DIR}/${ticket.id}/`);
       this.deps.log(`run-queue: ${ticket.id} phase ${phase.name} ${outcome}`);
+      const now = planText(cwd, ticket.id);
+      const next = now === null ? [] : planPhases(now);
+      // Consolidation drops a finished phase from the list (conducting.md#consolidate): the next one is then the first left.
+      const i = next.findIndex((p) => p.name === phase.name);
+      // A PARTIAL phase runs again, so it counts as left.
+      const left = i < 0 ? next.length : next.length - i - (outcome === "PARTIAL" ? 0 : 1);
+      this.deps.log(`run-queue: ${remainingLine(this.queue, ticket, left, this.plansLimitNote(ticket))}`);
       if (outcome === "PARTIAL") {
         partial = true;
         continue;
       }
       ticket.rest = false;
-      const now = planText(cwd, ticket.id);
       if (now === null) continue;
-      const next = planPhases(now);
-      // Consolidation drops a finished phase from the list (conducting.md#consolidate): the next one is then the first left.
-      const i = next.findIndex((p) => p.name === phase.name);
       const following = i < 0 ? next[0] : next[i + 1];
       if (!following) this.stop(ticket, `phase ${phase.name} was the last, but the plan was not consolidated away`);
       ticket.phase = following.name;
       this.save();
     }
+  }
+
+  /** When the plans limit ends this run before the plans after `ticket`, the note that says so; else empty. */
+  private plansLimitNote(ticket: Ticket): string {
+    const { plans } = this.refreshLimits();
+    const after = this.queue.tickets.filter((t) => t !== ticket && t.status !== "done").length;
+    const more = plans === null ? after : Math.max(0, plans - this.merged - 1);
+    if (more >= after) return "";
+    return more ? `; the plans limit lets ${more} more merge in this run` : `; the plans limit ends this run after ${ticket.id}`;
   }
 
   /** The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5). */

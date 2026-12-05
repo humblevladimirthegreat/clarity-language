@@ -20,6 +20,7 @@ import {
   validateQueue,
   planBudgetCheck,
   queueSpentLine,
+  remainingLine,
   ticketSpentLine,
   type Queue,
 } from "./lib/run-queue-state.ts";
@@ -52,6 +53,20 @@ describe("run-queue state", () => {
     assert.doesNotThrow(() => validateQueue(part));
     part.tickets[0]!.part = " ";
     assert.throws(() => validateQueue(part), /empty `part`/);
+  });
+
+  it("says what is left of the queue: the current plan's phases, then the plans after it", () => {
+    const q = queueOf(["a", "b", "c", "d"]);
+    const [a, b, c] = q.tickets;
+    a!.status = "done";
+    b!.status = "running";
+    c!.status = "planned";
+    c!.phases = ["P1", "P2", "P3"];
+    c!.phase = "P2";
+    assert.equal(remainingLine(q, b!, 1), "left: 1 phase(s) of b; 2 plan(s) after it (1 planned with 2 phase(s), 1 not planned yet)");
+    assert.equal(remainingLine(q, b!, 0, "; x"), "left: 0 phase(s) of b; 2 plan(s) after it (1 planned with 2 phase(s), 1 not planned yet); x");
+    const one = queueOf(["a"]);
+    assert.equal(remainingLine(one, one.tickets[0]!, 2), "left: 2 phase(s) of a; no plan after it");
   });
 
   it("budgets the planner to the room under the ceiling, or a fresh window when not one phase fits", () => {
@@ -471,6 +486,23 @@ describe("run-queue loop", () => {
     assert.equal(ticket.rest, false);
     assert.match(ticket.stop!.reason, /stopped on request, before phase P2/);
     assert.ok(existsSync(join(runStateDir(join(w.root, "wt", "alpha"), "alpha"), "alpha-phase-P1.md")));
+  });
+
+  it("logs what is left of the queue after each phase, a partial phase counting as left, and the plans limit", async () => {
+    const w = world(queueOf(["alpha", "beta"]));
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    w.limits = limitsOf({ plans: 1 });
+    w.outcomes = ["PARTIAL", "DONE", "DONE"];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(
+      lines.filter((l) => l.startsWith("run-queue: left:")),
+      [
+        "run-queue: left: 2 phase(s) of alpha; 1 plan(s) after it (1 not planned yet); the plans limit ends this run after alpha",
+        "run-queue: left: 1 phase(s) of alpha; 1 plan(s) after it (1 not planned yet); the plans limit ends this run after alpha",
+        "run-queue: left: 0 phase(s) of alpha; 1 plan(s) after it (1 not planned yet); the plans limit ends this run after alpha",
+      ],
+    );
   });
 
   it("a graceful stop lets a partial phase finish its rest", async () => {

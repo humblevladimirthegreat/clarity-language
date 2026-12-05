@@ -240,6 +240,20 @@ export function queueSpentLine(queue: Queue): string {
 }
 
 /**
+ * What is left of the queue once a phase of `current` ends: `phasesLeft` phases of its plan, then every ticket after
+ * it not yet done, with the phases of those already planned. `limitNote` adds the plans limit when it ends the run sooner.
+ */
+export function remainingLine(queue: Queue, current: Ticket, phasesLeft: number, limitNote = ""): string {
+  const after = queue.tickets.filter((t) => t !== current && t.status !== "done");
+  const planned = after.filter((t) => t.phases?.length);
+  const phases = planned.reduce((n, t) => n + t.phases!.length - Math.max(0, t.phases!.indexOf(t.phase ?? "")), 0);
+  const unplanned = after.length - planned.length;
+  const parts = [planned.length ? `${planned.length} planned with ${phases} phase(s)` : "", unplanned ? `${unplanned} not planned yet` : ""].filter(Boolean);
+  const rest = after.length ? `${after.length} plan(s) after it (${parts.join(", ")})` : "no plan after it";
+  return `left: ${phasesLeft} phase(s) of ${current.id}; ${rest}${limitNote}`;
+}
+
+/**
  * The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. `units` counts the
  * wave and the tail; `wave` only the units that run at once, which the unit cap bounds.
  */
