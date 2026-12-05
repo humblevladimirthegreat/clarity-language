@@ -1,6 +1,6 @@
 # Standing epics: epics that refill themselves when they are next and have nothing ready
 
-**Status:** READY, 2026-12-05. Planned at the user's request, against the tracker as its run left it after P2 (`run/backlog-tracker`, commit `12b62281`), with its P3 (the `backlog` command, the runner, the agent files) taken as landed.
+**Status:** READY, 2026-12-05. Planned at the user's request, against the tracker as its run left it after P2 (`run/backlog-tracker`, commit `12b62281`), with its P3 (the `backlog` command, the runner, the agent files) taken as landed. **User decision (2026-12-05):** run this plan on the same branch, `run/backlog-tracker`, right after `backlog-tracker.md` lands there (rebased onto `main`, commit `fb53bcbf` ports main's default ceiling and rebase between phases into the backlog runner), before either merges into `main`, which waits for the user's word; **Order**'s *its run merged* and *no queue run* are met on this branch, which has no queue.
 
 **Epic:** `standing-epics.md` (all of it).
 
