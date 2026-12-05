@@ -329,14 +329,16 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceStandIn(word, tables);
   enforceWordRow("sequenceSeries", word, tables);
   enforceWordRow("stanceJoinNamed", word, tables);
+  // A sake word (sakes.md#word-shape): its letter, one stance vowel, prescription `the` on `/th/` only, no `-n`.
   if (family.kind === "x" && family.xFamily === "sake") {
-    if (word.pos && !slotAllows(slots, "sake word", word.pos)) throw new ConstructionError("sakeSlot", word.raw);
+    if (word.pos) enforceWordRow("sakeSlot", word, tables);
+    // The stance vowel is no slot field: this test stays code (row `sakeStackedVowel`).
     if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);
     if (family.horizon && (family.stanceVowel === "e" || word.ending === "n")) {
       throw new ConstructionError("emotionTail", word.raw);
     }
-    if (family.stanceVowel === "e" && word.pos && !slotAllows(slots, "prescription", word.pos)) throw new ConstructionError("prescriptionSlot", word.raw);
-    if (word.ending === "n") throw new ConstructionError("sakeEnding", word.raw);
+    if (family.stanceVowel === "e" && word.pos) enforceWordRow("prescriptionSlot", word, tables);
+    enforceWordRow("sakeEnding", word, tables);
   }
   // A sake root + `th` + vowel + **-n** + tail is not a lateral; a sake word never takes **-n** (sakes.md#word-shape).
   if (family.kind === "x" && family.xFamily === "lateral" && family.leftRoots.some((root) => tables.sakeRoots.has(root))) {
