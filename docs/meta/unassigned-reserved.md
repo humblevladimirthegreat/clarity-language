@@ -127,7 +127,6 @@ Source: [restrictors.md](/restrictors)
 
 - **open:** bare restrictors beyond `hal` / `hual` / `har` / `her` / `hur` / `hor`: **`hel` / `hem`**, **`hael` / `haem`**, **`hul` / `hum`**, **`huel` / `huem`**, **`hol` / `hom`**, **`haol` / `haom`**. With no occasions two readings compete: the restrictor's empty list (*never* / *always*) and the matching standalone join (`zel` *no options*, `zael` *nothing more needed*, `zuel` *anything goes*, `zol` *no favorite*, `zaol` *in no particular order*), so none is guessable.
 - **open:** further `/w/` bare forms beyond **`wal` / `wam` / `wual` / `wuam` / `war` / `wer` / `wur` / `wor`** and the non-bare Intermediate core: the same competing readings.
-- **open:** other join spellings under `/h/` / `/w/` beyond the [defined restrictor core](/more-occasions#defined-core-full) and the join-relations, such as stacked **-r** (`haer`, `huar`; parser: `stackedJoinResume`): a stacked blank has no statement job. See also [phrase join inventory](/join-limits#phrase-reserved-forms).
 
 ## Joins
 
