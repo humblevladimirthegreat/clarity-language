@@ -194,18 +194,6 @@ function tokenWord(token: IToken | undefined): LexWord | undefined {
   return payload && isLexWordPayload(payload) ? payload : undefined;
 }
 
-/**
- * Which slots a span fence fills (spans.md#pos, rows `spanSlot.aside` and `spanSlot.cite`): an aside only under `/th/`, `/ɡ/` (and `gl-`), `/w/`,
- * or `/h/`; a cite, mention or opaque in a content slot or `/w/` (never `/th/`) or as an `/x/` topic word.
- * An aside resume (`dexur`) may recast the aside into another slot.
- */
-function enforceSpanSlot(word: LexWord, tables: ClassifyTables): void {
-  const family = word.family;
-  if (family.kind !== "writingSpan" || word.pos === "y" || !word.pos) return;
-  // No slot field tells an aside from a cite, so the site picks the row by the span's bracket.
-  enforceWordRow(family.bracket === "(" ? "spanSlot.aside" : "spanSlot.cite", word, tables);
-}
-
 /** **-ln** and span `^@` name one thing a name applies to: a noun slot, an `/x/` topic, a `/y/` call, or a citation only (proper-names.md#name-instance--ln). */
 function enforceNameInstance(word: LexWord): void {
   if (word.ending !== "ln") return;
@@ -320,10 +308,11 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("pluralInterjection", word, tables);
   const family = word.family;
   // Under `/y/` only an opaque or cite span calls or reacts (spans.md#y-spans).
-  if (word.pos === "y") {
-    if (family.kind === "writingSpan" && family.bracket === "(") throw new ConstructionError("ySpanType", word.raw);
-  }
-  enforceSpanSlot(word, tables);
+  enforceWordRow("ySpanType", word, tables);
+  // Which slots a span fills (spans.md#pos): an aside not under `/z/ /d/ /b/ /v/` or `/x/`, a cite, mention or
+  // opaque not under `/th/`. The rows' slots name the bracket, so they pick out span words only.
+  enforceWordRow("reserved.spanSlot", word, tables);
+  enforceWordRow("reserved.spanSlotTopicAside", word, tables);
   enforceNameInstance(word);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
   enforceWordRow("stackedJoinResume", word, tables);
