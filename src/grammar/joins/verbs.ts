@@ -172,20 +172,22 @@ export const grammar = {
       ],
     },
     // Reserved (unassigned-reserved.md, Joins): `-r` on a two-vowel join on `z d b v x g h` (`parser.STACKED_JOIN_R_POS`,
-    // `enforceStackedJoinR`, enforce-word.ts), and on `/th/` outside a question (resolve.ts). No slot field says *not in
-    // a set* (the slots list the six two-vowel series) or *under a question* (the `/th/` fill-asks are accept witnesses).
+    // run by `enforceWord`, enforce-word.ts), and on `/th/` outside a question (`pushGap`, resolve.ts). No slot field says
+    // *not in a set* (the slots list the six two-vowel series) or *under a question*, so the slots list only the
+    // `z d b v x g h` half; the `/th/` half stays code in `pushGap` (the `/th/` fill-asks are accept witnesses).
     {
       id: "stackedJoinResume",
       shape: "word",
       rejection: "stackedJoinResume",
       slots: [
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ao", endings: ["r"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ua", endings: ["r"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "uo", endings: ["r"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ae", endings: ["r"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["r"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ue", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h"], set: "parser.JOIN_SERIES", root: "ao", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h"], set: "parser.JOIN_SERIES", root: "ua", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h"], set: "parser.JOIN_SERIES", root: "uo", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h"], set: "parser.JOIN_SERIES", root: "ae", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h"], set: "parser.JOIN_SERIES", root: "oe", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h"], set: "parser.JOIN_SERIES", root: "ue", endings: ["r"] },
       ],
+      slotsList: "rejected",
       status: "open",
       note: "No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.",
       advice: "For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).",

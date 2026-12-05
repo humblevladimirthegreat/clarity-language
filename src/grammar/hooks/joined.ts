@@ -185,6 +185,7 @@ export const grammar = {
       shape: "word",
       rejection: "hookPrefixSlot",
       slots: [{ letters: ["g", "z", "d", "b", "h"] }],
+      slotsList: "allowed",
       status: "open",
       note: "No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?).",
       cite: { anchor: "hook-compounds.md#hook-prefixes", quote: "The role letter gives the word's role, as on any content word:" },
@@ -224,7 +225,7 @@ export const grammar = {
       // a hosted `bl-` word (`notBl` is its negation only).
       id: "sentence.npJoinClose.joinLandmark",
       shape: "partner",
-      slots: [{ letters: ["z", "d", "b", "h"], seam: "x" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
+      slots: [{ letters: ["z", "d", "b", "h"], seam: "lx" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       reads: { class: "detail:bound", classKey: "word:hookedJoin" },
       status: "allowed",
@@ -241,6 +242,7 @@ export const grammar = {
       shape: "word",
       rejection: "hookedJoinSlot",
       slots: [{ letters: ["z", "d", "b", "h"], notBl: true }],
+      slotsList: "allowed",
       status: "open",
       note: "An adjective, act, stance, clause, or call has no set a landmark could bound.",
       cite: { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
@@ -253,7 +255,7 @@ export const grammar = {
       id: "hookedJoinLandmark",
       shape: "partner",
       rejection: "hookedJoinLandmark",
-      slots: [{ letters: ["z", "d", "b", "h"], seam: "x" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
+      slots: [{ letters: ["z", "d", "b", "h"], seam: "lx" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." },
@@ -267,6 +269,7 @@ export const grammar = {
       shape: "word",
       rejection: "hookedJoinPointBack",
       slots: [{ seam: "rx", vowels: ["a", "ao", "e", "u", "ue", "o", "ae"] }],
+      slotsList: "allowed",
       status: "open",
       note: "Those hooks' **-r** is a range.",
       cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hooks that point back on their own are the ones that take `r` here." },
@@ -304,7 +307,10 @@ export const grammar = {
       slots: [{ seam: "rx" }],
       reads: { class: "link", classKey: "anaphor:landmark" },
       status: "allowed",
-      cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
+      cite: [
+        { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m` zone, or its `-r` point back" },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
+      ],
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
       reject: [],
     },
@@ -315,6 +321,7 @@ export const grammar = {
       shape: "word",
       rejection: "hookedJoinRestrictor",
       slots: [{ letters: ["h"], set: "parser.TIME_JOINS" }],
+      slotsList: "allowed",
       status: "open",
       note: "Another join bounded by a time has no reading yet.",
       cite: [
@@ -331,6 +338,7 @@ export const grammar = {
       shape: "word",
       rejection: "hookedJoinTime",
       slots: [{ letters: ["h"], set: "parser.TIME_HOOKS" }],
+      slotsList: "allowed",
       status: "open",
       note: "*Away from*, *by way of*, or *over* a time has no reading a reader could guess.",
       cite: { anchor: "hooked-joins.md#hooked-joins-time", quote: "A time landmark bounds which times it covers, so the restrictor still says how often, and the hook says over which stretch." },
@@ -339,12 +347,12 @@ export const grammar = {
     },
     // ---- a clause (hooked-joins.md#hooked-joins-clause) ----
     {
-      // Two sites today (enforce-structure.ts: the landmark is a stand-in and the join is not /h/; enforceLocks: a `bl-`
-      // stand-in after a hooked join that took no host): one row.
+      // One row, run by two sites through `enforceAfterRow` (enforce-structure.ts: the landmark is a stand-in and the
+      // join is not /h/; enforceLocks: a `bl-` stand-in after a hooked join that took no host).
       id: "hookedJoinClause",
       shape: "partner",
       rejection: "hookedJoinClause",
-      slots: [{ letters: ["z", "d", "b"], seam: "x" }, { letters: ["z", "d", "b"], seam: "mx" }],
+      slots: [{ letters: ["z", "d", "b"], seam: "lx" }, { letters: ["z", "d", "b"], seam: "mx" }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" } },
       status: "open",
       note: "No reading for a set bounded by a clause yet.",

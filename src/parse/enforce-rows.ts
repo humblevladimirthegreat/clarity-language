@@ -6,11 +6,12 @@ import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
 import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
-import type { ConstructionRow, Partner, Position, Scope, Slot } from "../grammar/types.js";
+import type { ConstructionRow, Partner, Position, Scope, Slot, WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
 import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
+import { isLinkerWord } from "./tokens.js";
 import type { LexWord } from "./types.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
@@ -44,7 +45,7 @@ const PREDICATES: Record<string, WordPredicate> = {
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "vowels", "job", "notBl", "body"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "notKind", "vowels", "job", "notBl", "body"]);
 
 /** The NumberBody fields `slotMatches` reads: the marker only. */
 const BODY_FIELDS = new Set(["markers"]);
@@ -84,19 +85,25 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
 /** A set's members, from the generated tables. */
 const setMembers = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
 
-/** The seam a hooked join carries: its hook's ending before the `x` (`rx` in `zerxual`, `mx` in `zemxual`); an `-l` hook leaves none. */
+/**
+ * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
+ * where the `-l` hook's `l` is not spelled. `x` stays the holder seam.
+ */
 function joinSeam(word: LexWord): string | undefined {
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
   const end = hook.slice(-1);
-  return end === "r" || end === "m" ? `${end}x` : undefined;
+  return end === "r" || end === "m" || end === "l" ? `${end}x` : undefined;
 }
+
+/** The hooked-join seams `joinSeam` gives. */
+const JOIN_SEAMS: readonly string[] = ["rx", "mx", "lx"];
 
 /**
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
  * for (`enforceScope`). A row that names only another position or scope is not run by the parser yet.
  */
-export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd"];
+export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb"];
 export const SITED_SCOPES: readonly Scope[] = ["clause"];
 
 type RejectionRow = ConstructionRow & { rejection: RejectionId };
@@ -108,8 +115,8 @@ const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap
 function checkSlot(id: string, slot: Slot): void {
   const extra = Object.keys(slot).filter((key) => !SLOT_FIELDS.has(key));
   if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
-  if (slot.seam !== undefined && !["x", "rx", "mx"].includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x") and a hooked join's "rx" and "mx"`);
-  if (slot.kind === "act") throw new Error(`grammar row ${id}: the parser reads only the hook and stand-in kinds`);
+  if (slot.seam !== undefined && slot.seam !== "x" && !JOIN_SEAMS.includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x") and a hooked join's "rx", "mx" and "lx"`);
+  if (slot.kind === "act" || slot.notKind?.includes("act")) throw new Error(`grammar row ${id}: the parser reads only the hook, stand-in and linker kinds`);
   const bodyExtra = Object.keys(slot.body ?? {}).filter((key) => !BODY_FIELDS.has(key));
   if (bodyExtra.length) throw new Error(`grammar row ${id}: the parser cannot read number body field ${bodyExtra.join(", ")}`);
   if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
@@ -191,6 +198,14 @@ export function openingAt(position: OpeningPosition): Opening | undefined {
   return openings.get(position);
 }
 
+/** Whether the word is of a kind a slot names (`kind`, `notKind`); `checkSlot` refuses `act`, which no site reads. */
+function ofKind(word: LexWord, kind: WordKind): boolean {
+  if (kind === "hook") return word.family.kind === "hook";
+  if (kind === "standIn") return isStandIn(word);
+  if (kind === "linker") return isLinkerWord(word);
+  throw new Error(`the parser does not read the ${kind} kind in a slot`);
+}
+
 /** Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, where the site knows it. */
 export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
@@ -206,31 +221,37 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   if (slot.vowels && !slot.vowels.includes(hookForm(word)?.slice(0, -1) ?? "")) return false;
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
   if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
-  // The `rx` and `mx` seams: a hooked join on an `-r` or `-m` hook (hooked-joins.md#hooked-joins-hooks).
-  if ((slot.seam === "rx" || slot.seam === "mx") && joinSeam(word) !== slot.seam) return false;
+  // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).
+  if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
   // A number body's marker: the word is a number whose marker is one of them (`ro` for `#`).
   if (slot.body?.markers && !slot.body.markers.includes(bodyMarker(word) ?? "")) return false;
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
+  if (slot.kind === "linker" && !isLinkerWord(word)) return false;
+  // `notKind`: the word is of none of these kinds (the unit before a stacked point-back hook is no hook and no linker).
+  if (slot.notKind?.some((kind) => ofKind(word, kind))) return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   return true;
 }
 
 /**
  * Shape `word`, on a word the site found: with a named predicate, the predicate picks out the word and the parser
- * raises the row's rejection; with none, the row's slots say what the word may be, and the parser raises the
- * rejection when no slot picks it out. The site decides which words the row is about (a hooked join, a hook prefix).
+ * raises the row's rejection; with none, the row's `slotsList` says how its slots read: `allowed`, they name what the
+ * word may be, and the parser raises the rejection when no slot picks it out (the hooks rows); `rejected`, they name
+ * the words the row rejects, and the parser raises it when a slot does (the joins rows: `sequenceSeries` lists the
+ * five series that take no sequence `-n`). The site decides which words the row is about.
  */
 export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables): void {
   const row = rejectionRow(id, "word");
   if (!row.predicate) {
-    if (!row.slots?.length) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots`);
-    if (!row.slots.some((slot) => slotMatches(slot, word))) throw new ConstructionError(row.rejection, word.raw);
+    if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
+    const picked = row.slots.some((slot) => slotMatches(slot, word));
+    if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, word.raw);
     return;
   }
-  const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
-  if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate ?? "(none)"}`);
+  const predicate = PREDICATES[row.predicate];
+  if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate}`);
   if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
 }
 
@@ -244,18 +265,6 @@ export function rowPredicate(id: string): WordPredicate {
   const predicate = row?.predicate ? PREDICATES[row.predicate] : undefined;
   if (!predicate) throw new Error(`grammar row ${id}: no row with a registered predicate`);
   return predicate;
-}
-
-/**
- * Shape `word` whose slots name the words it rejects (the joins rows: `sequenceSeries` lists the five series that take
- * no sequence `-n`), on any word: the parser raises the row's rejection when a slot picks the word out. `enforceWordRow`
- * reads a row with no predicate the other way, its slots naming what the word may be (the hooks rows); no row field
- * says which, so the site picks.
- */
-export function enforceWordRejects(id: string, word: LexWord): void {
-  const row = rejectionRow(id, "word");
-  if (row.predicate || !row.slots?.length) throw new Error(`grammar row ${id}: a word row read by its rejected words names them in its slots and has no predicate`);
-  if (row.slots.some((slot) => slotMatches(slot, word))) throw new ConstructionError(row.rejection, word.raw);
 }
 
 /**
@@ -279,6 +288,26 @@ export type Placed = {
 const afterRows = new Map<string, RejectionRow>();
 
 /**
+ * A row run on the word after it, as the parser reads it: an adjacent partner after it, required or forbidden, with no
+ * `at` and no `scope`, and the host and partner pairs it does not hold for (`except`). Any other field is a build error.
+ */
+function checkAfterRow(row: RejectionRow): void {
+  const partner = row.partner!;
+  const refuse = (what: string): never => {
+    throw new Error(`grammar row ${row.id}: ${what}`);
+  };
+  if (row.at || row.notAt || row.atOnly || row.count) refuse("a row run on the word after it has no at, notAt, atOnly or count");
+  if (row.predicate && !PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
+  if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
+    refuse("the parser reads the word after it only as an adjacent partner after it, required or forbidden, with no scope");
+  }
+  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree) {
+    refuse("the parser reads a partner after the word with no count, ending condition, skipped letters or agreement");
+  }
+  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner]) checkSlot(row.id, slot);
+}
+
+/**
  * Runs a partner row (by id) whose partner is the word right after the host: adjacent, after, required or forbidden,
  * with no `at` and no `scope` (no `anywhere` site exists yet, so the site names the row). The site hands over the
  * word and the word after it (`Placed.after`); any other field is a build error that names the row.
@@ -287,28 +316,92 @@ export function enforceAfterRow(id: string, placed: Placed, tables: ClassifyTabl
   let row = afterRows.get(id);
   if (!row) {
     row = rejectionRow(id, "partner");
-    const partner = row.partner!;
-    const refuse = (what: string): never => {
-      throw new Error(`grammar row ${id}: ${what}`);
-    };
-    if (row.at || row.notAt || row.atOnly || row.count) refuse("a row run on the word after it has no at, notAt, atOnly or count");
-    if (row.predicate && !PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
-    if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
-      refuse("the parser reads the word after it only as an adjacent partner after it, required or forbidden, with no scope");
-    }
-    if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.agree) {
-      refuse("the parser reads a partner after the word with no count, ending condition, skipped letters or agreement");
-    }
+    checkAfterRow(row);
     afterRows.set(id, row);
   }
+  runAfterRow(row, placed, tables);
+}
+
+/** `enforceAfterRow` on a row given whole, not by id (the tests' rows that no grammar file holds). */
+export function readAfterRow(row: ConstructionRow, placed: Placed, tables: ClassifyTables): void {
+  if (row.shape !== "partner" || !row.partner || !row.rejection) throw new Error(`grammar row ${row.id}: no partner row with a rejection`);
+  for (const slot of [...(row.predicate ? [] : (row.slots ?? [])), row.partner.slot]) checkSlot(row.id, slot);
+  checkAfterRow(row as RejectionRow);
+  runAfterRow(row as RejectionRow, placed, tables);
+}
+
+function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables): void {
   if (!picks({ row, predicate: row.predicate ? PREDICATES[row.predicate] : undefined }, placed.word, placed.job, tables)) return;
   const partner = row.partner!;
   const found = placed.after !== undefined && slotMatches(partner.slot, placed.after);
+  // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
+  const after = placed.after;
+  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job) && slotMatches(pair.partner, after))) return;
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
 }
 
-/** A row the dispatcher runs, with its predicate looked up. */
-type PlacedRow = { row: RejectionRow; predicate?: WordPredicate };
+/** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */
+const HOLDS_FIELDS = new Set(["id", "shape", "slots", "partner", "status", "cite", "accept", "reject", "same", "differ", "memberId"]);
+
+const heldRows = new Map<string, ConstructionRow>();
+
+/**
+ * Whether a partner row with no rejection holds for a word and the word right after it, with no error raised: a slot
+ * picks out the word, and its partner, adjacent after it, is there (`required`) or is not (`forbidden`). The site acts
+ * on the answer (`token.hookHosting`: mark-context.ts retypes the hook). Read when first asked, never at load, since
+ * mark-context.ts and this file meet in an import cycle. Any other field is a build error that names the row.
+ */
+export function partnerHolds(id: string, word: LexWord, after: LexWord | undefined): boolean {
+  let row = heldRows.get(id);
+  if (!row) {
+    const found = ROWS.get(id);
+    const refuse = (what: string): never => {
+      throw new Error(`grammar row ${id}: ${what}`);
+    };
+    if (!found || found.shape !== "partner" || !found.partner || !found.slots?.length) return refuse("no partner row with slots");
+    const extra = Object.keys(found).filter((key) => !HOLDS_FIELDS.has(key));
+    if (extra.length) refuse(`a row the parser tests without raising reads only its slots and partner, not ${extra.join(", ")}`);
+    const partner = found.partner;
+    if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
+      refuse("the parser tests the word after it only as an adjacent partner after it, required or forbidden, with no scope");
+    }
+    if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree || partner.except) {
+      refuse("the parser tests a partner after the word with no count, ending condition, skipped letters, agreement or except");
+    }
+    for (const slot of [...found.slots, partner.slot]) checkSlot(id, slot);
+    row = found;
+    heldRows.set(id, row);
+  }
+  if (!row.slots!.some((slot) => slotMatches(slot, word))) return false;
+  const found = after !== undefined && slotMatches(row.partner!.slot, after);
+  return row.partner!.need === "required" ? found : !found;
+}
+
+/** A row the dispatcher runs, with its predicate looked up, and the condition on the word before at each position whose `atOnly` gives one. */
+type PlacedRow = { row: RejectionRow; predicate?: WordPredicate; when?: Partial<Record<Position, Partner>> };
+
+/**
+ * A row's `atOnly` as the dispatcher by position reads it: at a sited position of its `at`, a `when` only, an adjacent
+ * partner before the word, required or forbidden, read on the word before (`Placed.before`), as `openingAt` reads the
+ * unit after an opening hook. `run`, and a position the row's `at` lacks or the parser has no site for, are build errors.
+ */
+function placedWhen(row: RejectionRow, refuse: (what: string) => never): Partial<Record<Position, Partner>> | undefined {
+  if (!row.atOnly) return undefined;
+  const when: Partial<Record<Position, Partner>> = {};
+  for (const [at, only] of Object.entries(row.atOnly) as [Position, NonNullable<ConstructionRow["atOnly"]>[Position]][]) {
+    if (!row.at?.includes(at)) refuse(`atOnly names ${at}, which its at does not`);
+    if (!SITED_POSITIONS.includes(at)) refuse(`the parser reads atOnly only at a sited position, not at ${at}`);
+    if (Object.keys(only ?? {}).some((key) => key !== "when") || !only?.when) refuse(`the parser reads only when in atOnly.${at}`);
+    const partner = only!.when!;
+    const extra = Object.keys(partner).filter((key) => !["side", "need", "adjacent", "slot"].includes(key));
+    if (extra.length || partner.side !== "before" || !partner.adjacent || partner.need === "optional") {
+      refuse(`atOnly.${at}.when is read on the word before only: required or forbidden, adjacent, before the word, by its slot`);
+    }
+    checkSlot(row.id, partner.slot);
+    when[at] = partner;
+  }
+  return when;
+}
 
 /** A row as the dispatcher runs it: every field it uses is one the parser reads, or a build error names the row. */
 function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
@@ -316,21 +409,23 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
     throw new Error(`grammar row ${row.id}: ${what}`);
   };
   if (row.shape !== "placement" && row.shape !== "partner") refuse(`the parser runs a placement or partner row by ${by}, not shape ${row.shape}`);
-  if (row.notAt || row.atOnly || row.count) refuse("the parser does not read notAt, atOnly or count yet");
+  if (row.notAt || row.count) refuse("the parser does not read notAt or count yet");
+  if (row.atOnly && by === "scope") refuse("over a scope the parser does not read atOnly");
+  const when = by === "position" ? placedWhen(row, refuse) : undefined;
   const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
   if (row.predicate && !predicate) refuse(`no registered predicate ${row.predicate}`);
   for (const slot of [...(row.slots ?? []), ...(row.partner ? [row.partner.slot] : [])]) checkSlot(row.id, slot);
   const partner = row.partner;
   if (row.shape === "partner" && !partner) refuse("a partner row with no partner");
-  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.agree)) {
-    refuse("the parser reads a partner with no count, ending condition, skipped letters or agreement");
+  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree)) {
+    refuse("the parser reads a partner with no count, ending condition, skipped letters, exception or agreement");
   }
   // At a position the sites give the word before only; over a scope the partner is any other word of it.
   if (partner && by === "position" && !(partner.adjacent && partner.side === "before")) refuse("at a position the parser reads only an adjacent partner before the word");
   if (partner && by === "scope" && !(!partner.adjacent && partner.need === "forbidden" && partner.side === "both")) {
     refuse("over a scope the parser reads a partner only as forbidden, on both sides, not adjacent");
   }
-  return { row, predicate };
+  return { row, predicate, when };
 }
 
 type PlacedRows = { at: Map<Position, PlacedRow[]>; scope: Map<Scope, PlacedRow[]> };
@@ -368,14 +463,31 @@ function picks({ row, predicate }: PlacedRow, word: LexWord, job: HookJob | unde
  * (`required`) or there (`forbidden`).
  */
 export function enforceAt(position: Position, placed: Placed, tables: ClassifyTables): void {
-  for (const entry of rowsByPlace().at.get(position) ?? []) {
-    if (!picks(entry, placed.word, placed.job, tables)) continue;
-    const { row } = entry;
-    if (row.shape === "placement") throw new ConstructionError(row.rejection, placed.word.raw);
-    const partner = row.partner!;
-    const found = placed.before !== undefined && slotMatches(partner.slot, placed.before);
-    if (partner.need === "required" ? !found : partner.need === "forbidden" && found) throw new ConstructionError(row.rejection, placed.detail ?? placed.word.raw);
-  }
+  for (const entry of rowsByPlace().at.get(position) ?? []) runAt(entry, position, placed, tables);
+}
+
+/** `enforceAt` with one row given whole, not by the grammar files (the tests' rows that no grammar file holds): it runs only at a sited position its `at` names. */
+export function readPlacedRow(row: ConstructionRow, position: Position, placed: Placed, tables: ClassifyTables): void {
+  if (!row.rejection) throw new Error(`grammar row ${row.id}: no row with a rejection`);
+  const entry = placedRow(row as RejectionRow, "position");
+  if (SITED_POSITIONS.includes(position) && row.at?.includes(position)) runAt(entry, position, placed, tables);
+}
+
+/** Whether a partner test on the word before holds: the word is there and the slot picks it (`required`), or not (`forbidden`). */
+function beforeHolds(partner: Partner, before: LexWord | undefined): boolean {
+  const found = before !== undefined && slotMatches(partner.slot, before);
+  return partner.need === "required" ? found : partner.need === "forbidden" ? !found : true;
+}
+
+function runAt(entry: PlacedRow, position: Position, placed: Placed, tables: ClassifyTables): void {
+  // `atOnly[position].when`: the row runs here only when its test on the word before holds.
+  const when = entry.when?.[position];
+  if (when && !beforeHolds(when, placed.before)) return;
+  if (!picks(entry, placed.word, placed.job, tables)) return;
+  const { row } = entry;
+  if (row.shape === "placement") throw new ConstructionError(row.rejection, placed.word.raw);
+  const partner = row.partner!;
+  if (partner.need !== "optional" && !beforeHolds(partner, placed.before)) throw new ConstructionError(row.rejection, placed.detail ?? placed.word.raw);
 }
 
 /**
@@ -439,43 +551,63 @@ const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
 
 const sidesRows = new Map<string, RejectionRow>();
 
-/** A both-sides row as the parser reads it: an adjacent partner on each side that agree; any other field is a build error. */
+/**
+ * A both-sides row as the parser reads it: an adjacent partner on each side that agree, passing over the `skip` letters
+ * on both sides or on `skipSide` only; any other field is a build error.
+ */
+function checkSidesRow(row: RejectionRow): void {
+  const partner = row.partner!;
+  const refuse = (what: string): never => {
+    throw new Error(`grammar row ${row.id}: ${what}`);
+  };
+  if (row.at || row.notAt || row.atOnly || row.count) refuse("a both-sides row has no at, notAt, atOnly or count");
+  if (row.predicate && !SIDE_PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
+  for (const slot of row.slots ?? []) checkSlot(row.id, slot);
+  if (partner.side !== "both" || !partner.adjacent || !partner.agree || partner.need === "forbidden") refuse("the parser reads a both-sides partner only as adjacent, agreeing, required or optional");
+  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || (partner.scope !== undefined && partner.scope !== "unitList")) {
+    refuse("the parser reads a both-sides partner with no count, ending condition or exception, in its unit list");
+  }
+  if (partner.skipSide && !partner.skip?.length) refuse("skipSide says which side the skip letters are passed over on, and the partner has no skip");
+}
+
 function sidesRow(id: string): RejectionRow {
   const known = sidesRows.get(id);
   if (known) return known;
   const row = rejectionRow(id, "partner");
-  const partner = row.partner!;
-  const refuse = (what: string): never => {
-    throw new Error(`grammar row ${id}: ${what}`);
-  };
-  if (row.at || row.notAt || row.atOnly || row.count) refuse("a both-sides row has no at, notAt, atOnly or count");
-  if (row.predicate && !SIDE_PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
-  for (const slot of row.slots ?? []) checkSlot(id, slot);
-  if (partner.side !== "both" || !partner.adjacent || !partner.agree || partner.need === "forbidden") refuse("the parser reads a both-sides partner only as adjacent, agreeing, required or optional");
-  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || (partner.scope !== undefined && partner.scope !== "unitList")) {
-    refuse("the parser reads a both-sides partner with no count or ending condition, in its unit list");
-  }
+  checkSidesRow(row);
   sidesRows.set(id, row);
   return row;
 }
 
 /**
  * Runs a both-sides partner row (by id) on a word its slots pick out: the nearest word on each side, passing over the
- * partner's `skip` letters, must be there (`required`) and agree (`agree`); an `optional` partner is checked only when
- * both are there.
+ * partner's `skip` letters (on `skipSide` only, when it is given), must be there (`required`) and agree (`agree`); an
+ * `optional` partner is checked only when both are there.
  */
 export function enforceSidesRow(id: string, placed: Placed, sides: Sides): void {
-  const row = sidesRow(id);
+  runSidesRow(sidesRow(id), placed, sides);
+}
+
+/** `enforceSidesRow` on a row given whole, not by id (the tests' rows that no grammar file holds). */
+export function readSidesRow(row: ConstructionRow, placed: Placed, sides: Sides): void {
+  if (row.shape !== "partner" || !row.partner || !row.rejection) throw new Error(`grammar row ${row.id}: no partner row with a rejection`);
+  checkSlot(row.id, row.partner.slot);
+  checkSidesRow(row as RejectionRow);
+  runSidesRow(row as RejectionRow, placed, sides);
+}
+
+function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides): void {
   if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job))) return;
   if (row.predicate && !SIDE_PREDICATES[row.predicate]!(sides)) return;
   const partner = row.partner!;
   const agree = AGREE[partner.agree!];
-  const nearest = (words: readonly LexWord[]) => {
-    const word = words.find((w) => !(partner.skip as readonly string[] | undefined)?.includes(w.pos ?? ""));
+  const nearest = (words: readonly LexWord[], side: "before" | "after") => {
+    const skip = partner.skipSide === undefined || partner.skipSide === side ? (partner.skip as readonly string[] | undefined) : undefined;
+    const word = words.find((w) => !skip?.includes(w.pos ?? ""));
     return word && agree.has(word) && slotMatches(partner.slot, word) ? word : undefined;
   };
-  const before = nearest(sides.before);
-  const after = nearest(sides.after);
+  const before = nearest(sides.before, "before");
+  const after = nearest(sides.after, "after");
   if (!before || !after) {
     if (partner.need === "required") throw new ConstructionError(row.rejection, placed.word.raw);
     return;

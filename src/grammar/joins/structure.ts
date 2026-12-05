@@ -113,13 +113,17 @@ export const grammar = {
       shape: "partner",
       rejection: "unpickedJoin",
       slots: [{ letters: ["w"], set: "overlay.unpicked" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "oe", endings: ["m"] } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "oe" } },
       at: ["listLast"],
       predicate: "isUnpickedJoinHost",
       status: "allowed",
       cite: { anchor: "list-structure.md#respectively", quote: "except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
       accept: ["zazozon zalazun wohevem zoem gamahum."],
-      reject: ["zazozon zalazun wohevem zal vowurol.", { text: "zazozon zalazun wohevem zuem vowurol.", rejection: "unpickedJoin" }],
+      reject: [
+        "zazozon zalazun wohevem zal vowurol.",
+        { text: "zazozon zalazun wohevem zuem vowurol.", rejection: "unpickedJoin" },
+        { text: "zazozon zalazun wohevem zoel gamahum.", rejection: "unpickedEnding" },
+      ],
     },
     // A list marked with `wubam` needs another `a` list of the same length in its unit list (`enforceRespectively`).
     {

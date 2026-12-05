@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, placeBlocks, renderBlocks, slotString, stripBlocks, templateString, type Inventory } from "./render.js";
+import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, stripBlocks, templateString, type Inventory } from "./render.js";
 import type { GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -86,6 +86,7 @@ describe("grammar block render", () => {
 
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
+    assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
     assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
   });
@@ -233,5 +234,17 @@ describe("grammar block render", () => {
     assert.equal(stripBlocks(markdown), page);
     assert.equal(placeBlocks(markdown, [blocks[0]!, mark]).markdown, markdown, "placing again changes nothing");
     assert.equal(placeBlocks(markdown, []).markdown, page, "no blocks: the old ones go");
+  });
+});
+
+describe("grammar partner render", () => {
+  it("writes the side the skip letters are passed over on, and each pair the rule does not hold for", () => {
+    assert.equal(
+      partnerString({ side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} }),
+      "both * [required, adjacent, skipping w before only, sides agree in letter]",
+    );
+    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["l" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
+    const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
+    assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
   });
 });

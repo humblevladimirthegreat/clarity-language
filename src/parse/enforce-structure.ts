@@ -7,7 +7,6 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
-import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
 import { joinHook, KIND_SERIES, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
@@ -15,17 +14,13 @@ import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, L
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
 
-/** A hooked join's landmark: the `bl-` word after hook **-l** or **-m**, and none after point-back **-r** (hooked-joins.md#hooked-joins). */
+/**
+ * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
+ * Code, not `hookedJoinLandmark`'s row: no slot field marks the hosted `bl-` word its partner is.
+ */
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
   const hook = joinHook(join);
-  if (!hook) return;
-  if (hook.endsWith("r")) {
-    if (landmark) throw new ConstructionError("hookedJoinPointBackLandmark", `${join.raw} ${landmark.raw}`);
-    return;
-  }
-  if (!landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
-  // Only an `/h/` hooked join takes a clause (hooked-joins.md#hooked-joins-clause).
-  if (join.pos !== "h" && isStandIn(landmark)) throw new ConstructionError("hookedJoinClause", `${join.raw} ${landmark.raw}`);
+  if (hook && !hook.endsWith("r") && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
 }
 
 export function series(word: LexWord | undefined): string | undefined {
@@ -366,21 +361,11 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 
-/** Two number ends of a range share one line: an amount and a rank have no range (ranges.md#ranges). */
-function enforceSpanEnds(hook: LexWord, prev: Unit | undefined, next: Unit | undefined): void {
-  const a = edgeWord(prev, "last");
-  const b = edgeWord(next, "first");
-  if (mixedSpanEnds(a, b)) throw new ConstructionError("rangeEndpointKind", `${a!.raw} ${hook.raw} ${b!.raw}`);
-}
-
-/** A hook + stand-in `/b/`: only `ul barl`, *since* + the next sentence (hooks.md#since). */
-function enforceHookStandIn(hook: LexWord, next: Unit | undefined): void {
-  if (next?.kind !== "np" || next.coord.level !== "b") return;
+/** The head of the `/b/` phrase after a hook, the word `hookStandIn` reads (hooks.md#since). */
+function bPhraseHead(next: Unit | undefined): LexWord | undefined {
+  if (next?.kind !== "np" || next.coord.level !== "b") return undefined;
   const first = next.coord.parts[0]?.items[0];
-  const head = first?.kind === "package" ? first.package.head : undefined;
-  if (!head || !isStandIn(head)) return;
-  const since = hook.family.kind === "hook" && hook.family.form === "ul" && series(head) === "a";
-  if (!since) throw new ConstructionError("hookStandIn", `${hook.raw} ${head.raw}`);
+  return first?.kind === "package" ? first.package.head : undefined;
 }
 
 /**
@@ -408,17 +393,10 @@ function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
 
 
 /**
- * A stacked hook with `-r` that is not a range hook, right after a phrase and before the verb: a point-back hook comes
- * after the verb with no phrase on its left (in-clause-hooks.md#hook-resume), so this placement has no reading. In a
- * clause with no verb, the predicate stands for the verb.
+ * Whether the unit at `at` stands before the verb: no verb before it and one after it. In a clause with no verb, the
+ * predicate stands for the verb (in-clause-hooks.md#hook-resume).
  */
-function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
-  const unit = units[at];
-  if (unit?.kind !== "hook" || unit.word.ending !== "r" || unit.word.family.kind !== "hook") return false;
-  const vowels = unit.word.family.form.slice(0, -1);
-  if (vowels.length < 2 || SPAN_VOWELS.has(vowels)) return false;
-  const prev = units[at - 1];
-  if (!prev || prev.kind === "hook" || prev.kind === "linker") return false;
+function beforeVerb(units: Unit[], at: number): boolean {
   const verb: Unit["kind"] = units.some((u) => u.kind === "vp") ? "vp" : "predicate";
   return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
 }
@@ -452,16 +430,16 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook") {
       const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
       enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides);
+      // Two number ends of a range share one line (ranges.md#number-ranges).
+      if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides);
     }
-    if (unit.kind === "hook" && unit.job === "span") enforceSpanEnds(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
-    if (unit.kind === "hook" && !unit.zone) enforceHookStandIn(unit.word, units[i + 1]);
+    if (unit.kind === "hook" && !unit.zone) enforceAfterRow("hookStandIn", { word: unit.word, job: unit.job, after: bPhraseHead(units[i + 1]) }, tables);
     const next = units[i + 1];
     if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: next && { letter: next.kind === "np" ? next.coord.level : undefined } });
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
-    if (unit.kind === "hook" && unit.job === "resume" && stackedPointBackBeforeVerb(units, i)) {
-      throw new ConstructionError("stackedPointBackBeforeVerb", unit.word.raw);
-    }
+    // A hook before the verb, with the last word of the unit before it (a stacked point-back hook, in-clause-hooks.md#hook-resume).
+    if (unit.kind === "hook" && beforeVerb(units, i)) enforceAt("beforeVerb", { word: unit.word, job: unit.job, before: unitWords(units[i - 1]).at(-1) }, tables);
   });
   if (hAsOf > 1 || thAsOf > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs");
 }
@@ -477,7 +455,12 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
       if (isRankPlace(word)) places.seen.add(word);
     },
     join(join, site) {
-      if (site.kind === "np") enforceHookedJoinLandmark(join, site.coord.parts[site.index]!.landmark);
+      if (site.kind === "np") {
+        const after = site.coord.parts[site.index]!.landmark;
+        enforceAfterRow("hookedJoinPointBackLandmark", { word: join, after }, tables);
+        enforceHookedJoinLandmark(join, after);
+        enforceAfterRow("hookedJoinClause", { word: join, after }, tables);
+      }
       if (site.kind === "np") enforceShared(join, site.coord.parts[site.index]!.shared);
       if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared);
       if (site.kind === "np") {
@@ -533,7 +516,9 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           if (node.pkg.likeness) enforceLikenessPair(node.pkg.likeness.word, node.pkg.likeness.bound);
           return;
         case "hUnit":
+          enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
+          enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceAsOfWord(node.unit.word, node.unit.hosted?.bound);
           enforceIntentionHost(node.unit);
           enforceRetiredHUnit(node.unit);

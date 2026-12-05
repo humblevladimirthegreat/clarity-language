@@ -8,11 +8,11 @@ Page shape read by code:
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter row, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 14 grammar row cites (src/grammar/)
+- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 18 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 5 grammar row cites (src/grammar/)
 - #negation-u: 4 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
-- #everything-ua: 1 construction home, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 1 canonical choice, 7 grammar row cites (src/grammar/)
+- #everything-ua: 1 construction home, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
@@ -27,7 +27,7 @@ Inbound links: npm run page-refs -- joins.md
 
 # Joins
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/joins/lists.ts)
+rows: 2 (src/grammar/joins/lists.ts)
 form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
@@ -46,10 +46,6 @@ row token.join | word | allowed
   slot: z|d|b|v|g|w|h|th|x {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   also cites: joins.md#and-lists-a
-  accept: zodozel zogozel zal vowurol.
-row word.reading.join | word | allowed
-  slot: z|d|b|v|g|w|h|th|x {parser.JOIN_SERIES}
-  reads: structure | key lexReading:join
   accept: zodozel zogozel zal vowurol.
 -->
 
@@ -162,7 +158,7 @@ Whatever its join, a list fills one role in the clause as a whole. So a [role po
 <a id="join-series-ending-shared"></a>
 <!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. It applies to every item right before it, back to the last word of another role, so a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Listening: a second same-role noun, or a second verb, means a list has started; the join then says how the items combine. A row of adjectives, adverbs or stance words needs no join (each describes on its own), so there only the join shows a list. A single denied word is a list of one, with its join right after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 12 (src/grammar/joins/lists.ts)
+rows: 15 (src/grammar/joins/lists.ts)
 form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
@@ -173,6 +169,11 @@ form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+row word.reading.join | word | allowed
+  slot: z|d|b|v|g|w|h|th|x {parser.JOIN_SERIES}
+  reads: structure | key lexReading:join
+  also cites: joins.md#joins
+  accept: zodozel zogozel zal vowurol.
 row sentence.dCoord.dCoordPart | placement | allowed
   template: [list] items:d* join:(d {parser.JOIN_SERIES})
   reads: structure | key unit:np
@@ -213,11 +214,21 @@ row sentence.npJoinClose.sharedAfterJoin | placement | allowed
   at: afterListJoin
   reads: link | key shared:ordinary
   accept: zodozel zogozel zal gamahum vowurol.
-row sentence.sharedAfterJoin.gPackage | placement | allowed
-  template: [list] shared:g
-  at: afterListJoin
-  reads: detail:adjective | key slot:adj
-  accept: zodozel zogozel zal gamahum vowurol.
+row sentence.unit.gCoord | placement | allowed
+  template: [clause] list:g+
+  reads: structure | key unit:gCoord
+  also cites: joins.md#negation-u
+  accept: zazozon gamahum gul.
+row sentence.gCoord.gCoordPart | placement | allowed
+  template: [list] items:g* join:(g {parser.JOIN_SERIES})
+  reads: structure | key unit:gCoord
+  also cites: joins.md#negation-u
+  accept: zazozon gamahum gul.
+row sentence.gCoordPart.gPackage | placement | allowed
+  template: [list] items:g+
+  reads: structure | key unit:gCoord
+  also cites: joins.md#negation-u
+  accept: zazozon gamahum gul.
 row sentence.gCoordPart.gJoinClose | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   at: listLast
@@ -375,7 +386,7 @@ Some relation words, such as `hewem` *like*, need a second noun right after them
 ### Negation (`u`) {#negation-u}
 <!-- Agent summary: deny the listed items = close the list with vowel `u`. One item + `zul` = *not X* (`zazozon zul`, `gamahum gul`), two = *neither A nor B* (`zedudal zogudal zul`), more = *none of these*; the join alone (`zul` / `zum`) = *no*. The denial is a join, so it reaches only the items in its list and the rest of the sentence stands: `zazozon zul vowurol.` denies who walks; `zazozon vowurol vul.` denies the walking. Two `u` lists in one clause deny every pairing (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Cue: `u` ≈ undo; same `u` as the root tail of a thing that takes away or works against something. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 6 (src/grammar/joins/lists.ts)
+rows: 3 (src/grammar/joins/lists.ts)
 form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
@@ -390,18 +401,6 @@ row joinSeries.u | word | allowed
   slot: root u {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:u
   also cites: joins.md#negation-u, joins.md#negation-u
-  accept: zazozon gamahum gul.
-row sentence.unit.gCoord | placement | allowed
-  template: [clause] list:g+
-  reads: structure | key unit:gCoord
-  accept: zazozon gamahum gul.
-row sentence.gCoord.gCoordPart | placement | allowed
-  template: [list] items:g* join:(g {parser.JOIN_SERIES})
-  reads: structure | key unit:gCoord
-  accept: zazozon gamahum gul.
-row sentence.gCoordPart.gPackage | placement | allowed
-  template: [list] items:g+
-  reads: structure | key unit:gCoord
   accept: zazozon gamahum gul.
 row sentence.gJoinClose.JoinG | word | allowed
   slot: g {parser.JOIN_SERIES}
@@ -477,6 +476,12 @@ row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
   accept: zual
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/universals.ts)
+family binder | seat body | order text | forms joinSeries:ua/clause, joinSeries:u:kind/clause, slot:newMember/clause, joinSeries:uo/clause
+  in a short reply: carried
+  boundary: binder
 -->
 
 To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`. Both vowels sit in one word, so say them in order and then the ending. (cue: think of `u` as *undo*, then `a` as *add*)
@@ -650,7 +655,7 @@ form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
-  slot: z|d|b|v|x|g|h|th root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ue {parser.JOIN_SERIES} -r
+  slot: z|d|b|v|x|g|h root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ue {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins

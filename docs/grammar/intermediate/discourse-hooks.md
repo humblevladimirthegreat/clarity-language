@@ -20,66 +20,7 @@ English *In fact*, *for example*, *among other things*, and *anyway* tie a sente
 ### Opening a sentence with a hook {#discourse}
 <!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence: `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 7 (src/grammar/hooks/discourse.ts)
-form al = additionally | job add | set closed.discourseHook
-form ol = in other words | job reword | set closed.discourseHook
-form el = instead, actually | job replace | set closed.discourseHook
-form ul = except | job except | set closed.discourseHook
-form am = among other things | job addOpen | set closed.discourseHook
-form om = to put it one way | job rewordOpen | set closed.discourseHook
-form em = instead, for instance | job replaceOpen | set closed.discourseHook
-form um = except, among other exceptions | job exceptOpen | set closed.discourseHook
-form er = anyway | job backToMain | set closed.discourseHook
-form or = as I said | job restate | set closed.discourseHook
-form ar = going back to that | job addToEarlier | set closed.discourseHook
-form ur = never mind that | job dropLast | set closed.discourseHook
-form aol = in fact, what's more | job goFurther | set closed.discourseHook
-form aom = in fact, and maybe more | job goFurtherOpen | set closed.discourseHook
-form ael = for example | job instance | set closed.discourseHook
-form aem = for example, among others | job instanceOpen | set closed.discourseHook
-row hook | word | allowed | each member of closed.discourseHook
-  slot: {closed.discourseHook}
-  reach: none
-  reads: link | edge edge:hook | job from the word's row | to by member ar:sentenceBefore, or:sentenceBefore, er:sentenceBefore
-  compare: bySpelling
-  solve: takes edge:hook | no rule of its own
-  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse
-  accept: {member} zalazun vowurol.
-row hook.el | word | allowed
-  slot: root el {closed.discourseHook}
-  reach: priorSentence
-  reads: link | edge edge:hook | job:replace | to sentenceBefore
-  compare: bySpelling
-  solve: takes edge:hook | no rule of its own | withdraws on(@to)
-  accept: el zazozon vowurol.
-row hook.em | word | allowed
-  slot: root em {closed.discourseHook}
-  reach: priorSentence
-  reads: link | edge edge:hook | job:replaceOpen | to sentenceBefore
-  compare: bySpelling
-  solve: takes edge:hook | no rule of its own | withdraws on(@to)
-  accept: em zazozon vowurol.
-row hook.ul | word | allowed
-  slot: root ul {closed.discourseHook}
-  reach: priorSentence
-  reads: link | edge edge:hook | job:except | to sentenceBefore
-  compare: bySpelling
-  solve: fn excepted
-  accept: ul zazozon vowurol.
-row hook.um | word | allowed
-  slot: root um {closed.discourseHook}
-  reach: priorSentence
-  reads: link | edge edge:hook | job:exceptOpen | to sentenceBefore
-  compare: bySpelling
-  solve: fn excepted
-  accept: um zazozon vowurol.
-row hook.ur | word | allowed
-  slot: root ur {closed.discourseHook}
-  reach: priorSentence
-  reads: link | edge edge:hook | job:dropLast | to sentenceBefore
-  compare: bySpelling
-  solve: takes edge:hook | no rule of its own | withdraws on(@to)
-  accept: ur zalazun vezuvel.
+rows: 1 (src/grammar/hooks/discourse.ts)
 row discourseHookCall | placement | open | rejects discourseHookCall
   slot: hook -n job discourse
   at: leftEdge, afterJoin, afterLinker
@@ -217,46 +158,7 @@ With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe 
 ### Other places these hooks can sit {#discourse-placements}
 <!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol.` = `al yazozon zalazun vowurol.`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol.` = Anyway, additionally, Alazun walks). So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`); a hook before the join has no reading. A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 4 (src/grammar/hooks/discourse.ts)
-form al = additionally | job add | set closed.discourseHook
-form ol = in other words | job reword | set closed.discourseHook
-form el = instead, actually | job replace | set closed.discourseHook
-form ul = except | job except | set closed.discourseHook
-form am = among other things | job addOpen | set closed.discourseHook
-form om = to put it one way | job rewordOpen | set closed.discourseHook
-form em = instead, for instance | job replaceOpen | set closed.discourseHook
-form um = except, among other exceptions | job exceptOpen | set closed.discourseHook
-form er = anyway | job backToMain | set closed.discourseHook
-form or = as I said | job restate | set closed.discourseHook
-form ar = going back to that | job addToEarlier | set closed.discourseHook
-form ur = never mind that | job dropLast | set closed.discourseHook
-form aol = in fact, what's more | job goFurther | set closed.discourseHook
-form aom = in fact, and maybe more | job goFurtherOpen | set closed.discourseHook
-form ael = for example | job instance | set closed.discourseHook
-form aem = for example, among others | job instanceOpen | set closed.discourseHook
-row sentence.leftEdge.Hook | placement | allowed
-  slot: {closed.discourseHook}
-  template: [sentence] (((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* (polar:{closed.polar} - root yem {closed.polar}) (((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))*) | ((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* ((act:act)){0,2} ((detailAfterAct:w* hookAfterAct:{closed.discourseHook}))*)) body:…*
-  reads: link | edge edge:hook | job from the word's row
-  prefer: slot hook
-  same-as: HOOK yal BODY = yal HOOK BODY
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
-  accept: al zalazun vowurol.
-  reject: yaol yal zalazun vowurol.
-row sentence.hookUnit.Hook | placement | allowed
-  slot: {closed.discourseHook}
-  template: [clause] join:x hook:{closed.discourseHook} body:…*
-  at: afterJoin (run), afterLinker (run; when after b [forbidden, adjacent])
-  reads: link | edge hookJob:discourse | job from the word's row
-  predicate: hookJob (kept as code)
-  also cites: discourse-hooks.md#discourse-placements
-  accept: zazozon vowurol xam al zalazun vezuvel.
-row sentence.hookUnit.SecondHook | placement | allowed
-  slot: {closed.discourseHook}
-  template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
-  reads: link | edge hookJob:discourse | job from the word's row
-  predicate: hookJob (kept as code)
-  accept: zazozon vowurol xam al el zalazun vezuvel.
+rows: 1 (src/grammar/hooks/discourse.ts)
 row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   slot: !-r job clause
   template: [clause] body:…+ hook:{closed.discourseHook} join:x

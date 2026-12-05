@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
-- #universals-domains-generics: 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key, 9 grammar row cites (src/grammar/)
+- #universals-domains-generics: 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key, 10 grammar row cites (src/grammar/)
 - #not-every: 14 grammar row cites (src/grammar/)
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 canonical choice, 6 grammar row cites (src/grammar/)
 - #generic-neighbors: 3 grammar row cites (src/grammar/)
@@ -317,12 +317,7 @@ Once the set is named, the listener can name someone in it, which an unbounded *
 ### Bound tags {#bound-tags}
 <!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x` on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 5 (src/grammar/joins/universals.ts)
-row resolve.tag.each | reach | allowed
-  reach: fence
-  reads: link | key anaphor:tag
-  also cites: universals-domains.md#bound-tags
-  accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
+rows: 4 (src/grammar/joins/universals.ts)
 row tagConstantBound | partner | allowed | rejects tagConstantBound
   slot: -n
   partner: before root ua !-n [forbidden, adjacent]

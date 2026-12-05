@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter rows, 4 interpreter classes
 - #direct-object-d: 2 construction homes
-- #adjectives-ɡ: 2 construction homes, 1 interpreter row, 1 interpreter class
+- #adjectives-ɡ: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 grammar row cite (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class
 - #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 9 canonical choices
 - #stance-th: 7 canonical choices
@@ -73,6 +73,15 @@ Moving a word doesn't stress it either. Keep the default order anyway, because l
 
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`zodozel gowurol` = a walking dog). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/lists.ts)
+row sentence.sharedAfterJoin.gPackage | placement | allowed
+  template: [list] shared:g
+  at: afterListJoin
+  reads: detail:adjective | key slot:adj
+  also cites: joins.md#right-close
+  accept: zodozel zogozel zal gamahum vowurol.
+-->
 
 An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/` and put it right after the noun it describes: for *an angry dog*, say the dog first and *angry* after it.
 

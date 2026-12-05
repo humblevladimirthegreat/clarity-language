@@ -3,12 +3,12 @@ import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
-import { enforceAfterRow, enforceWordRejects, enforceWordRow } from "./enforce-rows.js";
+import { enforceAfterRow, enforceWordRow } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
-import { joinHook, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS } from "./series.js";
+import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
@@ -156,7 +156,7 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
  * plain `/b/` there is the recipient. In a hosted list every `/b/` item takes `bl-`, and the join word does not
  * (clause.md#extra-nouns). Only an `/h/` hooked join takes a clause (hooked-joins.md#hooked-joins-clause).
  */
-export function enforceLocks(tokens: IToken[]): void {
+export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
   let list = false;
   let prev: LexWord | undefined;
   for (const [i, token] of tokens.entries()) {
@@ -178,7 +178,7 @@ export function enforceLocks(tokens: IToken[]): void {
       continue;
     }
     if (list && !isAny(token, [W, GPlain])) list = false;
-    if (word.bl && joinHook(before) && isStandIn(word)) throw new ConstructionError("hookedJoinClause", `${before!.raw} ${word.raw}`);
+    if (word.bl && before) enforceAfterRow("hookedJoinClause", { word: before, after: word }, tables);
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
 }
@@ -220,17 +220,6 @@ function enforceNameInstance(word: LexWord, slots: WordSlots): void {
   }
 }
 
-/**
- * Stacked join **-r** (`zuar` / `vaor` / `xuar` / `gaor` / `haer`) has no reading (joins.md#unspecified-member-r-phrase).
- * A `/th/` one is the grounds fill-ask under a question (verb-and-stance-joins.md#standalone-stance-joins), so resolve
- * rejects it only outside one.
- */
-function enforceStackedJoinR(word: LexWord): void {
-  const family = word.family;
-  if (family.kind !== "joinMarker" || word.ending !== "r" || family.series.length < 2) return;
-  if (STACKED_JOIN_R_POS.has(word.pos ?? "")) throw new ConstructionError("stackedJoinResume", word.raw);
-}
-
 /** A stand-in fills a `/z/` `/d/` `/b/` slot; `/v/` has the verbal dependents (dependents.md § Stand-in vowels). */
 function enforceStandInRole(word: LexWord): void {
   const family = word.family;
@@ -244,17 +233,6 @@ function enforceClauseStandIn(word: LexWord): void {
   const family = word.family;
   if (word.pos !== "x" || family.kind !== "joinMarker" || family.hook || family.series.length !== 1 || !"aoeu".includes(family.series)) return;
   if (word.ending === "rl" || word.ending === "rm") throw new ConstructionError("standInClause", word.raw);
-}
-
-/** Stacked range hook **-r** (`oer` / `uar` / `uor`) is only a range member between same-role words (ranges.md#ranges). `aor` / `aer` / `uer` with nothing on the right point back (extra noun); between same-role words `aor` / `uer` are range members. */
-export function enforceStackedHookR(word: LexWord, tokens: IToken[], i: number): void {
-  if (word.family.kind !== "hook" || word.ending !== "r" || word.family.form.length < 3) return;
-  if (STACKED_R_EXEMPT_VOWELS.has(word.family.form.slice(0, -1))) return;
-  let j = i - 1;
-  while (tokenWord(tokens[j])?.pos === "w") j -= 1;
-  const prev = tokenWord(tokens[j]);
-  const next = tokenWord(tokens[i + 1]);
-  if (!prev?.pos || prev.pos !== next?.pos) throw new ConstructionError("stackedHookResume", word.raw);
 }
 
 /**
@@ -329,7 +307,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);
-  enforceWordRejects("retiredNotYet", word);
+  enforceWordRow("retiredNotYet", word, tables);
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
@@ -353,11 +331,12 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   }
   enforceSpanSlot(word, slots);
   enforceNameInstance(word, slots);
-  enforceStackedJoinR(word);
+  // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
+  enforceWordRow("stackedJoinResume", word, tables);
   enforceStandInRole(word);
   enforceClauseStandIn(word);
-  enforceWordRejects("sequenceSeries", word);
-  enforceWordRejects("stanceJoinNamed", word);
+  enforceWordRow("sequenceSeries", word, tables);
+  enforceWordRow("stanceJoinNamed", word, tables);
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos && !slotAllows(slots, "sake word", word.pos)) throw new ConstructionError("sakeSlot", word.raw);
     if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);

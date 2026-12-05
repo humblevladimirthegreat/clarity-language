@@ -73,11 +73,15 @@ import {
   WLeaf,
   type WTarget,
   Z,
+  isLexWordPayload,
+  type TokenPayload,
 } from "./tokens.js";
 import { BAR_SERIES, isScaleStem, RANK_SERIES } from "./series.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-shapes.js";
+// A cycle (enforce-rows.ts imports enforce.ts, which imports this file): `partnerHolds` is called only while marking, never at load.
+import { partnerHolds } from "./enforce-rows.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
 function isScopeThoVerb(token: IToken): boolean {
@@ -529,11 +533,16 @@ function verbTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   return more ? VPlainMore : VPlainEnd;
 }
 
-/** A `/b/` word right after the hook (an extra noun, hooks.md#extra-noun), or the stance `uom` holds as its zone. */
+/**
+ * A `/b/` word right after the hook (an extra noun, hooks.md#extra-noun), as the row `token.hookHosting` states it, or
+ * the stance `uom` holds as its zone (no row: the zone row `sentence.hookUnit.zone` reads the stance by a predicate).
+ */
 function hostsAhead(hook: IToken, after: IToken[]): boolean {
   const next = after[0];
   if (!next) return false;
-  return tokenIs(next, B, JoinB, OdoB, TagB, WritingSpanB) || (isZoneHook(hook) && isStanceWord(next));
+  const payload = next.payload as TokenPayload | undefined;
+  if (partnerHolds("token.hookHosting", hook.payload as LexWord, payload && isLexWordPayload(payload) ? payload : undefined)) return true;
+  return isZoneHook(hook) && isStanceWord(next);
 }
 
 /**

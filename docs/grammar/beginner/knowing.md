@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- knowing.md
 # Knowing {#knowing}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/knowing/core.ts)
-family stance | seat body | order text | forms overlay:evidential:th/clause, overlay:evidential:w/adjective, overlay:may:th/clause, overlay:may:w/adjective
+family stance | seat body | order text | forms overlay:evidential:th/clause, overlay:evidential:w/adjective, overlay:may:th/clause, overlay:may:w/adjective, joinSeries:a:standalone/clause, joinSeries:o:standalone/clause, joinSeries:ao:standalone/clause, joinSeries:ua:standalone/clause, joinSeries:uo:standalone/clause, joinSeries:e:standalone/clause, joinSeries:ae:standalone/clause, joinSeries:oe:standalone/clause, joinSeries:ue:standalone/clause
   carries: carriedFrame channel
   in a short reply: dropped
   boundary: outerFrames

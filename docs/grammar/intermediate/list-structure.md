@@ -199,7 +199,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.
 row unpickedJoin | partner | allowed | rejects unpickedJoin
   slot: w {overlay.unpicked}
-  partner: after root oe {parser.JOIN_SERIES} -m [required, adjacent]
+  partner: after root oe {parser.JOIN_SERIES} [required, adjacent]
   at: listLast
   predicate: isUnpickedJoinHost (kept as code)
   accept: zazozon zalazun wohevem zoem gamahum.

@@ -52,7 +52,7 @@ export const STACKED_JOIN_R_POS = new Set(["z", "d", "b", "v", "x", "g", "h"]);
 /** The endings of an and-list join that *respectively* (`wazem`) may sit on (list-structure.md#respectively). */
 export const RESPECTIVELY_ENDINGS = new Set(["l", "m"]);
 
-/** Stacked hook vowels whose `-r` is not held to a range between same-role words (`enforceStackedHookR`, ranges.md#ranges). */
+/** Stacked hook vowels whose `-r` is not held to a range between same-role words (the row `stackedHookResume` leaves them out of its slots, ranges.md#ranges). */
 export const STACKED_R_EXEMPT_VOWELS = new Set(["ao", "ae", "ue"]);
 
 /** Digitless number stem: no digit groups and no exponent shorthand (digitless-exponents.md § digitless). */

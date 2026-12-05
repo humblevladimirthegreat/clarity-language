@@ -71,6 +71,7 @@ export function slotString(slot: Slot): string {
   const parts: string[] = [];
   if (slot.letters?.length) parts.push(slot.letters.join("|"));
   if (slot.kind) parts.push(slot.kind);
+  if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
   if (slot.root) parts.push(`root ${slot.root}`);
   if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
   if (slot.set) parts.push(`{${slot.set}}`);
@@ -113,7 +114,8 @@ export function partnerString(p: Partner): string {
   if (p.count !== undefined) notes.push(`max ${p.count}`);
   if (p.whenEnding?.length) notes.push(`when -${p.whenEnding.join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${p.unlessEnding.join("|")}`);
-  if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}`);
+  if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
+  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}`);
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
   return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
 }

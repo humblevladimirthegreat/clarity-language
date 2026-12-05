@@ -204,6 +204,7 @@ export const grammar = {
         { letters: ["x"], set: "parser.JOIN_SERIES", root: "ao", endings: ["n"] },
         { letters: ["x"], set: "parser.JOIN_SERIES", root: "oe", endings: ["n"] },
       ],
+      slotsList: "rejected",
       status: "open",
       note: "No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.",
       advice: "For *and then*, use `xan`.",

@@ -167,13 +167,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
   { fromRows: "residue" },
   { fromRows: "notional" },
   { family: "occasion", seat: "body", order: "text" },
-  {
-    family: "binder",
-    seat: "body",
-    order: "text",
-    self: true,
-    text: [{ anchors: ["joins.md#everything-ua"], with: ["binder"] }],
-  },
+  { fromRows: "binder" },
 ];
 
 /** The profiles, each `{ fromRows }` place filled from its family row. */

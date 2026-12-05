@@ -217,6 +217,7 @@ export const grammar = {
       shape: "word",
       rejection: "retiredNotYet",
       slots: [{ letters: ["h"], root: "elo", notEndings: ["n"] }],
+      slotsList: "rejected",
       status: "closed",
       decision: "D-76",
       advice: "NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).",

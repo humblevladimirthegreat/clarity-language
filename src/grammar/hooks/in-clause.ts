@@ -133,14 +133,15 @@ export const grammar = {
       reject: ["ur bazozon zalazun vezuvel.", "zazozon vowurol ar bohahal.", "zazozon ur bazozon vowurol.", "xahom ur bazozon zalazun vezuvel.", "zazozon vowurol xam ur bazozon zalazun vezuvel."],
     },
     // A stacked hook on `-r` that is not a range hook (only `ae` is left), right after a phrase, with no verb before it
-    // and a verb after it. "Right after a phrase" is a predicate no field holds (the previous unit is not a hook or a
-    // linker); `beforeVerb` has no site yet. In a clause with no verb, the predicate stands for the verb.
+    // and a verb after it. The `beforeVerb` site (enforce-structure.ts) finds the verb test, with the predicate standing
+    // for the verb in a clause with no verb; *right after a phrase* is the `atOnly` condition on the word before.
     {
       id: "stackedPointBackBeforeVerb",
       shape: "placement",
       rejection: "stackedPointBackBeforeVerb",
       slots: [{ kind: "hook", vowels: ["ae"], endings: ["r"], job: ["resume"] }],
       at: ["beforeVerb"],
+      atOnly: { beforeVerb: { when: { side: "before", need: "required", adjacent: true, slot: { notKind: ["hook", "linker"] } } } },
       status: "open",
       note: "A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them.",
       advice: "Say it after the verb (`zazozon grazal vayebel aer.`).",
@@ -148,7 +149,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-resume", quote: "and no phrase on its left to pair with (it is not a same-role hook)" },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with no verb, the predicate stands for the verb" },
       ],
-      accept: ["zazozon grazal vayebel aer.", "zazozon vehohel ael behohel. zalazun vehohel aer."],
+      accept: ["zazozon grazal vayebel aer.", "zazozon vehohel ael behohel. zalazun vehohel aer.", "zazozon ul aer grazal vayebel."],
       reject: ["zazozon aer grazal vayebel.", "zazozon dodozel zalazun aer vayebel.", "zazozon dogozelx gragel aer grazal vayebel.", "zazozon gelazem aer gamezem.", "zazozon aer gamezem."],
     },
     // The job `span` (hook-jobs.ts `isSpanHook`): a hook with range vowels between two words with the same letter, not
@@ -201,22 +202,23 @@ export const grammar = {
       accept: ["zazozon {member} zahelan vezuvel."],
       reject: [],
     },
-    // A stacked hook on `-r` needs a word on each side with the same letter (`/w/` passed over), but for `ao`, `ae` and
-    // `ue` (`parser.STACKED_R_EXEMPT_VOWELS`), whose `-r` also points back. The parser checks it in the token walk.
+    // A stacked hook on `-r` needs a word on each side with the same letter (`/w/` passed over before the hook only),
+    // but for `ao`, `ae` and `ue` (`parser.STACKED_R_EXEMPT_VOWELS`), whose `-r` also points back. The parser checks it
+    // in the token walk.
     {
       id: "stackedHookResume",
       shape: "partner",
       rejection: "stackedHookResume",
       slots: [{ kind: "hook", vowels: ["oe", "ua", "uo"], endings: ["r"] }],
-      partner: { side: "both", need: "required", adjacent: true, skip: ["w"], agree: "letter", slot: {} },
+      partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "A range hook on `-r` stands for one member between two ends; with no word on a side it names no range, and `oe`, `ua` and `uo` on `-r` have no point-back reading.",
       cite: [
         { anchor: "ranges.md#ranges", quote: "A range hook on `-r` always has a word on each side." },
         { anchor: "ranges.md#ranges", quote: "With nothing on its right, a hook such as `uer` is the [point-back hook](in-clause-hooks.md#hook-resume) *through there*" },
       ],
-      accept: ["zazozon oer zahelan vezuvel.", "zazozon vowurol uer."],
-      reject: ["oer zalazun vezuvel.", "zazozon oer vezuvel.", "zazozon vowurol oer."],
+      accept: ["zazozon oer zahelan vezuvel.", "zazozon vowurol uer.", "zazozon wemem oer zahelan vezuvel."],
+      reject: ["oer zalazun vezuvel.", "zazozon oer vezuvel.", "zazozon vowurol oer.", "zazozon oer wemem zahelan vezuvel."],
     },
     // The two number ends of a range share one line (`parser.SPAN_ENDPOINT_KIND` by marker); a non-number end pairs
     // with any number.

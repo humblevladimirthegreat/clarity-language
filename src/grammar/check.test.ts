@@ -241,12 +241,50 @@ describe("grammar row fields", () => {
     ]);
   });
 
+  it("reads a slot's notKind against WORD_KINDS, with a kind at least and not the slot's own kind", () => {
+    const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
+    assert.deepEqual(slotted({ notKind: ["hook", "linker"] }), []);
+    assert.deepEqual(slotted({ kind: "standIn", notKind: ["linker"] }), []);
+    assert.deepEqual(slotted({ notKind: ["particle"] }), ["partner slot notKind particle is not in WORD_KINDS"]);
+    assert.deepEqual(slotted({ notKind: [] }), ["partner slot notKind names no kind; omit it"]);
+    assert.deepEqual(slotted({ kind: "hook", notKind: ["hook"] }), ["partner slot kind hook is also in its notKind"]);
+  });
+
   it("keeps at on a placement or partner row, notAt on a row that runs anywhere, and atOnly to the row's positions", () => {
     assert.deepEqual(fieldsOf({ ...base, at: ["turn"] }), ["at, notAt and atOnly go on a placement or partner row, not shape word"]);
     assert.deepEqual(fieldsOf({ ...partner, at: [] }), ["at names no position; omit it for anywhere"]);
     assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], notAt: ["afterJoin"] }), ["notAt goes on a row that runs anywhere (no at, or at with anywhere)"]);
     assert.deepEqual(fieldsOf({ ...partner, notAt: ["anywhere"] }), ["notAt names a position, not anywhere"]);
     assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], atOnly: { afterJoin: { run: {} } } }), ["atOnly afterJoin is not one of the row's at"]);
+    const when = { side: "before", need: "forbidden", adjacent: true, slot: { kind: "hook" } } as const;
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when } } }), []);
+    const loose = "atOnly clauseEnd when is an adjacent partner, required or forbidden";
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, adjacent: false } } } }), [loose]);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, need: "optional" } } } }), [loose]);
+  });
+
+  it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
+    const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
+    const after: ConstructionRow = {
+      ...partner,
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
+    };
+    assert.deepEqual(fieldsOf(sides), []);
+    assert.deepEqual(fieldsOf(after), []);
+    const skipSide = "partner skipSide goes on a row's both-sides partner with skip";
+    const except = "partner except goes on a row's adjacent partner after the word, required or forbidden, with no scope";
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, skip: undefined } }), [skipSide]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, skipSide: "after" } }), [skipSide]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, scope: "unitList" } }), [except]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, need: "optional" } }), [except]);
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: after.partner!.except } }), [except]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, except: [] } }), ["partner except names no pair; omit it"]);
+    const when = { ...after.partner!, slot: { letters: ["b" as const] } };
+    assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
+      "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",
+    ]);
+    const bad = { ...after, partner: { ...after.partner!, except: [{ host: { kind: "particle" }, partner: {} }] } } as unknown as ConstructionRow;
+    assert.deepEqual(fieldsOf(bad), ["partner except host kind particle is not in WORD_KINDS"]);
   });
 
   it("holds a site to an anchor of its page, and keeps a site and advice for an open or closed row", () => {
@@ -256,6 +294,19 @@ describe("grammar row fields", () => {
       check({ ...base, site: "fixture.md#ends", advice: "Write a period." }).findings.map((f) => f.message),
       ["advice goes on an open or closed row, not status allowed", "site goes on an open or closed row, not status allowed"],
     );
+  });
+
+  it("requires slotsList on a word row with a rejection, slots and no predicate, and refuses it on any other row", () => {
+    const listed: ConstructionRow = { ...open, rejection: "sentenceEndMark", slots: [{ letters: ["h"] }] };
+    const need = "a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected";
+    const refuse = "slotsList goes only on a word row with a rejection, slots and no predicate";
+    assert.deepEqual(fieldsOf(listed), [need]);
+    assert.deepEqual(fieldsOf({ ...listed, slotsList: "allowed" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected", predicate: "isNonHostSeam" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...listed, slots: [], slotsList: "allowed" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...open, slots: [{ letters: ["h"] }], slotsList: "allowed" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...partner, slots: [{ letters: ["h"] }], rejection: "sentenceEndMark", slotsList: "rejected" }), [refuse]);
   });
 });
 

@@ -114,9 +114,9 @@ export type Scope = (typeof SCOPES)[number];
 /**
  * The kinds of word a slot may name where no letter or set says it (a closed list): `hook` any hook form (a vowel
  * part and an ending `l`, `m`, `n` or `r`), with a job row or not; `act` the sentence's act word; `standIn` a stand-in
- * (its series is the slot's `root`).
+ * (its series is the slot's `root`); `linker` an `/x/` linker (a content root, a topic compound, or a numbered point).
  */
-export const WORD_KINDS = ["hook", "act", "standIn"] as const;
+export const WORD_KINDS = ["hook", "act", "standIn", "linker"] as const;
 export type WordKind = (typeof WORD_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */
@@ -128,12 +128,17 @@ export type Slot = {
   set?: SetName;
   /** The word's root, or its join series / vowel, where the set is not enough. */
   root?: string;
-  /** A seam the word carries (`x` holder seam, `th` reach seam). */
+  /**
+   * A seam the word carries (`x` holder seam, `th` reach seam), or a hooked join's seam by its hook's ending (`rx` in
+   * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
+   */
   seam?: string;
   /** A number body inside the word (a numeric prefix's body before its `x`). */
   body?: NumberBody;
   /** The kind of word, where no letter or set says it ({@link WORD_KINDS}): `{ kind: "hook", endings: ["n"] }` is the `-n` hooks. */
   kind?: WordKind;
+  /** The word is of none of these kinds ({@link WORD_KINDS}): `{ notKind: ["hook", "linker"] }` is any word but a hook or a linker. */
+  notKind?: WordKind[];
   /** A hook's vowel part (`ae`, `oe`), apart from its ending: one of these. */
   vowels?: string[];
   /** The hook's job (the hook-job pass gives it): one of these. A position names a site only, so a rule on a job says it here. */
@@ -199,6 +204,10 @@ export type Partner = {
   scope?: Scope;
   /** Words with these letters between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
   skip?: Letter[];
+  /** With `side: "both"` and `skip`: the letters are passed over on this side only (on the other, the partner is the next word). */
+  skipSide?: "before" | "after";
+  /** Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner` does (`ul` + `barl`). */
+  except?: { host: Slot; partner: Slot }[];
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
 };
@@ -342,6 +351,12 @@ export type ConstructionRow = {
   rejection?: RejectionId;
   /** The word or words the row is about. */
   slots?: Slot[];
+  /**
+   * Which way the slots read, on a `word` row with a `rejection`, slots and no `predicate` (required there, and on no
+   * other row): `allowed`, the slots name what the word may be, and the rejection is raised when none picks it out;
+   * `rejected`, the slots name the words the row rejects, and the rejection is raised when one picks it out.
+   */
+  slotsList?: "allowed" | "rejected";
   /**
    * The row stands for one row per member of the set its first set-naming slot names (`expandRows`, expand.ts): the
    * member row has the id `<id>.<member>`, the member as the slot's `root`, the member's job for `reads.job:
