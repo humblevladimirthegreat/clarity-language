@@ -6,10 +6,14 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #reach-vowels: 5 construction homes, 2 rejections, 1 slot rule, 1 interpreter row, 1 interpreter class
-- #reach-relative: 2 construction homes
-- #reach-type: 1 construction home
-- #reach-stacks: 12 construction homes
+- #how-far-a-label-reaches: 1 grammar row cite (src/grammar/)
+- #reach-vowels: 5 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class, 15 grammar row cites (src/grammar/)
+- #reach-occasion: 1 grammar row cite (src/grammar/)
+- #reach-occupation: 2 grammar row cites (src/grammar/)
+- #reach-relative: 2 construction homes, 5 grammar row cites (src/grammar/)
+- #reach-type: 1 construction home, 3 grammar row cites (src/grammar/)
+- #reach-role: 4 grammar row cites (src/grammar/)
+- #reach-stacks: 12 construction homes, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-seams.md
 -->
 
@@ -19,6 +23,41 @@ English *Alazun is angry* can mean one outburst or the kind of person Alazun is,
 
 ### Four reach vowels {#reach-vowels}
 <!-- Agent summary: reach vowel = how much of a person's scenes a label covers. Shape: root + mid-word `th` + reach vowel + ending (`onumul` → `onumuthul`); the word keeps its role letter. Biggest to smallest: `tha` a type across scenes, `tho` a practiced role, `the` this pair (one relationship), `thu` this episode. `zalazun gonumuthul.` = angry this time; `zalazun gonumuthal.` = an angry type; no reach vowel (`zalazun gonumul.`) says nothing about reach, so add one only when the reach matters. Goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, `/h/`, on a content root; the seam labels what the word says: the quality on `/ɡ/`, the act on a verb, how far the manner reaches on `/h/` (`hadurothul` = hastily, this time), and on a noun how far the noun's label holds of the thing (`zodozethul` = a dog, this time, acting as one; an act root names the act at that reach, `zenumuthal` = misstating as a type). None on a special pronoun with `-n`; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w` and takes no `th` seam after its stem (`gwozeduyol` = is a teacher). `the`: the other party on `bl-` right after the word, on `/ɡ/`, `/h/`, `/v/`; a verb's recipient stays plain `/b/`; on a noun `the` stands alone; no `bl-` word → party unstated. When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word (`zalazun wanurul wal gwozeduyol.`); on `/h/` it limits the whole sentence. `hual` / `wual` = at every time; `tha` = that type across scenes, exceptions possible. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 7 (src/grammar/predication/reach.ts)
+form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row word.xFamily.scope | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reads: label | key xFamily:scope
+  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
+  accept: zalazun gonumuthul.
+row scope.vowel.a | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-type, label-seams.md#reach-type
+  accept: zalazun gonumuthal.
+row scope.vowel.e | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-relative, label-seams.md#reach-relative, label-seams.md#reach-relative
+  accept: zazozon gulayethem blalazun.
+row scope.vowel.o | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-occupation, label-seams.md#reach-occupation
+  accept: zazozon venumuthol.
+row scope.vowel.u | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-occasion
+  accept: zalazun gonumuthul.
+row labelReachSlot | word | allowed | rejects labelReachSlot
+  slot: g|z|d|b|v|h
+  accept: zalazun gonumuthul.
+  reject: zalazun vowurol wowurothul.
+row reserved.labelReachSlot | word | open | rejects labelReachSlot
+  slot: w|th|x|y root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  predicate: enforceWord (kept as code)
+  note: Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the `th` spot is the sake's own stance.
+  advice: Put the reach on the content word it labels (`gonumuthul`).
+  reject: wowurothul
+-->
 
 The reach vowel says how much of a person's scenes a label such as *angry* covers, where a scene is one situation the person is in. From biggest to smallest, a label can cover a type across scenes, a practiced role, one relationship, or this episode. The vowel goes inside the word, after the root and a mid-word `th` and before the ending, so `onumul` *angry* with the vowel `u` is `onumuthul`. The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb.
 
@@ -105,6 +144,18 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 **Compare with:** *usually* / *often* is a [restrictor](restrictors.md) (`huam`, `war`): it says on which occasions the claim holds.
 
 #### This pair (`the`) {#reach-relative}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/predication/reach.ts)
+form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row role.scope.e | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-role
+  accept: zazozon gwezeduyol blalazun.
+row sentence.vpCoordPart.B | placement | allowed
+  slot: b
+  at: hosted
+  accept: zazozon venumuthel blalazun.
+-->
 
 `the` says the label holds in one relationship: toward one other party. Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike.
 
@@ -135,6 +186,14 @@ On a noun, `the` stands alone. To name the party, say the label on `/ɡ/` instea
 On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*.
 
 #### Type across scenes (`tha`) {#reach-type}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/predication/reach.ts)
+form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row role.scope.a | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-role
+  accept: zwazeduyol veruvol.
+-->
 
 `tha` says you're treating someone as that type across scenes.
 
@@ -155,6 +214,18 @@ On a verb, the type is someone who does that act. That is the type-claim, which 
 On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `zwazeduyol` is *a teacher type*.
 
 #### On a role compound {#reach-role}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/predication/reach.ts)
+form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row reserved.labelReachStem | predicate | open | rejects labelReachStem
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS} -n
+  predicate: enforceWord (kept as code)
+  note: A special pronoun is neither an event nor a label.
+  advice: Put the reach on a content word.
+  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
+  accept: zuwethul vowurol.
+  reject: zuwethun gelazem.
+-->
 
 A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`. There they set the reach of the role, where a `th` seam on a verb sets the reach of the act. From the narrowest: `gwuzeduyol` is *is one who teaches (this time)*, `gwezeduyol blalazun` *is a teacher to Alazun*, `gwozeduyol` *is a teacher*, and `zwazeduyol` *a teacher type*.
 
@@ -170,6 +241,49 @@ A role word takes no `th` seam after its stem: its reach is written once, at the
 
 ### Stacked reach {#reach-stacks}
 <!-- Agent summary: two reach vowels in a pair, the same pairs joins and extra-noun hooks use; each pair has its own meaning, never first vowel's meaning + second's. `u` pairs read like a join's *everything but* (`u` = every scene, second vowel = the one set aside): `thua` a type except this episode; `thue` a type except this pair (party on `bl-`, as with `the`); `thuo` as themselves, not in the role (off duty; never refusing the role or *fake teacher*; to deny the label put `gul` after it). The other pairs read like the extra-noun hooks: `thae` (`ae` over) the situation, not the person (a `bl-` word = the situation the label belongs to, no cause claimed; none → the scene at hand); `thao` (`ao` using) using the role for a purpose; `thoe` (`oe` toward) becoming. On a role compound the same pairs go after `w` (`gwoezeduyol` = is becoming a teacher). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 12 (src/grammar/predication/reach.ts)
+form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row scope.vowel.ae | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks
+  accept: zalazun gonumuthael.
+row scope.vowel.ao | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon venumuthaol.
+row scope.vowel.oe | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zalazun venumuthoel.
+row scope.vowel.ua | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon venumuthual.
+row scope.vowel.ue | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: label-seams.md#reach-stacks
+  accept: zazozon gonumuthuel blalazun.
+row scope.vowel.uo | word | allowed
+  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zuwen vezuyothuol bawan.
+row role.scope.ae | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon gwaezeduyol.
+row role.scope.ao | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zuwen gwaozeduyol.
+row role.scope.oe | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zalazun gwoezeduyol.
+row role.scope.ua | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zwuazeduyol veruvol.
+row role.scope.ue | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon gwuezeduyol blalazun.
+row role.scope.uo | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  accept: zazozon gwuozeduyol.
+-->
 
 The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. Each pair has its own meaning: don't read it as the first vowel's meaning followed by the second's.
 

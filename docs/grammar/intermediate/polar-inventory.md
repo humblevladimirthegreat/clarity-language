@@ -6,9 +6,16 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #the-six-polar-words: 1 construction home, 3 closed words
-- #polar-endings: 9 closed words
-- #check-backs: 1 rejection
+- #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
+- #the-six-polar-words: 1 construction home, 3 closed words, 5 grammar row cites (src/grammar/)
+- #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
+- #answer-command: 6 grammar row cites (src/grammar/)
+- #check-backs: 1 rejection, 1 grammar row cite (src/grammar/)
+- #confirming-a-negative: 1 grammar row cite (src/grammar/)
+- #yes-no-with-single-item-standalone: 4 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- polar-inventory.md
 -->
 
@@ -18,6 +25,13 @@ This page completes the short answer words. Six polar words let you agree, deny,
 
 ### The six polar words {#the-six-polar-words}
 <!-- Agent summary: six polar words = `y` + two vowels + ending. First vowel = family: `u` not, `a` add, `o` pass; second = what you answer: `o` the claim or the order, `e` this option, `a` the question's own premise; the three `u` words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; with it you judge the question, you don't refuse to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l` firm, `-m` soft, `-r` for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e` words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`). Placement: alone (`yaol.`), before a body (`yaol zazozon vowurol.`), or as a check-back in the next turn; after polar word + body continue with `/x/`; a second polar word only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/questions/polar.ts)
+form fuller = (no English: a parser set member) | no job | set parser.POLAR_CONSTRUCTIONS
+row polar.fuller | word | allowed
+  slot: root fuller {parser.POLAR_CONSTRUCTIONS}
+  accept: yuel.
+-->
 
 English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*.
 
@@ -229,6 +243,19 @@ A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol
 
 ### Check-backs: asking for an answer {#check-backs}
 <!-- Agent summary: check-back = `yel` + a polar word as a turn of its own, after your sentence and its period; it asks the listener for that answer, so name the answer you want to make easy to give. After a claim: `yel yaol.` *…, right?* (leans toward agreement), `yel yuol.` *…, or am I wrong?* (invites a correction), `yel yaor.` *…, can we go with that for now?* After a request or a suggestion: `yel yael.` *…, okay?* / *…, deal?*, `yel yuel.` *…, or would you rather not?* After a question: `yel yoem.` *…, or would you rather not say?* Soft `yem` asks more gently (`yem yael.` *…, if that's okay?*); the other polar words and endings make check-backs the same way. After two stacked act words the check-back asks about the first, the real act: `yol yem vowurol zawan. yel yael.` is an order; `yom vowurol zawan. yel yael.` is a real request the listener may turn down. Polar word alone (`yael.`) = the answer itself; `yel` first = asks for that answer. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/questions/polar.ts)
+form fuller = (no English: a parser set member) | no job | set parser.POLAR_CONSTRUCTIONS
+form starter = (no English: a parser set member) | no job | set parser.POLAR_CONSTRUCTIONS
+row checkBackBody | predicate | open | rejects checkBackBody
+  slot: {parser.POLAR_CONSTRUCTIONS}
+  predicate: diagnoseParseError (kept as code)
+  note: The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.
+  advice: End the check-back with a period (`zazozon vowurol. yol yael.`).
+  also cites: polar-inventory.md#yes-no-and-not-that, questions.md#polar-particle
+  accept: zazozon vowurol. yel yaol.
+  reject: yol yael zazozon vowurol.
+-->
 
 English adds a short tag to ask for an answer: *…, right?*, *…, okay?*, *…, or am I wrong?* Beginner closed a claim with the check-back `yel yaol.` (*…, right?*). Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own. The check-back asks the listener for that answer. Naming an answer makes it easy to give, so pick the one you want to make easy.
 

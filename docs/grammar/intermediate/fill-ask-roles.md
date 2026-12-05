@@ -5,6 +5,10 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+Sections named by data:
+- #who-which-and-any: 1 grammar row cite (src/grammar/)
+- #blank-in-dependent: 4 grammar row cites (src/grammar/)
+- #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- fill-ask-roles.md
 -->
 

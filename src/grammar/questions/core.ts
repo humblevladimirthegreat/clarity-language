@@ -1,0 +1,223 @@
+// The rows of questions.md but its Polar particle H3 (the questions family): asking, fill-ask blanks and question tone; what the engines do today (filled in P2 of
+// grammar-tables-predication-questions).
+//
+// The question type (`AskRecord.kind`, resolve.ts `resolveVisitor`) and the answer link (`fillAnswers`, resolve.ts) are
+// read off the whole utterance and the one before it, which no position states (`turn` is not sited, and *right after
+// the question* is a site between two sentences): their rows name the function. The three citation rejections run only
+// after the grammar has failed (`enforceCitationSentences`, `enforceResult`, enforce.ts), so they stay predicates
+// (run-state R3, Fields).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/questions/core.ts",
+  constructions: [
+    // ---- Ask (`yel` / `yem`) ----
+    // Every utterance gets a question type; one with no question act word gets `none` (`resolveVisitor`, resolve.ts),
+    // which the reader skips (read.ts `readParse`).
+    {
+      id: "ask.none",
+      shape: "predicate",
+      predicate: "resolveVisitor",
+      reads: { class: "structure", classKey: "ask:none" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#question", quote: "Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement." },
+      ],
+      accept: ["zazozon vowurol.", "yal zazozon vowurol.", "yol vowurol."],
+      reject: [],
+      differ: [["zazozon vowurol.", "yel zazozon vowurol."]],
+    },
+    // The soft ending on any act word (`construction-trace.ts`: `-m` adds `force.soft` beside `force.<series>`). The four
+    // `force.<series>` rows are speech/turns.ts's.
+    {
+      id: "force.soft",
+      shape: "word",
+      slots: [{ letters: ["y"], kind: "act", endings: ["m"] }],
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#question", quote: "Soft **`yem`** asks the same question more gently: wondering rather than pressing for an answer." },
+      ],
+      accept: ["yem zazozon vowurol.", "yam zazozon vowurol.", "yem zalazun vezuvel."],
+      reject: [],
+      differ: [["yem zazozon vowurol.", "yel zazozon vowurol."]],
+    },
+    // `yel` or `yem` with no body (`addReadingConstructions`, construction-trace.ts: `yel` / `yem` only, not `yer`).
+    {
+      id: "reading.bareQuestion",
+      shape: "placement",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "e", endings: ["l", "m"] }, min: 1, max: 1 },
+          { name: "body", rest: true, min: 0, max: 0 },
+        ],
+      },
+      reads: { class: "frame:force", classKey: "reading:bareQuestion" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#question", quote: "With no body at all, the question is about what was just said." },
+        { anchor: "questions.md#question", quote: "`yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*" },
+      ],
+      accept: ["yel.", "yem."],
+      reject: [],
+      differ: [["yel.", "yel zazozon vowurol."]],
+    },
+
+    // ---- Fill-ask: the reply ----
+    // The reply right after a fill-ask question fills its blank (`fillAnswers`, resolve.ts): a one-noun citation, or a
+    // sentence whose lettered words match the blanks. A reply opening with an act word other than a statement word, a
+    // linker, or one after a goodbye fills nothing.
+    {
+      id: "link.answer",
+      shape: "predicate",
+      predicate: "fillAnswers",
+      reads: { class: "link", classKey: "answer:answer" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#fill-ask", quote: "Only the one right after the question fills the blank, whoever says it." },
+        { anchor: "questions.md#fill-ask", quote: "If the blank asks who or what (`zar` or `dar`) and the reply is one noun, not a full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it." },
+        { anchor: "questions.md#fill-ask", quote: "That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open." },
+        { anchor: "questions.md#fill-ask", quote: "A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank." },
+      ],
+      accept: ["yel zar vowurol. azozon.", "yel zar vowurol. yal azozon.", "yel zar dar vayebel. zazozon dodozel.", "yel zar vowurol. yul azozon."],
+      reject: [],
+    },
+    // A verbless reply whose lettered words fill the question's blanks (`addReadingConstructions`, construction-trace.ts:
+    // a short reply with a `sameRole` answer). The one-noun citation answer is `link.answer`'s alone. *Right after the
+    // question* has no position (run-state R3, Fields).
+    {
+      id: "reading.blankAnswer",
+      shape: "placement",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "statement", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "a" }, min: 0, max: 1 },
+          { name: "fillers", rest: true, min: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "reading:blankAnswer" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },
+        { anchor: "questions.md#fill-ask", quote: "It's a short reply: a sentence that only fills the blank." },
+        { anchor: "questions.md#fill-all", quote: "It's a short reply, a sentence that only fills blanks, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does." },
+      ],
+      accept: ["yel zar dar vayebel. zazozon dodozel.", "yel zar vowurol. zazozon zahelan zal.", "yel bar zazozon vezuyol. balazun bahelan bal."],
+      reject: [],
+    },
+
+    // ---- Question tone (`?`) ----
+    {
+      id: "tone.mark.unsure",
+      shape: "word",
+      reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#question-tone", quote: "The tone mark `?` shows the raised voice of a question in writing." },
+        { anchor: "questions.md#question-tone", quote: "You never need it, because the act word `yel` or `yem` already makes the sentence a question." },
+      ],
+      accept: ["yel ? zazozon vowurol.", "yel ?zar vowurol."],
+      reject: [],
+    },
+    // A mark attached to a word colors that word (`enforceTones`, enforce-word.ts).
+    {
+      id: "tone.scope.word",
+      shape: "word",
+      reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
+      ],
+      accept: ["yel ?zar vowurol.", "yel ?zazozon vowurol."],
+      reject: [],
+    },
+    // A free-standing mark colors the rest of the sentence (`enforceTones`, enforce-word.ts).
+    {
+      id: "tone.scope.rest",
+      shape: "word",
+      reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." },
+      ],
+      accept: ["yel ? zazozon vowurol.", "yem ? zazozon vowurol."],
+      reject: [],
+    },
+
+    // ---- reservations: citations (`enforceCitationSentences` and `enforceResult`, enforce.ts) ----
+    {
+      id: "citationInClause",
+      shape: "predicate",
+      rejection: "citationInClause",
+      predicate: "enforceCitationSentences",
+      status: "closed",
+      decision: "D-65",
+      advice: "A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`).",
+      cite: [
+        { anchor: "questions.md#fill-ask", quote: "A full-sentence answer uses ordinary role letters." },
+      ],
+      accept: ["azozon.", "alon golowon.", "yal azozon.", "yel azozon.", "yul azozon.", "yalazun azozon."],
+      reject: ["zazozon vowurol azozol."],
+    },
+    {
+      id: "citationFragmentOnePhrase",
+      shape: "predicate",
+      rejection: "citationFragmentOnePhrase",
+      predicate: "enforceCitationSentences",
+      status: "closed",
+      decision: "D-65",
+      advice: "A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`).",
+      cite: [
+        { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },
+        { anchor: "questions.md#fill-ask", quote: "Without the letters, two bare words could be a list, a name, or two separate answers." },
+      ],
+      accept: ["azozon.", "alon golowon.", "yel zar vowurol. zazozon zahelan zal."],
+      reject: ["azozon ewem ahelan.", "azozon ahelan al.", "azozon odozel."],
+    },
+    // A turn of one citation opens with `yal`, `yel`, `yul` (and their soft and for-now forms) or a call; not `yol`.
+    {
+      id: "citationTurn",
+      shape: "predicate",
+      rejection: "citationTurn",
+      predicate: "enforceResult",
+      status: "open",
+      note: "A request needs one action, and a bare noun does not name it.",
+      advice: "Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`.",
+      cite: [
+        { anchor: "questions.md#fill-ask", quote: "The command word `yol` doesn't open a turn of one citation." },
+        { anchor: "questions.md#fill-ask", quote: "A call can open the turn too, with no act word after it: `yalazun azozon.` is a reply addressed to Alazun, read like `yalazun yal azozon.`" },
+      ],
+      accept: ["yal azozon.", "yel azozon.", "yul azozon.", "yalazun azozon.", "yol vowurol."],
+      reject: ["yol azozon."],
+    },
+  ],
+  prose: {
+    judged: ["questions.md"],
+    noise: [
+      { anchor: "questions.md#questions", quote: "You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fill-ask).", why: "*no* names an answer; an overview of the page" },
+      { anchor: "questions.md#questions", quote: "After a *yes* / *no* question, you can answer with a short *yes* / *no* / *sure* word (a polar particle).", why: "*no* names an answer; an overview of the page" },
+      { anchor: "questions.md#question", quote: "When the body names every person and action, the reply you're asking for is *yes* or *no*.", why: "what reply a question expects; *no* names an answer and no form is ruled out" },
+      { anchor: "questions.md#question", quote: "A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *nothing happened*, still asks for *yes* or *no*.", why: "`zal` and `xal` end in `-l`, so they are no blank (the blank is join `-r`, `ask:fillAsk`); `yel zal vowurol.` parses as `z-none`; no form is ruled out" },
+      { anchor: "questions.md#fill-ask", quote: "Sometimes you don't want *yes* or *no*: you want the other person to name someone or something (*who?*, *what?*, *do what?*, *what happened?*).", why: "*no* names an answer; an introduction" },
+      { anchor: "questions.md#fill-ask", quote: "Compare `yel zazozon vowurol.` in the section above, which names the walker and asks for *yes* or *no*.", why: "*no* names an answer; a contrast of readings" },
+      { anchor: "questions.md#fill-ask", quote: "Every blank so far has the join vowel `a` and asks *who* or *what*.", why: "a summary of the examples above; no form is ruled out" },
+      { anchor: "questions.md#fill-ask", quote: "**Compare with:** a blank isn't the only word that ends in `-r`.", why: "a contrast of resume `-r` with the blank; no form is ruled out" },
+      { anchor: "questions.md#fill-ask", quote: "Pointing back at someone already named uses resume `-r` on a whole stem or a role pointer ([pronouns](pronouns.md)), and a fill-ask uses only the join `-r`.", why: "tells the blank from a resume or a pointer by spelling; their rows are pronouns.md's and no form is ruled out here" },
+      { anchor: "questions.md#fill-ask", quote: "A join word has no stem, only its role letter, its join vowel or vowels, and its ending: `zar` is `z`, `a`, `r`.", why: "how a join word is spelled (joins.md's rows); no form is ruled out here" },
+      { anchor: "questions.md#fill-all", quote: "To ask only about people, put the kind before the blank: `yel zeyel zarx vowurol.` is *Which people walk?*", why: "*only* is about the meaning (people, not things); no form is ruled out" },
+      { anchor: "questions.md#fill-all", quote: "If only one role is unknown, put join `-r` only there.", why: "one blank asks about one role; the known word is an ordinary `-l` / `-m` word and no form is ruled out" },
+      { anchor: "questions.md#embedded-whether", quote: "English *whether* reports a yes/no question inside a statement (*Azozon sees whether Alazun walks*).", why: "*no* names an answer; English grammar" },
+      { anchor: "questions.md#embedded-whether", quote: "After `derl`, the same two words follow with no `yel`.", why: "a reported question with no act word inside the clause; the rule is `turnMidSentence` (speech's) and no form is ruled out here" },
+      { anchor: "questions.md#beginner-english-to-ageben", quote: "The call opens the reply turn; no act word follows it.", why: "the reading of a practice answer (`citationTurn` accepts `yalazun azozon.`); no form is ruled out" },
+      { anchor: "questions.md#beginner-pick-one", quote: "*No.*", why: "a practice gloss" },
+      { anchor: "questions.md#beginner-pick-one", quote: "y-no", why: "a practice gloss" },
+    ],
+    pending: [
+      { anchor: "questions.md#fill-ask", quote: "Leave no join `-r` in the answer, because that `-r` was the blank.", why: "the engine accepts a join `-r` reply (`yel zar vowurol. zar.` parses as `z-something`) (run-state R3, Differences)" },
+      { anchor: "questions.md#fill-all", quote: "To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first.", why: "the engine accepts a blank after a known word (`yel zazozon dar vayebel.`) (run-state R3, Differences)" },
+    ],
+  },
+} satisfies GrammarFile;

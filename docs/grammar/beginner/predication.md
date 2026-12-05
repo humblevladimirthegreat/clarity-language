@@ -4,9 +4,13 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #property-is-adj: 1 rejection
-- #existence: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 canonical choice
-- #identity: 1 construction home, 1 overlay row, 2 interpreter rows, 2 interpreter classes
+- #property-is-adj: 1 rejection, 4 grammar row cites (src/grammar/)
+- #classification: 2 grammar row cites (src/grammar/)
+- #in-progress: 2 grammar row cites (src/grammar/)
+- #existence: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #identity: 1 construction home, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md
 -->
 
@@ -18,6 +22,16 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
 <!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* takes a closing `gal` (joins.md). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/predication/core.ts)
+row predicateAfterVerb | predicate | closed | rejects predicateAfterVerb
+  slot: g
+  predicate: enforceVerbPredicate (kept as code)
+  decision: D-33
+  advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
+  accept: zalazun gadamul. zalazur vudurul.
+  reject: zalazun vudurul gadamul.
+-->
 
 To say someone *is* a quality (*Azozon is challenging*), say the noun and then the quality on `/ɡ/`. It's the pair you already write for *a blue dog*, and you add nothing to it: there's no verb and no separate *is*. The `/ɡ/` word is the piece English would put after *is*.
 
@@ -135,6 +149,22 @@ Only a sense that is an event has this meaning. A thing root stays a kind (`godo
 
 ### Existence (`vuzuvem`) {#existence}
 <!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m` = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`) or resumed noun (`-r`) is already known (`zodozer gelazem.` = the dog is big). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/predication/core.ts)
+form uzuve = (no English) | no job | no inventory row
+row reading.existence | word | allowed
+  slot: v root uzuve -m
+  reads: structure | key reading:existence
+  also cites: predication.md#existence, predication.md#existence, predication.md#existence
+  accept: zodozel vuzuvem.
+  reject: zodozel. (shortReplyNoSentence)
+row reserved.feelingNounNoVerb | predicate | open | rejects feelingNounNoVerb
+  predicate: enforceVerbless (kept as code)
+  note: No claim and no short reply.
+  advice: Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`
+  accept: zalazun vuzuvem thudathumum.
+  reject: zalazun thudathumum.
+-->
 
 To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It's the root `uzuve` *stand* with the abstract ending `-m`, so its sense is *presence*: the thing is there.
 
@@ -174,6 +204,33 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me). A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/predication/core.ts)
+form gorel = IDENTITY | no job | set overlay.identity
+row sentence.unit.predicate | placement | allowed
+  template: [clause] subject:z predicate:g
+  reads: structure | key unit:predicate
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence
+  accept: zazozon gebayol.
+row overlay.orel.g | word | allowed
+  slot: g {overlay.identity}
+  reads: structure | key overlay:identity:g
+  also cites: predication.md#identity, predication.md#identity
+  accept: zalazun gorel blazozon.
+row reserved.identityEnding | word | closed
+  decision: D-33
+  advice: Write `gorel` (or `gorem` for basically the same).
+  no spelling: the rule rejects a shape, so the row has no witness
+row reserved.identityPlural | word | open
+  note: No guessable reading (*the same as a group*?).
+  advice: On a joined subject plain `gorel` already compares the members.
+  no spelling: the rule rejects a shape, so the row has no witness
+row reserved.identityLabelLetter | word | open
+  note: The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
+  advice: Put the second label on `bl-` (`zalazun gorel blazozon.`).
+  accept: zalazun gorel blazozon.
+  reject: zalazun gorel zazozon. (joinlessRun)
+-->
 
 When two names pick out the same person or thing (*Alazun is Azozon*), you aren't putting Alazun in a kind: you're saying the two labels match, and they are one individual. This is called **identity**.
 

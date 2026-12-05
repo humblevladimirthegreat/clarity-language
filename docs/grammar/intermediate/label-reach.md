@@ -6,7 +6,11 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #identity-endings: 1 rejection
+- #how-a-label-holds: 1 grammar row cite (src/grammar/)
+- #how-firmly-a-kind-holds: 6 grammar row cites (src/grammar/)
+- #identity-endings: 1 rejection, 3 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-reach.md
 -->
 
@@ -73,6 +77,18 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 
 ### The same, or basically the same {#identity-endings}
 <!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed. `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same; bare `gorem` with no `bl-` label is not a sentence. Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/predication/core.ts)
+form ore = (no English) | no job | no inventory row
+row reserved.looseIdentityNoLabel | predicate | open | rejects looseIdentityNoLabel
+  slot: g root ore -m
+  predicate: enforceLooseIdentity (kept as code)
+  note: A loose match needs the other side to match; *the same as each other* would have to guess it.
+  advice: Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).
+  also cites: label-reach.md#identity-endings
+  accept: zalazun gorem blazozon.
+  reject: zalazun gorem.
+-->
 
 To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l` you stand behind it: the two names pick out one person. With the ending `-m` instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
 

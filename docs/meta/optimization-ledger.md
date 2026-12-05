@@ -30,9 +30,9 @@ the user sets queued or dismissed. Notified is none until the first notice.
 ### tests-run-twice-at-phase-end
 
 - **Cause:** at each phase end the conductor runs `npm test` and then `npm run verify -- --allow-generate`, which runs the same suite again as its `test` job; `tips-from_grammar-tables-knowing-frames.md` measured it too (4.8 min) but did not propose a fix, calling it a deliberate trade-off
-- **Estimate:** about 3.7 to 6.8 critical-path minutes per run, 4 retros, about 23 critical-path minutes in total
+- **Estimate:** about 3.7 to 6.8 critical-path minutes per run, 5 retros, about 28 critical-path minutes in total
 - **Fix size:** small, `conducting.md` *Commits* step 6 and *Running with workers* step 11, and `.claude/agents/conductor.md`; it removes a step, so it is for the user
-- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`
+- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`, `tips-from_grammar-tables-predication-questions.md`
 - **Notified:** none
 - **Status:** open
 
@@ -103,6 +103,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
   - grammar-tables-speech-dependents 2026-12-04: not exercised, no rows unit spent its cap reading engine code: all 8 had written by call 33.
   - grammar-tables-compounds-pronouns 2026-12-04: not exercised, R1 to R5 first wrote at calls 24 to 37, and their early reads were the row schema and `judged` handling, not engine sites. The P2 and P3 notes carried probe output.
+  - grammar-tables-predication-questions 2026-12-05: not exercised, no `probe` warning on the 7 brief summary lines (P2, P3), and no rows unit ran out its cap (R1 to R5 finished in 39 to 51 calls)
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -119,6 +120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
   - grammar-tables-speech-dependents 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no `for`, `while` or `pgrep` wait loop in the 22 transcripts.
   - grammar-tables-compounds-pronouns 2026-12-04: not exercised, 0 `guard-wait-loop` fires.
+  - grammar-tables-predication-questions 2026-12-05: not exercised, 0 `guard-wait-loop` fires and no `for` wait loop in any transcript
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -129,10 +131,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 120k weighted tokens per run whose planner uses an earlier batch's plan as a model
 - **Watch:** the planner's `git log` and `git show` calls for earlier plans: whether it runs the lookup command once per plan, and the tokens those calls cost
 - **Harm:** the planner reads earlier plans it did not need, or a lookup that finds nothing and starts a longer search than before
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-speech-dependents 2026-12-04: helped, the planner ran one `git log --grep` and one `git show` for the one earlier plan (calls 10–12, one of them a retry after a missing `tmp/scratch`): about 30k, against ten searches (137k) before.
   - grammar-tables-compounds-pronouns 2026-12-04: helped, the planner looked up 1 earlier plan with a single `git log --grep -1` (call 10) and a single `git show` (call 11). It read about 12k tokens and started no wider search.
+  - grammar-tables-predication-questions 2026-12-05: helped, the planner found 1 earlier plan in 3 calls (one failed because `tmp/scratch/` did not exist), against 10 `git log` searches for 2 plans before
 
 ### OPT-006 Workers know the stale-block noise in a scoped verify
 
@@ -146,6 +149,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, 7 units (R1 to R5, E1, E3) had a `verify --changed` FAIL of 58 to 68 new lines. Each ran the one `grep -n 'stale'` on the next call and dug no further. No dismissed failure surfaced later: P3's stale block on `pronouns.md` came after the conductor's own post-merge edit.
+  - grammar-tables-predication-questions 2026-12-05: helped, all 5 rows units (R1 to R5) failed the scoped verify on 67 to 74 stale-block lines, ran one combined `grep -n stale` and `--last` filter (R4 two), and then reported, against 2 to 6 calls each before
 
 ### OPT-007 Say the shell is zsh
 
@@ -159,6 +163,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, there were 2 `no matches found` failures across 13 workers (S1, R3) and 0 in the conductors, against 30 in the workers of the run it came from.
+  - grammar-tables-predication-questions 2026-12-05: helped, 3 `no matches found` failures in 10 workers (S2, S3, R5, one each) against 30 before, and 0 in the 4 conductors
 
 ### OPT-008 grammar-rows --page takes the page's file name with .md
 
@@ -172,3 +177,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, 6 `grammar-rows --page` calls in S1, S3, R1 and R2 all passed the `.md` name. Their `0 ids` lines were for pages with no ids (`root-tails.md`, `resume-sense.md`), and no worker spent a call looking for the right form.
+  - grammar-tables-predication-questions 2026-12-05: helped, every `grammar-rows --page` call (planner, plan checker, S1, S3) used the `.md` form, and 0 calls were spent finding it. The one `0 ids` result was `fill-ask-roles.md`, which had no rows yet
+
+### OPT-009 Conductors read only the steps of Running with workers they use
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `d478a4da`, `tips-from_grammar-tables-predication-questions.md` #1
+- **Cause:** every conductor read all of `conducting.md` *Running with workers* (about 15k tokens) and carried it to the end of its phase, though step 2's brief contents and steps 3, 4, 6, 7, 8, 10, 13 and 15 are covered by `npm run brief` and `conductor.md` or used only by workers; the `conductor-reads-unused-procedure-steps` opportunity
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 70k to 90k weighted tokens per run of four phases
+- **Watch:** the conductors' opening reads of `conducting.md`: whether they read only steps 1, 5, 9, 11, 12, 14 and 16 of *Running with workers*, and the tokens that read carries
+- **Harm:** a conductor that gets a stub, reserved-list or brief rule wrong that a skipped step holds, or reads the skipped steps later anyway at a higher cost
+- **Status:** trial
+- **Runs:**

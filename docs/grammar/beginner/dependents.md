@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #which-noun: 2 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter rows, 3 interpreter classes, 2 boundary cells, 2 canonical choices, 19 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter rows, 3 interpreter classes, 2 boundary cells, 2 canonical choices, 20 grammar row cites (src/grammar/)
 - #hinges: 2 rejections, 9 overlay rows, 6 interpreter rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 23 grammar row cites (src/grammar/)
 - #time-hinges: 2 canonical choices, 6 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 3 grammar row cites (src/grammar/)
@@ -109,6 +109,15 @@ row standIn.u | word | allowed
   reads: link | key lexReading:standIn
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun durl vehohel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/fill-ask.ts)
+form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+row standIn.e.blank | word | allowed
+  slot: root e {parser.STAND_IN_CONSTRUCTIONS}
+  reads: link | key lexReading:standIn
+  also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent
+  accept: zazozon vanam derl zar vowurol.
 -->
 
 Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.

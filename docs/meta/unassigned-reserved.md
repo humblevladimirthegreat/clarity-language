@@ -163,9 +163,12 @@ Source: [relations.md](/relations)
 - **closed ([D-10](design-decisions.md)):** Spellings: `zazozon vowurol harum blazurom grabal.`, `zazozon vowurol habam blazurom grugel.`; parser: `hingeOffsetWarrant`. Row `hingeOffsetWarrant`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows predication -->
+- **open:** A loose match needs the other side to match; *the same as each other* would have to guess it. Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`). Spellings: `zalazun gorem.`; parser: `looseIdentityNoLabel`. Row `reserved.looseIdentityNoLabel`.
+<!-- /generated -->
+
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
-- **open:** `gorem` with no `bl-` label after it (`zalazun gorem.`). A loose match needs the other side to match ([label-reach.md](/label-reach#identity-endings)); *the same as each other* would have to guess it. Parser: `looseIdentityNoLabel`.
 
 ## Hooks — in-clause
 
@@ -233,7 +236,9 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 
 Source: [label-seams.md](/label-seams#reach-vowels)
 
-- **open:** label reach on `/w/` / `/th/` / `/x/` / `/y/` (`wowurothul`, `thowurothul`). Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the **`th`** spot is the sake's own stance. Parser: `labelReachSlot`.
+<!-- generated:unassigned-rows predication -->
+- **open:** Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the `th` spot is the sake's own stance. Put the reach on the content word it labels (`gonumuthul`). Spellings: `wowurothul`, `thowurothul`, `zalazun vowurol wowurothul.`, `zalazun vowurol thowurothul.`; parser: `labelReachSlot`. Row `reserved.labelReachSlot`.
+<!-- /generated -->
 
 ## Role compounds
 
@@ -243,13 +248,17 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **open:** A bid is said to someone when arriving or leaving; inside a clause it has no job. Say the bid as a turn of its own, your name alone (`alazuxen.`) or a call under `/y/` (`yalazuxon.`), and give the name in the clause plain `-n` (`zalazun dazozon vayebel.`). Spellings: `zalazun zazozoxon veruvol.`, `zalazun dazozoxon vayebel.`, `dazozoxan`; parser: `abilitySlot`. Row `compounds.bidInClause`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows predication -->
+- **open:** A special pronoun is neither an event nor a label. Put the reach on a content word. Spellings: `zuwethun gelazem.`, `zuwethun vowurol.`, `zuwethun`; parser: `labelReachStem`. Row `reserved.labelReachStem`.
+<!-- /generated -->
+
 - **open:** a role compound on `/v/` / `/w/` / `/th/`. A role compound names a participant or a quality of an event, and these slots take none: it fills `/z/` `/d/` `/b/` `/ɡ/`, sets a topic under `/x/`, calls under `/y/`, and on `/h/` takes a slot part for [acting as](/role-parts#acting-as). Parser: `roleCompoundSlot`.
 - **open:** a content-part compound on `/h/` (`hwuhowurol`). The manner of an event as an adverb is the ordinary `/h/` word (`howurol`); a person-as-adverb on `/h/` is acting as, which needs a slot part. Parser: `roleCompoundSlot`.
 - **closed:** **`v`** in a role compound (`zwavowurel`). The event noun is the stem itself (`dowurol`). Parser: no word.
 - **closed ([hooked parts](design-decisions.md#hooked-parts-and-the-result)):** a role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result. No part consonant names one. Parser: no word.
 - **closed ([reach written once](design-decisions.md#role-reach-at-the-front)):** a **`th`** reach after a role word's stem (`zwazuduyethel`). Parser: no word.
 - **open:** a role compound as a piece of an ordinary compound, or two part consonants in a word. Not guessable: an inner `w` + vowel + part reads as part of the stem. *Noun + agent* is the role compound's own stem (`zwuzodozexowurol`).
-- **open:** a special pronoun (root + **-n**) as a role-compound stem or a label-reach host (`zwuzuwen`, `zuwethun`). It is neither an event nor a label. Parser: `roleCompoundStem`, `labelReachStem`.
+- **open:** a special pronoun (root + **-n**) as a role-compound stem (`zwuzuwen`). It is neither an event nor a label. Parser: `roleCompoundStem`.
 - **open:** ability (`x` + vowel) on a `/z/` / `/d/` / `/b/` noun, a name, a pronoun, `/h/`, `/w/`, `/th/`, `/x/`, or `/y/` (`zodozexal`, `wowuroxal`). *Can* belongs to an act or a quality, and a noun, an adverb, a degree, a stance, a topic or a call is none of those. Ability is on `/v/` and `/ɡ/` (plus hostless `oda`). Parser: `abilitySlot`.
 
 ## Role pointers
@@ -352,10 +361,12 @@ Source: [holder.md](/holder#naming-a-holder)
 
 Source: [predication.md](/predication)
 
-- **closed (D-33):** `goren` / `gorer` as identity.
-- **open:** **-x** on `gorel`. No guessable reading (*the same as a group*?); on a joined subject, plain `gorel` already compares the members.
-- **open:** a `/z/` or `/d/` as the second identity label. The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
-- **closed (D-33):** a bare `/ɡ/` right after the verb (depictive / resultative).
+<!-- generated:unassigned-rows predication -->
+- **closed ([D-33](design-decisions.md)):** Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`. Spellings: `zalazun vudurul gadamul.`, `zodozel vudurul gadamul.`; parser: `predicateAfterVerb`. Row `predicateAfterVerb`.
+- **closed ([D-33](design-decisions.md)):** Write `gorel` (or `gorem` for basically the same). No spelling: the rule rejects a shape. Row `reserved.identityEnding`.
+- **open:** No guessable reading (*the same as a group*?). On a joined subject plain `gorel` already compares the members. No spelling: the rule rejects a shape. Row `reserved.identityPlural`.
+- **open:** The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant. Put the second label on `bl-` (`zalazun gorel blazozon.`). Spellings: `zalazun gorel zazozon.`, `zalazun gorel dazozon.`; parser: `joinlessRun`, `shortReplyNoSentence`. Row `reserved.identityLabelLetter`.
+<!-- /generated -->
 
 ## Closed-root endings
 
@@ -424,9 +435,13 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed ([D-59](design-decisions.md)):** Put nothing between the two act words; a call, a reaction or a hook goes before the first. Spellings: `yel al yol zazozon vowurol.`; parser: `turnMidSentence`. Row `reserved.betweenStackedActs`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows questions -->
+- **closed ([D-31](design-decisions.md)):** An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`). Spellings: `yael yal.`, `yael yuel.`, `yaol yel zazozon vowurol.`, `yaol yuol.`, `yaol yaol.`; parser: `polarOrder`. Row `polarOrder`.
+- **closed ([D-31](design-decisions.md)):** For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was. No spelling: the rule rejects a shape. Row `reserved.topicOnlyQuestion`.
+- **open:** The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one. End the check-back with a period (`zazozon vowurol. yol yael.`). Spellings: `yol yael zazozon vowurol.`, `yel yaol zazozon vowurol.`, `zazozon vowurol. yel yael zazozon vowurol.`; parser: `checkBackBody`. Row `checkBackBody`.
+<!-- /generated -->
+
 - **closed (D-59):** a third opening act word (`yul yul yul`).
-- **closed (D-31):** a polar word before an act word, or two polar words in a row; a topic-only question.
-- **open:** a check-back with a body after it (`yol yael zazozon vowurol.`). The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one. Parser: `checkBackBody`.
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
 - **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
 - **open:** a mention or an aside under `/y/` (`ySpanType`). A mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
@@ -468,20 +483,29 @@ Source: [clause.md](/clause)
 - **open:** A `gl-` adjective with no noun after it: it describes the next noun, and there is none. An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`). Spellings: `zazozon globulol.`, `zazozon dedavol globulol vayebel.`, `zodozel glonumul.`; parser: `glNoNoun`. Row `glNoNoun`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows predication -->
+- **open:** No claim and no short reply. Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`. Spellings: `zalazun thudathumum.`; parser: `feelingNounNoVerb`. Row `reserved.feelingNounNoVerb`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows questions -->
+- **closed ([D-65](design-decisions.md)):** A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`). Spellings: `zazozon vowurol azozol.`; parser: `citationInClause`. Row `citationInClause`.
+- **closed ([D-65](design-decisions.md)):** A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`). Spellings: `azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`; parser: `citationFragmentOnePhrase`. Row `citationFragmentOnePhrase`.
+- **open:** A request needs one action, and a bare noun does not name it. Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`. Spellings: `yol azozon.`; parser: `citationTurn`. Row `citationTurn`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows fill-ask -->
+- **closed ([D-79](design-decisions.md)):** A blank answer keeps its blank's letter. Spellings: `yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`, `yel war guzemel zazozon. hal.`; parser: `replyLetterMismatch`. Row `replyLetterMismatch`.
+- **closed ([D-80](design-decisions.md)):** The host is written after it (`wal guzemel.`). Spellings: `welazem.`, `yel zazozon vowurol. welazem.`, `yel zazozon guzemel gelazem vowurol. wal.`; parser: `wReplyHostless`. Row `wReplyHostless`.
+- **closed ([D-81](design-decisions.md)):** Give it the sentence it answers, a verb, or a subject + predicate. Spellings: `hanurul.`, `zevelal thohem blerulal.`, `wal guzemel.`, `zazozon vowurol. azozon. azozon. hanurul.`; parser: `shortReplyNoSentence`. Row `shortReplyNoSentence`.
+- **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
+<!-- /generated -->
+
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
-- **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a turn after a statement, question or prohibition word or a call (`yal azozon.`, `yel azozon.`, `yul azozon.`, `yalazun azozon.`). Parser: `citationInClause`.
 - **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
 - **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
 - **closed (D-67):** a same-role form of any other relation (`zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`). The list is the four words of D-66. Parser: `citationInClause`.
 - **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
-- **open:** a citation after the command word (`yol azozon.`). A request needs one action, and a bare noun does not name it: *Coffee!* can be *bring me coffee*, *I want coffee* or *make coffee*. Parser: `citationTurn`.
-- **closed (D-65):** a bare fragment of more than one phrase (`azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`). One citation with its adjectives, or a full name, is one phrase. Parser: `citationFragmentOnePhrase`.
-- **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
-- **closed (D-80):** a reply of `/w/` words alone with no host before it: nothing before (`welazem.`), no `/ɡ/`, `/h/` or `/th/` word in the sentence before (`yel zazozon vowurol. welazem.`), or two or more and no blank or claim to pick one (`yel zazozon guzemel gelazem vowurol. wal.`). The host is written after it (`wal guzemel.`). Parser: `wReplyHostless`.
-- **open:** nouns with a feeling or sake word and no verb (`zalazun thudathumum.`). No claim and no short reply; existence is `zalazun vuzuvem thudathumum.`. Parser: `feelingNounNoVerb`.
-- **closed (D-81):** a short reply with no sentence before it (`hanurul.` alone, `zevelal thohem blerulal.` as the first sentence): a verbless body that is not a claim and not a kept reading. Give it the sentence it answers, a verb, or a subject + predicate. Parser: `shortReplyNoSentence`.
-- **open:** a lone `/b/` noun with nothing before it (`bazozon.`, as on a gift tag: *For Azozon.*). Rejected for now as a short reply with no sentence (`shortReplyNoSentence`); no reading of its own is assigned.
 
 ## Vowel series and tone marks
 

@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter row, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
+- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 20 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 5 grammar row cites (src/grammar/)
 - #negation-u: 4 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
@@ -258,6 +258,14 @@ row word.family.joinMarker | word | allowed
   reads: structure | key wordFamily:joinMarker
   also cites: speech-moves.md#speech-act-statement-question-command
   accept: zazozon zalazun zal vowurol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/fill-ask.ts)
+row sentence.gCoordPart.standaloneJoin | placement | allowed
+  template: [list] join:(g {parser.JOIN_SERIES})
+  reads: structure | key wordFamily:joinMarker
+  also cites: fill-ask-jobs.md#what-kind, fill-ask-jobs.md#what-kind
+  accept: yel gar zodozel.
 -->
 
 Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end.

@@ -9,6 +9,7 @@ import { grammar as dependentsStandInVowels } from "./dependents/stand-in-vowels
 import { grammar as dependentsStandIns } from "./dependents/stand-ins.js";
 import { grammar as endings } from "./endings.js";
 import { grammar as everyProgram } from "./every-program.js";
+import { grammar as fillAsk } from "./fill-ask.js";
 import { grammar as hinge } from "./hinge.js";
 import { grammar as coreHooks } from "./hooks/core.js";
 import { grammar as discourseHooks } from "./hooks/discourse.js";
@@ -29,9 +30,13 @@ import { grammar as knowingMoods } from "./knowing/moods.js";
 import { grammar as say } from "./knowing/say.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
 import { grammar as plurality } from "./plurality.js";
+import { grammar as predicationCore } from "./predication/core.js";
+import { grammar as predicationReach } from "./predication/reach.js";
 import { grammar as pronounsPointers } from "./pronouns/pointers.js";
 import { grammar as pronounsResume } from "./pronouns/resume.js";
 import { grammar as pronounsTags } from "./pronouns/tags.js";
+import { grammar as questionsCore } from "./questions/core.js";
+import { grammar as questionsPolar } from "./questions/polar.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
@@ -81,4 +86,9 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   pronounsPointers,
   pronounsTags,
   plurality,
+  predicationCore,
+  predicationReach,
+  questionsCore,
+  questionsPolar,
+  fillAsk,
 ];

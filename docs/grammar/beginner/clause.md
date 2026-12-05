@@ -13,7 +13,7 @@ Sections named by data:
 - #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 9 canonical choices, 6 grammar row cites (src/grammar/)
 - #stance-th: 7 canonical choices, 2 grammar row cites (src/grammar/)
 - #which-covers-which: 99 pair-table rules, 9 canonical choices, 9 grammar row cites (src/grammar/)
-- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 2 canonical choices, 13 grammar row cites (src/grammar/)
+- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 2 canonical choices, 14 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->
@@ -388,6 +388,15 @@ row sentence.gPackage.G | placement | allowed
   reads: structure | key slot:hosted
   also cites: clause.md#adjectives-ɡ
   accept: zodozel gonumul gowurol dogozel vayebel.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/predication/core.ts)
+row sentence.gPackage.B | placement | allowed
+  template: [clause] host:g label:b
+  at: hosted
+  reads: structure | key slot:hosted
+  also cites: predication.md#identity
+  accept: zalazun gorel blazozon.
 -->
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.
