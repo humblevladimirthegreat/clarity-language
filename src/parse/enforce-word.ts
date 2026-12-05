@@ -9,7 +9,7 @@ import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { joinHook } from "./series.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
@@ -316,9 +316,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
     throw new ConstructionError("numberPlural", word.raw);
   }
-  if (word.plural && word.pos === "y" && classifyTokenBranch(word).branch === "yInterjection") {
-    throw new ConstructionError("pluralInterjection", word.raw);
-  }
+  // After `joinPlural` and `numberPlural`, which raise first on a plural `/y/` force, polar or number word.
+  enforceWordRow("pluralInterjection", word, tables);
   const family = word.family;
   // Under `/y/` only an opaque or cite span calls or reacts (spans.md#y-spans).
   if (word.pos === "y") {
@@ -417,9 +416,9 @@ function enforceDegreeNumber(word: LexWord, stem: NumberStem): void {
 function enforceTag(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("tagSlot", word, tables);
   enforceWordRow("tagEnding", word, tables);
-  // No slot field counts the tag vowels or says plural, so these two stay code (their rows name `enforceTag`).
+  // No slot field counts the tag vowels, so this one stays code (its row names `enforceTag`).
   if (word.ending === "l" && word.family.kind === "tag" && word.family.vowels.length > 1) throw new ConstructionError("tagPairAssign", word.raw);
-  if (word.plural && word.ending !== "r" && word.ending !== "n") throw new ConstructionError("tagPlural", word.raw);
+  enforceWordRow("tagPlural", word, tables);
 }
 
 /** A digit-string label with digits takes **-x** for the group English pluralizes: `z_90x` *the ’90s* (digit-strings.md#plural-labels). */

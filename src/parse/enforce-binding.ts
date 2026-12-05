@@ -37,7 +37,8 @@ function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
   // The letters a pointer fills: the row `pointerSlot` (pronouns/pointers.ts).
   enforceWordRow("pointerSlot", word, tables);
   if (word.ending === "m" && bind.pointerVowel === "o") throw new ConstructionError("pointerShareSelf", word.raw);
-  if (word.ending === "m" && word.plural) throw new ConstructionError("pointerSharePlural", word.raw);
+  // `-x` on a share `-m`: the row `reserved.pointerSharePlural`, its pointer chosen here.
+  enforceWordRow("reserved.pointerSharePlural", word, tables);
   if (word.ending === "l" && bind.pointerVowel === "u") throw new ConstructionError("pointerNewUnsaid", word.raw);
   if (bind.ownSlot) throw new ConstructionError("pointerOwnSlot", word.raw);
   if (bind.pointerVowel === "a" && bind.part === "g") throw new ConstructionError("pointerOtherState", word.raw);
