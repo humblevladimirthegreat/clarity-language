@@ -1,7 +1,7 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
 import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
-import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
+import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
@@ -217,13 +217,10 @@ function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
 
 /**
  * `gorem` (*basically the same as*) needs its `bl-` label right after it: a one-sided loose match has nothing to match
- * (label-reach.md#identity-endings). It is the `-m` of the identity overlay's root, found from that overlay's row.
+ * (label-reach.md#identity-endings). The row `reserved.looseIdentityNoLabel` names the word and its label.
  */
 export function enforceLooseIdentity(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
-  const family = word.family;
-  if (word.pos !== "g" || word.ending !== "m" || family.kind !== "content" || family.roots.length !== 1) return;
-  if (tables.overlays.get(overlayKey("g", `${family.roots[0]}l`))?.kind !== "identity") return;
-  if (!tokenWord(tokens[i + 1])?.bl) throw new ConstructionError("looseIdentityNoLabel", word.raw);
+  enforceAfterRow("reserved.looseIdentityNoLabel", { word, after: tokenWord(tokens[i + 1]), detail: word.raw }, tables);
 }
 
 /**
@@ -321,11 +318,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   // A sake word (sakes.md#word-shape): its letter, one stance vowel, prescription `the` on `/th/` only, no `-n`.
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos) enforceWordRow("sakeSlot", word, tables);
-    // The stance vowel is no slot field: this test stays code (row `sakeStackedVowel`).
-    if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);
-    if (family.horizon && (family.stanceVowel === "e" || word.ending === "n")) {
-      throw new ConstructionError("emotionTail", word.raw);
-    }
+    enforceWordRow("sakeStackedVowel", word, tables);
+    enforceWordRow("emotionTail", word, tables);
     if (family.stanceVowel === "e" && word.pos) enforceWordRow("prescriptionSlot", word, tables);
     enforceWordRow("sakeEnding", word, tables);
   }
@@ -336,17 +330,15 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (family.kind === "x" && family.xFamily === "scope") {
     // Label reach on /w/ /th/ /x/ /y/ (label-seams.md#reach-vowels).
     if (word.pos) enforceWordRow("labelReachSlot", word, tables);
-    if (family.leftRoots.some((root) => arrowRoots().has(root))) throw new ConstructionError("labelReachArrow", word.raw);
-    if (word.ending === "n" && family.leftRoots.some((root) => rolePronounRoots().has(root))) throw new ConstructionError("labelReachStem", word.raw);
+    enforceWordRow("labelReachArrow", word, tables);
+    enforceWordRow("reserved.labelReachStem", word, tables);
   }
   // A role compound (roles.md#saying-someone-does-it): an overlay word skips the check. The row `roleCompoundSlot` gives
   // its slots; on `/h/` only a slot part `z d b` acts as one, which no slot field holds, so that test stays code.
   if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
     if (word.pos) enforceWordRow("roleCompoundSlot", word, tables);
     if (word.pos === "h" && !(family.part && SLOT_PARTS.has(family.part))) throw new ConstructionError("roleCompoundSlot", word.raw);
-    if (word.ending === "n" && (family.rightRoots ?? []).some((root) => rolePronounRoots().has(root))) {
-      throw new ConstructionError("roleCompoundStem", word.raw);
-    }
+    enforceWordRow("roleCompoundStem", word, tables);
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos) enforceWordRow("hookPrefixSlot", word, tables);
   // An ability word on the row `abilitySlot`'s letters; the hostless ability root goes anywhere (can-and-cant.md#can-xa).
