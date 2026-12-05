@@ -34,6 +34,7 @@ import {
   BIND_KINDS,
   BIND_STATES,
   COUNT_KEYS,
+  HEAD_OVER,
   PLACEHOLDERS,
   POSITIONS,
   SCOPES,
@@ -48,6 +49,7 @@ import {
   type Reject,
   type RuleException,
   type Slot,
+  type SolverField,
   type SolverRule,
   type TranslationRow,
   type WordRule,
@@ -113,7 +115,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
-      for (const solve of solvesOf(r)) if ("rules" in solve) for (const rule of solve.rules) checkRule(r.id, rule, add);
+      for (const solve of solvesOf(r)) checkSolve(r.id, solve, add);
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
     for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
@@ -708,8 +710,22 @@ export function badPlaceholders(template: string): string[] {
 }
 
 function checkRule(row: string, rule: SolverRule, add: Add): void {
-  for (const template of [rule.head, ...rule.body]) {
+  checkTemplates(row, [rule.head, ...rule.body], add);
+}
+
+function checkTemplates(row: string, templates: readonly string[], add: Add): void {
+  for (const template of templates) {
     for (const token of badPlaceholders(template)) add(row, "placeholder", `\`${token}\` in \`${template}\` is not a placeholder (PLACEHOLDERS)`);
+  }
+}
+
+/** A row's solver entry: a template's rules, or the rules and heads a kept function writes, each checked as a template. */
+function checkSolve(row: string, solve: SolverField, add: Add): void {
+  for (const rule of solve.rules ?? []) checkRule(row, rule, add);
+  if (!("fn" in solve)) return;
+  for (const head of solve.heads ?? []) {
+    checkTemplates(row, [head.term, ...(head.body ?? [])], add);
+    if (!(HEAD_OVER as readonly string[]).includes(head.over)) add(row, "placeholder", `\`${head.over}\` in the head \`${head.term}\` is not a head count (HEAD_OVER)`);
   }
 }
 

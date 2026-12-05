@@ -670,13 +670,30 @@ export const PLACEHOLDERS = [
 ] as const;
 export type Placeholder = (typeof PLACEHOLDERS)[number];
 
-export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact" | "some";
+/** A rule's kind. `always` and `never` are the restrictor markers (`always(T)`, `never(T)`); `via` a channel fact (`via(Id, Channel)`). */
+export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact" | "some" | "always" | "never" | "via";
 
 /**
  * One rule template, in the logic language with placeholders. `trace` is the id of the rule's `fired` / `used`
  * twins (`widen`, `place`), which are built from it and from the head and body, so no template states them.
  */
 export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string };
+
+/**
+ * A rule a kept function writes, as its row states it: a {@link SolverRule}, and `when`, the key the function picks
+ * it by where it writes one of several (a sign, `hual` or `hal`, a branch). Rules with no `when` are written always.
+ */
+export type FnRule = SolverRule & { when?: string };
+
+/** How many heads a function writes from one head template: one, one per pair of members (or ordered pair), per member, per verb. */
+export const HEAD_OVER = ["one", "pair", "orderedPair", "each", "verb"] as const;
+export type HeadOver = (typeof HEAD_OVER)[number];
+
+/**
+ * A head a kept function writes: a bare term (no `holds(..)`), since the function applies the sign, the wrap and
+ * `on(Id)`; `over`, how many it writes; `body`, literals the function adds to the rule's body.
+ */
+export type FnHead = { term: string; over: HeadOver; body?: string[] };
 
 /**
  * One row of the translation table (`solver.md#translation-table`): its number and its four other cells, each as the
@@ -712,6 +729,10 @@ export type SolverField =
       fn: FnName;
       /** The reading parts the function takes. */
       takes?: string[];
+      /** The rules the function writes, read from the row (`translate-rows.ts`, `fnRules`); the function stays the guard. */
+      rules?: FnRule[];
+      /** The heads the function writes, read from the row (`translate-rows.ts`, `fnHeads`). */
+      heads?: FnHead[];
       /** The row of the translation table this entry is. */
       table?: TranslationRow;
     };

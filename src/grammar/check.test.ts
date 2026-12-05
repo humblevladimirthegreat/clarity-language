@@ -89,6 +89,24 @@ describe("grammar row check", () => {
     assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["T[q]"]);
   });
 
+  it("checks a kept function's rules and heads as it checks a template's", () => {
+    const solve = {
+      fn: "Translator.body",
+      rules: [
+        { head: "holds(T)", body: ["on(Id)"], kind: "holds" as const, when: "hual" },
+        { head: "never(T[q])", body: ["on(Id)"], kind: "never" as const, when: "hal" },
+        { head: "via(Id, Channel)", body: ["on(Id)"], kind: "via" as const },
+      ],
+      heads: [
+        { term: "more(S, A, B)", over: "pair" as const },
+        { term: "isa(ls(Id, z), K)", over: "one" as const, body: ["member(ls(Id, P), X, k)", "r(c(Id,Y))"] },
+        { term: "tie(S, A, B, E)", over: "every" as unknown as "each" },
+      ],
+    };
+    const { findings } = check({ ...base, solve });
+    assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["T[q]", "c(Id,Y)", "every"]);
+  });
+
   it("leaves logic variables and the listed placeholders alone", () => {
     assert.deepEqual(badPlaceholders("holds(P, Q) :- c(Id,X), i(Id,k), T[a][b], N, G, Cond, Say"), []);
     assert.deepEqual(badPlaceholders("x(c( Id ))"), []);
