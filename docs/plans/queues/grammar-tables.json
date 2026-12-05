@@ -25,7 +25,7 @@
       "id": "grammar-tables-first-leftovers",
       "proposal": "grammar-tables-later-batches.md",
       "part": "What the first families left (the proposal's list under Left by the first families): the three joins rows that give another result than the code, the hooks rules left in code, the keys whose row anchor differs from the hand entry's and the keys with no family row (the binder family row), the advice for the numeric reservations, and the field of decision 4 (which way a word row's slots read). No family pages are surveyed: keep the template's rules for every unit, checks and commits, not its survey phase.",
-      "status": "running",
+      "status": "done",
       "sessions": [
         "48bc38ae-3eba-4da2-a8ea-d12d86804348",
         "3029118f-bdd5-417b-b07b-ec708586c6f8",
@@ -33,7 +33,9 @@
         "50c6055b-b12b-443c-b824-4e71a2489472",
         "20131190-6e7c-484d-95ea-67ffbf62caa7",
         "64e39658-d3b1-4aac-af5b-b5c9a50fa79f",
-        "faa94a0b-04cd-4129-8174-fb0c1a5bd9b0"
+        "faa94a0b-04cd-4129-8174-fb0c1a5bd9b0",
+        "27b0cbaf-e243-400f-b32d-2382fa004d6b",
+        "95b3ced5-9fb0-4281-87f9-67a21c08a1b6"
       ],
       "phases": [
         "P1",
@@ -42,8 +44,6 @@
         "P4",
         "P5"
       ],
-      "phase": "P4",
-      "rest": false,
       "costs": [
         {
           "phase": "P1",
@@ -59,6 +59,16 @@
           "phase": "P3",
           "units": 4,
           "delta": 1
+        },
+        {
+          "phase": "P4",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P5",
+          "units": 2,
+          "delta": 0
         }
       ],
       "spent": [
@@ -69,6 +79,18 @@
         {
           "step": "phase P3",
           "points": 1
+        },
+        {
+          "step": "phase P4",
+          "points": 0
+        },
+        {
+          "step": "phase P5",
+          "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ]
     },
