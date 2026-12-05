@@ -42,7 +42,6 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import * as pageContracts from "../src/page-contracts.ts";
 import { coversPage, type PageContract } from "../src/page-contracts.ts";
 import { clip } from "./lib/build-output.ts";
-import { parseClassTable } from "./lib/class-row.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
 import { importersOf, projectSourceFiles, readProject } from "./lib/deps.ts";
 import {
@@ -80,7 +79,6 @@ const REGISTRIES: readonly Registry[] = [
   { name: "closed-words", kind: "section", singular: "closed word", plural: "closed words" },
   { name: "overlays", kind: "section", singular: "overlay row", plural: "overlay rows" },
   { name: "sound-names", kind: "section", singular: "sound-name row", plural: "sound-name rows" },
-  { name: "interpreter", kind: "section", singular: "interpreter row", plural: "interpreter rows" },
   { name: "classes", kind: "section", singular: "interpreter class", plural: "interpreter classes" },
   { name: "frame-keys", kind: "section", singular: "frame key", plural: "frame keys" },
   { name: "pair-rows", kind: "section", singular: "pair-table rule", plural: "pair-table rules" },
@@ -100,6 +98,7 @@ const READ_FILES = new Set([
   "data/closed-words.csv",
   "data/lexicon-overlays.csv",
   "data/sound-names.csv",
+  // No registry here reads its classification table any more (CLASSES does): listed so unknownRegistries passes the table.
   INTERPRETER,
   "src/interpret/classes.ts",
   "src/parse/scope.ts",
@@ -301,9 +300,6 @@ function registryRefs(): RegistryRef[] {
   for (const n of loadSoundNames()) {
     refs.push(anchorRef("sound-names", n.anchor, `${SOUND_NAME_FILE} ${n.form}`));
     if (n.checkpoint !== n.anchor) refs.push(anchorRef("sound-names", n.checkpoint, `${SOUND_NAME_FILE} ${n.form} (checkpoint)`));
-  }
-  for (const row of parseClassTable(readFileSync(join(REPO_ROOT, INTERPRETER), "utf8"))) {
-    if (row.anchor) refs.push(anchorRef("interpreter", row.anchor, `${INTERPRETER}:${row.line}`, "docs/meta"));
   }
   for (const [key, row] of Object.entries(CLASSES)) {
     if (row.anchor) refs.push(anchorRef("classes", row.anchor, `classes.ts ${key}`, "docs/meta"));
