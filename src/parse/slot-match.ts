@@ -9,7 +9,17 @@ import { isLinkerWord } from "./tokens.js";
 import type { LexWord } from "./types.js";
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "body", "landmark", "plural"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots"]);
+
+/** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
+const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
+
+/** Whether an x-family word's stance vowel is as the slot says: of a count of letters (`0` none), or one of a list. */
+function stanceMatches(want: number | readonly string[], word: LexWord): boolean {
+  const x = xParts(word);
+  if (!x) return false;
+  return typeof want === "number" ? (x.stanceVowel?.length ?? 0) === want : x.stanceVowel !== undefined && want.includes(x.stanceVowel);
+}
 
 /** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
@@ -112,6 +122,13 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).
   if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
+  if (slot.bl && !word.bl) return false;
+  // The x-family parts (sakes.md#word-shape, label-seams.md#reach-vowels): a word with no x family has none of them.
+  if (slot.stanceVowel !== undefined && !stanceMatches(slot.stanceVowel, word)) return false;
+  if (slot.horizon !== undefined && !(xParts(word) && Boolean(xParts(word)!.horizon) === slot.horizon)) return false;
+  // Any root on that side, not the whole list (`labelReachArrow`'s `some`); a holder has one root on each side.
+  if (slot.leftRoots && !xParts(word)?.leftRoots.some((root) => slot.leftRoots!.includes(root))) return false;
+  if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.includes(root))) return false;
   // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
   if (slot.body && !bodyMatches(slot.body, word)) return false;
   // A lateral with a landmark (`gewuhothel`): a viewpoint lateral, no anchor root.

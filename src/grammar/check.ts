@@ -398,6 +398,13 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.roots?.length === 0) field(`${what} roots names no root; omit it`);
   if (slot.roots !== undefined && slot.root !== undefined) field(`${what} names both root and roots; give the one root in roots, or roots alone`);
   if (slot.bracket?.length === 0) field(`${what} bracket names no bracket; omit it`);
+  if (slot.bl && slot.notBl) field(`${what} names both bl and notBl; no word is both`);
+  if (Array.isArray(slot.stanceVowel) && slot.stanceVowel.length === 0) field(`${what} stanceVowel names no vowel; omit it`);
+  if (typeof slot.stanceVowel === "number" && !(Number.isInteger(slot.stanceVowel) && slot.stanceVowel >= 0 && slot.stanceVowel <= 2)) {
+    field(`${what} stanceVowel count ${slot.stanceVowel} is not 0, 1 or 2`);
+  }
+  if (slot.leftRoots?.length === 0) field(`${what} leftRoots names no root; omit it`);
+  if (slot.rightRoots?.length === 0) field(`${what} rightRoots names no root; omit it`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
   if (slot.body) checkBody(slot.body, `${what} body`, field);
 }

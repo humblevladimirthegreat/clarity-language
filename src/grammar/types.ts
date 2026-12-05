@@ -8,7 +8,7 @@ import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { WritingBracket } from "../parse/types.js";
+import type { ReachVowel, WritingBracket } from "../parse/types.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -157,6 +157,26 @@ export type Slot = {
   job?: HookJob[];
   /** The word is never a hosted `bl-` word. */
   notBl?: true;
+  /** The word is a hosted `bl-` word (`blazozon`; clause.md#extra-nouns): `notBl`'s twin. */
+  bl?: true;
+  /**
+   * An x-family word's stance vowel (`a` in `guwathal`): a count is how many letters it has (`2` is a stacked vowel,
+   * `guwathaol`; `0` is none), a list is the vowels it may be (`["a"]`). A word with no x family never matches.
+   */
+  stanceVowel?: number | ReachVowel[];
+  /** An x-family word has (`true`: `guwathemol`, horizon `m`) or has no (`false`) sake horizon letter moved mid-word. */
+  horizon?: boolean;
+  /**
+   * Some root left of an x-family word's seam (the host: `uwe` in `zuwethan`) is one of these: any of the word's
+   * roots there, not the whole list (`labelReachArrow` reads `some`).
+   */
+  leftRoots?: string[];
+  /**
+   * Some root right of an x-family word's seam (a role compound's stem `uwe` in `zwazuwen`, a holder's `eye` in
+   * `theyomeyenx`) is one of these, as `leftRoots` reads its side. A holder has one right root, so on a holder
+   * (`seam: "x"`) `["eye"]` is that root exactly.
+   */
+  rightRoots?: string[];
   /** The word is a lateral with a landmark (a viewpoint lateral, `DIR th e`: `gewuhothel`); a lateral with an anchor root has none. */
   landmark?: true;
   /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */

@@ -93,6 +93,52 @@ describe("slot-match: slotMatches", () => {
   });
 });
 
+describe("slot-match: the x-family parts and the bl- word", () => {
+  // Families as the parser gives them (classify): a stacked sake, a feeling with a horizon, a label reach, a holder.
+  const x = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos, ending, family: { kind: "x", ...family } }) as never;
+  const guwathaol = x("guwathaol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "ao" });
+  const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "a" });
+  const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "e", horizon: "m", locus: "o" });
+  const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "a" });
+  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "m" });
+  const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+
+  it("reads the stance vowel as a count of letters or a list of vowels", () => {
+    assert.equal(slotMatches({ stanceVowel: 2 }, guwathaol), true);
+    assert.equal(slotMatches({ stanceVowel: 2 }, guwathal), false);
+    assert.equal(slotMatches({ stanceVowel: 0 }, theyomeyenx), true);
+    assert.equal(slotMatches({ stanceVowel: ["a"] }, guwathal), true);
+    assert.equal(slotMatches({ stanceVowel: ["a"] }, guwathemol), false);
+    assert.equal(slotMatches({ stanceVowel: 0 }, noun), false);
+  });
+
+  it("reads whether the word has a horizon", () => {
+    assert.equal(slotMatches({ horizon: true, stanceVowel: ["e"] }, guwathemol), true);
+    assert.equal(slotMatches({ horizon: true }, guwathal), false);
+    assert.equal(slotMatches({ horizon: false, stanceVowel: ["a"] }, guwathal), true);
+    assert.equal(slotMatches({ horizon: false }, guwathemol), false);
+    assert.equal(slotMatches({ horizon: false }, noun), false);
+  });
+
+  it("reads left and right roots as any root on that side", () => {
+    assert.equal(slotMatches({ leftRoots: ["uwe", "awa"], endings: ["n"] }, zuwethan), true);
+    assert.equal(slotMatches({ leftRoots: ["awa"] }, zuwethan), false);
+    const twoHosts = x("two", "w", "l", { xFamily: "scope", leftRoots: ["azo", "uwe"], stanceVowel: "a" });
+    assert.equal(slotMatches({ leftRoots: ["uwe"] }, twoHosts), true);
+    assert.equal(slotMatches({ seam: "x", rightRoots: ["eye"], endings: ["n"] }, theyomeyenx), true);
+    assert.equal(slotMatches({ rightRoots: ["eyo"] }, theyomeyenx), false);
+    assert.equal(slotMatches({ rightRoots: ["eye"] }, zuwethan), false);
+    assert.equal(slotMatches({ leftRoots: ["azozo"] }, noun), false);
+  });
+
+  it("reads a bl- word, bl's twin of notBl", () => {
+    const blazozon = { raw: "blazozon", pos: "b", ending: "n", bl: true, family: { kind: "content", roots: ["azozo"] } } as never;
+    const bazozon = { raw: "bazozon", pos: "b", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+    assert.equal(slotMatches({ letters: ["b"], bl: true }, blazozon), true);
+    assert.equal(slotMatches({ letters: ["b"], bl: true }, bazozon), false);
+  });
+});
+
 describe("slot-match: a join's series", () => {
   it("reads a join's series as its root and as its member of parser.JOIN_SERIES", () => {
     const xon = { raw: "xon", pos: "x", ending: "n", family: { kind: "joinMarker", series: "o" } } as never;

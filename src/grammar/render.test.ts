@@ -111,6 +111,11 @@ describe("grammar block render", () => {
     assert.equal(slotString({ letters: ["z"], roots: ["azo", "ulo"], endings: ["l"], plural: true }), "z root azo|ulo -l plural");
     assert.equal(slotString({ letters: ["d"], bracket: ["[", "("], plural: false }), "d span [|( !plural");
     assert.equal(slotString({ letters: ["x"], landmark: true, body: {} }), "x landmark body");
+    assert.equal(slotString({ letters: ["th"], stanceVowel: ["a"], horizon: false }), "th stance a !horizon");
+    assert.equal(slotString({ stanceVowel: 2 }), "stance 2 letters");
+    assert.equal(slotString({ letters: ["th"], seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true }), "th -n plural +x right eye");
+    assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["n"] }), "-n left uwe|awa");
+    assert.equal(slotString({ letters: ["b"], bl: true }), "b bl");
     assert.equal(slotString({ body: { markers: ["ro"], digits: { min: 1 }, tails: [], value: { min: 2, max: 2 }, plain: false } }), "body(markers ro, digits 1.., tails none, value 2, !plain)");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
   });

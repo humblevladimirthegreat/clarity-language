@@ -326,6 +326,23 @@ describe("enforce-rows: the rows on the word after", () => {
     assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["w"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
   });
 
+  it("reads a partner slot that names a bl- word", () => {
+    const noun = (raw: string, pos: string, bl: boolean) => ({ raw, pos, ending: "n", bl, family: { kind: "content", roots: [raw.slice(bl ? 2 : 1, -1)] } }) as never;
+    const row = {
+      id: "blAfterTest",
+      shape: "partner",
+      rejection: "blNoHost",
+      slots: [{ letters: ["z"] }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } },
+      status: "open",
+      note: "a test row",
+      accept: [],
+      reject: [],
+    } satisfies ConstructionRow as ConstructionRow;
+    assert.equal(raised(() => readAfterRow(row, { word: noun("zazozon", "z", false), after: noun("blalazun", "b", true) }, tables)), "blNoHost");
+    assert.equal(raised(() => readAfterRow(row, { word: noun("zazozon", "z", false), after: noun("balazun", "b", false) }, tables)), undefined);
+  });
+
   it("refuses a row whose partner is not the adjacent word after it", () => {
     assert.throws(() => enforceAfterRow("hookSameRole", { word: overlay("thevum", "th", "evum") }, tables), /grammar row hookSameRole: /);
   });

@@ -359,6 +359,16 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ bracket: [] }), ["partner slot bracket names no bracket; omit it"]);
   });
 
+  it("reads a slot's x-family parts and bl: lists that name one at least, a count of 0 to 2, and bl not beside notBl", () => {
+    const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
+    assert.deepEqual(slotted({ stanceVowel: ["a"], horizon: false, leftRoots: ["uwe"], rightRoots: ["eye"], bl: true }), []);
+    assert.deepEqual(slotted({ stanceVowel: 2 }), []);
+    assert.deepEqual(slotted({ stanceVowel: [] }), ["partner slot stanceVowel names no vowel; omit it"]);
+    assert.deepEqual(slotted({ stanceVowel: 3 }), ["partner slot stanceVowel count 3 is not 0, 1 or 2"]);
+    assert.deepEqual(slotted({ leftRoots: [], rightRoots: [] }), ["partner slot leftRoots names no root; omit it", "partner slot rightRoots names no root; omit it"]);
+    assert.deepEqual(slotted({ bl: true, notBl: true }), ["partner slot names both bl and notBl; no word is both"]);
+  });
+
   it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
     const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body } } } as ConstructionRow);
     assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 1 }, plain: false, value: { max: 1 } }), ["partner slot body value reads a plain body only, so it never holds with plain: false"]);

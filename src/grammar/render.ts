@@ -83,8 +83,14 @@ export function slotString(slot: Slot): string {
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
   if (slot.seam) parts.push(`+${slot.seam}`);
   if (slot.landmark) parts.push("landmark");
+  if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.join("|")}`);
+  if (slot.rightRoots?.length) parts.push(`right ${slot.rightRoots.join("|")}`);
+  if (typeof slot.stanceVowel === "number") parts.push(`stance ${slot.stanceVowel} letters`);
+  else if (slot.stanceVowel?.length) parts.push(`stance ${slot.stanceVowel.join("|")}`);
+  if (slot.horizon !== undefined) parts.push(slot.horizon ? "horizon" : "!horizon");
   if (slot.body) parts.push(bodyString(slot.body));
   if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
+  if (slot.bl) parts.push("bl");
   if (slot.notBl) parts.push("!bl");
   return parts.length ? parts.join(" ") : "*";
 }
