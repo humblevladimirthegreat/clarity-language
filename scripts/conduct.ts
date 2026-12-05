@@ -17,7 +17,7 @@
 // result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
-// It exits 2 when the phase's wave holds more units than this machine's unit cap (`MAX_WORKERS`, default 4;
+// It exits 2 when the phase's wave holds more units than this machine's unit cap (`MAX_WORKERS`;
 // scripts/lib/unit-cap.ts), so a plan made where the cap is higher does not run out of memory here.
 // Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE and exits 2 with a
 // message when it is older, since an older Agent tool takes no `effort`.

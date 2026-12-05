@@ -8,7 +8,7 @@
  *
  * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
  * with unit IDs, for those units. With `--phase` it refuses a wave over this machine's unit cap
- * (`MAX_WORKERS`, default 4; scripts/lib/unit-cap.ts). It prints one line per brief: the path, its size in lines, and its
+ * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). It prints one line per brief: the path, its size in lines, and its
  * warnings (`split`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
  * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *

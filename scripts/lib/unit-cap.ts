@@ -2,8 +2,11 @@
  * The unit cap: how many units of a phase's wave may run at once on this machine (docs/meta/procedures/planning.md#the-unit-cap).
  * `MAX_WORKERS` sets it, from the environment or else the main checkout's `.env`; unset or empty in both, it is 4,
  * which fits the cloud machine's memory.
+ *
+ * Usage: npm run -s unit-cap   (prints this machine's unit cap, the default applied)
  */
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { findPhase, parsePlan } from "./brief-plan.ts";
 import { readEnvFile } from "./load-env.ts";
@@ -46,3 +49,5 @@ export function phaseOverCap(planText: string, arg: string, cap: number): string
   const phase = findPhase(parsePlan(planText), arg);
   return phase ? overCap(arg, phase.wave.length, cap) : null;
 }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(unitCap());
