@@ -29,6 +29,15 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Both plans parse with no cite warning and name only things that exist, but B says `labelReachStem` has no hand entry when `unassigned-reserved.md` line 252 has an open entry naming it beside `roleCompoundStem`, so B would have the conductor settle a status the batch template leaves to the entry and would leave that mixed entry unhandled, whereas A cuts it (Open decision 3), uses fewer units (12 against B's 14, near the last batch's 13) and has only a small miscount (it says eight `scope.vowel.*` ids where there are ten)."
+        },
+        {
+          "ticket": "grammar-tables-spans-causation",
+          "a": "fable",
+          "b": "opus",
+          "winner": "opus",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Plan A has three issues: it defers the count reader that the batch template and the proposal's decision 6 assign to the first family that needs it, without carrying it over; it names a set `overlay.clause_hinge` that does not exist (the set is `overlay.clauseHinge`); and it plans reservation rows for closed-root spellings the parser accepts (and names solver rows 10, 12 and 18, which do not cite these pages), while plan B builds the reader as F1 and resolves cites and names cleanly."
         }
       ]
     }
@@ -414,7 +423,12 @@
       "id": "grammar-tables-spans-causation",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The spans and causation families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: spans, spans-as-words, quote-contents, scope-islands, span-nesting, causation, fault, because-and-iff, cause.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "da2abe0e-c542-41b6-a924-626ff366ff1e",
+        "ddb22582-e409-4f1d-80f8-6ee07f01aaa7",
+        "756f79d4-4e51-4d86-b4ba-1eaed622ffed"
+      ]
     },
     {
       "id": "grammar-tables-sakes-restrictors",
