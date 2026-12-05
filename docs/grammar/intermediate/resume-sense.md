@@ -4,8 +4,10 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #resume-sense: 2 canonical choices
-- #resuming-in-a-different-role: 1 canonical choice
+- #resume-further: 1 grammar row cite (src/grammar/)
+- #how-english-approximates-r: 6 grammar row cites (src/grammar/)
+- #resume-sense: 2 canonical choices, 4 grammar row cites (src/grammar/)
+- #resuming-in-a-different-role: 1 canonical choice, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- resume-sense.md
 -->
 

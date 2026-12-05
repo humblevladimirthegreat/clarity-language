@@ -6,7 +6,11 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #two-roots-one-word: 1 construction home, 2 interpreter rows, 2 interpreter classes
+- #compounds: 1 grammar row cite (src/grammar/)
+- #two-roots-one-word: 1 construction home, 2 interpreter rows, 2 interpreter classes, 5 grammar row cites (src/grammar/)
+- #words-you-look-up-not-build: 2 grammar row cites (src/grammar/)
+- #one-thing-or-two: 1 grammar row cite (src/grammar/)
+- #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md
 -->
 
