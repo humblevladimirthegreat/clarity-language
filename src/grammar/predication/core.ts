@@ -141,13 +141,13 @@ export const grammar = {
     },
 
     {
-      // `gorem` with no `bl-` word right after it. A partner row would say it, but the partner must be a hosted `bl-`
-      // word and a slot has no positive `bl` field (only `notBl`), so the rule stays code (run-state R1, Fields).
+      // `gorem` with no `bl-` word right after it. Its site (`enforceLooseIdentity`, enforce-word.ts) still runs the
+      // code; it can call `enforceAfterRow` on this row with the next token's word as `after`.
       id: "reserved.looseIdentityNoLabel",
-      shape: "predicate",
+      shape: "partner",
       rejection: "looseIdentityNoLabel",
       slots: [{ letters: ["g"], root: "ore", endings: ["m"] }],
-      predicate: "enforceLooseIdentity",
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"], bl: true } },
       status: "open",
       note: "A loose match needs the other side to match; *the same as each other* would have to guess it.",
       advice: "Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).",
