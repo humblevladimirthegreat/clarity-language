@@ -342,6 +342,24 @@ describe("grammar row fields", () => {
     assert.deepEqual(counted({ slot: {}, min: 1, scope: "island" }), []);
   });
 
+  it("reads onFailure: token names of tokens.ts, the depth alone, on a row with a rejection and no predicate", () => {
+    const failing = (onFailure: object, extra: object = {}) => fieldsOf({ ...partner, rejection: "wNoHost", onFailure, ...extra } as ConstructionRow);
+    assert.deepEqual(failing({ at: ["WBeforeOther"], before: [{ tokens: ["Force"], not: true }, {}] }), []);
+    assert.deepEqual(failing({ depth: "below" }), []);
+    assert.deepEqual(failing({}), ["onFailure names no token, run or depth"]);
+    assert.deepEqual(failing({ at: ["Wobble"] }), ["onFailure at token Wobble is not a token type (tokens.ts)"]);
+    assert.deepEqual(failing({ depth: "open", at: ["Period"] }), ["onFailure depth reads the whole stream: no at or before beside it"]);
+    assert.deepEqual(failing({ before: [] }), ["onFailure before names no token; omit it"]);
+    assert.deepEqual(failing({ at: ["Period"] }, { predicate: "diagnoseParseError" }), ["onFailure goes on a row with no predicate: the reader reads the pattern, not the code"]);
+  });
+
+  it("reads a count's when as a slot that names something", () => {
+    const counted = (when: object) => fieldsOf({ ...partner, count: { slot: { unit: ["h"] }, min: 1, scope: "clause", when } } as ConstructionRow);
+    assert.deepEqual(counted({ unit: ["np"], letters: ["z"] }), []);
+    assert.deepEqual(counted({}), ["count when is {}, which every unit picks out: omit it"]);
+    assert.deepEqual(counted({ unit: ["clause"] }), ["count when unit clause is not in UNIT_KINDS"]);
+  });
+
   it("reads a slot's notKind against WORD_KINDS, with a kind at least and not the slot's own kind", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
     assert.deepEqual(slotted({ notKind: ["hook", "linker"] }), []);

@@ -6,7 +6,8 @@
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
-import type { AtPosition, ConstructionRow, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
+import type { AtPosition, ConstructionRow, Count, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
+import { visitUnit } from "./ast-walk.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
@@ -51,8 +52,12 @@ export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "a
  */
 export const UNIT_POSITIONS: readonly Position[] = ["afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin", "sentenceStart"];
 export const SITED_SCOPES: readonly Scope[] = ["clause", "mainClause"];
-/** The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. */
-export const COUNTED_SCOPES: readonly Scope[] = ["island"];
+/**
+ * The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. A site hands
+ * over the scope's units: an island's own, a unit list's, a list part's items, a sentence's or a clause's. Only the
+ * island has a site today; a row over another scope that still names a `predicate` is not counted (its site's code runs it).
+ */
+export const COUNTED_SCOPES: readonly Scope[] = ["island", "listPart", "unitList", "sentence", "clause"];
 
 type RejectionRow = ConstructionRow & { rejection: RejectionId };
 
@@ -506,9 +511,9 @@ const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readon
 };
 
 /**
- * A row as the count dispatcher runs it: its `count` alone, over every unit (a `{}` slot), whole or by
- * `distinctRoles`, with a bound. Any other field it would need read, or a scope with no site, is a build error that
- * names the row.
+ * A row as the count dispatcher runs it: its `count` alone, over the units its slot picks out (`unitMatches`; `{}`:
+ * every unit), whole or by a key, with a bound, and when its `when` slot picks out a unit of the scope. Any other field
+ * it would need read, or a scope with no site, is a build error that names the row.
  */
 function countedRow(row: RejectionRow): RejectionRow {
   const refuse = (what: string): never => {
@@ -516,8 +521,8 @@ function countedRow(row: RejectionRow): RejectionRow {
   };
   const count = row.count!;
   if (!COUNTED_SCOPES.includes(count.scope)) refuse(`the parser counts only over ${COUNTED_SCOPES.join(", ")}, not ${count.scope}`);
-  if (Object.keys(count.slot).length) refuse("the parser counts every unit of a scope (a {} slot), not the units a slot picks out");
-  if (count.key !== undefined && count.key !== "distinctRoles") refuse(`the parser counts units whole or by distinctRoles, not ${count.key}`);
+  checkSlot(row.id, count.slot);
+  if (count.when) checkSlot(row.id, count.when);
   if (count.min === undefined && count.max === undefined) refuse("a count with no min and no max bounds nothing");
   if (row.predicate || row.partner || row.slots?.length || row.at || row.notAt || row.atOnly) {
     refuse("the parser reads a counted row's count alone: no predicate, partner, slots, at, notAt or atOnly");
@@ -527,32 +532,74 @@ function countedRow(row: RejectionRow): RejectionRow {
 
 let countedRows: Map<Scope, RejectionRow[]> | undefined;
 
-/** The rows with a rejection whose count names a counted scope, by scope, in file order. Built at the first count. */
+/**
+ * The rows with a rejection whose count names a counted scope, by scope, in file order, but for a row that still
+ * names a `predicate`: its site's code runs it. Built at the first count.
+ */
 function rowsByCount(): Map<Scope, RejectionRow[]> {
   if (countedRows) return countedRows;
   const byScope = new Map<Scope, RejectionRow[]>();
   for (const row of ROWS.values()) {
     const scope = row.count?.scope;
-    if (!row.rejection || scope === undefined || !COUNTED_SCOPES.includes(scope)) continue;
+    if (!row.rejection || row.predicate || scope === undefined || !COUNTED_SCOPES.includes(scope)) continue;
     byScope.set(scope, [...(byScope.get(scope) ?? []), countedRow(row as RejectionRow)]);
   }
   return (countedRows = byScope);
 }
 
-/** Counts a scope's units as the row's `count` says, and throws its rejection when the count is below `min` or above `max`. */
+/** The words of a unit in text order (`visitUnit`), as a count's error names it. */
+function unitText(unit: Unit): string[] {
+  const words: LexWord[] = [];
+  const see = (word: LexWord): void => void words.push(word);
+  visitUnit(unit, { word: see, join: see });
+  return words.sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity)).map((word) => word.raw);
+}
+
+/** What a count keys a unit by: its phrase role (`unitRole`), or its own word's letter (`unitWord`); a unit with neither is not counted by that key. */
+function countKey(key: Count["key"], unit: Unit): string | undefined {
+  if (key === "perLetter") return unitWord(unit)?.pos;
+  if (key === "perRole" || key === "distinctRoles") return unitRole(unit);
+  return "";
+}
+
+/**
+ * Counts a scope's units as the row's `count` says, and throws its rejection when the count is below `min` or above
+ * `max`. A row with `when` applies only when one of the units is one `when` picks out. Over the units in order, the
+ * first unit that takes its key (or the whole count) past `max` raises, naming that key's first unit and it by their
+ * first words (`zazozon … zalazun`); below `min`, the unit `when` picked out, else the scope's words. An island names
+ * its edges (`COUNT_DETAIL`).
+ */
 function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[]): void {
-  const { min, max, key } = row.count!;
-  const roles = [...new Set(units.map(unitRole).filter((role) => role !== undefined))];
-  const found = key === "distinctRoles" ? roles.length : units.length;
-  if ((min !== undefined && found < min) || (max !== undefined && found > max)) {
-    throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(units, key === "distinctRoles" ? roles : []) ?? row.rejection);
+  const { slot, min, max, key, when } = row.count!;
+  const found = when ? units.find((unit) => unitMatches(when, unit)) : undefined;
+  if (when && !found) return;
+  const counted = units.filter((unit) => unitMatches(slot, unit));
+  const roles = [...new Set(counted.map(unitRole).filter((role) => role !== undefined))];
+  const raise = (detail: () => string): never => {
+    throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(counted, key === "distinctRoles" ? roles : []) ?? (detail() || row.rejection));
+  };
+  if (key === "distinctRoles") {
+    if ((min !== undefined && roles.length < min) || (max !== undefined && roles.length > max)) raise(() => roles.join(" + "));
+    return;
   }
+  const byKey = new Map<string, Unit[]>();
+  for (const unit of counted) {
+    const k = countKey(key, unit);
+    if (k === undefined) continue;
+    const group = [...(byKey.get(k) ?? []), unit];
+    byKey.set(k, group);
+    if (max !== undefined && group.length > max) raise(() => `${unitText(group[0]!)[0] ?? ""} … ${unitText(unit)[0] ?? ""}`);
+  }
+  // Whole, the count is the one group; by a key, each key the scope holds is held to min.
+  const groups = key === undefined ? [byKey.get("") ?? []] : [...byKey.values()];
+  if (min !== undefined && groups.some((group) => group.length < min)) raise(() => (found ? unitText(found) : units.flatMap(unitText)).join(" "));
 }
 
 /**
  * The dispatcher by count: runs, in file order, every row with a rejection whose `count` names `scope`, over the
- * scope's units as the site finds them (an island's own units, top level). A `{}` slot counts every unit;
- * `distinctRoles` counts the distinct phrase roles among them (`unitRole`).
+ * scope's units as the site finds them (an island's own units, top level). A `{}` slot counts every unit, another
+ * slot the units it picks out (`unitMatches`); `distinctRoles` counts the distinct phrase roles among them
+ * (`unitRole`), `perRole` each role and `perLetter` each letter of a unit's own word on its own (`runCount`).
  */
 export function enforceCount(scope: Scope, units: readonly Unit[]): void {
   if (!COUNTED_SCOPES.includes(scope)) throw new Error(`enforceCount: the parser does not count over ${scope}`);

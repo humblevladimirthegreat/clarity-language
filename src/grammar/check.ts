@@ -16,6 +16,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { boundaryCell } from "../parse/boundaries.js";
+import { allTokens } from "../parse/tokens.js";
 import { PROFILES } from "../parse/scope-profiles.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
@@ -327,7 +328,7 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
 /**
  * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
  * each scope in `SCOPES`, a count's key in `COUNT_KEYS` (and the count gives a `min`, a `max` or both, `min` no
- * higher than `max`), a slot's kind and notKind in `WORD_KINDS`, its unit in `UNIT_KINDS`. `at` goes on a `placement` or
+ * higher than `max`, and a `when` slot that names something), a slot's kind and notKind in `WORD_KINDS`, its unit in `UNIT_KINDS`. `at` goes on a `placement` or
  * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`, and its `when` a test on
  * the word or unit next to the row's word (adjacent), or on any later unit (after it, not adjacent), required or
  * forbidden, since an optional one always holds (the parser reads it before the word at a sited position, after it at a
@@ -367,12 +368,17 @@ function checkFields(row: ConstructionRow, add: Add): void {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
     checkSlot(row.count.slot, "count slot", inList, field);
+    if (row.count.when !== undefined) {
+      if (!Object.keys(row.count.when).length) field("count when is {}, which every unit picks out: omit it");
+      checkSlot(row.count.when, "count when", inList, field);
+    }
     const { min, max } = row.count;
     if (min === undefined && max === undefined) field("count bounds nothing: give it a min, a max or both");
     if (min !== undefined && max !== undefined && min > max) field(`count min ${min} is above its max ${max}`);
   }
   for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList, field);
   if (row.bind) checkBind(row, inList, field);
+  if (row.onFailure) checkFailure(row, field);
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
   if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
@@ -404,6 +410,29 @@ function checkBind(row: ConstructionRow, inList: InList, field: (message: string
   if (row.shape !== "reach" && row.shape !== "predicate") field(`bind goes on a reach or predicate row, not shape ${row.shape}`);
   if (row.predicate !== undefined) field("bind goes on a row with no predicate: the reader reads the condition, not the code");
   if (!row.rejection) field("bind goes on a row with a rejection: the reader raises it");
+}
+
+/** The token names a failed parse's pattern may give: every token type of the lexer and the context pass (tokens.ts). */
+const TOKEN_NAMES: readonly string[] = allTokens.map((token) => token.name);
+
+/**
+ * A row's `onFailure` against the token names, on a row with a rejection and no predicate: the pattern names the
+ * failed token, the tokens before it, or the brace depth, and the depth stands alone, since it reads the whole stream.
+ */
+function checkFailure(row: ConstructionRow, field: (message: string) => void): void {
+  const { at, before, depth } = row.onFailure!;
+  const names = (what: string, list: readonly string[] | undefined) => {
+    if (list?.length === 0) field(`onFailure ${what} names no token; omit it`);
+    for (const name of list ?? []) if (!TOKEN_NAMES.includes(name)) field(`onFailure ${what} token ${name} is not a token type (tokens.ts)`);
+  };
+  if (at === undefined && before === undefined && depth === undefined) field("onFailure names no token, run or depth");
+  if (depth !== undefined && (at !== undefined || before !== undefined)) field("onFailure depth reads the whole stream: no at or before beside it");
+  if (depth !== undefined && depth !== "below" && depth !== "open") field(`onFailure depth ${depth} is not below or open`);
+  names("at", at);
+  if (before?.length === 0) field("onFailure before names no token; omit it");
+  (before ?? []).forEach((token, i) => names(`before ${i + 1}`, token.tokens));
+  if (!row.rejection) field("onFailure goes on a row with a rejection: the reader raises it");
+  if (row.predicate !== undefined) field("onFailure goes on a row with no predicate: the reader reads the pattern, not the code");
 }
 
 /**

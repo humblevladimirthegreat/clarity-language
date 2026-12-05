@@ -328,6 +328,34 @@ export type Count = {
   max?: number;
   key?: CountKey;
   scope: Scope;
+  /**
+   * The count applies only when some unit of the scope is one this slot picks out (a kind subject, a time hinge with an
+   * offset): a scope with none passes. Read as a unit slot is (`unitMatches`).
+   */
+  when?: Slot;
+};
+
+/**
+ * One place of a failed parse's token pattern (`FailurePattern.before`): a token of one of these types (the token
+ * names of `src/parse/tokens.ts`, `HostedB`, `Polar`), or with `not` of none of them; with no `tokens`, any token.
+ * With `many`, a run of one or more such tokens, as long as it goes.
+ */
+export type FailureToken = { tokens?: string[]; not?: true; many?: true };
+
+/**
+ * A pattern on the token stream of a parse that failed, as `markContext` retyped it (`ConstructionRow.onFailure`,
+ * enforce-failure.ts): the token the parse stopped on and the tokens before it, or the depth of the island braces.
+ */
+export type FailurePattern = {
+  /** The token the parser's first error sits on is of one of these types (token names, as `FailureToken.tokens`). */
+  at?: string[];
+  /** The tokens right before the failed token, in text order, the last one nearest it. */
+  before?: FailureToken[];
+  /**
+   * The island braces over the whole stream, apart from where the parse stopped, as the first brace fault in text
+   * order: `below`, a `}` with no `{` open; `open`, a sentence end or the text's end with a `{` still open.
+   */
+  depth?: "below" | "open";
 };
 
 /** What holds at one of a row's positions only (`ConstructionRow.atOnly`). */
@@ -519,6 +547,11 @@ export type ConstructionRow = {
    * this kind in this state, whose pronoun one of the row's slots picks out where it has slots.
    */
   bind?: BindCondition;
+  /**
+   * A pattern on the tokens of a parse that failed (enforce-failure.ts): the row's rejection names the failure when it
+   * matches. The caller gives the rows in its order, and the first that matches wins.
+   */
+  onFailure?: FailurePattern;
   /** A named test that stays code (shape `predicate`, or a condition no field holds). */
   predicate?: FnName;
   reads?: Reads;
