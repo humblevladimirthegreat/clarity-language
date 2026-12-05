@@ -14,10 +14,23 @@
     },
     "phasePrice": 1,
     "trial": {
-      "status": "done",
-      "winner": "opus",
-      "date": "2026-12-04",
-      "reason": "Plan B sets decision 4's field `slotsAre` on only nine word rows, yet its E1 makes check.ts require it on every word row with a rejection and no predicate, which leaves seven rows bare (`holderSeamSpeaker`, `reserved.holderHostNotional`, `reserved.holderSeamPointer`, `reserved.holderSeamTag`, `reserved.holderSeamSpeaker` in knowing/holder.ts, `reserved.sayPlural` in knowing/say.ts, `numeric.reserved.rankFromEndSpecial`) in files no unit may edit, while plan A sets the field on all 16 such rows and otherwise covers the part with no failing check."
+      "status": "pending",
+      "models": [
+        "opus",
+        "fable"
+      ],
+      "every": true,
+      "results": [
+        {
+          "ticket": "grammar-tables-predication-questions",
+          "a": "opus",
+          "b": "fable",
+          "winner": "opus",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no cite warning and name only things that exist, but B says `labelReachStem` has no hand entry when `unassigned-reserved.md` line 252 has an open entry naming it beside `roleCompoundStem`, so B would have the conductor settle a status the batch template leaves to the entry and would leave that mixed entry unhandled, whereas A cuts it (Open decision 3), uses fewer units (12 against B's 14, near the last batch's 13) and has only a small miscount (it says eight `scope.vowel.*` ids where there are ten)."
+        }
+      ]
     }
   },
   "tickets": [
@@ -321,7 +334,12 @@
       "id": "grammar-tables-predication-questions",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The predication, questions and fill-ask roles families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: predication, label-seams, label-reach, questions, polar-inventory, fill-ask-roles, fill-ask-jobs.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "ff1bc0e0-2d18-44db-9f0c-94e7ac03f86d",
+        "340d9fe2-ed31-4b95-ab73-fa755f7dd22b",
+        "cc1b1e64-b941-450d-b9f0-816063a727f4"
+      ]
     },
     {
       "id": "grammar-tables-spans-causation",
