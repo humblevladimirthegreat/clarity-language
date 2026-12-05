@@ -4,4 +4,380 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/speech/turns.ts",
+  constructions: [
+    // ---- the turn: its left edge, then its body (sentence-rules.ts `leftEdge`, `edgeBody`) ----
+    // `classKeyOf` reads both sentence shapes as `body:sentence` (classes.ts SENTENCE).
+    {
+      id: "sentence.sentence.leftEdge",
+      shape: "placement",
+      at: ["sentenceStart"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "turnWords", slot: { letters: ["y"] }, min: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
+      reads: { class: "structure", classKey: "body:sentence" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
+        { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
+      ],
+      accept: ["yalazun.", "yalazun. zawan vowurol.", "yemel."],
+      reject: [],
+    },
+    {
+      id: "sentence.sentence.edgeBody",
+      shape: "placement",
+      at: ["sentenceStart"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "turnWords", slot: { letters: ["y"] }, min: 1 },
+          { name: "body", rest: true, min: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "body:sentence" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." },
+        { anchor: "speech-moves.md#turn-y", quote: "A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause)." },
+      ],
+      accept: ["yol vowurol.", "yel zodozel vowurol."],
+      reject: [],
+    },
+    // A turn word after a body word. Raised only after the parse fails, at the token where it stopped
+    // (`diagnoseParseError`, enforce.ts: a `Force`, `Polar`, `Vocative` or `Interjection` token after a token that is none
+    // of those). No position states *a turn word after a body word* (run-state R1, Fields).
+    {
+      id: "turnMidSentence",
+      shape: "predicate",
+      rejection: "turnMidSentence",
+      predicate: "diagnoseParseError",
+      slots: [{ letters: ["y"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#turn-y", quote: "A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause)." },
+        { anchor: "speech-moves.md#turn-y", quote: "One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn." },
+      ],
+      accept: ["yel zodozel vowurol.", "zodozel vowurol. yel zogozel veruvol."],
+      reject: ["zodozel yel vowurol.", "zodozel vowurol yel."],
+    },
+
+    // ---- calls (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----
+    // Every turn word on the left edge, a reaction too, reads `edge:vocative` (classes.ts, `/^(leftEdge\.turnWord|…)$/`):
+    // the row follows the engine (run-state R1, Differences).
+    {
+      id: "sentence.leftEdge.turnWord",
+      shape: "placement",
+      at: ["turn"],
+      placement: { scope: "sentence", positions: [{ name: "turnWord", slot: { letters: ["y"] }, min: 1, max: 1 }] },
+      reads: { class: "frame:call", classKey: "edge:vocative" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#vocative", quote: "To call someone, put `/y/` before their name, which ends in `-n`." },
+        { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },
+      ],
+      accept: ["yalazun.", "yalazun yol vowurol.", "yemel gelazem."],
+      reject: [],
+    },
+    {
+      id: "sentence.turnWord.Vocative",
+      shape: "placement",
+      at: ["turn"],
+      placement: { scope: "sentence", positions: [{ name: "call", slot: { letters: ["y"], endings: ["n"] }, min: 1, max: 1 }] },
+      reads: { class: "frame:call", classKey: "edge:vocative" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#vocative", quote: "To call someone, put `/y/` before their name, which ends in `-n`." },
+        { anchor: "speech-moves.md#vocative", quote: "A `/y/` word that ends in `-n` is always a call." },
+        { anchor: "speech-moves.md#vocative", quote: "To call someone by what they are (*Waiter!*, *Doctor!*), use the kind as a title: it still ends in `-n`, so `yagayun` calls the guard." },
+      ],
+      accept: ["yalazun.", "yalon golowon.", "yagayun."],
+      reject: [],
+      differ: [["yagayun.", "yagayul."]],
+    },
+    {
+      id: "token.yVocative",
+      shape: "word",
+      slots: [{ letters: ["y"], endings: ["n"] }],
+      reads: { class: "frame:call", classKey: "edge:vocative" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#vocative", quote: "To call someone, put `/y/` before their name, which ends in `-n`." },
+        { anchor: "speech-moves.md#vocative", quote: "Change the first letter and it's no longer a call." },
+      ],
+      accept: ["yalazun."],
+      reject: [],
+      differ: [["yalazun yol vowurol.", "yol zalazun vowurol."]],
+    },
+    // A `/ɡ/` package after a turn word, a call's or a reaction's: both read `edge:vocative` (run-state R1, Differences).
+    {
+      id: "sentence.turnWord.gPackage",
+      shape: "placement",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "turnWord", slot: { letters: ["y"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+        ],
+      },
+      reads: { class: "frame:call", classKey: "edge:vocative" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#vocative", quote: "A `/ɡ/` word right after the call describes the person you call, as it would after any noun." },
+        { anchor: "speech-moves.md#vocative", quote: "That's how you call someone by their full name: the family name follows the call as a `/ɡ/` word." },
+        { anchor: "speech-moves.md#interjections-reactions", quote: "A `/ɡ/` word right after a reaction describes it, as one after a call describes the person called." },
+      ],
+      accept: ["yalon golowon.", "yalazun guzemel.", "yemel gelazem."],
+      reject: [],
+    },
+    // `-n` on an act or polar series word (`enforceForcePair`, enforce-structure.ts): the word reads as family
+    // `joinMarker`, and no slot names *a series vowel on `/y/`* (run-state R1, Fields).
+    {
+      id: "turnSeriesCall",
+      shape: "word",
+      rejection: "turnSeriesCall",
+      slots: [{ letters: ["y"], endings: ["n"] }],
+      predicate: "enforceForcePair",
+      status: "closed",
+      decision: "design-decisions.md#closed-root-endings",
+      advice: "On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.",
+      cite: { anchor: "speech-moves.md#vocative", quote: "A `/y/` word that ends in `-n` is always a call." },
+      accept: ["yalazun.", "yel zodozel vowurol."],
+      reject: ["yan.", "yen.", "yon.", "yun.", "yaon."],
+    },
+    // Singular *you* links to the speaker's last call (`buildHeadTerm`, read-terms.ts; the call is a discourse slot,
+    // discourse-slots.ts). No field names *singular `awa` on `-n` in any role* (run-state R1, Fields).
+    {
+      id: "link.listener",
+      shape: "predicate",
+      slots: [{ set: "closed.pronoun", root: "awan" }],
+      predicate: "buildHeadTerm",
+      reads: { class: "link", classKey: "slot:listener" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#vocative", quote: "After a call, `zawan` (*you*) is the one you called, until you call someone else or someone says goodbye." },
+        { anchor: "speech-moves.md#vocative", quote: "The second sentence has no call of its own, and its `zawan` is still Alazun: in a turn with no call, *you* is whoever you last called." },
+      ],
+      accept: ["yalazun. zawan vowurol."],
+      reject: [],
+    },
+
+    // ---- reactions (turn-word-rules.ts `turnWord`) ----
+    {
+      id: "sentence.turnWord.Interjection",
+      shape: "placement",
+      at: ["turn"],
+      placement: { scope: "sentence", positions: [{ name: "reaction", slot: { letters: ["y"], endings: ["l", "m"] }, min: 1, max: 1 }] },
+      reads: { class: "frame:attitude", classKey: "edge:interjection" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#interjections-reactions", quote: "An **interjection** is a short reaction or exclamation that stands on its own." },
+        { anchor: "speech-moves.md#interjections-reactions", quote: "Write the reaction as a `/y/` word with an ordinary ending: `-l` for the everyday sense, `-m` for the abstract sense, as on any [first mention](word-endings.md)." },
+      ],
+      accept: ["yemel.", "yemem.", "yagayul."],
+      reject: [],
+      differ: [["yemel.", "yemem."]],
+    },
+    {
+      id: "token.yInterjection",
+      shape: "word",
+      slots: [{ letters: ["y"], endings: ["l", "m"] }],
+      reads: { class: "frame:attitude", classKey: "edge:interjection" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#interjections-reactions", quote: "With `-n` you call someone (`yalazun`, `yagayun`), and with `-l` or `-m` you give the reaction itself." },
+        { anchor: "speech-moves.md#interjections-reactions", quote: "So `yagayul` is *Guard!* shouted as an alarm, and `yagayun` calls the guard over." },
+      ],
+      accept: ["yagayul."],
+      reject: [],
+      differ: [["yagayul.", "yagayun."]],
+    },
+
+    // ---- act words (turn-word-rules.ts `leftEdge`; scope.ts `edgeFrames`) ----
+    {
+      id: "sentence.leftEdge.Force",
+      shape: "placement",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "calls", slot: { letters: ["y"], endings: ["n"] }, min: 0 },
+          { name: "act", slot: { kind: "act" }, min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:" },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "A call can come first in the same turn, before the act word:" },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "English softens any of these with extra words (*please*, *perhaps*, *for what it's worth*), and Ageben does it by changing the act word's ending." },
+      ],
+      accept: ["yol vowurol.", "yalazun yol vowurol.", "yam zazozon vowurol.", "yur vowurol."],
+      reject: [],
+    },
+    {
+      id: "token.force",
+      shape: "word",
+      slots: [{ kind: "act" }],
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Each turn does one thing: it states, asks, commands, or forbids." },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "An **act word** names it, so the listener hears which act you mean." },
+      ],
+      accept: ["yol vowurol."],
+      reject: [],
+    },
+    // One row per act vowel; the soft ending's `force.soft` is questions.md's. A set row over
+    // `parser.FORCE_CONSTRUCTIONS` would write `force.soft` too, so the four are written out (run-state R1).
+    {
+      id: "force.a",
+      shape: "word",
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "a" }],
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "The statement word is `yal`, but a period already marks a statement, so you usually leave `yal` out." },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
+        { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
+      ],
+      accept: ["yal zodozel vowurol.", "yam zazozon vowurol.", "yar zazozon vowurol."],
+      reject: [],
+      same: [["yal zodozel vowurol.", "zodozel vowurol."]],
+    },
+    {
+      id: "force.e",
+      shape: "word",
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "e" }],
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "With `yel` you ask." },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
+        { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
+      ],
+      accept: ["yel zodozel vowurol.", "yem zodozel vowurol.", "yer zodozel vowurol."],
+      reject: [],
+      differ: [["yel zodozel vowurol.", "zodozel vowurol."]],
+    },
+    {
+      id: "force.o",
+      shape: "word",
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "o" }],
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Change the `o` to `u`, and you forbid the same action:" },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
+        { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
+      ],
+      accept: ["yol vowurol.", "yom vowurol.", "yor vowurol."],
+      reject: [],
+      differ: [["yol vowurol.", "yul vowurol."]],
+    },
+    {
+      id: "force.u",
+      shape: "word",
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "u" }],
+      reads: { class: "frame:force", classKey: "edge:force" },
+      status: "allowed",
+      cite: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Change the `o` to `u`, and you forbid the same action:" },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
+        { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
+      ],
+      accept: ["yul vowurol.", "yum vowurol.", "yur vowurol."],
+      reject: [],
+      differ: [["yul vowurol.", "yur vowurol."]],
+    },
+    // The family of a join marker (tokens.ts): a join word, and the reading the parser gives an act vowel on `-n`
+    // before `turnSeriesCall` rejects it. Its key's hand anchor is joins.md's.
+    {
+      id: "word.family.joinMarker",
+      shape: "word",
+      slots: [{ set: "parser.JOIN_SERIES" }],
+      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#right-close", quote: "Whenever one role holds more than one word, the join is required." },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:" },
+      ],
+      accept: ["zazozon zalazun zal vowurol."],
+      reject: [],
+    },
+    // No word asks which act the turn is (closed-root endings): the act words' endings are taken, and the parser has no
+    // fill-ask blank for an act to reject.
+    {
+      id: "actFillAsk",
+      shape: "word",
+      slots: [{ kind: "act" }],
+      noWord: true,
+      noSpelling: true,
+      status: "closed",
+      decision: "design-decisions.md#closed-root-endings",
+      advice: "Ask with `yel` and give both bodies, or use a for-now act word (`yar`, `yer`, `yor`, `yur`).",
+      cite: { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
+      accept: [],
+      reject: [],
+    },
+
+    // ---- linkers: an `/x/` word continues the turn (sentence-rules.ts `bodyClause`) ----
+    {
+      id: "sentence.bodyClause.Linker",
+      shape: "placement",
+      at: ["sentenceStart"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "linker", slot: { kind: "linker" }, min: 1, max: 1 },
+          { name: "body", rest: true, min: 1 },
+        ],
+      },
+      reads: { class: "link", classKey: "unit:linker" },
+      status: "allowed",
+      cite: [
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },
+        { anchor: "speech-moves.md#continue-x", quote: "A **linker** is an `/x/` word that connects one sentence to the next, like English *therefore* or *however*." },
+        { anchor: "speech-moves.md#continue-x", quote: "An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`." },
+      ],
+      accept: ["zodozel vowurol. xahom zogozel veruvol."],
+      reject: [],
+    },
+    {
+      id: "token.linker",
+      shape: "word",
+      slots: [{ kind: "linker" }],
+      reads: { class: "link", classKey: "unit:linker" },
+      status: "allowed",
+      cite: [
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner." },
+        { anchor: "speech-moves.md#continue-x", quote: "A **linker** is an `/x/` word that connects one sentence to the next, like English *therefore* or *however*." },
+      ],
+      accept: ["zodozel vowurol. xahom zogozel veruvol."],
+      reject: [],
+    },
+  ],
+  prose: {
+    judged: ["speech-moves.md", "firm-soft.md"],
+    noise: [
+      { anchor: "speech-moves.md#turn-y", quote: "A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself.", why: "a definition of *turn*; no form is ruled out" },
+      { anchor: "speech-moves.md#vocative", quote: "There you say your own name as a citation, with no role letter (`SELFn.`).", why: "a pointer to the greeting of word-endings.md, which its own rows state" },
+      { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "This is a yes/no question:", why: "the word *no* in *yes/no*; no rule" },
+      { anchor: "speech-moves.md#act-word-order", quote: "In the default orders, only a command starts with its verb.", why: "a recommended order; every order parses" },
+      { anchor: "speech-moves.md#act-word-order", quote: "A question or prohibition whose act word gets lost sounds like a statement, never like an order to act.", why: "why the default orders help a listener; no form is ruled out" },
+      { anchor: "speech-moves.md#act-word-order", quote: "When a question has no subject, put another word there, so that it still doesn't start with its verb:", why: "advice on the default order; every order parses" },
+      { anchor: "speech-moves.md#beginner-english-to-ageben", quote: "A prohibition keeps its verb late, as in a statement; only a command starts with its verb.", why: "a practice answer restating the default orders; no form is ruled out" },
+      { anchor: "firm-soft.md#firm-or-soft-act", quote: "When there's no act word because the body defaults to a statement, the hook goes before the body: `al zazozon vowurol.` (*Additionally, Azozon walks.*)", why: "the left-edge hook order, which the discourse hooks' left-edge row states (`hooks/discourse.ts`); no rule of this page" },
+      { anchor: "firm-soft.md#beginner-pick-one", quote: "**-r** holds the *don't* only for now; **`yul`** forbids outright.", why: "a practice answer on the meaning of `yur` and `yul`; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims.", why: "the `call` family's order (commutes with every frame) is the family row of `speech/frames.ts` (R4), not written in this file" },
+      { anchor: "speech-moves.md#vocative", quote: "If you have called no one and only two people are talking, it's the other one.", why: "the log's addressee rule (decision D16 of `solver-coverage.md`): no field states a default addressee" },
+    ],
+  },
 } satisfies GrammarFile;
