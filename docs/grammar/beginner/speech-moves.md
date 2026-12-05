@@ -27,7 +27,7 @@ To start a new speech move (one statement, question, command, or other act), use
 rows: 1 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
-  predicate: diagnoseParseError (kept as code)
+  on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
   also cites: speech-moves.md#turn-y
   accept: yel zodozel vowurol.
   reject: zodozel yel vowurol.

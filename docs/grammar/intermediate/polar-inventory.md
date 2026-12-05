@@ -249,7 +249,7 @@ form fuller = (no English: a parser set member) | no job | set parser.POLAR_CONS
 form starter = (no English: a parser set member) | no job | set parser.POLAR_CONSTRUCTIONS
 row checkBackBody | predicate | open | rejects checkBackBody
   slot: {parser.POLAR_CONSTRUCTIONS}
-  predicate: diagnoseParseError (kept as code)
+  on failure: after Force, Polar…
   note: The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.
   advice: End the check-back with a period (`zazozon vowurol. yol yael.`).
   also cites: polar-inventory.md#yes-no-and-not-that, questions.md#polar-particle

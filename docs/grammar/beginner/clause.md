@@ -205,7 +205,7 @@ row sentence.hUnitRule.W | placement | allowed
   accept: zodozel welazem hadurom vowurol.
 row wNoHost | predicate | open | rejects wNoHost
   slot: w
-  predicate: diagnoseParseError (kept as code)
+  on failure: at WBeforeOther
   note: `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.
   advice: Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).
   also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action

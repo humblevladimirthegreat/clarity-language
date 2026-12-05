@@ -392,7 +392,7 @@ row reserved.turnWordModifier.numberOrSpan | word | open | rejects turnWordModif
   reject: yrawagel gelazem.
 row reserved.wOnActOrPolar | predicate | open | rejects turnMidSentence
   slot: w ; y
-  predicate: diagnoseParseError (kept as code)
+  on failure: at Force|Polar after W
   note: Firm and soft already grade the act, and the polar word has its own strengths.
   advice: Grade the act with its ending (`yom`, `yor`), not with `/w/`.
   reject: welazem yel zazozon vowurol.
