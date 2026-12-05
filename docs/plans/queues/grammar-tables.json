@@ -102,7 +102,24 @@
       "id": "grammar-tables-clause",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The word endings and clause families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: word-endings, proper-names, place-name-roots, clause, no-subject, left-bound-adjectives, very-and-slightly, longer-chains.",
-      "status": "todo"
+      "status": "planned",
+      "sessions": [
+        "42bc3978-62fd-4bd5-a700-53cab60c1c2a",
+        "855a40d3-c60c-4821-868f-105e83dadca6"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 0
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-speech-dependents",
