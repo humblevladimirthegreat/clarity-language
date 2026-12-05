@@ -351,6 +351,17 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ kind: "hook", notKind: ["hook"] }), ["partner slot kind hook is also in its notKind"]);
   });
 
+  it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
+    const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body } } } as ConstructionRow);
+    assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 1 }, plain: false, value: { max: 1 } }), ["partner slot body value reads a plain body only, so it never holds with plain: false"]);
+    assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 0, max: 0 }, special: true, notTails: ["wu"], value: { min: 2 } }), []);
+    assert.deepEqual(bodied({ digits: { min: 2, max: 1 } }), ["partner slot body digits min 2 is above its max 1"]);
+    assert.deepEqual(bodied({ value: {} }), ["partner slot body value bounds nothing: give it a min, a max or both"]);
+    assert.deepEqual(bodied({ value: { min: 3, max: 2 } }), ["partner slot body value min 3 is above its max 2"]);
+    assert.deepEqual(bodied({ notTails: [] }), ["partner slot body notTails names no tail; omit it"]);
+    assert.deepEqual(bodied({ tails: ["wa", "wu"], notTails: ["wu"] }), ["partner slot body tail wu is in both tails and notTails"]);
+  });
+
   it("keeps at on a placement or partner row, notAt on a row that runs anywhere, and atOnly to the row's positions", () => {
     assert.deepEqual(fieldsOf({ ...base, at: ["turn"] }), ["at, notAt and atOnly go on a placement or partner row, not shape word"]);
     assert.deepEqual(fieldsOf({ ...partner, at: [] }), ["at names no position; omit it for anywhere"]);

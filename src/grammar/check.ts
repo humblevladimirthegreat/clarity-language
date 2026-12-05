@@ -37,6 +37,7 @@ import {
   type FamilyRow,
   type GrammarFile,
   type PairException,
+  type NumberBody,
   type Partner,
   type Reject,
   type RuleException,
@@ -395,6 +396,22 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   for (const kind of slot.notKind ?? []) inList(WORD_KINDS, "WORD_KINDS", `${what} notKind`, kind);
   if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
+  if (slot.body) checkBody(slot.body, `${what} body`, field);
+}
+
+/**
+ * A slot's number body against itself: each bound gives a `min` no higher than its `max` (and `value` one of them),
+ * `notTails` names a tail and none `tails` names, and `value` (read on a plain body only) is not under `plain: false`.
+ */
+function checkBody(body: NumberBody, what: string, field: (message: string) => void): void {
+  for (const [name, bound] of [["digits", body.digits], ["value", body.value]] as const) {
+    if (!bound) continue;
+    if (bound.min === undefined && bound.max === undefined) field(`${what} ${name} bounds nothing: give it a min, a max or both`);
+    if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} ${name} min ${bound.min} is above its max ${bound.max}`);
+  }
+  if (body.notTails?.length === 0) field(`${what} notTails names no tail; omit it`);
+  for (const tail of body.notTails ?? []) if (body.tails?.includes(tail)) field(`${what} tail ${tail} is in both tails and notTails`);
+  if (body.value && body.plain === false) field(`${what} value reads a plain body only, so it never holds with plain: false`);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {

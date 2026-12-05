@@ -11,6 +11,7 @@ import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
+import { foldedDigits, plainDigits } from "./number-body.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS = new Set(["z", "d", "b"]);
@@ -363,27 +364,9 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   }
 }
 
-/** The one plain-digit group of a stem (`#2`), else undefined: no exponent, decimal, percent or digitless exponent. */
-function plainDigits(stem: NumberStem): number | undefined {
-  const only = stem.groups[0];
-  if (stem.groups.length !== 1 || stem.digitlessExp || !only || only.exponentDigits || only.exponentSign || only.decimal || only.percent) {
-    return undefined;
-  }
-  return /^\d+$/.test(only.mantissa ?? "") ? Number(only.mantissa) : undefined;
-}
-
 const isMinus = (m: NumberMarker) => m === "-" || m === "ru";
 
 export const isRankMarker = (m: NumberMarker) => m === "#" || m === "ro";
-
-/**
- * A digit group the parser folded into a hyperbole's digitless exponent (`-3e`, `+1.1e`), as the groups it was before;
- * a `0` or `1` mantissa (`-1e`, `+0e`) is a special value of its own (word.peggy `foldDigitlessTail`).
- */
-function foldedDigits(stem: NumberStem): boolean {
-  const mantissa = (stem.digitlessExp ?? "").match(/^(\d*(?:\.\d+)?)e-?$/)?.[1];
-  return !!mantissa && mantissa !== "0" && mantissa !== "1";
-}
 
 /** `/th/` + number (numbers.md § Number as stance): `+` likelihood, `_` source, `#N` Nth-hand from 2. */
 function enforceStanceNumber(word: LexWord, stem: NumberStem, tables: ClassifyTables): void {

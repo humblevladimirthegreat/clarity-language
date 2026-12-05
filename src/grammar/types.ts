@@ -152,20 +152,37 @@ export type Slot = {
   job?: HookJob[];
   /** The word is never a hosted `bl-` word. */
   notBl?: true;
+  /** The word is a lateral with a landmark (a viewpoint lateral, `DIR th e`: `gewuhothel`); a lateral with an anchor root has none. */
+  landmark?: true;
 };
 
 /**
  * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
- * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold.
+ * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold, and
+ * each fails on a word that is no number, so `body: {}` is any number.
  */
 export type NumberBody = {
   /** The marker syllables, spelled (`ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for `_`). */
   markers?: string[];
-  /** How many digit syllables: `min` to `max` (omit `max` for no bound). */
+  /**
+   * How many digit syllables: `min` to `max` (omit `max` for no bound). The groups' digits, the point not counted,
+   * and those folded into a hyperbole's tail (`th#3e` has 1); exponent digits and `mowa`, `bawa` count none.
+   */
   digits?: { min: number; max?: number };
   /** The digitless tails, spelled (`wa`, `wu`, `mowa`, …); `[]` for none. */
   tails?: string[];
-  /** Decimal, percent or digit groups allowed. */
+  /** The tail is none of these (`tails`' twin): `["wu"]` is any body but one ending in `wu`, or with no tail. */
+  notTails?: string[];
+  /** The value of a plain body (`plain`): `min` to `max`. A body that is not plain never matches. */
+  value?: { min?: number; max?: number };
+  /** The body is (`true`) or is not (`false`) one group of digits alone: no exponent, point, percent or tail. */
+  plain?: boolean;
+  /** The body is (`true`) or is not (`false`) a special value: no digit group, and a digitless tail (special-values.md). */
+  special?: boolean;
+  /**
+   * Decimal, percent or digit groups (two or more). A numeric-prefix template reads them as allowed; in a rejection
+   * row's slot the parser reads them as had (enforce-rows.ts).
+   */
   decimal?: true;
   percent?: true;
   /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */

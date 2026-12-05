@@ -14,6 +14,7 @@ import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import { isLinkerWord } from "./tokens.js";
 import type { LexWord, Unit } from "./types.js";
+import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -46,20 +47,7 @@ const PREDICATES: Record<string, WordPredicate> = {
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "notKind", "vowels", "job", "notBl", "body"]);
-
-/** The NumberBody fields `slotMatches` reads: the marker only. */
-const BODY_FIELDS = new Set(["markers"]);
-
-/** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
-const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
-
-/** A word's number marker, spelled, when it is a number with one. */
-function bodyMarker(word: LexWord): string | undefined {
-  if (word.family.kind !== "number") return undefined;
-  const marker = word.family.stem.marker;
-  return SPOKEN_MARKER[marker] ?? marker;
-}
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "notKind", "vowels", "job", "notBl", "body", "landmark"]);
 
 /** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
@@ -80,7 +68,9 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.TIME_HOOKS": hookForm,
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
+  "overlay.clauseHinge": overlayForm,
   "overlay.evidential": overlayForm,
+  "overlay.likeness": overlayForm,
   "overlay.plan": overlayForm,
   "overlay.unpicked": overlayForm,
 };
@@ -239,8 +229,10 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).
   if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
-  // A number body's marker: the word is a number whose marker is one of them (`ro` for `#`).
-  if (slot.body?.markers && !slot.body.markers.includes(bodyMarker(word) ?? "")) return false;
+  // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
+  if (slot.body && !bodyMatches(slot.body, word)) return false;
+  // A lateral with a landmark (`gewuhothel`): a viewpoint lateral, no anchor root.
+  if (slot.landmark && !(word.family.kind === "x" && word.family.landmark)) return false;
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
   if (slot.kind === "linker" && !isLinkerWord(word)) return false;
