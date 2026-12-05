@@ -230,3 +230,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, no Bash call ran to its timeout, and each of the 3 conductors exited 6 to 7 s after writing its report
   - grammar-tables-numbers 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 0.3 s to 5 s after writing their reports
+
+### OPT-012 One test run at phase end, the full verify's test job
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-05, `36ddc90f`, `tips-from_grammar-tables-numbers.md` #1
+- **Cause:** each conductor ran `npm test` after the merge and then `npm run verify -- --allow-generate`, whose `test` job runs the same suite again, and some reran `npm test` with no edit only to see which shards failed; the `tests-run-twice-at-phase-end` opportunity
+- **Change:** `docs/meta/procedures/conducting.md`, `.claude/agents/conductor.md`
+- **Expected:** about 3.5 to 6.8 critical-path minutes per run of three or four phases
+- **Watch:** the conductors' calls between the merge and the full verify: whether any runs a whole-suite `npm test` there, and whether a failing verify is fixed with its `rerun: npm test -- …` line and one more full verify
+- **Harm:** a phase whose full verify fails on a test the old `npm test` would have caught first, and then needs more than one extra full verify to clear it
+- **Status:** trial
+- **Runs:**
