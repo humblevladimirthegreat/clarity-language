@@ -15,10 +15,11 @@ export const grammar = {
       cite: [
         { anchor: "digitless-exponents.md#exponents", quote: "The two `w` syllables open an exponent, and their vowels have the cues you know from the markers `ra` and `ru`." },
         { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." },
+        { anchor: "generations.md#generation-counting", quote: "With no mantissa there's no `ya` either." },
       ],
       accept: ["zogozelx g+5e3,860 vuzuvem.", "zogozelx grawabadoyadorel vuzuvem."],
       // `ya` with no mantissa after it: the word grammar gives no word.
-      reject: ["zazozon grawageyal vayebel."],
+      reject: ["zazozon grawageyal vayebel.", "zalazun growamoyal vowurol."],
     },
     {
       id: "number.decimal",

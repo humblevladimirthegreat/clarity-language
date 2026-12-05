@@ -156,11 +156,6 @@ export const grammar = {
         quote: "A count then a minus is never a negative amount, since a unit takes one amount",
         why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)",
       },
-      {
-        anchor: "generations.md#generation-counting",
-        quote: "With no mantissa there's no `ya` either.",
-        why: "the word grammar rejects `growamoyal` (no id); the row to back it is number.exponent (numbers/exponents.ts), with a cite here and that reject witness",
-      },
     ],
   },
 } satisfies GrammarFile;
