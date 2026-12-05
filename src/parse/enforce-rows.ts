@@ -47,7 +47,7 @@ const PREDICATES: Record<string, WordPredicate> = {
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "notKind", "vowels", "job", "notBl", "body", "landmark"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "notKind", "vowels", "job", "notBl", "body", "landmark", "plural"]);
 
 /** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
@@ -68,11 +68,19 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.TIME_HOOKS": hookForm,
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
+  "overlay.ability": overlayForm,
   "overlay.clauseHinge": overlayForm,
+  "overlay.decision": overlayForm,
   "overlay.evidential": overlayForm,
+  "overlay.formerClimate": overlayForm,
   "overlay.likeness": overlayForm,
+  "overlay.notional": overlayForm,
   "overlay.plan": overlayForm,
   "overlay.unpicked": overlayForm,
+  "overlay.want": overlayForm,
+  // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).
+  "parser.LIVE_CHANNELS": overlayForm,
+  "parser.MEMORY_CHANNELS": overlayForm,
 };
 
 /** A set's members, from the generated tables. */
@@ -97,7 +105,7 @@ const JOIN_SEAMS: readonly string[] = ["rx", "mx", "lx"];
  * for (`enforceScope`). A row that names only another position or scope is not run by the parser yet.
  */
 export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb"];
-export const SITED_SCOPES: readonly Scope[] = ["clause"];
+export const SITED_SCOPES: readonly Scope[] = ["clause", "mainClause"];
 /** The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. */
 export const COUNTED_SCOPES: readonly Scope[] = ["island"];
 
@@ -233,6 +241,8 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   if (slot.body && !bodyMatches(slot.body, word)) return false;
   // A lateral with a landmark (`gewuhothel`): a viewpoint lateral, no anchor root.
   if (slot.landmark && !(word.family.kind === "x" && word.family.landmark)) return false;
+  // The plural `-x` (`zwalx`: ending `l`, plural), or none.
+  if (slot.plural !== undefined && Boolean(word.plural) !== slot.plural) return false;
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
   if (slot.kind === "linker" && !isLinkerWord(word)) return false;
@@ -250,7 +260,18 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
  * five series that take no sequence `-n`). The site decides which words the row is about.
  */
 export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables): void {
-  const row = rejectionRow(id, "word");
+  runWordRow(rejectionRow(id, "word"), word, tables);
+}
+
+/** `enforceWordRow` with one row given whole, not by the grammar files (the tests' rows that no grammar file holds). */
+export function readWordRow(row: ConstructionRow, word: LexWord, tables: ClassifyTables): void {
+  if (row.shape !== "word" || !row.rejection) throw new Error(`grammar row ${row.id}: no word row with a rejection`);
+  for (const slot of row.predicate ? [] : (row.slots ?? [])) checkSlot(row.id, slot);
+  runWordRow(row as RejectionRow, word, tables);
+}
+
+function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables): void {
+  const { id } = row;
   if (!row.predicate) {
     if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
     const picked = row.slots.some((slot) => slotMatches(slot, word));
@@ -502,14 +523,31 @@ function runAt(entry: PlacedRow, position: Position, placed: Placed, tables: Cla
  * Each word a row picks out forbids another word the partner slot picks out (`holderTwice`).
  */
 export function enforceScope(scope: Scope, words: readonly LexWord[], tables: ClassifyTables): void {
-  for (const entry of rowsByPlace().scope.get(scope) ?? []) {
-    const { row } = entry;
-    for (const word of words) {
-      if (!picks(entry, word, undefined, tables)) continue;
-      const others = words.filter((other) => other !== word && slotMatches(row.partner!.slot, other));
-      if (others.length) throw new ConstructionError(row.rejection, [word, ...others].map((w) => w.raw).join(" "));
-    }
+  for (const entry of rowsByPlace().scope.get(scope) ?? []) runScope(entry, words, tables);
+}
+
+/** `enforceScope` with one row given whole, not by the grammar files (the tests' rows that no grammar file holds): it runs only over a sited scope its partner reads. */
+export function readScopeRow(row: ConstructionRow, scope: Scope, words: readonly LexWord[], tables: ClassifyTables): void {
+  if (!row.rejection) throw new Error(`grammar row ${row.id}: no row with a rejection`);
+  const entry = placedRow(row as RejectionRow, "scope");
+  if (SITED_SCOPES.includes(scope) && row.at === undefined && row.partner?.scope === scope) runScope(entry, words, tables);
+}
+
+function runScope(entry: PlacedRow, words: readonly LexWord[], tables: ClassifyTables): void {
+  const { row } = entry;
+  for (const word of words) {
+    if (!picks(entry, word, undefined, tables)) continue;
+    const others = words.filter((other) => other !== word && slotMatches(row.partner!.slot, other));
+    if (others.length) throw new ConstructionError(row.rejection, [word, ...others].map((w) => w.raw).join(" "));
   }
+}
+
+/**
+ * The site of the `mainClause` scope: the rows whose partner reads it, over the body's top-level `/h/` unit words
+ * (`body.clause.units`), so a clause-join member and a dependent sentence are not read. Called once per body.
+ */
+export function enforceMainClause(units: readonly Unit[], tables: ClassifyTables): void {
+  enforceScope("mainClause", units.flatMap((unit) => (unit.kind === "h" ? [unit.unit.word] : [])), tables);
 }
 
 /** The phrase role a unit fills: an `np` its level, `v` a verb phrase, `g` a predicate or a `/ɡ/` join; binders (`/h/`, `/th/`) and hooks fill none. */

@@ -154,6 +154,8 @@ export type Slot = {
   notBl?: true;
   /** The word is a lateral with a landmark (a viewpoint lateral, `DIR th e`: `gewuhothel`); a lateral with an anchor root has none. */
   landmark?: true;
+  /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */
+  plural?: boolean;
 };
 
 /**
