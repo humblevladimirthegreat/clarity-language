@@ -669,7 +669,8 @@
         "e67bec25-eb16-4d3b-b359-3aa6eaa68823",
         "03bbc33a-19b6-43ed-b1cd-edbc3d533eb4",
         "6d7b1ed2-51cd-4389-a1fb-2d856d7f3649",
-        "79a30156-944b-4d0a-9389-1197a77372d0"
+        "79a30156-944b-4d0a-9389-1197a77372d0",
+        "caafac85-0a68-4e24-883b-3b9a1f5598c9"
       ],
       "spent": [
         {
@@ -683,6 +684,10 @@
         {
           "step": "phase P2",
           "points": 1
+        },
+        {
+          "step": "phase P3",
+          "points": 0
         }
       ],
       "phases": [
@@ -691,7 +696,7 @@
         "P3",
         "P4"
       ],
-      "phase": "P3",
+      "phase": "P4",
       "rest": false,
       "costs": [
         {
@@ -703,6 +708,11 @@
           "phase": "P2",
           "units": 4,
           "delta": 1
+        },
+        {
+          "phase": "P3",
+          "units": 3,
+          "delta": 0
         }
       ]
     },

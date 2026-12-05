@@ -22,7 +22,7 @@ A plan passes when all of these hold. Each failure is one issue, stated so the p
 
 ## Planner trial
 
-With two plans, judge both on the checks above. Pick the one with fewer and smaller issues; between two with none, the one whose units are sized closer to what the previous run cost, then the one with fewer phases. Then check the one you picked as above. You are not told which model wrote which plan; do not guess.
+With two plans, each has already passed its own plan check, in its own worktree. Judge both on the checks above. Pick the one with fewer and smaller issues; between two with none, the one whose units are sized closer to what the previous run cost, then the one with fewer phases. Do not check the one you picked again: your verdict is `pass` with the winner. You are not told which model wrote or checked which plan; do not guess.
 
 ## Verdict
 
@@ -32,7 +32,7 @@ Write the verdict file as your last tool call, one JSON object:
 { "verdict": "pass", "issues": [] }
 ```
 
-or `"verdict": "revise"` with each issue as one string. In a trial add `"winner": "A"` or `"B"` and `"reason"`, one sentence.
+or `"verdict": "revise"` with each issue as one string. In a trial write `"verdict": "pass"` and add `"winner": "A"` or `"B"` and `"reason"`, one sentence.
 
 ## Repo rules
 

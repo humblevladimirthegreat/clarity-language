@@ -193,6 +193,8 @@ type World = {
   afterPhase: ((count: number) => void) | null;
   /** The counts the run reported after each merge. */
   merges: number[];
+  /** Answers a plan checker before the default pass (B wins a comparison), or null to fall through. */
+  checkHook: ((launch: AgentLaunch) => unknown) | null;
   queue(): Queue;
 };
 
@@ -225,6 +227,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
     limits: limitsOf({ ceiling: 98 }),
     afterPhase: null,
     merges: [],
+    checkHook: null,
     queue: () => JSON.parse(readFileSync(file, "utf8")) as Queue,
     deps: undefined as unknown as Deps,
   };
@@ -253,7 +256,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
         const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
         result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null };
       }
-      if (launch.role === "plan-checker") result = launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" };
+      if (launch.role === "plan-checker") result = w.checkHook?.(launch) ?? (launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" });
       return { session: `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
@@ -565,7 +568,7 @@ describe("run-queue loop", () => {
     assert.match(w.queue().tickets[0]!.stop!.reason, /is not in .*accepted\/ \(it is in .*draft\/\)/);
   });
 
-  it("a pending planner trial plans twice, keeps the plan checker's pick, and records the winning model", async () => {
+  it("a pending planner trial plans twice, has each plan checked by the other model, keeps the judge's pick, and records the winning model", async () => {
     const w = world(queueOf(["alpha"], { trial: { status: "pending", models: ["opus", "fable"] } }));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -574,9 +577,34 @@ describe("run-queue loop", () => {
       planners.map((a) => a.model),
       ["opus", "fable"],
     );
+    // Side A's plan is checked by fable, side B's by opus; the judge (the checker's setting) picks, and no check follows.
+    const checks = w.agents.filter((a) => a.role === "plan-checker" && a.id === "alpha");
+    assert.deepEqual(
+      checks.map((a) => `${a.tag}=${a.model}`),
+      ["a=fable", "b=opus", "trial=opus"],
+    );
     const s = w.queue().settings;
     assert.equal(s.planner.model, "fable");
+    assert.equal(s.checker.model, "opus");
     assert.equal(s.trial?.status, "done");
+  });
+
+  it("a trial side whose plan fails its check twice loses without a judge", async () => {
+    const w = world(queueOf(["alpha"], { trial: { status: "pending", models: ["opus", "fable"], every: true } }));
+    w.usage = [10];
+    w.checkHook = (launch) => (launch.tag === "b" || launch.tag === "b-r1" ? { verdict: "revise", issues: ["a dead anchor"] } : null);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const alpha = w.agents.filter((a) => a.id === "alpha" && a.role !== "retro");
+    assert.deepEqual(
+      alpha.map((a) => `${a.role}:${a.tag}=${a.model}`),
+      ["planner:a=opus", "planner:b=fable", "plan-checker:a=fable", "plan-checker:b=opus", "planner:b-revise=fable", "plan-checker:b-r1=opus"],
+    );
+    const t = w.queue().settings.trial;
+    const r = t?.status === "pending" ? t.results?.[0] : undefined;
+    assert.equal(r?.winner, "opus");
+    assert.equal(r?.judge, "none");
+    assert.deepEqual(r?.rounds, [1, null]);
+    assert.match(r?.reason ?? "", /plan B failed its check: the plan still fails the plan check after one revision: a dead anchor/);
   });
 
   it("a trial on every ticket stays pending, swaps sides, asks the judge, and keeps each result", async () => {
@@ -597,8 +625,8 @@ describe("run-queue loop", () => {
     const t = w.queue().settings.trial;
     assert.equal(t?.status, "pending");
     assert.deepEqual(
-      t?.status === "pending" ? t.results?.map((r) => `${r.ticket} ${r.a}/${r.b} ${r.winner} by ${r.judge}`) : null,
-      ["alpha opus/fable fable by fable", "beta fable/opus opus by fable"],
+      t?.status === "pending" ? t.results?.map((r) => `${r.ticket} ${r.a}/${r.b} checked ${r.checkedBy?.join("/")} ${r.winner} by ${r.judge}`) : null,
+      ["alpha opus/fable checked fable/opus fable by fable", "beta fable/opus checked opus/fable opus by fable"],
     );
   });
 });
@@ -608,7 +636,7 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "optimize-alpha.log")} npm run -s optimize -- --in-place alpha`]);
+    assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "queue", "optimize-alpha.log")} npm run -s optimize -- --in-place alpha`]);
     const failed = world(queueOf(["alpha"]));
     failed.usage = [10];
     failed.retroExit = 1;

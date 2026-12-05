@@ -71,7 +71,7 @@ export function resultPath(cwd: string, launch: Pick<AgentLaunch, "id" | "role" 
 
 /** Where an agent's output goes in its checkout, so the queue's start line can name it. */
 export function agentLogPath(launch: Pick<AgentLaunch, "id" | "role" | "tag" | "cwd">): string {
-  return join(launch.cwd, "tmp", "logs", `queue-${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);
+  return join(launch.cwd, "tmp", "logs", "queue", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);
 }
 
 /** The `claude` arguments for one queue agent. */

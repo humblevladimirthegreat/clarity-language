@@ -8,12 +8,12 @@ A run queue plans and runs a series of plans one after another, unattended. Star
 
 ```bash
 # Start; needs a limit: --ceiling (the share of the 7-day window this run may fill) or --plans (98% then).
-# Runs in the background, output in tmp/logs/run-queue-<queue>.log
+# Runs in the foreground, output to the terminal and tmp/logs/queue/<queue>.log
 npm run run-queue -- <queue> [--ceiling 90] [--plans 3]
 
 npm run run-queue -- <queue> --status   # each ticket's status, any stop, whether it is running
 npm run run-queue -- <queue> --stop     # graceful stop: the running phase or planner finishes first
-npm run run-queue -- <queue> --resume   # carry on after a stop, once its cause is settled (also in the background)
+npm run run-queue -- <queue> --resume   # carry on after a stop, once its cause is settled
 ```
 
 ## Setup

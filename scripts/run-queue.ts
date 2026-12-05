@@ -1,8 +1,8 @@
 // Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/queues.md).
 //
 // Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done,
-//        always in the background: after its launch checks it starts itself again, detached, with its output in
-//        tmp/logs/run-queue-<queue>.log (overwritten by each launch), prints the pid and the log, and returns
+//        in the foreground: after its launch checks it starts itself again as a child and copies the child's output
+//        to the terminal and to tmp/logs/queue/<queue>.log (overwritten by each launch), exiting with its code
 //      npm run run-queue -- <queue> --stop [now|after-phase|after-plan]   ask a running queue to stop (default now)
 //      npm run run-queue -- <queue> --status      print each ticket's status, any stop, and the limits
 //   <queue>    a queue file in the queues folder (QUEUES_DIR of scripts/lib/plan-paths.ts), by name (`grammar-tables`) or path
@@ -23,7 +23,7 @@
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
 // through `conduct` with the runner's phase budget check and checks, then rebase, merge into main, fold the
 // run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a retro that exits 0
-// `npm run optimize -- --in-place <id>` (output in tmp/logs/optimize-<id>.log), so the merge carries both. Git writes in the main checkout
+// `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge carries both. Git writes in the main checkout
 // retry while the launcher holds its index.lock. Any stop records its reason in the queue file, commits it,
 // and exits 3; `--resume` clears the stop and carries on from where the ticket stood. `--status`, and the queue
 // when it exits, end with the optimization ledger's open opportunities.
@@ -32,7 +32,8 @@
 // finish, then stops before anything new starts; `after-phase` waits for the next phase boundary and `after-plan`
 // for the next merge. A second signal ends every child process group and exits at once.
 import { spawn } from "node:child_process";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants as osConstants } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -129,6 +130,8 @@ export type Deps = {
 
 type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; blocking?: string };
 type CheckResult = { verdict: "pass" | "revise"; issues?: string[]; winner?: "A" | "B"; reason?: string };
+type CheckRounds = { ok: true; result: PlannerResult; rounds: number } | { ok: false; why: string };
+type TrialSide = Extract<CheckRounds, { ok: true }> | { ok: false; why: string; blocked?: PlannerResult };
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
@@ -433,8 +436,12 @@ export class QueueRun {
     const ask: PlanAsk = { mode: "plan", ...budget };
     const s = this.queue.settings;
     let result: PlannerResult;
-    if (s.trial?.status === "pending") result = await this.trial(ticket, cwd, ask, s.trial);
-    else {
+    // A trial's winning plan has already passed its own side's plan check.
+    let checked = false;
+    if (s.trial?.status === "pending") {
+      result = await this.trial(ticket, cwd, ask, s.trial);
+      checked = result.outcome === "planned";
+    } else {
       const run = await this.planner(ticket, ask, s.planner.model, cwd);
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
@@ -445,7 +452,7 @@ export class QueueRun {
       const where = this.draftOnMain(ticket, cwd);
       this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on main): ${result.blocking ?? "see the planner's log"}`);
     }
-    result = await this.checked(ticket, cwd, ask, result);
+    if (!checked) result = await this.checked(ticket, cwd, ask, result);
     // Before `accept`, whose queue commit then carries what planning used.
     this.spend();
     this.accept(ticket, cwd, result);
@@ -481,40 +488,40 @@ export class QueueRun {
   }
 
   /**
-   * Two planners from one commit; the plan checker (or the trial's judge) picks, and the queue keeps the winner's
-   * model. With `every`, the trial stays pending, the models swap sides each trial, and the outcome joins `results`.
+   * Two planners from one commit, each plan checked by the other model (with one revision, as `checked`); the
+   * trial's judge (else the checker's setting) picks between the plans that passed, and the queue keeps the winner's
+   * planner model. With `every`, the trial stays pending, the models swap sides each trial, and the outcome joins
+   * `results`. A planned result has passed its check.
    */
   private async trial(ticket: Ticket, cwd: string, ask: PlanAsk, trial: Extract<Trial, { status: "pending" }>): Promise<PlannerResult> {
     const swap = trial.every && (trial.results?.length ?? 0) % 2 === 1;
     const models: [string, string] = swap ? [trial.models[1], trial.models[0]] : trial.models;
     const judge = trial.judge ?? this.queue.settings.checker;
+    const effort = this.queue.settings.checker.effort;
     const trialId = `${ticket.id}-trial`;
     const made = this.deps.makeWorktree(trialId);
     if (!made.ok) this.stop(ticket, `could not make the trial worktree: ${made.out}`);
     const trialCwd = this.deps.worktree(trialId);
-    this.deps.log(`run-queue: ${ticket.id} planner trial: a=${models[0]}, b=${models[1]} planning in parallel`);
-    const [a, b] = await Promise.all([this.planner(ticket, ask, models[0], cwd, "a"), this.planner(ticket, ask, models[1], trialCwd, "b")]);
-    this.session(ticket, a.session);
-    this.session(ticket, b.session);
-    const ra = this.planned(a, cwd, ticket.id);
-    const rb = this.planned(b, trialCwd, ticket.id);
-    const okA = ra?.outcome === "planned";
-    const okB = rb?.outcome === "planned";
+    this.deps.log(`run-queue: ${ticket.id} planner trial: a=${models[0]} plan, ${models[1]} check; b=${models[1]} plan, ${models[0]} check; in parallel`);
+    const [a, b] = await Promise.all([
+      this.trialSide(ticket, ask, cwd, "a", models[0], { model: models[1], effort }),
+      this.trialSide(ticket, ask, trialCwd, "b", models[1], { model: models[0], effort }),
+    ]);
     let winner: "A" | "B";
     let reason: string;
-    if (okA && okB) {
+    if (a.ok && b.ok) {
       const plans: [string, string] = [newPlanFile(cwd, ticket.id), newPlanFile(trialCwd, ticket.id)];
       const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, plans, "trial", judge);
-      if (!verdict?.winner) this.stop(ticket, "the planner trial's plan checker picked no plan");
+      if (!verdict?.winner) this.stop(ticket, "the planner trial's judge picked no plan");
       winner = verdict.winner;
       reason = verdict.reason ?? "";
-    } else if (okA || okB) {
-      winner = okA ? "A" : "B";
-      reason = `the other planner wrote no plan`;
+    } else if (a.ok || b.ok) {
+      winner = a.ok ? "A" : "B";
+      reason = !a.ok ? a.why : !b.ok ? b.why : "";
     } else {
-      const blocked = ra?.outcome === "blocked" ? ra : rb;
-      if (blocked?.outcome === "blocked") return blocked;
-      this.stop(ticket, "neither trial planner wrote a plan");
+      const blocked = a.blocked ?? b.blocked;
+      if (blocked) return blocked;
+      this.stop(ticket, `neither trial plan passed its check: ${a.why}; ${b.why}`);
     }
     if (winner === "B") this.deps.git(cwd, "reset", "--hard", `run/${trialId}`);
     this.deps.git(this.deps.root, "worktree", "remove", "--force", trialCwd);
@@ -522,33 +529,61 @@ export class QueueRun {
     const model = winner === "A" ? models[0] : models[1];
     const date = this.deps.now().toISOString().slice(0, 10);
     if (trial.every) {
-      const judged = okA && okB ? judge.model : "none";
-      (trial.results ??= []).push({ ticket: ticket.id, a: models[0], b: models[1], winner: model, judge: judged, date, reason });
+      const judged = a.ok && b.ok ? judge.model : "none";
+      const rounds: [number | null, number | null] = [a.ok ? a.rounds : null, b.ok ? b.rounds : null];
+      (trial.results ??= []).push({ ticket: ticket.id, a: models[0], b: models[1], checkedBy: [models[1], models[0]], rounds, winner: model, judge: judged, date, reason });
     } else this.queue.settings.trial = { status: "done", winner: model, date, reason };
-    // The winner revises its own plan when the plan check asks for it.
+    // The winner's model revises the plan when a later plan check (after a trim) asks for it.
     this.queue.settings.planner.model = model;
     this.save();
     this.commitQueue(`planner trial on ${ticket.id}: ${model} (${reason})`);
-    this.deps.log(`run-queue: planner trial on ${ticket.id}: ${model} wins (${reason})`);
-    return (winner === "A" ? ra : rb)!;
+    this.deps.log(`run-queue: planner trial on ${ticket.id}: ${model} plan wins (${reason})`);
+    const won = winner === "A" ? a : b;
+    if (!won.ok) throw new Error("unreachable: the trial's winner did not pass");
+    return won.result;
+  }
+
+  /** One side of a trial: `planner` plans in `cwd`, then `checker` checks the plan, with one revision by `planner`. */
+  private async trialSide(ticket: Ticket, ask: PlanAsk, cwd: string, side: "a" | "b", planner: string, checker: AgentSetting): Promise<TrialSide> {
+    const name = side.toUpperCase();
+    const run = await this.planner(ticket, ask, planner, cwd, side);
+    this.session(ticket, run.session);
+    const r = this.planned(run, cwd, ticket.id);
+    if (!r) return { ok: false, why: `planner ${name} wrote no plan or no result (log ${run.log})` };
+    if (r.outcome === "blocked") return { ok: false, why: `planner ${name} met a blocking decision`, blocked: r };
+    const c = await this.checkRounds(ticket, cwd, ask, r, { planner, checker, side });
+    return c.ok ? c : { ok: false, why: `plan ${name} failed its check: ${c.why}` };
   }
 
   /** The plan check, with one revision on `revise`; stops on a second `revise`. */
   private async checked(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult): Promise<PlannerResult> {
+    const s = this.queue.settings;
+    const c = await this.checkRounds(ticket, cwd, ask, first, { planner: s.planner.model, checker: s.checker });
+    if (!c.ok) this.stop(ticket, c.why);
+    return c.result;
+  }
+
+  /**
+   * The plan check rounds: `checker` checks, `planner` revises once on `revise`. Returns why it failed in place of
+   * stopping, so a trial's side can lose; `side` tags its agents and log lines.
+   */
+  private async checkRounds(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult, by: { planner: string; checker: AgentSetting; side?: "a" | "b" }): Promise<CheckRounds> {
     let result = first;
     const plan = planFile(cwd, ticket.id) ?? newPlanFile(cwd, ticket.id);
+    const who = by.side ? ` plan ${by.side.toUpperCase()}` : "";
     for (let round = 0; ; round++) {
       this.checkStop(ticket, "the plan check");
-      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, [plan], round ? `r${round}` : undefined);
-      if (!verdict) this.stop(ticket, "the plan checker wrote no verdict");
-      this.deps.log(`run-queue: ${ticket.id} plan check round ${round + 1}: ${verdict.verdict}${verdict.verdict === "revise" ? ` (${(verdict.issues ?? []).length} issue(s))` : ""}`);
-      if (verdict.verdict === "pass") return result;
-      if (round >= 1) this.stop(ticket, `the plan still fails the plan check after one revision: ${(verdict.issues ?? []).join("; ")}`);
-      this.deps.log(`run-queue: ${ticket.id} planner revising the plan`);
-      const run = await this.planner(ticket, { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [] }, this.queue.settings.planner.model, cwd, "revise");
+      const tag = [by.side, round ? `r${round}` : ""].filter(Boolean).join("-") || undefined;
+      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, [plan], tag, by.checker);
+      if (!verdict) return { ok: false, why: "the plan checker wrote no verdict" };
+      this.deps.log(`run-queue: ${ticket.id}${who} plan check round ${round + 1}: ${verdict.verdict}${verdict.verdict === "revise" ? ` (${(verdict.issues ?? []).length} issue(s))` : ""}`);
+      if (verdict.verdict === "pass") return { ok: true, result, rounds: round + 1 };
+      if (round >= 1) return { ok: false, why: `the plan still fails the plan check after one revision: ${(verdict.issues ?? []).join("; ")}` };
+      this.deps.log(`run-queue: ${ticket.id}${who} planner revising the plan`);
+      const run = await this.planner(ticket, { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [] }, by.planner, cwd, by.side ? `${by.side}-revise` : "revise");
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
-      if (!r || r.outcome !== "planned") this.stop(ticket, `the planner's revision failed (log ${run.log})`);
+      if (!r || r.outcome !== "planned") return { ok: false, why: `the planner's revision failed (log ${run.log})` };
       result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover };
     }
   }
@@ -766,7 +801,7 @@ export class QueueRun {
   private async optimize(ticket: Ticket, cwd: string): Promise<void> {
     if (this.stepDone(ticket, "optimize") || (this.retroExit !== null && this.retroExit !== 0)) return;
     const { root } = this.deps;
-    const log = tmpRel("logs", `optimize-${ticket.id}.log`);
+    const log = tmpRel("logs", "queue", `optimize-${ticket.id}.log`);
     this.begin(ticket, cwd, "optimize");
     this.deps.log(`run-queue: optimize for ${ticket.id} started in ${relative(root, cwd)}, log ${log}`);
     const exit = await this.deps.runLogged(cwd, join(root, log), "npm", ["run", "-s", "optimize", "--", "--in-place", ticket.id]);
@@ -789,12 +824,12 @@ function lockPath(name: string): string {
   return join(REPO_ROOT, "tmp", "state", "queues", `${name}.lock`);
 }
 
-/** Set in the background child's environment, so it runs the queue instead of starting another child. */
-const BACKGROUND_ENV = "RUN_QUEUE_BACKGROUND";
+/** Set in the queue child's environment, so it runs the queue instead of starting another child. */
+const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
 
-/** The queue's log, which a run's output goes to: tmp/logs/run-queue-<queue>.log. */
+/** The queue's log, which a run's output goes to: tmp/logs/queue/<queue>.log. */
 export function queueLogPath(name: string, root = REPO_ROOT): string {
-  return join(root, tmpRel("logs", `run-queue-${name}.log`));
+  return join(root, tmpRel("logs", "queue", `${name}.log`));
 }
 
 function alive(pid: number): boolean {
@@ -916,21 +951,42 @@ async function main(): Promise<void> {
     console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
     process.exit(2);
   }
-  if (process.env[BACKGROUND_ENV] !== "1") {
-    // Every run goes to the background, its output in the queue's log; the checks above already ran here, in the terminal.
+  if (process.env[QUEUE_CHILD_ENV] !== "1") {
+    // The queue runs in the foreground, in a child whose output (its children's included) this process copies to the
+    // terminal and to the queue's log; the checks above already ran here.
     const log = queueLogPath(name);
     mkdirSync(dirname(log), { recursive: true });
-    const fd = openSync(log, "w");
+    const out = createWriteStream(log);
     const child = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...process.argv.slice(2)], {
       cwd: process.cwd(),
-      env: { ...process.env, [BACKGROUND_ENV]: "1" },
-      stdio: ["ignore", fd, fd],
-      detached: true,
+      env: { ...process.env, [QUEUE_CHILD_ENV]: "1" },
+      stdio: ["ignore", "pipe", "pipe"],
     });
-    closeSync(fd);
-    child.unref();
-    console.log(`run-queue: ${name} started in the background, pid ${child.pid}; log ${relative(REPO_ROOT, log)} (tail -f it)`);
-    return;
+    const logLine = `run-queue: log ${relative(REPO_ROOT, log)}\n`;
+    const banner = `run-queue: ${name} running, pid ${child.pid}\n${logLine}`;
+    process.stdout.write(banner);
+    out.write(banner);
+    child.stdout.on("data", (chunk: Buffer) => {
+      process.stdout.write(chunk);
+      out.write(chunk);
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      process.stderr.write(chunk);
+      out.write(chunk);
+    });
+    // Ctrl-C reaches the child through the terminal's process group, so this process only waits; a SIGTERM sent here is passed on.
+    process.on("SIGINT", () => {});
+    process.on("SIGTERM", () => child.kill("SIGTERM"));
+    const code = await new Promise<number>((done) => {
+      child.on("error", (e) => {
+        console.error(`run-queue: could not start the queue: ${e.message}`);
+        done(1);
+      });
+      child.on("close", (exit, signal) => done(exit ?? (signal ? 128 + (osConstants.signals[signal] ?? 0) : 1)));
+    });
+    await new Promise<void>((done) => out.end(done));
+    process.stdout.write(`run-queue: ${name} exited ${code}\n${logLine}`);
+    process.exit(code);
   }
   mkdirSync(dirname(limitsFile), { recursive: true });
   writeFileSync(limitsFile, formatLimits(limits));

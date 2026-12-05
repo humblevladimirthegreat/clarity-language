@@ -64,7 +64,7 @@ export type CheckPromptArgs = {
 export function checkPrompt(a: CheckPromptArgs): string {
   const what =
     a.plans.length === 2
-      ? `Compare two plans for ticket \`${a.ticket.id}\`, written from the same commit by two planners: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run, then check it.`
+      ? `Compare two plans for ticket \`${a.ticket.id}\`, written from the same commit by two planners, each already passed by its own plan check: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run.`
       : `Check the plan \`${a.plans[0]}\` for ticket \`${a.ticket.id}\`.`;
   return [
     what,

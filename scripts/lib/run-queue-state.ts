@@ -12,12 +12,27 @@ import { isEditorNote } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
-/** One planner trial's outcome, kept when trials repeat (`every`); `judge` is the model that picked, or `none`. */
-export type TrialResult = { ticket: string; a: string; b: string; winner: string; judge: string; date: string; reason: string };
+/**
+ * One planner trial's outcome, kept when trials repeat (`every`). `a` and `b` are the planners' models, `checkedBy`
+ * the models that checked plans A and B, and `rounds` the check rounds each plan took to pass (null when it did
+ * not); `judge` is the model that picked, or `none`.
+ */
+export type TrialResult = {
+  ticket: string;
+  a: string;
+  b: string;
+  checkedBy?: [string, string];
+  rounds?: [number | null, number | null];
+  winner: string;
+  judge: string;
+  date: string;
+  reason: string;
+};
 
 /**
- * A pending trial with `every` stays pending: each ticket is a trial, the two models swap sides A and B from one
- * trial to the next, and each outcome is added to `results`. `judge` picks instead of the checker's model.
+ * Each side of a trial is one model's plan checked by the other model; the judge (else the checker's setting) picks
+ * between the plans that passed. A pending trial with `every` stays pending: each ticket is a trial, the two models
+ * swap sides A and B from one trial to the next, and each outcome is added to `results`.
  */
 export type Trial =
   | { status: "pending"; models: [string, string]; every?: boolean; judge?: AgentSetting; results?: TrialResult[] }
@@ -31,7 +46,7 @@ export type QueueSettings = {
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
   phasePrice: number;
-  /** A planner trial: the first ticket planned while it is pending is planned by both models, and the plan checker picks. */
+  /** A planner trial: the first ticket planned while it is pending is planned by both models, each plan checked by the other model, and the judge picks. */
   trial?: Trial;
 };
 
