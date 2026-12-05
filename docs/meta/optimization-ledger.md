@@ -108,6 +108,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, trigger not met: the 5 rows units (R1 to R5) made 0 to 3 engine-code calls out of 27 to 39, and none came near its cap
   - grammar-tables-numbers 2026-12-05: not exercised, no rows unit spent its cap on engine code: R1 to R6 finished in 22 to 32 calls with 0 to 3 engine reads each
   - grammar-tables-comparatives-relations 2026-12-05: not exercised, no rows unit came near its cap (R1 to R6 peaked at 48k to 76k), so the trigger was not met
+  - grammar-tables-roles-intention 2026-12-05: not exercised, no rows unit came near its cap on engine code: R1 to R4 made 25 to 41 tool calls with 1 to 3 engine-code calls each, and first wrote at calls 10 to 17
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -129,6 +130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, 0 `guard-wait-loop` fires and no `for` wait loop on `pgrep -f` in 3 conductors and 10 workers; the conductors used background tasks with completion notices
   - grammar-tables-numbers 2026-12-05: not exercised, 0 `guard-wait-loop` fires, and no `for` wait loop on `pgrep -f` in 3 conductors and 12 workers
   - grammar-tables-comparatives-relations 2026-12-05: not exercised, 0 `guard-wait-loop` fires, and no `for` wait loop on `pgrep -f` in 4 conductors and 12 workers
+  - grammar-tables-roles-intention 2026-12-05: harm, its 1 fire (P1 conductor, call 55) denied `pgrep -f 'engine-diff-shard' | head; for p in 1684254 1684255; do kill $p …; done`, a one-shot `pgrep -f` next to a `for` loop that kills, not a wait loop; the retry without `pgrep` cost 1 call (about 13k tokens, 3 s)
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -234,6 +236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, no Bash call ran to its timeout, and each of the 3 conductors exited 6 to 7 s after writing its report
   - grammar-tables-numbers 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 0.3 s to 5 s after writing their reports
   - grammar-tables-comparatives-relations 2026-12-05: not exercised, no Bash call ran to its timeout, and the 4 conductors exited 3 to 7 s after writing their reports
+  - grammar-tables-roles-intention 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 4.5 s to 5.6 s after their last call
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -246,3 +249,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a phase whose full verify fails on a test the old `npm test` would have caught first, and then needs more than one extra full verify to clear it
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-roles-intention 2026-12-05: helped, P1 and P3 ran no whole-suite `npm test` between the merge and the full verify. P2 ran one (call 46, 1.1 min) because `.claude/agents/conductor.md` line 38 still says to, which contradicts line 41. The P1 conductor named the contradiction too. P2's second full verify came from a stale read-by block, not a test, so it is no harm
