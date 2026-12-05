@@ -586,17 +586,44 @@
       "id": "grammar-tables-numbers",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The numbers family, per the batch template in docs/meta/grammar-tables.md#batch-template; the numeric prefixes already have rows. Pages: numbers, number-markers, number-roles, stacked-markers, digitless-exponents, special-values, measures-and-percent, digit-strings, initials, open-ranges, generations.",
-      "status": "planned",
+      "status": "done",
       "sessions": [
         "80ec7792-8ec3-418f-86d5-52cc59c6ecc3",
         "c9dd5113-2082-4ee4-9d26-3512baa3a710",
         "4f938857-c9a1-4956-8d69-5edf319a4501",
-        "01f18439-85d9-4b53-b68b-26abe4bd63b8"
+        "01f18439-85d9-4b53-b68b-26abe4bd63b8",
+        "bed7e8da-2ac6-4508-a46a-0f522fd2a28f",
+        "fd98777b-6555-497a-92b5-315ef14a3226",
+        "bd3055a5-0957-4745-a1c4-00fa6761dcf5"
       ],
       "spent": [
         {
           "step": "planning",
           "points": 1
+        },
+        {
+          "step": "phase P1",
+          "points": 0
+        },
+        {
+          "step": "phase P2",
+          "points": 1
+        },
+        {
+          "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ],
       "phases": [
@@ -604,8 +631,23 @@
         "P2",
         "P3"
       ],
-      "phase": "P1",
-      "rest": false
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 1
+        },
+        {
+          "phase": "P3",
+          "units": 4,
+          "delta": 0
+        }
+      ]
     },
     {
       "id": "grammar-tables-comparatives-relations",
