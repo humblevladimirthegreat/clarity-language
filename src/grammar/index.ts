@@ -4,6 +4,8 @@ import { grammar as causationBecause } from "./causation/because.js";
 import { grammar as causationCore } from "./causation/core.js";
 import { grammar as clauseCore } from "./clause/core.js";
 import { grammar as clauseModifiers } from "./clause/modifiers.js";
+import { grammar as comparativesArity } from "./comparatives/arity.js";
+import { grammar as comparativesCore } from "./comparatives/core.js";
 import { grammar as compounds } from "./compounds.js";
 import { grammar as dependentsHinges } from "./dependents/hinges.js";
 import { grammar as dependentsLinkers } from "./dependents/linkers.js";
@@ -45,6 +47,8 @@ import { grammar as pronounsResume } from "./pronouns/resume.js";
 import { grammar as pronounsTags } from "./pronouns/tags.js";
 import { grammar as questionsCore } from "./questions/core.js";
 import { grammar as questionsPolar } from "./questions/polar.js";
+import { grammar as relationsCore } from "./relations/core.js";
+import { grammar as relationsOfAndLocative } from "./relations/of-and-locative.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
@@ -123,4 +127,8 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   numbersSpecialValues,
   numbersMarkers,
   numbersMeasures,
+  comparativesCore,
+  comparativesArity,
+  relationsCore,
+  relationsOfAndLocative,
 ];
