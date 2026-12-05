@@ -124,3 +124,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** the planner reads earlier plans it did not need, or a lookup that finds nothing and starts a longer search than before
 - **Status:** trial
 - **Runs:**
+
+### OPT-006 Workers know the stale-block noise in a scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `19ba4b2c`, `tips-from_grammar-tables-speech-dependents.md` #1
+- **Cause:** in a unit worktree, `verify --changed` failed `page readers` and `grammar rows` on stale generated blocks only, listed every judged page's `--prose` line as new (about 50), and nine workers spent 2 to 6 calls each digging through `tmp/logs/verify-last.log` for the two real lines (454k weighted tokens)
+- **Change:** `.claude/agents/worker.md`
+- **Expected:** about 350k weighted tokens per run whose rows units cite pages with generated blocks
+- **Watch:** in units with rows in `src/grammar/`, the calls after a `verify --changed` FAIL of 40 or more new lines: whether the worker runs the one `grep -n 'stale'` and reports the blocks, or still digs through the log
+- **Harm:** a worker that dismisses a real `page readers` or `grammar rows` failure as stale-block noise, so the full verify after the merge catches it
+- **Status:** trial
+- **Runs:**
