@@ -3,9 +3,9 @@
 
 This document contains a record of features that have been posted to the r/conlangs Cool Features You've Added thread. It does not necessarily describe the current state of the language as these are produced over time and the language could have changed in the meantime. 
 
-Use this document for styling examples when producing more posts, and seeing what has already been posted. New posts should be added at the top under this section.
+Use this document to see what has already been posted and as styling examples for new posts. Before drafting, read the [style guide](#style-guide) at the end.
 
-Only the five most recent posts are kept in full below. Older posts are summarized at the end; full text is in [cool-features-archive.md](cool-features-archive.md). When adding a post, move the oldest full post to the archive and summarize it.
+The sections run in this order: Ideas for future posts, Recent posts, Older posts (summaries), Style guide. Add a new post as the first `###` under Recent posts. Only the five most recent posts are kept in full. When adding a post, move the oldest full post to the top of [cool-features-archive.md](cool-features-archive.md), and add its summary as the first bullet under Older posts. The Style guide stays last; never append posts or summaries after it.
 
 ## Ideas for future posts
 
@@ -17,12 +17,65 @@ Not yet posted. Read the owning grammar page before drafting.
 * **Enough and too** (`bars.md`): the standard for "enough" and "too" is tied to a sake and made explicit.
 * **Ability and incapability, try and fallback** (`can-and-cant.md`, `try.md`): "can't" and "won't" can't blur together. Follow-up to Revamped Intentions.
 * **Rhetorical questions and quizzes** (`more-turn-words.md`): a question that doesn't ask for information is marked as such.
-* **Tone marks and speech manner** (`tone-marks.md`, `speech-manner.md`): sarcasm or gentleness built into the grammar.
 * **Firm and soft** (`firm-soft.md`): commands, requests and statements softened or hardened by a grammatical marker.
 * **Wizard sandbox game** (`wizard-game.md`): a game whose content is written as morph gloss. About the project, not one feature.
 * **Cheat sheets and the English helper**: tooling that makes the language easier to learn.
 
 ## Recent posts
+
+### Tone Marks
+
+Ageben adds punctuation that other languages don't to capture more distinctions and how the sentence should be conveyed:
+
+* `!` strong feeling (louder)
+
+* `?` unsure (pitch raised)
+
+* `%` joking, not meant literally (light, smiling voice)
+
+* `&` contrast: this one, not another (stressed and slowed)
+
+* `;` warm, affectionate (soft)
+
+Tone marks don't go at the end of a sentence, instead you place it before what it applies to. If it prefixes a word, then it applies to just that word. If it has a space after it, it covers the rest of the sentence. This fixes something that annoys me about English that you have to look to the end of the sentence to know how to pronounce the whole sentence.
+
+> `? zazozon vowurol.`
+>
+> ? | z-Azozon | v-walk
+>
+> "Azozon walks, I think." (unsure about the whole sentence)
+
+> `?zazozon vowurol.`
+>
+> ?z-Azozon | v-walk
+>
+> "Azozon, I think, walks." (unsure about just Azozon)
+
+Note that ? doesn't necessarily indicate a question (there's a separate form for that).
+
+Word order in Ageben doesn't add emphasis, so `&` is the only way to single out a word. It covers what English does with *It's a dog that Azozon saw*:
+
+> `zazozon &dodozel vayebel.`
+>
+> z-Azozon | &d-dog | v-see
+>
+> "Azozon saw a *dog*." (a dog, not something else)
+
+Doubling a mark makes it stronger, and you can mix them:
+
+> `!! zalazun dodozel vayebel.`
+>
+> !! | z-Alazun | d-dog | v-see
+>
+> "Alazun saw a dog!!"
+
+> `%;zalazun vowurol.`
+>
+> %;z-Alazun | v-walk
+>
+> "Good ol' Alazun walks." (teasing, but fond)
+
+Full docs: https://clarityconlang.com/grammar/tone-marks.html
 
 ### Language Interpreter
 
@@ -124,23 +177,11 @@ The finger code can also be applied to music though I'm still iterating on the d
 
 full docs: https://clarityconlang.com/grammar/finger-code.html
 
-### The last four letters of a stem carry distinct meanings
-
-Most stems in Ageben have six letters of the form VCVCVC. Everything but the first two letters have a meaning loosely applied to help you remember what the word is. The first vowel and consonant are used to disambiguate between similar words.
-
-The second vowel indicates how big the object is. The second consonant defines its "kind". The third vowel is the "job" (kind and job are explained in the linked documentation). The final consonant indicates whether you are using the concrete, abstract, or proper name sense of the word.
-
-`amahul` *mountain* is person-sized-or-bigger (`a`), a place (`h`) that works against you (`u`) and is concrete (`l`). Its abstract form `amahum` is *challenge*:  something hard to face.
-
-`agebel` *glasses* is hand-sized (`e`), something worn on the body (`b`) that is one compact thing (`e`) and is concrete (`l`). Its abstract form `agebem` is *clarity*, seeing clearly. The language's name comes from the proper form `ageben` *Clarity* / *Glasses*.
-
-You can't tell what an uknown word is from these letter cues alone, but it should greatly aid in recognition especially in the context of a sentence.
-
-Full docs: https://clarityconlang.com/grammar/root-tails.html
-
 ## Older posts (summaries)
 
 Full text is in [cool-features-archive.md](cool-features-archive.md). Newest first.
+
+* **The last four letters of a stem carry distinct meanings**: in a VCVCVC stem the second vowel is size, the second consonant kind, the third vowel job, and the last consonant concrete / abstract / proper (`amahul` mountain, `amahum` challenge; `agebel` glasses, `ageben` the language's name).
 
 * **Command vs Prohibition Redundancy via Word-Order**: each act word has its own word order (statement and prohibition verb last, question verb second, command verb first), so a misheard `yul` can never turn "don't eat it" into "eat it"; `yul yul` stresses the prohibition.
 * **Labels Say How Far They Reach**: an infix before a label's ending marks how essential the trait is: `tha` this one occasion, `the` a pattern with exceptions, `tho` true in one relationship, `thu` a name only.
@@ -182,3 +223,43 @@ Full text is in [cool-features-archive.md](cool-features-archive.md). Newest fir
 * **Unstated Premises**: conclusions use a conjunction that forces the major premise to be stated.
 * **Exhaustive Or**: *or* splits into exhaustive and inexhaustive, flagging false dichotomies.
 * **Consider Other Side**: liking or disliking requires a balance conjunction with a like and a dislike slot.
+
+## Style guide {#style-guide}
+
+Posts are casual first-person Reddit comments for conlangers who have never seen Ageben. Every post under Recent posts was edited by hand, so treat them all as models.
+
+### Voice
+
+* **Write as the author.** Use first person, with opinions and plain enthusiasm: "This fixes something that annoys me about English", "some very cool applications", "This will enable an exciting new direction". A dry aside is welcome ("and hoping it gets followed").
+* **Be honest about limits.** Say what isn't done or what the feature won't do, casually: "I don't have a decent demo yet", "This isn't meant to be a proper sign language as it's probably too slow", "Albeit it will only be able to understand things written in Ageben", "I'm still iterating on the design for that".
+* **Use plain, conversational wording.** Write "doesn't add emphasis", not "carries no emphasis". Write "you can mix them", not "stacking two mixes them". Informal touches are fine: "Good ol' Alazun", "My bad".
+
+### Opening
+
+* **Open with the feature or with the bias it targets.** A mechanical feature opens with what Ageben does ("Ageben adds punctuation that other languages don't…", "Ageben has no set phrase for 'thanks' or 'sorry'"). A feature built against a cognitive distortion opens with that distortion in an everyday English example and its name in quotes ("In English it's easy to say things like 'He thinks I'm bad'… Psychologists call [it] 'mind reading'"). Don't open with a generic communication problem, such as texts losing tone.
+* **Flag a post that isn't about grammar.** For a tooling post, say so in the first sentence: "Not a feature of the language itself but around its tooling."
+
+### Content
+
+* **Cover the core and stop.** Pick the two or three ideas that make the feature interesting. Leave out secondary rules (scopes inside quotes, overrides, edge cases), even when they're neat. The docs link covers the rest.
+* **Leave out internal terms.** Don't name forms or concepts the reader hasn't been shown, such as act words, `yel` or spans. If a contrast matters, say it in plain words: "there's a separate form for that". If the post needs an Ageben term, define it on first use with its members in parentheses: "the Sake words: nine psychological payoffs (autonomy, competence, …)".
+* **Say what the reader would see, not how it works inside.** A mind map "of topics with items and how items relate to each other", not one "of who did what, under which condition". Give tools generic names ("Text adventure"), not project names ("Wizard adventure").
+* **Start from what the reader expects.** For example: "Tone marks don't go at the end of a sentence, instead…".
+* **Show why the feature can't be skipped, when that's true.** Evidentials: leaving the evidential off makes the sentence first person, so it's both required and meaningful.
+* **Give concrete, everyday uses.** "communicating across a loud room ('get margarita')", "someone handed you water mid-hike". Make the uses specific and a little playful.
+* **Give mnemonics when there are any.** Finger Code explains why the numbers are easy to remember (*ba* is one: first consonant, first vowel).
+* **End on the payoff when there is one.** A psychology feature closes with one plain line on what it does for people ("This helps foster compassion and understanding."). A tooling post can close with excitement and a caveat. A purely mechanical post can end on its last point.
+
+### Examples
+
+* **Each example shows the claim just before it.** If the sentence says doubling makes a mark stronger, the example doubles a mark. Don't use a more exotic mix.
+* **Use contrasting pairs.** Two examples per point that differ in one thing, such as `? zazozon` vs `?zazozon`, met vs unmet, or lasting vs immediate.
+* **Put caveats and explanations after the example.** A short "Note that…" line, or a paragraph unpacking the gloss (as in Evidentials), goes after the example it qualifies, never before it.
+* **Translate naturally and add a scene.** The English is what a person would really say ("Thanks, that got me through."). Then add a parenthetical with the reading or a situation: "(unsure about the whole sentence)", "(e.g. you ordered for them)".
+
+### Format
+
+* **Title** is in Title Case and states the feature as a claim where it can: "Evidentials Required for Other People's Minds", "Thanks and Sorry Built From What Happened".
+* **Bullets** have a blank line between items. A list of options or applications uses a bold label and a colon: `* **Structural search**: …`.
+* **Each example** is a blockquote: the Ageben in backticks, then (for a word built from parts) a segmentation line `th + uwa + tha + l`, then the morph gloss line, then the quoted English. Separate the lines with empty `>` lines.
+* **Last line** is `Full docs: <url>` on clarityconlang.com, with the section anchor when the feature is one section of a page.

@@ -17,6 +17,9 @@ https://discord.gg/CAMGw2Akhc
 -change llms.txt to download the reader instead of parser?
 -English to abegen cards
 -consider yael vs yaerl vs yaern
+-wordnet/wikidata equivalent
+-refactoring template
+-goal-oriented queue
 
 grammar tables order (suggested 2026-12-03; why it goes there):
 1. grammar-tables-first-families: done 2026-12-04 (position field, hooks and joins in rows), deleted; its leftovers are in 2 and 4. (executable-grammar-tables is the finished pilot; its plan is deleted, the proposal and the run-state folder kept as its record)

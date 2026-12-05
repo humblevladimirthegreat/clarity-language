@@ -3,6 +3,20 @@
 
 Full text of older posts to the r/conlangs Cool Features You've Added thread, moved out of [cool-features.md](cool-features.md) to save context. Newest first. Spellings and details may be out of date.
 
+### The last four letters of a stem carry distinct meanings
+
+Most stems in Ageben have six letters of the form VCVCVC. Everything but the first two letters have a meaning loosely applied to help you remember what the word is. The first vowel and consonant are used to disambiguate between similar words.
+
+The second vowel indicates how big the object is. The second consonant defines its "kind". The third vowel is the "job" (kind and job are explained in the linked documentation). The final consonant indicates whether you are using the concrete, abstract, or proper name sense of the word.
+
+`amahul` *mountain* is person-sized-or-bigger (`a`), a place (`h`) that works against you (`u`) and is concrete (`l`). Its abstract form `amahum` is *challenge*:  something hard to face.
+
+`agebel` *glasses* is hand-sized (`e`), something worn on the body (`b`) that is one compact thing (`e`) and is concrete (`l`). Its abstract form `agebem` is *clarity*, seeing clearly. The language's name comes from the proper form `ageben` *Clarity* / *Glasses*.
+
+You can't tell what an uknown word is from these letter cues alone, but it should greatly aid in recognition especially in the context of a sentence.
+
+Full docs: https://clarityconlang.com/grammar/root-tails.html
+
 ### Command vs Prohibition Redundancy via Word-Order
 
 Sentences in Ageben start with a speech act word: yal for statements (usually omitted), yol for questions, yel for commands, and yul for prohibitions. Being only a single vowel apart can lead to mishearing though, so each act also has its own usual word order for redundancy:

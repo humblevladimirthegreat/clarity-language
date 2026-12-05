@@ -662,16 +662,26 @@
       "id": "grammar-tables-comparatives-relations",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The comparatives and relations families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: comparatives, comparative-arity, vague-amounts, stance-bars, relations, social-ties, of-relations, exactly-like, locative-relations, as-of, same-role-words.",
-      "status": "planned",
+      "status": "running",
       "sessions": [
         "49af9d4e-74de-4da8-8423-91290b1acbb0",
         "e374d5f9-18ef-4285-a1fb-2979a0c3f56b",
         "e67bec25-eb16-4d3b-b359-3aa6eaa68823",
-        "03bbc33a-19b6-43ed-b1cd-edbc3d533eb4"
+        "03bbc33a-19b6-43ed-b1cd-edbc3d533eb4",
+        "6d7b1ed2-51cd-4389-a1fb-2d856d7f3649",
+        "79a30156-944b-4d0a-9389-1197a77372d0"
       ],
       "spent": [
         {
           "step": "planning",
+          "points": 1
+        },
+        {
+          "step": "phase P1",
+          "points": 2
+        },
+        {
+          "step": "phase P2",
           "points": 1
         }
       ],
@@ -681,8 +691,20 @@
         "P3",
         "P4"
       ],
-      "phase": "P1",
-      "rest": false
+      "phase": "P3",
+      "rest": false,
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 5,
+          "delta": 2
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 1
+        }
+      ]
     },
     {
       "id": "grammar-tables-roles-intention",
