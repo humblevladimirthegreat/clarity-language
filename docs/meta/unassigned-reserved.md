@@ -63,9 +63,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 ### Codes (`_`)
 
-- **closed (D-60):** **`x`** as a code character (`_1xzy`).
-- **closed (D-61):** an exponent on **`_`** (`_e`, `_e-`, `_1e`, `_5e3`, zero×exp, in free words and numeric prefixes) and percent on **`_`** (`_5%`, `_5%*`). In a code `e` is the vowel letter, `wa` is the letter `w`, and `yu` is the letter `y`.
-- **closed (D-62):** letters on **`+`**, **`-`**, **`#`**, **`#-`**, the stacks **`#_`** and **`+-`**, and the date **`_#`**.
+- **closed (D-61):** an exponent on **`_`** that the parser reads as letters (`_e`, `_1e`, `_5e3`, zero×exp, in free words and numeric prefixes). In a code `e` is the vowel letter, `wa` is the letter `w`, and `yu` is the letter `y`.
 
 ### Overlay `/y/` — no-mantissa digitless exp
 

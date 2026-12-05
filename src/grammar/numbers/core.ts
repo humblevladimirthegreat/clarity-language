@@ -148,12 +148,5 @@ export const grammar = {
       },
       { anchor: "digit-strings.md#digit-strings", quote: "Every code so far ends in `-l`.", why: "describes the lesson's examples so far" },
     ],
-    pending: [
-      {
-        anchor: "digit-strings.md#digit-strings",
-        quote: "A code takes no exponent (power of ten) and no percent.",
-        why: "the parser rejects `_e-` and `_5%` with no rejection id and reads `_1e` as a letter code; the reservation row number.reserved.codeExponent (markers.ts, P3) is to back it",
-      },
-    ],
   },
 } satisfies GrammarFile;
