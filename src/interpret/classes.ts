@@ -72,7 +72,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "xFamily:compound": FROM_ROWS,
   "overlay:identity:g": FROM_ROWS,
   "overlay:clause_hinge:*:while": FROM_ROWS,
-  "overlay:clause_hinge:*:while.only": { cls: "detail:time", anchor: "because-and-iff.md#closed-hinges" },
+  "overlay:clause_hinge:*:while.only": FROM_ROWS,
   "overlay:clause_hinge:*:until": FROM_ROWS,
   "overlay:clause_hinge:*:by": FROM_ROWS,
   "overlay:clause_hinge:*:before": FROM_ROWS,
