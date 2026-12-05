@@ -2,8 +2,10 @@
 //
 // Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done,
 //        in the foreground: after its launch checks it starts itself again as a child and copies the child's output
-//        to the terminal and to tmp/logs/queue/<queue>.log (overwritten by each launch), exiting with its code
+//        to the terminal and to tmp/logs/queue/<queue>.log (appended to by each launch), exiting with its code;
+//        a child that exits RELOAD_EXIT is started again, on the code as it now stands
 //      npm run run-queue -- <queue> --stop [now|after-phase|after-plan]   ask a running queue to stop (default now)
+//      npm run run-queue -- <queue> --reload      ask a running queue to start again at its next phase or ticket
 //      npm run run-queue -- <queue> --status      print each ticket's status, any stop, and the limits
 //   <queue>    a queue file in the queues folder (QUEUES_DIR of scripts/lib/plan-paths.ts), by name (`grammar-tables`) or path
 //   --resume   clear the stop recorded on the current ticket and carry on
@@ -15,7 +17,7 @@
 //
 // The limits live in the limits file, tmp/state/queues/<queue>.limits.json (scripts/lib/run-queue-limits.ts):
 // `--ceiling` and `--plans` only write it (replacing it whole; with neither, its limits stand), every launch clears its
-// stop, and `--stop` writes its stop. The running queue reads it again at each point that checks a limit, so an edit
+// stop and reload (a launch a reload made keeps the stop), `--stop` writes its stop and `--reload` its reload. The running queue reads it again at each point that checks a limit, so an edit
 // takes effect there; a file that does not parse is logged and the last good limits stand. A run needs a limit in
 // the file or a flag; with only plans the ceiling is 98.
 //
@@ -31,7 +33,11 @@
 // Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or a stop of `now` in the limits file, lets the running phase or agent
 // finish, then stops before anything new starts; `after-phase` waits for the next phase boundary and `after-plan`
 // for the next merge. A second signal ends every child process group and exits at once.
-import { spawn } from "node:child_process";
+//
+// Reload: `reload` in the limits file ends the child where an `after-phase` stop would, or between tickets, with no
+// stop recorded and the queue file saved; the child leaves the lock to the launcher (its pid, with the plans merged so
+// far), and the launcher starts a new child with only the queue's name, which keeps the limits file's stop.
+import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -135,6 +141,11 @@ type TrialSide = Extract<CheckRounds, { ok: true }> | { ok: false; why: string; 
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
+/** Thrown at a phase boundary when the limits file asks for a reload: nothing is half done and no stop is recorded. */
+class Reload extends Error {}
+
+/** The child's exit code that asks the launcher to start the queue again, on the code as it now stands. */
+export const RELOAD_EXIT = 75;
 
 /** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
 export const INDEX_LOCK_RETRIES = 3;
@@ -153,7 +164,9 @@ export class QueueRun {
   private readonly name: string;
   private resume: boolean;
   /** The last good limits read from the limits file, and the text they were read from. */
-  private current: RunLimits = { ceiling: null, plans: null, stop: null };
+  private current: RunLimits = { ceiling: null, plans: null, stop: null, reload: false };
+  /** Plans merged before this process, by the processes a reload replaced, so `plans` counts the whole run. */
+  private readonly mergedBefore: number;
   private limitsText: string | null | undefined = undefined;
   private readonly deps: Deps;
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
@@ -161,12 +174,16 @@ export class QueueRun {
   private retroExit: number | null = null;
   private open: { ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
 
-  /** The limits come from `base.limits()`, read again at each check; `resume` clears the current ticket's stop. */
-  constructor(base: Deps, options: { resume: boolean }) {
+  /**
+   * The limits come from `base.limits()`, read again at each check; `resume` clears the current ticket's stop;
+   * `merged` is the plans this run merged before a reload.
+   */
+  constructor(base: Deps, options: { resume: boolean; merged?: number }) {
     this.deps = this.logged(base);
     this.queue = loadQueue(base.queueFile);
     this.name = basename(base.queueFile).replace(/\.json$/, "");
     this.resume = options.resume;
+    this.mergedBefore = options.merged ?? 0;
     this.refreshLimits();
   }
 
@@ -230,9 +247,12 @@ export class QueueRun {
     return { phasePrice: this.queue.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? DEFAULT_CEILING };
   }
 
-  /** Runs tickets until the queue is done, `plans` tickets have merged or a stop asks to end between plans (0), or it stops (3). */
+  /**
+   * Runs tickets until the queue is done, `plans` tickets have merged or a stop asks to end between plans (0), it
+   * stops (3), or a reload in the limits file ends it at a phase or ticket boundary (RELOAD_EXIT).
+   */
   async run(): Promise<number> {
-    let merged = 0;
+    let merged = this.mergedBefore;
     for (;;) {
       const ticket = nextTicket(this.queue);
       if (!ticket) {
@@ -242,12 +262,17 @@ export class QueueRun {
       }
       // Checked before the next ticket's stop too, so a stopped ticket is left as it is. Between plans nothing is
       // half done, so any stop in the limits file ends the run here with no stop recorded.
-      const { plans, stop } = this.refreshLimits();
+      const { plans, stop, reload } = this.refreshLimits();
       const end = plans !== null && merged >= plans ? `${merged} plan(s) merged, the plans limit` : stop ? `stop ${stop} in the limits file` : null;
       if (end) {
         this.deps.log(`run-queue: ${end}; ${ticket.id} is next`);
         this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
         return 0;
+      }
+      // A stopped ticket waits for --resume, which the reloaded queue would not carry: it reloads at the next boundary.
+      if (reload && !ticket.stop) {
+        this.deps.log(`run-queue: reload in the limits file; starting again before ${ticket.id}`);
+        return RELOAD_EXIT;
       }
       let resumed = false;
       if (ticket.stop) {
@@ -270,6 +295,7 @@ export class QueueRun {
           this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
           return 3;
         }
+        if (e instanceof Reload) return RELOAD_EXIT;
         throw e;
       }
     }
@@ -338,12 +364,19 @@ export class QueueRun {
 
   /**
    * The graceful stop: between steps, never inside one. A signal or a stop of `now` stops at any step; `after-phase`
-   * only where `next` starts a phase (`phase` true). `after-plan` waits for the top of the loop.
+   * only where `next` starts a phase (`phase` true). `after-plan` waits for the top of the loop. A reload also
+   * waits for a phase, after any stop: the queue file already holds the ticket at that phase, so the reloaded queue
+   * starts it.
    */
   private checkStop(ticket: Ticket, next: string, phase = false): void {
     if (this.deps.stopRequested()) this.stop(ticket, `stopped on request, before ${next}`);
-    const { stop } = this.refreshLimits();
+    const { stop, reload } = this.refreshLimits();
     if (stop === "now" || (stop === "after-phase" && phase)) this.stop(ticket, `stopped on request (stop ${stop} in the limits file), before ${next}`);
+    if (reload && phase) {
+      this.save();
+      this.deps.log(`run-queue: reload in the limits file; starting again before ${ticket.id} ${next}`);
+      throw new Reload();
+    }
   }
 
   /** The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch. */
@@ -826,6 +859,8 @@ function lockPath(name: string): string {
 
 /** Set in the queue child's environment, so it runs the queue instead of starting another child. */
 const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
+/** Set in the environment of a child a reload started: the lock is its launcher's, and the limits file's stop stands. */
+const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
 
 /** The queue's log, which a run's output goes to: tmp/logs/queue/<queue>.log. */
 export function queueLogPath(name: string, root = REPO_ROOT): string {
@@ -857,9 +892,9 @@ export function statusLines(queue: Queue, ledgerFile = LEDGER_PATH): string[] {
   return [...out, ...opportunitySummary(ledgerFile)];
 }
 
-export type QueueArgs = { queue: string; mode: "run" | "stop" | "status"; resume: boolean; ceiling?: number; plans?: number; when?: StopWhen };
+export type QueueArgs = { queue: string; mode: "run" | "stop" | "reload" | "status"; resume: boolean; ceiling?: number; plans?: number; when?: StopWhen };
 
-const USAGE = `Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] | --stop [${STOP_WHENS.join("|")}] | --status`;
+const USAGE = `Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
@@ -873,6 +908,7 @@ export function parseArgs(argv: string[]): QueueArgs {
       if (isStopWhen(argv[i + 1] ?? "")) out.when = argv[++i] as StopWhen;
     }
     else if (arg === "--status") out.mode = "status";
+    else if (arg === "--reload") out.mode = "reload";
     else if (arg === "--ceiling") {
       const n = Number(argv[++i]);
       if (!validCeiling(n)) throw new Error(`--ceiling needs a percentage of the 7-day window, above 0 and at most 100\n${USAGE}`);
@@ -906,7 +942,10 @@ async function main(): Promise<void> {
   // The lock holds the pid, then `merged N` once this run has merged a plan.
   const [pidLine = "", mergedLine = ""] = existsSync(lock) ? readFileSync(lock, "utf8").split("\n") : [];
   const holder = Number(pidLine.trim()) || 0;
-  const running = holder > 0 && alive(holder);
+  // A child a reload started finds the lock still held by its launcher, which waits on it.
+  const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
+  const running = holder > 0 && alive(holder) && !(reloaded && holder === process.ppid);
+  const mergedSoFar = Number(/^merged (\d+)$/.exec(mergedLine.trim())?.[1] ?? 0);
   const limitsFile = limitsPath(REPO_ROOT, name);
   const limitsRel = relative(REPO_ROOT, limitsFile);
   const limitsText = existsSync(limitsFile) ? readFileSync(limitsFile, "utf8") : null;
@@ -914,7 +953,20 @@ async function main(): Promise<void> {
   if (args.mode === "status") {
     for (const line of statusLines(loadQueue(file))) console.log(line);
     console.log(existing === null ? `limits: no ${limitsRel}` : typeof existing === "string" ? `limits: ${limitsRel} is not usable: ${existing}` : `limits: ${limitsLine(existing)}`);
-    console.log(running ? `running, pid ${holder}, ${/^merged (\d+)$/.exec(mergedLine.trim())?.[1] ?? 0} plan(s) merged in this run` : "not running");
+    console.log(running ? `running, pid ${holder}, ${mergedSoFar} plan(s) merged in this run` : "not running");
+    return;
+  }
+  if (args.mode === "reload") {
+    if (!running) {
+      console.log(`run-queue: ${name} is not running`);
+      return;
+    }
+    if (existing === null || typeof existing === "string") {
+      console.error(`run-queue: ${limitsRel} is ${existing === null ? "missing" : `not usable (${existing})`}; a queue reloads only through it: fix it, or stop the queue and start it again`);
+      process.exit(2);
+    }
+    writeFileSync(limitsFile, formatLimits({ ...existing, reload: true }));
+    console.log(`run-queue: asked ${name} (pid ${holder}) to reload at its next phase or ticket, in ${limitsRel}`);
     return;
   }
   if (args.mode === "stop") {
@@ -946,44 +998,52 @@ async function main(): Promise<void> {
     console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`);
     process.exit(2);
   }
-  const limits = launchLimits(typeof existing === "string" ? null : existing, flags);
+  const limits = launchLimits(typeof existing === "string" ? null : existing, flags, reloaded);
   if (!limits) {
     console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
     process.exit(2);
   }
   if (process.env[QUEUE_CHILD_ENV] !== "1") {
     // The queue runs in the foreground, in a child whose output (its children's included) this process copies to the
-    // terminal and to the queue's log; the checks above already ran here.
+    // terminal and to the queue's log; the checks above already ran here. A child that exits RELOAD_EXIT is started
+    // again with only the queue's name, so it loads the code as it now stands and keeps the limits file as it is.
     const log = queueLogPath(name);
     mkdirSync(dirname(log), { recursive: true });
-    const out = createWriteStream(log);
-    const child = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...process.argv.slice(2)], {
-      cwd: process.cwd(),
-      env: { ...process.env, [QUEUE_CHILD_ENV]: "1" },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    const out = createWriteStream(log, { flags: "a" });
+    const emit = (text: string | Buffer) => {
+      process.stdout.write(text);
+      out.write(text);
+    };
+    out.write(`\n${new Date().toISOString().slice(0, 16)} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
     const logLine = `run-queue: log ${relative(REPO_ROOT, log)}\n`;
-    const banner = `run-queue: ${name} running, pid ${child.pid}\n${logLine}`;
-    process.stdout.write(banner);
-    out.write(banner);
-    child.stdout.on("data", (chunk: Buffer) => {
-      process.stdout.write(chunk);
-      out.write(chunk);
-    });
-    child.stderr.on("data", (chunk: Buffer) => {
-      process.stderr.write(chunk);
-      out.write(chunk);
-    });
+    let child: ChildProcess | null = null;
     // Ctrl-C reaches the child through the terminal's process group, so this process only waits; a SIGTERM sent here is passed on.
     process.on("SIGINT", () => {});
-    process.on("SIGTERM", () => child.kill("SIGTERM"));
-    const code = await new Promise<number>((done) => {
-      child.on("error", (e) => {
-        console.error(`run-queue: could not start the queue: ${e.message}`);
-        done(1);
+    process.on("SIGTERM", () => child?.kill("SIGTERM"));
+    let argv = process.argv.slice(2);
+    let env: NodeJS.ProcessEnv = { ...process.env, [QUEUE_CHILD_ENV]: "1" };
+    let code: number;
+    for (;;) {
+      const c = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...argv], { cwd: process.cwd(), env, stdio: ["ignore", "pipe", "pipe"] });
+      child = c;
+      emit(`run-queue: ${name} running, pid ${c.pid}\n${logLine}`);
+      c.stdout!.on("data", (chunk: Buffer) => emit(chunk));
+      c.stderr!.on("data", (chunk: Buffer) => {
+        process.stderr.write(chunk);
+        out.write(chunk);
       });
-      child.on("close", (exit, signal) => done(exit ?? (signal ? 128 + (osConstants.signals[signal] ?? 0) : 1)));
-    });
+      code = await new Promise<number>((done) => {
+        c.on("error", (e) => {
+          console.error(`run-queue: could not start the queue: ${e.message}`);
+          done(1);
+        });
+        c.on("close", (exit, signal) => done(exit ?? (signal ? 128 + (osConstants.signals[signal] ?? 0) : 1)));
+      });
+      if (code !== RELOAD_EXIT) break;
+      emit(`${new Date().toISOString().slice(0, 16)} run-queue: ${name} reloading: starting the queue again on the current code\n`);
+      argv = [args.queue];
+      env = { ...env, [QUEUE_RELOAD_ENV]: "1" };
+    }
     await new Promise<void>((done) => out.end(done));
     process.stdout.write(`run-queue: ${name} exited ${code}\n${logLine}`);
     process.exit(code);
@@ -992,7 +1052,8 @@ async function main(): Promise<void> {
   writeFileSync(limitsFile, formatLimits(limits));
   console.log(`run-queue: limits in ${limitsRel}: ${limitsLine(limits)}`);
   mkdirSync(dirname(lock), { recursive: true });
-  writeFileSync(lock, `${process.pid}\n`);
+  const mergedBefore = reloaded ? mergedSoFar : 0;
+  writeFileSync(lock, `${process.pid}\n${mergedBefore ? `merged ${mergedBefore}\n` : ""}`);
   let asked = false;
   const onSignal = (signal: NodeJS.Signals) => {
     if (asked) {
@@ -1026,10 +1087,16 @@ async function main(): Promise<void> {
   };
   let code = 1;
   try {
-    code = await new QueueRun(deps, { resume: args.resume }).run();
+    code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore }).run();
   } finally {
-    rmSync(lock, { force: true });
-    for (const line of opportunitySummary()) console.log(line);
+    if (code === RELOAD_EXIT) {
+      // The launcher holds the lock until the next child takes it, keeping the plans merged so far.
+      const kept = readFileSync(lock, "utf8").split("\n")[1] ?? "";
+      writeFileSync(lock, `${process.ppid}\n${kept ? `${kept}\n` : ""}`);
+    } else {
+      rmSync(lock, { force: true });
+      for (const line of opportunitySummary()) console.log(line);
+    }
   }
   process.exit(code);
 }

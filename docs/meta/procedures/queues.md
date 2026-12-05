@@ -42,12 +42,13 @@ The user starts, resumes and stops a queue from the main checkout, in a terminal
 npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3]
 ```
 
-A run stays in the foreground. The command makes its launch checks (already running, a usable limit), then starts the queue again as a child, prints its pid and the log's path (again when it exits), and copies everything the queue prints to the terminal and to the log, `tmp/logs/queue/<queue>.log`, overwritten by each launch. It exits with the queue's code; closing the terminal ends the queue, so start it in `tmux` or `nohup` to outlive one. Ctrl-C is a graceful stop, a second Ctrl-C ends it at once.
+A run stays in the foreground. The command makes its launch checks (already running, a usable limit), then starts the queue again as a child, prints its pid and the log's path (again when it exits), and copies everything the queue prints to the terminal and to the log, `tmp/logs/queue/<queue>.log`. Each launch appends to the log, after a line with the time and the command. It exits with the queue's code; closing the terminal ends the queue, so start it in `tmux` or `nohup` to outlive one. Ctrl-C is a graceful stop, a second Ctrl-C ends it at once.
 
 - **`--ceiling PERCENT`** and **`--plans N`** only write [the limits file](#the-limits-file), which says what they mean. Either flag replaces the whole file, so a limit not passed is unset. With neither, the file's limits stand. A run with neither flag and no usable file refuses to start.
 - `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, the ledger's open opportunities ([the loop](#the-loop)), the limits in force, and whether the queue is running, with the plans this run has merged.
 - **Graceful stop:** set the file's `stop`, by hand or with `npm run run-queue -- <queue> --stop [now|after-phase|after-plan]` (default `now`). `kill -TERM <pid>` still works as a stop of `now`, and a second signal ends every child process at once. The queue's children run in process groups of their own, so a signal reaches only the queue. A queue started before the limits file existed has none; `--stop` then signals the pid in the lock file.
 - **Resume** with `npm run run-queue -- <queue> --resume`. It clears the current ticket's stop and carries on from its status. A stopped ticket is never resumed without the flag.
+- **Reload** after changing the runner's own code (`scripts/run-queue.ts` and what it imports): set the file's `reload`, by hand or with `npm run run-queue -- <queue> --reload`. The queue starts again on the new code at its next phase or ticket ([the limits file](#the-limits-file)). Changes to `conduct`, the agents and the scripts a phase runs need no reload, since each phase starts them fresh. The launcher itself is not reloaded: a change to the launch block at the end of `main()` takes effect only at the next launch by hand.
 
 ## The limits file
 
@@ -57,7 +58,8 @@ A run stays in the foreground. The command makes its launch checks (already runn
 {
   "ceiling": 90,
   "plans": 3,
-  "stop": null
+  "stop": null,
+  "reload": false
 }
 ```
 
@@ -69,8 +71,9 @@ A run stays in the foreground. The command makes its launch checks (already runn
   - `"after-plan"`: the running plan merges, then the queue exits 0, as the `plans` cap does.
 
   Between two tickets nothing is half done, so any `stop` there exits 0 and records no stop.
+- **`reload`**, when `true`, has the queue start again on the runner's code as it now stands. The queue waits where an `"after-phase"` stop would (before the next phase or the run's budget check, after a `PARTIAL` phase's rest), or until the next ticket. It records no stop. The queue file already holds the ticket at its next phase, so the child process exits, and the launcher starts a new one in the same terminal and log, with no flags. The new child keeps the limits file's `ceiling`, `plans` and `stop`, clears `reload`, and counts the plans merged before the reload toward `plans`. A ticket that is stopped waiting for `--resume` is left as it is. When the new code fails to start, the launcher exits with its code; fix the code and launch by hand, without `--resume`.
 
-A file must set `ceiling` or `plans`. Every key is optional; a missing one reads as `null`, and an unknown key makes the file unusable. Every launch clears `stop`. When the file does not parse or holds a bad value, the queue logs why and keeps the last good limits; it also logs each change it picks up. A session never writes the file: the hook `scripts/hooks/deny-run-queue.mjs` denies an Edit or Write to it and a Bash command that writes it. A session gives the user the edit or the `--stop` command instead.
+A file must set `ceiling` or `plans`. Every key is optional; a missing one reads as `null` (`false` for `reload`), and an unknown key is ignored, so a queue running older code still reads a file that newer code wrote. Every launch clears `stop` and `reload`, except that a launch made by a reload keeps `stop`. When the file does not parse or holds a bad value, the queue logs why and keeps the last good limits; it also logs each change it picks up. A session never writes the file: the hook `scripts/hooks/deny-run-queue.mjs` denies an Edit or Write to it and a Bash command that writes it. A session gives the user the edit or the `--stop` command instead.
 
 ## The loop
 

@@ -15,11 +15,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "deny-run-queue.mjs");
 
 describe("deny-run-queue", () => {
-  it("denies starting, resuming or stopping a queue, through any runner", () => {
+  it("denies starting, resuming, stopping or reloading a queue, through any runner", () => {
     for (const command of [
       "npm run run-queue -- grammar-tables --ceiling 90",
       "npm run -s run-queue -- grammar-tables --resume",
       "npm run run-queue -- grammar-tables --stop",
+      "npm run run-queue -- grammar-tables --reload",
       "nohup npm run run-queue -- grammar-tables --plans 3 > tmp/logs/q.log 2>&1 &",
       "cd /workspaces/clarity-language && npm run run-queue -- grammar-tables",
       "pnpm run run-queue grammar-tables",
