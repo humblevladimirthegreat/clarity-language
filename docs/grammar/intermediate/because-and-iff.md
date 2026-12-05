@@ -4,8 +4,12 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #choosing-a-hinge: 1 rejection, 2 overlay rows, 2 canonical choices, 1 grammar row cite (src/grammar/)
-- #closed-hinges: 8 overlay rows, 1 interpreter row, 1 interpreter class
+- #because-and-iff: 1 grammar row cite (src/grammar/)
+- #choosing-a-hinge: 1 rejection, 2 overlay rows, 2 canonical choices, 14 grammar row cites (src/grammar/)
+- #closed-hinges: 8 overlay rows, 1 interpreter row, 1 interpreter class, 19 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 8 grammar row cites (src/grammar/)
+- #intermediate-ageben-to-english: 5 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- because-and-iff.md
 -->
 

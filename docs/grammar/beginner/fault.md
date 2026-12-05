@@ -6,7 +6,10 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #fault: 2 overlay rows
+- #fault: 2 overlay rows, 7 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- fault.md
 -->
 
