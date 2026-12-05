@@ -21,6 +21,7 @@ Inbound links: npm run page-refs -- word-endings.md
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: *
+  reads: structure | key wordFamily:content
   accept: azozol
 row word.reading.ordinary | word | allowed
   slot: *
@@ -39,6 +40,7 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 rows: 1 (src/grammar/endings.ts)
 row word.ending.l | word | allowed
   slot: -l
+  reads: label | key ending:l
   accept: azozol
 -->
 
@@ -119,6 +121,7 @@ row sentence.sentence.bodyClause | placement | allowed
   accept: zazozon vowurol.
 row sentence.sentence.fragment | placement | allowed
   template: [sentence] (citation:* | details:w+)
+  reads: structure | key body:fragment
   also cites: proper-names.md#multipart-names
   accept: azozon.
 row sentence.bodyClause.clause | placement | allowed

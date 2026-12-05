@@ -25,7 +25,13 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 7 (src/grammar/spans/core.ts)
+rows: 9 (src/grammar/spans/core.ts)
+family quote | seat body | order text | forms unit:writingSpan/nested
+  in a short reply: carried
+  boundary: outerFrames
+family unknown | seat body | order text | forms lexReading:unknown/nested
+  in a short reply: carried
+  boundary: outerFrames
 row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
