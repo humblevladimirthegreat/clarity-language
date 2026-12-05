@@ -11,6 +11,7 @@ export const grammar = {
       // (`a e o u`) stay the word grammar's (no slot field states them).
       id: "word.family.say",
       shape: "word",
+      summary: "say word (h + w + reach + whose say + answer + ending): permission, a ban, a requirement, consent",
       slots: [{ letters: ["h"], set: "parser.WORD_FAMILY_CONSTRUCTIONS", root: "say", endings: ["l", "m", "r"] }],
       reads: { class: "frame:say", family: "say", classKey: "wordFamily:say", reach: "clause" },
       status: "allowed",
@@ -53,6 +54,7 @@ export const grammar = {
       status: "closed",
       decision: "D-46",
       advice: "Permission, a ban and a requirement are say words on `/h/` (`hwuvam`, `hwuvul`, `hwuvom`).",
+      message: "/th/ on the green, no-entry, or memo root is no stance: permission, a ban, and a requirement are say words on /h/ (`hwuvam`, `hwuvul`, `hwuvom`)",
       site: "permission-consent.md#say-words",
       accept: ["zazozon vowurol hwuvam.", "zazozon vowurol hwuvum."],
       reject: ["zazozon tholom vowurol.", "zazozon thegul vowurol.", "zazozon thonam vowurol."],
@@ -70,6 +72,7 @@ export const grammar = {
       decision: "D-46",
       advice:
         "The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`).",
+      message: "a bare v say word on -m is the speaker saying so, so in a statement where the speaker is a participant name whose say it is: the rules (hwuvol), a person (hwuvom bl-), custom (hwuvor), or the speaker's own part (hwuzom)",
       cite: {
         anchor: "permission-consent.md#permission",
         quote: "When the speaker is in the clause, the speaker's own say is written with the letter for their part in the act, not with `v`, so a bare `v` on `-m` has no reading there.",
@@ -88,6 +91,8 @@ export const grammar = {
       status: "closed",
       decision: "D-78",
       advice: "The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).",
+      message: "a bl- word after a say word names someone over the act (v), or the one party under pair reach e; a participant's say needs no bl- word",
+      messageAt: "permission-consent.md#permission",
       cite: [
         { anchor: "permission-consent.md#consent", quote: "They are already in the clause, so the say word needs no `bl-` word." },
         { anchor: "permission-consent.md#say-reach", quote: "Only `v` and pair reach `e` take a `bl-` word." },

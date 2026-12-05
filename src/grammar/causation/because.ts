@@ -49,6 +49,7 @@ export const grammar = {
       status: "open",
       note: "Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet.",
       advice: "Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*).",
+      message: "hinge stacks are `thebem thahum` (only because) and `thezem thohem` (even if)",
       cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:" },
       accept: [
         "zazozon vowurol thebem thahum blarl zalazun vezuvel.",

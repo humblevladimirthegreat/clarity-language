@@ -14,6 +14,7 @@ export const grammar = {
     {
       id: "sentence.hookUnit.zone",
       shape: "placement",
+      summary: "uom + a /th/ stance: the zone the event goes contrary to",
       slots: [{ kind: "hook", vowels: ["uo"], endings: ["m"], job: ["zone"] }],
       placement: {
         scope: "clause",
@@ -64,6 +65,7 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.Held",
       shape: "placement",
+      summary: "WANT, PLAN, or DECISION after a holder zone of uom: the holder's intention the event goes against",
       slots: [{ letters: ["th"] }],
       placement: {
         scope: "clause",
@@ -116,6 +118,7 @@ export const grammar = {
       rejection: "directiveMirative",
       predicate: "enforceDirectiveRemarks",
       status: "allowed",
+      message: "a command, request or prohibition is not news, so MIRATIVE has nothing to overturn on it",
       cite: { anchor: "mirative.md#mirative", quote: "an order is not news, so it cannot run against what you expected." },
       accept: ["yel themem vowurol zazozon.", "zalazun themem vudurul."],
       reject: ["yol themem vowurol.", "yum themem vowurol."],

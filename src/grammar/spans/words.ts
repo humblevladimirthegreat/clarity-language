@@ -74,6 +74,8 @@ export const grammar = {
       // A mention marker before the topic span of a sentence's `/x/` word (`bodyClauseRule`, clause-rules.ts).
       id: "sentence.bodyClause.topicMarker",
       shape: "placement",
+      summary: "mention marker before a topic span",
+      taughtAt: "spans-as-words.md#mention",
       at: ["sentenceStart"],
       placement: {
         scope: "sentence",
@@ -100,6 +102,7 @@ export const grammar = {
       // `/ɡ/ /v/ /h/ /w/ /th/`, is `nameInstanceSlot`, homed on proper-names.md.
       id: "span.mark.^@",
       shape: "word",
+      summary: "^@ one thing the span's name applies to",
       status: "allowed",
       cite: [
         { anchor: "spans-as-words.md#one-of-a-title", quote: "For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead." },

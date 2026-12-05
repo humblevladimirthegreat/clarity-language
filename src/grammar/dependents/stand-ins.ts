@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "token.standIn",
       shape: "word",
+      summary: "stand-in (darl / barl / …)",
       slots: [{ endings: ["rl", "rm"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
@@ -24,6 +25,7 @@ export const grammar = {
     {
       id: "word.reading.standIn",
       shape: "word",
+      summary: "stand-in",
       slots: [{ endings: ["rl", "rm"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
@@ -37,6 +39,7 @@ export const grammar = {
     {
       id: "word.ending.rl",
       shape: "word",
+      summary: "-rl stand-in",
       slots: [{ endings: ["rl"] }],
       reads: { class: "link", classKey: "ending:rl" },
       status: "allowed",
@@ -52,6 +55,7 @@ export const grammar = {
     {
       id: "standIn.a",
       shape: "word",
+      summary: "darl / barl that",
       slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "a" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
@@ -65,6 +69,7 @@ export const grammar = {
     {
       id: "standIn.e",
       shape: "word",
+      summary: "derl whether",
       slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
@@ -84,6 +89,7 @@ export const grammar = {
     {
       id: "sentence.npPackage.Odo",
       shape: "placement",
+      summary: "stand-in as a noun",
       placement: {
         scope: "clause",
         positions: [{ name: "standIn", slot: { endings: ["rl", "rm", "rn"] }, min: 1, max: 1 }],
@@ -104,6 +110,7 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.Odo",
       shape: "placement",
+      summary: "stand-in hosted on /h/, or the grounds after a channel's offset",
       placement: {
         scope: "word",
         positions: [
@@ -131,6 +138,7 @@ export const grammar = {
       predicate: "enforceHostedStandIn",
       slots: [{ letters: ["h", "th"] }, { endings: ["rl", "rm"] }],
       status: "allowed",
+      message: "a hosted stand-in is `blarl` after a listed hinge, a clues / pattern channel, like (`hewem`), or an /h/ hooked join",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "*Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section)." },
         { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
@@ -152,6 +160,7 @@ export const grammar = {
       status: "open",
       note: "The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says).",
       advice: "Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).",
+      message: "the sentence after a stand-in names an event or a thing (`zazozon vowurol thahum blarl. zodozel gerulol.`), so stance words alone do not fill it",
       cite: { anchor: "dependents.md#hinges", quote: "A stance word by itself doesn't fill it: `thahum blarl` followed by `thevemem` and nothing else isn't a sentence." },
       accept: ["zalazun vehohel thahum blarl thevemem zazozon vowurol.", "zazozon vowurol thahum blarl."],
       reject: ["zazozon vowurol thezem blarl hwavul.", "zazozon vowurol thahum blarl thevemem."],

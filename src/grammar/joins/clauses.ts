@@ -61,6 +61,7 @@ export const grammar = {
     {
       id: "join.plural",
       shape: "word",
+      summary: "-x after a join -r: some ones (zarx)",
       slots: [{ set: "parser.JOIN_SERIES", letters: ["z", "d", "b"], endings: ["r"] }],
       status: "allowed",
       cite: [
@@ -99,6 +100,7 @@ export const grammar = {
       predicate: "enforceJoinPlural",
       status: "open",
       note: "On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.",
+      message: "a join takes -x after -r on /z/ /d/ /b/ (`zarx`, some ones), or on /v/ for one shared act (`varx`)",
       site: "joins.md#unspecified-member-r-phrase",
       cite: [{ anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." }],
       accept: ["zarx vowurol.", "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
@@ -115,6 +117,7 @@ export const grammar = {
       status: "closed",
       decision: "D-69",
       advice: "For *someone*, use `zeyel zar`, or the tag `zwal` when you will return to them.",
+      message: "-n on the neutral root (umen, zumen) has no reading: someone is zeyel zar, or zwal when you will return to them (D-69)",
       site: "joins.md#unspecified-member-r-phrase",
       accept: ["zeyel zar"],
       reject: ["zumen vowurol.", "zazozon dumen vayebel.", "xumen.", "zumenx vowurol."],
@@ -126,6 +129,7 @@ export const grammar = {
     {
       id: "sentence.clause.midJoin",
       shape: "placement",
+      summary: "/x/ join between clauses",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "unit:clauseCoord" },
       status: "allowed",
@@ -147,6 +151,7 @@ export const grammar = {
     {
       id: "sentence.clauseItem.standIn",
       shape: "placement",
+      summary: "standalone /x/ join as a stand-in clause",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
       status: "allowed",
       cite: [
@@ -161,6 +166,7 @@ export const grammar = {
     {
       id: "sentence.bodyClause.crossJoin",
       shape: "placement",
+      summary: "/x/ join linking the prior sentence to this one",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
       at: ["sentenceStart"],
       status: "allowed",
@@ -183,6 +189,7 @@ export const grammar = {
       status: "closed",
       decision: "D-39",
       advice: "To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).",
+      message: "a clause join goes between two clauses; to deny or focus one clause, put the join on its verb or noun (vul, zal)",
       cite: [
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence." },
         { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
@@ -209,6 +216,7 @@ export const grammar = {
       status: "open",
       note: "No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.",
       advice: "For *and then*, use `xan`.",
+      message: "sequence -n is on `xan` `xen` `xun` `xaen` `xuon` only; the other clause joins (`xon`, `xuan`, `xuen`, `xaon`, `xoen`) have no -n reading",
       cite: [
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },

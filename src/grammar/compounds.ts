@@ -32,6 +32,8 @@ export const grammar = {
     {
       id: "word.family.x",
       shape: "word",
+      summary: "mid-word x compound",
+      taughtAt: "sakes.md#met",
       slots: [{}],
       reads: { class: "structure", classKey: "wordFamily:x" },
       status: "allowed",
@@ -47,6 +49,7 @@ export const grammar = {
     {
       id: "word.xFamily.compound",
       shape: "word",
+      summary: "ordinary x compound",
       placement: {
         scope: "word",
         positions: [
@@ -89,6 +92,7 @@ export const grammar = {
     {
       id: "token.greeting",
       shape: "word",
+      summary: "conversation-length bid (citation + x + vowel + -n)",
       slots: [{ endings: ["n"] }],
       status: "allowed",
       cite: [

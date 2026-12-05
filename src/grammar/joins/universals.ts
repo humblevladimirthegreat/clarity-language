@@ -36,6 +36,7 @@ export const grammar = {
       predicate: "enforceShared",
       partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
       status: "allowed",
+      message: "the kind word after a universal join (`zual` / `zuam` / `zuan`, `zuel` / `zuem`) takes no -x; the less-than join `zuol` and the denial `zul` take it",
       cite: [
         { anchor: "universals-domains.md#universals-domains-generics", quote: "The kind word after the `ua` join takes no `-x`, because *every cat* already covers every member." },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "The kind word takes no `-x`, because *any cat* offers the cats one pick at a time, so the kind stays singular." },
@@ -63,6 +64,7 @@ export const grammar = {
     {
       id: "reading.kind",
       shape: "partner",
+      summary: "zuan + kind: the kind itself, not its members",
       slots: [{ root: "ua", endings: ["n"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
       reads: { class: "structure", classKey: "reading:kind" },
@@ -81,6 +83,7 @@ export const grammar = {
       predicate: "enforceKindSingular",
       status: "closed",
       decision: "design-decisions.md#general-claims",
+      message: "the kind itself (`zuan` + its kind) is one individual: the verb and adjectives of a clause it is the subject of take no collective -x",
       cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`." },
       accept: ["zuan gogozel vezuvel.", "zuan gogozel gedozem.", "zar duan gamowol vebuyomx.", "zuan gogozel vezuvel dodozelx.", "zual gogozel vezuvelx."],
       reject: ["zuan gogozel vezuvelx.", "zuan gogozel gedozemx.", "zuan gogozel gedozemx vezuvel.", "zuan gogozel gedozem gubulelx.", "zuan gogozel vezuvel vayebel valx."],
@@ -91,6 +94,9 @@ export const grammar = {
     {
       id: "resolve.tag.each",
       shape: "reach",
+      summary: "a tag right after a `zual` / `zuam` / `zul` fence binds: each member in turn, to the end of its sentence and the sentences its stand-ins point to",
+      reader: "A tag letter right after a bracket closed by `everything` or `not` (`[[z-everything | g-cat] | z-tag.A]`) is a variable over the members, each one in turn, not a name for the group: *every cat, each one A*; `[[z-no | g-cat] | z-tag.A]` = *no cat A*. It lasts to the end of its sentence, plus any sentence a `bl-that-clause` / `d-that-clause` in that stretch points to; a tag set later in that stretch is inside it (`[[z-everything | g-dog] | z-tag.A] | [d-cat | d-tag.O]` = each dog may see a different cat). After that, the letter means what it meant before, or nothing.",
+      taughtAt: "universals-domains.md#bound-tags",
       reach: "fence",
       reads: { class: "link", classKey: "anaphor:tag" },
       status: "allowed",
@@ -115,6 +121,7 @@ export const grammar = {
       status: "closed",
       decision: "D-71",
       advice: "Use `-l` (`zual gogozel zwal`).",
+      message: "a tag -n after a `zual` / `zuam` / `zul` fence (`zual gogozel zwan`) has no reading: a pseudonym is one real person, a constant, and a tag on such a fence binds each member in turn; use -l (`zual gogozel zwal`)",
       cite: { anchor: "universals-domains.md#bound-tags", quote: "A constant can't be bound: `zwan` after `zual gogozel` is not a sentence." },
       accept: ["zual gogozel zwal vezuvel.", "zuan gogozel zwan gedozem."],
       reject: ["zual gogozel zwan vezuvel.", "zuam gogozel zwan vezuvel.", "zul gogozel zwan vezuvel."],
@@ -132,6 +139,7 @@ export const grammar = {
       status: "closed",
       decision: "D-73",
       advice: "For *some cat A does not …*, write `zogozel zwal … vul`.",
+      message: "a tag on the `zul` that denies a `zual` fence (`zual gogozel zul zwal`, not every cat) has no member to name; *some cat A does not …* is `zogozel zwal … vul`",
       cite: [
         { anchor: "universals-domains.md#bound-tags", quote: "A tag also can't go on the `zul` that denies a `zual` phrase." },
         { anchor: "universals-domains.md#bound-tags", quote: "In `zual gogozel zul` (*not every cat*), the denial leaves no member for A to name." },
@@ -150,6 +158,7 @@ export const grammar = {
       status: "closed",
       decision: "D-72",
       advice: "Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).",
+      message: "a tag bound by a `zual` / `zuam` / `zul` fence, or assigned inside its reach, expires at the end of that sentence (plus the sentences its stand-ins point to); a recall after that with no earlier holder is out of scope (`zual gogozel zwal vezuvel. zwar guzemel.`), tags never fall back; keep the recall inside the reach (`… thohem blarl zwar guzemel.`) or tag a plain phrase",
       cite: [
         { anchor: "universals-domains.md#bound-tags", quote: "At the end of that sentence it expires, and a recall after that is not a sentence." },
         { anchor: "universals-domains.md#bound-tags", quote: "It also holds through every sentence that a [stand-in](/dependents#hinges) in that stretch points to: a `blarl` condition, a `darl` content, and so on, as deep as they nest." },
@@ -183,6 +192,7 @@ export const grammar = {
       status: "closed",
       decision: "D-72",
       advice: "Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).",
+      message: "a tag bound by a `zual` / `zuam` / `zul` fence is not assigned again while it is live, which would end the variable early; use another tag (`zwol`)",
       cite: { anchor: "universals-domains.md#bound-tags", quote: "Assigning A again while it's bound and live is not a sentence either, since that would end the variable early." },
       accept: ["zual gogozel zwal dual gogozel dwol vayebel."],
       reject: [
@@ -203,6 +213,7 @@ export const grammar = {
       status: "open",
       note: "Join-relations frame a noun or an event, and a stance is neither, so no reading composes.",
       advice: "Close a `/th/` join with `-l`, `-m` or `-r` (`thal`).",
+      message: "a /th/ join takes -l, -m or -r; it has no -n form",
       cite: { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/th/` join takes no `-n`." },
       accept: ["zazozon vowurol thomam thelom thal.", "zazozon vowurol thomam thelom thar."],
       reject: ["zazozon vowurol thomam thelom than."],

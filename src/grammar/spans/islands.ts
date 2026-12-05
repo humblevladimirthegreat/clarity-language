@@ -17,6 +17,7 @@ export const grammar = {
     {
       id: "sentence.unit.islandUnit",
       shape: "placement",
+      summary: "scope island",
       reads: { class: "structure", classKey: "unit:island" },
       status: "allowed",
       cite: [
@@ -40,6 +41,7 @@ export const grammar = {
     {
       id: "sentence.islandUnit.IslandOpen",
       shape: "placement",
+      summary: "{ island open",
       reads: { class: "structure", classKey: "unit:island" },
       status: "allowed",
       cite: [
@@ -53,6 +55,7 @@ export const grammar = {
     {
       id: "sentence.islandUnit.IslandClose",
       shape: "placement",
+      summary: "} island close",
       reads: { class: "structure", classKey: "unit:island" },
       status: "allowed",
       cite: [
@@ -68,6 +71,7 @@ export const grammar = {
     {
       id: "sentence.islandUnit.unit",
       shape: "placement",
+      summary: "units inside an island",
       reads: { class: "structure", classKey: "unit:island" },
       status: "allowed",
       cite: [
@@ -88,6 +92,8 @@ export const grammar = {
     {
       id: "tone.scope.island",
       shape: "word",
+      summary: "mark attached to a scope island",
+      taughtAt: "scope-islands.md#scope-islands",
       reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
       status: "allowed",
       cite: [
@@ -107,6 +113,7 @@ export const grammar = {
       rejection: "emptyIsland",
       count: { slot: {}, min: 1, scope: "island" },
       status: "allowed",
+      message: "a scope island needs words between its edges",
       cite: [{ anchor: "scope-islands.md#scope-islands", quote: "Empty `{ }` has no reading." }],
       accept: ["zazozon { hogugem dodozel } vayebel."],
       reject: ["zazozon { } vayebel."],
@@ -120,6 +127,7 @@ export const grammar = {
       rejection: "islandBinder",
       predicate: "islandHasBinder",
       status: "allowed",
+      message: "a scope island needs a binder inside: an /h/ word or a join",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "Every island needs a binder inside it." },
         { anchor: "scope-islands.md#scope-islands", quote: "A [hook](/hooks) is never a binder." },
@@ -133,6 +141,7 @@ export const grammar = {
       rejection: "islandSlotRole",
       count: { slot: {}, min: 1, key: "distinctRoles", scope: "island" },
       status: "allowed",
+      message: "a scope island needs one /z/, /d/, /b/, /v/, or /ɡ/ phrase after its binder",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
         { anchor: "scope-islands.md#scope-islands", quote: "An `/h/` word is a binder, never the phrase." },
@@ -146,6 +155,7 @@ export const grammar = {
       rejection: "islandOneSlot",
       count: { slot: {}, max: 1, key: "distinctRoles", scope: "island" },
       status: "allowed",
+      message: "a scope island holds at most one phrase: /z/, /d/, /b/, /v/, or a /ɡ/ stack",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
       ],
@@ -160,6 +170,7 @@ export const grammar = {
       rejection: "islandUnclosed",
       predicate: "diagnoseParseError",
       status: "allowed",
+      message: "a scope island opened with { closes with } in the same sentence",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "By the end of the phrase at the latest, it has closed: a new role letter or the outer join always comes after the island." },
       ],
@@ -174,6 +185,7 @@ export const grammar = {
       status: "open",
       note: "A `}` with no `{` before it: the page teaches braces only as a pair.",
       advice: "Put a `{` before the chunk the `}` closes, or drop the `}`.",
+      message: "} closes a scope island, so a { must come before it",
       site: "scope-islands.md#scope-islands",
       accept: [],
       reject: ["zazozon hogugem zodozel } vayebel.", "zazozon { hogugem dodozel } vayebel } ."],

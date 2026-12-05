@@ -15,6 +15,8 @@ export const grammar = {
     {
       id: "sentence.zCoordPart.bar",
       shape: "placement",
+      summary: "/th/ stance word as a rank fence's bar",
+      reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
       slots: [{ letters: ["th", "h"] }],
       placement: {
         scope: "list",
@@ -51,6 +53,8 @@ export const grammar = {
     {
       id: "sentence.dCoordPart.bar",
       shape: "placement",
+      summary: "/th/ stance word as a rank fence's bar",
+      reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
       slots: [{ letters: ["th", "h"] }],
       placement: {
         scope: "list",
@@ -79,6 +83,8 @@ export const grammar = {
     {
       id: "sentence.bCoordPart.bar",
       shape: "placement",
+      summary: "/th/ stance word as a rank fence's bar",
+      reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
       slots: [{ letters: ["th", "h"] }],
       placement: {
         scope: "list",
@@ -108,6 +114,7 @@ export const grammar = {
       rejection: "barKind",
       predicate: "isBarStance",
       status: "allowed",
+      message: "a bar is a stance that sets a value: a met sake, a channel, FORMER, NOTIONAL, PLAN, WANT, ability, permission, requirement, consent, or a speaker attitude",
       cite: [
         { anchor: "bars.md#bars", quote: "A stance word in that place is the value that stance sets." },
         { anchor: "bars.md#channel-bars", quote: "MAY gives no expected value to compare against, so it cannot be a bar." },
@@ -157,6 +164,7 @@ export const grammar = {
       rejection: "barCount",
       predicate: "enforceBars",
       status: "allowed",
+      message: "a rank fence ranks one item against one bar; with a bar there is no second comparee, noun or bar",
       cite: [
         { anchor: "bars.md#bars", quote: "A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar." },
         { anchor: "bars.md#bars", quote: "A [holder](/holder#naming-a-holder) word right before a PLAN or WANT bar is not a second bar: it makes the bar that person's, and it covers only that pair, so the ranking is still your claim (`zazozon theyomalazun thagom zol bral vavurol.`, *Azozon arrives later than Alazun planned*)." },

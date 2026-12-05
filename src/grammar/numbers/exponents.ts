@@ -10,6 +10,7 @@ export const grammar = {
     {
       id: "number.exponent",
       shape: "word",
+      summary: "digitful exponent",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exponent" }],
       status: "allowed",
       cite: [
@@ -24,6 +25,7 @@ export const grammar = {
     {
       id: "number.decimal",
       shape: "word",
+      summary: "decimal point",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "decimal" }],
       status: "allowed",
       cite: { anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." },
@@ -33,6 +35,7 @@ export const grammar = {
     {
       id: "number.exp.bareOom",
       shape: "word",
+      summary: "bare OoM band e0 / e3",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.bareOom" }],
       status: "allowed",
       cite: [
@@ -79,6 +82,7 @@ export const grammar = {
       status: "closed",
       decision: "D-91",
       advice: "For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).",
+      message: "a count's groups with no exponent count in thousands, so each one after the first has three digits (`g+5,860`); for a decimal, write a point (`g+1.5`)",
       cite: { anchor: "digitless-exponents.md#group-separator", quote: "After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`." },
       accept: ["zogozelx g+5,860 vuzuvem.", "zogozelx g+1.5 vuzuvem."],
       reject: ["zogozelx g+1,5 vuzuvem.", "zogozelx g-1,5 vuzuvem."],

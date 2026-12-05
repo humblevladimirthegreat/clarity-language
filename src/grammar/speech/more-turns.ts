@@ -12,6 +12,8 @@ export const grammar = {
     {
       id: "sentence.leftEdge.ForceEcho",
       shape: "placement",
+      summary: "the same act word twice: emphasis (yul yul)",
+      reader: "The same `y-` act twice is one act said more insistently: `y-prohibition | y-prohibition` = *Don't. I mean it.*; `y-question | y-question` = *I really need to know: …?*",
       placement: {
         scope: "sentence",
         positions: [
@@ -32,6 +34,8 @@ export const grammar = {
     {
       id: "sentence.leftEdge.ForceStack",
       shape: "placement",
+      summary: "two different act words: the outer is the real act, the inner how it sounds",
+      reader: "Two different `y-` acts in a row: the first is what the turn really does, the second only how it sounds. `y-command | y-question` = a request phrased as a question (*Could you…?*); `y-prohibition | y-command` = a sarcastic dare (*Go ahead, try it*, meaning don't); `y-command | y-soft-question` = an order dressed as a gentle ask.",
       placement: {
         scope: "sentence",
         positions: [
@@ -62,6 +66,8 @@ export const grammar = {
     {
       id: "sentence.leftEdge.ForceAnswer",
       shape: "placement",
+      summary: "yal yel rhetorical question",
+      reader: "`y-statement | y-question` before a body is a rhetorical question: the speaker asserts the obvious answer and asks for no reply (`y-statement | y-question | z-wh | v-care` = *Who cares?*, nobody does).",
       placement: {
         scope: "sentence",
         positions: [
@@ -83,6 +89,8 @@ export const grammar = {
     {
       id: "sentence.leftEdge.ForceQuiz",
       shape: "placement",
+      summary: "yel yal quiz",
+      reader: "`y-question | y-statement` is a quiz: the asker already knows the answer and wants the listener to say it (*So who punched the box? You tell me.*).",
       placement: {
         scope: "sentence",
         positions: [
@@ -126,6 +134,7 @@ export const grammar = {
     {
       id: "sentence.turnWord.W",
       shape: "partner",
+      summary: "/w/ degree right before a reaction",
       slots: [{ letters: ["y"] }],
       partner: { side: "before", need: "optional", adjacent: true, slot: { letters: ["w"] } },
       predicate: "turnWord",
@@ -150,6 +159,7 @@ export const grammar = {
       status: "open",
       note: "The person called is not more or less called.",
       advice: "Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).",
+      message: "/w/ goes before a reaction, not a call; a number cheer or a span under /y/ takes no gl-, /ɡ/, or /w/",
       cite: [
         { anchor: "more-turn-words.md#describe-turn-word", quote: "A call takes none: the person you call is not more or less called." },
       ],

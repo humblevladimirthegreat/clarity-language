@@ -12,6 +12,7 @@ export const grammar = {
     {
       id: "sentence.asOfWPair.W",
       shape: "placement",
+      summary: "as-of /w/",
       placement: {
         scope: "clause",
         positions: [
@@ -28,6 +29,7 @@ export const grammar = {
     {
       id: "sentence.asOfWPair.B",
       shape: "placement",
+      summary: "as-of /b/ bound",
       placement: {
         scope: "clause",
         positions: [{ name: "snapshot", slot: { letters: ["b"] }, min: 1, max: 1 }],
@@ -41,6 +43,7 @@ export const grammar = {
     {
       id: "sentence.gPackage.asOfWPair",
       shape: "placement",
+      summary: "as-of pair before an adjective",
       placement: {
         scope: "clause",
         positions: [
@@ -279,6 +282,7 @@ export const grammar = {
       predicate: "enforceAsOfWord",
       slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", endings: ["m"] }],
       status: "allowed",
+      message: "an as-of word introduces its bound with a /b/ word",
       cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
       accept: ["zazozon henam bl_#22,7 vehohel al bohahal.", "zalazun dohahal genam bl_#22,7 vudurul.", "zalazun wenam b_#22,7 gamahum vudurul.", "zalazun thenam bl_#22,7 thomam vudurul."],
       reject: [
@@ -298,6 +302,7 @@ export const grammar = {
       predicate: "enforceAsOfWord",
       slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", endings: ["r"] }],
       status: "allowed",
+      message: "an as-of resume (-r) takes no /b/",
       cite: [
         { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
         { anchor: "as-of.md#as-of", quote: "In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`." },
@@ -322,6 +327,7 @@ export const grammar = {
       predicate: "enforceUnitList",
       slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }],
       status: "allowed",
+      message: "a clause takes at most one /h/ and one /th/ as-of pair",
       cite: [
         { anchor: "as-of.md#as-of", quote: "A clause (or a noun or adjective, below) takes at most one *as-of* pair." },
         { anchor: "as-of.md#stance-as-of", quote: "A clause may take one of each, so a stance you held then can be about an event measured from then:" },
@@ -344,6 +350,7 @@ export const grammar = {
       predicate: "enforceOffsets",
       slots: [{ letters: ["h", "w"], set: "overlay.clauseHinge" }],
       status: "allowed",
+      message: "a signed offset in as-of /b/ goes only on stance as-of (/th/); an event or adjective past needs a channel",
       cite: [
         { anchor: "as-of.md#as-of", quote: "The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date." },
         { anchor: "as-of.md#stance-as-of", quote: "Unlike the event pair, stance *as-of* also takes a signed offset from speech-now in its `/b/`, an amount of time earlier or later than now, because it dates only your stance." },

@@ -16,6 +16,7 @@ export const grammar = {
     {
       id: "join.series",
       shape: "word",
+      memberEntries: { a: { summary: "and", taughtAt: "joins.md#and-lists-a" }, o: { summary: "rank", taughtAt: "joins.md#rank-o", reader: "`rank/more` closes a bracket that ranks its items on the word after it, earlier above later: `[z-X | z-Y | z-rank/more | g-tall]` = X is taller than Y. With one item, it is the top of all (the biggest)." }, ao: { summary: "route (first = start)", taughtAt: "rank-joins.md#route-ao" }, u: { summary: "none of", taughtAt: "joins.md#negation-u" }, ua: { summary: "everything but", taughtAt: "joins.md#everything-ua", reader: "Word order sets which of two quantities covers the other: a bracket closed by `everything` or `not`, or a noun that brings in a new one (*a cat*), covers whatever comes after it in its sentence, and any sentence a stand-in in that stretch points to. `[z-everything | g-dog] | d-cat | v-see` = every dog sees a cat (each may see a different cat); `d-cat | [z-everything | g-dog] | v-see` = there is one cat that every dog sees. `v-not` after the verb is inside them: `[z-everything | g-cat] | [v-sleep | v-not]` = each cat does not sleep. Who does what never changes." }, uo: { summary: "rank reversal", taughtAt: "rank-joins.md#invert-u-stacks" }, e: { summary: "choice", taughtAt: "joins.md#choice-e" }, ae: { summary: "and/or", taughtAt: "set-joins.md#and-or-and-denying-a-whole-list" }, oe: { summary: "equal rank", taughtAt: "comparatives.md#equatives-oe-shared-scale" }, ue: { summary: "anything but", taughtAt: "rank-joins.md#invert-u-stacks" } },
       slots: [{ set: "parser.JOIN_SERIES" }],
       eachMember: true,
       memberId: "join.{member}",
@@ -101,6 +102,8 @@ export const grammar = {
     {
       id: "token.join",
       shape: "word",
+      summary: "join fence word",
+      taughtAt: "joins.md#and-lists-a",
       slots: [{ letters: ["z", "d", "b", "v", "g", "w", "h", "th", "x"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -114,6 +117,8 @@ export const grammar = {
     {
       id: "word.reading.join",
       shape: "word",
+      summary: "join",
+      taughtAt: "joins.md#and-lists-a",
       slots: [{ letters: ["z", "d", "b", "v", "g", "w", "h", "th", "x"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "lexReading:join" },
       status: "allowed",
@@ -129,6 +134,7 @@ export const grammar = {
     {
       id: "sentence.zCoord.zCoordPart",
       shape: "placement",
+      summary: "/z/ phrase parts",
       placement: {
         scope: "list",
         positions: [
@@ -145,6 +151,7 @@ export const grammar = {
     {
       id: "sentence.dCoord.dCoordPart",
       shape: "placement",
+      summary: "/d/ phrase parts",
       placement: {
         scope: "list",
         positions: [
@@ -161,6 +168,7 @@ export const grammar = {
     {
       id: "sentence.bCoord.bCoordPart",
       shape: "placement",
+      summary: "/b/ phrase parts",
       placement: {
         scope: "list",
         positions: [
@@ -177,6 +185,7 @@ export const grammar = {
     {
       id: "sentence.zCoordPart.npConjunct",
       shape: "placement",
+      summary: "/z/ conjunct",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["z"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
@@ -187,6 +196,7 @@ export const grammar = {
     {
       id: "sentence.dCoordPart.npConjunct",
       shape: "placement",
+      summary: "/d/ conjunct",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["d"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
@@ -197,6 +207,7 @@ export const grammar = {
     {
       id: "sentence.bCoordPart.npConjunct",
       shape: "placement",
+      summary: "/b/ conjunct",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["b"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
@@ -207,6 +218,7 @@ export const grammar = {
     {
       id: "sentence.zCoordPart.npJoinClose",
       shape: "placement",
+      summary: "/z/ join after its conjuncts",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["z"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
@@ -218,6 +230,7 @@ export const grammar = {
     {
       id: "sentence.dCoordPart.npJoinClose",
       shape: "placement",
+      summary: "/d/ join after its conjuncts",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["d"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
@@ -229,6 +242,7 @@ export const grammar = {
     {
       id: "sentence.bCoordPart.npJoinClose",
       shape: "placement",
+      summary: "/b/ join after its conjuncts",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
@@ -240,6 +254,7 @@ export const grammar = {
     {
       id: "sentence.npJoinClose.JoinZ",
       shape: "word",
+      summary: "/z/ join fence",
       slots: [{ letters: ["z"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -250,6 +265,8 @@ export const grammar = {
     {
       id: "sentence.npJoinClose.JoinD",
       shape: "word",
+      summary: "/d/ join fence",
+      taughtAt: "joins.md#and-lists-a",
       slots: [{ letters: ["d"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -260,6 +277,8 @@ export const grammar = {
     {
       id: "sentence.npJoinClose.JoinB",
       shape: "word",
+      summary: "/b/ join fence",
+      taughtAt: "joins.md#and-lists-a",
       slots: [{ letters: ["b"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -271,6 +290,7 @@ export const grammar = {
     {
       id: "sentence.npJoinClose.sharedAfterJoin",
       shape: "placement",
+      summary: "shared word after a noun join",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["g"] }, min: 1 }] },
       reads: { class: "link", classKey: "shared:ordinary" },
@@ -282,6 +302,8 @@ export const grammar = {
     {
       id: "sentence.sharedAfterJoin.gPackage",
       shape: "placement",
+      summary: "shared /ɡ/ after a join",
+      taughtAt: "joins.md#right-close",
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["g"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adjective", classKey: "slot:adj" },
@@ -298,6 +320,7 @@ export const grammar = {
     {
       id: "sentence.vpCoord.vpCoordPart",
       shape: "placement",
+      summary: "/v/ phrase parts",
       placement: {
         scope: "list",
         positions: [
@@ -314,6 +337,7 @@ export const grammar = {
     {
       id: "sentence.vpCoordPart.vJoinClose",
       shape: "placement",
+      summary: "/v/ join after its verbs",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["v"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
@@ -325,6 +349,7 @@ export const grammar = {
     {
       id: "sentence.vJoinClose.JoinV",
       shape: "word",
+      summary: "/v/ join fence",
       slots: [{ letters: ["v"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -338,6 +363,8 @@ export const grammar = {
     {
       id: "sentence.unit.gCoord",
       shape: "placement",
+      summary: "clause-level /ɡ/ (predicate adjective)",
+      taughtAt: "joins.md#negation-u",
       placement: { scope: "clause", positions: [{ name: "list", slot: { letters: ["g"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:gCoord" },
       status: "allowed",
@@ -351,6 +378,8 @@ export const grammar = {
     {
       id: "sentence.gCoord.gCoordPart",
       shape: "placement",
+      summary: "/ɡ/ phrase parts",
+      taughtAt: "joins.md#negation-u",
       placement: {
         scope: "list",
         positions: [
@@ -370,6 +399,8 @@ export const grammar = {
     {
       id: "sentence.gCoordPart.gPackage",
       shape: "placement",
+      summary: "clause-level adjective",
+      taughtAt: "joins.md#negation-u",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["g"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:gCoord" },
       status: "allowed",
@@ -383,6 +414,7 @@ export const grammar = {
     {
       id: "sentence.gCoordPart.gJoinClose",
       shape: "placement",
+      summary: "/ɡ/ join after its adjectives",
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
@@ -394,6 +426,8 @@ export const grammar = {
     {
       id: "sentence.gJoinClose.JoinG",
       shape: "word",
+      summary: "/ɡ/ join fence",
+      taughtAt: "joins.md#and-lists-a",
       slots: [{ letters: ["g"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -406,6 +440,8 @@ export const grammar = {
     {
       id: "sentence.zCoordPart.standaloneJoin",
       shape: "placement",
+      summary: "standalone /z/ join",
+      taughtAt: "joins.md#standalone-phrase",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["z"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -416,6 +452,7 @@ export const grammar = {
     {
       id: "sentence.dCoordPart.standaloneJoin",
       shape: "placement",
+      summary: "standalone /d/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["d"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -430,6 +467,7 @@ export const grammar = {
     {
       id: "sentence.bCoordPart.standaloneJoin",
       shape: "placement",
+      summary: "standalone /b/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -440,6 +478,7 @@ export const grammar = {
     {
       id: "sentence.vpCoordPart.standaloneJoin",
       shape: "placement",
+      summary: "standalone /v/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["v"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
@@ -471,6 +510,8 @@ export const grammar = {
       slots: [{ set: "parser.JOIN_SERIES" }],
       predicate: "enforceLeadingFence",
       status: "allowed",
+      message: "a join word closes its conjuncts; it never comes before them",
+      messageAt: "joins.md#right-close",
       cite: { anchor: "joins.md#and-lists-a", quote: "English puts *and* between the items, but here the join comes once, after the last one." },
       accept: ["zazozon zal zalazun zal vowurol.", "zul vowurol."],
       reject: [
@@ -488,6 +529,7 @@ export const grammar = {
       count: { slot: { letters: ["z", "d", "b", "v"] }, max: 1, key: "perLetter", scope: "unitList" },
       predicate: "enforceOnePerRole",
       status: "allowed",
+      message: "two nouns of one role, or two verbs, in one clause close with a join word (`zazozon zalazun zal`); a new subject with its own verb starts a new clause, after a period or an /x/ join",
       cite: [
         { anchor: "joins.md#right-close", quote: "Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone." },
         { anchor: "joins.md#right-close", quote: "A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started." },

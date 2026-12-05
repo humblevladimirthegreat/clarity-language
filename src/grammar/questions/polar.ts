@@ -10,6 +10,7 @@ export const grammar = {
     {
       id: "sentence.leftEdge.Polar",
       shape: "placement",
+      summary: "polar particle turn",
       at: ["turn"],
       placement: {
         scope: "sentence",
@@ -32,6 +33,7 @@ export const grammar = {
     {
       id: "token.polar",
       shape: "word",
+      summary: "polar particle",
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
       reads: { class: "link", classKey: "edge:polar" },
       status: "allowed",
@@ -50,6 +52,7 @@ export const grammar = {
       // `starter`: the series `ae`, `ao`, `uo`.
       id: "polar.starter",
       shape: "word",
+      summary: "yaol yes / yuol no / yael sure",
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS", root: "starter" }],
       status: "allowed",
       cite: [
@@ -65,6 +68,7 @@ export const grammar = {
       // `fuller`: the series `ue`, `ua`, `oe`.
       id: "polar.fuller",
       shape: "word",
+      summary: "yuel / yual / yoel",
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS", root: "fuller" }],
       status: "allowed",
       cite: [
@@ -86,6 +90,7 @@ export const grammar = {
       status: "closed",
       decision: "D-31",
       advice: "An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).",
+      message: "a polar word is one answer or one check-back: not two in a row, and not before an act word (an answer and then a question are two turns)",
       cite: [
         { anchor: "questions.md#polar-particle", quote: "A turn has one polar word." },
         { anchor: "questions.md#polar-particle", quote: "Don't stack two, and don't put one before an act word: an answer followed by a question is two turns." },
@@ -119,6 +124,7 @@ export const grammar = {
       status: "open",
       note: "The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.",
       advice: "End the check-back with a period (`zazozon vowurol. yol yael.`).",
+      message: "a check-back (`yel` and a polar word) is a turn of its own: end it with a period (`zazozon vowurol. yol yael.`)",
       cite: [
         { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
         { anchor: "polar-inventory.md#yes-no-and-not-that", quote: "Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer." },

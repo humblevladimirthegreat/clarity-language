@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "sake.stance.e",
       shape: "word",
+      summary: "prescription the",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.e" }],
       status: "allowed",
       cite: [
@@ -24,6 +25,7 @@ export const grammar = {
     {
       id: "sake.ending.e.l",
       shape: "word",
+      summary: "invited prescription",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.l" }],
       status: "allowed",
       cite: [
@@ -36,6 +38,7 @@ export const grammar = {
     {
       id: "sake.ending.e.m",
       shape: "word",
+      summary: "unasked prescription",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.m" }],
       status: "allowed",
       cite: [
@@ -48,6 +51,7 @@ export const grammar = {
     {
       id: "sake.ending.e.r",
       shape: "word",
+      summary: "tryout prescription",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.r" }],
       status: "allowed",
       cite: [
@@ -62,6 +66,7 @@ export const grammar = {
     {
       id: "sake.stance.o",
       shape: "word",
+      summary: "motive tho",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.o" }],
       status: "allowed",
       cite: [
@@ -74,6 +79,7 @@ export const grammar = {
     {
       id: "sake.ending.o.l",
       shape: "word",
+      summary: "motive standing -l",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.l" }],
       status: "allowed",
       cite: [
@@ -86,6 +92,7 @@ export const grammar = {
     {
       id: "sake.ending.o.m",
       shape: "word",
+      summary: "motive standing -m",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.m" }],
       status: "allowed",
       cite: [
@@ -97,6 +104,7 @@ export const grammar = {
     {
       id: "sake.ending.o.r",
       shape: "word",
+      summary: "motive standing -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.r" }],
       status: "allowed",
       cite: [
@@ -116,6 +124,8 @@ export const grammar = {
       slots: [{ letters: ["th"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "prescription (the) goes on /th/ only: it is about an act, not a noun",
+      messageAt: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
       cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." },
       accept: ["zahelan vozuyel thobathel blwuzor.", "zazozon vavurol thobathem."],
       reject: ["zewal gawethel.", "zewal wawethel goyom."],

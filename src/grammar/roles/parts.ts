@@ -9,6 +9,7 @@ export const grammar = {
     {
       id: "role.actingAs",
       shape: "word",
+      summary: "slot-part role compound on /h/: the role the act is done in",
       slots: [{ letters: ["h"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -22,6 +23,7 @@ export const grammar = {
     {
       id: "role.part.h",
       shape: "word",
+      summary: "manner h",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -34,6 +36,7 @@ export const grammar = {
     {
       id: "role.part.g",
       shape: "word",
+      summary: "state g",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -46,6 +49,7 @@ export const grammar = {
     {
       id: "role.part.th",
       shape: "word",
+      summary: "stance th",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -58,6 +62,7 @@ export const grammar = {
     {
       id: "role.part.w",
       shape: "word",
+      summary: "extent w",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -70,6 +75,7 @@ export const grammar = {
     {
       id: "role.part.y",
       shape: "word",
+      summary: "speech move y",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -82,6 +88,7 @@ export const grammar = {
     {
       id: "role.part.x",
       shape: "word",
+      summary: "outcome x",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
@@ -95,6 +102,7 @@ export const grammar = {
     {
       id: "pointer.part.h",
       shape: "word",
+      summary: "pointer to the manner",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -107,6 +115,7 @@ export const grammar = {
     {
       id: "pointer.part.g",
       shape: "word",
+      summary: "pointer to the resulting state",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -119,6 +128,7 @@ export const grammar = {
     {
       id: "pointer.part.th",
       shape: "word",
+      summary: "pointer to the stance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -131,6 +141,7 @@ export const grammar = {
     {
       id: "pointer.part.w",
       shape: "word",
+      summary: "pointer to the extent",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -143,6 +154,7 @@ export const grammar = {
     {
       id: "pointer.part.y",
       shape: "word",
+      summary: "pointer to the speech move",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -155,6 +167,7 @@ export const grammar = {
     {
       id: "pointer.part.x",
       shape: "word",
+      summary: "pointer to the outcome",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [
@@ -167,6 +180,7 @@ export const grammar = {
     {
       id: "pointer.part.v",
       shape: "word",
+      summary: "pointer to the event",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       status: "allowed",
       cite: [

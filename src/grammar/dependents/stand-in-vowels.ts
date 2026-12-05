@@ -10,6 +10,8 @@ export const grammar = {
     {
       id: "standIn.o",
       shape: "word",
+      summary: "dorl to",
+      taughtAt: "stand-in-vowels.md#stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "o", endings: ["rl", "rm"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
@@ -24,6 +26,8 @@ export const grammar = {
     {
       id: "standIn.u",
       shape: "word",
+      summary: "durl lest",
+      taughtAt: "stand-in-vowels.md#stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "u", endings: ["rl", "rm"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
@@ -38,6 +42,7 @@ export const grammar = {
     {
       id: "word.ending.rm",
       shape: "word",
+      summary: "-rm stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rm"] }],
       reads: { class: "link", classKey: "ending:rm" },
       status: "allowed",
@@ -61,6 +66,7 @@ export const grammar = {
       status: "closed",
       decision: "D-32",
       advice: "For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.",
+      message: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/ (such is whole-stem -r, like that is `hewem blarth`)",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "Stand-ins fill `/z/` `/d/` `/b/` only; there is no stand-in on `/ɡ/` `/h/` `/w/` `/th/`." },
@@ -94,6 +100,7 @@ export const grammar = {
       status: "closed",
       decision: "D-82",
       advice: "For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`).",
+      message: "a stand-in fills a role (/z/ /d/ /b/, or bl- after a hinge), and /x/ marks no role, so there is no /x/ stand-in (xarl xorl xerl xurl, -rm); clause and is the clause join `xal` / `xan`",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and that*." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "`/x/` marks no role, so the sentence after it would have no role to fill." },
@@ -110,6 +117,7 @@ export const grammar = {
       slots: [{ letters: ["th"] }, { letters: ["b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "u", endings: ["rl", "rm"] }],
       predicate: "enforceHostedStandIn",
       status: "allowed",
+      message: "burl follows only the so-that hinge thovam or the if hinge thohem",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
@@ -123,6 +131,7 @@ export const grammar = {
     {
       id: "overlay.ohevem.g",
       shape: "word",
+      reader: "`g-UNPICKED` right after a stand-in on `-rm` (or `gl-UNPICKED` right before it) leaves the stand-in's ending choice open: `z-X | v-tell | b-Y | [d-to-clause.open | g-UNPICKED] | v-sit` = X tells Y to sit, with no claim whether that is the whole instruction or only its gist. It never adds a meaning of its own; drop it and the stand-in reads as its usual `-rm`.",
       slots: [{ letters: ["g"], set: "overlay.unpicked" }],
       reads: { class: "detail:unpicked", classKey: "overlay:unpicked:g", attaches: "word" },
       status: "allowed",
@@ -141,6 +150,7 @@ export const grammar = {
       slots: [{ set: "overlay.unpicked" }, { letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS" }],
       predicate: "enforceUnpicked",
       status: "allowed",
+      message: "on a stand-in the unpicked marker is /ɡ/: `gohevem` right after it or `glohevem` right before it (`dorm gohevem`), never `wohevem`; `gohevem` beside any other word has no reading",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "On a stand-in it is an adjective, `gohevem` right after it or `glohevem` right before it, never `wohevem`:" },
         { anchor: "stand-in-vowels.md#stand-in", quote: "Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading." },
@@ -157,6 +167,7 @@ export const grammar = {
     {
       id: "word.reading.standInBack",
       shape: "word",
+      summary: "backward stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
       reads: { class: "link", classKey: "lexReading:standInBack" },
       status: "allowed",
@@ -170,6 +181,7 @@ export const grammar = {
     {
       id: "word.ending.rth",
       shape: "word",
+      summary: "-rth backward stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
       reads: { class: "link", classKey: "ending:rth" },
       status: "allowed",
@@ -182,6 +194,7 @@ export const grammar = {
     {
       id: "standInBack",
       shape: "word",
+      memberEntries: { a: { summary: "darth that same claim" }, o: { summary: "dorth that same instruction" }, e: { summary: "derth that same question" }, u: { summary: "durth that same don't" } },
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
       eachMember: true,
       memberId: "standInBack.{member}",
@@ -205,6 +218,7 @@ export const grammar = {
     {
       id: "word.reading.standInNamed",
       shape: "word",
+      summary: "named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "lexReading:standInNamed" },
       status: "allowed",
@@ -218,6 +232,7 @@ export const grammar = {
     {
       id: "word.ending.rn",
       shape: "word",
+      summary: "-rn named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "ending:rn" },
       status: "allowed",

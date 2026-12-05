@@ -17,6 +17,7 @@ export const grammar = {
       predicate: "enforceTokens",
       slots: [{ kind: "linker" }],
       status: "allowed",
+      message: "a sentence linker or topic word comes only at the start of a sentence",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Linkers and topic words come only at the start of a sentence." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Only `/y/` turn words or a [fronted discourse hook](/hooks#discourse-hooks) may come before them." },
@@ -48,6 +49,7 @@ export const grammar = {
       status: "open",
       note: "A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own.",
       advice: "Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`).",
+      message: "a sentence linker joins the last sentence to the one it starts, so a clause follows it (`xezem zalazun veruvol.`)",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Two of the linkers also clear the topic: after one of them the talk has no topic until a topic word introduces one or returns to one." },
@@ -64,6 +66,7 @@ export const grammar = {
       status: "closed",
       decision: "D-90",
       advice: "Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`",
+      message: "`xen` / `xaen` can't open a sentence: a finished sentence can't become one of two options, so join the two clauses in one sentence (`zazozon vowurol xen zazozor veruvol.`)",
       cite: [
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "`xen` *or else* can't start a sentence." },
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of two options." },

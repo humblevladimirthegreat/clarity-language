@@ -9,6 +9,7 @@ export const grammar = {
     {
       id: "sentence.leftEdge.W",
       shape: "placement",
+      summary: "/w/ on a left-edge hook",
       slots: [{ letters: ["w"] }],
       placement: {
         scope: "sentence",
@@ -27,6 +28,7 @@ export const grammar = {
     {
       id: "sentence.hookUnit.W",
       shape: "placement",
+      summary: "/w/ on an in-clause hook",
       slots: [{ letters: ["w"] }],
       placement: {
         scope: "clause",
@@ -94,6 +96,7 @@ export const grammar = {
     {
       id: "hook.aer",
       shape: "word",
+      summary: "aer resume hook (on it)",
       slots: [{ root: "ae", endings: ["r"], job: ["resume"] }],
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "A stacked hook with `-r`, such as `aer`, looks first for the latest landmark named with its own vowels." },
@@ -103,6 +106,7 @@ export const grammar = {
     {
       id: "hook.aor",
       shape: "word",
+      summary: "aor resume hook (with it)",
       slots: [{ root: "ao", endings: ["r"], job: ["resume"] }],
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "with `-r` you leave the landmark out" },
@@ -112,6 +116,7 @@ export const grammar = {
     {
       id: "hook.uer",
       shape: "word",
+      summary: "uer resume hook (through there)",
       slots: [{ root: "ue", endings: ["r"], job: ["resume"] }],
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "with `-r` you leave the landmark out" },
@@ -128,6 +133,7 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["z", "d", "b"] } },
       status: "open",
       note: "A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading.",
+      message: "a resume hook (-r) points back and takes no noun on its right",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "A hook with `-r` has no noun on its right" },
       accept: ["zodozel vezuvel al bohahal. zodozer veruvol ur."],
       reject: ["ur bazozon zalazun vezuvel.", "zazozon vowurol ar bohahal.", "zazozon ur bazozon vowurol.", "xahom ur bazozon zalazun vezuvel.", "zazozon vowurol xam ur bazozon zalazun vezuvel."],
@@ -145,6 +151,7 @@ export const grammar = {
       status: "open",
       note: "A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them.",
       advice: "Say it after the verb (`zazozon grazal vayebel aer.`).",
+      message: "a stacked hook with -r that is not a range hook (`aer`) points back only after the verb, with no phrase on its left; right after a phrase before the verb it has no reading (only a range hook with -r stands for one value there, open-ranges.md#named-ranges)",
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "and no phrase on its left to pair with (it is not a same-role hook)" },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with no verb, the predicate stands for the verb" },
@@ -195,6 +202,7 @@ export const grammar = {
     {
       id: "rangeMember",
       shape: "word",
+      memberEntries: { oer: { summary: "oer some member, A through B" }, uer: { summary: "uer some member, A up to B, B left out", reader: "`A | some.through-excluding | B` = some one member from A up to B, B left out." }, uar: { summary: "uar some member outside A–B" }, uor: { summary: "uor some member strictly between A and B" }, aor: { summary: "aor the current one, whose turn it is", reader: "`A | some.taking-turns | B` = the current one, whose turn it is, on the walk from A through B (the ones before it have had their turn); under a question it asks which one now (whose turn? which chapter are you on?)." } },
       slots: [{ set: "parser.RANGE_MEMBER_CONSTRUCTIONS", job: ["span"] }],
       eachMember: true,
       reads: { class: "detail:range", classKey: "word:rangeMember" },
@@ -214,6 +222,7 @@ export const grammar = {
       partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "A range hook on `-r` stands for one member between two ends; with no word on a side it names no range, and `oe`, `ua` and `uo` on `-r` have no point-back reading.",
+      message: "stacked range hook -r (oer / uar / uor) needs same-role words on both sides",
       cite: [
         { anchor: "ranges.md#ranges", quote: "A range hook on `-r` always has a word on each side." },
         { anchor: "ranges.md#ranges", quote: "With nothing on its right, a hook such as `uer` is the [point-back hook](in-clause-hooks.md#hook-resume) *through there*" },
@@ -231,6 +240,8 @@ export const grammar = {
       partner: { side: "both", need: "required", adjacent: true, skip: ["w"], agree: "endpointKind", slot: {} },
       status: "closed",
       decision: "D-63",
+      message: "two number ends of a range share one line: amounts (and ±∞), ranks (and first / last place), or labels; an amount through a rank has no reading",
+      messageAt: "ranges.md#ranges",
       cite: [
         { anchor: "ranges.md#number-ranges", quote: "Both ends are the same kind of number." },
         { anchor: "ranges.md#number-ranges", quote: "Two ordinals are on one line, so `zrogel oel zrozal` is *3rd through 5th*, but an amount through an ordinal (*three through 2nd*) has no reading." },
@@ -266,6 +277,8 @@ export const grammar = {
       status: "closed",
       decision: "D-84",
       advice: "Put the item with the hook last.",
+      message: "a hook + `/b/` on a list item follows the last item, right before the join word: put the item with the hook last (`zogozel zodozel om bahelan zal`)",
+      messageAt: "list-structure.md#a-word-for-the-whole-list",
       accept: [],
       reject: ["zodozel om bahelan zogozel zal vowurol.", "zodozel aol bohowel zogozel zal vowurol."],
     },
@@ -276,6 +289,8 @@ export const grammar = {
       status: "open",
       note: "`uom` before a stance with no content an event can contradict: a say word's *their call* (`hwuvem`; it sets nothing), MIRATIVE (it already says *against expectation*), MAY, NOTIONAL, RESIDUE, FORMER, sake words, clause hinges, CAUSE, ATTEMPT, ability, and stance numbers. There is nothing for the event to go against.",
       advice: "For NOTIONAL use INTUITION, for *unlike before* a PATTERN frame, and for *against Alazun's interest* `thudathum blalazun`.",
+      message: "the stance after uom says what the event goes against: a channel, PLAN, DECISION, WANT, a ban, a requirement, a refusal, or a speaker attitude",
+      messageAt: "contrary-to.md#contrary-to-stance",
       accept: [],
       reject: ["zazozon vowurol uom hwuvem."],
     },

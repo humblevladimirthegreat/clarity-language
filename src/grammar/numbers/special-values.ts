@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "number.exp.landmark",
       shape: "word",
+      summary: "digitless exponent e / e-",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.landmark" }],
       status: "allowed",
       cite: [
@@ -25,6 +26,7 @@ export const grammar = {
     {
       id: "number.exp.zero",
       shape: "word",
+      summary: "zero × exponent 0e / ±0e-1",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.zero" }],
       status: "allowed",
       cite: { anchor: "special-values.md#zero-exponent", quote: "In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1`, an exponent with digits." },
@@ -34,6 +36,7 @@ export const grammar = {
     {
       id: "number.exp.hyperbole",
       shape: "word",
+      summary: "mantissa + digitless exponent (1e)",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.hyperbole" }],
       status: "allowed",
       cite: { anchor: "special-values.md#hyperbole", quote: "For a joking exaggeration (*a gazillion*, *the umpteenth*), write nonzero mantissa digits and then a digitless `wa` or `wu`." },
@@ -43,6 +46,7 @@ export const grammar = {
     {
       id: "number.exp.shortfall",
       shape: "word",
+      summary: "just-short -e-",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.shortfall" }],
       status: "allowed",
       cite: { anchor: "special-values.md#special-referential", quote: "`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa." },
@@ -63,6 +67,7 @@ export const grammar = {
       status: "open",
       note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
       advice: "Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
+      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) it has no reading",
       cite: { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
       accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel."],
       reject: [

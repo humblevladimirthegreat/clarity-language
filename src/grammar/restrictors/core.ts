@@ -30,6 +30,7 @@ export const grammar = {
     {
       id: "word.reading.restrictor",
       shape: "word",
+      summary: "restrictor",
       reads: { class: "frame:occasion", family: "occasion", classKey: "lexReading:restrictor", reach: "clause" },
       status: "allowed",
       cite: [
@@ -48,6 +49,7 @@ export const grammar = {
     {
       id: "restrictor.onlyWhen",
       shape: "word",
+      summary: "hal only when / never",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "onlyWhen" }],
       status: "allowed",
       cite: [
@@ -77,6 +79,7 @@ export const grammar = {
     {
       id: "restrictor.always",
       shape: "word",
+      summary: "hual always",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "always" }],
       status: "allowed",
       cite: [
@@ -99,6 +102,7 @@ export const grammar = {
       // `hur` *some other time*; `hul` / `hum` (more-occasions.md) trace it too.
       id: "restrictor.sometimes",
       shape: "word",
+      summary: "sometimes / anytime / some other time",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "sometimes" }],
       status: "allowed",
       cite: [
@@ -114,6 +118,7 @@ export const grammar = {
       // `her` *anytime*; the set words of more-occasions.md (`hel`, `hael`, `huel`) trace it too.
       id: "restrictor.set",
       shape: "word",
+      summary: "set / invert / inclusive restrictor",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "set" }],
       status: "allowed",
       cite: [

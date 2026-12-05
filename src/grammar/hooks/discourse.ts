@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "sentence.leftEdge.Hook",
       shape: "placement",
+      summary: "discourse hook at the left edge",
       slots: [{ set: "closed.discourseHook" }],
       placement: {
         scope: "sentence",
@@ -139,6 +140,8 @@ export const grammar = {
     {
       id: "sentence.hookUnit.Hook",
       shape: "placement",
+      summary: "in-clause hook",
+      taughtAt: "hooks.md#including-am-al",
       slots: [{ set: "closed.discourseHook" }],
       placement: {
         scope: "clause",
@@ -220,6 +223,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
+      message: "a hook other than a point-back -r needs something on its right: it does not end its clause, and a hook on a later clause comes right after the clause join, not before it (`zazozon vowurol xam al zalazun vezuvel.`)",
       cite: [
         { anchor: "discourse-hooks.md#discourse-placements", quote: "not before it" },
         { anchor: "hooks.md#including", quote: "a hook that ends its clause, with no B on its right, is not a sentence" },
@@ -242,6 +246,7 @@ export const grammar = {
       ],
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "allowed",
+      message: "at the front of a sentence only the one-vowel hooks (al el ol ul, am em om um, ar er or ur), aol / aom and ael / aem have a reading; for next, by the way, on the contrary use a linker",
       cite: { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
       accept: ["aol zalazun vezuvel.", "aom zalazun vezuvel.", "ael zalazun vowurol.", "aem zalazun vowurol.", "zazozon vowurol aor."],
       reject: [
@@ -332,6 +337,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       partner: { side: "before", need: "required", adjacent: true, slot: {} },
       status: "allowed",
+      message: "a same-role word goes between two phrases of one role (`zazozon abam zahelan vowurol.`); at the start of a body only with the blank it asks for (`yel abam zar zazozon vowurol.`), and never as glue",
       cite: { anchor: "same-role-words.md#before-and-after", quote: "That's where any blank goes when it completes a word: at the front, together with that word." },
       accept: ["zazozon abam zahelan vowurol.", "al zazozon abam zahelan vowurol.", "yel abam zar zazozon vowurol.", "abam."],
       reject: [
@@ -351,6 +357,7 @@ export const grammar = {
     {
       id: "hook",
       shape: "word",
+      memberEntries: { ar: { summary: "ar resume hook", taughtAt: "in-clause-hooks.md#hook-resume" }, er: { summary: "er resume hook", taughtAt: "in-clause-hooks.md#hook-resume" }, or: { summary: "or resume hook", taughtAt: "in-clause-hooks.md#hook-resume" }, al: { summary: "al including", taughtAt: "hooks.md#including-am-al", reader: "`A | including | B` keeps its reading between two numbers (`z-3 | including | z-5` = 3, including 5); a range of numbers uses the range hooks (through, through-excluding, outside, strictly-between, taking-turns)." }, am: { summary: "am including", taughtAt: "hooks.md#including-am-al" }, ol: { summary: "ol rather", taughtAt: "hooks.md#rather-ol" }, om: { summary: "om rather", taughtAt: "hooks.md#closed-and-open-endings" }, aol: { summary: "aol using / taking-turns", taughtAt: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", reader: "`A | taking-turns | B` between two same-role words = A through B, one after another, in the order said (a walk, not a set: `through` names the set)." }, aom: { summary: "aom by", taughtAt: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m" }, ael: { summary: "ael on", taughtAt: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m" }, aem: { summary: "aem over", taughtAt: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m" } },
       slots: [{ set: "closed.discourseHook" }],
       eachMember: true,
       reach: "none",
@@ -383,6 +390,8 @@ export const grammar = {
     {
       id: "hook.el",
       shape: "word",
+      summary: "el instead",
+      taughtAt: "hooks.md#instead-el",
       slots: [{ set: "closed.discourseHook", root: "el" }],
       reach: "priorSentence",
       compare: "bySpelling",
@@ -399,6 +408,8 @@ export const grammar = {
     {
       id: "hook.em",
       shape: "word",
+      summary: "em instead",
+      taughtAt: "hooks.md#closed-and-open-endings",
       slots: [{ set: "closed.discourseHook", root: "em" }],
       reach: "priorSentence",
       compare: "bySpelling",
@@ -415,6 +426,9 @@ export const grammar = {
     {
       id: "hook.ul",
       shape: "word",
+      summary: "ul except",
+      reader: "`A | except | B` keeps its reading between two numbers (A, except B); it is never a range. *From X to Y* on the clause is `from | b-X | toward | b-Y`.",
+      taughtAt: "hooks.md#except-ul",
       slots: [{ set: "closed.discourseHook", root: "ul" }],
       reach: "priorSentence",
       compare: "bySpelling",
@@ -431,6 +445,8 @@ export const grammar = {
     {
       id: "hook.um",
       shape: "word",
+      summary: "um except",
+      taughtAt: "hooks.md#closed-and-open-endings",
       slots: [{ set: "closed.discourseHook", root: "um" }],
       reach: "priorSentence",
       compare: "bySpelling",
@@ -447,6 +463,8 @@ export const grammar = {
     {
       id: "hook.ur",
       shape: "word",
+      summary: "ur resume hook",
+      taughtAt: "in-clause-hooks.md#hook-resume",
       slots: [{ set: "closed.discourseHook", root: "ur" }],
       reach: "priorSentence",
       compare: "bySpelling",
@@ -470,6 +488,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "A discourse hook takes `-l`, `-m` or `-r` (*in fact* and *for example* take `-l` or `-m`); on `-n` it gives no guessable sentence-to-sentence glue.",
+      message: "a discourse hook ends in -l, -m or -r: `an` `on` `en` `un` `aon` `aen` (-n) have no reading at the front of a sentence, after a clause join or after a linker",
       cite: [
         { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place." },
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },

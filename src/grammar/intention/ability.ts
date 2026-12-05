@@ -30,6 +30,7 @@ export const grammar = {
     {
       id: "word.xFamily.ability",
       shape: "word",
+      summary: "ability (x + vowel); conversation-length bids reuse the same shape on a citation",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
       status: "allowed",
@@ -48,6 +49,7 @@ export const grammar = {
     {
       id: "word.reading.ability",
       shape: "word",
+      summary: "ability reading",
       slots: [{ set: "parser.WORD_READING_CONSTRUCTIONS", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "lexReading:ability", reach: "clause" },
       status: "allowed",
@@ -64,6 +66,8 @@ export const grammar = {
     {
       id: "role.ability",
       shape: "word",
+      summary: "role + ability: can be that role",
+      taughtAt: "can-and-cant.md#can-be-role-ability",
       slots: [{ letters: ["g"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
       status: "allowed",
@@ -83,6 +87,8 @@ export const grammar = {
       slots: [{ letters: ["v", "g"] }],
       slotsList: "allowed",
       status: "allowed",
+      message: "ability (x + vowel) goes on /v/ or /ɡ/ only; name + x + vowel + -n is a conversation-length bid only as a citation or a /y/ call",
+      messageAt: "can-and-cant.md#ability",
       cite: [
         { anchor: "can-and-cant.md#can-xa", quote: "The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed." },
         { anchor: "can-and-cant.md#can-xa", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
@@ -131,6 +137,7 @@ export const grammar = {
     {
       id: "token.clauseAdverb",
       shape: "word",
+      summary: "intention adverb on /h/ (hostless ability, try, a say word, RESIDUE, FORMER): covers the whole clause like a /th/ word",
       slots: [{ letters: ["h"] }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       status: "allowed",

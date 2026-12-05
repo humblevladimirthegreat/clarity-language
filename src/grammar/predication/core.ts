@@ -51,6 +51,7 @@ export const grammar = {
       status: "closed",
       decision: "D-33",
       advice: "Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.",
+      message: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`",
       cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." },
       accept: ["zalazun gadamul. zalazur vudurul.", "zalazun vudurul gadamul blazozon."],
       reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul."],
@@ -60,6 +61,8 @@ export const grammar = {
     {
       id: "reading.existence",
       shape: "word",
+      summary: "a clause whose verb is vuzuvem: there is …",
+      reader: "`v-exist` says that something exists: `z-bird | v-exist` = *There is a bird*; with a count on the subject, how many there are (`[z-bird-x | g-three] | v-exist` = *There are three birds*). A noun alone with no verb is never *there is*: it is a short reply to the sentence before.",
       slots: [{ letters: ["v"], root: "uzuve", endings: ["m"] }],
       reads: { class: "structure", classKey: "reading:existence" },
       status: "allowed",
@@ -86,6 +89,7 @@ export const grammar = {
       status: "open",
       note: "No claim and no short reply.",
       advice: "Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`",
+      message: "a feeling word with nouns and no verb is no sentence: give the clause a verb, such as `vuzuvem` (`zalazun vuzuvem thudathumum.`)",
       cite: { anchor: "predication.md#existence", quote: "Neither is a noun and a feeling word with no verb, so `vuzuvem` still goes after the noun." },
       accept: ["zalazun vuzuvem thudathumum."],
       reject: ["zalazun thudathumum."],
@@ -115,6 +119,8 @@ export const grammar = {
     {
       id: "sentence.gPackage.B",
       shape: "placement",
+      summary: "hosted /b/ after /ɡ/",
+      taughtAt: "predication.md#identity",
       at: ["hosted"],
       placement: {
         scope: "clause",
@@ -145,6 +151,7 @@ export const grammar = {
       status: "open",
       note: "A loose match needs the other side to match; *the same as each other* would have to guess it.",
       advice: "Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).",
+      message: "`gorem` (basically the same as) takes its `bl-` label right after it (`zalazun gorem blazozon.`)",
       cite: [
         {
           anchor: "label-reach.md#identity-endings",

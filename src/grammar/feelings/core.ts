@@ -11,6 +11,7 @@ export const grammar = {
     {
       id: "sake.emotion",
       shape: "word",
+      summary: "emotion tail (urge vowel + duration ending)",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
       status: "allowed",
       cite: [
@@ -30,6 +31,8 @@ export const grammar = {
       rejection: "emotionTail",
       predicate: "enforceWord",
       status: "allowed",
+      message: "the emotion tail goes on tha / tho / thu and ends in -r / -m / -l",
+      messageAt: "how-you-feel.md#feeling-word",
       cite: [
         { anchor: "feelings.md#emotion-compose", quote: "Prescription `the` is advice, not a feeling, so it takes no urge." },
         { anchor: "sakes.md#word-shape", quote: "The ending is `-l`, `-m`, or `-r`, with the meaning from that stance's table, and never `-n`." },

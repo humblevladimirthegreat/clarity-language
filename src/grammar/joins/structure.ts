@@ -42,6 +42,7 @@ export const grammar = {
     {
       id: "sentence.vJoinClose.W",
       shape: "placement",
+      summary: "respectively /w/ before a verb join word",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
       placement: {
         scope: "list",
@@ -60,6 +61,7 @@ export const grammar = {
     {
       id: "sentence.gJoinClose.W",
       shape: "placement",
+      summary: "respectively /w/ before an adjective join word",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
       placement: {
         scope: "list",
@@ -93,6 +95,7 @@ export const grammar = {
       at: ["listLast"],
       predicate: "enforceRespectively",
       status: "allowed",
+      message: "the only /w/ before a join word is respectively (`wubam`), and it goes only there, on a closed (-l) or open (-m) and-list; the one other is the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on -m",
       cite: [
         { anchor: "list-structure.md#respectively", quote: "right before the `a` join word (`-l` or `-m`) of one of the two lists" },
         { anchor: "list-structure.md#respectively", quote: "`wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
@@ -117,6 +120,7 @@ export const grammar = {
       at: ["listLast"],
       predicate: "isUnpickedJoinHost",
       status: "allowed",
+      message: "before a join word the unpicked marker `wohevem` goes only on the tie `zoem` or a hooked join on -m (`zexam`), whose ending picks from a set; an and-list's or rank join's ending is never left open",
       cite: { anchor: "list-structure.md#respectively", quote: "except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`" },
       accept: ["zazozon zalazun wohevem zoem gamahum."],
       reject: [
@@ -135,6 +139,7 @@ export const grammar = {
       at: ["listLast"],
       predicate: "enforceRespectively",
       status: "allowed",
+      message: "a respectively list pairs with another and-list of the same length in its clause",
       cite: [
         { anchor: "list-structure.md#respectively", quote: "the two lists must have the same number of items" },
         { anchor: "list-structure.md#respectively", quote: "another `a` list in the same clause with the same number of items" },
@@ -150,6 +155,7 @@ export const grammar = {
     {
       id: "sentence.npCoordPart.itemHook",
       shape: "placement",
+      summary: "hook on the last join item, before the join word",
       slots: [{ kind: "hook" }],
       placement: {
         scope: "list",
@@ -175,6 +181,7 @@ export const grammar = {
     {
       id: "sentence.npCoordPart.itemHookBound",
       shape: "placement",
+      summary: "/b/ of a hook on the last join item",
       slots: [{ letters: ["b"] }],
       placement: {
         scope: "list",

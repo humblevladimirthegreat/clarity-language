@@ -14,6 +14,7 @@ export const grammar = {
     {
       id: "word.ending.r",
       shape: "word",
+      summary: "-r resume",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "ending:r" },
       status: "allowed",
@@ -28,6 +29,7 @@ export const grammar = {
       // Resolve takes the most recent word with the whole stem (src/parse/resolve.ts); no field states the match.
       id: "resolve.content.bound",
       shape: "reach",
+      summary: "-r binds an earlier content word",
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:content" },
@@ -64,6 +66,7 @@ export const grammar = {
       // src/parse/enforce-binding.ts).
       id: "resolve.content.unbound",
       shape: "reach",
+      summary: "-r with no earlier match (the one you both know)",
       reach: "none",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:content" },
@@ -85,6 +88,7 @@ export const grammar = {
       rejection: "resumeUnbound",
       predicate: "enforceBindings",
       status: "allowed",
+      message: "an -r resume spells an earlier word's whole stem, or a lexicon stem",
       cite: { anchor: "pronouns.md#resume-r", quote: "On a name it doesn't list, `-r` needs the name earlier in the conversation." },
       accept: ["zalazun vowurol. zalazur vehohel."],
       reject: ["zabubur vowurol.", "zalazun vowurol. zelur vehohel."],
@@ -93,6 +97,8 @@ export const grammar = {
       // The class row of `anaphor:number`; the construction is homed on number-markers.md#number-endings.
       id: "resolve.number.bound",
       shape: "reach",
+      summary: "number -r binds an earlier number",
+      taughtAt: "number-markers.md#number-endings",
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:number" },
@@ -108,6 +114,8 @@ export const grammar = {
       // The class row of `anaphor:role`; the constructions are homed on roles.md#role-compounds.
       id: "resolve.role.bound",
       shape: "reach",
+      summary: "role -r binds an earlier role compound",
+      taughtAt: "roles.md#role-compounds",
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:role" },
@@ -128,6 +136,7 @@ export const grammar = {
       rejection: "genericPlural",
       predicate: "enforceWord",
       status: "allowed",
+      message: "the generic pronoun already means people at large, so it takes no -x",
       cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number and no `-x`, because it already means people at large." },
       accept: ["zeyen vezuvel.", "zalazun theyomeyen vudurul."],
       reject: ["zeyenx vezuvel.", "xazozon zeyenx vowurol.", "zalazun theyomeyenx vudurul."],

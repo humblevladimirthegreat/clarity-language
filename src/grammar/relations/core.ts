@@ -41,6 +41,7 @@ export const grammar = {
     {
       id: "sentence.gPackage.likenessWPair",
       shape: "placement",
+      summary: "likeness pair before an adjective",
       placement: {
         scope: "clause",
         positions: [
@@ -66,6 +67,7 @@ export const grammar = {
     {
       id: "sentence.likenessWPair.W",
       shape: "placement",
+      summary: "likeness /w/ (as … as)",
       placement: {
         scope: "clause",
         positions: [{ name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 }],
@@ -81,6 +83,7 @@ export const grammar = {
     {
       id: "sentence.likenessWPair.B",
       shape: "placement",
+      summary: "likeness /b/ model",
       placement: {
         scope: "clause",
         positions: [
@@ -109,6 +112,7 @@ export const grammar = {
       rejection: "likenessIntroduceModel",
       predicate: "enforceLikenessPair",
       status: "allowed",
+      message: "a likeness /w/ word introduces its model with a /b/ word",
       cite: [{ anchor: "relations.md#likeness", quote: "Leave the `/b/` model out and what's left is not a sentence." }],
       accept: ["zodozel wewem bohahal gelazem vowurol."],
       reject: [
@@ -253,6 +257,7 @@ export const grammar = {
       slots: [{ kind: "hook", job: ["stray"] }],
       reads: { class: "structure", classKey: "hookJob:stray" },
       status: "allowed",
+      message: "`om` + `/b/` follows the noun B uses",
       cite: [
         { anchor: "social-ties.md#genitive", quote: "`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words)." },
         { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all." },
