@@ -18,12 +18,21 @@ A grammar file holds literals only: `export const grammar = { … } satisfies Gr
 | `pairExceptions`, `frameRefs` | A pair of frames that does not compose by the wraps, with its own solver templates; how a frame is named in a pair |
 | `everyProgram` | The solver rules that belong to no construction (`every-program.ts`) |
 | `memberEnglish` | English for the parser-set members the rows name |
+| `unruledMessages` | The message and anchor of a rejection id the parser raises that no row carries yet |
 | `prose` | The [verdicts](#verdicts) on the file's pages |
 
 - **Sets.** A slot names a set from `src/grammar/sets.generated.ts`: `closed.<kind>` (closed words), `overlay.<kind>` (overlay rows) and `parser.<EXPORT_NAME>` (an exported parser inventory). A set, member or job the inventories lack fails `tsc`.
 - **Set rows.** One row over a set, with a `memberId` template such as `overlay.{member}.g`, stands for one row per member. `expandRows` (`src/grammar/expand.ts`) writes them out for the check and the loaders.
 - **Witnesses** (the example sentences that prove a row): `accept`, `reject`, and the pairs `same` and `differ`, which must read alike or differently. A plain reject must fail with the row's `rejection`, else with its `id` when that is a rejection id, else with any error. In a set row's pair, `{other}` stands for each member after the row's own.
 - **Slot and partner fields.** Besides letters, endings, sets and roots, a slot may name a kind it is not (`notKind`, over `WORD_KINDS`: `{ notKind: ["hook", "linker"] }` is any word but a hook or a linker) and a hooked join's seam by its hook's ending (`lx`, `mx`, `rx`; a bare `x` is the holder seam). A partner may pass over its `skip` letters on one side only (`skipSide`), and list the host and partner pairs the rule does not hold for (`except`, as `ul` + `barl`). A `word` row with a `rejection`, slots and no predicate says which way its slots read (`slotsList`: `allowed`, the slots name what the word may be; `rejected`, the words the row rejects). The types and their comments are in `src/grammar/types.ts`.
+- **Registry fields.** The registry of construction and rejection ids is derived from these fields by `src/grammar/registry.ts` (`CONSTRUCTIONS`, `constructionRegistry(overlays)`, `REJECTIONS`). `ConstructionError` takes its message and anchor from `REJECTIONS`; the reading prompt ([translating to English](procedures/read-ageben.md#translating)), the lints, the game and the scripts read the rest.
+  - A construction row with a `summary` makes the construction id `id`, with an optional `reader` (the row's note in the reading prompt) and `taughtAt`. Its anchor is `taughtAt`, else where the row sits: its first cite, else its `site`, else its decision's anchor.
+  - A set row's `memberEntries` gives each member the same three (`summary`, `taughtAt`, `reader`), keyed by member, for the member row id the set row writes out. A member's anchor is its `taughtAt`, else where the set row sits.
+  - A row with a `message`, a construction row or a word rule, owns the rejection id `rejection`, else `id`. Its anchor is `messageAt`, else where the row sits.
+  - An `overlay.*` row carries a `reader` and no `summary`: `constructionRegistry(overlays)` builds the overlay's entry from its inventory row and adds the reader of the row whose id is the overlay id.
+  - A summary, a message or a reader note is output (`ConstructionError`'s text, the reading prompt), so it moves between rows character for character.
+- **Unruled messages.** A file's `unruledMessages` (`UnruledMessage`: `id`, `message`, `messageAt`) holds the entry of a rejection id the parser raises and no row carries, read after the file's rows; today `pointerOtherState` and `pointerOtherExtent`, in `src/grammar/roles/parts.ts`. When a ruling gives the id a row, the row takes the message and the entry goes.
+- **What the registry check fails** (`checkRegistryFields`, `src/grammar/check.ts`): two sources of one id (two rows with a `message` for one rejection id, or two rows, or a row and a member entry, with a `summary` for one construction id); a `reader` or `taughtAt` with no `summary`, but an overlay row's `reader`; a `summary` on an overlay row; a `messageAt` with no `message`; a `memberEntries` key that is no member of the row's set; a `taughtAt` or `messageAt` that names no section; an entry with no anchor; and an `unruledMessages` id a row carries.
 
 ## Families with rows
 <a id="families"></a>
@@ -118,7 +127,7 @@ The parser reads them through one dispatcher in `src/parse/enforce-rows.ts` (`en
 | `npm run grammar-rows -- --render [PAGE…] [--write]` | Each section's generated block beside its agent summary; fails when a block is stale, and writes them with `--write` |
 | `npm run unassigned-rows -- --render`, `--write`, `--check` | The generated entries of the unassigned page: to a log, onto the page, or a check that fails when they are stale |
 | `npm run unassigned-rows -- --taken FORM` | The reservation rows whose reject witnesses spell FORM (a word or a sentence) |
-| `npm run grammar-sets -- --write` | Writes `src/grammar/sets.generated.ts` from the inventories; without `--write`, fails when it is stale |
+| `npm run grammar-sets -- --write` | Writes `src/grammar/sets.generated.ts` from the inventories, and `src/grammar/ids.generated.ts` (the type `RejectionId` and the list `REJECTION_IDS`, in code-point order) from the registry's `REJECTIONS`; without `--write`, fails when either is stale |
 | `npm run engine-diff -- --save`, `--save --reuse`, `--diff [--save] [--only parse,sub,read,solve] [--jobs N]` | Records what the parser, reader and solver give for the doc examples and their substituted sentences, then compares a later run; `--diff` exits 1 on any difference. `--jobs N` splits the substitutions and the solver over N processes (6 by default, 2 while a phase's units run); `--save --reuse` keeps a record made on HEAD with a clean tree when the tree is still clean; `--diff --save` saves the run after a zero diff. Inside a unit worktree `--diff` refuses a record not made on the worktree's fork commit; elsewhere it ends with a line naming the record's commit and how far behind HEAD it is |
 
 The build's `grammar rows` job runs `--rulings --check --render --prose`, so a judged page's sentence with no verdict fails the build, and its `unassigned rows` job runs `--check`. The scoped `npm run verify -- --changed` runs the same three, and counts a stale block as expected when the change touches `src/grammar/` or an inventory CSV and not the page.
@@ -183,7 +192,7 @@ The plan's rule digest carries these, beside what [running with subagents](proce
 - Build and check one item before reading for the next. Each row unit's notes carry probe output for each engine site its rows must match, so the unit does not survey the engine code first.
 - Engine units: `npm run engine-diff -- --save --reuse` before the first engine item; after the work, `npm run verify -- --changed`, `npm run engine-diff -- --diff`, `npm run sweep -- --diff` and `npm run round-trip -- --check`, each in the foreground.
 - Units: agent `worker`, `model: opus`, effort `high`.
-- *Reserved:* `src/grammar/index.ts`, `src/grammar/types.ts` (but for a field unit), `src/grammar/render-reserved.ts`, every `*.generated.ts`, `src/parse/constructions.ts`, `package.json`, `data/`, `scripts/lib/test-doc-reads.json`, the round-trip ratchet, `AGENTS.md`, `.claude/`, `docs/meta/`, and every page under `docs/grammar/`.
+- *Reserved:* `src/grammar/index.ts`, `src/grammar/types.ts` (but for a field unit), `src/grammar/render-reserved.ts`, every `*.generated.ts`, `src/grammar/registry.ts`, `package.json`, `data/`, `scripts/lib/test-doc-reads.json`, the round-trip ratchet, `AGENTS.md`, `.claude/`, `docs/meta/`, and every page under `docs/grammar/`.
 
 ### Checks and commits
 <a id="batch-checks"></a>

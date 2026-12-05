@@ -14,7 +14,7 @@ Run **`npm run -s reading -- '<sentence>'`** (or `node scripts/reading.mjs`; als
 
 Run **`node scripts/parse.mjs --llm-prompt '<sentence>'`** (several quoted inputs make one passage; `--loose` for no note) and follow the prompt it prints. It is self-contained: how to read the morph gloss, the tags and constructions that sentence uses, and the closest doc examples with their English. Use it instead of reading grammar pages to work out what a sentence means.
 
-It is built from the docs, so where it and a grammar page disagree, the page wins: fix the prompt's source (core in [`src/parse/llm-prompt.ts`](../../../src/parse/llm-prompt.ts), `reader` notes in [`src/parse/constructions.ts`](../../../src/parse/constructions.ts)). `npm run llm-eval` scores it on doc pairs; it calls models and costs money, so run it only when asked.
+It is built from the docs, so where it and a grammar page disagree, the page wins: fix the prompt's source (core in [`src/parse/llm-prompt.ts`](../../../src/parse/llm-prompt.ts), `reader` notes on the rows under [`src/grammar/`](../../../src/grammar/)). `npm run llm-eval` scores it on doc pairs; it calls models and costs money, so run it only when asked.
 
 ## Searching examples by construction {#find}
 

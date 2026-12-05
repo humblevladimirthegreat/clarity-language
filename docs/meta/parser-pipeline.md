@@ -160,7 +160,7 @@ A new kind touches these places, in pipeline order. The `unpicked` kind is the w
 
 1. **Row.** The [`lexicon-overlays.csv`](../../data/lexicon-overlays.csv) row, the kind in `OVERLAY_KINDS` ([`lexicon-search.ts`](../../src/lexicon-search.ts)), and its row in the table above.
 2. **Reading.** `overlayReading` in [`classify.ts`](../../src/parse/classify.ts) maps the kind to a `LexReading`; a kind that reads as plain `overlay`, as `unpicked` does, needs no case. A kind that takes scope gets a `FRAME_KEYS` row in [`scope.ts`](../../src/parse/scope.ts) (`overlay:mirative:th`, `overlay:stimulus:g`).
-3. **Host check.** A slot row in [`word-slots.csv`](../../data/word-slots.csv) with its feature in `SLOT_FEATURES` ([`word-slots.ts`](../../src/parse/word-slots.ts)), the check in [`enforce-word.ts`](../../src/parse/enforce-word.ts) (`enforceUnpicked`, called from `enforce.ts`), and each rejection id in `REJECTIONS` ([`constructions.ts`](../../src/parse/constructions.ts)).
+3. **Host check.** A word rule in a grammar file that lists the letters the host may take (`unpickedHost` in [`knowing/core.ts`](../../src/grammar/knowing/core.ts)), the check in [`enforce-word.ts`](../../src/parse/enforce-word.ts) (`enforceUnpicked`, called from `enforce.ts`), which reads the rule through `wordRuleAllows` ([`enforce-rows.ts`](../../src/parse/enforce-rows.ts)), and each rejection id's `message` on the row that owns it ([word slots](#word-slots)).
 4. **Interpreter.** The row in the [classification table](interpreter.md#classification-table) and in `CLASSES` ([`classes.ts`](../../src/interpret/classes.ts)), the reader rule (`unpick` in [`read-context.ts`](../../src/interpret/read-context.ts), and [`read-joins.ts`](../../src/interpret/read-joins.ts) for a join), where `coverage` ([`coverage.ts`](../../src/interpret/coverage.ts)) places the word, and the test (`classes.test.ts`).
 5. **Realizer.** The writer under [`src/realize/`](../../src/realize/) (`unpicked.ts`, called from `terms.ts`, `lists.ts` and `frames-stance.ts`), checked with `npm run realize -- view`.
 6. **Teaching.** The checkpoint's *Introduces* cell in [drill-generation.md](procedures/drill-generation.md#allowlist-beginner), and the [terminology.md](../grammar/terminology.md) row (**UNPICKED**).
@@ -254,7 +254,9 @@ Recovery is off. Illegal left fences and binderless islands throw `SentenceParse
 ### Word slots
 <a id="word-slots"></a>
 
-`data/word-slots.csv` is the slot table: for each word feature with a slot or ending rule (a sake word, label reach, a hook prefix, plural **-x**, …), the PoS letters and endings it is allowed on, the rejection id that closes the rest, and the grammar anchor that teaches the rule. It reaches the parser in `ClassifyTables`, like the lexicon CSVs ([`src/parse/word-slots.ts`](../../src/parse/word-slots.ts)). `enforce` reads the `letters` column through `slotAllows` instead of keeping its own letter sets. Ending rules, and any condition the columns can't hold, stay in code; the row's `note` names the function that checks it.
+The letter and ending rules of single words are the `wordRules` rows of the grammar files ([what a row holds](grammar-tables.md#rows)): for each word feature, the PoS letters and endings it is allowed on, the rejection id that closes the rest, and the page sentence that teaches the rule. `enforce` reads a rule's letters through `wordRuleAllows(id, pos)` ([`enforce-rows.ts`](../../src/parse/enforce-rows.ts)) instead of keeping its own letter sets: `enforceNameInstance` reads `nameInstanceSlot` ([`endings.ts`](../../src/grammar/endings.ts)) and `enforceUnpicked` reads `unpickedHost` ([`knowing/core.ts`](../../src/grammar/knowing/core.ts)). Ending rules, and any condition a rule's fields can't hold, stay in code in the `enforce` files.
+
+The registry of construction and rejection ids is derived from the rows by [`src/grammar/registry.ts`](../../src/grammar/registry.ts): `CONSTRUCTIONS`, `constructionRegistry(overlays)` (which adds the overlay entries) and `REJECTIONS`. A construction id's entry is a row's `summary`, and a rejection id's is the `message` of the one row that owns it. `ConstructionError` ([`enforce.ts`](../../src/parse/enforce.ts)) takes its message and anchor from `REJECTIONS`. The type `RejectionId` and the list `REJECTION_IDS` are in `src/grammar/ids.generated.ts`, written by `npm run grammar-sets -- --write`, and the 15 id inventories that `grammar-sets` reads for the `parser.*` sets are in [`construction-sets.ts`](../../src/parse/construction-sets.ts).
 
 ### Stage 4 — resolve (AST → discourse sidecar)
 
@@ -311,7 +313,6 @@ src/
     enforce-structure.ts         # structure checks on the AST, after Stage 3
     enforce-binding.ts           # binding checks on ResolveInfo, after Stage 4: tag, pointer, resume, as-of bound
     enforce-retired.ts           # RETIRED: retired shapes, one row per rejection id with its D-id
-    word-slots.ts                # loader for data/word-slots.csv, the letters each feature is allowed on
     resolve.ts                   # Stage 4
     index.ts                     # parse(text)
     types.ts                     # MorphWord / LexWord / AST / ResolveInfo
@@ -319,7 +320,6 @@ src/
 data/
   lexicon-overlays.csv
   lexicon-published.csv
-  word-slots.csv
 ```
 
 npm scripts: `generate:word` (Peggy); `build` (generate + `tsc`); `test`; `parse`. Chevrotain needs no generate step.
