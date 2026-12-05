@@ -22,6 +22,23 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 
 ### Ask (`yel` / `yem`) {#question}
 <!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/questions/core.ts)
+row ask.none | predicate | allowed
+  reads: structure | key ask:none
+  predicate: resolveVisitor (kept as code)
+  accept: zazozon vowurol.
+row force.soft | word | allowed
+  slot: y act -m
+  reads: frame:force | key edge:force
+  accept: yem zazozon vowurol.
+row reading.bareQuestion | placement | allowed
+  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m) body:…{0,0}
+  at: turn
+  reads: frame:force | key reading:bareQuestion
+  also cites: questions.md#question
+  accept: yel.
+-->
 
 A **question** asks for a reply instead of stating a fact, and English marks one by moving words around (*Azozon walks* becomes *Does Azozon walk?*). Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement. When the body names every person and action, the reply you're asking for is *yes* or *no*. (cue: think of `e` as *choice*: the reply chooses an answer.)
 
@@ -80,6 +97,40 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 ### Fill-ask
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a who/what blank (`zar`, `dar`) = citation: no role letter, no `-r`. As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/questions/core.ts)
+row link.answer | predicate | allowed
+  reads: link | key answer:answer
+  predicate: fillAnswers (kept as code)
+  also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask
+  accept: yel zar vowurol. azozon.
+row reading.blankAnswer | placement | allowed
+  template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
+  at: turn
+  reads: structure | key reading:blankAnswer
+  also cites: questions.md#fill-ask, questions.md#fill-all
+  accept: yel zar dar vayebel. zazozon dodozel.
+row citationInClause | predicate | closed | rejects citationInClause
+  predicate: enforceCitationSentences (kept as code)
+  decision: D-65
+  advice: A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`).
+  accept: azozon.
+  reject: zazozon vowurol azozol.
+row citationFragmentOnePhrase | predicate | closed | rejects citationFragmentOnePhrase
+  predicate: enforceCitationSentences (kept as code)
+  decision: D-65
+  advice: A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`).
+  also cites: questions.md#fill-ask
+  accept: azozon.
+  reject: azozon ewem ahelan.
+row citationTurn | predicate | open | rejects citationTurn
+  predicate: enforceResult (kept as code)
+  note: A request needs one action, and a bare noun does not name it.
+  advice: Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`.
+  also cites: questions.md#fill-ask
+  accept: yal azozon.
+  reject: yol azozon.
+-->
 
 Sometimes you don't want *yes* or *no*: you want the other person to name someone or something (*who?*, *what?*, *do what?*, *what happened?*). That kind of question is a **fill-ask**. Keep `yel` or `yem` at the start, and in the role you want filled, put a join word that ends in `-r`, such as `zar`. That word is the blank, and the reply names what fills it.
 
@@ -210,6 +261,19 @@ Every blank so far has the join vowel `a` and asks *who* or *what*. To ask *who 
 
 ### Question tone (`?`) {#question-tone}
 <!-- Agent summary: tone mark `?` = the raised voice of a question, in writing. Never required (`yel` / `yem` already makes the sentence a question); recommended. Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`). Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`). The sentence still ends in a period. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/questions/core.ts)
+row tone.mark.unsure | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  also cites: questions.md#question-tone
+  accept: yel ? zazozon vowurol.
+row tone.scope.word | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  accept: yel ?zar vowurol.
+row tone.scope.rest | word | allowed
+  reads: frame:attitude | family attitude | reach clause | key edge:tone
+  accept: yel ? zazozon vowurol.
+-->
 
 The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. It's still recommended, because the reader then knows where your voice rises. Where it goes depends on the kind of question:
 

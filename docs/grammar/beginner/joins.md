@@ -259,6 +259,14 @@ row word.family.joinMarker | word | allowed
   also cites: speech-moves.md#speech-act-statement-question-command
   accept: zazozon zalazun zal vowurol.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/fill-ask.ts)
+row sentence.gCoordPart.standaloneJoin | placement | allowed
+  template: [list] join:(g {parser.JOIN_SERIES})
+  reads: structure | key wordFamily:joinMarker
+  also cites: fill-ask-jobs.md#what-kind, fill-ask-jobs.md#what-kind
+  accept: yel gar zodozel.
+-->
 
 Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end.
 

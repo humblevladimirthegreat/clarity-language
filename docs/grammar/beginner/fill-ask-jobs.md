@@ -165,6 +165,39 @@ The third row asks for a condition in the same way: `yel thohem blar zazozon vow
 
 ### Short replies {#short-replies}
 <!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; only after `zar` or `dar` may one noun be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. Not carried over: the act word and `/th/` words, so the reply's own act word applies. A lone `vul` = the sentence before with its verb denied, or after a claim without a verb its `/ɡ/` word denied (`zodozer gelazem. vul.` = `zodozer gelazem gul.`); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/fill-ask.ts)
+row reading.shortReply | predicate | allowed
+  reads: structure | key reading:shortReply
+  predicate: verblessKind (kept as code)
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
+  accept: yel zahelan vowurol. har.
+row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
+  predicate: fillAnswers (kept as code)
+  decision: D-79
+  advice: A blank answer keeps its blank's letter.
+  also cites: fill-ask-jobs.md#beginner-fix-it
+  accept: yel bar zahelan vowurol. bazozon.
+  reject: yel bar zahelan vowurol. zazozon.
+row wReplyHostless | predicate | closed | rejects wReplyHostless
+  predicate: wReplyHost (kept as code)
+  decision: D-80
+  advice: The host is written after it (`wal guzemel.`).
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
+  accept: yel war guzemel zazozon. wal.
+  reject: welazem.
+row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
+  predicate: enforceVerbless (kept as code)
+  decision: D-81
+  advice: Give it the sentence it answers, a verb, or a subject + predicate.
+  also cites: fill-ask-jobs.md#short-replies
+  accept: yel zahelan vowurol. har.
+  reject: hanurul.
+row reserved.loneBNoun | predicate | open | rejects shortReplyNoSentence
+  predicate: enforceVerbless (kept as code)
+  note: A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence.
+  reject: bazozon.
+-->
 
 The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question.
 

@@ -389,6 +389,15 @@ row sentence.gPackage.G | placement | allowed
   also cites: clause.md#adjectives-ɡ
   accept: zodozel gonumul gowurol dogozel vayebel.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/predication/core.ts)
+row sentence.gPackage.B | placement | allowed
+  template: [clause] host:g label:b
+  at: hosted
+  reads: structure | key slot:hosted
+  also cites: predication.md#identity
+  accept: zalazun gorel blazozon.
+-->
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.
 
