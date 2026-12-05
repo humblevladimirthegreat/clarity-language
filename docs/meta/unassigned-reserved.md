@@ -448,7 +448,6 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed (D-59):** a third opening act word (`yul yul yul`).
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
 - **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
-- **open:** a mention or an aside under `/y/` (`ySpanType`). A mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
 
 ## Spans
 
@@ -460,9 +459,6 @@ Source: [spans.md](/spans)
 - **open:** A span resume (`d[=]`): the shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`). Resume a span with a role pointer, as any noun (`dwuder`). Spellings: `zazozon d[=] vayebel.`; parser: no word. Row `reserved.spanResume`.
 <!-- /generated -->
 
-- **open:** an aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`); a cite, opaque or mention under `/th/` (`th[…]`). An aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word: a foreign phrase goes in an aside or a `/y/` interjection. Parser: `spanSlot`.
-- **open:** an aside under `/x/` (`x(…)`). An aside comments and sets no topic. Parser: `spanSlot`.
-- **open:** a span resume (`d[=]`). The shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`).
 - **open:** a resume pronoun for a span in a `/v/` slot (`v[vezohul]`). A verb span echoes wording, so there is no stem to resume.
 
 ## Values and sakes
