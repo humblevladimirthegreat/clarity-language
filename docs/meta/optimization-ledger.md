@@ -30,9 +30,9 @@ the user sets queued or dismissed. Notified is none until the first notice.
 ### tests-run-twice-at-phase-end
 
 - **Cause:** at each phase end the conductor runs `npm test` and then `npm run verify -- --allow-generate`, which runs the same suite again as its `test` job; `tips-from_grammar-tables-knowing-frames.md` measured it too (4.8 min) but did not propose a fix, calling it a deliberate trade-off
-- **Estimate:** about 3.7 to 6.8 critical-path minutes per run, 8 retros, about 42 critical-path minutes in total
+- **Estimate:** about 3.7 to 6.8 critical-path minutes per run, 9 retros, about 48 critical-path minutes in total
 - **Fix size:** small, `conducting.md` *Commits* step 6 and *Running with workers* step 11, and `.claude/agents/conductor.md`; it removes a step, so it is for the user
-- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`, `tips-from_grammar-tables-predication-questions.md`, `tips-from_grammar-tables-spans-causation.md`, `tips-from_grammar-tables-sakes-restrictors.md`, `tips-from_grammar-tables-numbers.md`
+- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`, `tips-from_grammar-tables-predication-questions.md`, `tips-from_grammar-tables-spans-causation.md`, `tips-from_grammar-tables-sakes-restrictors.md`, `tips-from_grammar-tables-numbers.md`, `tips-from_grammar-tables-comparatives-relations.md`
 - **Notified:** 2026-12-05, about 33 critical-path minutes
 - **Status:** done
 
@@ -107,6 +107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-spans-causation 2026-12-05: not exercised, no rows unit spent its cap on engine code: R1 to R5 made 0 to 6 reads under `src/parse/` or `src/interpret/` each
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, trigger not met: the 5 rows units (R1 to R5) made 0 to 3 engine-code calls out of 27 to 39, and none came near its cap
   - grammar-tables-numbers 2026-12-05: not exercised, no rows unit spent its cap on engine code: R1 to R6 finished in 22 to 32 calls with 0 to 3 engine reads each
+  - grammar-tables-comparatives-relations 2026-12-05: not exercised, no rows unit came near its cap (R1 to R6 peaked at 48k to 76k), so the trigger was not met
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -127,6 +128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-spans-causation 2026-12-05: not exercised, 0 `guard-wait-loop` fires and 0 `pgrep` calls in 20 transcripts
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, 0 `guard-wait-loop` fires and no `for` wait loop on `pgrep -f` in 3 conductors and 10 workers; the conductors used background tasks with completion notices
   - grammar-tables-numbers 2026-12-05: not exercised, 0 `guard-wait-loop` fires, and no `for` wait loop on `pgrep -f` in 3 conductors and 12 workers
+  - grammar-tables-comparatives-relations 2026-12-05: not exercised, 0 `guard-wait-loop` fires, and no `for` wait loop on `pgrep -f` in 4 conductors and 12 workers
 
 ### OPT-005 Tell the planner where a landed plan is
 
@@ -212,10 +214,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 90k weighted tokens per run of four phases, and no rewritten history pushed
 - **Watch:** the conductors' rebase commands before the final check: whether they gate on `git rev-list -1 HEAD..origin/main`, and any `reset --keep` or `reset --hard ORIG_HEAD` after a rebase that was not needed
 - **Harm:** a conductor that skips a needed rebase because its gate reads empty when `main` has moved, so the full verify runs on a stale base
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-sakes-restrictors 2026-12-05: helped, P1 (call 83) and P2 (call 91) gated on `git rev-list -1 HEAD..origin/main`, with no rebase and no `reset`; P3 ran no rebase check before its verify
   - grammar-tables-numbers 2026-12-05: helped, P1 (call 46) and P2 (call 38) gated on `git rev-list -1 HEAD..origin/main`, with no rebase and no `reset`
+  - grammar-tables-comparatives-relations 2026-12-05: helped, P1 (12:39:40), P2 (call 43) and P3 (call 42) gated on `git rev-list -1 HEAD..origin/main`, with no rebase and no `reset`; `main` did not move during the run; P4 ran no rebase check
 
 ### OPT-011 Name the stdin hang and the leftover background task
 
@@ -230,6 +233,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, no Bash call ran to its timeout, and each of the 3 conductors exited 6 to 7 s after writing its report
   - grammar-tables-numbers 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 0.3 s to 5 s after writing their reports
+  - grammar-tables-comparatives-relations 2026-12-05: not exercised, no Bash call ran to its timeout, and the 4 conductors exited 3 to 7 s after writing their reports
 
 ### OPT-012 One test run at phase end, the full verify's test job
 

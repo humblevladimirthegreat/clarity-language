@@ -6,7 +6,9 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #genitive: 1 rejection, 2 interpreter rows, 2 interpreter classes
+- #genitive: 1 rejection, 2 interpreter rows, 2 interpreter classes, 8 grammar row cites (src/grammar/)
+- #social-relations: 3 grammar row cites (src/grammar/)
+- #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- social-ties.md
 -->
 
@@ -16,6 +18,21 @@ English *'s* covers both a thing someone keeps or uses (*Azozon's dog*) and a pe
 
 ### Whose (`om`) {#genitive}
 <!-- Agent summary: thing + `om` + the user in `/b/` (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om bazozon veruvol.`). *my* / *your* = `om buwen` / `om bawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om bazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om bazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om buwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om bazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. Never a person on the left (nor with `gegunum`); never a feeling or trait (trait = `/ɡ/` word on B). *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol balazun.` vs `zazozon dogobal om balazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/relations/core.ts)
+row hookJob.genitive | word | allowed
+  slot: hook job genitive
+  reads: detail:relation | key hookJob:genitive
+  also cites: social-ties.md#genitive
+  accept: zodozel om bazozon veruvol.
+row genitiveHost | predicate | allowed | rejects genitiveHost
+  slot: hook job stray
+  reads: structure | key hookJob:stray
+  predicate: enforceUnitList (kept as code)
+  also cites: social-ties.md#genitive, social-ties.md#genitive
+  accept: zodozel om bazozon veruvol.
+  reject: zodozel veruvol om bazozon. (genitiveHost)
+-->
 
 English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `/b/` word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)
 

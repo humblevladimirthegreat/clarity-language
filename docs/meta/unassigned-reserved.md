@@ -53,6 +53,10 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon thevum blugorum grugel blahelan vowurol.`; parser: `slotlessHost`. Row `slotlessHost`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows comparatives -->
+- **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
+<!-- /generated -->
+
 ### Mantissa `0` + named exp `0` (`…0e0`)
 
 - **`g+0e0`**, **`v+0e0`**, **`h+0e0`**, **`y+0e0`**, ordinal **`#0e0`**, overlays, …: mantissa **`0`** + named exp **`0`**. Zero is zero at every magnitude, so asserting the ones place on it changes nothing.
@@ -81,10 +85,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - Digitless-exp on the end-relative marker **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
-
-### Number markers on `/w/`, `/th/`, and stacks
-
-- **open:** `w#N` outside a single-name `zol` / `zuol` frame: `w#N` needs one name before the fence to rank within.
 
 ## Numbers — numeric prefixes {#numeric-prefixes}
 
@@ -143,8 +143,11 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 - **open:** No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only. For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`). Spellings: `zazozon vowurol thaer.`, `zazozon vowurol thuor.`, `thuar zazozon vowurol.`, `yel zazozon vowurol vaer.`, `yel zuar vowurol.`, `zazozon vowurol veruvol vaor.`, `zazozon vowurol xuar zalazun veruvol.`, `zuburol gaor buwedal.`, `zazozon vowurol haer.`, `zazozon vowurol huar.`; parser: `stackedJoinResume`. Row `stackedJoinResume`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows comparatives -->
+- **closed ([D-83](design-decisions.md)):** Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`). Spellings: `zazozon zalazun zoel wohalal gamahum.`, `zazozon zalazun zoem wamezem gamahum.`, `zazozon zoel wrodol gelazem.`; parser: `tieDegree`. Row `reserved.tieDegree`.
+<!-- /generated -->
+
 - **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. A number right after a rank or route join is a shared word that counts the list (`zodozel zogozel zel gragel vowurol.`, also after `zuel` and `zael`), so a threshold reading has no form. Ranges use hooks and [rays](/open-ranges#rays).
-- **closed (D-83):** a `/w/` word between a tie (`zoel` / `zoem`) and its adjective (`zazozon zalazun zoel wohalal gamahum.`). A tie has no gap to size ([comparatives.md](/comparatives#equatives)). Parser: `tieDegree`.
 
 ## Comparison bars
 
@@ -172,7 +175,10 @@ Source: [relations.md](/relations)
 - **open:** A loose match needs the other side to match; *the same as each other* would have to guess it. Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`). Spellings: `zalazun gorem.`; parser: `looseIdentityNoLabel`. Row `reserved.looseIdentityNoLabel`.
 <!-- /generated -->
 
-- **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
+<!-- generated:unassigned-rows relations -->
+- **open:** With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Put the model as a plain `/b/` word right after `wewem`. Spellings: `zodozel wewem gelazem vowurol.`, `wewem gelazem`, `zodozel wewem gelazem.`; parser: `likenessIntroduceModel`. Row `reserved.likenessIntroduceModel`.
+<!-- /generated -->
+
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 
 ## Hooks — in-clause
@@ -523,12 +529,15 @@ Source: [clause.md](/clause)
 - **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows relations -->
+- **closed ([D-66](design-decisions.md)):** Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`). Spellings: `zazozon abam vowurol.`, `zazozon abam.`, `abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`, `zazozon vowurol xal abam zahelan vowurol.`; parser: `sameRoleSides`. Row `reserved.sameRoleSides`.
+- **closed ([D-66](design-decisions.md)):** A landmark goes on the `/h/` relation (`habam blahelan`). Spellings: `zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`, `zazozon vowurol ewem bahelan.`; parser: `sameRoleExtraNoun`. Row `reserved.sameRoleExtraNoun`.
+- **closed ([D-67](design-decisions.md)):** Spellings: `zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`; parser: `citationInClause`. Row `reserved.sameRoleOtherRelation`.
+- **open:** No reading yet: **-m** is open and **-l** closed. Spellings: `zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`, `zazozon alan zahelan vowurol.`, `zazozon eror zahelan vowurol.`, `zazozon ewen zalazun vowurol.`; parser: `sameRoleEnding`. Row `reserved.sameRoleEnding`.
+<!-- /generated -->
+
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
-- **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
-- **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
-- **closed (D-67):** a same-role form of any other relation (`zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`). The list is the four words of D-66. Parser: `citationInClause`.
-- **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
 
 ## Vowel series and tone marks
 

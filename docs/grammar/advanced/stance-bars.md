@@ -5,6 +5,10 @@ band: advanced
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+Sections named by data:
+- #which-bar: 3 grammar row cites (src/grammar/)
+- #who-sets-the-bar: 5 grammar row cites (src/grammar/)
+- #limits-and-hopes: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stance-bars.md
 -->
 

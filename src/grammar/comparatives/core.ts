@@ -1,0 +1,167 @@
+// The rows of comparatives.md, vague-amounts.md and stance-bars.md (the comparatives family): comparatives, vague amounts and stance bars;
+// what the engines do today (filled in P2 of grammar-tables-comparatives-relations).
+//
+// The rank joins themselves, their shared scale word and the bars are other families' rows (`joins/`, `sakes/bars.ts`);
+// this file holds the `/w/` marker before a tie and the reservation of a `/w/` degree after one.
+// vague-amounts.md's class `reading:amountScale` is `reading.amountScale` in `comparatives/arity.ts`; stance-bars.md
+// has no id of its own, so it is judged here and backed by the bar rows.
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/comparatives/core.ts",
+  constructions: [
+    // ---- the `/w/` before the noun join word ----
+    // `p.MANY(CONSUME(WBefore…, {LABEL: "W"}))` in `npJoinCloseRule` (np-rules.ts). Which `/w/` may stand there and
+    // before which join is `joinDetail` and `unpickedJoin` (joins/structure.ts) and `unpickedEnding` (knowing/core.ts).
+    {
+      id: "sentence.npJoinClose.W",
+      shape: "partner",
+      slots: [{ letters: ["w"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES" } },
+      at: ["listLast"],
+      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#right-close", quote: "because the join is the only word that says how the items combine" },
+        { anchor: "comparatives.md#equatives-oe-shared-scale", quote: "The marker goes only before `zoem`." },
+      ],
+      accept: ["zazozon zalazun wohevem zoem gamahum."],
+      reject: [
+        { text: "zazozon zalazun wohevem zoel gamahum.", rejection: "unpickedEnding" },
+        { text: "zazozon zalazun wohevem zol gamahum.", rejection: "unpickedJoin" },
+      ],
+    },
+
+    // ---- no degree after a tie (`enforceShared`, enforce-structure.ts) ----
+    // A modifier of the shared `/ɡ/` after a join whose root is `oe`: the rule reads the join before and the adjective
+    // after, two partners, so the predicate names the code (run-state R1, Fields).
+    {
+      id: "reserved.tieDegree",
+      shape: "partner",
+      rejection: "tieDegree",
+      slots: [{ letters: ["w"] }],
+      at: ["afterListJoin"],
+      predicate: "enforceShared",
+      status: "closed",
+      decision: "D-83",
+      advice: "Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).",
+      cite: {
+        anchor: "comparatives.md#equatives-oe-shared-scale",
+        quote: "A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`.",
+      },
+      accept: ["zazozon zalazun zoel gamahum.", "zazozon zalazun zol wohalal gamahum."],
+      reject: [
+        { text: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree" },
+        { text: "zazozon zalazun zoem wamezem gamahum.", rejection: "tieDegree" },
+        { text: "zazozon zoel wrodol gelazem.", rejection: "tieDegree" },
+      ],
+    },
+  ],
+  prose: {
+    judged: ["comparatives.md", "vague-amounts.md", "stance-bars.md"],
+    noise: [
+      {
+        anchor: "comparatives.md#comparatives",
+        quote: "The sentence only says who ranks higher: both people may be very challenging.",
+        why: "It says what a ranking claims; it states no rule on forms.",
+      },
+      {
+        anchor: "comparatives.md#superlatives-zol-one-name",
+        quote: "*The most challenging* is still a ranking, but you name only the one at the top.",
+        why: "It gives the meaning of a superlative; it states no rule on forms.",
+      },
+      {
+        anchor: "comparatives.md#superlatives-zol-one-name",
+        quote: "On the Joins page, one name and `zol` with nothing after them, `zazozon zol`, means *only Azozon matters*.",
+        why: "It restates the rank-join page's reading of a one-item `zol`; it states no rule on forms.",
+      },
+      {
+        anchor: "comparatives.md#equatives-oe-shared-scale",
+        quote: "A tie says only that the two match.",
+        why: "It gives the meaning of a tie; it states no rule on forms.",
+      },
+      {
+        anchor: "vague-amounts.md#vague-amounts",
+        quote: "Ageben always names what you measure against.",
+        why: "It describes usage: a sentence with no bar is accepted and read as a superlative (`zogozelx zol gral vuzuvem.`), so nothing is rejected.",
+      },
+      {
+        anchor: "vague-amounts.md#vague-amounts",
+        quote: "In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then the same person's or thing's own, or the usual case in the situation",
+        why: "It describes the example and gives the meaning of the bar; it states no rule on forms.",
+      },
+      {
+        anchor: "vague-amounts.md#vague-amounts",
+        quote: "The bar is never dropped:",
+        why: "It says a sentence with no bar means the superlative instead, which describes usage; nothing is rejected.",
+      },
+      {
+        anchor: "stance-bars.md#which-bar",
+        quote: "With one name ranked and no bar, the comparison is a superlative:",
+        why: "It restates comparatives.md on a one-name `zol`; the paragraph's point is the stance word's place.",
+      },
+      {
+        anchor: "stance-bars.md#which-bar",
+        quote: "With `thubor` you have only a few cases to go by: *than the few cases so far*.",
+        why: "It gives the meaning of `thubor` as a bar; it states no rule on forms.",
+      },
+      {
+        anchor: "stance-bars.md#which-bar",
+        quote: "On a sentence, `helam` says a usual pattern held, with no claim that it holds now",
+        why: "It gives the meaning of FORMER on a sentence; it states no rule on forms.",
+      },
+      {
+        anchor: "stance-bars.md#who-sets-the-bar",
+        quote: "The book above was *less clear than advertised*, with no source named.",
+        why: "It describes the example; it states no rule on forms.",
+      },
+      {
+        anchor: "stance-bars.md#who-sets-the-bar",
+        quote: "With a holder on the clause, the whole comparison is that person's view, not only the bar",
+        why: "It gives the holder's scope, a reading the holder page teaches; `zanal thalom zuol garolem theyomalazun.` is accepted.",
+      },
+      {
+        anchor: "stance-bars.md#limits-and-hopes",
+        quote: "is the *can* for when there is no single verb to put it in.",
+        why: "It says when to use `oda`; it states no rule on forms.",
+      },
+      {
+        anchor: "stance-bars.md#limits-and-hopes",
+        quote: "`xu` is *can never*, and against `hodaxul` the same rank is *more than could ever be done*.",
+        why: "It gives the meaning of the vowel; it states no rule on forms.",
+      },
+    ],
+    pending: [
+      {
+        anchor: "comparatives.md#equatives-oe-shared-scale",
+        quote: "A tie ranks no one, so the order of the names doesn't matter: `zalazun zazozon zoel gamahum.` says the same.",
+        why: "The engines read the two orders alike (`sameReadings` gives `same`), but the row a `same` pair belongs on is `shared.equative` (joins/structure.ts), another family's row.",
+      },
+      {
+        anchor: "stance-bars.md#who-sets-the-bar",
+        quote: "WANT takes no `/b/`.",
+        why: "The parser rejects it (`intentionHost`), but no row has that id; it is the want-and-decide batch's (`want-and-decide.md#whose-intention`, D-46).",
+      },
+      {
+        anchor: "stance-bars.md#who-sets-the-bar",
+        quote: "It covers only that pair, so the want is Alazun's and the ranking is still your claim.",
+        why: "The parser runs it (`barCount`), but that row is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
+      },
+      {
+        anchor: "stance-bars.md#who-sets-the-bar",
+        quote: "With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation.",
+        why: "Whose expectation a bar with no `/b/` ranks against is a reading that no row field states.",
+      },
+      {
+        anchor: "stance-bars.md#limits-and-hopes",
+        quote: "Only these stances set a value.",
+        why: "The parser runs it (`barKind`), but `reserved.barKind` is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
+      },
+      {
+        anchor: "stance-bars.md#limits-and-hopes",
+        quote: "A want sets the level wanted, but a decision or an attempt commits to an act and sets no level",
+        why: "The parser runs it (`barKind`), but `reserved.barKind` is the sakes family's (`sakes/bars.ts`) and does not cite this page.",
+      },
+    ],
+  },
+} satisfies GrammarFile;

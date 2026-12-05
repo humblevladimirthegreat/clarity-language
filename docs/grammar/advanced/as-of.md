@@ -6,8 +6,9 @@ band: advanced
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #as-of: 3 construction homes, 4 rejections, 12 overlay rows, 3 interpreter rows, 3 interpreter classes, 2 canonical choices
-- #stance-as-of: 4 overlay rows, 1 canonical choice
+- #as-of: 3 construction homes, 4 rejections, 12 overlay rows, 3 interpreter rows, 3 interpreter classes, 2 canonical choices, 44 grammar row cites (src/grammar/)
+- #stance-as-of: 4 overlay rows, 1 canonical choice, 11 grammar row cites (src/grammar/)
+- #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- as-of.md
 -->
 
@@ -19,6 +20,145 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 <a id="as-of-ledger"></a>
 <a id="as-of-bookmark"></a>
 <!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al bohahal.` vs `zazozon hunom bl_#22,7 vehohel al bohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume on a following `/x/` clause = same word with `-r`, no `/b/` (`henar`, `hunor`): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). Never the pair right before `hual` (that spot = the restrictor's occasions; whose-now is lost). Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). A pair inside a finished inner clause can't be resumed in the main clause; write `henar` only after a clause with `henam` + `/b/`. ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't carry an as-of forward. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 23 (src/grammar/relations/as-of.ts)
+form henam / genam / wenam / thenam = as-of.ledger | no job | set overlay.clauseHinge
+form henar / genar / wenar / thenar = as-of.ledger | no job | set overlay.clauseHinge
+form hunom / gunom / wunom / thunom = as-of.bookmark | no job | set overlay.clauseHinge
+form hunor / gunor / wunor / thunor = as-of.bookmark | no job | set overlay.clauseHinge
+form thohem / gohem = if | no job | set overlay.clauseHinge
+form thohel / gohel = iff.enough | no job | set overlay.clauseHinge
+form thewum / gewum = iff | no job | set overlay.clauseHinge
+form thahum / gahum = because | no job | set overlay.clauseHinge
+form thahul = because.fault | no job | set overlay.clauseHinge
+form thahur = because.share | no job | set overlay.clauseHinge
+form thebem / gebem = only-if | no job | set overlay.clauseHinge
+form thebel / gebel = iff.needed | no job | set overlay.clauseHinge
+form hezem = whereas | no job | set overlay.clauseHinge
+form thezem / gezem = although | no job | set overlay.clauseHinge
+form herom / gerom = while | no job | set overlay.clauseHinge
+form herol / gerol = while.only | no job | set overlay.clauseHinge
+form harum / garum = until | no job | set overlay.clauseHinge
+form huvahum / guvahum = by | no job | set overlay.clauseHinge
+form habam / gabam = before | no job | set overlay.clauseHinge
+form halam / galam = after | no job | set overlay.clauseHinge
+form thovam / govam = so-that | no job | set overlay.clauseHinge
+form thoval / goval = so-that.only | no job | set overlay.clauseHinge
+form hahom = so-result | no job | set overlay.clauseHinge
+row sentence.asOfWPair.W | placement | allowed
+  template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
+  reads: detail:time | key slot:asOf
+  accept: zalazun wenam b_#22,7 gamahum vudurul.
+row sentence.asOfWPair.B | placement | allowed
+  template: [clause] snapshot:b
+  reads: detail:time | key slot:asOf
+  accept: zalazun wenam b_#22,7 gamahum vudurul.
+row sentence.gPackage.asOfWPair | placement | allowed
+  template: [clause] pair:(w {overlay.clauseHinge}) snapshot:b? adjective:g
+  reads: detail:time | key slot:asOf
+  also cites: as-of.md#as-of
+  accept: zalazun wenam b_#22,7 gamahum vudurul.
+row overlay.enam.h | word | allowed
+  slot: h root enam {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#as-of
+  accept: zazozon henam bl_#22,7 vehohel al bohahal.
+row overlay.enam.g | word | allowed
+  slot: g root enam {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#as-of
+  accept: zalazun dohahal genam bl_#22,7 vudurul.
+row overlay.enam.w | word | allowed
+  slot: w root enam {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#as-of
+  accept: zalazun wenam b_#22,7 gamahum vudurul.
+row overlay.enam.th | word | allowed
+  slot: th root enam {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of
+  accept: zalazun thenam bl_#22,7 thomam vudurul.
+row overlay.enar.h | word | allowed
+  slot: h root enar {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
+row overlay.enar.g | word | allowed
+  slot: g root enar {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#as-of
+  accept: zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.
+row overlay.enar.w | word | allowed
+  slot: w root enar {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#as-of
+  accept: zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.
+row overlay.enar.th | word | allowed
+  slot: th root enar {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  also cites: as-of.md#stance-as-of
+  accept: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.
+row overlay.unom.h | word | allowed
+  slot: h root unom {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  accept: zazozon hunom bl_#22,7 vehohel al bohahal.
+row overlay.unom.g | word | allowed
+  slot: g root unom {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#as-of
+  accept: zalazun dohahal gunom bl_#22,7 vudurul.
+row overlay.unom.w | word | allowed
+  slot: w root unom {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#as-of
+  accept: zalazun wunom b_#22,7 gamahum vudurul.
+row overlay.unom.th | word | allowed
+  slot: th root unom {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#stance-as-of
+  accept: zalazun thunom bl_#22,7 thomam vudurul.
+row overlay.unor.h | word | allowed
+  slot: h root unor {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  accept: zalazun hunom bl_#22,7 vudurul. xazozon hunor vowurol.
+row overlay.unor.g | word | allowed
+  slot: g root unor {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#as-of
+  accept: zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.
+row overlay.unor.w | word | allowed
+  slot: w root unor {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#as-of
+  accept: zalazun dohahal wunom b_#22,7 gamahum vayebel. xazozon dohahal wunor gamahum vayebel.
+row overlay.unor.th | word | allowed
+  slot: th root unor {overlay.clauseHinge}
+  reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
+  also cites: as-of.md#stance-as-of
+  accept: zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.
+row asOfIntroduceBound | predicate | allowed | rejects asOfIntroduceBound
+  slot: h|g|w|th {overlay.clauseHinge} -m
+  predicate: enforceAsOfWord (kept as code)
+  accept: zazozon henam bl_#22,7 vehohel al bohahal.
+  reject: zazozon henam vehohel al bohahal. (asOfIntroduceBound)
+row asOfResumeBound | predicate | allowed | rejects asOfResumeBound
+  slot: h|g|w|th {overlay.clauseHinge} -r
+  predicate: enforceAsOfWord (kept as code)
+  also cites: as-of.md#as-of, as-of.md#stance-as-of
+  accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
+  reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
+row asOfPerHost | predicate | allowed | rejects asOfPerHost
+  slot: h|th {overlay.clauseHinge}
+  predicate: enforceUnitList (kept as code)
+  also cites: as-of.md#stance-as-of
+  accept: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
+  reject: zazozon henam bl_#22,7 hunom bl_#23,7 vehohel. (asOfPerHost)
+row asOfOffset | predicate | allowed | rejects asOfOffset
+  slot: h|w {overlay.clauseHinge}
+  predicate: enforceOffsets (kept as code)
+  also cites: as-of.md#stance-as-of
+  accept: zalazun thenam blazurom grugel thomam vudurul.
+  reject: zalazun henam blazurom grugel vudurul. (asOfOffset)
+-->
 
 English *as of Friday*, *would*, *was going to*, and *if he had* mix two times: when the event happens, and which “now” the rest of the sentence is measured from (what is still left over, what used to be the pattern, what is planned, what is forecast). Call that second one **whose-now**.
 

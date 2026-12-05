@@ -6,9 +6,14 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter row, 1 interpreter class, 1 grammar row cite (src/grammar/)
-- #same-role-while: 2 overlay rows
-- #same-role-like: 2 overlay rows, 1 interpreter row, 1 interpreter class
+- #same-role-words: 2 grammar row cites (src/grammar/)
+- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter row, 1 interpreter class, 14 grammar row cites (src/grammar/)
+- #same-role-while: 2 overlay rows, 8 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 2 grammar row cites (src/grammar/)
+- #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- same-role-words.md
 -->
 
@@ -58,6 +63,65 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   predicate: isSameRoleWord (kept as code)
   accept: zazozon abam zahelan vowurol.
   reject: abam zahelan zazozon vowurol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 12 (src/grammar/relations/same-role.ts)
+form habam / gabam / citeabam = before | no job | set overlay.clauseHinge
+form citeabal = before | no job | set overlay.clauseHinge
+form halam / galam / citealam = after | no job | set overlay.clauseHinge
+form citealal = after | no job | set overlay.clauseHinge
+row sentence.unit.sameRolePair | placement | allowed
+  template: [clause] word:* blank:*
+  reads: detail:time | key lexReading:sameRole
+  also cites: same-role-words.md#before-and-after
+  accept: yel abam zar zazozon vowurol.
+row sentence.sameRolePair.Hook | placement | allowed
+  template: [clause] word:*
+  reads: detail:time | key lexReading:sameRole
+  accept: yel abam zar zazozon vowurol.
+row sentence.sameRolePair.Blank | placement | allowed
+  template: [clause] blank:*
+  reads: detail:time | key lexReading:sameRole
+  accept: yel abam zar zazozon vowurol.
+row token.sameRole | word | allowed
+  reads: detail:time | key lexReading:sameRole
+  also cites: same-role-words.md#same-role-words
+  accept: zazozon abam zahelan vowurol.
+row overlay.abam.cite | word | allowed
+  slot: root abam {overlay.clauseHinge}
+  reads: detail:time
+  accept: zazozon abam zahelan vowurol.
+row overlay.abal.cite | word | allowed
+  slot: root abal {overlay.clauseHinge}
+  reads: detail:time
+  accept: zazozon abal zahelan vowurol.
+row overlay.alam.cite | word | allowed
+  slot: root alam {overlay.clauseHinge}
+  reads: detail:time
+  accept: zazozon alam zahelan vowurol.
+row overlay.alal.cite | word | allowed
+  slot: root alal {overlay.clauseHinge}
+  reads: detail:time
+  accept: zazozon alal zahelan vowurol.
+row reserved.sameRoleSides | word | closed | rejects sameRoleSides
+  decision: D-66
+  advice: Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`).
+  accept: zazozon abam zahelan vowurol.
+  reject: zazozon abam vowurol.
+row reserved.sameRoleExtraNoun | predicate | closed | rejects sameRoleExtraNoun
+  predicate: enforceSameRoleWord (kept as code)
+  decision: D-66
+  advice: A landmark goes on the `/h/` relation (`habam blahelan`).
+  accept: zazozon vowurol habam blahelan.
+  reject: zazozon vowurol abam bahelan.
+row reserved.sameRoleOtherRelation | word | closed | rejects citationInClause
+  decision: D-67
+  reject: zazozon vowurol ahom vezuvel. (citationInClause)
+row reserved.sameRoleEnding | predicate | open | rejects sameRoleEnding
+  predicate: enforceSameRoleEndings (kept as code)
+  note: No reading yet: **-m** is open and **-l** closed.
+  accept: aban.
+  reject: zazozon aban zahelan vowurol.
 -->
 
 English *before* and *ahead of* put A first; *after* and *behind* put A second. Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B. B fills the same role, so in a line of walkers both walk.
@@ -118,6 +182,20 @@ When the blank is A, it already comes first, and nothing moves: `yel zar abam za
 
 ### While (`erom`) {#same-role-while}
 <!-- Agent summary: `erom` = A and B happen at the same time. Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`). `erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while* (`zazozon vezuyol erol vowurol.` = talks only while walking; `zazozon vezuyol erom vowurol.` = talks while walking, and B may not be the only time). Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence. Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/relations/same-role.ts)
+form herom / gerom / citeerom = while | no job | set overlay.clauseHinge
+form herol / gerol = while.only | no job | set overlay.clauseHinge
+form citeerol = while | no job | set overlay.clauseHinge
+row overlay.erom.cite | word | allowed
+  slot: root erom {overlay.clauseHinge}
+  reads: detail:time
+  accept: zazozon vowurol erom vozuyel.
+row overlay.erol.cite | word | allowed
+  slot: root erol {overlay.clauseHinge}
+  reads: detail:time
+  accept: zazozon vezuyol erol vowurol.
+-->
 
 English *while* and *at the same time as* say that two things happen together. Use `erom` when A and B happen at the same time. Most often B is a second verb of the same doer:
 
@@ -151,6 +229,21 @@ With `erom`, the walking may not be the only time Azozon talks.
 
 ### Like (`ewem`) {#same-role-like}
 <!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `ewel` ≠ *exactly like*: an exact match = `hewel` + a `bl-` model, which says how the act is done (`zazozon hewel blahelan vowurol.` = Azozon walks exactly like Ahelan). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/relations/same-role.ts)
+form hewem / gewem / wewem / citeewem = like | no job | set overlay.likeness
+form hewel / gewel / wewel = exactly-like | no job | set overlay.likeness
+form citeewel = like | no job | set overlay.likeness
+row overlay.ewem.cite | word | allowed
+  slot: root ewem {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:cite
+  accept: zazozon ewem zahelan vowurol.
+row overlay.ewel.cite | word | allowed
+  slot: root ewel {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:cite
+  also cites: same-role-words.md#same-role-like
+  accept: zazozon ewel zahelan vowurol.
+-->
 
 English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as the case Azozon matches. Use `ewem` between the two, with the case to match as B. B is a second member of the same role, so Ahelan walks too.
 

@@ -6,8 +6,9 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #locative-relations: 6 overlay rows, 3 interpreter rows, 3 interpreter classes, 5 grammar row cites (src/grammar/)
-- #path-and-far-side: 8 overlay rows
+- #locative-relations: 6 overlay rows, 3 interpreter rows, 3 interpreter classes, 10 grammar row cites (src/grammar/)
+- #path-and-far-side: 8 overlay rows, 4 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- locative-relations.md
 -->
 
@@ -58,6 +59,26 @@ row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
   accept: zazozon vowurol hewem blal.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/relations/of-and-locative.ts)
+form hedam / gedam = between | no job | set overlay.locative
+form hohom / gohom = across | no job | set overlay.locative
+form hevam / gevam = around | no job | set overlay.locative
+form hegalom / gegalom = past | no job | set overlay.locative
+form herahom / gerahom = along | no job | set overlay.locative
+form havunam / gavunam = opposite | no job | set overlay.locative
+form huzurum / guzurum = beyond | no job | set overlay.locative
+row overlay.locative.h | word | allowed | each member of overlay.locative
+  slot: h {overlay.locative}
+  reads: detail:place | key overlay:locative:h
+  also cites: locative-relations.md#path-and-far-side
+  accept: zalazun vehohel hedam bledavol blezahol bal.
+row overlay.locative.g | word | allowed | each member of overlay.locative
+  slot: g {overlay.locative}
+  reads: detail:place | key overlay:locative:g
+  also cites: locative-relations.md#path-and-far-side
+  accept: zazozon gedam bledavol blezahol bal vehohel.
 -->
 
 English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `/b/` word. *Between*, *across*, and *around* each need a root instead, with the landmark after it.
