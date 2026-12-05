@@ -4,7 +4,7 @@ import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleSha
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, rowPredicate } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceCount, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
@@ -655,36 +655,14 @@ export function enforceTurnWordMods(left: LeftEdge, tables: ClassifyTables): voi
   });
 }
 
-function islandHasBinder(island: IslandUnit): boolean {
-  const walk = (units: Unit[]): boolean =>
-    units.some((unit) => {
-      if (unit.kind === "h" || unit.kind === "clauseCoord") return true;
-      if (unit.kind === "island") return walk(unit.island.units);
-      if (unit.kind === "vp") return unit.coord.parts.some((p) => p.join);
-      if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
-      if (unit.kind === "gCoord") return true;
-      if (unit.kind !== "np") return false;
-      return unit.coord.parts.some(
-        (p) => p.join || p.items.some((item) => item.kind === "island" && walk(item.island.units)),
-      );
-    });
-  return walk(island.units);
-}
-
-/** The phrase role a unit fills inside an island; binders (`/h/`, `/th/`) and hooks fill none. */
-function islandSlot(unit: Unit): string | undefined {
-  if (unit.kind === "np") return unit.coord.level;
-  if (unit.kind === "vp") return "v";
-  if (unit.kind === "predicate" || unit.kind === "gCoord") return "g";
-  return undefined;
-}
-
+/**
+ * An island's rules (scope-islands.md#scope-islands): the binder (`islandBinder`, a named predicate) before the counts
+ * (`emptyIsland`, `islandSlotRole`, `islandOneSlot`), so an island with no binder raises `islandBinder` whatever its
+ * roles; an empty island skips the binder, and the count raises `emptyIsland`.
+ */
 function enforceIsland(island: IslandUnit, tables: ClassifyTables): void {
-  if (island.units.length === 0) throw new ConstructionError("emptyIsland", "{ }");
-  if (!islandHasBinder(island)) throw new ConstructionError("islandBinder", "{ … }");
-  const slots = new Set(island.units.map(islandSlot).filter((slot) => slot !== undefined));
-  if (slots.size === 0) throw new ConstructionError("islandSlotRole", "{ … }");
-  if (slots.size > 1) throw new ConstructionError("islandOneSlot", `{ … } (${[...slots].join(" + ")})`);
+  if (island.units.length) enforceUnitsRow("islandBinder", "island", island.units);
+  enforceCount("island", island.units);
   enforceUnitList(island.units, tables);
 }
 

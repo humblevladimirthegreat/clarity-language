@@ -12,8 +12,9 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow } from "../grammar/types.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
+import type { IslandUnit, Unit } from "./types.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -33,6 +34,8 @@ const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
 const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan"];
 /** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
 const PREDICATE_ROWS = ["sentence.hookUnit.zone"];
+/** The island rows, run in one site (`enforceIsland`): the binder by its units predicate (`enforceUnitsRow`), then the counts (`enforceCount`). */
+const ISLAND_ROWS = ["emptyIsland", "islandBinder", "islandSlotRole", "islandOneSlot"];
 
 const rows = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []);
 
@@ -46,7 +49,7 @@ function rejectionOf(text: string): string | undefined {
 }
 
 describe("enforce-rows: the rows' witnesses", () => {
-  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS]) {
+  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS, ...ISLAND_ROWS]) {
     const row = rows.find((r) => r.id === id);
     // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
     it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id.split(".")[0]));
@@ -409,5 +412,51 @@ describe("enforce-rows: the rows on the word after", () => {
 
   it("refuses a row whose partner is not the adjacent word after it", () => {
     assert.throws(() => enforceAfterRow("hookSameRole", { word: overlay("thevum", "th", "evum") }, tables), /grammar row hookSameRole: /);
+  });
+});
+
+describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
+  /** The units of the first island found anywhere in a parsed sentence's tree. */
+  const islandUnits = (text: string): Unit[] => {
+    const seen = new Set<unknown>();
+    const find = (value: unknown): IslandUnit | undefined => {
+      if (value === null || typeof value !== "object" || seen.has(value)) return undefined;
+      seen.add(value);
+      const node = value as { kind?: unknown; island?: IslandUnit };
+      if (node.kind === "island" && node.island) return node.island;
+      for (const child of Object.values(value)) {
+        const found = find(child);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    const island = find(parse(text, tables));
+    assert.ok(island, `no island in ${text}`);
+    return island.units;
+  };
+  const raisedBy = (units: readonly Unit[]): string | undefined => {
+    try {
+      enforceUnitsRow("islandBinder", "island", units);
+      return undefined;
+    } catch (error) {
+      if (!(error instanceof ConstructionError)) throw error;
+      return error.rejection;
+    }
+  };
+
+  it("passes an island whose binder is an /h/ word or a join", () => {
+    assert.equal(raisedBy(islandUnits("zazozon { hogugem zodozel gerulol } vayebel.")), undefined);
+    assert.equal(raisedBy(islandUnits("zazozon { zalazun zal } zam vowurol.")), undefined);
+  });
+
+  it("raises the row's rejection when the predicate does not hold", () => {
+    const phrase = islandUnits("zazozon { hogugem zodozel gerulol } vayebel.").filter((unit) => unit.kind !== "h");
+    assert.equal(phrase.length, 1);
+    assert.equal(raisedBy(phrase), "islandBinder");
+  });
+
+  it("refuses a row with no registered units predicate, naming the row", () => {
+    assert.throws(() => enforceUnitsRow("emptyIsland", "island", []), /grammar row emptyIsland: /);
+    assert.throws(() => enforceUnitsRow("unpickedEnding", "island", []), /grammar row unpickedEnding: /);
   });
 });

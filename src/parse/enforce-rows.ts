@@ -693,3 +693,40 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides): void {
   }
   if (!agree.same(before, after)) throw new ConstructionError(row.rejection, `${before.raw} ${placed.word.raw} ${after.raw}`);
 }
+
+/** A rule a row names as `predicate` over a scope's units: a test no count or slot field can state, kept as code under the row's id. */
+type UnitsPredicate = (units: readonly Unit[]) => boolean;
+
+/**
+ * Some unit, at any depth, is a binder: an `/h/` word or a join (a clause join, a `/ɡ/` join, a joined `/v/` or noun
+ * part, or an island inside a noun part that has one). No field says *at any depth* or names a binder.
+ */
+function islandHasBinder(units: readonly Unit[]): boolean {
+  return units.some((unit) => {
+    if (unit.kind === "h" || unit.kind === "clauseCoord") return true;
+    if (unit.kind === "island") return islandHasBinder(unit.island.units);
+    if (unit.kind === "vp") return unit.coord.parts.some((p) => p.join);
+    if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
+    if (unit.kind === "gCoord") return true;
+    if (unit.kind !== "np") return false;
+    return unit.coord.parts.some((p) => p.join || p.items.some((item) => item.kind === "island" && islandHasBinder(item.island.units)));
+  });
+}
+
+/** The named predicates over a scope's units, by the id a row's `predicate` gives: each says what the scope needs. */
+const UNITS_PREDICATES: Record<string, UnitsPredicate> = {
+  // An island needs a binder inside it (scope-islands.md#scope-islands).
+  islandHasBinder,
+};
+
+/**
+ * Runs a `predicate` row (by id) over a counted scope's units as the site finds them: the parser raises the row's
+ * rejection when its predicate does not hold. A missing row, rejection or registered predicate is a build error.
+ */
+export function enforceUnitsRow(id: string, scope: Scope, units: readonly Unit[]): void {
+  const row = rejectionRow(id, "predicate");
+  const predicate = row.predicate ? UNITS_PREDICATES[row.predicate] : undefined;
+  if (!predicate) throw new Error(`grammar row ${id}: no registered units predicate ${row.predicate}`);
+  if (!COUNTED_SCOPES.includes(scope)) throw new Error(`enforceUnitsRow: the parser has no units site over ${scope}`);
+  if (!predicate(units)) throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(units, []) ?? row.rejection);
+}
