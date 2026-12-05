@@ -5,7 +5,7 @@
       "text": "Plan and run every ticket. Each plan is a migration batch of grammar-tables-later-batches.md, an audited run that follows the batch template in docs/meta/grammar-tables.md#batch-template: no output changes, and each batch logs its differences into a rulings idea of its own and settles none."
     },
     "planner": {
-      "model": "opus",
+      "model": "fable",
       "effort": "high"
     },
     "checker": {
@@ -82,6 +82,23 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Both plans parse with no cite warnings, name only files, symbols and anchors that exist, and cover all seven pages in three phases, but A's Open decision 5 rewrites closed hand entries that name no decision as `open` rows with ledger lines, a ruling that grammar-tables.md#batch-scope keeps for entries with no hand entry, while B leaves those entries by hand and only has cosmetic slips (a total of 66 where its table sums to 65, one line range off by one)."
+        },
+        {
+          "ticket": "grammar-tables-feelings-topic",
+          "a": "opus",
+          "b": "fable",
+          "checkedBy": [
+            "fable",
+            "opus"
+          ],
+          "rounds": [
+            1,
+            1
+          ],
+          "winner": "fable",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no cite warnings and plan the whole part in three phases of about ten units, but A has small mistakes that B does not: A gives how-you-feel 7 teaching H3s where the page has 8, puts topicOfTopic at enforce-word.ts 289 to 293 where it sits at 290 to 294, and lists P3's end work in two different orders (after the phase checks in Phases, before the full verify in The end)."
         }
       ]
     }
@@ -834,7 +851,14 @@
       "id": "grammar-tables-feelings-topic",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The feelings and topic families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: feelings, how-you-feel, thanks-and-sorry, permission-consent, topic.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "8c5879cc-01eb-44be-bffd-02b71fc2cb6b",
+        "5a372e0e-5ee6-4b85-a11e-9ab6b978fd4c",
+        "3a044653-156c-4abd-9d25-3f912eabc5d3",
+        "b873ec86-e1bb-4643-b2c5-fb9c43f8920c",
+        "fe118585-c1a9-4e59-a0ec-56010245d572"
+      ]
     },
     {
       "id": "grammar-tables-close",
