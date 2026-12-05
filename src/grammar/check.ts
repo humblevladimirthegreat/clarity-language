@@ -127,7 +127,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
  * `reader` or `taughtAt` goes with a `summary` (an `overlay.*` row takes a `reader` alone, and no `summary`, since its
  * summary is its inventory row's), a `messageAt` with a `message`; each anchor names a section; an entry with no
  * `taughtAt` (`messageAt`) has a row that sits somewhere; a `memberEntries` key is a member of the set row's set; and
- * no two rows give one construction id a summary, or one rejection id a message.
+ * no two rows give one construction id a summary, or one rejection id a message. An `unruledMessages` entry's
+ * `messageAt` names a section, and no row carries its id.
  */
 function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): Finding[] {
   const findings: Finding[] = [];
@@ -142,6 +143,7 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
       anchor(row.id, "messageAt", row.messageAt);
       if (row.message !== undefined && row.messageAt === undefined && rowSite(row) === undefined) add(row.id, "a message needs messageAt where the row has no cite");
     }
+    for (const m of file.unruledMessages ?? []) anchor(m.id, "messageAt", m.messageAt);
     for (const row of file.constructions ?? []) {
       const overlay = row.id.startsWith(OVERLAY_PREFIX);
       if (overlay && row.summary !== undefined) add(row.id, "an overlay row takes no summary: its summary is its inventory row's");
@@ -170,6 +172,18 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
   };
   twice(entrySources(files), "the summary of construction id", (s) => s.id);
   twice(messageSources(files), "the message of rejection id", (s) => s.row);
+  const carriers = new Map<string, string>();
+  for (const file of files) {
+    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
+      for (const id of [row.id, row.rejection]) if (id !== undefined && !carriers.has(id)) carriers.set(id, `${file.file} ${row.id}`);
+    }
+  }
+  for (const file of files) {
+    for (const m of file.unruledMessages ?? []) {
+      const carrier = carriers.get(m.id);
+      if (carrier) findings.push({ file: file.file, row: m.id, kind: "registry", message: `${carrier} carries rejection id ${m.id}: its message goes on that row, not in unruledMessages` });
+    }
+  }
   return findings;
 }
 

@@ -57,6 +57,11 @@ describe("registry fields", () => {
     assert.deepEqual(rejections, { sentenceEndMark: { anchor: "fixture.md#taught", summary: "ends in a period" } });
   });
 
+  it("unruledMessages: the entry of a rejection id no row carries, at its messageAt", () => {
+    const { rejections } = registryOf([{ file: "src/grammar/fixture.ts", unruledMessages: [{ id: "pointerOtherState", message: "no other vowel", messageAt: "fixture.md#taught" }] }]);
+    assert.deepEqual(rejections, { pointerOtherState: { anchor: "fixture.md#taught", summary: "no other vowel" } });
+  });
+
   it("memberEntries: an entry per member row, under its id (a memberId template too), with taughtAt and reader", () => {
     const entries = { yal: { summary: "the yes word" }, yol: { summary: "the no word", taughtAt: "fixture.md#taught", reader: "`y-NO`." } };
     const plain = registryOf([file([setRow({ memberEntries: entries })])]).constructions;
@@ -95,6 +100,15 @@ describe("registry field check", () => {
     const a = file([row({ rejection: "polarOrder", message: "one" })], [], "src/grammar/a.ts");
     const b = file([], [rule({ rejection: "polarOrder", message: "two" })], "src/grammar/b.ts");
     assert.deepEqual(findings(a, b), ["fixture.rule [registry] the message of rejection id polarOrder is given twice: src/grammar/a.ts fixture.row gives it first"]);
+  });
+
+  it("passes an unruledMessages entry no row carries, and fails one a row carries or whose messageAt names no section", () => {
+    const at = (id: string, messageAt = "fixture.md#taught"): GrammarFile => ({ file: "src/grammar/u.ts", unruledMessages: [{ id, message: "a line", messageAt }] });
+    assert.deepEqual(findings(file([row()]), at("pointerOtherState")), []);
+    assert.deepEqual(findings(file([row({ rejection: "pointerOtherState" })]), at("pointerOtherState")), [
+      "pointerOtherState [registry] src/grammar/fixture.ts fixture.row carries rejection id pointerOtherState: its message goes on that row, not in unruledMessages",
+    ]);
+    assert.equal(findings(at("pointerOtherState", "fixture.md#nowhere")).length, 1);
   });
 
   it("fails two rows that give one construction id a summary", () => {

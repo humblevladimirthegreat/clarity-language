@@ -1,7 +1,7 @@
 // The construction registry, derived from the grammar rows: what `src/parse/constructions.ts` holds by hand today
 // (`CONSTRUCTIONS`, `constructionRegistry`, `REJECTIONS`), under the same names and shapes. A row with a `summary` is
 // a construction id, a set row's `memberEntries` give its member rows theirs, and the row that carries a `message` owns
-// its rejection id's entry. An entry's anchor is its `taughtAt` (`messageAt`), else where the row sits (its first
+// its rejection id's entry (an id no row carries takes its entry from the file's `unruledMessages`). An entry's anchor is its `taughtAt` (`messageAt`), else where the row sits (its first
 // cite). The row check (`checkRegistryFields`, check.ts) holds the fields to this: one message per rejection id, one
 // summary per construction id, and every anchor a section. Pure, with no Node API: it names no grammar path.
 import { expandFiles, rowSite } from "./expand.js";
@@ -62,7 +62,10 @@ export function entrySources(files: readonly GrammarFile[]): EntrySource[] {
 /** The rejection id a row carries: its `rejection`, else its `id`. */
 export const carriedRejection = (row: WordRule | ConstructionRow): string => row.rejection ?? row.id;
 
-/** Every row that carries a `message`, in `GRAMMAR_FILES` order, word rules before construction rows in a file (duplicates kept). */
+/**
+ * Every row that carries a `message`, in `GRAMMAR_FILES` order, word rules before construction rows in a file, then the
+ * file's `unruledMessages` (each its own `row`; duplicates kept).
+ */
 export function messageSources(files: readonly GrammarFile[]): MessageSource[] {
   const out: MessageSource[] = [];
   for (const file of files) {
@@ -71,6 +74,7 @@ export function messageSources(files: readonly GrammarFile[]): MessageSource[] {
       const { message, messageAt } = row;
       out.push({ id: carriedRejection(row), file: file.file, row: row.id, message, ...(messageAt ? { messageAt } : {}), site: rowSite(row) });
     }
+    for (const { id, message, messageAt } of file.unruledMessages ?? []) out.push({ id, file: file.file, row: id, message, messageAt, site: undefined });
   }
   return out;
 }

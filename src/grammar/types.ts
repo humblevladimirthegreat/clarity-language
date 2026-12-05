@@ -592,7 +592,16 @@ export type GrammarFile = {
   memberEnglish?: MemberEnglish[];
   /** The verdicts on the absolutes of the pages this file judges: a sentence a row's cite quotes is backed; the rest are noise or pending. */
   prose?: { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
+  /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
+  unruledMessages?: UnruledMessage[];
 };
+
+/**
+ * The registry entry of a rejection id that the parser raises from code and that no row carries, so the id keeps no
+ * status until it is ruled (a row with a cite would rule it). When a row comes to carry the id, the row takes the
+ * `message` and this entry goes: the row check fails an id that a row carries and that this list also holds.
+ */
+export type UnruledMessage = { id: string; message: string; messageAt: string };
 
 /** One page sentence with an absolute that no row backs: its anchor, its quote (checked like a cite), and why. */
 export type ProseVerdict = { anchor: string; quote: string; why: string };
