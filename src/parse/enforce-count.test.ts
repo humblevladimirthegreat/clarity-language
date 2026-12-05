@@ -77,7 +77,7 @@ describe("enforce-rows: the count dispatcher", () => {
     assert.throws(() => enforceCount("unitList", zIsland()), /does not count over unitList/);
   });
 
-  it("runs no grammar row today, so a parsed island passes, and the rows that count another scope stay unread", () => {
+  it("passes a one-role island through the island count rows, and the rows that count another scope stay unread", () => {
     for (const units of [zIsland(), bIsland(), gIsland()]) assert.equal(raised(() => enforceCount("island", units)), undefined);
   });
 
