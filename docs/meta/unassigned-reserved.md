@@ -321,6 +321,11 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 
 Source: [proper-names.md](/proper-names#name-instance--ln)
 
+<!-- generated:unassigned-rows endings -->
+- **open:** **-ln** on a role-pronoun root or on a `gl-` word has no reading yet: the section teaches one of a name, not one of a pronoun or of a name inside a `gl-` word. Put `-ln` on a name root, on `/z/`, `/d/`, `/b/`, `/x/` or `/y/` (`dazozoln`). Spellings: `zuweln`, `zawaln`, `zayaln`, `zeyeln`, `zaleln`, `glazozoln`; parser: `nameInstanceSlot`. Row `nameInstanceSlot`.
+- **open:** **-ln** names one thing that fills a role, and these slots take no participant. Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`). Spellings: `gazozoln`, `vazozoln`, `hazozoln`, `wazozoln`, `thazozoln`; parser: `nameInstanceSlot`. Row `reserved.nameInstanceSlot`.
+<!-- /generated -->
+
 - **open:** **-ln** on `/ɡ/` / `/v/` / `/h/` / `/w/` / `/th/` (`gazozoln`, `vazozoln`). **-ln** names one thing that fills a role, and these slots take no participant. Parser: `nameInstanceSlot`.
 
 ## Holder seams
@@ -426,6 +431,16 @@ Source: [clause.md](/clause)
 
 <!-- generated:unassigned-rows residue -->
 - **closed ([D-76](design-decisions.md)):** NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`). Spellings: `zazozon helom vowurol.`, `zazozon helol vowurol.`, `zazozon helor vowurol.`; parser: `retiredNotYet`. Row `retiredNotYet`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows clause -->
+- **closed ([D-22](design-decisions.md)):** Put the relation word in `/ɡ/`, `/h/` or `/th/` right before it (`hewem blazozon`), or write the recipient as a plain `/b/` (`balazun`). Spellings: `zazozon varal blazozon.`, `zodozel blazozon vowurol.`, `zodozel dogozel blazozon vayebel.`, `zodozel vowurol blazozon.`, `zodozel welazem blazozon vowurol.`; parser: `blNoHost`. Row `reserved.blAfterRole`.
+- **open:** It completes the word before it, and that word names no relation. The recipient is a plain `/b/` (`balazun`). Spellings: `blazozon zodozel vowurol.`, `zazozon daral varal balazun blodozel.`, `blazozon.`; parser: `blNoHost`. Row `reserved.blNoHost`.
+- **open:** Every item of the hosted slot takes `bl-`. Write each item with `bl-` (`hazam blodahal blozedel bal`). Spellings: `hazam blodahal bozedel bal`, `zazozon hazam blodahal bozedel bal vowurol.`, `zazozon hewem blodozel bogozel bal vezuvel.`; parser: `blListItem`. Row `blListItem`.
+- **open:** No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host. Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain. Spellings: `zlodozel vowurol.`, `zodozel dlogozel vayebel.`, `zodozel vlowurol.`, `zodozel hlodurom vowurol.`, `thlevemem zodozel vowurol.`, `zodozel wlelazem gonumul vowurol.`; parser: no word. Row `reserved.leanL`.
+- **open:** `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective. Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`). Spellings: `zodozel welazem dogozel vayebel.`, `zodozel welazem vowurol.`, `zazozon daral varal welazem balazun.`, `zazozon wewom vowurol.`, `zazozon zol wrodol.`, `zazozon wamezem vowurol.`; parser: `wNoHost`. Row `wNoHost`.
+- **open:** A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first. To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`). Spellings: `gonumul zodozel vowurol.`, `yel gonumul zodozel vowurol.`; parser: `predicateBeforeNoun`. Row `predicateBeforeNoun`.
+- **open:** A `gl-` adjective with no noun after it: it describes the next noun, and there is none. An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`). Spellings: `zazozon globulol.`, `zazozon dedavol globulol vayebel.`, `zodozel glonumul.`; parser: `glNoNoun`. Row `glNoNoun`.
 <!-- /generated -->
 
 - **open:** a `gl-` adjective with no noun after it (`zazozon globulol.`, `zazozon dedavol globulol vayebel.`). It describes the next noun, and there is none; an adjective on the noun before it is a plain `/ɡ/` word. Parser: `glNoNoun`.
