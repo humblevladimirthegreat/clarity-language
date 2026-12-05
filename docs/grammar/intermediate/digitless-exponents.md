@@ -177,7 +177,7 @@ form exponent = (no English: a parser set member) | no job | set parser.NUMBER_F
 form decimal = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
   slot: root exponent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents
+  also cites: digitless-exponents.md#exponents, generations.md#generation-counting
   accept: zogozelx g+5e3,860 vuzuvem.
   reject: zazozon grawageyal vayebel.
 row number.decimal | word | allowed
