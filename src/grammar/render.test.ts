@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { atString, BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
+import { atString, BLOCK_END, BLOCK_START, countString, failureString, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
 import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -294,5 +294,16 @@ describe("grammar partner render", () => {
     const except = [{ host: { kind: "hook" as const, root: "u", endings: ["l" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
+  });
+});
+
+describe("grammar count and failure render", () => {
+  it("prints a count's when slot and a failed parse's pattern", () => {
+    assert.equal(
+      countString({ slot: { unit: ["np"] }, max: 1, scope: "clause", when: { unit: ["h"] } }),
+      "0 to 1 of unit np in clause (when unit h)",
+    );
+    assert.equal(failureString({ at: ["Joiner"], before: [{ tokens: ["Np"] }, { tokens: ["Vp"], not: true, many: true }] }), "at Joiner after Np, !Vp…");
+    assert.equal(failureString({ depth: "open" }), "depth open");
   });
 });

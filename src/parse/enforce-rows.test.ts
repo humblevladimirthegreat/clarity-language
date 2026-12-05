@@ -318,7 +318,7 @@ describe("enforce-rows: the unit positions", () => {
 
   it("does not run a row at a unit position that still names a predicate: its site's code runs it", () => {
     const named = rows.filter((row) => row.predicate && (row.at ?? []).some((p) => UNIT_POSITIONS.includes(p)));
-    assert.equal(named.length, 14);
+    assert.equal(named.length, 11);
     for (const position of UNIT_POSITIONS) {
       assert.ok(SITED_POSITIONS.includes(position), position);
       for (const row of named.filter((r) => r.at!.includes(position))) {

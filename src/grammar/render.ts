@@ -32,6 +32,8 @@ import type {
   AtPosition,
   ConstructionRow,
   Count,
+  FailurePattern,
+  FailureToken,
   FamilyRow,
   GrammarFile,
   MemberEnglish,
@@ -162,7 +164,17 @@ export function partnerString(p: Partner): string {
 /** A count as one string: `0 to 1 of * perRole in unitList`. */
 export function countString(c: Count): string {
   const range = c.max === undefined ? `${c.min ?? 0} or more` : `${c.min ?? 0} to ${c.max}`;
-  return `${range} of ${slotString(c.slot)}${c.key ? ` ${c.key}` : ""} in ${c.scope}`;
+  return `${range} of ${slotString(c.slot)}${c.key ? ` ${c.key}` : ""} in ${c.scope}${c.when ? ` (when ${slotString(c.when)})` : ""}`;
+}
+
+/** A failed parse's token pattern as one string: `at Joiner after Np, !Vp…`, `depth open` (`ConstructionRow.onFailure`). */
+export function failureString(f: FailurePattern): string {
+  const token = (t: FailureToken) => `${t.not ? "!" : ""}${t.tokens?.join("|") ?? "any"}${t.many ? "…" : ""}`;
+  const parts: string[] = [];
+  if (f.at) parts.push(`at ${f.at.join("|")}`);
+  if (f.before?.length) parts.push(`after ${f.before.map(token).join(", ")}`);
+  if (f.depth) parts.push(`depth ${f.depth}`);
+  return parts.join(" ");
 }
 
 /**
@@ -282,6 +294,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));
+  fact("on failure", row.onFailure && failureString(row.onFailure));
   fact("reach", row.reach);
   fact("bind", row.bind && [row.bind.kind, row.bind.state].filter(Boolean).join(" "));
   fact("reads", row.reads && readsString(row.reads));
