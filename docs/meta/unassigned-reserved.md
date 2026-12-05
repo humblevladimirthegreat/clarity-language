@@ -538,10 +538,6 @@ Source: [clause.md](/clause)
 
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
-- **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
-- **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
-- **closed (D-67):** a same-role form of any other relation (`zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`). The list is the four words of D-66. Parser: `citationInClause`.
-- **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
 
 ## Vowel series and tone marks
 
