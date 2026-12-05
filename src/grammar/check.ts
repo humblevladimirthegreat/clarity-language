@@ -29,6 +29,7 @@ import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import {
+  ACT_AGREES,
   BIND_KINDS,
   BIND_STATES,
   COUNT_KEYS,
@@ -379,6 +380,7 @@ function checkFields(row: ConstructionRow, add: Add): void {
   for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList, field);
   if (row.bind) checkBind(row, inList, field);
   if (row.onFailure) checkFailure(row, field);
+  if (row.whenAct) checkAct(row, inList, field);
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
   if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
@@ -410,6 +412,20 @@ function checkBind(row: ConstructionRow, inList: InList, field: (message: string
   if (row.shape !== "reach" && row.shape !== "predicate") field(`bind goes on a reach or predicate row, not shape ${row.shape}`);
   if (row.predicate !== undefined) field("bind goes on a row with no predicate: the reader reads the condition, not the code");
   if (!row.rejection) field("bind goes on a row with a rejection: the reader raises it");
+}
+
+/**
+ * A row's `whenAct`: it names something, its slots read a word (an act word is no unit), and `agree` is in its list.
+ */
+function checkAct(row: ConstructionRow, inList: InList, field: (message: string) => void): void {
+  const { act, notAct, inner, agree } = row.whenAct!;
+  if (act === undefined && notAct === undefined && inner === undefined && agree === undefined) field("whenAct names no act, notAct, inner or agree");
+  for (const [name, slot] of [["act", act], ["notAct", notAct], ["inner", inner]] as const) {
+    if (!slot) continue;
+    checkSlot(slot, `whenAct ${name}`, inList, field);
+    if (slot.unit !== undefined || slot.hosts !== undefined) field(`whenAct ${name} reads an act word, not a unit: no unit or hosts`);
+  }
+  if (agree !== undefined) inList(ACT_AGREES, "ACT_AGREES", "whenAct agree", agree);
 }
 
 /** The token names a failed parse's pattern may give: every token type of the lexer and the context pass (tokens.ts). */

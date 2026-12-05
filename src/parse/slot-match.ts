@@ -53,6 +53,8 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   // A stand-in's vowel is its join series (`a` in `darl`).
   "parser.STAND_IN_CONSTRUCTIONS": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.TIME_HOOKS": hookForm,
+  // The directive act words are whole words (`yol`, `yum`): an act word's spelling, as `whenAct` reads it (enforce-act.ts).
+  "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === "y" ? word.raw : undefined),
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
   "overlay.ability": overlayForm,
   "overlay.clauseHinge": overlayForm,

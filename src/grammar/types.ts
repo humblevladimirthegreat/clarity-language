@@ -358,6 +358,30 @@ export type FailurePattern = {
   depth?: "below" | "open";
 };
 
+/**
+ * How two stacked act words agree (`ActCondition.agree`): `word`, the same act word twice (`yul yul`, `stackKind`'s
+ * emphasis); `series`, the same join series, the endings aside (`yol yom`, `yal yam`).
+ */
+export const ACT_AGREES = ["word", "series"] as const;
+export type ActAgree = (typeof ACT_AGREES)[number];
+
+/**
+ * A condition on a turn's act words (`ConstructionRow.whenAct`, enforce-act.ts), read over the utterance's left edge:
+ * the act word is the outer of two stacked act words or the only one (`actWord`, src/parse/series.ts), and the inner
+ * one is how the turn sounds. Every field given must hold; the slots read the act word as a word (`root` is its join
+ * series: `o` in `yol`).
+ */
+export type ActCondition = {
+  /** The act word is one this slot picks out (`{ set: "parser.DIRECTIVE_ACTS" }`); a turn with no act word never matches. */
+  act?: Slot;
+  /** The act word is none this slot picks out (`{ roots: ["e"], endings: ["l", "m"] }`: `yel`, `yem`); a turn with no act word matches. */
+  notAct?: Slot;
+  /** The inner of two stacked act words is one this slot picks out (`{}`: any); a turn with one act word or none never matches. */
+  inner?: Slot;
+  /** The two stacked act words agree so ({@link ACT_AGREES}); a turn with one act word or none never matches. */
+  agree?: ActAgree;
+};
+
 /** What holds at one of a row's positions only (`ConstructionRow.atOnly`). */
 export type AtPosition = {
   /** The row's word may stand here several times in a row: at most `max` (omit `max` for no bound). Without `run`, once. */
@@ -552,6 +576,11 @@ export type ConstructionRow = {
    * matches. The caller gives the rows in its order, and the first that matches wins.
    */
   onFailure?: FailurePattern;
+  /**
+   * A condition on the utterance's act words (enforce-act.ts): the rule holds, or the reading applies, only in a turn
+   * whose act word is as the condition says (`{ act: { set: "parser.DIRECTIVE_ACTS" } }`: a command, request or prohibition).
+   */
+  whenAct?: ActCondition;
   /** A named test that stays code (shape `predicate`, or a condition no field holds). */
   predicate?: FnName;
   reads?: Reads;

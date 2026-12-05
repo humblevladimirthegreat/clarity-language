@@ -353,6 +353,17 @@ describe("grammar row fields", () => {
     assert.deepEqual(failing({ at: ["Period"] }, { predicate: "diagnoseParseError" }), ["onFailure goes on a row with no predicate: the reader reads the pattern, not the code"]);
   });
 
+  it("reads whenAct: it names something, its slots read a word, and agree is in ACT_AGREES", () => {
+    const acting = (whenAct: object) => fieldsOf({ ...partner, whenAct } as ConstructionRow);
+    assert.deepEqual(acting({ act: { set: "parser.DIRECTIVE_ACTS" } }), []);
+    assert.deepEqual(acting({ act: { letters: ["y"] }, notAct: { roots: ["a", "e", "u"] } }), []);
+    assert.deepEqual(acting({ inner: {}, agree: "word" }), []);
+    assert.deepEqual(acting({}), ["whenAct names no act, notAct, inner or agree"]);
+    assert.deepEqual(acting({ inner: {}, agree: "ending" }), ["whenAct agree ending is not in ACT_AGREES"]);
+    assert.deepEqual(acting({ act: { unit: ["np"] } }), ["whenAct act reads an act word, not a unit: no unit or hosts"]);
+    assert.deepEqual(acting({ notAct: { roots: [] } }), ["whenAct notAct roots names no root; omit it"]);
+  });
+
   it("reads a count's when as a slot that names something", () => {
     const counted = (when: object) => fieldsOf({ ...partner, count: { slot: { unit: ["h"] }, min: 1, scope: "clause", when } } as ConstructionRow);
     assert.deepEqual(counted({ unit: ["np"], letters: ["z"] }), []);
