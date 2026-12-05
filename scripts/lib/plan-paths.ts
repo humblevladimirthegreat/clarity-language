@@ -36,6 +36,19 @@ export const RUN_STATE_DIR = "docs/plans/run-state";
 /** Queue files, `<QUEUES_DIR>/<name>.json`. */
 export const QUEUES_DIR = "docs/plans/queues";
 
+/** The folder that holds the backlog: ideas, epics, rejected files, the queue and stories. */
+export const BACKLOG_ROOT = "docs/backlog/";
+/** An epic with a user decision open. */
+export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
+/** An epic with no user decision open. */
+export const EPICS_READY_DIR = "docs/backlog/epics/ready";
+/** Epic folders, in the order `epicFile` tries them. */
+export const EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
+/** The product backlog's settings and standing requests. */
+export const BACKLOG_QUEUE_FILE = "docs/backlog/queue.json";
+/** Stories, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
+export const STORIES_DIR = "docs/backlog/stories";
+
 /** The folder that holds ideas, proposals and rejected files. */
 export const PROPOSALS_ROOT = "docs/proposals/";
 /** The folder that holds plans, their run state and queues. */
@@ -69,6 +82,25 @@ export function proposalFile(root: string, name: string): string | null {
     if (existsSync(file)) return file;
   }
   return null;
+}
+
+/** The epic `name` (with or without `.md`) in the checkout at `root`: ready first, then refining; null when neither has it. */
+export function epicFile(root: string, name: string): string | null {
+  for (const dir of EPIC_DIRS) {
+    const file = join(root, dir, md(name));
+    if (existsSync(file)) return file;
+  }
+  return null;
+}
+
+/** The story file of `id`. */
+export function storyFile(root: string, id: string): string {
+  return join(root, STORIES_DIR, `${id}.md`);
+}
+
+/** The execution-state file of story `id`, beside its story file. */
+export function storyStateFile(root: string, id: string): string {
+  return join(root, STORIES_DIR, `${id}.state.json`);
 }
 
 /** The run-state folder of plan `name` (without `.md`). */

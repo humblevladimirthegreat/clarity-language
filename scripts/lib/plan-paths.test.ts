@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, PROPOSALS_DRAFT_DIR, proposalFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir } from "./plan-paths.ts";
+import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, PROPOSALS_DRAFT_DIR, proposalFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -35,6 +35,21 @@ describe("plan-paths", () => {
     const r = checkout([`${PROPOSALS_DRAFT_DIR}/p.md`]);
     assert.equal(proposalFile(r, "p"), join(r, PROPOSALS_DRAFT_DIR, "p.md"));
     assert.equal(proposalFile(r, "q"), null);
+  });
+
+  it("finds an epic in ready before refining, with or without .md", () => {
+    const r = checkout([`${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
+    assert.deepEqual([...EPIC_DIRS], [EPICS_READY_DIR, EPICS_REFINING_DIR]);
+    assert.equal(epicFile(r, "e"), join(r, EPICS_READY_DIR, "e.md"));
+    assert.equal(epicFile(r, "f.md"), join(r, EPICS_REFINING_DIR, "f.md"));
+    assert.equal(epicFile(r, "g"), null);
+  });
+
+  it("names story, story state and backlog queue files", () => {
+    assert.equal(storyFile("/r", "s"), join("/r", STORIES_DIR, "s.md"));
+    assert.equal(storyStateFile("/r", "s"), join("/r", STORIES_DIR, "s.state.json"));
+    assert.equal(STORIES_DIR, "docs/backlog/stories");
+    assert.equal(BACKLOG_QUEUE_FILE, "docs/backlog/queue.json");
   });
 
   it("names run state and queue files", () => {
