@@ -73,6 +73,8 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.a | word | allowed
   slot: root a {parser.JOIN_SERIES}
   reads: structure | key joinSeries:a
+  solve: fn Translator.members
+  solve: fn Translator.verbJoin
   also cites: joins.md#and-lists-a, joins.md#standalone-phrase
   accept: zodozel zogozel zal vowurol.
 row sentence.zCoord.zCoordPart | placement | allowed
@@ -437,6 +439,11 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.u | word | allowed
   slot: root u {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:u
+  solve: fn Translator.body
+  solve: fn Translator.body
+  solve: takes joinSeries:u:standalone | no rule of its own
+  solve: fn hinge
+  solve: fn Translator.body
   also cites: joins.md#negation-u, joins.md#negation-u
   accept: zazozon gamahum gul.
 row sentence.gJoinClose.JoinG | word | allowed
@@ -507,11 +514,14 @@ form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
+  solve: fn Translator.firstMention
   also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes
   accept: zalazun dogozel vayebel.
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
+  solve: fn Translator.body
+  solve: fn Translator.body
   accept: zual
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -614,6 +624,7 @@ form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.o | word | allowed
   slot: root o {parser.JOIN_SERIES}
   reads: structure | key joinSeries:o
+  solve: fn Translator.ranked
   accept: zedudal zogudal zol
 -->
 
@@ -838,6 +849,7 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
   reads: structure | key unit:clauseCoord
+  solve: fn clauseSequence
   also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xam zalazun veruvol.
 row sentence.clauseItem.standIn | placement | allowed

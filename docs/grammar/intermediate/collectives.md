@@ -115,6 +115,7 @@ row shared.collective | partner | allowed
   at: afterListJoin
   reads: link | key shared:collective
   predicate: classifySharedRole (kept as code)
+  solve: fn Translator.asOne
   also cites: collectives.md#adjectives-g, collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
 -->

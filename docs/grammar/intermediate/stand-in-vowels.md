@@ -234,6 +234,7 @@ form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTR
 row word.reading.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack
+  solve: fn Translator.term
   also cites: stand-in-vowels.md#stand-in-back
   accept: zalazun vehohel. zazozon vezuyol darth.
 row word.ending.rth | word | allowed

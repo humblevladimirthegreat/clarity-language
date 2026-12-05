@@ -156,6 +156,8 @@ row reading.feelingLandmark | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingLandmark
   predicate: addFeelingHost (kept as code)
+  solve: takes slot:th | no rule of its own
+  solve: takes slot:th, xFamily:holder | no rule of its own
   also cites: how-you-feel.md#urge-landmark
   accept: thunathulem blazozon.
 -->

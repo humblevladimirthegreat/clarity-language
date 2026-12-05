@@ -253,6 +253,7 @@ row sentence.hookUnit.Hook | placement | allowed
   at: afterJoin (run), afterLinker (run; when after b [forbidden, adjacent])
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
+  solve: fn clauseSequence
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
 row sentence.hookUnit.SecondHook | placement | allowed

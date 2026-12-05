@@ -37,6 +37,8 @@ family occasion | seat body | order text | forms lexReading:restrictor/clause, l
   boundary: outerFrames
 row word.reading.restrictor | word | allowed
   reads: frame:occasion | family occasion | reach clause | key lexReading:restrictor
+  solve: fn Translator.body
+  solve: fn Translator.body
   also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w
   accept: zazozon vowurol herulal hal.
 row restrictor.onlyWhen | word | allowed

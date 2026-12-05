@@ -54,6 +54,9 @@ form thaber = INTUITION.weak | no job | set overlay.evidential
 row overlay.evidential.th | word | allowed | each member of overlay.evidential
   slot: th {overlay.evidential}
   reads: frame:stance | family stance | reach clause | key overlay:evidential:th
+  solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
+  solve: fn groundsOf
+  solve: takes overlay:evidential:th | no rule of its own
   also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one
   accept: zazozon th{member} vowurol.
 row retiredChannelRoot | word | closed | rejects retiredChannelRoot

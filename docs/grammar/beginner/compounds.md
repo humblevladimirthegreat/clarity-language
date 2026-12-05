@@ -32,6 +32,7 @@ row word.family.x | word | allowed
 row word.xFamily.compound | word | allowed
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x? ROOT:* x:* ROOT:* ((x:* ROOT:*))* ending:* plural:*?
   reads: label | key xFamily:compound
+  solve: fn Translator.finish
   also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word
   accept: zazozon dodozexohahal vayebel.
   reject: zuwedalxubudal

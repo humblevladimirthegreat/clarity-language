@@ -27,6 +27,7 @@ form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.oe | word | allowed
   slot: root oe {parser.JOIN_SERIES}
   reads: structure | key joinSeries:oe
+  solve: fn Translator.ranked
   also cites: rank-joins.md#rank-joins
   accept: zazozon zalazun zoel gamahum.
 -->
@@ -79,6 +80,7 @@ row joinSeries.uo | word | allowed
 row joinSeries.ue | word | allowed
   slot: root ue {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:ue
+  solve: fn Translator.body
   also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
   accept: zedudal zogudal zuel
   reject: zedudal zogudal zuer (stackedJoinResume)

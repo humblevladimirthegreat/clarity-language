@@ -209,6 +209,7 @@ row token.force | word | allowed
 row force.a | word | allowed
   slot: root a {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
+  solve: takes edge:force | no rule of its own
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yal zodozel vowurol.
 row force.e | word | allowed

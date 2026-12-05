@@ -51,6 +51,7 @@ row scope.joinSeries.u.kind | partner | allowed
   slot: root u -l
   partner: after g [required, adjacent]
   reads: frame:binder | family binder | reach clause | key joinSeries:u:kind
+  solve: fn Translator.body
   accept: zul gogozel vehohel.
 -->
 

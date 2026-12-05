@@ -36,6 +36,7 @@ row ask.none | predicate | allowed
 row force.soft | word | allowed
   slot: y act -m
   reads: frame:force | key edge:force
+  solve: fn hits
   accept: yem zazozon vowurol.
 row reading.bareQuestion | placement | allowed
   template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m) body:…{0,0}
@@ -113,6 +114,7 @@ row reading.blankAnswer | placement | allowed
   template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
   at: turn
   reads: structure | key reading:blankAnswer
+  solve: fn fill
   also cites: questions.md#fill-ask, questions.md#fill-all
   accept: yel zar dar vayebel. zazozon dodozel.
 row citationInClause | predicate | closed | rejects citationInClause
@@ -350,6 +352,8 @@ row sentence.leftEdge.Polar | placement | allowed
 row token.polar | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   reads: link | key edge:polar
+  solve: fn talkRules
+  solve: takes edge:polar | no rule of its own
   also cites: questions.md#polar-particle
   accept: yaol.
 row polar.starter | word | allowed

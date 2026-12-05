@@ -77,6 +77,7 @@ form theyul = NOTIONAL-rehearse | no job | set overlay.notional
 row overlay.notional.th | word | allowed | each member of overlay.notional
   slot: th {overlay.notional}
   reads: frame:notional | family notional | reach clause | key overlay:notional:th
+  solve: fn wrapOf
   also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one
   accept: zahelan th{member} vozuyel.
   reject: zazozon vowurol uom th{member}. (zoneKind)

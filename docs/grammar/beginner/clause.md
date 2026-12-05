@@ -36,6 +36,7 @@ row sentence.unit.unit | placement | allowed
 row sentence.unit.vpCoord | placement | allowed
   template: [clause] verb:v
   reads: structure | key unit:vp
+  solve: fn Translator.body
   accept: zodozel vowurol.
 row sentence.vpCoordPart.V | placement | allowed
   template: [clause] verb:v

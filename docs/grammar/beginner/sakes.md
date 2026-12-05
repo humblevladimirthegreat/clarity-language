@@ -91,6 +91,7 @@ form stance.a = (no English: a parser set member) | no job | set parser.SAKE_FEA
 form ending.a.m = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
   slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  solve: fn sakeRow
   accept: zohahal guwatham.
 row sake.ending.a.m | word | allowed
   slot: root ending.a.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
@@ -274,6 +275,7 @@ row word.xFamily.sake | word | allowed
 row word.reading.sake | word | allowed
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key lexReading:sake
+  solve: fn motiveRow
   also cites: sakes.md#sake-inventory, sakes.md#personal-possession
   accept: zazozon vezuyol thuwatham.
 row overlay.sake.th | word | allowed | each member of overlay.sake

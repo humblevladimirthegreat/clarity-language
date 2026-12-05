@@ -116,6 +116,7 @@ form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTR
 row standIn.e.blank | word | allowed
   slot: root e {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
+  solve: fn reportedQuestion
   also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent
   accept: zazozon vanam derl zar vowurol.
 -->
@@ -187,11 +188,13 @@ form ezem = (no English) | no job | no inventory row
 row overlay.ahum.th | word | allowed
   slot: th root ahum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn nounCondition
   also cites: dependents.md#hinges
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
 row overlay.ezem.th | word | allowed
   slot: th root ezem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn although
   also cites: dependents.md#hinges
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
 row overlay.ovam.th | word | allowed
@@ -206,6 +209,7 @@ row overlay.ezem.h | word | allowed
 row overlay.erom.h | word | allowed
   slot: h root erom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
+  solve: fn duringRules
   also cites: dependents.md#time-hinges
   accept: zazozon vozuyel herom blarl zalazun vowurol.
 row overlay.arum.h | word | allowed

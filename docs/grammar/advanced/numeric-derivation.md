@@ -37,6 +37,7 @@ row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
   reads: label | key xFamily:numeric
+  solve: fn prefixedKind
   accept: zrawaxolamal vayebel.
   reject: zragexal vayebel.
 row numeric.approx | word | allowed

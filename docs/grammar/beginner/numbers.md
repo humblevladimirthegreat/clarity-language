@@ -25,6 +25,7 @@ form marker.scalarPos = (no English: a parser set member) | no job | set parser.
 row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
+  solve: fn Translator.finish
   also cites: numbers.md#counts, numbers.md#ordinals
   accept: zalazun dragel vayebel.
 row number.marker.scalarPos | word | allowed

@@ -34,11 +34,14 @@ form thohem / gohem = if | no job | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
   slot: th root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn hinge
+  solve: fn hinge
   also cites: causation.md#if, causation.md#if
   accept: zazozon vowurol thohem blerulal.
 row overlay.ohem.g | word | allowed
   slot: g root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  solve: fn nounHinge
   accept: zerulal gohem blugalal.
 -->
 
@@ -131,6 +134,7 @@ form thewum = iff | no job | set overlay.clauseHinge
 row overlay.ebem.th | word | allowed
   slot: th root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn hinge
   accept: zazozon vowurol thebem blerulal.
 row overlay.ebem.g | word | allowed
   slot: g root ebem {overlay.clauseHinge}
@@ -140,6 +144,7 @@ row overlay.ebem.g | word | allowed
 row overlay.ewum.th | word | allowed
   slot: th root ewum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn hinge
   accept: zazozon vowurol thewum blerulal.
 -->
 

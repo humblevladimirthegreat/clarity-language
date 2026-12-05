@@ -202,6 +202,7 @@ form ue = (no English) | no job | no inventory row
 row hookJob.resume | word | allowed
   slot: {parser.POINT_BACK_HOOKS} job resume
   reads: link | edge hookJob:resume
+  solve: fn resumedDetails
   also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
   accept: zazozon vehohel el bohahal. zalazun vehohel er.
 row hook.aer | word | allowed

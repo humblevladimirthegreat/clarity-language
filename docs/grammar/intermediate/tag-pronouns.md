@@ -39,6 +39,7 @@ row token.tagAssign | placement | allowed
 row sentence.npPackage.tag | placement | allowed
   template: [clause] phrase:z|d|b tag:z|d|b
   reads: link | key slot:tag
+  solve: takes slot:tag | no rule of its own
   also cites: tag-pronouns.md#naming-with-a-tag
   accept: zodozel zwal vowurol.
 row sentence.npCoordPart.groupTag | placement | allowed
