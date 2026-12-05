@@ -17,6 +17,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ahum" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      solve: {
+        fn: "nounCondition",
+        table: {
+          row: 21,
+          title: "A `bl-` noun as a `/th/` hinge's condition",
+          keys: "`overlay:clause_hinge:th` (frame:hinge)",
+          anchors: "`because-and-iff.md#choosing-a-hinge`",
+          program: "Rows 5 to 7 and 10 with the noun as its kind K, matched as *there is K* (`zazozon vowurol thahum blerulal.`: `holds(erula)`, `holds(cause(erula, owuro(z(azozo))))`)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
@@ -39,6 +49,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ezem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      solve: {
+        fn: "although",
+        table: {
+          row: 59,
+          title: "*Although*",
+          keys: "`overlay:clause_hinge:th` with gloss `although` (`thezem`, frame:hinge, member `although`), alone or under a holder whose seam word is a channel",
+          anchors: "`dependents.md#hinges`, `holder.md#what-the-holder-covers`",
+          program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. A holder right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `holder` × `hinge.although` pair exception) takes only the marker, `holds(view(H, although(Cond, Out)))` with `via`, and `Out` and `Cond` stay your claim. A holder elsewhere in the clause wraps all three, as *Holders* row 1 does. MAY right before `thezem`, *even if* (`thezem thohem`), a denied or universal claim, any other frame beside it, a carried holder and a say word stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go." },
@@ -83,6 +103,16 @@ export const grammar = {
         class: "detail:time",
         classKey: "overlay:clause_hinge:*:while",
         classNote: "time hinge, any PoS. On a clause-level `/h/` time hinge (*while*, *until*, *by*, *before*, *after*), `blarl` that ends its clause outside a dependent takes a `grounds` link, with no frame, to the next sentence (`joins.md`: a stand-in points to the sentence right after it). With no next sentence there is no link: the stand-in has no content and stays unread, not rejected (a speaker can trail off)",
+      },
+      solve: {
+        fn: "duringRules",
+        table: {
+          row: 47,
+          title: "*While*: a time hinge's content, inline or the next sentence",
+          keys: "`overlay:clause_hinge:*:while` (detail:time) with a hosted clause, or its `grounds` link",
+          anchors: "`dependents.md#time-hinges`",
+          program: "Row 1 on the claim without the hinge, row 1 on the content (inline; the next sentence writes its own), and the data `holds(while(E1, E2)) :- on(Id).` (`zazozon vozuyel herom blarl zalazun vowurol.`: `while(ozuye(z(azozo)), owuro(z(alazu)))`), kept apart from `cause`, on a plain claim with no list. The other time hinges' next-sentence link has no row",
+        },
       },
       status: "allowed",
       cite: [

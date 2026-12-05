@@ -16,6 +16,42 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:th", reach: "clause" },
+      solve: [
+        {
+          takes: ["overlay:evidential:th", "lexReading:number:th", "carry:channel"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 30,
+            title: "A channel on your own claim (R4c-8, D8)",
+            keys: "`overlay:evidential:th` (frame:stance), `lexReading:number:th`; the `carriedFrame` link `carry:channel`",
+            anchors: "`evidentiality.md#evidentiality`, `evidentiality.md#carry-forward`",
+            program: "Row 1, with the channel, its `bl-` source and any stance number (`th_N`, `th#N`, `th@+95`, `th-e-`) in `Translation.notes`, when they are the reading's only frames (`zalazun thebam throgel vudurul.`). A later bare sentence the channel carries to is row 1 too, its link used. Not row 19's likelihood: these name sources",
+          },
+        },
+        {
+          fn: "groundsOf",
+          table: {
+            row: 31,
+            title: "Evidence clause: the grounds after `blarl` (R4c decision 6)",
+            keys: "`overlay:evidential:th` with a hosted clause, `lexReading:standIn`",
+            anchors: "`evidentiality.md#evidence-clause`",
+            program: "Row 30 on the claim, row 1 on the grounds, and the data `holds(grounds(E, C)) :- on(Id).` (`zalazun vabuvul theyom blarl zazozon vozumul.`: `grounds(ozumu(z(azozo)), abuvu(z(alazu)))`), kept apart from `cause`. Grounds with a frame, a list or a clause join, a list in the claim, and a channel with no claim stay left",
+          },
+        },
+        {
+          takes: ["overlay:evidential:th"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 53,
+            title: "Another channel inside a holder's view",
+            keys: "`overlay:evidential:th` (frame:stance) that is not the seam word, under `xFamily:holder` whose seam word is a channel",
+            anchors: "`holder.md#what-the-holder-covers`",
+            program: "*Holders* row 1, `holds(view(H, T)) :- on(Id).` with the seam word's `via(Id, Channel)`; the other channel, with its `bl-` source, goes to `Translation.notes`, as row 30's does (`zalazun theyomazozon thugem vudurul.`). The holder's `composesWith` lists `stance.channel` and the seam channel over it is data (`src/grammar/holder.ts`; the slot is `translate-holder.ts`'s). MAY as the seam word, a stance number, grounds after the other channel's `blarl`, and a second such channel stay left",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." },

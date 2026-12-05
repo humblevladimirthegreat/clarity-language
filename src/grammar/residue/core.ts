@@ -59,6 +59,16 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:th", reach: "clause" },
+      solve: {
+        fn: "wrapOf",
+        table: {
+          row: 45,
+          title: "NOTIONAL: an imagined scene, never your claim (R4d decision O-6, decision 4)",
+          keys: "`overlay:notional:th` (frame:notional); the `carriedFrame` link `carry:notional`",
+          anchors: "`notional.md#notional-as-if-framing`",
+          program: "Holders row 1 with one holder per supposition, `notional(Id)`, `Id` the stated NOTIONAL reading's id: `holds(view(notional(Id), T)) :- on(Id).`, never `holds(T)`, the frame and its ending (`theyul`, `theyum`, `theyur`) in `Translation.notes`. A later bare sentence it carries to takes the holder of the reading its `carriedFrame` link points to, the link in the notes (`zazozon theyum vowurol. zazozon vehohel.`: *does Azozon sit?* is unknown). Holders row 4 runs inside each supposition, so its steps follow and clash inside its view (*In the imagined view …*), never with your claims or with another supposition (`zazozon theyum vowurol. zazozon theyum vowurol vul.` has no clash). A question (told by its force frame, which `prepare` passes on as `TranslateOptions.question` before stripping it) under NOTIONAL asks inside the view of the reading its `supposition` link (`link:supposition`) points to, the latest stated NOTIONAL reading in the log, which the reader names as a carried frame's link names its source (`yel zazozon theyum vehohel.` after the pair above is *yes*); with no `supposition` link it keeps its own holder, which nothing holds, and is unknown. MAY, a stance number or a channel of its own beside it stays left; NOTIONAL takes no holder ([holder](../grammar/intermediate/holder.md#naming-a-holder))",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "notional.md#follow-up-endings-notional", quote: "The ending on NOTIONAL says it." },

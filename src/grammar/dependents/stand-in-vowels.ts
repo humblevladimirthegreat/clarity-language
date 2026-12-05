@@ -179,6 +179,16 @@ export const grammar = {
         classKey: "lexReading:standInBack",
         classNote: "`-rth`: points back to the most recent content of its kind (see [links](#links))",
       },
+      solve: {
+        fn: "Translator.term",
+        table: {
+          row: 40,
+          title: "A stand-in pointing back holds that content (R4d-8)",
+          keys: "`lexReading:standInBack` (link) in `/z/`, `/d/`, `/b/` (`darth`, `durth`, `zarth`)",
+          anchors: "`stand-in-vowels.md#stand-in-back`",
+          program: "The reader's `to` is the most recent content of the vowel's kind (`a` a statement, `e` a question, `o` an instruction, `u` *not* / *lest*): an earlier sentence by its act word, or a dependent a stand-in of that vowel fills. The role's term is that reading's claim as a nested clause, `cl(T)`, not asserted, as a forward stand-in's dependent is written; nothing is claimed again (`zalazun vehohel. zazozon vezuyol darth.`: `ezuyo(z(azozo), d(cl(ehohe(z(alazu)))))`)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },

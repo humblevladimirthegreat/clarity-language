@@ -23,10 +23,22 @@ export const grammar = {
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
       // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
       prefer: { preferSlot: "afterRoles", implied: "carried" },
-      solve: {
-        takes: ["xFamily:holder", "carry:holder"],
-        rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      },
+      solve: [
+        {
+          takes: ["xFamily:holder", "carry:holder"],
+          rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+        },
+        {
+          fn: "wrapOf",
+          table: {
+            row: 57,
+            title: "A holder's intention",
+            keys: "an intention frame (row 56) under `xFamily:holder` whose seam word is a channel",
+            anchors: "`holder.md#holder-plans-and-motives`, `want-and-decide.md#whose-intention`",
+            program: "`holds(W(H, T)) :- on(Id).` with the seam word's `via(Id, Channel)`; no `W(T)` of yours and no `holds(T)` (`zazozon thebamazozon thagom vowurol.`: `plan(azozo,owuro(z(azozo)))`). The holder over intention pair is the rule and the seam channel over it data (`src/grammar/holder.ts`). MAY as the seam word, a carried holder, a second intention, any other frame, and a list claim stay left",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         {
