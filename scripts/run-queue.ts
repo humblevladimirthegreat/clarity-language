@@ -1122,7 +1122,7 @@ async function main(): Promise<void> {
     console.error(`run-queue: ${(e as Error).message}`);
     process.exit(2);
   }
-  if (!existsSync(join(REPO_ROOT, BACKLOG_QUEUE_FILE))) {
+  if (args.mode !== "status" && !existsSync(join(REPO_ROOT, BACKLOG_QUEUE_FILE))) {
     console.error(`run-queue: no ${BACKLOG_QUEUE_FILE}`);
     process.exit(2);
   }
