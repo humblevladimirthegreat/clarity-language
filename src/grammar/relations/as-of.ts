@@ -273,7 +273,8 @@ export const grammar = {
 
     // ---- the as-of rejections (no hand entry) ----
     // An as-of word (`ena` or `uno` on a clause hinge) ending `-m` needs its hosted or paired `/b/` right after it.
-    // The site still runs `enforceAsOfWord` (enforce-binding.ts), for an `hUnit`, a `gPackage` word and the `/w/` pair.
+    // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, a `gPackage` word and the
+    // `/w/` pair.
     {
       id: "asOfIntroduceBound",
       shape: "partner",

@@ -224,7 +224,7 @@ export const grammar = {
       reject: [{ text: "zanal gurothazozon.", rejection: "sakeEnding" }],
     },
 
-    // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, `enforceAsOfWord`) ----
+    // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, and the row below) ----
     // The arrow roots (`arrowRoots()`, classify.ts) have no parser set, so the root test stays code.
     {
       id: "labelReachArrow",
@@ -244,7 +244,8 @@ export const grammar = {
         "gewuhothul",
       ],
     },
-    // A landmark lateral (`DIR th e`) needs its bound `/b/` right after it (the site still runs `enforceAsOfWord`).
+    // A landmark lateral (`DIR th e`) needs its bound `/b/` right after it (the bound-word sites of
+    // enforce-structure.ts run this row).
     {
       id: "landmarkLateralBound",
       shape: "partner",

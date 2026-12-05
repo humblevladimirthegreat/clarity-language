@@ -149,8 +149,9 @@ export const grammar = {
 
     // ---- the reservations of unassigned-reserved.md § Number markers on `/w/`, `/th/`, and stacks ----
     {
-      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts): a `/w/` number passes as the blank, the `e-` tail or
-      // a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive (run-state R2, Fields).
+      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts, its count half): a `/w/` number passes as the blank,
+      // the `e-` tail or a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive
+      // (run-state R2, Fields).
       // A label with a code and the blank's `-r` (`wrewar`) has no field apart from the blank `wrer` (run-state R5, Fields).
       id: "number.reserved.degreeCount",
       shape: "predicate",
@@ -176,9 +177,9 @@ export const grammar = {
       ],
     },
     {
-      // The rank half of the same code: `w#1`, a `w#` with digits that is no plain count, and `w#-N`. `w#N` outside a
-      // single-name `zol` / `zuol` frame is `degreePlaceShape` (enforce.ts), the comparatives batch's, and stays in the
-      // hand entry.
+      // The rank half, which the `/w/` number site (enforce-word.ts) runs as this row: `w#1`, a `w#` with digits
+      // that is no plain count, and `w#-N`. `w#N` outside a single-name `zol` / `zuol` frame is `degreePlaceShape`
+      // (enforce.ts), the comparatives batch's, and stays in the hand entry.
       id: "number.reserved.degreeRank",
       shape: "word",
       rejection: "degreeNumber",
@@ -204,8 +205,8 @@ export const grammar = {
       ],
     },
     {
-      // `stanceNumber` (enforceStanceNumber, enforce-word.ts), the minus half: a minus marker with digits. The parser
-      // still raises it in code.
+      // `stanceNumber`, the minus half: a minus marker with digits. The `/th/` number site (enforce-word.ts) runs
+      // this row.
       id: "number.reserved.stanceMinus",
       shape: "word",
       rejection: "stanceNumber",
@@ -221,7 +222,7 @@ export const grammar = {
     },
     {
       // The `th#-` half of `stanceNumber`: any `ruo` number on `/th/`, with digits or without. The slot states it in
-      // full; the parser does not read this row yet (enforceStanceNumber raises it).
+      // full; the `/th/` number site (enforce-word.ts) runs this row.
       id: "number.reserved.stanceFromEnd",
       shape: "word",
       rejection: "stanceNumber",

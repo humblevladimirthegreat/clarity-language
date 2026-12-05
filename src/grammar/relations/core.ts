@@ -112,8 +112,8 @@ export const grammar = {
         { text: "zodozel wewel bladozal gelazem vowurol.", rejection: "blNoHost" },
       ],
     },
-    // A likeness `/w/` word with no bound `/b/` model right after it (the site still runs `enforceLikenessPair`,
-    // enforce-binding.ts, on a `gPackage`).
+    // A likeness `/w/` word with no bound `/b/` model right after it (a `gPackage`'s likeness
+    // site in enforce-structure.ts runs this row).
     {
       id: "likenessIntroduceModel",
       shape: "partner",

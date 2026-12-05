@@ -58,10 +58,10 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- a special value on `#-` (enforceSpecialValueMarker, enforce-word.ts, the free-number site) ----
+    // ---- a special value on `#-` (the free-number site, enforce-word.ts) ----
     {
-      // A digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on `#-`; the parser still
-      // raises it in code (enforceSpecialValueMarker, enforce-word.ts). The slot names no letter, so it also picks out
+      // A digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on `#-`; the free-number site
+      // (enforce-word.ts) runs this row. The slot names no letter, so it also picks out
       // the `/x/` words of the row below, with the same rejection. The kind twin is
       // `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts, enforcePrefixSpecialValueMarker).
       id: "number.reserved.fromEndSpecial",

@@ -83,7 +83,7 @@ export const grammar = {
     // ---- hand depth (evidentiality.md#hand-depth) ----
     {
       // `th#1` as *first-hand*, and a `th#` with digits that is no plain count (`th#2,3`, `th#2e3`, `th#3e`). The
-      // parser still raises it in code (enforceStanceNumber, enforce-word.ts).
+      // `/th/` number site (enforce-word.ts) runs this row.
       id: "handDepth",
       shape: "word",
       rejection: "handDepth",
