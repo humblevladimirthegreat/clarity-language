@@ -401,6 +401,10 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 - **closed ([D-82](design-decisions.md)):** For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`). Spellings: `xarl`, `xorl`, `xerl`, `xurl`, `xarm`, `xorm`, `xerm`, `xurm`; parser: `standInClause`. Row `standInClause`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows causation -->
+- **open:** Two hinges in a row before a stand-in, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*): no page says what such a stack means yet. Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*). Spellings: `zazozon vowurol thahum thebem blarl zalazun vezuvel.`, `zazozon vowurol thohem thahum blarl zalazun vezuvel.`, `zazozon vowurol thebem thohem blarl zalazun vezuvel.`, `zazozon vowurol thohel thahum blarl zalazun vezuvel.`, `zazozon vowurol herol thahum blarl zalazun vezuvel.`, `zazozon vowurol thahum theyom blarl zalazun vezuvel.`; parser: `hingeStack`. Row `hingeStack`.
+<!-- /generated -->
+
 - **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`.
 - **open:** **-x** on a stand-in. A stand-in stands for what a sentence says, which is not a group.
 - **closed (D-64):** a letterless same-role `ovam` (`zazozon ovam vowurol.`). Purpose is `thovam`.
