@@ -30,6 +30,20 @@ export type RefillDue = { due: true; awaiting: number } | { due: false; awaiting
 /** The `kind` of a refill story. */
 export const REFILL_KIND = "refill";
 
+/**
+ * How the commits that may set a story's priority by rule begin (`backlog.md#who-sets-a-priority`): the runner's commit
+ * of a refill story, `refill <id>: written for <epic> [skip-cd]`, and the auditor's, `audit <id>: … [skip-cd]`.
+ */
+export const PRIORITY_COMMIT_PREFIX = { refill: "refill ", audit: "audit " } as const;
+
+/** What the runner's `planned` commit says when it writes a carryover story: `<parent>: planned: …, carryover story written as <id> [skip-cd]`. */
+export const CARRYOVER_COMMIT_NOTE = "carryover story written as ";
+
+/** Whether a commit subject is the runner's carryover or refill commit or an auditor's commit, the AI commits that may set a priority. */
+export function setsPriorityByRule(subject: string): boolean {
+  return Object.values(PRIORITY_COMMIT_PREFIX).some((p) => subject.startsWith(p)) || subject.includes(CARRYOVER_COMMIT_NOTE);
+}
+
 const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+),\s*auto\s+(\d+),\s*review\s+(\d+),\s*back-off\s+(\d+)\s*$/m;
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 

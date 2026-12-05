@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { type Backlog, explainNext, loadBacklog, next, type Story, writeStory, writeStoryState } from "./backlog.ts";
-import { epicKinds, epicStanding, refillDue, refillId, refillPlanText, refillStoryFront } from "./backlog-standing.ts";
+import { epicKinds, epicStanding, refillDue, refillId, refillPlanText, refillStoryFront, setsPriorityByRule } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 
@@ -205,5 +205,14 @@ describe("backlog-standing: the trigger", () => {
       ["opt.md"],
     );
     assert.equal(explainNext(n), ["no story is ready", "epic opt.md (no priority, standing): 0 open, not ready yet"].join("\n"));
+  });
+});
+
+describe("backlog-standing: commits that set a priority by rule", () => {
+  it("knows the refill, audit and carryover commits and no other", () => {
+    assert.equal(setsPriorityByRule("refill optimization-refill-2026-12-05: written for optimization.md [skip-cd]"), true);
+    assert.equal(setsPriorityByRule("audit ledger-foo: passed, priority 0 [skip-cd]"), true);
+    assert.equal(setsPriorityByRule("story-a: planned: 2 phase(s), carryover story written as story-a-rest [skip-cd]"), true);
+    assert.equal(setsPriorityByRule("story-b: set priority 3 [skip-cd]"), false);
   });
 });
