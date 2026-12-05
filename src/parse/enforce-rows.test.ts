@@ -634,9 +634,11 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       assert.equal(raised(() => readScopeRow({ ...memory, partner: { ...memory.partner!, scope: "clause" } }, "clause", words, tables)), "handDepthChannel");
     });
 
-    it("the main clause's site reads no row yet", () => {
+    it("the main clause's entry point reads the restated rows as enforceHandDepthChannel does", () => {
       assert.equal(SITED_SCOPES.includes("mainClause"), true);
-      assert.equal(raised(() => enforceMainClause(units(["thevum", "throdol"]), tables)), undefined);
+      for (const raws of cases) {
+        assert.equal(detail(() => enforceMainClause(units(raws), tables)), detail(() => enforceHandDepthChannel(units(raws))), raws.join(" "));
+      }
     });
   });
 });
