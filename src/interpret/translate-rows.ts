@@ -3,7 +3,7 @@
 import { grammar as discourseHooks } from "../grammar/hooks/discourse.js";
 import { grammar as everyProgram } from "../grammar/every-program.js";
 import { grammar as holder } from "../grammar/knowing/holder.js";
-import { expandRows, sideString } from "../grammar/expand.js";
+import { expandRows, firstSolve, sideString } from "../grammar/expand.js";
 import type { ConstructionRow, FamilyRow, PairException, SolverRule, Wrap as WrapRow } from "../grammar/types.js";
 import { MEMBER_JOBS } from "./read-rows.js";
 
@@ -16,7 +16,7 @@ export type HookAction = "kept" | "withdraw" | "except";
 const HOOK_ROWS: ConstructionRow[] = expandRows(discourseHooks.constructions, MEMBER_JOBS);
 
 function hookAction(row: ConstructionRow): HookAction | undefined {
-  const solve = row.solve;
+  const solve = firstSolve(row);
   if (!solve) return undefined;
   if ("fn" in solve) return solve.fn === "excepted" ? "except" : undefined;
   if (solve.withdraws?.length) return "withdraw";
@@ -64,7 +64,8 @@ function solveRules(rules: SolverRule[] | "noRow" | "data" | undefined, what: st
 }
 
 /** Holders row 1's term, `view(H, T)`: the holder row's one rule. */
-const VIEW = claimed(solveRules(holderRow.solve && "rules" in holderRow.solve ? holderRow.solve.rules : undefined, holderRow.id)[0]!.head);
+const holderSolve = firstSolve(holderRow);
+const VIEW = claimed(solveRules(holderSolve && "rules" in holderSolve ? holderSolve.rules : undefined, holderRow.id)[0]!.head);
 
 /** MAY as its own word under a holder: a term inside the view, `view(H, may(T))` (the pair exception's one rule). */
 const VIEW_MAY = claimed(solveRules(holderPairs.find((p) => sideString(p.over) === "holder" && sideString(p.under) === "stance.may")?.rules, "holder over stance.may")[0]!.head);

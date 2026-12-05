@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
-import { badPlaceholders, checkGrammarFiles, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
+import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
 import { grammar as holder } from "./knowing/holder.js";
-import type { ConstructionRow, FamilyRow, GrammarFile } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, TranslationRow } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -81,6 +81,12 @@ describe("grammar row check", () => {
     const solve = { takes: ["edge:hook"], rules: [{ head: "holds(c(Id), T[X])", body: ["fits(o(Id,Y), T@to)", "q(P1, …k)", "r(T[q])"], kind: "holds" as const }] };
     const { findings } = check({ ...base, solve });
     assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["o(Id,Y)", "T[q]"]);
+  });
+
+  it("checks every entry of a solve list", () => {
+    const rules = (head: string) => ({ takes: ["edge:hook"], rules: [{ head, body: ["on(Id)"], kind: "holds" as const }] });
+    const { findings } = check({ ...base, solve: [rules("holds(T)"), { fn: "excepted", takes: ["edge:hook"] }, rules("holds(T[q])")] });
+    assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["T[q]"]);
   });
 
   it("leaves logic variables and the listed placeholders alone", () => {
@@ -254,6 +260,34 @@ describe("grammar row class fields", () => {
     const noted = (id: string): ConstructionRow => ({ ...base, id, reads: { ...reads, classNote: `${id}'s note` } });
     assert.deepEqual(run([noted("a"), noted("b")]), ["b: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);
     assert.deepEqual(run([noted("a")], [withNote("unit:fixture")]), ["family holder: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);
+  });
+});
+
+describe("grammar row translation table", () => {
+  const table = (row: number, title = `Row ${row}`): TranslationRow => ({ row, title, keys: "`unit:vp`", anchors: "`clause.md#who-acts`", program: "`holds(T) :- on(Id).`" });
+  const solved = (id: string, ...rows: TranslationRow[]): ConstructionRow => ({ ...base, id, solve: rows.map((t) => ({ takes: ["unit:vp"], rules: [], noRule: true as const, table: t })) });
+  const rule = (id: string, t?: TranslationRow): EveryProgramRule => ({ id, rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))"], kind: "clash" }, cite: { anchor: "fixture.md#ends" }, ...(t ? { table: t } : {}) });
+  const run = (constructions: ConstructionRow[], everyProgram: EveryProgramRule[] = []) =>
+    checkTableRows([{ file: "src/grammar/fixture.ts", constructions, everyProgram }]).map((f) => `${f.row}: ${f.message}`);
+
+  it("passes one number per entry, a row with several, and two every-program rules that give one row alike", () => {
+    assert.deepEqual(run([solved("a", table(1), table(2)), { ...base, id: "b", solve: { fn: "excepted", table: table(4) } }], [rule("clash", table(3)), rule("clash.fits", table(3)), rule("widen")]), []);
+  });
+
+  it("reports a number two entries give, on one row, on two rows, or on a row and an every-program rule", () => {
+    assert.deepEqual(run([solved("a", table(1), table(1))]), ["a: table row 1 is given twice: src/grammar/fixture.ts a gives it first"]);
+    assert.deepEqual(run([solved("a", table(1)), solved("b", table(1))]), ["b: table row 1 is given twice: src/grammar/fixture.ts a gives it first"]);
+    assert.deepEqual(run([solved("a", table(3))], [rule("clash", table(3))]), ["clash: table row 3 is given twice: src/grammar/fixture.ts a gives it first"]);
+  });
+
+  it("reports two every-program rules that give one row different cells, and a number that is no whole number from 1", () => {
+    assert.deepEqual(run([], [rule("clash", table(3)), rule("clash.fits", table(3, "A clash"))]), ["clash.fits: table row 3: title differ from src/grammar/fixture.ts clash, which gives the row too"]);
+    assert.deepEqual(run([solved("a", table(0), table(2.5))]), ["a: table row 0 is not a whole number from 1", "a: table row 2.5 is not a whole number from 1"]);
+  });
+
+  it("reads a set row once, as written", () => {
+    const set: ConstructionRow = { ...solved("turn", table(5)), slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
+    assert.deepEqual(run([set]), []);
   });
 });
 

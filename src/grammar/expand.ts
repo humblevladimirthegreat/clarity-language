@@ -3,7 +3,7 @@
 // the parser's and the reader's loaders are in the browser bundle. A member's job comes in as an argument, since the
 // job tables are the reader's (`MEMBER_JOBS`, src/interpret/read-rows.ts) and the parser does not read them.
 import { GRAMMAR_SETS } from "./sets.generated.js";
-import type { AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName } from "./types.js";
+import type { AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -80,6 +80,17 @@ export function expandFiles(files: readonly GrammarFile[], jobs: MemberJobs = {}
 export function citesOf(cite: AnchorCites | undefined): AnchorCite[] {
   if (!cite) return [];
   return Array.isArray(cite) ? cite : [cite];
+}
+
+/** A row's solver fields as a list: none, one or several (one per row of the translation table it carries). */
+export function solvesOf(row: { solve?: SolverField | SolverField[] }): SolverField[] {
+  if (!row.solve) return [];
+  return Array.isArray(row.solve) ? row.solve : [row.solve];
+}
+
+/** The solver field the solver reads for a row: its first entry with rules or a function, as when `solve` was one field. */
+export function firstSolve(row: { solve?: SolverField | SolverField[] }): SolverField | undefined {
+  return solvesOf(row).find((s) => "fn" in s || "rules" in s);
 }
 
 /** The anchor of a `decision`, on `design-decisions.md` unless it names its page: `design-decisions.md#id`, `#id` or `id`. */

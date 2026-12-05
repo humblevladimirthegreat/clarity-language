@@ -427,7 +427,8 @@ export type ConstructionRow = {
   keepEnding?: true;
   readsAs?: ReadsAs[];
   prefer?: Preference;
-  solve?: SolverField;
+  /** What the solver writes for the row: one field, or a list when several rows of the translation table sit on it. */
+  solve?: SolverField | SolverField[];
   /** `allowed` or `unruled` on a row for something accepted; `open` or `closed` on a rejection row ({@link RowStatus}). */
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
@@ -475,6 +476,23 @@ export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact"
  */
 export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string };
 
+/**
+ * One row of the translation table (`solver.md#translation-table`): its number and its four other cells, each as the
+ * page has it, character for character, links and backticks included.
+ */
+export type TranslationRow = {
+  /** The `#` cell. */
+  row: number;
+  /** The *Row* cell. */
+  title: string;
+  /** The *Classification row* cell. */
+  keys: string;
+  /** The *Grammar anchor* cell. */
+  anchors: string;
+  /** The *Program* cell. */
+  program: string;
+};
+
 /** What the solver writes for a row: a pattern over reading parts and rule templates, or a kept function. */
 export type SolverField =
   | {
@@ -485,8 +503,16 @@ export type SolverField =
       noRule?: true;
       /** Earlier claims the row withdraws (a retraction). */
       withdraws?: string[];
+      /** The row of the translation table this entry is. */
+      table?: TranslationRow;
     }
-  | { fn: FnName };
+  | {
+      fn: FnName;
+      /** The reading parts the function takes. */
+      takes?: string[];
+      /** The row of the translation table this entry is. */
+      table?: TranslationRow;
+    };
 
 export type WrapKind = "view" | "say" | "mayChoice" | "mayGate" | "mayTerm" | "deny" | "marker" | "bind" | "members" | "mark";
 
@@ -527,7 +553,13 @@ export type PairException = {
 export type FrameRefRow = { family: FrameFamily; member?: FrameMember; seam?: true; ref: FrameRef };
 
 /** A rule of every solver program, belonging to no construction. */
-export type EveryProgramRule = { id: string; rule: SolverRule; cite: AnchorCites };
+export type EveryProgramRule = {
+  id: string;
+  rule: SolverRule;
+  cite: AnchorCites;
+  /** The row of the translation table the rule is; two every-program rules may give one row (row 3, the clashes). */
+  table?: TranslationRow;
+};
 
 /** One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). */
 export type BoundaryCellRow =
