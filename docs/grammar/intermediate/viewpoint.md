@@ -282,10 +282,8 @@ The table sets the patterns side by side. Its third row, with `e` after `th`, is
 <!-- Agent summary: landmark's own front = arrow root + `th` + `e` (in place of a facing person) + ending, landmark in a `bl-` word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e` = label reach `the` on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th` + `e` word always takes a `/b/` landmark. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/roles/core.ts)
-form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
-row labelReachArrow | predicate | allowed | rejects labelReachArrow
-  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  predicate: enforceWord (kept as code)
+row labelReachArrow | word | allowed | rejects labelReachArrow
+  slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
   accept: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound

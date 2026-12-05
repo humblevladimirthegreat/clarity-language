@@ -52,8 +52,7 @@ row labelReachSlot | word | allowed | rejects labelReachSlot
   accept: zalazun gonumuthul.
   reject: zalazun vowurol wowurothul.
 row reserved.labelReachSlot | word | open | rejects labelReachSlot
-  slot: w|th|x|y root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  predicate: enforceWord (kept as code)
+  slot: w|th|x|y
   note: Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the `th` spot is the sake's own stance.
   advice: Put the reach on the content word it labels (`gonumuthul`).
   reject: wowurothul
@@ -216,10 +215,8 @@ On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after 
 #### On a role compound {#reach-role}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/reach.ts)
-form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
-row reserved.labelReachStem | predicate | open | rejects labelReachStem
-  slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS} -n
-  predicate: enforceWord (kept as code)
+row reserved.labelReachStem | word | open | rejects labelReachStem
+  slot: -n left uwe|awa|aya
   note: A special pronoun is neither an event nor a label.
   advice: Put the reach on a content word.
   also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
