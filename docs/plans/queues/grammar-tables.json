@@ -167,7 +167,25 @@
       "id": "grammar-tables-speech-dependents",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The speech moves and dependents families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: speech-moves, firm-soft, more-turn-words, speech-manner, tone-marks, dependents, sentence-linkers, more-hinges, stand-in-vowels, stand-in-roles, nested-dependents.",
-      "status": "todo"
+      "status": "planned",
+      "sessions": [
+        "8a717e77-6d30-41b3-aa4b-dc99ef04e368",
+        "32ac092f-e941-4d5a-9bf0-7e589e3cfd24"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 1
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-compounds-pronouns",
