@@ -994,6 +994,10 @@
         {
           "step": "rebase",
           "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ],
       "phases": [
@@ -1027,8 +1031,8 @@
         }
       ],
       "stop": {
-        "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree",
-        "at": "2026-12-05T18:05:15.235Z"
+        "reason": "git merge --no-ff run/grammar-tables-close refused: error: Your local changes to the following files would be overwritten by merge:\n\tdocs/meta/procedures/conducting.md\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed.",
+        "at": "2026-12-05T18:07:38.296Z"
       }
     },
     {
