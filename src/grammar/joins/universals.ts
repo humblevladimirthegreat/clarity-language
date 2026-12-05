@@ -53,6 +53,7 @@ export const grammar = {
       reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:u:kind" },
       solve: {
         fn: "Translator.body",
+        rules: [{ head: "clash(none(Id))", body: ["holds(isa(X, K))", "on(Id)"], kind: "clash" }],
         table: {
           row: 9,
           title: "*No K* with no verb: the kind is denied",
