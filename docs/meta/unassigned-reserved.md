@@ -263,6 +263,17 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **open:** A special pronoun is neither an event nor a label. Put the reach on a content word. Spellings: `zuwethun gelazem.`, `zuwethun vowurol.`, `zuwethun`; parser: `labelReachStem`. Row `reserved.labelReachStem`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows roles -->
+- **open:** A role compound names a participant or a quality of an event, and these slots take none. Put a role compound on `/z/`, `/d/`, `/b/` or `/ɡ/`, or use the verb itself on `/v/`. Spellings: `zazozon vwuzeduyol.`, `zazozon vowurol wwuzeduyol.`, `zazozon vowurol thwuzeduyol.`, `vwuzeduyol`; parser: `roleCompoundSlot`. Row `reserved.roleCompoundSlot`.
+- **open:** The manner of an event as an adverb is the ordinary `/h/` word, and a person-as-adverb on `/h/` is acting as, which needs a slot part. Use the ordinary `/h/` word (`howurol`). Spellings: `zazozon vowurol hwuhowurol.`, `hwuhowurol`; parser: `roleCompoundSlot`. Row `reserved.contentPartCompound`.
+- **closed ([role reach at the front](design-decisions.md#role-reach-at-the-front)):** Write the reach once, right after `w` (`zwuzeduyol`). Spellings: `zwazuduyethel vezuvel.`, `zwuzuduyethel vezuvel.`; parser: no word. Row `reserved.roleReachAfterStem`.
+- **open:** It is neither an event nor a label. Use the root on `-l` as the stem (`zwuzuwel`). Spellings: `zwuzuwen vezuvel.`, `zwuzuwen`; parser: `roleCompoundStem`. Row `roleCompoundStem`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows intention -->
+- **open:** *Can* belongs to an act or a quality, and a noun, a name, a pronoun, an adverb, a degree, a stance, a topic or a call is none of those. Put *can* in the verb or adjective (`vozuyexal`), or use `hodaxal` on `/h/` or `wodaxam` on `/w/` when no single root names it. Spellings: `zodozexal vowurol.`, `zazozon wowuroxal guzemel vayebel.`, `zazozon dodozexal vayebel.`, `zazozon bodozexal vahuyal.`, `zuwexen vowurol.`, `zazozon howuroxal.`, `zazozon vowurol thowuroxal.`, `xowuroxal zazozon vowurol.`, `yowuroxal zazozon vowurol.`; parser: `abilitySlot`. Row `reserved.abilitySlot`.
+<!-- /generated -->
+
 - **open:** a role compound on `/v/` / `/w/` / `/th/`. A role compound names a participant or a quality of an event, and these slots take none: it fills `/z/` `/d/` `/b/` `/ɡ/`, sets a topic under `/x/`, calls under `/y/`, and on `/h/` takes a slot part for [acting as](/role-parts#acting-as). Parser: `roleCompoundSlot`.
 - **open:** a content-part compound on `/h/` (`hwuhowurol`). The manner of an event as an adverb is the ordinary `/h/` word (`howurol`); a person-as-adverb on `/h/` is acting as, which needs a slot part. Parser: `roleCompoundSlot`.
 - **closed:** **`v`** in a role compound (`zwavowurel`). The event noun is the stem itself (`dowurol`). Parser: no word.
@@ -319,6 +330,10 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 ## Role letter + `w` + vowel + consonant
 
 Source: [roles.md](/role-parts#content-of-the-event)
+
+<!-- generated:unassigned-rows roles -->
+- **open:** Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading. Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`. Spellings: `zweyual vowurol.`, `zazozon veruvol hweral.`; parser: no word. Row `reserved.roleNonPart`.
+<!-- /generated -->
 
 - **open:** role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending (`zweyual`, `hweral`). The part consonants are **`z`** **`d`** **`b`** **`h`** **`g`** **`th`** **`w`** **`y`** **`x`** **`v`**. Parser: no word.
 
@@ -536,6 +551,11 @@ Source: [clause.md](/clause)
 - **open:** No reading yet: **-m** is open and **-l** closed. Spellings: `zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`, `zazozon alan zahelan vowurol.`, `zazozon eror zahelan vowurol.`, `zazozon ewen zalazun vowurol.`; parser: `sameRoleEnding`. Row `reserved.sameRoleEnding`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows intention -->
+- **closed ([D-46](design-decisions.md)):** Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`). Spellings: `zazozon thalom blalazun vowurol.`, `zazozon thagom blalazun vowurol.`, `zazozon thogem blalazun vowurol.`, `zazozon thogem blral vowurol.`, `zazozon thogem blugorum grugel vowurol.`, `zanal thalom blalazun zuol garolem.`, `zanal thagom blalazun zuol garolem.`; parser: `intentionHost`. Row `intentionHost`.
+- **closed ([D-48](design-decisions.md)):** PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder. Spellings: `zazozon hagom vowurol.`, `zazozon hogem vowurol.`, `zazozon hagol vowurol.`, `zazozon hagor vowurol.`, `zazozon hogel vowurol.`, `zazozon hoger vowurol.`; parser: `retiredIntentionRoot`. Row `retiredIntentionRoot`.
+<!-- /generated -->
+
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
 
@@ -547,6 +567,10 @@ Source: [speech-moves.md](/tone-marks#showing-your-tone), [intention.md](/can-an
 - **closed ([D-23](design-decisions.md)):** Write a mark at most twice. Spellings: `!!! zazozon vowurol.`, `zazozon ???dodozel vayebel.`, `! ! zazozon vowurol.`; parser: `toneStack`. Row `toneStack`.
 - **closed ([D-23](design-decisions.md)):** Use one of `! ? % & ;`. Spellings: `~zazozon vowurol.`; parser: no word. Row `reserved.toneTilde`.
 - **open:** A new tone mark (whisper, sarcasm, …): no voice job is left, since `;`, `%` and `?` already cover quiet, sarcasm and hesitation. Use `;`, `%` or `?`: they cover quiet, sarcasm and hesitation. No spelling: the rule rejects a shape. Row `reserved.newToneMark`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows intention -->
+- **open:** Two vowels after ability `x` are not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence, and *can again* is `xa` plus a sentence. Write one ability vowel after `x`, and say *again* or *it depends* in a sentence of its own. Spellings: `zazozon vozuyexual.`, `zazozon vozuyexuam.`, `zazozon gozuyexual.`, `zazozon hodaxual.`; parser: no word. Row `reserved.abilityStackedVowel`.
 <!-- /generated -->
 
 - **open:** stacked vowels after ability **x** (`xua`, …) and after sake **th** as a second stance (`guwathaol`). Not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence (polar `oe` is *decline to answer*), and *can again* is `xa` plus a sentence. Label reach uses those stacks ([predication](/label-seams#reach-stacks)). Stacked feeling urges still come after the horizon letter (`guwathamel`). The parser rejects a stacked sake stance and stacked ability.
