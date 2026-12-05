@@ -143,14 +143,14 @@ export const grammar = {
       accept: ["yalon golowon.", "yalazun guzemel.", "yemel gelazem."],
       reject: [],
     },
-    // `-n` on an act or polar series word (`enforceForcePair`, enforce-structure.ts): the word reads as family
-    // `joinMarker`, and no slot names *a series vowel on `/y/`* (run-state R1, Fields).
+    // `-n` on an act or polar series word, read on each call of the left edge (`enforceForcePair`,
+    // enforce-structure.ts): a `/y/` join word, whose series `parser.JOIN_SERIES` reads, on `-n`.
     {
       id: "turnSeriesCall",
       shape: "word",
       rejection: "turnSeriesCall",
-      slots: [{ letters: ["y"], endings: ["n"] }],
-      predicate: "enforceForcePair",
+      slots: [{ letters: ["y"], endings: ["n"], set: "parser.JOIN_SERIES" }],
+      slotsList: "rejected",
       status: "closed",
       decision: "design-decisions.md#closed-root-endings",
       advice: "On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.",

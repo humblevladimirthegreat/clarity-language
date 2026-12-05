@@ -6,9 +6,10 @@ export const grammar = {
   file: "src/grammar/speech/more-turns.ts",
   constructions: [
     // ---- two act words (more-turn-words.md): `edge:force` twice, with an `order` between the two frames ----
-    // The four split on the series of the two act words, which no field states: `stackKind` (src/parse/series.ts)
-    // gives `emphatic` for the same series, `rhetorical` for outer `a` and inner `e`, `quiz` for outer `e` and inner
-    // `a`, and `stack` for the rest. A slot of `kind: "act"` has no site that reads it, so each act word is a `/y/`.
+    // The four split on the two act words, as `stackKind` (src/parse/series.ts) does: `emphatic` for the same word
+    // twice, `rhetorical` for outer `a` and inner `e`, `quiz` for outer `e` and inner `a`, each a `whenAct`, and
+    // `stack` for the rest, which no field states (run-state R13, Fields). A slot of `kind: "act"` has no site that
+    // reads it, so each act word is a `/y/`.
     {
       id: "sentence.leftEdge.ForceEcho",
       shape: "placement",
@@ -21,7 +22,7 @@ export const grammar = {
           { name: "echo", slot: { letters: ["y"] }, min: 1, max: 1 },
         ],
       },
-      predicate: "stackKind",
+      whenAct: { agree: "word" },
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -75,7 +76,7 @@ export const grammar = {
           { name: "question", slot: { letters: ["y"] }, min: 1, max: 1 },
         ],
       },
-      predicate: "stackKind",
+      whenAct: { act: { roots: ["a"] }, inner: { roots: ["e"] } },
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -98,7 +99,7 @@ export const grammar = {
           { name: "statement", slot: { letters: ["y"] }, min: 1, max: 1 },
         ],
       },
-      predicate: "stackKind",
+      whenAct: { act: { roots: ["e"] }, inner: { roots: ["a"] } },
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [
