@@ -99,7 +99,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 ## The ledger
 <a id="ledger"></a>
 
-[`optimization-ledger.md`](../optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it. The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order below.
+[`optimization-ledger.md`](../optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog also sets (below). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order below.
 
 ### Opportunities
 <a id="ledger-opportunities"></a>
@@ -113,7 +113,9 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Fix size:** | Small, medium or large, and what the fix touches |
 | **Source:** | The tips files that found it, as backtick filenames |
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
-| **Status:** | `open`, `queued`, `dismissed` or `done`. Only the user sets `queued` or `dismissed` |
+| **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
+
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` in the commit that marks the story done. Code sets the line with `npm run -s optimization-ledger -- --set <key> <status>`, or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
 
 ### Entries
 <a id="ledger-entries"></a>
@@ -152,7 +154,8 @@ The user may add `user-applied` entries for fixes they make by hand, so retros w
 
 - `--open` prints one clipped line per entry in `trial`, `deferred` or `regressed`, and per `open` opportunity. Retros watch these.
 - `--opportunities` prints one line per `open` opportunity.
-- `--check` checks the format: unique ids and keys, every field present, a known tier and status, and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
+- `--check` checks the format: unique ids and keys, every field present, a known tier and status (`queued: <story id>` included), and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
+- `--set <key> <status>` sets that opportunity's **Status:** and touches no other line; the words after the key are the status. It refuses an unknown key or status.
 
 ## Opportunities
 <a id="opportunities"></a>

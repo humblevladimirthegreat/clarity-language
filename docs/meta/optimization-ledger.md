@@ -5,8 +5,9 @@ This page records the optimizations applied to the workflow and the opportunitie
 ## Opportunities
 
 <!--
-One opportunity per H3, headed by its cause key. Status is open, queued, dismissed or done; only
-the user sets queued or dismissed. Notified is none until the first notice.
+One opportunity per H3, headed by its cause key. Status is open, queued, queued: <story id>,
+dismissed or done; only the user, or the backlog for a story it wrote, sets queued or dismissed.
+Notified is none until the first notice.
 
 ### <cause key>
 
