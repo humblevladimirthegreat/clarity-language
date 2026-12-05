@@ -529,6 +529,13 @@ Source: [clause.md](/clause)
 - **open:** A lone `/b/` noun with nothing before it (as on a gift tag: *For Azozon.*) has no reading of its own yet: it is rejected as a short reply with no sentence. Spellings: `bazozon.`; parser: `shortReplyNoSentence`. Row `reserved.loneBNoun`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows relations -->
+- **closed ([D-66](design-decisions.md)):** Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`). Spellings: `zazozon abam vowurol.`, `zazozon abam.`, `abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`, `zazozon vowurol xal abam zahelan vowurol.`; parser: `sameRoleSides`. Row `reserved.sameRoleSides`.
+- **closed ([D-66](design-decisions.md)):** A landmark goes on the `/h/` relation (`habam blahelan`). Spellings: `zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`, `zazozon vowurol ewem bahelan.`; parser: `sameRoleExtraNoun`. Row `reserved.sameRoleExtraNoun`.
+- **closed ([D-67](design-decisions.md)):** Spellings: `zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`; parser: `citationInClause`. Row `reserved.sameRoleOtherRelation`.
+- **open:** No reading yet: **-m** is open and **-l** closed. Spellings: `zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`, `zazozon alan zahelan vowurol.`, `zazozon eror zahelan vowurol.`, `zazozon ewen zalazun vowurol.`; parser: `sameRoleEnding`. Row `reserved.sameRoleEnding`.
+<!-- /generated -->
+
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
 - **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
