@@ -9,7 +9,7 @@ Sections named by data:
 - #continue-x-overview: 1 rejection
 - #continue-x: 1 canonical choice
 - #past-a-period: 6 discourse slot cells, 1 canonical choice
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter row, 1 interpreter class, 3 discourse slot cells, 1 canonical choice
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter row, 1 interpreter class, 3 discourse slot cells, 1 canonical choice, 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
 

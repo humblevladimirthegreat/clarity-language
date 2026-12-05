@@ -6,11 +6,14 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #doubled-act: 1 construction home, 1 pair-table rule
-- #stacked-acts: 1 construction home, 1 pair-table rule
-- #rhetorical: 1 construction home, 1 interpreter row, 1 interpreter class, 1 frame key
-- #quiz: 1 construction home
-- #describe-turn-word: 1 construction home, 1 rejection, 1 canonical choice
+- #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
+- #stacked-acts: 1 construction home, 1 pair-table rule, 7 grammar row cites (src/grammar/)
+- #rhetorical: 1 construction home, 1 interpreter row, 1 interpreter class, 1 frame key, 7 grammar row cites (src/grammar/)
+- #quiz: 1 construction home, 2 grammar row cites (src/grammar/)
+- #stacked-questions: 3 grammar row cites (src/grammar/)
+- #command-property: 2 grammar row cites (src/grammar/)
+- #describe-turn-word: 1 construction home, 1 rejection, 1 canonical choice, 5 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
 -->
 

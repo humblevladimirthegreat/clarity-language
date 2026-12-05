@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter row, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 18 grammar row cites (src/grammar/)
+- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 5 grammar row cites (src/grammar/)
 - #negation-u: 4 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
