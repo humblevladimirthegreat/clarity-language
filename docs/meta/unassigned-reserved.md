@@ -323,6 +323,12 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **closed ([D-42](design-decisions.md)):** A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL. Spellings: `zazozon thegem vowurol.`, `zazozon thonom vowurol.`, `zazozon thegel vowurol.`, `zazozon thonor vowurol.`; parser: `retiredChannelRoot`. Row `retiredChannelRoot`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows plurality -->
+- **open:** An adverb, a degree word, or a linker names no group. Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property. Spellings: `zazozon vowurol hurolx.`, `zazozon wowurolx vowurol.`, `xahomx zazozon vowurol.`; parser: `pluralOnPos`. Row `reserved.pluralOnPos`.
+- **closed ([D-37](design-decisions.md)):** Put the group on the holder (`theyomazozonx`), or on the subject. Spellings: `zazozon thomamx vowurol.`; parser: `pluralOnPos`. Row `reserved.pluralStance`.
+- **open:** An interjection addresses no one. Turn the kind into a title in `-n` and call it (`yogozenx`). Spellings: `yogozelx.`, `yogozemx.`; parser: `pluralInterjection`. Row `pluralInterjection`.
+<!-- /generated -->
+
 - **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
 - **closed (D-37):** **-x** on a `/th/` stance word.
 - **open:** **-x** on an interjection (`/y/` **-l** / **-m**). An interjection addresses no one.
