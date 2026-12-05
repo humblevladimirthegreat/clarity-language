@@ -20,6 +20,16 @@ This page shows how one sentence connects to the next. The first section lists w
 ### Continue (`/x/`): overview
 <a id="continue-x"></a>
 <!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence; `xan` / `xun` may also start a sentence, linking it to the one before like a linker (`zazozon vehohel. xan zazozor vowurol.`); `xen` may not (a finished, asserted sentence can't become one of two options: join the clauses in one sentence, `zazozon vowurol xen zazozor veruvol.`). Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/dependents/linkers.ts)
+row choiceJoinOpens | predicate | closed | rejects choiceJoinOpens
+  predicate: enforceResult (kept as code)
+  decision: D-90
+  advice: Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`
+  also cites: sentence-linkers.md#continue-x-overview
+  accept: zazozon vowurol xen zazozor veruvol.
+  reject: zazozon vowurol. xen zazozor veruvol.
+-->
 
 In Beginner, an `/x/` word continued the speech move you had already started, and the ending on a content word said how to take the word's meaning. On an `/x/` word the ending also says what the word does, together with the root. An `/x/` word does one of four things:
 
@@ -152,6 +162,23 @@ row token.linker | word | allowed
   reads: link | key unit:linker
   also cites: speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
+-->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/dependents/linkers.ts)
+row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
+  slot: linker
+  predicate: enforceTokens (kept as code)
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
+  accept: zalazun veruvol. xezem zazozon vowurol.
+  reject: zazozon xezem vowurol.
+row linkerAlone | predicate | open | rejects linkerAlone
+  slot: linker
+  predicate: enforceResult (kept as code)
+  note: A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own.
+  advice: Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`).
+  also cites: sentence-linkers.md#sentence-linkers
+  accept: zalazun veruvol. xevewom.
+  reject: zalazun veruvol. xezem.
 -->
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you choose says how the next claim relates to the last one.

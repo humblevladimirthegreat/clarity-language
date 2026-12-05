@@ -18,6 +18,56 @@ This page adds to what a stand-in word says. In the first section its vowel says
 ### Stand-in vowels (`-rl` / `-rm`) {#stand-in}
 <a id="clause-member"></a>
 <!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers: `-rl` the whole content (locked), `-rm` only the gist or not the only thing (open): `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm` (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` / `xarm` have no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). Inner `/z/` may be left out only when all three hold: the stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told) → the missing subject is that `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). Otherwise write it: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than that `/b/` (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 7 (src/grammar/dependents/stand-in-vowels.ts)
+form a = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form o = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form gohevem / wohevem = UNPICKED | no job | set overlay.unpicked
+row word.ending.rm | word | allowed
+  slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
+  reads: link | key ending:rm
+  also cites: stand-in-vowels.md#stand-in
+  accept: zazozon vezuyol balazun dorm vehohel.
+row standInRole | word | closed | rejects standInRole
+  slot: g {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn
+  decision: D-32
+  advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
+  also cites: stand-in-vowels.md#stand-in-back
+  accept: zazozon vowurol. zalazun vowurol hewem blarth.
+  reject: garl
+row reserved.standInRole.hwth | word | open | rejects standInRole
+  slot: h|w|th {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn
+  note: Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition.
+  advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
+  also cites: stand-in-vowels.md#stand-in-back
+  reject: harth
+row standInClause | word | closed | rejects standInClause
+  slot: x {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
+  decision: D-82
+  advice: For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`).
+  also cites: stand-in-vowels.md#stand-in
+  accept: zazozon vowurol xal zalazun vehohel.
+  reject: xarl
+row standInHostUndo | predicate | allowed | rejects standInHostUndo
+  slot: th ; b root u {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
+  predicate: enforceHostedStandIn (kept as code)
+  also cites: stand-in-vowels.md#stand-in
+  accept: zazozon vowurol thovam blurl zalazun vezuvel.
+  reject: zazozon vowurol thahum blurl zalazun vezuvel.
+row overlay.ohevem.g | word | allowed
+  slot: g {overlay.unpicked}
+  reads: detail:unpicked | key overlay:unpicked:g | attaches to the word
+  also cites: stand-in-vowels.md#stand-in
+  accept: zazozon vezuyol darm gohevem zalazun vehohel.
+row unpickedStandIn | predicate | allowed | rejects unpickedStandIn
+  slot: {overlay.unpicked} ; z|d|b {parser.STAND_IN_CONSTRUCTIONS}
+  predicate: enforceUnpicked (kept as code)
+  also cites: stand-in-vowels.md#stand-in
+  accept: zazozon vezuyol darm gohevem zalazun vehohel.
+  reject: zazozon vezuyol wohevem darm zalazun vehohel.
+-->
 
 In English a dependent clause can report a statement (*that …*), a question (*whether …*), an instruction (*to …*), or something to avoid (*not to …*). Beginner used `darl` / `barl` for *that …* and `derl` for *whether …*. A stand-in's vowel says which of these kinds the next sentence is, with the same four vowels as the [act words](/speech-moves#speech-act-beginner) `yal`, `yol`, `yel` and `yul`: `a` a statement, `o` an instruction, `e` a question, `u` something to avoid. With `o` and `u`, a dependent clause can report an instruction (*tells Alazun to sit*) or a warning (*tells Alazun not to sit*).
 
@@ -175,6 +225,27 @@ A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and t
 
 ### Pointing back (`-rth`) {#stand-in-back}
 <!-- Agent summary: `-rth` on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits. Azozon says so). `-rl` / `-rm` hold a place for the next sentence instead. The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*). The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`. Resume `-r` picks up one word ≠ `-rth` picks up what was said. Inside a quote: only within the quoted words, never what was said before the quote. Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it. After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back. A greeting claims nothing → a hello is skipped; a bare name that answers a question is content. Other role letters: `blarth` after a hinge (*because of that*) or after `hewem` (*like that*), `zarth` as the subject; stand-ins fill `/z/` `/d/` `/b/` only, none on `/ɡ/` `/h/` `/w/` `/th/`. *Such* = whole-stem `-r`; *then* / *so* = a hinge + `blarth`. Order: a hinge with `blarl` stays last → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); a hinge with `blarth` may come first and cover the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/dependents/stand-in-vowels.ts)
+form a = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form o = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+row word.reading.standInBack | word | allowed
+  slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
+  reads: link | key lexReading:standInBack
+  also cites: stand-in-vowels.md#stand-in-back
+  accept: zalazun vehohel. zazozon vezuyol darth.
+row word.ending.rth | word | allowed
+  slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
+  reads: link | key ending:rth
+  accept: zalazun vehohel. zazozon vezuyol darth.
+row standInBack | word | allowed | each member of parser.STAND_IN_CONSTRUCTIONS
+  slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
+  reads: link | key lexReading:standInBack
+  also cites: stand-in-vowels.md#stand-in-back
+  accept: zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth.
+-->
 
 English points back at something already said with *so* (*Azozon says so*) or *that* (*Alazun doubts that*). A stand-in on `-rl` / `-rm` holds a place for the sentence that comes next. To point back instead, end the stand-in in `-rth`. Nothing follows it, so the sentence ends as usual and the content is not said again.
 
