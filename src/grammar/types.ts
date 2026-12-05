@@ -8,7 +8,8 @@ import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { AnaphorKind, PointerVowel, ReachVowel, RolePart, Unit, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePart, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
+import type { OverlayKind } from "../lexicon-search.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -209,6 +210,21 @@ export type Slot = {
   unit?: UnitKind[];
   /** The unit, a `/ɡ/` predicate or an `/h/` word, hosts a `/b/` (`true`: `gegunum blahelan`) or hosts none (`false`); any other unit never matches. */
   hosts?: boolean;
+  /** The word's lexicon reading is one of these (`sake` in `thobatham`, `ordinary` in `thavurom`; `LexWord.reading`). */
+  reading?: LexReading[];
+  /** A say word's answer is one of these (`a` allow, `u` forbid, `o` require, `e` their call: `u` in `hwudum`). A word that is no say word never matches. */
+  answer?: SayAnswer[];
+  /** The word's closed overlay is of one of these kinds (`plan` in `thagom`; `LexWord.overlay.kind`). A word with no overlay never matches. */
+  overlayKind?: OverlayKind[];
+  /**
+   * A holder's host is a `/th/` overlay of one of these kinds (`evidential` in `thabelazawan`: the overlay row its left
+   * root and grade spell). A word that is no holder, or whose host no overlay row spells, never matches.
+   */
+  holderKind?: OverlayKind[];
+  /** The word's family is of one of these kinds (`content`, `x`, `say`, `number`, …; `MorphWordFamily`'s `kind`). */
+  family?: MorphWordFamily["kind"][];
+  /** The word is no member of this inventory set, read by the word part `set` reads (`set`'s twin); a word the set reads no part of matches. */
+  notSet?: SetName;
 };
 
 /** The kinds of binding a row's `bind` names: resolve's {@link AnaphorKind}s. */
@@ -259,6 +275,8 @@ export type NumberBody = {
   /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */
   percentPoints?: true;
   groups?: true;
+  /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrer`). */
+  groupCount?: { min?: number; max?: number };
 };
 
 /** An exception to a word rule, listed by name. */

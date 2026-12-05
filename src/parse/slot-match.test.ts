@@ -1,8 +1,14 @@
 /** The slot reader (slot-match.ts): which words a row's slot picks out, field by field, on words given whole. */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
+import { createClassifyTables, overlayKey } from "./classify.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
+import { tokenizeUtterance } from "./tokenize.js";
+import type { LexWord } from "./types.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {
@@ -227,5 +233,80 @@ describe("slot-match: a unit's kind and what it hosts", () => {
   it("never picks out a word handed over with no unit by a unit field", () => {
     assert.equal(slotMatches({ unit: ["predicate"] }, gadamul), false);
     assert.equal(slotMatches({ hosts: false }, gadamul), false);
+  });
+});
+
+const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const tables = createClassifyTables(
+  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
+);
+
+/** One word as the classifier gives it (no sentence rules run). */
+const lex = (raw: string): LexWord => (tokenizeUtterance(raw, tables)[0]!.payload as LexWord);
+
+describe("slot-match: the reading, a say word's answer, the overlay and holder kinds, the family, notSet", () => {
+  it("reads the lexicon reading and the family kind", () => {
+    assert.equal(slotMatches({ reading: ["sake"] }, lex("thobatham")), true);
+    assert.equal(slotMatches({ reading: ["sake"] }, lex("thavurom")), false);
+    assert.equal(slotMatches({ reading: ["ordinary"], family: ["content"] }, lex("thavurom")), true);
+    assert.equal(slotMatches({ family: ["content"] }, lex("thobatham")), false);
+    assert.equal(slotMatches({ family: ["say"] }, lex("hwudum")), true);
+  });
+
+  it("reads a say word's answer; a word that is no say word never matches", () => {
+    assert.equal(slotMatches({ answer: ["u", "o"] }, lex("hwudum")), true);
+    assert.equal(slotMatches({ answer: ["a", "o"] }, lex("hwudum")), false);
+    assert.equal(slotMatches({ answer: ["a", "e", "o", "u"] }, lex("thagom")), false);
+  });
+
+  it("reads a closed overlay's kind; a word with no overlay never matches", () => {
+    assert.equal(slotMatches({ overlayKind: ["plan", "want"] }, lex("thagom")), true);
+    assert.equal(slotMatches({ overlayKind: ["evidential"] }, lex("thagom")), false);
+    assert.equal(slotMatches({ overlayKind: ["sake"] }, lex("thobatham")), false);
+  });
+
+  // isBarStance and isZoneStance look the row up by the word's letter and sense form; overlayKind reads the kind the
+  // classifier copied from that row. Every /th/ and /h/ overlay row a word spells gives the same kind both ways.
+  it("reads the same overlay kind as the table lookup on every /th/ and /h/ overlay word", () => {
+    let seen = 0;
+    for (const [key, row] of tables.overlays) {
+      if (row.pos !== "th" && row.pos !== "h") continue;
+      const word = lex(`${row.pos}${key.split("\0")[1]}`);
+      if (!word.overlay || !word.pos) continue;
+      seen++;
+      assert.equal(word.overlay.kind, tables.overlays.get(overlayKey(word.pos, word.overlay.senseForm))?.kind, word.raw);
+    }
+    assert.ok(seen > 20, `only ${seen} overlay words read`);
+  });
+
+  it("reads a holder's host's overlay kind from the tables, and refuses a read with none", () => {
+    assert.equal(slotMatches({ holderKind: ["evidential"] }, lex("thabelazawan"), undefined, undefined, tables), true);
+    assert.equal(slotMatches({ holderKind: ["plan"] }, lex("thabelazawan"), undefined, undefined, tables), false);
+    assert.equal(slotMatches({ holderKind: ["evidential"] }, lex("thabem"), undefined, undefined, tables), false);
+    assert.throws(() => slotMatches({ holderKind: ["evidential"] }, lex("thabelazawan")), /holderKind/);
+  });
+
+  it("reads notSet as set's twin: a published linker is in parser.LINKER_ENGLISH, a topic word is not", () => {
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.LINKER_ENGLISH" }, lex("xahom")), true);
+    assert.equal(slotMatches({ letters: ["x"], notSet: "parser.LINKER_ENGLISH" }, lex("xahom")), false);
+    assert.equal(slotMatches({ letters: ["x"], notSet: "parser.LINKER_ENGLISH" }, lex("xazozon")), true);
+    assert.throws(() => checkSlot("testRow", { notSet: "parser.HOLDER_HOST_KINDS" }), /notSet/);
+  });
+});
+
+describe("slot-match: a number body's group count, and a numeric prefix's body", () => {
+  it("bounds how many digit groups a body has", () => {
+    assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("wrer")), true);
+    assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("wrer")), false);
+    assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("bl_90x")), true);
+    assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("bl_90x")), false);
+  });
+
+  it("reads a numeric prefix's body before its x", () => {
+    assert.equal(slotMatches({ letters: ["z"], body: { markers: ["ruo"] } }, lex("zruowaxobewom")), true);
+    assert.equal(slotMatches({ letters: ["z"], body: { markers: ["ra"] } }, lex("zruowaxobewom")), false);
+    assert.equal(slotMatches({ body: {} }, lex("thavurom")), false);
   });
 });

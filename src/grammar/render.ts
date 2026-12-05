@@ -82,6 +82,12 @@ export function slotString(slot: Slot): string {
   if (slot.bracket?.length) parts.push(`span ${slot.bracket.join("|")}`);
   if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
   if (slot.set) parts.push(`{${slot.set}}`);
+  if (slot.notSet) parts.push(`!{${slot.notSet}}`);
+  if (slot.family?.length) parts.push(`family ${slot.family.join("|")}`);
+  if (slot.reading?.length) parts.push(`reading ${slot.reading.join("|")}`);
+  if (slot.overlayKind?.length) parts.push(`overlay ${slot.overlayKind.join("|")}`);
+  if (slot.holderKind?.length) parts.push(`holder on ${slot.holderKind.join("|")}`);
+  if (slot.answer?.length) parts.push(`answer ${slot.answer.join("|")}`);
   if (slot.endings?.length) parts.push(`-${slot.endings.join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${slot.notEndings.join("|")}`);
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
@@ -121,6 +127,7 @@ export function bodyString(body: NumberBody): string {
   if (body.percent) parts.push("percent");
   if (body.percentPoints) parts.push("percentPoints");
   if (body.groups) parts.push("groups");
+  if (body.groupCount) parts.push(`groups ${boundString(body.groupCount)}`);
   return parts.length ? `body(${parts.join(", ")})` : "body";
 }
 

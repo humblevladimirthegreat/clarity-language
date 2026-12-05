@@ -2,14 +2,14 @@
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
 import { type SetName, GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
-import { isStandIn } from "./classify.js";
+import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -55,6 +55,9 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   "parser.TIME_HOOKS": hookForm,
   // The directive act words are whole words (`yol`, `yum`): an act word's spelling, as `whenAct` reads it (enforce-act.ts).
   "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === "y" ? word.raw : undefined),
+  // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
+  "parser.LINKER_ENGLISH": (word) =>
+    word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ?? "") : undefined,
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
   "overlay.ability": overlayForm,
   "overlay.clauseHinge": overlayForm,
@@ -99,6 +102,7 @@ export function checkSlot(id: string, slot: Slot): void {
   const badUnit = slot.unit?.find((unit) => !(UNIT_KINDS as readonly string[]).includes(unit));
   if (badUnit !== undefined) throw new Error(`grammar row ${id}: the parser reads no unit kind ${badUnit}`);
   if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
+  if (slot.notSet !== undefined && !SET_PARTS[slot.notSet]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.notSet} in a slot's notSet (no word part for it in SET_PARTS)`);
 }
 
 /** A word's root as a `Slot` reads it: a hook's vowels, a join's series (`o` in `xon`), a one-root content word's root. */
@@ -119,10 +123,21 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
 }
 
 /**
- * Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, and `bind` the
- * binding resolve gave the word (a role pointer's event vowel and part), where the site knows them.
+ * The overlay kind of a holder's host: the `/th/` overlay row its left root and grade spell (`thabel` in
+ * `thabelazawan`), as `isBarStance` and `isZoneStance` look it up (classify.ts). A holder carries no `overlay`.
  */
-export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind): boolean {
+function holderKind(word: LexWord, tables: ClassifyTables): string | undefined {
+  const family = word.family;
+  if (family.kind !== "x" || family.xFamily !== "holder") return undefined;
+  return tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))?.kind;
+}
+
+/**
+ * Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, and `bind` the
+ * binding resolve gave the word (a role pointer's event vowel and part), where the site knows them. `tables` are what
+ * `holderKind` reads: a slot that names it, read with none, is an error.
+ */
+export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind, tables?: ClassifyTables): boolean {
   // A unit's kind and what it hosts are read on a unit (`unitMatches`): a word handed over alone never has them.
   if (slot.unit || slot.hosts !== undefined) return false;
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
@@ -169,6 +184,18 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: Ana
   // `notKind`: the word is of none of these kinds (the unit before a stacked point-back hook is no hook and no linker).
   if (slot.notKind?.some((kind) => ofKind(word, kind))) return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
+  // `set`'s twin: the part the set reads is no member; a word it reads no part of is none.
+  if (slot.notSet !== undefined && setMembers(slot.notSet).includes(SET_PARTS[slot.notSet]!(word) ?? "")) return false;
+  // The lexicon's reading, a say word's answer, and the family kind (bars.md#bars, contrary-to.md#contrary-to-stance).
+  if (slot.reading && !slot.reading.includes(word.reading)) return false;
+  if (slot.answer && !listed(slot.answer, word.family.kind === "say" ? word.family.answer : undefined)) return false;
+  if (slot.family && !slot.family.includes(word.family.kind)) return false;
+  // A closed overlay's kind, and a holder's host's: a word with neither never matches.
+  if (slot.overlayKind && !listed<string>(slot.overlayKind, word.overlay?.kind)) return false;
+  if (slot.holderKind) {
+    if (!tables) throw new Error("a slot's holderKind reads the overlay tables: the site passes none");
+    if (!listed<string>(slot.holderKind, holderKind(word, tables))) return false;
+  }
   return true;
 }
 
@@ -186,7 +213,7 @@ export function unitWord(unit: Unit): LexWord | undefined {
  * word fields hold on its own word (`unitWord`), a hook's with its job. A slot with a word field never picks out a
  * unit with no word of its own (a phrase, an island, a join).
  */
-export function unitMatches(slot: Slot, unit: Unit): boolean {
+export function unitMatches(slot: Slot, unit: Unit, tables?: ClassifyTables): boolean {
   const { unit: kinds, hosts, ...rest } = slot;
   if (kinds && !kinds.includes(unit.kind)) return false;
   if (hosts !== undefined) {
@@ -195,5 +222,5 @@ export function unitMatches(slot: Slot, unit: Unit): boolean {
   }
   if (!Object.keys(rest).length) return true;
   const word = unitWord(unit);
-  return word !== undefined && slotMatches(rest, word, unit.kind === "hook" ? unit.job : undefined);
+  return word !== undefined && slotMatches(rest, word, unit.kind === "hook" ? unit.job : undefined, undefined, tables);
 }

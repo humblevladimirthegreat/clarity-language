@@ -15,6 +15,7 @@
  * file itself: the script reads the pages and the registries and passes them in.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { allTokens } from "../parse/tokens.js";
 import { PROFILES } from "../parse/scope-profiles.js";
@@ -495,6 +496,11 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.tagVowels !== undefined && slot.tagVowels !== 1 && slot.tagVowels !== 2) field(`${what} tagVowels ${slot.tagVowels} is not 1 or 2`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
   if (slot.body) checkBody(slot.body, `${what} body`, field);
+  for (const name of ["reading", "answer", "overlayKind", "holderKind", "family"] as const) {
+    if (slot[name]?.length === 0) field(`${what} ${name} names nothing; omit it`);
+  }
+  for (const kind of [...(slot.overlayKind ?? []), ...(slot.holderKind ?? [])]) inList(OVERLAY_KINDS, "OVERLAY_KINDS", `${what} overlay kind`, kind);
+  if (slot.notSet !== undefined && slot.notSet === slot.set) field(`${what} names ${slot.set} in both set and notSet; no word is both`);
 }
 
 /**
@@ -502,7 +508,7 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
  * `notTails` names a tail and none `tails` names, and `value` (read on a plain body only) is not under `plain: false`.
  */
 function checkBody(body: NumberBody, what: string, field: (message: string) => void): void {
-  for (const [name, bound] of [["digits", body.digits], ["value", body.value]] as const) {
+  for (const [name, bound] of [["digits", body.digits], ["value", body.value], ["groupCount", body.groupCount]] as const) {
     if (!bound) continue;
     if (bound.min === undefined && bound.max === undefined) field(`${what} ${name} bounds nothing: give it a min, a max or both`);
     if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} ${name} min ${bound.min} is above its max ${bound.max}`);

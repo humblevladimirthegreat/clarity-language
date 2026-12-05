@@ -388,6 +388,16 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ bracket: [] }), ["partner slot bracket names no bracket; omit it"]);
   });
 
+  it("reads a slot's reading, answer, overlay and holder kinds, family and notSet, and a body's groupCount", () => {
+    const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
+    assert.deepEqual(slotted({ reading: ["sake"], answer: ["a"], overlayKind: ["plan"], holderKind: ["evidential"], family: ["say"], notSet: "parser.LINKER_ENGLISH", body: { groupCount: { max: 0 } } }), []);
+    assert.deepEqual(slotted({ answer: [] }), ["partner slot answer names nothing; omit it"]);
+    assert.deepEqual(slotted({ overlayKind: ["plans"] }), ["partner slot overlay kind plans is not in OVERLAY_KINDS"]);
+    assert.deepEqual(slotted({ set: "parser.LINKER_ENGLISH", notSet: "parser.LINKER_ENGLISH" }), ["partner slot names parser.LINKER_ENGLISH in both set and notSet; no word is both"]);
+    assert.deepEqual(slotted({ body: { groupCount: {} } }), ["partner slot body groupCount bounds nothing: give it a min, a max or both"]);
+    assert.deepEqual(slotted({ body: { groupCount: { min: 2, max: 1 } } }), ["partner slot body groupCount min 2 is above its max 1"]);
+  });
+
   it("reads a slot's x-family parts and bl: lists that name one at least, a count of 0 to 2, and bl not beside notBl", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
     assert.deepEqual(slotted({ stanceVowel: ["a"], horizon: false, leftRoots: ["uwe"], rightRoots: ["eye"], bl: true }), []);

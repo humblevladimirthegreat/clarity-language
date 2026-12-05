@@ -123,6 +123,11 @@ describe("grammar block render", () => {
     assert.equal(slotString({ letters: ["th"], seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true }), "th -n plural +x right eye");
     assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["n"] }), "-n left uwe|awa");
     assert.equal(slotString({ letters: ["b"], bl: true }), "b bl");
+    assert.equal(slotString({ letters: ["th"], family: ["content"], reading: ["overlay"], overlayKind: ["plan", "want"] }), "th family content reading overlay overlay plan|want");
+    assert.equal(slotString({ letters: ["th"], seam: "x", holderKind: ["evidential"] }), "th holder on evidential +x");
+    assert.equal(slotString({ letters: ["h"], family: ["say"], answer: ["a", "o"] }), "h family say answer a|o");
+    assert.equal(slotString({ letters: ["x"], family: ["content"], notSet: "parser.LINKER_ENGLISH" }), "x !{parser.LINKER_ENGLISH} family content");
+    assert.equal(slotString({ letters: ["w"], endings: ["r"], body: { groupCount: { max: 0 }, tails: [] } }), "w -r body(tails none, groups ..0)");
     assert.equal(slotString({ endings: ["m"], pointerVowel: ["o"] }), "-m pointer o");
     assert.equal(slotString({ letters: ["h"], part: ["g", "w"] }), "h part g|w");
     assert.equal(slotString({ endings: ["l"], tagVowels: 2 }), "-l 2 tags");
