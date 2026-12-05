@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -46,10 +46,8 @@ describe("plan-paths", () => {
     assert.equal(BACKLOG_QUEUE_FILE, "docs/backlog/queue.json");
   });
 
-  it("names run state and queue files", () => {
+  it("names run state", () => {
     assert.equal(runStateDir("/r", "x.md"), join("/r", RUN_STATE_DIR, "x"));
-    assert.equal(queueFile("/r", "q"), join("/r", QUEUES_DIR, "q.json"));
-    assert.equal(queueFile("/r", "q.json"), join("/r", QUEUES_DIR, "q.json"));
   });
 
   it("classifies editor notes and no-link paths", () => {

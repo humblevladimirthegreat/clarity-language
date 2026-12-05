@@ -5,25 +5,23 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { loadBacklog, next, readStory, readStoryState, validateQueueSettings, writeStory, writeStoryState, type QueueSettings, type Story, type StoryState } from "./lib/backlog.ts";
+import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
+  backlogSpentLine,
   blockingDirtyPaths,
   buildReads,
-  defaultCeiling,
-  insertCarryover,
   phaseForecast,
   planPhases,
   plannerBudget,
   reportOutcome,
   reportUnits,
-  validateQueue,
   planBudgetCheck,
-  queueSpentLine,
   remainingLine,
-  ticketSpentLine,
-  type Queue,
+  storySpentLine,
+  writeCarryover,
 } from "./lib/run-queue-state.ts";
 import { formatLimits, launchLimits, limitsLine, parseLimits, stopLimits, type RunLimits } from "./lib/run-queue-limits.ts";
 import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, RELOAD_EXIT, statusLines, type Deps } from "./run-queue.ts";
@@ -34,52 +32,52 @@ function planWith(phases: number, prefix = "P"): string {
   return `# Plan\n\n**Status:** READY\n\n## Implementation plan\n\n### Phases\n\n${bullets.join("\n")}\n\n### Units\n\n${units.join("\n\n")}\n`;
 }
 
-function queueOf(ids: string[], extra: Partial<Queue["settings"]> = {}): Queue {
+/** `queue.json` with one standing request listing `stories`. */
+function settingsOf(stories: string[], extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
-    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, ...extra },
-    tickets: ids.map((id) => ({ id, proposal: `${id}-proposal.md`, status: "todo" as const })),
+    standingRequests: [{ date: "2026-12-04", text: "plan and run every story", stories }],
+    planner: { model: "opus", effort: "high" },
+    checker: { model: "opus", effort: "high" },
+    phasePrice: 1,
+    ...extra,
   };
 }
 
+/** A todo story in its own epic `<id>-epic.md`, priority 1, unless `front` says otherwise. */
+function storyOf(id: string, front: Partial<Story> = {}): Story {
+  return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n`, ...front };
+}
+
+/** A temp checkout holding `queue.json` and the given stories. */
+function backlogRoot(settings: QueueSettings, stories: Story[]): string {
+  const root = mkdtempSync(join(tmpdir(), "run-queue-"));
+  mkdirSync(join(root, dirname(BACKLOG_QUEUE_FILE)), { recursive: true });
+  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify(settings, null, 2));
+  for (const s of stories) writeStory(root, s);
+  return root;
+}
+
+/** Writes epic `name` in `dir`, with a **Priority:** line when `priority` is a number. */
+function writeEpic(root: string, name: string, priority: number | null, dir = EPICS_READY_DIR): void {
+  mkdirSync(join(root, dir), { recursive: true });
+  writeFileSync(join(root, dir, name), `# Epic\n\n**Status:** READY\n${priority === null ? "" : `**Priority:** ${priority}\n`}\n## Open decisions\n\nnone\n`);
+}
+
 describe("run-queue state", () => {
-  it("validates a queue file and refuses a ceiling in it", () => {
-    assert.doesNotThrow(() => validateQueue(queueOf(["a"])));
-    assert.throws(() => validateQueue({ ...queueOf(["A b"]) }), /not a plan file name/);
-    assert.throws(() => validateQueue(queueOf(["a", "a"])), /appears twice/);
-    assert.throws(() => validateQueue(queueOf(["a"], { ceiling: 90 } as Partial<Queue["settings"]>)), /settings\.ceiling is not read/);
-    assert.throws(() => validateQueue({ ...queueOf([]), tickets: [{ id: "a", status: "todo" }] }), /needs `proposal`/);
-    assert.throws(() => validateQueue({ settings: queueOf([]).settings, entries: [] }), /needs `settings` and `tickets`/);
-    const part = queueOf(["a"]);
-    part.tickets[0]!.part = "the pronoun family";
-    assert.doesNotThrow(() => validateQueue(part));
-    part.tickets[0]!.part = " ";
-    assert.throws(() => validateQueue(part), /empty `part`/);
+  it("gives a queue.json with no planner or checker Opus to plan and Fable to check, and no trial", () => {
+    const bare: Partial<QueueSettings> = settingsOf(["a"]);
+    delete bare.planner;
+    delete bare.checker;
+    const s = validateQueueSettings(bare);
+    assert.deepEqual([s.planner, s.checker, s.trial], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }, undefined]);
+    assert.throws(() => validateQueueSettings(settingsOf(["a"], { checker: { model: "fable" } as QueueSettings["checker"] })), /`checker` needs/);
+    assert.throws(() => validateQueueSettings({ ...settingsOf(["a"]), ceiling: 90 }), /`ceiling` is not read/);
   });
 
-  it("gives a queue file with no planner or checker Opus to plan and Fable to check, and drops a trial setting", () => {
-    const bare = queueOf(["a"]);
-    const raw: Partial<Queue["settings"]> = bare.settings;
-    delete raw.planner;
-    delete raw.checker;
-    const s = validateQueue(bare).settings;
-    assert.deepEqual([s.planner, s.checker], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }]);
-    const old = queueOf(["a"], { trial: { status: "pending", models: ["opus", "fable"], every: true } } as Partial<Queue["settings"]>);
-    assert.equal("trial" in validateQueue(old).settings, false);
-    assert.throws(() => validateQueue(queueOf(["a"], { checker: { model: "fable" } as Queue["settings"]["checker"] })), /settings\.checker needs/);
-  });
-
-  it("says what is left of the queue: the current plan's phases, then the plans after it", () => {
-    const q = queueOf(["a", "b", "c", "d"]);
-    const [a, b, c] = q.tickets;
-    a!.status = "done";
-    b!.status = "running";
-    c!.status = "planned";
-    c!.phases = ["P1", "P2", "P3"];
-    c!.phase = "P2";
-    assert.equal(remainingLine(q, b!, 1), "left: 1 phase(s) of b; 2 plan(s) after it (1 planned with 2 phase(s), 1 not planned yet)");
-    assert.equal(remainingLine(q, b!, 0, "; x"), "left: 0 phase(s) of b; 2 plan(s) after it (1 planned with 2 phase(s), 1 not planned yet); x");
-    const one = queueOf(["a"]);
-    assert.equal(remainingLine(one, one.tickets[0]!, 2), "left: 2 phase(s) of a; no plan after it");
+  it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
+    assert.equal(remainingLine([{ phases: ["P1", "P2", "P3"], phase: "P2" }, {}], "b", 1), "left: 1 phase(s) of b; 2 stories after it (1 planned with 2 phase(s), 1 not planned yet)");
+    assert.equal(remainingLine([{}], "b", 0, "; x"), "left: 0 phase(s) of b; 1 story after it (1 not planned yet); x");
+    assert.equal(remainingLine([], "a", 2), "left: 2 phase(s) of a; no story after it");
   });
 
   it("budgets the planner to the room under the ceiling, or a fresh window when not one phase fits", () => {
@@ -93,7 +91,7 @@ describe("run-queue state", () => {
     assert.deepEqual(planBudgetCheck(80, 19, { phasePrice: 1, ceiling: 98 }), { fits: false, forecast: 19, room: 18 });
   });
 
-  it("forecasts a phase from this run's unit costs first, then earlier tickets', else 1 point", () => {
+  it("forecasts a phase from this run's unit costs first, then earlier stories', else 1 point", () => {
     assert.equal(phaseForecast(4, [], []), 1);
     assert.equal(phaseForecast(4, [], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
     assert.equal(phaseForecast(2, [{ phase: "P1", units: 4, delta: 4 }], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
@@ -102,20 +100,20 @@ describe("run-queue state", () => {
   it("pools whole-point deltas over units, and passes over a pool that reads 0", () => {
     // 1 point over 4 + 4 units, not the median of 0 and 0.25.
     assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }, { phase: "P2", units: 4, delta: 1 }], []), 0.625);
-    // This run's phases read 0: the earlier tickets' pool stands in.
+    // This run's phases read 0: the earlier stories' pool stands in.
     assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 1 }, { phase: "P2", units: 2, delta: 0 }]), 1.25);
     // Every pool reads 0: 1 point, as with no history.
     assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 0 }]), 1);
   });
 
-  it("sums a ticket's and a queue's usage, counting unmeasured steps apart", () => {
-    const q = queueOf(["alpha", "beta", "gamma"]);
-    q.tickets[0]!.spent = [{ step: "planning", points: 2 }, { step: "phase P1", points: 3.25 }];
-    q.tickets[1]!.spent = [{ step: "planning", points: 1 }, { step: "phase P1", points: null }];
-    assert.equal(ticketSpentLine(q.tickets[0]!), "alpha used 5.3 points: planning 2.0, phase P1 3.3");
-    assert.equal(ticketSpentLine(q.tickets[1]!), "beta used 1.0 points (1 step(s) unmeasured, so at least that): planning 1.0, phase P1 ?");
-    assert.equal(ticketSpentLine(q.tickets[2]!), "gamma has no usage measured");
-    assert.equal(queueSpentLine(q), "6.3 points (1 step(s) unmeasured, so at least that) over 2 ticket(s)");
+  it("sums a story's and the backlog's usage, counting unmeasured steps apart", () => {
+    const alpha = { id: "alpha", spent: [{ step: "planning", points: 2 }, { step: "phase P1", points: 3.25 }] };
+    const beta = { id: "beta", spent: [{ step: "planning", points: 1 }, { step: "phase P1", points: null }] };
+    assert.equal(storySpentLine(alpha), "alpha used 5.3 points: planning 2.0, phase P1 3.3");
+    assert.equal(storySpentLine(beta), "beta used 1.0 points (1 step(s) unmeasured, so at least that): planning 1.0, phase P1 ?");
+    assert.equal(storySpentLine({ id: "gamma" }), "gamma has no usage measured");
+    assert.equal(backlogSpentLine([alpha, beta, {}]), "6.3 points (1 step(s) unmeasured, so at least that) over 2 stories");
+    assert.equal(backlogSpentLine([alpha]), "5.3 points over 1 story");
   });
 
   it("names phases as conduct takes them", () => {
@@ -152,13 +150,33 @@ describe("run-queue state", () => {
     assert.equal(buildReads(["docs/grammar/a.md"]), true);
   });
 
-  it("queues a carryover ticket after its ticket, for the same proposal, with a fresh id", () => {
-    const q = queueOf(["a", "b"]);
-    assert.deepEqual(insertCarryover(q, "a", { id: "b", part: "the rest" }), { id: "b-2", proposal: "a-proposal.md", part: "the rest", status: "todo" });
+  it("writes a carryover story after its parent, in the parent's epic and priority, with a fresh id, and adds it to the parent's standing requests", () => {
+    const settings = settingsOf(["a", "b"]);
+    settings.standingRequests.push({ date: "2026-12-05", text: "only b", stories: ["b"] });
+    const parent = storyOf("a", { epic: "e.md", priority: 2 });
+    const root = backlogRoot(settings, [parent, storyOf("b")]);
+    const { story, files } = writeCarryover(root, parent, { id: "b", part: "the rest" });
+    assert.equal(story.id, "b-2");
+    assert.deepEqual(files, [`${STORIES_DIR}/b-2.md`, BACKLOG_QUEUE_FILE]);
+    const written = readStory(root, "b-2");
     assert.deepEqual(
-      q.tickets.map((e) => e.id),
-      ["a", "b-2", "b"],
+      [written.status, written.epic, written.priority, written.after, written.from, written.body],
+      ["todo", "e.md", 2, ["a"], "a", "the rest\n"],
     );
+    const requests = (JSON.parse(readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8")) as QueueSettings).standingRequests;
+    assert.deepEqual(
+      requests.map((r) => r.stories),
+      [["a", "b", "b-2"], ["b"]],
+      "only the standing request that lists the parent",
+    );
+  });
+
+  it("gives a lone parent's carryover no epic, and its Design authority line", () => {
+    const parent = storyOf("solo", { epic: null, priority: 1.5, body: "Fix the brief's cite messages.\n\n**Design authority:** `brief.ts`\n" });
+    const root = backlogRoot(settingsOf(["solo"]), [parent]);
+    const { story } = writeCarryover(root, parent, { id: "solo-rest", part: "the second half" });
+    assert.deepEqual([story.epic, story.priority], [null, 1.5]);
+    assert.equal(readStory(root, "solo-rest").body, "the second half\n\n**Design authority:** `brief.ts`\n");
   });
 });
 
@@ -211,19 +229,20 @@ describe("run-queue limits file", () => {
 });
 
 describe("run-queue arguments", () => {
-  it("takes a queue, --resume and --ceiling, or --stop / --status", () => {
-    assert.deepEqual(parseArgs(["g", "--resume", "--ceiling", "80"]), { queue: "g", mode: "run", resume: true, ceiling: 80 });
-    assert.deepEqual(parseArgs(["--stop", "g"]), { queue: "g", mode: "stop", resume: false });
-    assert.deepEqual(parseArgs(["g", "--stop", "after-phase"]), { queue: "g", mode: "stop", resume: false, when: "after-phase" });
-    assert.deepEqual(parseArgs(["g", "--reload"]), { queue: "g", mode: "reload", resume: false });
-    assert.throws(() => parseArgs(["g", "--target", "80"]), /unknown option --target/);
-    assert.throws(() => parseArgs(["g", "--ceiling", "0"]), /--ceiling needs a percentage/);
-    assert.deepEqual(parseArgs(["g", "--plans", "2"]), { queue: "g", mode: "run", resume: false, plans: 2 });
-    assert.throws(() => parseArgs(["g", "--plans", "0"]), /--plans needs a whole number/);
-    assert.throws(() => parseArgs(["g", "--plans", "1.5"]), /--plans needs a whole number/);
-    assert.deepEqual(parseArgs(["g", "--skip-retro", "--resume"]), { queue: "g", mode: "run", resume: true, skipRetro: true });
-    assert.throws(() => parseArgs(["g", "--fast"]), /unknown option/);
-    assert.throws(() => parseArgs([]), /expected one queue/);
+  it("takes --resume and --ceiling, or --stop / --reload / --status, and no queue name", () => {
+    assert.deepEqual(parseArgs([]), { mode: "run", resume: false });
+    assert.deepEqual(parseArgs(["--resume", "--ceiling", "80"]), { mode: "run", resume: true, ceiling: 80 });
+    assert.deepEqual(parseArgs(["--stop"]), { mode: "stop", resume: false });
+    assert.deepEqual(parseArgs(["--stop", "after-phase"]), { mode: "stop", resume: false, when: "after-phase" });
+    assert.deepEqual(parseArgs(["--reload"]), { mode: "reload", resume: false });
+    assert.deepEqual(parseArgs(["--status"]), { mode: "status", resume: false });
+    assert.throws(() => parseArgs(["g"]), /the runner takes no queue name \(there is one queue, the product backlog\): g/);
+    assert.throws(() => parseArgs(["--target", "80"]), /unknown option --target/);
+    assert.throws(() => parseArgs(["--ceiling", "0"]), /--ceiling needs a percentage/);
+    assert.deepEqual(parseArgs(["--plans", "2"]), { mode: "run", resume: false, plans: 2 });
+    assert.throws(() => parseArgs(["--plans", "0"]), /--plans needs a whole number/);
+    assert.throws(() => parseArgs(["--plans", "1.5"]), /--plans needs a whole number/);
+    assert.throws(() => parseArgs(["--fast"]), /unknown option/);
   });
 });
 
@@ -234,6 +253,8 @@ type World = {
   phases: string[];
   agents: AgentLaunch[];
   commits: string[];
+  /** Every git call in the main checkout, as its arguments. */
+  mainGit: string[][];
   stopAfterPhase: number | null;
   outcomes: string[];
   /** The logged processes run: `cwd log command args…`. */
@@ -249,12 +270,14 @@ type World = {
   afterPhase: ((count: number) => void) | null;
   /** The counts the run reported after each merge. */
   merges: number[];
-  /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
-  checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
-  /** How often the plan check ran. */
-  checks: number;
-  lines: string[];
-  queue(): Queue;
+  /** Answers a plan checker before the default pass (B wins a comparison), or null to fall through. */
+  checkHook: ((launch: AgentLaunch) => unknown) | null;
+  /** Story `id`'s file and its state file, as one object. */
+  story(id: string): Story & StoryState;
+  /** Every story, by id, as `story` reads it. */
+  stories(): (Story & StoryState)[];
+  /** `queue.json` as it stands. */
+  settings(): QueueSettings;
 };
 
 /** A limits file's text, unset limits as null. */
@@ -262,21 +285,26 @@ function limitsOf(limits: Partial<RunLimits>): string {
   return formatLimits({ ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...limits });
 }
 
-/** A fake world: a temp main checkout, worktrees under it, agents that write plans, phases that write reports. */
-function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean } = {}): World {
-  const root = mkdtempSync(join(tmpdir(), "run-queue-"));
-  const file = queueFile(root, "q");
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(queue));
-  // Every ticket's proposal is ready, as the queue requires before planning.
-  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-  for (const t of queue.tickets) writeFileSync(join(root, EPICS_READY_DIR, t.proposal), "# Proposal\n");
+type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; settings?: Partial<QueueSettings> };
+
+/**
+ * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
+ * i + 1), each listed by the one standing request; worktrees under it, agents that write plans, phases that write reports.
+ */
+function world(ids: string[], opts: WorldOptions = {}): World {
+  const root = backlogRoot(
+    settingsOf(ids, opts.settings),
+    ids.map((id) => storyOf(id)),
+  );
+  ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
+  const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
   const w: World = {
     root,
     usage: [],
     phases: [],
     agents: [],
     commits: [],
+    mainGit: [],
     stopAfterPhase: null,
     outcomes: [],
     detached: [],
@@ -287,9 +315,9 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
     afterPhase: null,
     merges: [],
     checkHook: null,
-    checks: 0,
-    lines: [],
-    queue: () => JSON.parse(readFileSync(file, "utf8")) as Queue,
+    story: read,
+    stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
+    settings: () => JSON.parse(readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8")) as QueueSettings,
     deps: undefined as unknown as Deps,
   };
   let stop = false;
@@ -297,7 +325,6 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
   w.deps = {
     root,
-    queueFile: file,
     unitCap: opts.unitCap ?? 4,
     planCheck: () => ({ issues: [], notes: [], ...w.checkHook?.(w.checks++) }),
     subagents: (): SubagentSpan[] => [],
@@ -316,7 +343,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
         mkdirSync(dirname(plan(launch.cwd, launch.id)), { recursive: true });
         const n = launch.prompt.includes("Trim your plan") ? 1 : (opts.planPhases ?? 2);
         writeFileSync(plan(launch.cwd, launch.id), planWith(n));
-        // Only the first ticket hands back a carryover ticket, so a test queue ends.
+        // Only the first story hands back a carryover story, so a test backlog ends.
         const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
         result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}) };
       }
@@ -340,6 +367,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
     git: (cwd, ...args) => {
       const hooked = w.gitHook?.(cwd, args);
       if (hooked) return hooked;
+      if (cwd === root) w.mainGit.push(args);
       if (args[0] === "commit") w.commits.push(args[2]!);
       if (args[0] === "merge") w.commits.push(args.join(" "));
       return { ok: true, out: "" };
@@ -360,13 +388,21 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
   return w;
 }
 
+/** Adds lone story `id` to the world's backlog, with a Design authority line, listed by the standing request. */
+function addLone(w: World, id: string, priority: number | null): void {
+  writeStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n` }));
+  const settings = w.settings();
+  settings.standingRequests[0]!.stories.push(id);
+  writeFileSync(join(w.root, BACKLOG_QUEUE_FILE), JSON.stringify(settings, null, 2));
+}
+
 describe("run-queue loop", () => {
   it("plans, checks the plan budget, runs each phase and merges, then starts the retro", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
-    assert.equal(w.queue().tickets[0]!.status, "done");
+    assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(
       w.agents.map((a) => a.role),
       ["planner", "retro"],
@@ -376,14 +412,14 @@ describe("run-queue loop", () => {
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
   });
 
-  it("records each step's usage, logs the ticket's total after the retro and the queue's at the end", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("records each step's usage, logs the story's total after the retro and the backlog's at the end", async () => {
+    const w = world(["alpha"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     // Readings: planning before/after, run, P1 before/after, P2 before/after, retro before/after, optimize before/after.
     w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const alpha = w.queue().tickets[0]!;
+    const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
       { step: "planning", points: 2 },
       { step: "phase P1", points: 3 },
@@ -393,71 +429,11 @@ describe("run-queue loop", () => {
     ]);
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0, optimize 0.0"));
-    assert.equal(lines.at(-1), "run-queue: q used 11.0 points over 1 ticket(s) in all");
+    assert.equal(lines.at(-1), "run-queue: the backlog used 11.0 points over 1 story in all");
   });
 
-  it("logs each step's wall-clock time and the planner's research units", async () => {
-    const w = world(queueOf(["alpha"]));
-    const lines: string[] = [];
-    w.deps.log = (line) => lines.push(line);
-    // The clock moves a minute at each look, so planning (from its start to its usage line) spans several.
-    let minute = 0;
-    w.deps.now = () => new Date(Date.UTC(2026, 11, 5, 0, minute++));
-    // Spans counted from the planner's launch, which the queue passes as `since`.
-    w.deps.subagents = (_cwd, session, since) => {
-      if (session !== "s-1") return [];
-      const at = (m: number, s = 0) => new Date(since.getTime() + (m * 60 + s) * 1000);
-      return [
-        { type: "Explore", description: "rule shapes", start: at(2), end: at(9, 30) },
-        { type: "Explore", description: "", start: at(2, 5), end: at(7) },
-      ];
-    };
-    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.ok(lines.some((l) => /^run-queue: alpha planning used 2\.0 points in [1-9]\d*m00s; 7d 12%$/.test(l)), "planning's line gives its time");
-    const planner = lines.findIndex((l) => l.startsWith("run-queue: alpha planner finished"));
-    assert.deepEqual(lines.slice(planner + 1, planner + 4), [
-      "run-queue: alpha planner ran 2 subagent(s): 7m30s from the first start to the last end, the first started after 2m00s",
-      'run-queue: alpha planner subagent Explore "rule shapes": started at +2m00s, ran 7m30s',
-      "run-queue: alpha planner subagent Explore: started at +2m05s, ran 4m55s",
-    ]);
-    assert.ok(!lines.some((l) => l.startsWith("run-queue: alpha retro ran")), "an agent with no subagents adds no line");
-  });
-
-  it("reads a session's own subagents from its transcripts, leaving out earlier and nested ones", () => {
-    const config = mkdtempSync(join(tmpdir(), "run-queue-config-"));
-    const cwd = "/work/x/.claude/worktrees/t";
-    const dir = join(config, "projects", "-work-x--claude-worktrees-t", "sess", "subagents");
-    mkdirSync(dir, { recursive: true });
-    const write = (id: string, meta: object, stamps: string[]) => {
-      writeFileSync(join(dir, `agent-${id}.meta.json`), JSON.stringify(meta));
-      writeFileSync(join(dir, `agent-${id}.jsonl`), stamps.map((t) => JSON.stringify({ type: "user", timestamp: t })).join("\n") + "\n{\"type\":\"permission\"}\n");
-    };
-    write("b", { agentType: "Explore", description: "second" }, ["2026-12-05T10:02:00Z", "2026-12-05T10:09:00Z"]);
-    write("a", { agentType: "Explore", description: "first", spawnDepth: 1 }, ["2026-12-05T10:01:00Z", "2026-12-05T10:05:00Z"]);
-    write("old", { agentType: "Explore", description: "before the launch" }, ["2026-12-05T09:00:00Z", "2026-12-05T09:30:00Z"]);
-    write("deep", { agentType: "worker", description: "nested", spawnDepth: 2 }, ["2026-12-05T10:03:00Z", "2026-12-05T10:04:00Z"]);
-    const was = process.env.CLAUDE_CONFIG_DIR;
-    process.env.CLAUDE_CONFIG_DIR = config;
-    try {
-      const spans = subagentSpans(cwd, "sess", new Date("2026-12-05T10:00:00Z"));
-      assert.deepEqual(
-        spans.map((s) => [s.description, s.start.toISOString(), s.end.toISOString()]),
-        [
-          ["first", "2026-12-05T10:01:00.000Z", "2026-12-05T10:05:00.000Z"],
-          ["second", "2026-12-05T10:02:00.000Z", "2026-12-05T10:09:00.000Z"],
-        ],
-      );
-      assert.deepEqual(subagentSpans(cwd, "missing", new Date(0)), []);
-    } finally {
-      if (was === undefined) delete process.env.CLAUDE_CONFIG_DIR;
-      else process.env.CLAUDE_CONFIG_DIR = was;
-      rmSync(config, { recursive: true, force: true });
-    }
-  });
-
-  it("records the step a stop ends, and logs the queue's usage so far", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("records the step a stop ends, and logs the backlog's usage so far", async () => {
+    const w = world(["alpha"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     // main moved after the last phase, the rebase conflicts, and the merger (no result) hands it to the user: a stop
@@ -465,7 +441,7 @@ describe("run-queue loop", () => {
     w.gitHook = (_cwd, args) => (w.phases.length === 2 && ((args[0] === "merge-base" && args[1] === "--is-ancestor") || args[0] === "rebase") ? { ok: false, out: "" } : null);
     w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const alpha = w.queue().tickets[0]!;
+    const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
       { step: "planning", points: 2 },
@@ -475,131 +451,66 @@ describe("run-queue loop", () => {
       { step: "optimize", points: 0 },
       { step: "rebase", points: 2 },
     ]);
-    assert.equal(lines.at(-1), "run-queue: q has used 13.0 points over 1 ticket(s) so far");
+    assert.equal(lines.at(-1), "run-queue: the backlog has used 13.0 points over 1 story so far");
   });
 
-  it("rebases onto main before a phase when main moved, with no verify, and records the step", async () => {
-    const w = world(queueOf(["alpha"]));
-    const calls: string[] = [];
-    let verifies = 0;
-    w.deps.npm = async (_cwd, script) => {
-      if (script === "verify") verifies++;
-      return true;
-    };
-    // main moves while P1 runs; the rebase before P2 catches the branch up.
-    let moved = false;
-    w.afterPhase = (n) => {
-      if (n === 1) moved = true;
-    };
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rebase") {
-        calls.push(`rebase after ${w.phases.length}`);
-        moved = false;
-      }
-      return args[0] === "merge-base" && args[1] === "--is-ancestor" && moved ? { ok: false, out: "" } : null;
-    };
+  it("writes the planner's carryover story after its story, lists it in the standing request, and runs it next", async () => {
+    const w = world(["alpha", "beta"], { carryover: true });
     w.usage = [10];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(calls, ["rebase after 1"]);
-    assert.equal(verifies, 0, "the next conductor's baseline takes main in");
-    assert.ok(w.queue().tickets[0]!.spent!.some((e) => e.step === "rebase before phase P2"));
-    assert.equal(w.queue().tickets[0]!.status, "done");
-  });
-
-  it("a conflict between phases goes to the run merger, which settles it or stops the queue", async () => {
-    for (const outcome of ["rebased", "stopped"] as const) {
-      const w = world(queueOf(["alpha"]));
-      // main moved during P1, and the plain rebase before P2 conflicts.
-      w.gitHook = (_cwd, args) =>
-        w.phases.length === 1 && ((args[0] === "merge-base" && args[1] === "--is-ancestor") || (args[0] === "rebase" && args[1] === "main")) ? { ok: false, out: "" } : null;
-      const agent = w.deps.agent;
-      w.deps.agent = async (launch) => (launch.role === "run-merger" ? { session: "m", exit: 0, result: { outcome, note: "both sides changed X" }, log: "log" } : agent(launch));
-      w.usage = [10];
-      const code = await new QueueRun(w.deps, { resume: false }).run();
-      if (outcome === "rebased") {
-        assert.equal(code, 0);
-        assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
-      } else {
-        assert.equal(code, 3);
-        assert.deepEqual(w.phases, ["alpha:P1"]);
-        assert.match(w.queue().tickets[0]!.stop!.reason, /rebase onto main needs the user: both sides changed X/);
-      }
-    }
-  });
-
-  it("never rebases before a partial phase's rest, and waits while the worktree has uncommitted changes", async () => {
-    const w = world(queueOf(["alpha"]));
-    const rebases: number[] = [];
-    // main moved from the start; P1 is partial, so its rest runs on the old base; a dirty tree defers the next one.
-    w.outcomes = ["PARTIAL"];
-    let dirtyOnce = true;
-    w.gitHook = (_cwd, args) => {
-      if (args[0] === "rebase") rebases.push(w.phases.length);
-      if (args[0] === "status" && args[1] === "--porcelain" && w.phases.length === 0 && dirtyOnce) {
-        dirtyOnce = false;
-        return { ok: true, out: " M docs/meta/doc-style.md" };
-      }
-      return args[0] === "merge-base" && args[1] === "--is-ancestor" ? { ok: false, out: "" } : null;
-    };
-    w.usage = [10];
-    await new QueueRun(w.deps, { resume: false }).run();
-    assert.deepEqual(w.phases.slice(0, 3), ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
-    // Deferred before P1, none before P1's rest, then before P2, and the end-of-run rebase.
-    assert.deepEqual(rebases, [2, 3]);
-  });
-
-  it("queues the planner's carryover ticket as the next ticket", async () => {
-    const w = world(queueOf(["alpha"]), { carryover: true });
-    w.usage = [10];
+    w.limits = limitsOf({ plans: 2 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
-      w.queue().tickets.map((e) => `${e.id}:${e.status}`),
-      ["alpha:done", "alpha-rest:done"],
+      w.stories().map((e) => `${e.id}:${e.status}`),
+      ["alpha-rest:done", "alpha:done", "beta:todo"],
+      "the carryover is in alpha's epic, so it ranks above beta's",
     );
-    const rest = w.queue().tickets[1]!;
-    assert.equal(rest.proposal, "alpha-proposal.md");
-    assert.equal(rest.part, "the rest");
+    const rest = w.story("alpha-rest");
+    assert.deepEqual([rest.epic, rest.priority, rest.after, rest.from, rest.body], ["alpha-epic.md", 1, ["alpha"], "alpha", "the rest\n"]);
+    assert.deepEqual(w.settings().standingRequests[0]!.stories, ["alpha", "beta", "alpha-rest"]);
+    // The carryover story's file and queue.json ride in its parent's `planned` commit.
+    const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest [skip-cd]")!;
+    assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`, BACKLOG_QUEUE_FILE]);
     const restPrompt = w.agents.find((a) => a.role === "planner" && a.id === "alpha-rest")!.prompt;
-    assert.match(restPrompt, /alpha-proposal\.md`, the part to plan: the rest/);
+    assert.match(restPrompt, /Story `[^`]*stories\/alpha-rest\.md`, of the epic `[^`]*ready\/alpha-epic\.md`/);
+    assert.match(restPrompt, /Standing request \(2026-12-04\): plan and run every story/);
   });
 
   it("trims a plan that does not fit once, then runs the part that does", async () => {
-    const w = world(queueOf(["alpha"]), { planPhases: 3 });
+    const w = world(["alpha"], { planPhases: 3 });
     // Planning sees 10%; by the plan budget check other work has taken the window to 96%: room for 2 phases, not 3.
     // Readings: planning before/after, run, trim before/after, run, phase before, then 97.5 after it.
     w.usage = [10, 96, 96, 96, 96, 96, 96, 97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const [alpha, rest] = w.queue().tickets;
-    assert.equal(rest!.id, "alpha-rest");
+    const [alpha, rest] = [w.story("alpha"), w.story("alpha-rest")];
     assert.match(w.agents.find((a) => a.tag === "trim")!.prompt, /at most 2 phases/);
-    // The trimmed plan has one phase, which ran; the carryover ticket then plans for a fresh window and stops at the check.
-    assert.equal(alpha!.status, "done");
-    assert.match(rest!.stop!.reason, /^window:/);
+    // The trimmed plan has one phase, which ran; the carryover story then plans for a fresh window and stops at the check.
+    assert.equal(alpha.status, "done");
+    assert.match(rest.stop!.reason, /^window:/);
   });
 
   it("stops at the window after planning, keeps the plan, and runs it on --resume", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    let ticket = w.queue().tickets[0]!;
-    assert.equal(ticket.status, "planned");
-    assert.match(ticket.stop!.reason, /^window: 2 phase\(s\) forecast at 2 points/);
+    let story = w.story("alpha");
+    assert.equal(story.status, "planned");
+    assert.match(story.stop!.reason, /^window: 2 phase\(s\) forecast at 2 points/);
     assert.match(w.agents[0]!.prompt, /plan for a fresh window/);
     assert.deepEqual(w.phases, []);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a stopped ticket waits for --resume");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a stopped story waits for --resume");
     w.usage = [5];
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    ticket = w.queue().tickets[0]!;
-    assert.equal(ticket.status, "done");
+    story = w.story("alpha");
+    assert.equal(story.status, "done");
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
   });
 
-  it("tells the planner the unit cap, and sends a plan over it back to the planner", async () => {
-    const ok = world(queueOf(["alpha"]));
+  it("tells the planner and checker the unit cap, and sends a plan over it back to the planner without a checker", async () => {
+    const ok = world(["alpha"]);
     ok.usage = [10];
     assert.equal(await new QueueRun(ok.deps, { resume: false }).run(), 0);
     for (const a of ok.agents.filter((a) => a.role !== "retro")) assert.match(a.prompt, /wave may hold at most 4 units, the machine's `MAX_WORKERS`/);
-    const w = world(queueOf(["alpha"]), { unitCap: 1 });
+    const w = world(["alpha"], { unitCap: 1 });
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(
@@ -607,11 +518,11 @@ describe("run-queue loop", () => {
       ["planner", "planner"],
     );
     assert.match(w.agents[1]!.prompt, /- phase P1 runs 2 units at once, over this machine's unit cap of 1/);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /still fails the plan check after one revision: phase P1 runs 2 units/);
+    assert.match(w.story("alpha").stop!.reason, /still fails the plan check after one revision: phase P1 runs 2 units/);
   });
 
   it("the planner revises by going on with the session that wrote the plan, recorded once", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.checkHook = (count) => (count === 0 ? { issues: ["unit B1 (phase 1): cite x.md#gone: no such section"], notes: ["`src/gone.ts` is not in the worktree"] } : null);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -626,8 +537,8 @@ describe("run-queue loop", () => {
     assert.match(revise, /- unit B1 \(phase 1\): cite x\.md#gone/);
     assert.match(revise, /- `src\/gone\.ts` is not in the worktree/, "a note goes to the planner beside an issue");
     assert.match(revise, /alpha-planner-revise\.json/);
-    assert.doesNotMatch(revise, /Standing request/, "the resumed session has the ticket already");
-    const sessions = w.queue().tickets[0]!.sessions ?? [];
+    assert.doesNotMatch(revise, /Standing request/, "the resumed session has the story already");
+    const sessions = w.story("alpha").sessions ?? [];
     assert.equal(sessions.filter((s) => s === "s-1").length, 1);
   });
 
@@ -641,67 +552,67 @@ describe("run-queue loop", () => {
   });
 
   it("refuses to run a planned phase over this machine's unit cap", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.equal(w.queue().tickets[0]!.status, "planned");
+    assert.equal(w.story("alpha").status, "planned");
     w.usage = [5];
     assert.equal(await new QueueRun({ ...w.deps, unitCap: 1 }, { resume: true }).run(), 3);
     assert.deepEqual(w.phases, []);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /^phase P1 runs 2 units at once, over this machine's unit cap of 1 .*; run it where MAX_WORKERS is at least 2/);
+    assert.match(w.story("alpha").stop!.reason, /^phase P1 runs 2 units at once, over this machine's unit cap of 1 .*; run it where MAX_WORKERS is at least 2/);
   });
 
   it("the limits file's ceiling is the run's ceiling", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [49.5];
     w.limits = limitsOf({ ceiling: 50 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 50%/);
+    assert.match(w.story("alpha").stop!.reason, /ceiling 50%/);
   });
 
   it("the limits file's plans stops after that many merges without recording a stop", async () => {
-    const w = world(queueOf(["alpha", "beta"]));
+    const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.limits = limitsOf({ plans: 1 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    let [alpha, beta] = w.queue().tickets;
+    let [alpha, beta] = [w.story("alpha"), w.story("beta")];
     assert.equal(alpha!.status, "done");
     assert.equal(beta!.status, "todo");
     assert.equal(beta!.stop, undefined);
     assert.deepEqual(w.merges, [1]);
     assert.equal((parseLimits(w.limits!) as RunLimits).plans, 0, "the merge is counted off the file");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "with no plan left the run ends at once");
-    assert.equal(w.queue().tickets[1]!.status, "todo");
+    assert.equal(w.story("beta").status, "todo");
     w.limits = limitsOf({ plans: 1 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "the next run takes the next plan");
-    [, beta] = w.queue().tickets;
+    beta = w.story("beta");
     assert.equal(beta!.status, "done");
   });
 
   it("the plan budget check wins over plans", async () => {
-    const w = world(queueOf(["alpha", "beta"]));
+    const w = world(["alpha", "beta"]);
     w.usage = [97.5];
     w.limits = limitsOf({ plans: 2 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /^window:/);
+    assert.match(w.story("alpha").stop!.reason, /^window:/);
     assert.deepEqual(w.phases, []);
   });
 
   it("a graceful stop finishes the running phase and starts no new one", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.stopAfterPhase = 1;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const ticket = w.queue().tickets[0]!;
+    const story = w.story("alpha");
     assert.deepEqual(w.phases, ["alpha:P1"]);
-    assert.equal(ticket.phase, "P2");
-    assert.equal(ticket.rest, false);
-    assert.match(ticket.stop!.reason, /stopped on request, before phase P2/);
+    assert.equal(story.phase, "P2");
+    assert.equal(story.rest, false);
+    assert.match(story.stop!.reason, /stopped on request, before phase P2/);
     assert.ok(existsSync(join(runStateDir(join(w.root, "wt", "alpha"), "alpha"), "alpha-phase-P1.md")));
   });
 
-  it("logs what is left of the queue after each phase, a partial phase counting as left, and the plans limit", async () => {
-    const w = world(queueOf(["alpha", "beta"]));
+  it("logs what is left of the backlog after each phase, a partial phase counting as left, and the plans limit", async () => {
+    const w = world(["alpha", "beta"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     w.limits = limitsOf({ plans: 1 });
@@ -710,46 +621,46 @@ describe("run-queue loop", () => {
     assert.deepEqual(
       lines.filter((l) => l.startsWith("run-queue: left:")),
       [
-        "run-queue: left: 2 phase(s) of alpha; 1 plan(s) after it (1 not planned yet); the plans limit ends this run after alpha",
-        "run-queue: left: 1 phase(s) of alpha; 1 plan(s) after it (1 not planned yet); the plans limit ends this run after alpha",
-        "run-queue: left: 0 phase(s) of alpha; 1 plan(s) after it (1 not planned yet); the plans limit ends this run after alpha",
+        "run-queue: left: 2 phase(s) of alpha; 1 story after it (1 not planned yet); the plans limit ends this run after alpha",
+        "run-queue: left: 1 phase(s) of alpha; 1 story after it (1 not planned yet); the plans limit ends this run after alpha",
+        "run-queue: left: 0 phase(s) of alpha; 1 story after it (1 not planned yet); the plans limit ends this run after alpha",
       ],
     );
   });
 
   it("a graceful stop lets a partial phase finish its rest", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["PARTIAL", "DONE"];
     w.stopAfterPhase = 1;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest"]);
-    assert.equal(w.queue().tickets[0]!.phase, "P2");
+    assert.equal(w.story("alpha").phase, "P2");
   });
 
   it("a reload ends the run before the next phase with no stop recorded, and the next run starts that phase", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => {
       if (n === 1) w.limits = limitsOf({ ceiling: 98, reload: true });
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
-    let ticket = w.queue().tickets[0]!;
+    let story = w.story("alpha");
     assert.deepEqual(w.phases, ["alpha:P1"]);
-    assert.equal(ticket.status, "running");
-    assert.equal(ticket.phase, "P2");
-    assert.equal(ticket.stop, undefined);
+    assert.equal(story.status, "running");
+    assert.equal(story.phase, "P2");
+    assert.equal(story.stop, undefined);
     assert.ok(!w.commits.some((c) => c.includes("stopped")), "a reload commits no stop");
     w.afterPhase = null;
     w.limits = limitsOf({ ceiling: 98 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    ticket = w.queue().tickets[0]!;
+    story = w.story("alpha");
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
-    assert.equal(ticket.status, "done");
+    assert.equal(story.status, "done");
   });
 
   it("a reload lets a partial phase finish its rest", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["PARTIAL", "DONE"];
     w.afterPhase = (n) => {
@@ -757,24 +668,23 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest"]);
-    assert.equal(w.queue().tickets[0]!.phase, "P2");
+    assert.equal(w.story("alpha").phase, "P2");
   });
 
-  it("a reload between tickets starts nothing, and a stopped ticket still waits for --resume", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("a reload between stories starts nothing, and a stopped story still waits for --resume", async () => {
+    const w = world(["alpha"]);
     w.limits = limitsOf({ ceiling: 98, reload: true });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
     assert.deepEqual(w.agents, []);
-    assert.equal(w.queue().tickets[0]!.status, "todo");
-    const stopped = queueOf(["alpha"]);
-    stopped.tickets[0]!.stop = { reason: "window", at: "2026-12-05T00:00:00Z" };
-    const s = world(stopped);
+    assert.equal(w.story("alpha").status, "todo");
+    const s = world(["alpha"]);
+    writeStoryState(s.root, "alpha", { stop: { reason: "window", at: "2026-12-05T00:00:00Z" } });
     s.limits = limitsOf({ ceiling: 98, reload: true });
     assert.equal(await new QueueRun(s.deps, { resume: false }).run(), 3);
   });
 
   it("each merge counts down the file's plans, keeping the user's other limits, so a reload carries the count", async () => {
-    const w = world(queueOf(["alpha", "beta", "gamma"]));
+    const w = world(["alpha", "beta", "gamma"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     w.usage = [10];
@@ -784,7 +694,7 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false, merged: 1 }).run(), 0);
     assert.deepEqual(
-      w.queue().tickets.map((t) => t.status),
+      w.stories().map((t) => t.status),
       ["done", "done", "todo"],
     );
     assert.deepEqual(w.merges, [2, 3], "the merged count still runs on from before the reload");
@@ -794,37 +704,111 @@ describe("run-queue loop", () => {
   });
 
   it("a BLOCKED phase stops the queue, and --resume runs the rest of it", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["BLOCKED"];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /phase P1 BLOCKED/);
+    assert.match(w.story("alpha").stop!.reason, /phase P1 BLOCKED/);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
   });
 
-  it("refuses a ticket whose proposal is not ready, before planning, and plans it once it is", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("with one epic in refining/, exits 3 with no stop, saying why its story waits, and plans it once the epic is ready", async () => {
+    const w = world(["alpha"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
     w.usage = [10];
     mkdirSync(join(w.root, EPICS_REFINING_DIR), { recursive: true });
-    renameSync(join(w.root, EPICS_READY_DIR, "alpha-proposal.md"), join(w.root, EPICS_REFINING_DIR, "alpha-proposal.md"));
+    renameSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md"), join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /the proposal `alpha-proposal\.md` is not in docs\/backlog\/epics\/ready\/ \(it is in docs\/backlog\/epics\/refining\/\)/);
-    rmSync(join(w.root, EPICS_REFINING_DIR, "alpha-proposal.md"));
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /alpha-proposal\.md` is not in .*no proposal folder has it/);
+    assert.equal(w.story("alpha").stop, undefined);
     assert.deepEqual(w.agents, []);
-    writeFileSync(join(w.root, EPICS_READY_DIR, "alpha-proposal.md"), "# Proposal\n");
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    assert.equal(w.queue().tickets[0]!.status, "done");
+    assert.ok(lines.includes("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):"));
+    assert.ok(lines.includes("run-queue:   epic alpha-epic.md (p1): 1 open, passed over"));
+    assert.ok(lines.some((l) => /^run-queue: {3} {2}alpha +blocked epic in refining\/$/.test(l)));
+    renameSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), join(w.root, EPICS_READY_DIR, "alpha-epic.md"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
   });
 
-  it("with no ceiling the run's ceiling is its default: 98 when not given", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("passes over an epic whose stories are blocked, logging each block, runs the next item, then exits 3 on the blocked one", async () => {
+    const w = world(["alpha", "beta"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    w.usage = [10];
+    mkdirSync(join(w.root, EPICS_REFINING_DIR), { recursive: true });
+    renameSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md"), join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(
+      w.stories().map((s) => `${s.id}:${s.status}:${s.stop ? "stopped" : "-"}`),
+      ["alpha:todo:-", "beta:done:-"],
+    );
+    const passed = lines.indexOf("run-queue: epic alpha-epic.md (p1): 1 open, passed over");
+    assert.ok(passed >= 0, "logged when beta is chosen");
+    assert.match(lines[passed + 1]!, /^run-queue: {3}alpha +blocked epic in refining\/$/);
+    assert.ok(passed < lines.findIndex((l) => l.startsWith("run-queue: beta planner starts")));
+    assert.ok(lines.includes("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):"));
+  });
+
+  it("takes the items in priority order across two epics and a lone story, and plans a lone story from its body", async () => {
+    const w = world(["alpha", "beta"]);
+    addLone(w, "solo", 1.5);
+    w.usage = [10];
+    const order = next(loadBacklog(w.root));
+    assert.equal(order.story?.id, "alpha");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(
+      w.agents.filter((a) => a.role === "planner").map((a) => a.id),
+      ["alpha", "solo", "beta"],
+    );
+    const solo = w.agents.find((a) => a.role === "planner" && a.id === "solo")!.prompt;
+    assert.match(solo, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
+    assert.match(solo, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
+    assert.deepEqual(
+      w.stories().map((s) => s.status),
+      ["done", "done", "done"],
+    );
+  });
+
+  it("ranks lone stories with epics, runs an epic's stories together whatever their own priorities, and never takes a story with no priority", async () => {
+    const w = world(["alpha"]);
+    addLone(w, "solo", 0.5);
+    addLone(w, "mid", 1.5);
+    addLone(w, "later", null);
+    writeStory(w.root, storyOf("alpha-2", { epic: "alpha-epic.md", priority: 5 }));
+    const settings = w.settings();
+    settings.standingRequests[0]!.stories.push("alpha-2");
+    writeFileSync(join(w.root, BACKLOG_QUEUE_FILE), JSON.stringify(settings));
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(
+      w.agents.filter((a) => a.role === "planner").map((a) => a.id),
+      ["solo", "alpha", "alpha-2", "mid"],
+    );
+    assert.equal(w.story("later").status, "todo");
+  });
+
+  it("commits each status change as the story file and its state file alone", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const own = [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`];
+    const commits = w.mainGit.filter((a) => a[0] === "commit" && /^alpha: (planned|running|merging|merged)\b/.test(a[2]!));
+    assert.deepEqual(
+      commits.map((a) => a[2]),
+      ["alpha: planned: 2 phase(s) [skip-cd]", "alpha: running [skip-cd]", "alpha: merging [skip-cd]", "alpha: merged [skip-cd]"],
+    );
+    for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), own, a[2]!);
+    for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => own.includes(p)), a.join(" "));
+    assert.ok(existsSync(storyStateFile(w.root, "alpha")));
+    assert.match(readFileSync(storyFile(w.root, "alpha"), "utf8"), /"status": "done"/);
+  });
+  it("with no ceiling the run's ceiling is 98", async () => {
+    const w = world(["alpha"]);
     w.usage = [97.5];
     w.limits = limitsOf({ plans: 1 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 98%/);
+    assert.match(w.story("alpha").stop!.reason, /ceiling 98%/);
   });
 
   it("the default ceiling fixed at launch binds while the limits file sets none", async () => {
@@ -842,53 +826,53 @@ describe("run-queue loop", () => {
   });
 
   it("a ceiling lowered mid-plan stops the run at its next phase", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10, 10, 10, 10, 20, 20];
     w.afterPhase = () => (w.limits = limitsOf({ ceiling: 20 }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1"]);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /^phase budget check: .*phase P2.*; ceiling 20%$/);
+    assert.match(w.story("alpha").stop!.reason, /^phase budget check: .*phase P2.*; ceiling 20%$/);
   });
 
   it("plans 0 ends the run before the next phase, even of a partial one's rest, with no stop; the next launch goes on there", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["PARTIAL", "DONE"];
     w.afterPhase = (n) => n === 2 && (w.limits = limitsOf({ ceiling: 98, plans: 0 }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest"]);
-    const ticket = w.queue().tickets[0]!;
-    assert.equal(ticket.stop, undefined);
-    assert.equal(ticket.phase, "P2");
+    const story = w.story("alpha");
+    assert.equal(story.stop, undefined);
+    assert.equal(story.phase, "P2");
     w.afterPhase = null;
     w.limits = limitsOf({ plans: 1 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
-    assert.equal(w.queue().tickets[0]!.status, "done");
+    assert.equal(w.story("alpha").status, "done");
   });
 
   it("stop in the limits file stops before the next step, even one that is not a phase", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => n === 2 && (w.limits = limitsOf({ ceiling: 98, stop: true }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /stop in the limits file\), before the retro/);
+    assert.match(w.story("alpha").stop!.reason, /stop in the limits file\), before the retro/);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
   });
 
   it("plans 1 lets the running plan merge, then exits 0 with no stop recorded", async () => {
-    const w = world(queueOf(["alpha", "beta"]));
+    const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.afterPhase = () => (w.limits = limitsOf({ ceiling: 98, plans: 1 }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const [alpha, beta] = w.queue().tickets;
+    const [alpha, beta] = [w.story("alpha"), w.story("beta")];
     assert.equal(alpha!.status, "done");
     assert.equal(beta!.status, "todo");
     assert.equal(beta!.stop, undefined);
   });
 
   it("plans raised mid-run takes another plan; a bad limits file is logged and the last good limits stand", async () => {
-    const w = world(queueOf(["alpha", "beta", "gamma"]));
+    const w = world(["alpha", "beta", "gamma"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     w.usage = [10];
@@ -899,7 +883,7 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
-      w.queue().tickets.map((t) => t.status),
+      w.stories().map((t) => t.status),
       ["done", "done", "todo"],
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), plans 2 left"));
@@ -908,34 +892,55 @@ describe("run-queue loop", () => {
     assert.equal(w.limits, "{ plans: 3 ");
   });
 
-  it("a planner that meets a user decision stops the queue before the plan check", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("a planner that meets a user decision moves the epic to refining/ on main and stops before the plan check", async () => {
+    const w = world(["alpha"]);
     w.usage = [10];
     const agent = w.deps.agent;
     w.deps.agent = async (launch) => {
       if (launch.role !== "planner") return agent(launch);
-      // The planner writes the decision into the proposal in its worktree and moves nothing.
+      // The planner writes the decision into the epic in its worktree and moves nothing.
       mkdirSync(join(launch.cwd, EPICS_READY_DIR), { recursive: true });
-      writeFileSync(join(launch.cwd, EPICS_READY_DIR, "alpha-proposal.md"), "# Proposal\n\n## Open decisions\n\nwhich spelling\n");
+      writeFileSync(join(launch.cwd, EPICS_READY_DIR, "alpha-epic.md"), "# Epic\n\n**Priority:** 1\n\n## Open decisions\n\nwhich spelling\n");
       return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /blocking decision .*refining\/alpha-proposal\.md` on main.*which spelling/);
+    assert.match(w.story("alpha").stop!.reason, /blocking decision .*refining\/alpha-epic\.md` on main.*which spelling/);
     assert.deepEqual(
       w.agents.map((a) => a.role),
       [],
     );
-    // On main, the proposal is in draft/ with the planner's Open decisions, in a commit of its own.
-    assert.equal(existsSync(join(w.root, EPICS_READY_DIR, "alpha-proposal.md")), false);
-    assert.match(readFileSync(join(w.root, EPICS_REFINING_DIR, "alpha-proposal.md"), "utf8"), /Open decisions\n\nwhich spelling/);
-    assert.ok(w.commits.some((c) => /alpha-proposal\.md waits on a user decision, moved to draft/.test(c)));
-    // The resumed queue refuses to plan it again until the user moves it back.
+    // On main, the epic is in refining/ with the planner's Open decisions, in a commit of those two paths alone.
+    assert.equal(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), false);
+    assert.match(readFileSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), "utf8"), /Open decisions\n\nwhich spelling/);
+    const moved = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: alpha-epic.md waits on a user decision, moved to refining [skip-cd]")!;
+    assert.deepEqual(moved.slice(moved.indexOf("--") + 1), [`${EPICS_READY_DIR}/alpha-epic.md`, `${EPICS_REFINING_DIR}/alpha-epic.md`]);
+    // The resumed run refuses to plan it again until the user moves it back.
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /is not in .*ready\/ \(it is in .*refining\/\)/);
+    assert.match(w.story("alpha").stop!.reason, /^the story is not ready to plan: epic in refining\/$/);
   });
 
-  it("issues that outlast the one revision stop the queue; a note alone holds nothing back", async () => {
-    const w = world(queueOf(["alpha"]));
+  it("a planner that meets a user decision on a lone story writes it into the story's body on main, which keeps it from being ready", async () => {
+    const w = world([]);
+    addLone(w, "solo", 1);
+    w.usage = [10];
+    const agent = w.deps.agent;
+    w.deps.agent = async (launch) => {
+      if (launch.role !== "planner") return agent(launch);
+      writeStory(launch.cwd, { ...readStory(w.root, "solo"), body: `${readStory(w.root, "solo").body}\n## Open decisions\n\nwhich spelling\n` });
+      return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    const solo = w.story("solo");
+    assert.match(solo.stop!.reason, /blocking decision .*stories\/solo\.md` on main.*which spelling/);
+    assert.match(solo.body, /## Open decisions\n\nwhich spelling/);
+    const written = w.mainGit.find((a) => a[0] === "commit" && a[2] === "solo: waits on a user decision, in its body [skip-cd]")!;
+    assert.deepEqual(written.slice(written.indexOf("--") + 1), [`${STORIES_DIR}/solo.md`]);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    assert.match(w.story("solo").stop!.reason, /^the story is not ready to plan: user decision open$/);
+  });
+
+  it("a pending planner trial plans twice, has each plan checked by the other model, keeps the judge's pick, and records the winning model", async () => {
+    const w = world(["alpha"], { settings: { trial: { status: "pending", models: ["opus", "fable"] } } });
     w.usage = [10];
     w.checkHook = () => ({ issues: ["unit B1 (phase 1): no May edit line"] });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
@@ -952,49 +957,65 @@ describe("run-queue loop", () => {
       noted.agents.map((a) => a.role),
       ["planner", "retro"],
     );
-    assert.ok(noted.lines.includes("run-queue: alpha plan check note: `src/new.ts` is not in the worktree"));
+    const s = w.settings();
+    assert.equal(s.planner.model, "fable");
+    assert.equal(s.checker.model, "opus");
+    assert.equal(s.trial?.status, "done");
   });
 
-  it("a plan with more phases than its budget goes back to the planner", async () => {
-    const w = world(queueOf(["alpha"]), { planPhases: 3 });
-    // 96% of a 98% ceiling leaves room for two phases; the fake planner writes three both times.
-    w.usage = [96];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.agents[1]!.prompt, /- the plan has 3 phases, over the budget of 2/);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /still fails the plan check after one revision: the plan has 3 phases/);
+  it("a trial side whose plan fails its check twice loses without a judge", async () => {
+    const w = world(["alpha"], { settings: { trial: { status: "pending", models: ["opus", "fable"], every: true } } });
+    w.usage = [10];
+    w.checkHook = (launch) => (launch.tag === "b" || launch.tag === "b-r1" ? { verdict: "revise", issues: ["a dead anchor"] } : null);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const alpha = w.agents.filter((a) => a.id === "alpha" && a.role !== "retro");
+    assert.deepEqual(
+      alpha.map((a) => `${a.role}:${a.tag}=${a.model}`),
+      ["planner:a=opus", "planner:b=fable", "plan-checker:a=fable", "plan-checker:b=opus", "planner:b-revise=fable", "plan-checker:b-r1=opus"],
+    );
+    const b = alpha.find((a) => a.role === "planner" && a.tag === "b")!;
+    const bRevise = alpha.find((a) => a.tag === "b-revise")!;
+    assert.equal(bRevise.resume, `s-${w.agents.indexOf(b) + 1}`, "side B's revision goes on with side B's planner session");
+    // The outcome is in the story's state file; queue.json keeps the trial's settings, still pending.
+    assert.equal(w.settings().trial?.status, "pending");
+    const r = w.story("alpha").trial;
+    assert.equal(r?.winner, "opus");
+    assert.equal(r?.judge, "none");
+    assert.deepEqual(r?.rounds, [1, null]);
+    assert.match(r?.reason ?? "", /plan B failed its check: the plan still fails the plan check after one revision: a dead anchor/);
   });
 
-  it("a small ticket's one phase runs with no plan budget check", async () => {
-    const w = world(queueOf(["alpha"]), { planPhases: 1, small: true });
+  it("a trial on every story stays pending, swaps sides, asks the judge, and keeps each result in the story's state file", async () => {
+    const judge = { model: "fable", effort: "high" };
+    const w = world(["alpha", "beta"], { settings: { trial: { status: "pending", models: ["opus", "fable"], every: true, judge } } });
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:P1"]);
-    assert.ok(w.commits.some((c) => /planned alpha: 1 phase\(s\), a small ticket/.test(c)));
-    assert.ok(w.lines.some((l) => /alpha is a small ticket: its one phase runs with no plan budget check/.test(l)));
-    assert.ok(!w.lines.some((l) => /alpha plan budget ok/.test(l)));
-    assert.match(w.agents[0]!.prompt, /"small": true \| false/);
-  });
-
-  it("a plan called small that has two phases, or hands work back, gets the plan budget check", async () => {
-    const two = world(queueOf(["alpha"]), { planPhases: 2, small: true });
-    two.usage = [10];
-    assert.equal(await new QueueRun(two.deps, { resume: false }).run(), 0);
-    assert.ok(two.lines.some((l) => /alpha plan budget ok: 2 phase\(s\)/.test(l)));
-    const carried = world(queueOf(["alpha"]), { planPhases: 1, small: true, carryover: true });
-    carried.usage = [10];
-    assert.equal(await new QueueRun(carried.deps, { resume: false }).run(), 0);
-    assert.ok(carried.lines.some((l) => /alpha plan budget ok: 1 phase\(s\)/.test(l)));
-    assert.ok(carried.lines.some((l) => /alpha-rest is a small ticket/.test(l)), "the carryover ticket hands nothing back, so it is small");
+    const planners = w.agents.filter((a) => a.role === "planner" && (a.tag === "a" || a.tag === "b"));
+    assert.deepEqual(
+      planners.map((a) => `${a.id}:${a.tag}=${a.model}`),
+      ["alpha:a=opus", "alpha:b=fable", "beta:a=fable", "beta:b=opus"],
+    );
+    const trialChecks = w.agents.filter((a) => a.role === "plan-checker" && a.tag === "trial");
+    assert.deepEqual(
+      trialChecks.map((a) => a.model),
+      ["fable", "fable"],
+    );
+    const t = w.settings().trial;
+    assert.deepEqual(t, { status: "pending", models: ["opus", "fable"], every: true, judge }, "queue.json's trial keeps its settings alone");
+    assert.deepEqual(
+      ["alpha", "beta"].map((id) => w.story(id).trial).map((r) => `${r?.story} ${r?.a}/${r?.b} checked ${r?.checkedBy?.join("/")} ${r?.winner} by ${r?.judge}`),
+      ["alpha opus/fable checked fable/opus fable by fable", "beta fable/opus checked opus/fable opus by fable"],
+    );
   });
 });
 
 describe("run-queue and the optimize launcher", () => {
   it("runs npm run optimize and waits for it after a retro that exits 0, and none after one that fails", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "queue", "optimize-alpha.log")} npm run -s optimize -- --in-place alpha`]);
-    const failed = world(queueOf(["alpha"]));
+    const failed = world(["alpha"]);
     failed.usage = [10];
     failed.retroExit = 1;
     assert.equal(await new QueueRun(failed.deps, { resume: false }).run(), 0);
@@ -1013,7 +1034,7 @@ describe("run-queue and the optimize launcher", () => {
   });
 
   it("retries a main-checkout git write while another process holds index.lock", async () => {
-    const w = world(queueOf(["alpha"]));
+    const w = world(["alpha"]);
     w.usage = [10];
     let locked = 1;
     w.gitHook = (cwd, args) => {
@@ -1023,43 +1044,53 @@ describe("run-queue and the optimize launcher", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.pauses, [INDEX_LOCK_PAUSE_MS]);
-    assert.equal(w.queue().tickets[0]!.status, "done");
+    assert.equal(w.story("alpha").status, "done");
   });
 
-  it("--status lists the ledger's open opportunities, or none", () => {
+  it("--status lists the backlog by top-level item in priority order, no-priority items last, then the ledger's open opportunities, or none", () => {
     const dir = mkdtempSync(join(tmpdir(), "run-queue-ledger-"));
     const ledger = join(dir, "optimization-ledger.md");
     const opportunity = (key: string, status: string) =>
       [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", `- **Status:** ${status}`, ""].join("\n");
     writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads", "open"), opportunity("old-cause", "done"), "## Entries", ""].join("\n"));
-    const lines = statusLines(queueOf(["alpha"]), ledger);
-    assert.deepEqual(lines.slice(0, 2), ["alpha: todo", "planner opus/high"]);
-    assert.equal(lines[2], "opportunities:");
-    assert.equal(lines.length, 4);
-    assert.match(lines[3]!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
-    assert.deepEqual(statusLines(queueOf(["alpha"]), join(dir, "missing.md")).slice(2), ["opportunities: none"]);
+    const w = world(["alpha"]);
+    addLone(w, "later", null);
+    const lines = statusLines(loadBacklog(w.root), ledger);
+    assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): not ready yet"]);
+    assert.equal(lines.indexOf("planner opus/high"), lines.indexOf("opportunities:") - 1);
+    assert.match(lines.at(-1)!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
+    assert.deepEqual(statusLines(loadBacklog(w.root), join(dir, "missing.md")).at(-1), "opportunities: none");
   });
 });
 
 describe("run-queue prompts", () => {
   const args = {
-    queueFile: "q.json",
     previous: null,
-    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, phasePrice: 1, ceiling: 98 },
+    settings: { standingRequests: [{ date: "2026-12-04", text: "plan and run every story", stories: ["pronouns"] }], phasePrice: 1, ceiling: 98 },
     unitCap: 4,
     ask: { mode: "plan" as const, maxPhases: 3, fresh: false },
     cwd: "/wt",
     result: "/wt/r.json",
   };
 
-  it("names the proposal file and the part, and how to hand back a user decision", () => {
-    const prompt = plannerPrompt({ ...args, ticket: { id: "pronouns", proposal: "grammar-tables", part: "the pronoun family" } });
-    assert.match(prompt, /grammar-tables\.md`, the part to plan: the pronoun family/);
+  it("names the story file and its epic, the standing request that lists it, and how to hand back a user decision", () => {
+    const prompt = plannerPrompt({ ...args, story: { id: "pronouns", epic: "grammar-tables.md" } });
+    assert.match(prompt, /Story `[^`]*stories\/pronouns\.md`, of the epic `[^`]*ready\/grammar-tables\.md`/);
     assert.match(prompt, /pronouns\.md/);
+    assert.match(prompt, /Standing request \(2026-12-04\): plan and run every story/);
     assert.match(prompt, /Open decisions\*\* in `[^`]*ready\/`, leave the file uncommitted/);
-    assert.match(prompt, /The queue moves the proposal to `[^`]*refining\/` on `main`/);
+    assert.match(prompt, /The runner moves the epic to `[^`]*refining\/` on `main`/);
     assert.match(prompt, /"outcome": "blocked"/);
     assert.match(prompt, /"carryover"/);
-    assert.match(plannerPrompt({ ...args, ticket: { id: "p", proposal: "x.md" } }), /x\.md`, the whole of it/);
+    const other = plannerPrompt({ ...args, story: { id: "p", epic: "x" } });
+    assert.match(other, /of the epic `[^`]*ready\/x\.md`/);
+    assert.doesNotMatch(other, /Standing request/, "no standing request lists p");
+  });
+
+  it("gives a lone story its body as the whole spec, and the decision goes into that body", () => {
+    const prompt = plannerPrompt({ ...args, story: { id: "solo", epic: null } });
+    assert.match(prompt, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
+    assert.match(prompt, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
+    assert.doesNotMatch(prompt, /refining/);
   });
 });

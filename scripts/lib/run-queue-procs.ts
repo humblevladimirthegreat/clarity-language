@@ -1,5 +1,5 @@
 /**
- * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, run merger,
+ * The processes `npm run run-queue` starts: the runner's own `claude -p` agents (planner, plan checker, run merger,
  * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, the run worktree's setup,
  * and `npm run optimize`, waited for, after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
@@ -30,7 +30,7 @@ export type AgentRun = { session: string; exit: number; result: unknown | null; 
 
 /**
  * The child processes running now. Each starts in a process group of its own (`detached`), so a Ctrl-C in the
- * queue's terminal reaches only the queue, which then lets the running phase or agent finish (a graceful stop).
+ * runner's terminal reaches only the runner, which then lets the running phase or agent finish (a graceful stop).
  */
 const active = new Set<ChildProcess>();
 
@@ -53,9 +53,9 @@ export function killActive(signal: NodeJS.Signals = "SIGTERM"): void {
 
 export type AgentLaunch = {
   role: AgentRole;
-  /** The ticket's plan id; names the log, the result file and the launch-log line. */
+  /** The story's plan id; names the log, the result file and the launch-log line. */
   id: string;
-  /** Distinguishes two launches of one role for one ticket (a revision, a trim). */
+  /** Distinguishes two launches of one role for one story (a trial, a revision). */
   tag?: string;
   model: string;
   effort: string;
@@ -75,8 +75,8 @@ export function resultPath(cwd: string, launch: Pick<AgentLaunch, "id" | "role" 
 }
 
 /**
- * Where an agent's output goes: the main checkout's tmp/logs/queue/, beside the queue's own log, so it outlives a
- * run worktree's removal and the queue's start line can name it.
+ * Where an agent's output goes: the main checkout's tmp/logs/queue/, beside the runner's log (`runner.log`), so it outlives a
+ * run worktree's removal and the runner's start line can name it.
  */
 export function agentLogPath(launch: Pick<AgentLaunch, "id" | "role" | "tag">, root = REPO_ROOT): string {
   return join(root, "tmp", "logs", "queue", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);

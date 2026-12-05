@@ -1,13 +1,12 @@
 /**
- * The one module that names where ideas, epics, stories, plans, run state and queues live
+ * The one module that names where ideas, epics, stories, the queue, plans and run state live
  * (`workflow-terminology.md`, P1). Every tool that builds or tests such a path reads it from here,
  * so moving the folders is a change to the constants below and nothing else.
  *
  * The backlog lives under `docs/backlog/`: ideas, rejected files, epics (in `epics/refining/` while
  * a user decision is open, in `epics/ready/` when none is), lone stories in `stories/`, and the one
  * queue's settings in `queue.json`. Plans live under `docs/plans/` (`ready/`, then `active/` once a
- * phase starts), with run state in `docs/plans/run-state/<plan>/` and queue files in
- * `docs/plans/queues/`. Both roots are editor-note and no-link folders.
+ * phase starts), with run state in `docs/plans/run-state/<plan>/`. Both roots are editor-note and no-link folders.
  *
  * Folder constants are repo-relative, with forward slashes and no trailing slash; the `*_ROOTS`
  * prefixes end in `/`. Helpers that return a file take the checkout's root (a run or unit
@@ -28,8 +27,6 @@ export const PLANS_ACTIVE_DIR = "docs/plans/active";
 export const PLAN_DIRS = [PLANS_ACTIVE_DIR, PLANS_READY_DIR] as const;
 /** Run state: one folder per plan, `<RUN_STATE_DIR>/<plan>/`. */
 export const RUN_STATE_DIR = "docs/plans/run-state";
-/** Queue files, `<QUEUES_DIR>/<name>.json`. */
-export const QUEUES_DIR = "docs/plans/queues";
 
 /** The folder that holds the backlog: ideas, epics, rejected files, the queue and stories. */
 export const BACKLOG_ROOT = "docs/backlog/";
@@ -44,7 +41,7 @@ export const BACKLOG_QUEUE_FILE = "docs/backlog/queue.json";
 /** Stories, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
 export const STORIES_DIR = "docs/backlog/stories";
 
-/** The folder that holds plans, their run state and queues. */
+/** The folder that holds plans and their run state. */
 export const PLANS_ROOT = "docs/plans/";
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [BACKLOG_ROOT, PLANS_ROOT] as const;
@@ -90,11 +87,6 @@ export function storyStateFile(root: string, id: string): string {
 /** The run-state folder of plan `name` (without `.md`). */
 export function runStateDir(root: string, name: string): string {
   return join(root, RUN_STATE_DIR, name.replace(/\.md$/, ""));
-}
-
-/** The queue file `name` (with or without `.json`). */
-export function queueFile(root: string, name: string): string {
-  return join(root, QUEUES_DIR, name.endsWith(".json") ? name : `${name}.json`);
 }
 
 /** Whether repo-relative `rel` is an editor note: under `docs/meta/`, `docs/backlog/` or `docs/plans/`. */
