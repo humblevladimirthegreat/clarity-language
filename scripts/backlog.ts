@@ -113,11 +113,10 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 
 function nextLines(backlog: Backlog, explain: boolean): string[] {
   const result = next(backlog);
+  const open = backlog.stories.some((s) => s.status !== "done");
+  if (!open) return ["no story is open"];
   if (explain) return explainNext(result).split("\n");
-  if (!result.story) {
-    const open = backlog.stories.some((s) => s.status !== "done");
-    return [open ? "no story is ready (`next --explain` says why)" : "no story is open"];
-  }
+  if (!result.story) return ["no story is ready (`next --explain` says why)"];
   return [`${result.story.id} (${where(result.story)}, ${p(result.story.priority)})`];
 }
 

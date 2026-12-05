@@ -92,6 +92,7 @@ describe("backlog: next, ready, show", () => {
     cleanup();
     checkout([]);
     assert.deepEqual(cli("next").lines, ["no story is open"]);
+    assert.deepEqual(cli("next", "--explain"), { lines: ["no story is open"], code: 0 });
   });
 
   it("lists the ready stories, all or in one epic", () => {
