@@ -250,3 +250,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-roles-intention 2026-12-05: helped, P1 and P3 ran no whole-suite `npm test` between the merge and the full verify. P2 ran one (call 46, 1.1 min) because `.claude/agents/conductor.md` line 38 still says to, which contradicts line 41. The P1 conductor named the contradiction too. P2's second full verify came from a stale read-by block, not a test, so it is no harm
+
+### OPT-013 Conductors drop finished phases from the Phases list
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `2ab5feec`, `tips-from_grammar-tables-feelings-topic.md` #1
+- **Cause:** P2's consolidation folded both finished phases into one bullet (`**P1 Surveys** and **P2 The four row files.** Done`), which the runner read as phase P1 with 0 units and relaunched; the conductor spent about 70k weighted tokens finding P1 done and overwrote P1's phase report
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 70k weighted tokens and 0.6 critical-path minutes per run whose consolidation would keep a finished phase's bullet
+- **Watch:** the plan's Phases list after each consolidation commit: whether any bullet still names a finished phase, and whether the runner relaunched a finished phase
+- **Harm:** a conductor that deletes the bullet of a phase not yet finished, so the runner skips it
+- **Status:** trial
+- **Runs:**
