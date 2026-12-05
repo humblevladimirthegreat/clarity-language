@@ -99,6 +99,23 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Both plans parse with no cite warnings and plan the whole part in three phases of about ten units, but A has small mistakes that B does not: A gives how-you-feel 7 teaching H3s where the page has 8, puts topicOfTopic at enforce-word.ts 289 to 293 where it sits at 290 to 294, and lists P3's end work in two different orders (after the phase checks in Phases, before the full verify in The end)."
+        },
+        {
+          "ticket": "grammar-tables-close",
+          "a": "fable",
+          "b": "opus",
+          "checkedBy": [
+            "opus",
+            "fable"
+          ],
+          "rounds": [
+            2,
+            2
+          ],
+          "winner": "fable",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no cite warnings and name only files, symbols and anchors that exist, but B's Open decision 6 settles item 9 of the rulings idea `grammar-tables-roles-intention-rulings.md` (pointerOtherState/Extent, explicitly left until a ruling, a batch may not rule an id with a hand entry), and B leaves the May edit lists of J1, R1 and R2 to *Settled in P1*, so the no-shared-file claim of P3 cannot be checked; A has concrete lists in every unit and hands that ruling, the two tables and the refactor to its carryover ticket."
         }
       ]
     }
@@ -929,7 +946,18 @@
       "id": "grammar-tables-close",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The close of the migration, the last batch in the proposal's Design: word-reach judged; word-slots.csv and constructions.ts gone; the classification and translation tables of interpreter.md and solver.md read from rows; every rejection id with a status or ruled; every stage page judged but the phonology pages; the refactor that moves the named functions that recur into the tables. Keep the template's rules for every unit, checks and commits.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "228b65cf-0d6e-49bc-9e7b-7c101382ed79",
+        "fbd96f14-6f72-4715-a16c-c748e08cdc85",
+        "d574eb40-28f3-406e-91d8-72fc19e54107",
+        "3e1b2e53-22bc-4685-937d-86f5327fac8b",
+        "0bed2995-4ef7-4b0c-b42d-b2d012c5a52b",
+        "88c59e34-0ea2-4722-b850-6c2d740528fd",
+        "a1337307-bf2c-49ef-8a6e-e083c0d60a62",
+        "d35b6f5a-bf78-4d49-863e-2e4d28889616",
+        "44731812-ff47-4508-b190-93ed99f300c9"
+      ]
     }
   ]
 }
