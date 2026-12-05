@@ -4,10 +4,12 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #say-words: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice, 3 grammar row cites (src/grammar/)
-- #permission: 2 rejections, 1 canonical choice, 1 grammar row cite (src/grammar/)
-- #consent: 2 grammar row cites (src/grammar/)
-- #say-reach: 1 grammar row cite (src/grammar/)
+- #say-words: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 frame key, 1 pair-table rule, 1 canonical choice, 7 grammar row cites (src/grammar/)
+- #permission: 2 rejections, 1 canonical choice, 3 grammar row cites (src/grammar/)
+- #consent: 10 grammar row cites (src/grammar/)
+- #say-reach: 6 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
 -->
 
@@ -18,12 +20,18 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h` + `w` (closed word, no root) + reach vowel (`u` this stretch of doing) + whose say (`v` someone over the act and outside it; `z` the doer; `d` the one it's done to; `b` the recipient) + answer (`a` yes, allow; `u` no, forbid; `o` require, ask for; `e` their call) + ending (`-l` a rule or a binding agreement; `-m` a person said so; `-r` nobody said: tolerated, assumed, customary). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m`. Reach unknown → `u` (this act is the smallest reach, so it claims the least). Needs no channel; covers the whole clause, like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/knowing/say.ts)
+rows: 4 (src/grammar/knowing/say.ts)
+form say = (no English: a parser set member) | no job | set parser.WORD_FAMILY_CONSTRUCTIONS
 family say | seat body | order text | forms wordFamily:say/clause
   covers: say (premises bare)
   composes with: holder, stance.may
   in a short reply: carried
   boundary: outerFrames
+row word.family.say | word | allowed
+  slot: h root say {parser.WORD_FAMILY_CONSTRUCTIONS} -l|m|r
+  reads: frame:say | family say | reach clause | key wordFamily:say
+  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent
+  accept: zazozon vowurol hwuvam.
 row retiredDeonticRoot | predicate | closed | rejects retiredDeonticRoot
   slot: th !-n
   predicate: enforceRetiredWord (kept as code)
@@ -167,7 +175,7 @@ row sayHost | predicate | closed | rejects sayHost
   predicate: enforceSayHost (kept as code)
   decision: D-78
   advice: The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).
-  also cites: permission-consent.md#say-reach
+  also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach
   accept: zazozon vowurol hwevam blalazun.
   reject: zazozon vowurol hwudam blalazun.
 row reserved.sayPlural | word | open | rejects pluralOnPos

@@ -4,8 +4,13 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #feeling-word: 1 construction home, 1 rejection, 1 slot rule, 1 pair-table rule, 1 canonical choice, 1 grammar row cite (src/grammar/)
-- #urge-landmark: 1 construction home, 1 canonical choice
+- #body-sensation: 2 grammar row cites (src/grammar/)
+- #feeling-label: 1 grammar row cite (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 slot rule, 1 pair-table rule, 1 canonical choice, 4 grammar row cites (src/grammar/)
+- #urges: 1 grammar row cite (src/grammar/)
+- #urge-landmark: 1 construction home, 1 canonical choice, 4 grammar row cites (src/grammar/)
+- #feeling-about-a-thing: 3 grammar row cites (src/grammar/)
+- #feeling-no-object: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->
 
@@ -83,6 +88,14 @@ One root, `uremel` *relief*, gives two labels that differ in the last letter: `g
 
 ### A feeling word {#feeling-word}
 <!-- Agent summary: feeling word = sake word (sake root + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`; alone on `/th/` = whole sentence about you. `thudathum` + `u` + `-m` = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m` *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/feelings/core.ts)
+form emotion = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+row sake.emotion | word | allowed
+  slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  also cites: how-you-feel.md#feeling-word
+  accept: thudathumum.
+-->
 
 A **feeling word** says the two things a label leaves out: what you need, and what the feeling makes you want to do. Take a [sake word](sakes.md#word-shape), which already says which need is involved and whether it is met, and add two things to its end: one vowel for the **urge**, what the feeling pulls you to do, and a last `-m`. Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met. (cue: a feeling word is a sake word plus what it makes you want to do)
 

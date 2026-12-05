@@ -49,6 +49,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 - Never wait for the user or ask a question. Where `conducting.md` says to tell the user something, put it in your report.
 - A stop-and-alert finding (a premise of the proposal no longer holds; later phases or units would need a different design, order or pages; skipping would leave later work on a broken or half-made state; too many skips to meet the goals) still stops the run. Do the stop steps in `conducting.md` up to telling the user, then return `BLOCKED`, with the finding and the options you see in the report.
 - At the phase's end, after the last unit's commit and the consolidated plan's commit, write and return the report ([Report](#report)) instead of naming the next prompt. If you end the phase early on budget, report `PARTIAL` and say where it stopped; the runner starts a fresh conductor for the rest (`--rest`). Your prompt names your start time: the process is killed 2 hours after it, so at the first unit boundary 90 minutes or more after it, commit and return `PARTIAL`.
+- When you consolidate, delete the bullet of every finished phase from the plan's Phases list, earlier ones included, and record them on the Status line only. A bullet that names a finished phase, such as `**P1 …** and **P2 …** Done`, makes the runner relaunch that phase (feelings-topic, after P2).
 
 ## Open decisions
 

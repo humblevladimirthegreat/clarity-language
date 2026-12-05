@@ -1,0 +1,82 @@
+// The rows of feelings.md (the feelings family): the stacked urges, whose stake, and the speaker's attitude with the
+// `attitude` family row; what the engines do today (filled in P2 of grammar-tables-feelings-topic).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/feelings/more.ts",
+  families: [
+    {
+      family: "attitude",
+      anchor: "feelings.md#speaker-attitude",
+      seat: "body",
+      order: "text",
+      // `attitude × force` is derived from this remark (`derive`, scope-profiles.ts), not a pair exception.
+      remark: { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:" },
+      escapes: { holder: { anchor: "holder.md#what-the-holder-covers" } },
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["notional"] }],
+      members: [{ id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" }],
+      // The three forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
+      forms: [
+        { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude" },
+        { key: "edge:interjection", reach: "clause", anchor: "speech-moves.md#interjections-reactions" },
+        { key: "edge:tone", reach: "clause", anchor: "tone-marks.md#showing-your-tone" },
+      ],
+      // A free-standing tone mark crosses by the `tone` column instead (scope.ts `copied`: `frame.tone`).
+      boundaryColumn: "outerFrames",
+      // A short reply drops an `edge:` frame and a `/th/` word's frame (read-reply.ts `carries`); a lone `/w/` reply keeps
+      // the `/th/` frame it grades (`keep`).
+      inShortReply: "dropped",
+    },
+  ],
+  constructions: [
+    // ---- whose stake (`addFeelingHost`, construction-trace.ts) ----
+    // A `bl-` after a feeling word: whose stake when the urge has no landmark (`a`, `ae`, `ue`; `STAKE_URGES`), else the
+    // landmark. No slot field holds the urge (`family.locus`) or the package's hosted `bl-` (run-state R2, Fields).
+    {
+      id: "reading.feelingStake",
+      shape: "predicate",
+      predicate: "addFeelingHost",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
+      reads: { class: "structure", classKey: "reading:feelingStake" },
+      status: "allowed",
+      cite: [
+        { anchor: "feelings.md#feeling-whose-stake", quote: "After the three urges with no landmark, `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours." },
+        { anchor: "feelings.md#emotion-compose", quote: "`ae` and `ue` have no landmark, like `a`: holding still and not knowing which way to go point at no one." },
+        { anchor: "how-you-feel.md#urge-landmark", quote: "`a` has no landmark, because staying in a feeling points at no one." },
+        { anchor: "how-you-feel.md#urge-landmark", quote: "After `a`, which has no landmark, a `bl-` word keeps that plain reading: it names whose stake the feeling is about." },
+      ],
+      accept: ["thunathulam blazozon.", "zonal wawethumam goyom blazozon."],
+      reject: [],
+      differ: [["thunathulam blazozon.", "thunathulem blazozon."]],
+    },
+    {
+      id: "reading.feelingLandmark",
+      shape: "predicate",
+      predicate: "addFeelingHost",
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
+      reads: { class: "structure", classKey: "reading:feelingLandmark" },
+      status: "allowed",
+      cite: [
+        { anchor: "feelings.md#feeling-whose-stake", quote: "After the other seven urges it is the landmark, so it cannot also name whose stake it is." },
+        { anchor: "how-you-feel.md#urge-landmark", quote: "That person or thing is the urge's **landmark**, and you name it in a `bl-` word right after the feeling word." },
+      ],
+      accept: ["thunathulem blazozon.", "thewathumum blalazun.", "thunathumuom blalazun.", "zonal wawethumel goyom blalazun."],
+      reject: [],
+    },
+  ],
+  prose: {
+    judged: ["feelings.md"],
+    noise: [
+      { anchor: "feelings.md#emotion-compose", quote: "As with the four, no urge is the correct one to have, and the urge names the stronger pull when two mix.", why: "advice on choosing an urge, not a rule of form" },
+      { anchor: "feelings.md#emotion-compose", quote: "For the bare noun *emotion*, with no need to name, use the compound `zabelohalal` (the water of the heart).", why: "a lexicon pointer, not a rule of form" },
+      { anchor: "feelings.md#feeling-whose-stake", quote: "On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's.", why: "restates for-a-sake.md#whose-stake for a plain sake word, whose twin sakes/stances.ts judges" },
+      { anchor: "feelings.md#feeling-strength", quote: "With no degree word, strength is unstated: `zonal wawethumem goyom blalazun.` is *The memo costs me connection, and I want to take it up with Alazun*.", why: "no word, so no reading to state" },
+    ],
+    pending: [
+      { anchor: "feelings.md#emotion-compose", quote: "Six more name pulls the four have no vowel for: turning to someone, pushing back, letting go, keeping the peace, holding still, and not knowing yet.", why: "the ten urge vowels come from the word grammar (`family.locus`); no field names a sake word's urge" },
+      { anchor: "feelings.md#emotion-compose", quote: "Prescription `the` is advice, not a feeling, so it takes no urge.", why: "the `emotionTail` row (feelings/core.ts) backs it once it cites this sentence" },
+      { anchor: "feelings.md#speaker-attitude", quote: "The `/th/` word is always the speaker's attitude, never the subject's.", why: "states `slot:th`'s reading; the word traces `word.reading.ordinary`, and a family row's `forms` entry carries no quote" },
+      { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:", why: "the `attitude` family row's `remark` states it (`force × attitude`, derived); a family row's cite backs no sentence, though `PROFILE_TABLE` now reads the profile from that row" },
+    ],
+  },
+} satisfies GrammarFile;
