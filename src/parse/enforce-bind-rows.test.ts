@@ -89,7 +89,7 @@ describe("enforce-bind-rows: rows the reader refuses", () => {
     assert.throws(() => readBindRow({ ...plain, rejection: undefined }, bound(zwar, "tag")), /no row with a bind and a rejection/);
     assert.throws(() => readBindRow({ ...plain, predicate: "enforceBindings" }, bound(zwar, "tag")), /names no predicate/);
     assert.throws(() => readBindRow({ ...plain, slots: [{ xFamily: "role" } as never] }, bound(zwar, "tag")), /cannot read slot field xFamily/);
-    // Today's rows name `enforceBindings` and carry no bind, so no site reads them by bind yet.
-    assert.throws(() => enforceBindRow("tagUnbound", bound(zwar, "tag")), /no row with a bind and a rejection/);
+    // `tagPronoun` keeps its predicate (a fence and host rule, not a binding), so it carries no bind.
+    assert.throws(() => enforceBindRow("tagPronoun", bound(zwar, "tag")), /no row with a bind and a rejection/);
   });
 });
