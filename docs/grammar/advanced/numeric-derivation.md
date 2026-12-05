@@ -105,38 +105,38 @@ The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
-  slot: *
+  slot: body(markers ra, digits 0, tails wa)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
   accept: zrawaxolamal vayebel.
 row numeric.body.grain | word | allowed
-  slot: *
+  slot: body(markers ra, digits 0, tails wu)
   reads: label | key xFamily:numeric
   accept: zrawuxolamal vayebel.
 row numeric.body.void | word | allowed
-  slot: *
+  slot: body(markers ru, digits 0, tails wa)
   reads: label | key xFamily:numeric
   accept: zruwaxevemul vayebel.
 row numeric.body.quasi | word | allowed
-  slot: *
+  slot: body(markers ru, digits 0, tails wu)
   reads: label | key xFamily:numeric
   accept: zruwuxahuyayel vayebel.
 row numeric.body.origin | word | allowed
-  slot: *
+  slot: body(markers ro, digits 0, tails wu)
   reads: label | key xFamily:numeric
   accept: zrowuxolamal vayebel.
 row numeric.body.telos | word | allowed
-  slot: *
+  slot: body(markers ro, digits 0, tails wa)
   reads: label | key xFamily:numeric
   accept: zrowaxonom vayebel.
   reject: zrowoxolamal vayebel.
 row numeric.body.poly | word | allowed
-  slot: *
+  slot: body(markers ra, digits 0, tails none)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage
   accept: zraxehaham vayebel.
 row numeric.body.de | word | allowed
-  slot: *
+  slot: body(markers ru, digits 0, tails none)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage
   accept: zazozon vruxonom.
@@ -195,7 +195,7 @@ The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
-  slot: *
+  slot: body(markers ru, digits 1, tails wu)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#quasi-with-a-number-of-parts
   accept: zruwudoxewum vayebel.
@@ -263,7 +263,7 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
-  slot: *
+  slot: body(markers ra|ru, digits 1, tails none)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0
   accept: zragexezuyol vayebel.
@@ -350,7 +350,7 @@ With an `m` before the `x`, the approximate seam, the wipe is only approximate: 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
-  slot: *
+  slot: body(markers ra|ru, digits 1, tails wa|wu)
   reads: label | key xFamily:numeric
   accept: zazozon vramowaxodoram.
   reject: zrumowadoxaram vayebel.
@@ -411,7 +411,7 @@ The role letter says what the total wipe applies to, as it does for `+0`.
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
-  slot: *
+  slot: body(markers ro, digits 1, tails wa)
   reads: label | key xFamily:numeric
   accept: zromowaxamahum vayebel.
 -->
@@ -432,15 +432,15 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
-  slot: *
+  slot: body(markers ro, digits 1, tails none)
   reads: label | key xFamily:numeric
   accept: zazozon drobaxobewom vayebel.
 row numeric.body.rankLong | word | allowed
-  slot: *
+  slot: body(markers ro, digits 2.., tails none)
   reads: label | key xFamily:numeric
   accept: zrobadoxobewom vayebel.
 row numeric.body.rankGroups | word | allowed
-  slot: *
+  slot: body(markers ro, groups)
   reads: label | key xFamily:numeric
   also cites: more-numeric-prefixes.md#longer-part-count
   accept: zrobathemomomoxobewom vayebel.
@@ -504,12 +504,12 @@ The role letter works as on the other prefixes. Two rows also give the free numb
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
-  slot: *
+  slot: body(markers re, digits 0.., decimal, groups)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#label-code-sense, more-numeric-prefixes.md#longer-part-count, more-numeric-prefixes.md#longer-part-count
   accept: zrexubewal vayebel.
 row numeric.body.codeLetters | word | allowed
-  slot: *
+  slot: body(markers re)
   reads: label | key xFamily:numeric
   accept: zrebawaxazulam vayebel.
 -->
@@ -555,12 +555,12 @@ Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
-  slot: *
+  slot: body(markers ra|ro, digits 1.., tails wa|wu, decimal)
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#hyperbole-sense, more-numeric-prefixes.md#part-count-with-exponent, more-numeric-prefixes.md#longer-part-count
   accept: zrabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
-  slot: *
+  slot: body(markers ru, digits 1.., tails wa|wu, decimal)
   reads: label | key xFamily:numeric
   also cites: more-numeric-prefixes.md#longer-part-count
   accept: zrubawaxazulam vayebel.

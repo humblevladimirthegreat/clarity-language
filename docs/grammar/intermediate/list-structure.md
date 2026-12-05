@@ -72,13 +72,13 @@ row shared.ordinary | partner | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/comparatives/arity.ts)
 row sentence.sharedAfterJoin.scale | placement | allowed
-  template: [list] shared:b
+  template: [list] shared:(b body(markers ra, digits 0))
   at: afterListJoin
   reads: link | key shared:scale
   also cites: comparative-arity.md#time-scale
   accept: zazozon zalazun zol bral vavurol.
 row sentence.npJoinClose.factor | partner | allowed
-  slot: h
+  slot: h body(markers ra|ru, digits 1..)
   partner: before g [required, adjacent]
   at: afterListJoin
   reads: link | key shared:scale

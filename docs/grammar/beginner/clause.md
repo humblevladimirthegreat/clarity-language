@@ -402,7 +402,7 @@ row sentence.gPackage.B | placement | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
-  template: [word] host:h|th hosted:b amount:g
+  template: [word] host:h|th hosted:b amount:(g body(markers ra|ru))
   reads: structure | key slot:hosted
   also cites: measures-and-percent.md#measure-phrases
   accept: zazozon danal heham bluberem grazal veham.

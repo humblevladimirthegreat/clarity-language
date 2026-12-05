@@ -74,14 +74,14 @@ row channelOffsetSign.plan | predicate | closed | rejects channelOffsetSign
   reject: zuwen thagom blazurom grubal vudurul.
 row channelRankOffset | partner | open | rejects channelRankOffset
   slot: th {overlay.evidential}
-  partner: after b [forbidden, adjacent]
+  partner: after b body(markers ro|ruo) [forbidden, adjacent]
   note: After a channel the number is the offset, a signed time measure; a rank counts no time from now.
   advice: Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).
   accept: zazozon thebam blrel vowurol.
   reject: zazozon thebam blrol vowurol.
 row channelRankOffset.plan | partner | open | rejects channelRankOffset
   slot: th {overlay.plan}
-  partner: after b [forbidden, adjacent]
+  partner: after b body(markers ro|ruo) [forbidden, adjacent]
   note: After PLAN the number is the offset, a signed time measure; a rank counts no time from now.
   advice: Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays.
   accept: zuwen thagom blazurom grabal vudurul.

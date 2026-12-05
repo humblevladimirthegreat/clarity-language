@@ -257,11 +257,11 @@ Read it left to right: the role letter, an ending mark when the ending is not `-
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
-  slot: *
+  slot: body
   accept: zalazun d@+3 vayebel.
   reject: zalazun d@~+3 vayebel.
 row number.resumeMarkAlone | word | allowed
-  slot: *
+  slot: body
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
 -->
@@ -306,7 +306,7 @@ The marks sit on a code or a clock time the same way. In Beginner you spelled ou
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
-  slot: *
+  slot: body(markers re)
   also cites: number-markers.md#sign
   accept: zazozon debebul g_3 vozedal.
   reject: zazozon debebul g_-3 vozedal.
@@ -382,20 +382,20 @@ row number.code | word | allowed
   also cites: number-markers.md#letter-codes
   accept: zazozon debebul g_b12 vozedal.
 row number.reserved.codeX | word | closed
-  slot: *
+  slot: body(markers re)
   decision: D-60
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
   accept: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_1xzy vozedal.
 row number.reserved.codeExponent | word | closed
-  slot: *
+  slot: body(markers re)
   decision: D-61
   advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
   also cites: digit-strings.md#digit-strings
   accept: zazozon debebul g+5% vozedal.
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed
-  slot: *
+  slot: body
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).
   accept: zazozon debebul g_b12 vozedal.

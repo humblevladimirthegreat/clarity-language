@@ -194,7 +194,7 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | predicate | open | rejects degreeNumber
-  slot: w
+  slot: w body(markers ra|ru|re)
   predicate: enforceDegreeNumber (kept as code)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.
@@ -202,7 +202,7 @@ row number.reserved.degreeCount | predicate | open | rejects degreeNumber
   accept: zazozon zol wrodol gelazem.
   reject: zazozon zol wragel gelazem.
 row number.reserved.degreeRank | word | open | rejects degreeNumber
-  slot: w ; w ; w ; w !-r ; w
+  slot: w body(markers ro, value ..1) ; w body(markers ro, digits 1.., !plain) ; w body(markers ruo, digits 1..) ; w !-r body(markers ro|ruo, digits 0, !special) ; w body(markers ro|ruo, special)
   note: No learner reaches for these: English never says *the first biggest* or counts a scale from the end.
   advice: First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.
   accept: zazozon zol wrodol gelazem.
@@ -231,13 +231,13 @@ row number.pos.th | word | allowed
   also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol th+70.
 row number.reserved.stanceMinus | word | open | rejects stanceNumber
-  slot: th
+  slot: th body(markers ru, digits 1..)
   note: A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.
   advice: Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.
   accept: zalazun vowurol thrul.
   reject: zalazun vowurol thrudol.
 row number.reserved.stanceFromEnd | word | open | rejects stanceNumber
-  slot: th
+  slot: th body(markers ruo)
   note: An end-relative count of tellers has no guessable reading.
   advice: Count the hands from 2 (`throdol`).
   accept: zalazun vowurol throdol.

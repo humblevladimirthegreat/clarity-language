@@ -494,7 +494,7 @@ row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
   advice: Use pointer vowel `e`, `a` or `u` (`zwuzem`).
   reject: zazozon dalazun vabuvul. zahelan dwuzom vayebel.
 row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
-  slot: -m
+  slot: -m plural
   note: A share is a part of an event, so it names no group.
   advice: For the group, use **-r** (`zwuzerx`).
   accept: zazozon dalazun vabuvul. zwuzerx vehohel.

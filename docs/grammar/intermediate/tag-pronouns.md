@@ -94,7 +94,7 @@ row reserved.tagEnding | word | open | rejects tagEnding
   accept: zwal vowurol. zwar veruvol.
   reject: zwal vowurol. zwarl veruvol.
 row tagPlural | word | open | rejects tagPlural
-  slot: -l|m
+  slot: -l|m plural
   note: A share is a part, not a group; a group is tagged through its plural phrase.
   advice: Tag the plural phrase (`zodozelx zwal`).
   also cites: tag-pronouns.md#naming-with-a-tag

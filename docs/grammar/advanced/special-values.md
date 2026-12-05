@@ -49,7 +49,7 @@ row number.exp.landmark | word | allowed
   accept: zogozelx grawal vuzuvem.
   reject: zazozon grawayol vayebel.
 row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
-  slot: *
+  slot: body(markers ruo, digits 0, special)
   note: Counting from the end flips which landmark the form points at, so no reading is guessable.
   advice: Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).
   accept: zazozon g#-3e3 vayebel.
@@ -329,7 +329,7 @@ The marker vowel tells the last two apart, `ru` when you fall short and `ra` whe
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
-  slot: x
+  slot: x body(markers ruo, digits 0, special)
   note: Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).
   accept: xrowal zazozon vayebel.

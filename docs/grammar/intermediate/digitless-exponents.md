@@ -184,13 +184,13 @@ row number.decimal | word | allowed
   slot: root decimal {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx g+1.5 vuzuvem.
 row number.reserved.wo | word | closed
-  slot: *
+  slot: body
   decision: D-52
   advice: Open an exponent with `wa` or `wu` (`grawagel`).
   accept: zazozon grawagel vayebel.
   reject: zazozon grawogel vayebel.
 row number.reserved.we | word | closed
-  slot: *
+  slot: body
   decision: D-52
   advice: Open an exponent with `wa` or `wu` (`grawagel`).
   accept: zazozon grawagel vayebel.
@@ -331,7 +331,7 @@ The `e0` that cancels needs a mantissa in front of it: `Ne0`, with any nonzero N
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/exponents.ts)
 row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
-  slot: *
+  slot: body(markers ra|ru, groups)
   predicate: enforceThousandsGroups (kept as code)
   decision: D-91
   advice: For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).

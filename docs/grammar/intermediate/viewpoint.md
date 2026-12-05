@@ -289,7 +289,7 @@ row labelReachArrow | predicate | allowed | rejects labelReachArrow
   accept: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
-  slot: *
+  slot: landmark
   partner: after * [required, adjacent]
   accept: zazozon vowurol honuhothel blohel.
   reject: zodozel vehohel gewuhothel.

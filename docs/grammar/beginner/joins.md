@@ -681,7 +681,7 @@ row join.plural | word | allowed
   also cites: joins.md#unspecified-member-r-phrase
   accept: zarx vowurol.
 row joinPlural | word | open | rejects joinPlural
-  slot: z|d|b {parser.JOIN_SERIES} !-r ; g|h|w|th|x|y {parser.JOIN_SERIES}
+  slot: z|d|b {parser.JOIN_SERIES} !-r plural ; g|h|w|th|x|y {parser.JOIN_SERIES} plural
   note: On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.
   accept: zarx vowurol.
   reject: zalx vowurol.
