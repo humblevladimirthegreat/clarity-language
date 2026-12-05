@@ -7,12 +7,13 @@ Design docs and tooling for [Ageben](https://www.reddit.com/r/ClarityLanguage), 
 A run queue plans and runs a series of plans one after another, unattended. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. The queue file is `docs/plans/queues/<queue>.json`, and [queues.md](docs/meta/procedures/queues.md) covers the rest.
 
 ```bash
-# Start; needs a limit: --ceiling (the share of the 7-day window this run may fill) or --plans (98% then)
-nohup npm run run-queue -- <queue> [--ceiling 90] [--plans 3] > tmp/logs/run-queue-<queue>.log 2>&1 &
+# Start; needs a limit: --ceiling (the share of the 7-day window this run may fill) or --plans (98% then).
+# Runs in the background, output in tmp/logs/run-queue-<queue>.log
+npm run run-queue -- <queue> [--ceiling 90] [--plans 3]
 
 npm run run-queue -- <queue> --status   # each ticket's status, any stop, whether it is running
 npm run run-queue -- <queue> --stop     # graceful stop: the running phase or planner finishes first
-npm run run-queue -- <queue> --resume   # carry on after a stop, once its cause is settled
+npm run run-queue -- <queue> --resume   # carry on after a stop, once its cause is settled (also in the background)
 ```
 
 ## Setup

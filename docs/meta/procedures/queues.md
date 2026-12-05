@@ -39,12 +39,14 @@ Writing the queue file is one sitting with the user: the order of the tickets, t
 The user starts, resumes and stops a queue from the main checkout, in a terminal, never a session: a session's Bash call is killed after two hours. A hook (`scripts/hooks/deny-run-queue.mjs`) denies a session's call that starts, resumes or stops one; `--status` passes. A session that reaches this step gives the user the command instead:
 
 ```
-nohup npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3] > tmp/logs/run-queue-grammar-tables.log 2>&1 &
+npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3]
 ```
+
+A run always goes to the background. The command makes its launch checks in the terminal (already running, a usable limit), then starts the queue again, detached, prints its pid and its log, and returns. The log is `tmp/logs/run-queue-<queue>.log`, overwritten by each launch; `tail -f` it.
 
 - **`--ceiling PERCENT`** and **`--plans N`** only write [the limits file](#the-limits-file), which says what they mean. Either flag replaces the whole file, so a limit not passed is unset. With neither, the file's limits stand. A run with neither flag and no usable file refuses to start.
 - `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, the ledger's open opportunities ([the loop](#the-loop)), the limits in force, and whether the queue is running, with the plans this run has merged.
-- **Graceful stop:** set the file's `stop`, by hand or with `npm run run-queue -- <queue> --stop [now|after-phase|after-plan]` (default `now`). Ctrl-C in the queue's terminal and `kill -TERM <pid>` still work as a stop of `now`, and a second signal ends every child process at once. The queue's children run in process groups of their own, so a Ctrl-C reaches only the queue. A queue started before the limits file existed has none; `--stop` then signals the pid in the lock file.
+- **Graceful stop:** set the file's `stop`, by hand or with `npm run run-queue -- <queue> --stop [now|after-phase|after-plan]` (default `now`). `kill -TERM <pid>` still works as a stop of `now`, and a second signal ends every child process at once. The queue's children run in process groups of their own, so a signal reaches only the queue. A queue started before the limits file existed has none; `--stop` then signals the pid in the lock file.
 - **Resume** with `npm run run-queue -- <queue> --resume`. It clears the current ticket's stop and carries on from its status. A stopped ticket is never resumed without the flag.
 
 ## The limits file

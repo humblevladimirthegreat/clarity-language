@@ -1,6 +1,8 @@
 // Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/queues.md).
 //
-// Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done
+// Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done,
+//        always in the background: after its launch checks it starts itself again, detached, with its output in
+//        tmp/logs/run-queue-<queue>.log (overwritten by each launch), prints the pid and the log, and returns
 //      npm run run-queue -- <queue> --stop [now|after-phase|after-plan]   ask a running queue to stop (default now)
 //      npm run run-queue -- <queue> --status      print each ticket's status, any stop, and the limits
 //   <queue>    a queue file in the queues folder (QUEUES_DIR of scripts/lib/plan-paths.ts), by name (`grammar-tables`) or path
@@ -26,10 +28,11 @@
 // and exits 3; `--resume` clears the stop and carries on from where the ticket stood. `--status`, and the queue
 // when it exits, end with the optimization ledger's open opportunities.
 //
-// Graceful stop: the first SIGINT or SIGTERM, or a stop of `now` in the limits file, lets the running phase or agent
+// Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or a stop of `now` in the limits file, lets the running phase or agent
 // finish, then stops before anything new starts; `after-phase` waits for the next phase boundary and `after-plan`
 // for the next merge. A second signal ends every child process group and exits at once.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -786,6 +789,14 @@ function lockPath(name: string): string {
   return join(REPO_ROOT, "tmp", "state", "queues", `${name}.lock`);
 }
 
+/** Set in the background child's environment, so it runs the queue instead of starting another child. */
+const BACKGROUND_ENV = "RUN_QUEUE_BACKGROUND";
+
+/** The queue's log, which a run's output goes to: tmp/logs/run-queue-<queue>.log. */
+export function queueLogPath(name: string, root = REPO_ROOT): string {
+  return join(root, tmpRel("logs", `run-queue-${name}.log`));
+}
+
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -904,6 +915,22 @@ async function main(): Promise<void> {
   if (!limits) {
     console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
     process.exit(2);
+  }
+  if (process.env[BACKGROUND_ENV] !== "1") {
+    // Every run goes to the background, its output in the queue's log; the checks above already ran here, in the terminal.
+    const log = queueLogPath(name);
+    mkdirSync(dirname(log), { recursive: true });
+    const fd = openSync(log, "w");
+    const child = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...process.argv.slice(2)], {
+      cwd: process.cwd(),
+      env: { ...process.env, [BACKGROUND_ENV]: "1" },
+      stdio: ["ignore", fd, fd],
+      detached: true,
+    });
+    closeSync(fd);
+    child.unref();
+    console.log(`run-queue: ${name} started in the background, pid ${child.pid}; log ${relative(REPO_ROOT, log)} (tail -f it)`);
+    return;
   }
   mkdirSync(dirname(limitsFile), { recursive: true });
   writeFileSync(limitsFile, formatLimits(limits));
