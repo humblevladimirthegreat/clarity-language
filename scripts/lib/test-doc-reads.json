@@ -125,8 +125,12 @@
     "hash": "6ebb08a7dee5",
     "reads": []
   },
+  "scripts/lib/backlog-standing.test.ts": {
+    "hash": "efda72fded31",
+    "reads": []
+  },
   "scripts/lib/backlog.test.ts": {
-    "hash": "14eb4ce5664f",
+    "hash": "67a5c9f2872b",
     "reads": []
   },
   "scripts/lib/build-output.test.ts": {
@@ -765,7 +769,7 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "653fb76e08b5",
+    "hash": "de13dd8da8b5",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
