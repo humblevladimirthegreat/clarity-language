@@ -130,13 +130,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
       { id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" },
     ],
   },
-  {
-    family: "sake",
-    seat: "body",
-    order: "text",
-    remark: "for-a-sake.md#whose-stake",
-    members: [{ id: "feeling", feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" }],
-  },
+  { fromRows: "sake" },
   { fromRows: "contrary" },
   { family: "say", seat: "body", order: "text" },
   { fromRows: "holder" },
@@ -156,7 +150,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
   { fromRows: "phase" },
   { fromRows: "residue" },
   { fromRows: "notional" },
-  { family: "occasion", seat: "body", order: "text" },
+  { fromRows: "occasion" },
   { fromRows: "binder" },
 ];
 
