@@ -62,6 +62,11 @@ export type AgentLaunch = {
   prompt: string;
   /** The checkout the process runs in; its tmp/ gets the result file and the launch-log line (the log goes to the main checkout's). */
   cwd: string;
+  /**
+   * A session of the same role, model and checkout to go on with (`--resume`), as the planner revising the plan it
+   * wrote: the run keeps that session's id and its launch-log line, whose end and exit it then updates.
+   */
+  resume?: string;
 };
 
 /** Where an agent's result file goes in its checkout. */
@@ -77,8 +82,9 @@ export function agentLogPath(launch: Pick<AgentLaunch, "id" | "role" | "tag">, r
   return join(root, "tmp", "logs", "queue", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);
 }
 
-/** The `claude` arguments for one queue agent. */
+/** The `claude` arguments for one queue agent; a resumed launch goes on with its session in place of naming a new one. */
 export function agentArgs(launch: AgentLaunch, session: string): string[] {
+  const id = launch.resume ? ["--resume", launch.resume] : ["--session-id", session];
   return [
     "-p",
     launch.prompt,
@@ -91,8 +97,7 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
     "--permission-mode",
     "auto",
     "--strict-mcp-config",
-    "--session-id",
-    session,
+    ...id,
   ];
 }
 
@@ -102,13 +107,14 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
  * the JSON file its prompt names, read only when written during this run.
  */
 export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
-  const session = randomUUID();
+  const session = launch.resume ?? randomUUID();
   const log = agentLogPath(launch);
   const result = resultPath(launch.cwd, launch);
   const runs = join(launch.cwd, "tmp", "state", "full-runs.jsonl");
   for (const file of [log, result, runs]) mkdirSync(dirname(file), { recursive: true });
   const start = new Date();
-  recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
+  // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
+  if (!launch.resume) recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
   const fd = openSync(log, "w");
   // The retro's and the applier's agent files omit AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
   const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };

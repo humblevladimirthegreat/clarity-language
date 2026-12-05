@@ -12,7 +12,13 @@ You check a plan that the run queue's planner wrote; you did not write it. `npm 
 
 ## Checks
 
-A plan passes when all of these hold. Each failure is one issue, stated so the planner can fix it without asking.
+A plan passes when all of these hold. Each failure is one issue, stated so the planner can fix it without asking and without searching again for what you found. Each issue gives:
+
+- **Where:** the phase and unit, or the plan's line or section.
+- **Evidence:** what you found and how: the command you ran and the line of its output that shows the failure, or the path, symbol or anchor that is missing and what does exist in its place.
+- **Fix:** the change that would clear it, when you can name one: the right path, id or count, or the scope to add or hand back.
+
+For example: *Unit B2 (phase P2) cites `grammar-tables.md#rows`: `npm run brief … --phase P2` warns `cite: no heading id rows`; the page's section on rows has the id `what-a-row-holds`. Fix: cite `grammar-tables.md#what-a-row-holds`.*
 
 1. It passes *Ready to implement*: the header lines of *What a plan holds*, its proposal in `docs/proposals/accepted/` and named with the part on its **Proposal:** line, nothing under **Depends on** that has not landed, and no open decision the user must settle.
 2. It has at most the phases the prompt allows, and each phase parses with its cites resolved: `npm run -s brief -- <plan> --phase <ID> --write tmp/scratch/check-briefs` for each, reading only the summary lines. Each `cite` warning is an issue.
@@ -32,7 +38,7 @@ Write the verdict file as your last tool call, one JSON object:
 { "verdict": "pass", "issues": [] }
 ```
 
-or `"verdict": "revise"` with each issue as one string. In a trial write `"verdict": "pass"` and add `"winner": "A"` or `"B"` and `"reason"`, one sentence.
+or `"verdict": "revise"` with each issue as one string, its where, evidence and fix in that order. In a trial write `"verdict": "pass"` and add `"winner": "A"` or `"B"` and `"reason"`, one sentence.
 
 ## Repo rules
 

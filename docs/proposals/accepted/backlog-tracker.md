@@ -1,6 +1,6 @@
-# Backlog tracker: epics, stories, and queues the runner picks from
+# Backlog tracker: epics and stories in the one queue the runner picks from
 
-**Status:** READY, 2026-12-05. User decisions 2026-12-05, in [decided](#decided): build the tracker in the repo on the model of Beads (`bd`), not adopt Beads or Linear; queues hold related stories and carry a priority; the runner has no selector and always asks for the next story; a queue with open stories but none ready is passed over; a carryover story joins its parent's standing request; priority is a number, decimals allowed, lower first; the workflow takes Scrum's names where their meaning matches.
+**Status:** READY, 2026-12-05. User decisions 2026-12-05, in [decided](#decided): build the tracker in the repo on the model of Beads (`bd`), not adopt Beads or Linear; there is one queue, whose top level holds epics, which nest their stories, and lone stories outside any epic, each with a priority (revised the same day from several queues, each with a priority); a missing priority means not ready yet, never an error; an epic's priority is a header line in the epic; standing requests are a list; the runner has no selector and always asks for the next story; an item with open stories but none ready is passed over; a carryover story joins its parent's standing request; priority is a number, decimals allowed, lower first; the workflow takes Scrum's names where their meaning matches.
 
 **Related:** [planning.md](../../meta/procedures/planning.md), [ideas.md](../../meta/procedures/ideas.md), [queues.md](../../meta/procedures/queues.md), [conducting.md](../../meta/procedures/conducting.md), [runs.md](../../meta/procedures/runs.md), [optimizations.md](../../meta/procedures/optimizations.md), [AGENTS.md](../../../AGENTS.md), [agents-md.md](../../meta/agents-md.md), `.claude/agents/` (`planner.md`, `plan-checker.md`, `conductor.md`, `worker.md`, `retro.md`, `run-merger.md`, `optimization-applier.md`, `style-editor.md`), `scripts/lib/plan-paths.ts` (names every folder below), `scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/brief.ts`, `scripts/lib/brief-plan.ts`, `scripts/conduct.ts`, `scripts/optimize.ts`, `scripts/verify.ts`, `scripts/hooks/deny-run-queue.mjs`, `docs/plans/queues/grammar-tables.json`.
 
@@ -18,9 +18,9 @@
 
 ## Goals
 
-- One product backlog: every story in every queue, ranked by queue priority, then story priority.
+- One product backlog: one queue of epics and lone stories, ranked by priority, an epic's stories ranked within it.
 - Machine-read dependencies, with `--explain` saying why a story is not ready.
-- The user refines any story or queue while the runner runs.
+- The user refines any story, epic priority or standing request while the runner runs.
 - A refinement report that finds what needs the user.
 - Scrum's names wherever they mean what the workflow means, and the old names where Scrum's would mislead.
 
@@ -36,16 +36,16 @@
 | Now | Becomes | Why |
 |-----|---------|-----|
 | proposal | **epic** | A body of work with a settled design, split into stories. |
-| ticket | **story** | One part of an epic, planned and run as one plan. |
+| ticket | **story** | One part of an epic, or a lone story outside any epic, planned and run as one plan. |
 | carryover ticket | **carryover story** | |
 | grooming | **refinement** | The Scrum Guide's word. |
 | ready to implement | **Definition of Ready** | One gate each for an epic, a story and a plan ([readiness](#definition-of-ready)). |
 | (unnamed) | **Definition of Done** | Written down for the first time ([done](#definition-of-done)). |
-| every queue together | **product backlog** | What `next` ranks. |
+| the queues, one per batch of work | **product backlog** | The one queue: epics, each nesting its stories, and lone stories. What `next` ranks. |
 | `draft/`, `accepted/` | **`refining/`, `ready/`** | The folder names the epic's state; Status keywords `REFINING` and `READY`. |
-| the plan header line **Proposal:** | **Epic:** | |
+| the plan header line **Proposal:** | **Epic:**, or **Story:** for a lone story | The line names the file the plan's cites resolve in. |
 
-**Kept:** *idea* (no Scrum word for a loose spec before refinement), *plan* (Scrum has no artifact for one story's phases and units), *run* (never *sprint*), *phase*, *unit* (never *task*, which is Claude Code's word for a background job: task notifications, `TaskStop`), *tail*, *queue*, *standing request*, *retro* (already Scrum's), and the agent roles *planner*, *plan checker*, *conductor*, *worker*, *run merger*, *optimization applier*.
+**Kept:** *idea* (no Scrum word for a loose spec before refinement), *plan* (Scrum has no artifact for one story's phases and units), *run* (never *sprint*), *phase*, *unit* (never *task*, which is Claude Code's word for a background job: task notifications, `TaskStop`), *tail*, *queue* (the one queue, which is the product backlog), *standing request*, *retro* (already Scrum's), and the agent roles *planner*, *plan checker*, *conductor*, *worker*, *run merger*, *optimization applier*.
 
 Unit IDs (`A`, `B1`), phase IDs and plan file names keep their shapes; only the words around them change.
 
@@ -56,9 +56,9 @@ docs/backlog/ideas/                     ideas, IDEA (ideas/optimization/ as now)
 docs/backlog/epics/refining/            epics with a user decision open, REFINING
 docs/backlog/epics/ready/               epics with none open, READY
 docs/backlog/rejected/                  ideas and epics turned down, REJECTED
-docs/backlog/queues/<queue>/queue.json  a queue's settings
-docs/backlog/queues/<queue>/<id>.md     its stories
-docs/backlog/queues/<queue>/<id>.state.json  a story's execution state
+docs/backlog/queue.json                 the queue's settings and standing requests
+docs/backlog/stories/<id>.md            stories
+docs/backlog/stories/<id>.state.json    a story's execution state
 docs/plans/ready/  docs/plans/active/  docs/plans/run-state/<plan>/   as now
 ```
 
@@ -76,36 +76,45 @@ A story is a file: a JSON frontmatter block, then its part as prose, then any re
 The spans and causation families, per the batch template in grammar-tables.md.
 ```
 
-- **`id`** is the file name. It is unique across every queue, since it also names the plan, the run branch `run/<id>` and the run worktree.
+- **`id`** is the file name. It is unique, since it also names the plan, the run branch `run/<id>` and the run worktree.
 - **`status`**: `todo`, `planned`, `running`, `merging`, `done`. The script writes it; nothing else in the file is the script's.
-- **`epic`**: the epic's file name. Only parts of ready epics get stories; ideas never do.
-- **`priority`**: a number, lower first, decimals allowed (`1.5` slots between `1` and `2` with no renumbering).
-- **Links.** `after` blocks, and may name a story in any queue. `related` and `supersedes` never block. `from` names the story a carryover came from. A story also inherits a block from each epic on its epic's **Depends on:** line, lifted when that epic is deleted (landed).
+- **`epic`**: the epic's file name, which nests the story in that epic, or `null` for a **lone story**, which sits at the queue's top level beside the epics. A story in an epic is a part of a ready epic. A lone story's body holds its whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has; its plan cites it by its file name. Ideas never get stories.
+- **`priority`**: a number, lower first, decimals allowed (`1.5` slots between `1` and `2` with no renumbering), or `null`. A story in an epic ranks by it among that epic's stories only; a lone story ranks by it among the epics and the other lone stories ([the top level](#the-queue-and-the-product-backlog)). A story with no priority is not ready yet.
+- **Links.** `after` blocks, and may name a story of any epic. `related` and `supersedes` never block. `from` names the story a carryover came from. A story also inherits a block from each epic on its epic's **Depends on:** line, lifted when that epic is deleted (landed).
 - **`size`**: the forecast in phases, which refinement compares with what was spent.
 - **`defer_until`**: a date before which the story is not ready.
-- **Execution state** (phases, the next phase and whether it is a rest, trims, costs, `spent`, sessions, a `stop`, trial results) goes in `<id>.state.json` beside the story, kept in git after the merge for refinement's size comparison. The script commits the story's status and its state file alone, one story per commit, so every other story and queue stays free to edit.
+- **Execution state** (phases, the next phase and whether it is a rest, trims, costs, `spent`, sessions, a `stop`, trial results) goes in `<id>.state.json` beside the story, kept in git after the merge for refinement's size comparison. The script commits the story's status and its state file alone, one story per commit, so every other story, every epic and `queue.json` stay free to edit.
 
-**A carryover story** is a new file in its parent's queue, with `from` and `after` naming the parent and the parent's priority. Among stories tied on priority it goes first, so it runs next, as now. The script adds its id to the queue's standing request when it writes it, since the user's word on the parent covers the rest of that part.
+**A carryover story** is a new story file with the parent's epic (or none, for a lone parent) and priority, and `from` and `after` naming the parent. Among stories tied on priority it goes first, so it runs next, as now. The script adds its id to the parent's standing request when it writes it, since the user's word on the parent covers the rest of that part.
 
-## Queues and the product backlog
+## The queue and the product backlog
 
-`queue.json` holds what the queue file's `settings` hold now (standing request, planner and checker, `phasePrice`, trial) plus a `priority`, a number like a story's. Its standing request lists the story ids it covers; a story it does not list is never ready, so a story added later needs the user's word before it runs unattended. The ceiling stays in the run's limits file, never here.
+There is one queue, the product backlog. `docs/backlog/queue.json` holds what a queue file's `settings` hold now (planner and checker, `phasePrice`, trial) and a list of standing requests. Each standing request (`date`, `text`, `stories`) is the user's word on the story ids it lists; a story no standing request lists is never ready, so a story added later needs the user's word before it runs unattended. The ceiling stays in the run's limits file, never here.
+
+**The top level.** The queue's top level holds epics and lone stories, each with a priority: an epic's on a **Priority:** line in its header, a lone story's in its frontmatter. An epic nests its stories: while an epic is next, every story in it ranks above every item outside it, whatever their own priorities. A story's priority in an epic ranks it only among that epic's stories.
+
+**No priority, not ready.** An epic with no **Priority:** line, or a story with `priority: null`, is not ready to run yet. It is never an error: stories can be written for such an epic, `npm test` passes, and refinement lists it; `next` passes it by until it has one.
 
 **Next.** `npm run backlog -- next`:
 
-1. Takes the highest-priority queue that is non-empty: it holds a story not `done`.
-2. Returns that queue's highest-priority ready story; ties go to a carryover, then the story that unblocks most, then the oldest.
-3. When that queue has open stories but none ready, passes it over for the next queue by priority and logs it with each story's block, so a block that waits on the user (an epic in `refining/`) shows in the log and in `--status`. With no ready story in any queue, the runner exits and says why.
+1. Takes the highest-priority open item at the top level: a lone story not `done`, or an epic that holds one. Items tied on priority go oldest first (the file's first commit), then by name.
+2. For an epic, returns its highest-priority ready story; ties go to a carryover, then the story that unblocks most, then the oldest. A lone story is returned when it is ready.
+3. When that item has open stories but none ready, passes it over for the next item by priority and logs it with each story's block, so a block that waits on the user (the epic in `refining/`) shows in the log and in `--status`. With no ready story anywhere, the runner exits and says why.
 
 ```
 $ npm run backlog -- next --explain
-queue grammar-tables (p1): 3 open
-  grammar-tables-spans-causation   ready   p2  unblocks 2   <- next
+epic grammar-tables-feelings.md (p1): 1 open, passed over
+  grammar-tables-feelings          blocked epic in refining/
+story brief-cite-messages (p1.5): passed over
+  brief-cite-messages              blocked after grammar-tables-numbers (todo)
+epic grammar-tables-later-batches.md (p2): 3 open
+  grammar-tables-spans-causation   ready   p2  unblocks 3   <- next
   grammar-tables-numbers           blocked after grammar-tables-spans-causation (todo)
-  grammar-tables-feelings          blocked epic grammar-tables-feelings.md in refining/
+  grammar-tables-pronouns          blocked after grammar-tables-spans-causation (todo)
+epic glossary-cleanup.md (no priority): 2 open, not ready yet
 ```
 
-**The runner** (`npm run run-queue`) takes no queue name. Before each story it asks `next`, and runs the story under its queue's settings; the loop's steps ([the loop](../../meta/procedures/queues.md#the-loop)) are otherwise unchanged. `--resume` carries on the stopped story before it asks `next` again. `--status` prints the product backlog by queue with each story's status and block, any stop, the limits in force, the ledger's open opportunities, and whether the runner is running. A window stop still stops the runner; it never reaches for a smaller story. A planner that meets a user decision moves the epic to `refining/` on `main`, as it moves a proposal to `draft/` now.
+**The runner** (`npm run run-queue`) takes no queue name. Before each story it asks `next`, and runs the story under the queue's settings; the loop's steps ([the loop](../../meta/procedures/queues.md#the-loop)) are otherwise unchanged. `--resume` carries on the stopped story before it asks `next` again. `--status` prints the product backlog by top-level item, in priority order, with each story's status and block, any stop, the limits in force, the ledger's open opportunities, and whether the runner is running. A window stop still stops the runner; it never reaches for a smaller story. A planner that meets a user decision moves the epic to `refining/` on `main`, as it moves a proposal to `draft/` now; for a lone story it writes the decision into the story's body, which keeps the story from being ready until the user settles it.
 
 ## Definition of Ready
 <a id="definition-of-ready"></a>
@@ -113,8 +122,8 @@ queue grammar-tables (p1): 3 open
 The section [ready to implement](../../meta/procedures/planning.md#ready-to-implement) becomes *Definition of Ready*, with one list for each:
 
 - **An epic** is ready, in `epics/ready/`, when no user decision is open and **Design authority:** is set (as now for a proposal).
-- **A story** is ready when its status is `todo`, every `after` story is `done`, every epic its epic depends on has landed, its epic is in `epics/ready/`, `defer_until` has passed, and its queue's standing request lists it.
-- **A plan** is ready as now, with **Epic:** for **Proposal:**.
+- **A story** is ready when its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and a standing request lists it; for a story in an epic, also when its epic is in `epics/ready/` with a **Priority:** line and every epic its epic depends on has landed; for a lone story, also when its body has a **Design authority:** line and no user decision open.
+- **A plan** is ready as now, with **Epic:** (or **Story:**) for **Proposal:**.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
@@ -126,26 +135,27 @@ A new section beside it:
 
 ## Commands and checks
 
-`scripts/backlog.ts`, run as `npm run backlog -- …`: `next [--explain]`, `ready [--queue Q]`, `show <id>`, `graph [--queue Q]` (a tree, or a Mermaid block), `new` (writes a story file from flags), `refine`.
+`scripts/backlog.ts`, run as `npm run backlog -- …`: `next [--explain]`, `ready [--epic E]`, `show <id>`, `graph [--epic E]` (a tree of the top level, or a Mermaid block), `new` (writes a story file from flags), `refine`.
 
-`npm test` checks every story and queue: the frontmatter parses, ids are unique and match file names, every link names a story, there is no cycle, every story not `done` names an epic that exists, every queue folder has a `queue.json` with a `priority`, and every standing request names only stories in its queue.
+`npm test` checks every story and the queue: the frontmatter parses, ids are unique and match file names, every link names a story, there is no cycle, every story not `done` names an epic that exists or none, `queue.json` parses, and every standing request names only stories that exist. A missing priority is not a check: it only keeps a story from being ready.
 
 ## Refinement
 
 `npm run backlog -- refine` prints one report:
 
 - stories whose epic changed after the story's last edit (git dates), or whose epic is in `refining/` or `rejected/`;
+- epics and lone stories with no priority, which wait until they get one;
 - ready epics with no story, and ideas older than 30 days with no epic;
-- stories blocked on what will never land (a rejected epic, a cycle), and queues whose open stories are all blocked;
-- each queue's stories with `size` beside what its done stories spent;
+- stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
+- each epic's stories, and the lone stories, with `size` beside what the done ones spent;
 - the optimization ledger's open opportunities.
 
-A **refinement** sitting with the user walks the report and records each decision in a story, a `queue.json` or an epic. It replaces *writing the queue file is one sitting with the user*. A new procedure page, `docs/meta/procedures/backlog.md`, owns stories, queues, priorities, `next`, the Definition of Done's story half, and refinement; `queues.md` keeps the runner, and `AGENTS.md` gains a row for the new page.
+A **refinement** sitting with the user walks the report and records each decision in a story, `queue.json` or an epic. It replaces *writing the queue file is one sitting with the user*. A new procedure page, `docs/meta/procedures/backlog.md`, owns stories, the queue and its standing requests, epic and story priorities, `next`, the Definition of Done's story half, and refinement; `queues.md` keeps the runner, and `AGENTS.md` gains a row for the new page.
 
 ## Migration
 
-- `git mv` every file under `docs/proposals/` and `docs/plans/queues/` to its new folder, then fix every link and path literal in the same change, as [moving files](../../../AGENTS.md) requires.
-- A one-off script splits `grammar-tables.json` into `docs/backlog/queues/grammar-tables/`: one story per ticket (done ones included, for size history), each ticket's state into its `.state.json`, and `queue.json` from `settings` with `priority: 1`. The runner must be stopped (`--status`) while it runs.
+- `git mv` every file under `docs/proposals/` to its new folder, then fix every link and path literal in the same change, as [moving files](../../../AGENTS.md) requires.
+- No queue file is migrated: `grammar-tables.json` finishes before the move, so its file is deleted and the backlog starts with no story and no `queue.json` until the first refinement writes one.
 - Open plans' **Proposal:** lines are rewritten to **Epic:** in the same change, so the tools read one shape, as the earlier terminology change did with old outcome strings.
 - The agent files, prompts and briefs speak the new terms; the planner's carryover becomes a story file, not a queue entry.
 
@@ -160,17 +170,19 @@ None.
 User, 2026-12-05.
 
 1. **In-repo tracker**, on Beads' model (typed links, the ready rule, `--explain`, `defer_until`, priorities). Not chosen: Beads (Dolt storage outside git, undocumented worktree behavior, schema churn), Linear (ticket state outside git, network-dependent runner, 250-issue free cap).
-2. **Queues hold related stories and carry a priority.** Not chosen: labels with a per-run selector.
-3. **The runner has no selector**: it always asks `next`, which takes the highest-priority non-empty queue and its highest-priority ready story.
-4. **A non-empty queue with no ready story is passed over** for the next queue. Not chosen: stopping when a block waits on the user.
+2. **One queue, whose top level holds epics and lone stories, each with a priority; epics nest their stories.** While an epic is next, every story in it ranks above any item outside it. Not chosen: several queues, each holding related stories with a priority of its own (the first design, replaced 2026-12-05); labels with a per-run selector; every story in an epic.
+3. **The runner has no selector**: it always asks `next`, which takes the highest-priority open item at the top level and, for an epic, its highest-priority ready story.
+4. **An item with open stories but none ready is passed over** for the next item. Not chosen: stopping when a block waits on the user.
 5. **Priority is a number, decimals allowed, lower first.** Not chosen: integers only.
-6. **Only parts of ready epics get stories**; refinement reports on ideas. Not chosen: stories for ideas and refining epics.
+6. **A story is a part of a ready epic, or a lone story** with its whole spec in its body; refinement reports on ideas. Not chosen: stories for ideas and refining epics; stories only as parts of epics.
 7. **JSON frontmatter**, no new dependency. Not chosen: YAML; a JSON file per story with no prose body.
 8. **A window stop still stops.** Not chosen: picking a smaller ready story.
-9. **The standing request lists the story ids it covers**, and a carryover joins it on its own. Not chosen: covering every story a queue holds, including later ones.
+9. **Each standing request lists the story ids it covers**, and a carryover joins its parent's on its own. Not chosen: covering every story the queue holds, including later ones.
 10. **Execution state is kept in git** beside the story. Not chosen: `tmp/state/`.
 11. **No `touches:` field.**
 12. **Scrum names** per [terms](#terms). Not chosen: *task* for a plan's unit, which clashes with Claude Code's background tasks; *sprint* for a run; *initiative* or *theme* for a queue; Scrum role names for the agent roles.
+13. **An epic's priority is a header line in the epic** (**Priority:**), beside **Depends on:**, and `queue.json` holds the settings and the list of standing requests. Not chosen: an ordered epic list in `queue.json`, which would put the ranking in the one file the script also writes; one standing request for the whole queue.
+14. **A missing priority means not ready yet**, for an epic or a story; never a failed check, and `new` still writes stories for such an epic. Not chosen: failing `npm test`; refusing `new`.
 
 ## Research
 <a id="research"></a>

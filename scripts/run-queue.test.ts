@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
-import type { AgentLaunch, AgentRun, Git, PhaseRun, Reading } from "./lib/run-queue-procs.ts";
+import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
   blockingDirtyPaths,
@@ -278,7 +278,8 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
         result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null };
       }
       if (launch.role === "plan-checker") result = w.checkHook?.(launch) ?? (launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" });
-      return { session: `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
+      // A resumed launch keeps its session's id, as runAgent does.
+      return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
       w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
@@ -326,6 +327,7 @@ describe("run-queue loop", () => {
       ["planner", "plan-checker", "retro"],
     );
     assert.match(w.agents[0]!.prompt, /at most 88 phases/);
+    assert.match(w.agents[2]!.prompt, /share of the 7-day window: alpha used .*planning/, "the retro sees what planning cost");
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
   });
 
@@ -430,6 +432,34 @@ describe("run-queue loop", () => {
     );
     assert.match(w.agents[1]!.prompt, /- phase P1 runs 2 units at once, over this machine's unit cap of 1/);
     assert.match(w.queue().tickets[0]!.stop!.reason, /still fails the plan check after one revision: phase P1 runs 2 units/);
+  });
+
+  it("the planner revises by going on with the session that wrote the plan, recorded once", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    w.checkHook = (launch) => (launch.tag === undefined ? { verdict: "revise", issues: ["unit B1 cites `x.md#gone`: no such id; cite `x.md#here`"] } : null);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const alpha = w.agents.filter((a) => a.id === "alpha" && a.role !== "retro");
+    assert.deepEqual(
+      alpha.map((a) => `${a.role}:${a.tag ?? ""}:${a.resume ?? ""}`),
+      ["planner::", "plan-checker::", "planner:revise:s-1", "plan-checker:r1:"],
+    );
+    const revise = alpha[2]!.prompt;
+    assert.match(revise, /plan checker, a separate agent, read your plan/);
+    assert.match(revise, /- unit B1 cites `x\.md#gone`/);
+    assert.match(revise, /alpha-planner-revise\.json/);
+    assert.doesNotMatch(revise, /Standing request/, "the resumed session has the ticket already");
+    const sessions = w.queue().tickets[0]!.sessions ?? [];
+    assert.equal(sessions.filter((s) => s === "s-1").length, 1);
+  });
+
+  it("a resumed agent launch passes --resume in place of a new session id", () => {
+    const launch: AgentLaunch = { role: "planner", id: "p", model: "opus", effort: "high", prompt: "go", cwd: "/wt" };
+    const fresh = agentArgs(launch, "new-id");
+    assert.deepEqual(fresh.slice(-2), ["--session-id", "new-id"]);
+    const resumed = agentArgs({ ...launch, resume: "old-id" }, "old-id");
+    assert.deepEqual(resumed.slice(-2), ["--resume", "old-id"]);
+    assert.ok(!resumed.includes("--session-id"));
   });
 
   it("refuses to run a planned phase over this machine's unit cap", async () => {
@@ -721,6 +751,9 @@ describe("run-queue loop", () => {
       alpha.map((a) => `${a.role}:${a.tag}=${a.model}`),
       ["planner:a=opus", "planner:b=fable", "plan-checker:a=fable", "plan-checker:b=opus", "planner:b-revise=fable", "plan-checker:b-r1=opus"],
     );
+    const b = alpha.find((a) => a.role === "planner" && a.tag === "b")!;
+    const bRevise = alpha.find((a) => a.tag === "b-revise")!;
+    assert.equal(bRevise.resume, `s-${w.agents.indexOf(b) + 1}`, "side B's revision goes on with side B's planner session");
     const t = w.queue().settings.trial;
     const r = t?.status === "pending" ? t.results?.[0] : undefined;
     assert.equal(r?.winner, "opus");

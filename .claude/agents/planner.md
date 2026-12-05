@@ -27,7 +27,7 @@ Work only in the worktree your prompt names: every Bash command runs there, and 
 
 ## Revise and trim
 
-- **Revise:** fix each issue the plan checker named, and nothing else. Commit the change alone.
+- **Revise:** fix each issue the plan checker named, and nothing else. Commit the change alone. The queue goes on with the session that wrote the plan, so what you read for it is still in front of you: do not read it again. Each issue names where it is, the checker's evidence and a fix; take the fix unless it breaks a rule of the plan, and when it does, fix the issue another way. An issue only a user decision clears gets the `blocked` result.
 - **Trim:** cut the plan to at most the phases the prompt allows, at a phase boundary, and hand back the cut phases' work as a carryover ticket. Commit the change alone.
 
 ## Result

@@ -419,7 +419,8 @@ export class QueueRun {
     return i > 0 ? this.queue.tickets[i - 1]!.id : null;
   }
 
-  private planner(ticket: Ticket, ask: PlanAsk, model: string, cwd: string, tag?: string): Promise<AgentRun> {
+  /** One planner launch; `resume` goes on with the planner session that wrote the plan (a revision). */
+  private planner(ticket: Ticket, ask: PlanAsk, model: string, cwd: string, tag?: string, resume?: string): Promise<AgentRun> {
     const s = this.queue.settings;
     const prompt = plannerPrompt({
       queueFile: this.deps.queueFile,
@@ -431,7 +432,7 @@ export class QueueRun {
       cwd,
       result: resultPath(cwd, { id: ticket.id, role: "planner", tag }),
     });
-    return this.deps.agent({ role: "planner", id: ticket.id, tag, model, effort: s.planner.effort, prompt, cwd });
+    return this.deps.agent({ role: "planner", id: ticket.id, tag, model, effort: s.planner.effort, prompt, cwd, ...(resume ? { resume } : {}) });
   }
 
   private async checkPlan(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string, by: AgentSetting = this.queue.settings.checker): Promise<CheckResult | null> {
@@ -447,8 +448,9 @@ export class QueueRun {
     return planPhases(planText(cwd, id) ?? "").flatMap((p) => overCap(p.name, p.wave, this.deps.unitCap) ?? []);
   }
 
+  /** Records a session the ticket started, once: a resumed planner's session is already on record. */
   private session(ticket: Ticket, session: string | null): void {
-    if (!session) return;
+    if (!session || ticket.sessions?.includes(session)) return;
     (ticket.sessions ??= []).push(session);
   }
 
@@ -478,6 +480,7 @@ export class QueueRun {
     const ask: PlanAsk = { mode: "plan", ...budget };
     const s = this.queue.settings;
     let result: PlannerResult;
+    let session = "";
     // A trial's winning plan has already passed its own side's plan check.
     let checked = false;
     if (s.trial?.status === "pending") {
@@ -489,12 +492,13 @@ export class QueueRun {
       const r = this.planned(run, cwd, ticket.id);
       if (!r) this.stop(ticket, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
       result = r;
+      session = run.session;
     }
     if (result.outcome === "blocked") {
       const where = this.draftOnMain(ticket, cwd);
       this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on main): ${result.blocking ?? "see the planner's log"}`);
     }
-    if (!checked) result = await this.checked(ticket, cwd, ask, result);
+    if (!checked) result = await this.checked(ticket, cwd, ask, result, session);
     // Before `accept`, whose queue commit then carries what planning used.
     this.spend();
     this.accept(ticket, cwd, result);
@@ -593,23 +597,24 @@ export class QueueRun {
     const r = this.planned(run, cwd, ticket.id);
     if (!r) return { ok: false, why: `planner ${name} wrote no plan or no result (log ${run.log})` };
     if (r.outcome === "blocked") return { ok: false, why: `planner ${name} met a blocking decision`, blocked: r };
-    const c = await this.checkRounds(ticket, cwd, ask, r, { planner, checker, side });
+    const c = await this.checkRounds(ticket, cwd, ask, r, { planner, checker, side, session: run.session });
     return c.ok ? c : { ok: false, why: `plan ${name} failed its check: ${c.why}` };
   }
 
-  /** The plan check, with one revision on `revise`; stops on a second `revise`. */
-  private async checked(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult): Promise<PlannerResult> {
+  /** The plan check, with one revision on `revise` by the planner session `session`; stops on a second `revise`. */
+  private async checked(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult, session: string): Promise<PlannerResult> {
     const s = this.queue.settings;
-    const c = await this.checkRounds(ticket, cwd, ask, first, { planner: s.planner.model, checker: s.checker });
+    const c = await this.checkRounds(ticket, cwd, ask, first, { planner: s.planner.model, checker: s.checker, session });
     if (!c.ok) this.stop(ticket, c.why);
     return c.result;
   }
 
   /**
-   * The plan check rounds: `checker` checks, `planner` revises once on `revise`. Returns why it failed in place of
-   * stopping, so a trial's side can lose; `side` tags its agents and log lines.
+   * The plan check rounds: `checker` checks, `planner` revises once on `revise`, going on with `session`, the planner
+   * session that wrote the plan (a fresh one when it is empty). Returns why it failed in place of stopping, so a
+   * trial's side can lose; `side` tags its agents and log lines.
    */
-  private async checkRounds(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult, by: { planner: string; checker: AgentSetting; side?: "a" | "b" }): Promise<CheckRounds> {
+  private async checkRounds(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult, by: { planner: string; checker: AgentSetting; side?: "a" | "b"; session: string }): Promise<CheckRounds> {
     let result = first;
     const plan = planFile(cwd, ticket.id) ?? newPlanFile(cwd, ticket.id);
     const who = by.side ? ` plan ${by.side.toUpperCase()}` : "";
@@ -624,7 +629,8 @@ export class QueueRun {
       if (verdict.verdict === "pass") return { ok: true, result, rounds: round + 1 };
       if (round >= 1) return { ok: false, why: `the plan still fails the plan check after one revision: ${(verdict.issues ?? []).join("; ")}` };
       this.deps.log(`run-queue: ${ticket.id}${who} planner revising the plan`);
-      const run = await this.planner(ticket, { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [] }, by.planner, cwd, by.side ? `${by.side}-revise` : "revise");
+      const revise: PlanAsk = { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [], resumed: !!by.session };
+      const run = await this.planner(ticket, revise, by.planner, cwd, by.side ? `${by.side}-revise` : "revise", by.session || undefined);
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
       if (!r || r.outcome !== "planned") return { ok: false, why: `the planner's revision failed (log ${run.log})` };
@@ -661,7 +667,8 @@ export class QueueRun {
       const before = this.deps.usage(cwd, `before ${ticket.id}.md plan check`);
       this.begin(ticket, cwd, "plan check", before);
       const budget = plannerBudget(before?.used ?? 0, this.limits);
-      const r = await this.checked(ticket, cwd, { mode: "plan", ...budget }, { outcome: "planned" });
+      // The planner's session read the tree before main moved, so a revision here starts a fresh one.
+      const r = await this.checked(ticket, cwd, { mode: "plan", ...budget }, { outcome: "planned" }, "");
       this.spend();
       this.accept(ticket, cwd, r);
     }
@@ -685,7 +692,7 @@ export class QueueRun {
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
       if (!r || r.outcome !== "planned") this.stop(ticket, `the planner could not trim the plan (log ${run.log})`);
-      const checked = await this.checked(ticket, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r);
+      const checked = await this.checked(ticket, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r, run.session);
       this.spend();
       this.accept(ticket, cwd, checked);
     }
@@ -845,7 +852,7 @@ export class QueueRun {
     const s = this.queue.settings;
     this.checkStop(ticket, "the retro");
     this.begin(ticket, cwd, "retro");
-    const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
+    const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient, ticketSpentLine(ticket)) });
     this.deps.log(`run-queue: retro for ${ticket.id} exit ${run.exit}, log ${run.log}`);
     this.retroExit = run.exit;
     this.spend();
