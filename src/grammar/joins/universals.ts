@@ -162,13 +162,13 @@ export const grammar = {
       reject: ["zual gogozel zul zwal vezuvel."],
     },
     // A recall of a bound tag after its reach (`enforceBindings`, enforce-binding.ts, on the flag resolve sets): the
-    // reach is the scope `talk`, and *bound and still live* is resolve state, which no field holds.
+    // reach is the scope `talk`; `bind` reads resolve's `expired` state, set only on a binding left with no antecedent.
     {
       id: "tagBoundExpired",
       shape: "reach",
       rejection: "tagBoundExpired",
       reach: "fence",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "expired" },
       status: "closed",
       decision: "D-72",
       advice: "Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).",
@@ -196,13 +196,13 @@ export const grammar = {
       ],
       reject: ["zual gogozel zwal vezuvel. zwar guzemel.", "zual godozel zwal dogozel dwol vayebel. dwor guzemel."],
     },
-    // Assigning a bound tag again while it is live (`enforceBindings`, on resolve's flag); scope `talk`, not live.
+    // Assigning a bound tag again while it is live (`enforceBindings`, on resolve's `rebind` state); scope `talk`, not live.
     {
       id: "tagBoundRebind",
       shape: "reach",
       rejection: "tagBoundRebind",
       reach: "fence",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "rebind" },
       status: "closed",
       decision: "D-72",
       advice: "Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).",

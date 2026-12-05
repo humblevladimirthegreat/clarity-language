@@ -81,12 +81,13 @@ export const grammar = {
       reject: [],
     },
     // A content resume with no antecedent whose stem is no lexicon stem (a name not yet said): `enforceBindings`
-    // (src/parse/enforce-binding.ts) reads resolve's binding and the lexicon, which no field holds. A taught rule, so ruled.
+    // (src/parse/enforce-binding.ts) keeps the lexicon lookup and runs this row, a content binding with no antecedent, only
+    // when the lookup fails. A taught rule, so ruled.
     {
       id: "resumeUnbound",
       shape: "predicate",
       rejection: "resumeUnbound",
-      predicate: "enforceBindings",
+      bind: { kind: "content", state: "unbound" },
       status: "allowed",
       message: "an -r resume spells an earlier word's whole stem, or a lexicon stem",
       cite: { anchor: "pronouns.md#resume-r", quote: "On a name it doesn't list, `-r` needs the name earlier in the conversation." },

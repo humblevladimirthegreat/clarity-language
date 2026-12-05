@@ -84,12 +84,12 @@ export const grammar = {
       reject: [],
     },
     // A number `-r` with digits and no earlier number of the same marker: `enforceBindings` (src/parse/enforce-binding.ts)
-    // reads resolve's binding, which no field holds, as `resumeUnbound` (pronouns/resume.ts). A taught rule, so ruled.
+    // on resolve's binding, a number binding with no antecedent. A taught rule, so ruled.
     {
       id: "numberResumeUnbound",
       shape: "predicate",
       rejection: "numberResumeUnbound",
-      predicate: "enforceBindings",
+      bind: { kind: "number", state: "unbound" },
       status: "allowed",
       message: "a number -r needs an earlier number to match",
       cite: [
