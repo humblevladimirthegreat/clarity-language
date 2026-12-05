@@ -140,7 +140,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "slot:listener": FROM_ROWS,
   "slot:addressees": FROM_ROWS,
   "slot:dependent": FROM_ROWS,
-  "edge:polar": { cls: "link", anchor: "questions.md#polar-particle" },
+  "edge:polar": FROM_ROWS,
   "edge:hook": FROM_ROWS,
   "body:sentence": FROM_ROWS,
   "body:fragment": { cls: "structure", anchor: "spans.md#asides-th" },
