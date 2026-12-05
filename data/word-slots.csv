@@ -12,7 +12,6 @@ aside span,spanSlot,th g w h,,"/y/ is checked by ySpanType (enforceWord, enforce
 "cite, mention or opaque span",spanSlot,z d b v g h w x,,"/x/ only for a cite or mention span (isTopicSpan in enforceSpanSlot, enforce-word.ts); /y/ unchecked here",spans.md#pos
 name instance -ln,nameInstanceSlot,z d b x y,,"never gl-, never on a pronoun root, star or person (enforceNameInstance, enforce-word.ts)",proper-names.md#name-instance--ln
 tag pronoun,tagSlot,z d b,,"never gl- (enforceTag, enforce-word.ts); a word with no letter is rejected",tag-pronouns.md#naming-with-a-tag
-role pointer,pointerSlot,z d b,,a word with no letter is rejected,pronouns.md#role-pointers
 self pointer,pointerOwnSlot,,,"not a letter rule: names its own slot (enforcePointer, enforce-binding.ts)",pronouns.md#themself
 scope island,islandOneSlot,,,"not a letter rule: at most one phrase role (islandSlot / enforceIsland, enforce-structure.ts)",scope-islands.md#scope-islands
 plural -x,pluralOnPos,z d b v g y,,"a holder and a topic word that is not a published linker take -x on /x/ (enforceWord, enforce-word.ts)",plurality.md#associative
