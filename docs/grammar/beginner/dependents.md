@@ -415,10 +415,9 @@ Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until
 <!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/dependents/hinges.ts)
-form ovam = (no English) | no job | no inventory row
-row retiredPurposeHinge | predicate | closed | rejects retiredPurposeHinge
-  slot: h root ovam
-  predicate: enforceRetiredWord (kept as code)
+form ova = (no English) | no job | no inventory row
+row retiredPurposeHinge | word | closed | rejects retiredPurposeHinge
+  slot: h root ova -m
   decision: D-64
   advice: Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).
   accept: zazozon vowurol thovam blarl zalazun vehohel.
