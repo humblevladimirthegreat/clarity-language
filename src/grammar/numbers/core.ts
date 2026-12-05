@@ -1,0 +1,153 @@
+// The rows of numbers.md and digit-strings.md (the numbers family): counts, digit strings and the number family's class key;
+// what the engines do today (filled in P2 of grammar-tables-numbers).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/numbers/core.ts",
+  constructions: [
+    // Every number word is in the number family (construction-trace.ts, `word.family.${kind}`); this row alone states
+    // the key `wordFamily:number`, which `constructionKey` also gives every `number.*` trace id.
+    {
+      id: "word.family.number",
+      shape: "word",
+      slots: [{}],
+      reads: { class: "structure", classKey: "wordFamily:number" },
+      status: "allowed",
+      cite: [
+        { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
+        { anchor: "numbers.md#counts", quote: "Any count, however long, is a single word:" },
+        { anchor: "numbers.md#ordinals", quote: "When `r` comes right after the role letter, the word is a number: no other word has a consonant there." },
+      ],
+      accept: ["zalazun dragel vayebel.", "h_15,30 zazozon vowurol."],
+      reject: [],
+    },
+    // The `number.*` ids are trace marks of `numberFeatures` (construction-trace.ts): no rejection, and the parser runs
+    // none of them. The body each one reads (marker, digit groups, the date's `_#`, the `/h/` letter) is in no slot
+    // field the parser reads; the slot names the parser set's member.
+    {
+      id: "number.marker.scalarPos",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
+      status: "allowed",
+      cite: { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
+      accept: ["zalazun dragel vayebel.", "hragel zazozon vowurol."],
+      reject: [],
+    },
+    {
+      id: "number.marker.ordinalFwd",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalFwd" }],
+      status: "allowed",
+      cite: { anchor: "numbers.md#ordinals", quote: "To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**." },
+      accept: ["zanal grodol vuzuvem.", "zazozon grogel vayebel."],
+      reject: [],
+    },
+    {
+      id: "number.digitless",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "digitless" }],
+      status: "allowed",
+      cite: { anchor: "numbers.md#more-than-one", quote: "To say the count is more than one without naming how many, keep the count marker and leave the digits off: **`gral`**." },
+      accept: ["zogozelx gral vuzuvem.", "zalazun dral vayebel."],
+      reject: [],
+    },
+    {
+      id: "number.marker.label",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.label" }],
+      status: "allowed",
+      cite: {
+        anchor: "digit-strings.md#digit-strings",
+        quote: "When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**).",
+      },
+      accept: ["zazozon d_555,123,4567 vayebel.", "zazozon danal g_3 vayebel."],
+      reject: [],
+    },
+    {
+      id: "number.groups",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "groups" }],
+      status: "allowed",
+      cite: { anchor: "digit-strings.md#digit-strings", quote: "Each comma is said as `the`." },
+      accept: ["zazozon d_555,123,4567 vayebel.", "h_15,30 zazozon vowurol."],
+      reject: [],
+    },
+    {
+      id: "number.calendar",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "calendar" }],
+      status: "allowed",
+      cite: { anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." },
+      accept: ["h_#22,7 zazozon vowurol.", "h_#9 zazozon vowurol."],
+      reject: [],
+    },
+    {
+      id: "number.pos.h",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.h" }],
+      status: "allowed",
+      cite: {
+        anchor: "digit-strings.md#time",
+        quote: "To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it.",
+      },
+      accept: ["h_15,30 zazozon vowurol.", "h_9 zazozon vowurol."],
+      reject: [],
+    },
+    // Only a label with digits or a code takes plural `-x` (enforce-word.ts, `word.plural && family.kind === "number" &&
+    // !isPluralLabel(word)`): no slot field says *plural* or *has a digit*, so the test stays code.
+    {
+      id: "numberPlural",
+      shape: "predicate",
+      rejection: "numberPlural",
+      predicate: "isPluralLabel",
+      status: "allowed",
+      cite: { anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." },
+      accept: ["zazozon vowurol herom bl_90x.", "zazozon danalx gragel vayebel."],
+      reject: ["zazozon danalx gragelx vayebel.", "zazozon vowurol herom blranamolx.", "zazozon vowurol herom bl_x."],
+    },
+    // *From X to Y*: an `oel` extra noun right after an `ul` one closes the pair (hook-jobs.ts `closesFromTo`). The key
+    // `reading:fromTo` is stated by `hookJob.fromTo` (hooks/in-clause.ts); this row carries no `reads.classKey`.
+    {
+      id: "reading.fromTo",
+      shape: "word",
+      slots: [{ kind: "hook", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "digit-strings.md#time", quote: "Right after an `ul` extra noun, `oel` and its `/b/` close the pair: `ul X oel Y` is one unit, *from X to Y*." },
+        { anchor: "digit-strings.md#time", quote: "It works for any two endpoints, not only times." },
+      ],
+      accept: ["zazozon ul b_9 oel b_17 vowurol."],
+      reject: [],
+      differ: [["zazozon ul b_9 oel b_17 vowurol.", "zazozon ul b_9 vowurol oel b_17."]],
+    },
+  ],
+  prose: {
+    judged: ["numbers.md", "digit-strings.md"],
+    noise: [
+      { anchor: "numbers.md#counts", quote: "Build every count the same way, in this order:", why: "a lead-in to the list of the word's parts" },
+      {
+        anchor: "numbers.md#counts",
+        quote: "Neighbouring consonants in a group are the ones easiest to mishear for each other, and they always have different vowels.",
+        why: "a fact of the digit table's design, not a rule a word can break",
+      },
+      {
+        anchor: "numbers.md#counts",
+        quote: "Hear `da` where the speaker said `ba`, for example, and no digit matches, because `d` only goes with `o`.",
+        why: "listening advice drawn from the digit table",
+      },
+      {
+        anchor: "numbers.md#more-than-one",
+        quote: "**Compare with:** English *some cats* (a set in this situation, no count) uses the noun plus [`-x`](plurality.md) and no number word:",
+        why: "describes English and points to plural `-x`",
+      },
+      { anchor: "numbers.md#beginner-pick-one", quote: "**`gragel`** names the count; **`gral`** only says more than one.", why: "a practice answer; number.digitless states the rule" },
+      {
+        anchor: "digit-strings.md#digit-strings-and-time",
+        quote: "A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.",
+        why: "the page overview; number.pos.h cites the rule in #time",
+      },
+      { anchor: "digit-strings.md#digit-strings", quote: "Every code so far ends in `-l`.", why: "describes the lesson's examples so far" },
+    ],
+    pending: [],
+  },
+} satisfies GrammarFile;

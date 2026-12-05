@@ -4,9 +4,10 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #digit-strings: 2 construction homes
-- #plural-labels: 1 rejection
-- #time: 3 construction homes
+- #digit-strings-and-time: 1 grammar row cite (src/grammar/)
+- #digit-strings: 2 construction homes, 4 grammar row cites (src/grammar/)
+- #plural-labels: 1 rejection, 1 grammar row cite (src/grammar/)
+- #time: 3 construction homes, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- digit-strings.md
 -->
 
@@ -16,6 +17,17 @@ English writes some numbers as codes rather than amounts, such as a phone or roo
 
 ### Digit-strings {#digit-strings}
 <!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`: role letter + `re` + digit syllables + ending; a comma is spoken `the`. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l` exact label (usual), `-n` official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/numbers/core.ts)
+form marker.label = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form groups = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.marker.label | word | allowed
+  slot: root marker.label {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zazozon d_555,123,4567 vayebel.
+row number.groups | word | allowed
+  slot: root groups {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zazozon d_555,123,4567 vayebel.
+-->
 
 When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
 
@@ -71,6 +83,13 @@ A comma in a code marks a **field**: a part that is a value of its own, such as 
 | Write a version as separate fields, not a decimal | *1.2.3* is `d_1,2,3` |
 
 #### Plural labels {#plural-labels}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/core.ts)
+row numberPlural | predicate | allowed | rejects numberPlural
+  predicate: isPluralLabel (kept as code)
+  accept: zazozon vowurol herom bl_90x.
+  reject: zazozon danalx gragelx vayebel.
+-->
 
 English makes a label plural to name the whole run of labels that start with it: *the ’90s* are the years 90 through 99, and *the 1800s* are 1800 through 1899. Put plural `-x` on the label: `z_90x`. The final zeros stand for any digit, so `_90x` covers 90 to 99, and `z_1800x` covers 1800 to 1899.
 
@@ -86,6 +105,21 @@ Only a label with digits takes `-x`; a count does not. For *three books* the `-x
 
 ### Time {#time}
 <!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-` word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/numbers/core.ts)
+form calendar = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form pos.h = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.calendar | word | allowed
+  slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: h_#22,7 zazozon vowurol.
+row number.pos.h | word | allowed
+  slot: root pos.h {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: h_15,30 zazozon vowurol.
+row reading.fromTo | word | allowed
+  slot: hook job extraNoun
+  also cites: digit-strings.md#time
+  accept: zazozon ul b_9 oel b_17 vowurol.
+-->
 
 To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`, so it's spoken **`hre`** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.
 

@@ -4,11 +4,13 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #number-as-verb-by-marker: 1 construction home, 1 interpreter row, 1 interpreter class
-- #number-as-interjection-by-marker: 1 construction home
-- #number-as-discourse-marker-by-marker: 1 construction home
-- #number-as-degree: 1 rejection
-- #number-as-stance-by-marker: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key
+- #number-as-verb-by-marker: 1 construction home, 1 interpreter row, 1 interpreter class, 4 grammar row cites (src/grammar/)
+- #number-as-adverb-by-marker: 2 grammar row cites (src/grammar/)
+- #number-as-interjection-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
+- #number-as-discourse-marker-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
+- #number-as-degree: 1 rejection, 3 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->
 
@@ -20,6 +22,19 @@ On `/ɡ/`, `/z/`, `/d/`, and `/b/`, the number stays a plain amount, rank, or co
 
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra` add N / increase by N (`vradol`), `ru` remove N / decrease by N (`vrudol`), `ro` take or assign rank N from the start (`vrogel`), `re` enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re` the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m` about that amount / code / rank, `-r` resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/numbers/roles.ts)
+form pos.v = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row word.reading.number | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  also cites: numbers.md#counts
+  accept: zalazun dodoram vradol.
+row number.pos.v | word | allowed
+  slot: root pos.v {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker
+  accept: zalazun dodoram vradol.
+-->
 
 On `/v/`, the number is the verb, and the marker decides which action it names. To remember the four, think of what each marker means on a plain number: a count is added, a negative amount is taken away, a rank is taken or given, and a string of digits is typed in.
 
@@ -98,6 +113,13 @@ The endings still apply. `-m` is *about* that many times, or about that clock ti
 
 ### A number as a shout {#number-as-interjection-by-marker}
 <!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First! Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word. Markers: `ra` (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru` (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`). Endings: `-m` about three more, `-n` named call, `-r` resume a prior shout's value (needs a digit). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/roles.ts)
+form pos.y = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.pos.y | word | allowed
+  slot: root pos.y {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: yrobal zahelan vrobal.
+-->
 
 On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
 
@@ -120,6 +142,13 @@ The endings still apply. `-m` makes the amount approximate (`yragem` *about thre
 
 ### A number as a list label {#number-as-discourse-marker-by-marker}
 <!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra` (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru` (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l` newly stated item, `-r` as in (N) above (needs a digit; digitless `xror` = blank), `-n` titled item name, `-m` around item N. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/roles.ts)
+form pos.x = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.pos.x | word | allowed
+  slot: root pos.x {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: xrobal zalazun vowurol. xrodol zazozon veruvol.
+-->
 
 To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before. The marker says how the point stands toward the other points: `#` is a plain numbered step, `+` backs up an earlier point, and `-` is a new, independent line of support. `_` cites a label instead. None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*.
 
@@ -162,6 +191,24 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 ### A number as a place on a scale {#number-as-degree}
 <a id="place-on-a-scale"></a>
 <!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Count starts at 2: first place is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/numbers/roles.ts)
+row number.reserved.degreeCount | predicate | open | rejects degreeNumber
+  slot: w
+  predicate: enforceDegreeNumber (kept as code)
+  note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.
+  advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.
+  also cites: number-roles.md#number-as-degree
+  accept: zazozon zol wrodol gelazem.
+  reject: zazozon zol wragel gelazem.
+row number.reserved.degreeRank | predicate | open | rejects degreeNumber
+  slot: w
+  predicate: enforceDegreeNumber (kept as code)
+  note: No learner reaches for these: English never says *the first biggest* or counts a scale from the end.
+  advice: First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.
+  accept: zazozon zol wrodol gelazem.
+  reject: zazozon zol wruodol gelazem.
+-->
 
 On `/w/`, a number sits in the degree position right before an adjective or adverb ([clause](/clause#adjective-detail-w)), where it describes the word right after it. Only the ordinal marker gives a new reading: **`w#N`** (N from 2) is the place on that scale, in superlative shape. A scale right after a rank join of one item is a superlative ([rank joins](rank-joins.md#rank-joins)): `zazozon zol gelazem` is *Azozon is the biggest*. Put the rank right before the adjective:
 
@@ -177,6 +224,27 @@ A count or a fraction on `/w/` (`w+3`) is not used. For *twice as big*, the fact
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
 <!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/numbers/roles.ts)
+form pos.th = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.pos.th | word | allowed
+  slot: root pos.th {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
+  accept: zalazun vowurol th+70.
+row number.reserved.stanceMinus | predicate | open | rejects stanceNumber
+  slot: th
+  predicate: enforceStanceNumber (kept as code)
+  note: A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.
+  advice: Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.
+  accept: zalazun vowurol thrul.
+  reject: zalazun vowurol thrudol.
+row number.reserved.stanceFromEnd | word | open | rejects stanceNumber
+  slot: th
+  note: An end-relative count of tellers has no guessable reading.
+  advice: Count the hands from 2 (`throdol`).
+  accept: zalazun vowurol throdol.
+  reject: zalazun vowurol thruodol.
+-->
 
 A number on `/th/` is your [stance](/clause#stance-th) on the whole claim: how likely you think it is, or which numbered source it rests on. Spoken, it starts `thr…`, as in English *three*.
 

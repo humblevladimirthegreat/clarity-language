@@ -60,7 +60,7 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "lexReading:greeting": FROM_ROWS,
   "lexReading:restrictor": FROM_ROWS,
   "lexReading:restrictor:w": FROM_ROWS,
-  "lexReading:number:th": { family: "stance", reach: "clause", anchor: "number-roles.md#number-as-stance-by-marker" },
+  "lexReading:number:th": FROM_ROWS,
   "lexReading:unknown": { family: "unknown", reach: "nested", anchor: "" },
   "wordFamily:say": FROM_ROWS,
   "xFamily:sake": FROM_ROWS,

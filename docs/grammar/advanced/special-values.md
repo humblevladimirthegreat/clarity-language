@@ -6,12 +6,18 @@ band: advanced
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #special-values: 1 construction home, 1 rejection
-- #special-referential: 1 construction home
-- #special-number-as-discourse: 1 canonical choice
-- #zero-exponent: 1 construction home
-- #hyperbole: 1 construction home
-- #special-number-as-stance: 1 canonical choice
+- #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
+- #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
+- #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
+- #special-number-as-discourse: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 1 grammar row cite (src/grammar/)
+- #zero-exponent-referential: 1 grammar row cite (src/grammar/)
+- #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
+- #hyperbole: 1 construction home, 2 grammar row cites (src/grammar/)
+- #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
+- #special-number-as-stance: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->
 
@@ -34,6 +40,22 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <a id="infinity"></a>
 <a id="special-numeric-values"></a>
 <!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form. `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:*; numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` = outline depth. Pretend *as if* is not these: mood `eyu`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/numbers/special-values.ts)
+form exp.landmark = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.exp.landmark | word | allowed
+  slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start
+  accept: zogozelx grawal vuzuvem.
+  reject: zazozon grawayol vayebel.
+row number.reserved.fromEndSpecial | predicate | open | rejects specialValueMarker
+  slot: *
+  predicate: enforceSpecialValueMarker (kept as code)
+  note: Counting from the end flips which landmark the form points at, so no reading is guessable.
+  advice: Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).
+  accept: zazozon g#-3e3 vayebel.
+  reject: zazozon gruowal vayebel.
+-->
 
 With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under. One number word then says *infinitely many* or *last place*.
 
@@ -47,6 +69,13 @@ Three markers and two exponent marks give six special values. With `wa`, `ra` is
 The tables on this page write each form in number shorthand, and the examples spell it as you say it. In the shorthand, `+` is `ra`, `-` is `ru`, and `#` is `ro`. A `~`, `@` or `=` after the role letter is the ending `-m`, `-n` or `-r`, and with none of them the ending is `-l`. That makes `g+e` the word `grawal`, and `g~#e-` the word `growum`.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/special-values.ts)
+form exp.shortfall = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.exp.shortfall | word | allowed
+  slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zazozon gruwul vayebel.
+-->
 
 <!-- cheat-sheet: numbers -->
 | Form | Anatomy | Reading |
@@ -298,6 +327,16 @@ The cheers fall into three groups: infinity, the two ends of a series, and the t
 The marker vowel tells the last two apart, `ru` when you fall short and `ra` when you clear it. `yruwul. zazozon hruwul vehohel.` is *So close! Azozon almost sits.* `yrawul. zazozon hrawul vehohel.` is *Just made it! Azozon barely sits.*
 
 #### Number as discourse {#special-number-as-discourse}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/special-values.ts)
+row number.reserved.discourseFromEnd | predicate | open | rejects specialValueMarker
+  slot: x
+  predicate: enforceSpecialValueMarker (kept as code)
+  note: Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.
+  advice: Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).
+  accept: xrowal zazozon vayebel.
+  reject: xruowal zazozon vayebel.
+-->
 
 As discourse, last place and the start place mark the last point and the starting point of what you are telling:
 
@@ -334,6 +373,13 @@ The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a s
 <a id="zero-exponential"></a>
 <a id="annihilate"></a>
 <!-- Agent summary: Mantissa `0` + exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale, engineering `e-1` at scale 10⁻¹ (amounts only, `ra` / `ru`). `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue, `g+0e-1` engineering null, `g-0e-1` engineering residue; same on `/z/` `/d/` `/b/`. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `vromowal`, `hromowal`, `yromowal`. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/special-values.ts)
+form exp.zero = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.exp.zero | word | allowed
+  slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zogozelx gramowal vuzuvem.
+-->
 
 English stresses an empty or leftover amount with phrases like *absolutely nothing*, *empty at the seed*, or *a residue that will not go away*. In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1`, an exponent with digits. The result says more than a plain zero: a total wipe, or a leftover that will not go away.
 
@@ -473,6 +519,13 @@ On a free-standing number, `grawamol` and `g+Ne0` are a bare order of magnitude 
 <a id="gazillion"></a>
 <a id="hyperbole-gazillion"></a>
 <!-- Agent summary: Nonzero mantissa + digitless `wa`/`wu` = hyperbole. Amount: `grabawal` *one gazillion*, `grabawul` *one gazillionth*, `grubawal` *minus one gazillion*; the mantissa counts the gazillions. Rank: `grobawal` *the umpteenth* (comic late place), `grobawul` comic early place; the place is still finite. Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa `0` → zero × exponent; digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`. Endings: `-l` committed, `-m` hedged (`grabawam` *about a gazillion*), `-n` proper name, `-r` resume and keep the mantissa (`g=+1e`; `g=+e` resumes +∞). Same on `/z/` `/d/` `/b/` and on `/v/` `/h/` `/y/` `/x/`: `hrabawal` *a gazillion times*, `hrobawal` *for the gazillionth time*. The digitless exponent sits in its own group: no `ye` / `yo` / `yu` stacked in it. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/special-values.ts)
+form exp.hyperbole = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.exp.hyperbole | word | allowed
+  slot: root exp.hyperbole {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+  accept: zogozelx grabawal vuzuvem.
+-->
 
 For a joking exaggeration (*a gazillion*, *the umpteenth*), write nonzero mantissa digits and then a digitless `wa` or `wu`. On an amount this is comically huge (`wa`) or tiny (`wu`); on a rank it is a comically late or early place.
 

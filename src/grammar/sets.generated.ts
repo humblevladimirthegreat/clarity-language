@@ -487,6 +487,36 @@ export type ParserNestedKindsMember =
   | "slotDependent"
   | "standInDependent";
 
+// parser.NUMBER_FEATURE_CONSTRUCTIONS
+export type ParserNumberFeatureConstructionsMember =
+  | "calendar"
+  | "code"
+  | "decimal"
+  | "digitless"
+  | "exp.bareOom"
+  | "exp.hyperbole"
+  | "exp.landmark"
+  | "exp.shortfall"
+  | "exp.zero"
+  | "exponent"
+  | "groups"
+  | "marker.errorBound"
+  | "marker.label"
+  | "marker.negativeLabel"
+  | "marker.ordinalEnd"
+  | "marker.ordinalFwd"
+  | "marker.scalarNeg"
+  | "marker.scalarPos"
+  | "percent"
+  | "pos.h"
+  | "pos.th"
+  | "pos.v"
+  | "pos.x"
+  | "pos.y"
+  | "writingMark.="
+  | "writingMark.@"
+  | "writingMark.~";
+
 // parser.PAIRING_JOINS
 export type ParserPairingJoinsMember = "JoinB" | "JoinD" | "JoinG" | "JoinV" | "JoinZ";
 
@@ -701,6 +731,7 @@ export type SetName =
   | "parser.LIVE_CHANNELS"
   | "parser.MEMORY_CHANNELS"
   | "parser.NESTED_KINDS"
+  | "parser.NUMBER_FEATURE_CONSTRUCTIONS"
   | "parser.PAIRING_JOINS"
   | "parser.POINT_BACK_HOOKS"
   | "parser.POLAR_CONSTRUCTIONS"
@@ -970,6 +1001,14 @@ export const GRAMMAR_SETS = {
   },
   "parser.NESTED_KINDS": {
     members: ["aside", "grounds", "island", "member", "quote", "slotDependent", "standInDependent"],
+  },
+  "parser.NUMBER_FEATURE_CONSTRUCTIONS": {
+    members: [
+      "calendar", "code", "decimal", "digitless", "exp.bareOom", "exp.hyperbole", "exp.landmark", "exp.shortfall",
+      "exp.zero", "exponent", "groups", "marker.errorBound", "marker.label", "marker.negativeLabel",
+      "marker.ordinalEnd", "marker.ordinalFwd", "marker.scalarNeg", "marker.scalarPos", "percent", "pos.h", "pos.th",
+      "pos.v", "pos.x", "pos.y", "writingMark.=", "writingMark.@", "writingMark.~",
+    ],
   },
   "parser.PAIRING_JOINS": {
     members: ["JoinB", "JoinD", "JoinG", "JoinV", "JoinZ"],

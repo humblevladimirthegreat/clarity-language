@@ -302,7 +302,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("retiredChannelRoot", word, tables);
   enforceWordRow("retiredNotYet", word, tables);
   enforceRetiredWord(word, stemRoot);
-  if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
+  if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem, tables);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
@@ -393,11 +393,11 @@ function foldedDigits(stem: NumberStem): boolean {
 }
 
 /** `/th/` + number (numbers.md § Number as stance): `+` likelihood, `_` source, `#N` Nth-hand from 2. */
-function enforceStanceNumber(word: LexWord, stem: NumberStem): void {
+function enforceStanceNumber(word: LexWord, stem: NumberStem, tables: ClassifyTables): void {
   const { marker, groups } = stem;
-  if (marker === "#-" || marker === "ruo" || (isMinus(marker) && (groups.length > 0 || foldedDigits(stem)))) {
-    throw new ConstructionError("stanceNumber", word.raw);
-  }
+  enforceWordRow("number.reserved.stanceFromEnd", word, tables);
+  // A minus with digits (`th-70`) or folded digits (`thrudol`): no slot field holds digit groups (row `number.reserved.stanceMinus`).
+  if (isMinus(marker) && (groups.length > 0 || foldedDigits(stem))) throw new ConstructionError("stanceNumber", word.raw);
   if (!isRankMarker(marker)) return;
   const blank = word.ending === "r" && groups.length === 0 && !stem.digitlessExp;
   const depth = plainDigits(stem);

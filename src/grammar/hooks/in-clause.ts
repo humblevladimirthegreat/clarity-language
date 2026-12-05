@@ -234,6 +234,8 @@ export const grammar = {
         { anchor: "ranges.md#number-ranges", quote: "Both ends are the same kind of number." },
         { anchor: "ranges.md#number-ranges", quote: "Two ordinals are on one line, so `zrogel oel zrozal` is *3rd through 5th*, but an amount through an ordinal (*three through 2nd*) has no reading." },
         { anchor: "ranges.md#number-ranges", quote: "A name pairs with any number" },
+        { anchor: "open-ranges.md#rays", quote: "Both ends of a range are the same kind of number." },
+        { anchor: "open-ranges.md#rays", quote: "A number with no digits is still an end, and it is still an amount or a rank." },
       ],
       accept: ["zragel oel zrazal vezuvel.", "zrogel oel zrozal vezuvel.", "zazozon oel zrogel vezuvel."],
       reject: ["zragel oel zrogel vezuvel.", "zragel oel zrodol vowurol.", "zragel oel zrodol", "zrodol oel zrawal"],

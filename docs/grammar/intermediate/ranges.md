@@ -207,7 +207,7 @@ row rangeEndpointKind | partner | closed | rejects rangeEndpointKind
   slot: hook job span
   partner: both * [required, adjacent, skipping w, sides agree in endpointKind]
   decision: D-63
-  also cites: ranges.md#number-ranges, ranges.md#number-ranges
+  also cites: ranges.md#number-ranges, ranges.md#number-ranges, open-ranges.md#rays, open-ranges.md#rays
   accept: zragel oel zrazal vezuvel.
   reject: zragel oel zrogel vezuvel.
 -->

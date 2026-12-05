@@ -35,10 +35,23 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-41](design-decisions.md)):** A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`). Spellings: `zazozon thugem throdol vowurol.`, `zazozon thugel throdol vowurol.`; parser: `handDepthChannel`. Row `handDepthChannel.live`.
 <!-- /generated -->
 
-### `w` + `o` / `e` in a number body
-
-- **closed (D-52):** `wo` in a number body. It is a hard confusion pair with digit 6 `vo`.
-- **closed (D-52):** `we` in a number body. It is a hard confusion pair with digit 7 `re`.
+<!-- generated:unassigned-rows numbers -->
+- **open:** Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable. A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative. Spellings: `zazozon zol wragel gelazem.`, `zazozon zol wrugel gelazem.`, `zazozon zol wregel gelazem.`, `zazozon zol w+3 gelazem.`, `zanal wragel gelazem vuzuvem.`; parser: `degreeNumber`. Row `number.reserved.degreeCount`.
+- **open:** No learner reaches for these: English never says *the first biggest* or counts a scale from the end. First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`. Spellings: `zazozon zol wruodol gelazem.`, `zazozon zol wrobal gelazem.`; parser: `degreeNumber`. Row `number.reserved.degreeRank`.
+- **open:** A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading. Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure. Spellings: `zalazun vowurol thrudol.`, `zalazun vowurol th-70.`; parser: `stanceNumber`. Row `number.reserved.stanceMinus`.
+- **open:** An end-relative count of tellers has no guessable reading. Count the hands from 2 (`throdol`). Spellings: `zalazun vowurol thruodol.`, `zalazun vowurol th#-2.`, `zalazun vowurol thruol.`; parser: `stanceNumber`. Row `number.reserved.stanceFromEnd`.
+- **open:** No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words. Write a count and a rank as two number words. Spellings: `zazozon dogozelx grazal graobal vayebel.`; parser: no word. Row `number.reserved.stackRao`.
+- **open:** No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words. Write a count and a rank as two number words. Spellings: `zazozon dogozelx grazal graebal vayebel.`; parser: no word. Row `number.reserved.stackRae`.
+- **closed ([D-52](design-decisions.md)):** Open an exponent with `wa` or `wu` (`grawagel`). Spellings: `zazozon grawogel vayebel.`; parser: no word. Row `number.reserved.wo`.
+- **closed ([D-52](design-decisions.md)):** Open an exponent with `wa` or `wu` (`grawagel`). Spellings: `zazozon grawegel vayebel.`; parser: no word. Row `number.reserved.we`.
+- **closed ([D-91](design-decisions.md)):** For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`). Spellings: `zogozelx g+1,5 vuzuvem.`, `zogozelx g-1,5 vuzuvem.`; parser: `thousandsGroup`. Row `number.reserved.shortGroup`.
+- **open:** Counting from the end flips which landmark the form points at, so no reading is guessable. Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`). Spellings: `zazozon gruowal vayebel.`, `zazozon gruowul vayebel.`, `zazozon g#-e vayebel.`, `zazozon g~#-e- vayebel.`, `yruowul.`, `vruomowal.`, `zazozon gruowamol vayebel.`, `zazozon g#-e3 vayebel.`, `zazozon gruobawal vayebel.`; parser: `specialValueMarker`. Row `number.reserved.fromEndSpecial`.
+- **open:** Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`. Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`). Spellings: `xruowal zazozon vayebel.`, `x#-e zazozon vayebel.`; parser: `specialValueMarker`. Row `number.reserved.discourseFromEnd`.
+- **closed ([D-60](design-decisions.md)):** Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix. Spellings: `zazozon debebul g_1xzy vozedal.`; parser: no word. Row `number.reserved.codeX`.
+- **closed ([D-61](design-decisions.md)):** A code takes no exponent and no percent: write the amount with `+` (`g+5%`). Spellings: `zazozon debebul g_e- vozedal.`, `zazozon debebul g_5% vozedal.`, `zazozon debebul g_5%* vozedal.`; parser: no word. Row `number.reserved.codeExponent`.
+- **closed ([D-62](design-decisions.md)):** Only `_` takes letters: write the code with `_` (`g_b12`). Spellings: `zazozon debebul g+b12 vozedal.`, `zazozon debebul g-b12 vozedal.`, `zazozon debebul g#b vozedal.`, `zazozon debebul g#-b vozedal.`, `zazozon debebul g#_b vozedal.`, `zazozon debebul g+-b vozedal.`, `zazozon debebul g_#b vozedal.`, `zazozon debebul grabubadol vozedal.`, `zazozon debebul grobul vozedal.`; parser: no word. Row `number.reserved.letterMarker`.
+- **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon thevum blugorum grugel blahelan vowurol.`; parser: `slotlessHost`. Row `slotlessHost`.
+<!-- /generated -->
 
 ### Mantissa `0` + named exp `0` (`…0e0`)
 
@@ -48,15 +61,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 - Positive **`…0eN`** and other **`±0eN`** / **`±0e-N`** bands. Only **`±0e-1`** is assigned ([zero × exponent](/special-values#zero-exponent)); no job has asked for a wipe or residue at another named scale.
 
-### Short digit groups in a count
-
-- **closed (D-91):** **`g+1,5`**: a count's group with no exponent after the first in its run of such groups must have three digits; `g+1,5` would read as a decimal comma. For *1.5* write `g+1.5` ([group separator](/digitless-exponents#group-separator)).
-
 ### Codes (`_`)
 
-- **closed (D-60):** **`x`** as a code character (`_1xzy`).
-- **closed (D-61):** an exponent on **`_`** (`_e`, `_e-`, `_1e`, `_5e3`, zero×exp, in free words and numeric prefixes) and percent on **`_`** (`_5%`, `_5%*`). In a code `e` is the vowel letter, `wa` is the letter `w`, and `yu` is the letter `y`.
-- **closed (D-62):** letters on **`+`**, **`-`**, **`#`**, **`#-`**, the stacks **`#_`** and **`+-`**, and the date **`_#`**.
+- **closed (D-61):** an exponent on **`_`** that the parser reads as letters (`_e`, `_1e`, `_5e3`, zero×exp, in free words and numeric prefixes). In a code `e` is the vowel letter, `wa` is the letter `w`, and `yu` is the letter `y`.
 
 ### Overlay `/y/` — no-mantissa digitless exp
 
@@ -71,20 +78,13 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 ### Overlay `/x/`
 
 - No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-- Digitless-exp on end-relative marker **`#-`** / **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
+- Digitless-exp on the end-relative marker **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 
-### Digitless-exp / hyperbole on `#-`
-
-- **open:** a special value on the end-relative **`#-`** (`ruo`): any `#-` stem with no digit groups and a digitless exponent: a bare `wa` / `wu` (`gruowal`, `gruowul`, `g#-e`, `g~#-e-`, `yruowul`), zero × exponent (`vruomowal` `#-0e`), a bare band (`gruowamol` `#-e0`, `g#-e3`) and hyperbole (`gruobawal` `#-1e`). [special-values.md](/special-values#special-values) gives these from `ra`, `ru` and `ro` only; counting from the end flips which landmark the form points at, so no reading is guessable. A `#-` number with digit groups stays (`g#-3e3`, [digitful generation](/generations#generation-counting) `gruowamoyabal`). Parser: `specialValueMarker`.
-
 ### Number markers on `/w/`, `/th/`, and stacks
 
-- **open:** **`w+N`**, **`w-N`**, **`w_N`** (a count or fraction on `/w/`). Not guessable: before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*). A factor is `hradol` / `hrudol` on `/h/` ([factor](/comparative-arity#factor)).
-- **open:** **`w#-N`**, **`w#1`**, and `w#N` outside a single-name `zol` / `zuol` frame. No learner reaches for them: English never says *the first biggest* (first place is the plain superlative) or counts a scale *from the end* (*second smallest* is `zuol` + `w#2`), and `w#N` needs one name before the fence to rank within.
-- **open:** **`th-N`** and **`th#-N`**. A minus on a likelihood (`th-30`: *30% unlikely*, or *30 points less likely*?) and an end-relative count of tellers have no guessable reading.
-- **open:** marker stacks **`rao`** (`+_`) and **`rae`** (`+#`). No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
+- **open:** `w#N` outside a single-name `zol` / `zuol` frame: `w#N` needs one name before the fence to rank within.
 
 ## Numbers — numeric prefixes {#numeric-prefixes}
 

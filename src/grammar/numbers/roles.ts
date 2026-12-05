@@ -1,0 +1,271 @@
+// The rows of number-roles.md and stacked-markers.md (the numbers family): number roles and stacked markers;
+// what the engines do today (filled in P2 of grammar-tables-numbers).
+import type { GrammarFile } from "../types.js";
+
+export const grammar = {
+  file: "src/grammar/numbers/roles.ts",
+  constructions: [
+    // ---- the reading of a number word (lexReading:number, src/interpret/read-context.ts) ----
+    {
+      // Any number word off `/th/` (on `/th/` it is `lexReading:number:th`, the stance family's). No field picks out
+      // a number word (`WORD_KINDS` has no `number`), so the slot is bare: run-state R2, Fields.
+      id: "word.reading.number",
+      shape: "word",
+      slots: [{}],
+      reads: { class: "structure", classKey: "lexReading:number" },
+      status: "allowed",
+      cite: [
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
+        { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
+      ],
+      accept: ["zalazun dodoram vradol.", "zalazun vowurol hragel."],
+      reject: [],
+    },
+
+    // ---- the roles (NUMBER_FEATURE_CONSTRUCTIONS, src/parse/constructions.ts) ----
+    {
+      id: "number.pos.v",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.v" }],
+      status: "allowed",
+      cite: [
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "A rank verb with no object says where the subject places:" },
+        { anchor: "number-roles.md#number-as-verb-by-marker", quote: "With no digits, `vrar` and `vrer` are blanks: the amount or the code is left open." },
+      ],
+      accept: ["zalazun dodoram vradol.", "zahelan vrogel.", "zazozon v_12.", "zalazun vrar."],
+      reject: [],
+      differ: [["zalazun dodoram vradol.", "zalazun dodoram vrudol."]],
+    },
+    {
+      id: "number.pos.y",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.y" }],
+      status: "allowed",
+      cite: {
+        anchor: "number-roles.md#number-as-interjection-by-marker",
+        quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.",
+      },
+      accept: ["yrobal zahelan vrobal.", "yrobal yel zahelan vrobal.", "yruodol."],
+      reject: [],
+    },
+    {
+      id: "number.pos.x",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.x" }],
+      status: "allowed",
+      cite: {
+        anchor: "number-roles.md#number-as-discourse-marker-by-marker",
+        quote: "To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before.",
+      },
+      accept: ["xrobal zalazun vowurol. xrodol zazozon veruvol.", "xradol zazozon veruvol."],
+      reject: [],
+      differ: [["xradol zazozon veruvol.", "xrudol zazozon veruvol."]],
+    },
+    {
+      id: "number.pos.th",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.th" }],
+      status: "allowed",
+      cite: [
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "When you have no figure to give, leave the digits out." },
+        {
+          anchor: "number-roles.md#number-as-stance-by-marker",
+          quote: "`th_N` names a numbered source, such as a footnote, and with no digits `th_` is *per a source* you do not name:",
+        },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*" },
+      ],
+      accept: ["zalazun vowurol th+70.", "zalazun vowurol thral.", "zalazun vowurol th_3.", "zalazun vowurol throgel.", "zalazun vowurol thrar."],
+      reject: [],
+      differ: [["zalazun vowurol thral.", "zalazun vowurol thrul."]],
+    },
+
+    // ---- the stacked markers (stacked-markers.md) ----
+    {
+      id: "number.marker.ordinalEnd",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalEnd" }],
+      status: "allowed",
+      cite: [
+        {
+          anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
+          quote: "In Ageben you give the rank number the marker **`uo`**, written `#-`.",
+        },
+        {
+          anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
+          quote: "With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.",
+        },
+      ],
+      accept: ["zanal gruodol vuzuvem.", "zazozon hruodol vowurol.", "yruodol.", "zanal gruol vuzuvem."],
+      reject: [],
+      differ: [["zanal grodol vuzuvem.", "zanal gruodol vuzuvem."]],
+    },
+    {
+      id: "number.marker.negativeLabel",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.negativeLabel" }],
+      status: "allowed",
+      cite: {
+        anchor: "stacked-markers.md#stacked-markers",
+        quote: "So you spell and say **`rue`** for a negative digit-string label (`#_`) and **`rua`** for a symmetric error bound (`+-`).",
+      },
+      accept: ["zazozon al burahal gruebal vehohel."],
+      reject: [],
+      differ: [["zazozon al burahal grebal vehohel.", "zazozon al burahal gruebal vehohel."]],
+    },
+    {
+      id: "number.marker.errorBound",
+      shape: "word",
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.errorBound" }],
+      status: "allowed",
+      cite: [
+        { anchor: "stacked-markers.md#stacked-markers", quote: "An error bound is a number word of its own." },
+        { anchor: "stacked-markers.md#stacked-markers", quote: "Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound." },
+      ],
+      accept: ["zazozon dogozelx grazal gruabal vayebel."],
+      reject: [],
+      differ: [["zazozon dogozelx grazal vayebel.", "zazozon dogozelx grazal gruabal vayebel."]],
+    },
+
+    // ---- the reservations of unassigned-reserved.md § Number markers on `/w/`, `/th/`, and stacks ----
+    {
+      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts): a `/w/` number passes as the blank, the `e-` tail or
+      // a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive (run-state R2, Fields).
+      id: "number.reserved.degreeCount",
+      shape: "predicate",
+      rejection: "degreeNumber",
+      slots: [{ letters: ["w"], body: { markers: ["ra", "ru", "re"] } }],
+      predicate: "enforceDegreeNumber",
+      status: "open",
+      note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.",
+      advice: "A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.",
+      cite: [
+        {
+          anchor: "number-roles.md#number-as-degree",
+          quote: "Only the ordinal marker gives a new reading: **`w#N`** (N from 2) is the place on that scale, in superlative shape.",
+        },
+        { anchor: "number-roles.md#number-as-degree", quote: "A count or a fraction on `/w/` (`w+3`) is not used." },
+      ],
+      accept: ["zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem."],
+      reject: [
+        "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
+        "zanal wragel gelazem vuzuvem.",
+      ],
+    },
+    {
+      // The rank half of the same code: `w#1` and `w#-N`. `w#N` outside a single-name `zol` / `zuol` frame is
+      // `degreePlaceShape` (enforce.ts), the comparatives batch's, and stays in the hand entry.
+      id: "number.reserved.degreeRank",
+      shape: "predicate",
+      rejection: "degreeNumber",
+      slots: [{ letters: ["w"], body: { markers: ["ro", "ruo"] } }],
+      predicate: "enforceDegreeNumber",
+      status: "open",
+      note: "No learner reaches for these: English never says *the first biggest* or counts a scale from the end.",
+      advice: "First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.",
+      cite: {
+        anchor: "number-roles.md#number-as-degree",
+        quote: "The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number.",
+      },
+      accept: ["zazozon zol wrodol gelazem.", "zazozon zol gelazem."],
+      reject: ["zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem."],
+    },
+    {
+      // `stanceNumber` (enforceStanceNumber, enforce-word.ts), the minus half: a minus marker with digits. *Digits
+      // present* has no field the parser reads, so the slot is descriptive (run-state R2, Fields).
+      id: "number.reserved.stanceMinus",
+      shape: "predicate",
+      rejection: "stanceNumber",
+      slots: [{ letters: ["th"], body: { markers: ["ru"] } }],
+      predicate: "enforceStanceNumber",
+      status: "open",
+      note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
+      advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
+      cite: { anchor: "number-roles.md#number-as-stance-by-marker", quote: "A minus is used only without digits." },
+      accept: ["zalazun vowurol thrul.", "zalazun vowurol th+70."],
+      reject: ["zalazun vowurol thrudol.", "zalazun vowurol th-70."],
+    },
+    {
+      // The `th#-` half of `stanceNumber`: any `ruo` number on `/th/`, with digits or without. The slot states it in
+      // full; the parser does not read this row yet (enforceStanceNumber raises it).
+      id: "number.reserved.stanceFromEnd",
+      shape: "word",
+      rejection: "stanceNumber",
+      slotsList: "rejected",
+      slots: [{ letters: ["th"], body: { markers: ["ruo"] } }],
+      status: "open",
+      note: "An end-relative count of tellers has no guessable reading.",
+      advice: "Count the hands from 2 (`throdol`).",
+      cite: {
+        anchor: "number-roles.md#number-as-stance-by-marker",
+        quote: "A minus with digits (`th-N`) and an end-relative rank (`th#-N`) are not used.",
+      },
+      accept: ["zalazun vowurol throdol."],
+      reject: ["zalazun vowurol thruodol.", "zalazun vowurol th#-2.", "zalazun vowurol thruol."],
+    },
+    {
+      // The word grammar has no marker stack with `a` or `e` after `ra`, in either symbol order (`g+_1`, `g_+1`, …).
+      id: "number.reserved.stackRao",
+      shape: "word",
+      slots: [{ body: { markers: ["rao"] } }],
+      status: "open",
+      note: "No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.",
+      advice: "Write a count and a rank as two number words.",
+      noWord: true,
+      cite: [
+        { anchor: "stacked-markers.md#stacked-markers", quote: "Two other pairs, `rao` and `rae`, have no reading and are not used." },
+        {
+          anchor: "stacked-markers.md#stacked-markers",
+          quote: "A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.",
+        },
+      ],
+      accept: [],
+      reject: ["zazozon dogozelx grazal graobal vayebel."],
+    },
+    {
+      id: "number.reserved.stackRae",
+      shape: "word",
+      slots: [{ body: { markers: ["rae"] } }],
+      status: "open",
+      note: "No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.",
+      advice: "Write a count and a rank as two number words.",
+      noWord: true,
+      cite: [
+        { anchor: "stacked-markers.md#stacked-markers", quote: "Two other pairs, `rao` and `rae`, have no reading and are not used." },
+        {
+          anchor: "stacked-markers.md#stacked-markers",
+          quote: "A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.",
+        },
+      ],
+      accept: [],
+      reject: ["zazozon dogozelx grazal graebal vayebel."],
+    },
+  ],
+  prose: {
+    judged: ["number-roles.md", "stacked-markers.md"],
+    noise: [
+      {
+        anchor: "number-roles.md#number-as-adverb-by-marker",
+        quote: "`ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*.",
+        why: "*every* is in an English gloss, not a rule of the language",
+      },
+      {
+        anchor: "number-roles.md#number-as-adverb-by-marker",
+        quote: "With no digits, `hrar` *how many times?* and `hrer` *when?* are blanks.",
+        why: "a blank's reading on `/h/`, which `number.pos.h` (numbers/core.ts) and the fill pages own; no rule of this page",
+      },
+      {
+        anchor: "number-roles.md#intermediate-pick-one",
+        quote: "**`re`** (`y_3`) only reads out the digits, as a score.",
+        why: "a practice answer that restates the shout table",
+      },
+    ],
+    pending: [
+      {
+        anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
+        quote: "The marker counts back within the same generation, which means among peers at one level, so the number takes no exponent.",
+        why: "the engine accepts a `#-` number with digits and an exponent (`zanal g#-2e3 vuzuvem.`); only a digitless exponent is rejected (`specialValueMarker`), and no field states an exponent on the body (run-state R2, Differences)",
+      },
+    ],
+  },
+} satisfies GrammarFile;
