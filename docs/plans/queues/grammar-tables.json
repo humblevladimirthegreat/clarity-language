@@ -47,6 +47,15 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "A has two issues to B's one: it deletes the `sake word` and `prescription` rows of `word-slots.csv` without their `SLOT_FEATURES` entries, which breaks `src/parse/word-slots.test.ts`, and it leaves `barKind` without a status, unplanned and not handed back; B's units are also closer in size to the last batch's (five row units, the restrictor absolutes split 38 / 15)"
+        },
+        {
+          "ticket": "grammar-tables-numbers",
+          "a": "fable",
+          "b": "opus",
+          "winner": "fable",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no warnings and name only files, symbols and anchors that exist, but B misstates two facts its units rely on (it counts 24 `number.*` ids where `NUMBER_FEATURE_CONSTRUCTIONS` holds 27, and names the resume row `number.bound` where it is `resolve.number.bound`), while A's findings checked out and its six row files keep every row unit near one unit's usual load of absolutes."
         }
       ]
     }
@@ -577,7 +586,12 @@
       "id": "grammar-tables-numbers",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The numbers family, per the batch template in docs/meta/grammar-tables.md#batch-template; the numeric prefixes already have rows. Pages: numbers, number-markers, number-roles, stacked-markers, digitless-exponents, special-values, measures-and-percent, digit-strings, initials, open-ranges, generations.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "80ec7792-8ec3-418f-86d5-52cc59c6ecc3",
+        "c9dd5113-2082-4ee4-9d26-3512baa3a710",
+        "4f938857-c9a1-4956-8d69-5edf319a4501"
+      ]
     },
     {
       "id": "grammar-tables-comparatives-relations",
