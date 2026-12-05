@@ -256,7 +256,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["no-subject.md"],
+    judged: ["clause.md", "no-subject.md"],
     noise: [
       { anchor: "clause.md#stance-th", quote: "A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined.", why: "*only* is part of the content (imagined); the sentence says what a stance word means, no form is ruled out" },
       { anchor: "clause.md#stance-th", quote: "With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.", why: "the meaning of a plain claim (solver row 1), not a parse rule" },
