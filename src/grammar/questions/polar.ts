@@ -4,4 +4,163 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/questions/polar.ts",
+  constructions: [
+    // ---- the polar word on the left edge (clause-rules.ts `leftEdgeRule`, its `Polar` alternative; classes.ts reads it
+    // `edge:polar`). A check-back (`yel yaol.`) is the second rule, `leftEdgeTag`, traced `sentence.leftEdgeTag.*`. ----
+    {
+      id: "sentence.leftEdge.Polar",
+      shape: "placement",
+      at: ["turn"],
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "calls", slot: { letters: ["y"], endings: ["n"] }, min: 0 },
+          { name: "polar", slot: { set: "parser.POLAR_CONSTRUCTIONS" }, min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
+      reads: { class: "link", classKey: "edge:polar" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },
+        { anchor: "questions.md#polar-particle", quote: "It can stand alone as a whole turn, or it can sit at the start of a turn before a sentence body." },
+        { anchor: "questions.md#polar-particle", quote: "When a sentence body follows *yes*, write `yaol` then the body." },
+      ],
+      accept: ["yaol.", "yaol zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol.", "yalazun yaol zazozon vowurol."],
+      reject: [],
+    },
+    {
+      id: "token.polar",
+      shape: "word",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
+      reads: { class: "link", classKey: "edge:polar" },
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },
+        { anchor: "questions.md#polar-particle", quote: "Write `y`, then two vowels, then `-l` (firm) or `-m` (softer)." },
+      ],
+      accept: ["yaol.", "yaom.", "yuom."],
+      reject: [],
+    },
+
+    // ---- the two polar series (`POLAR_CONSTRUCTIONS`, construction-trace.ts). Written out, one per member, since their
+    // cites differ. Neither states `reads`: the word-family function (classes.ts, `case "polar"`) gives the key, and
+    // `polar.fuller`'s first cite is not the key's hand anchor (run-state R5). ----
+    {
+      // `starter`: the series `ae`, `ao`, `uo`.
+      id: "polar.starter",
+      shape: "word",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS", root: "starter" }],
+      status: "allowed",
+      cite: [
+        { anchor: "questions.md#polar-particle", quote: "`yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way." },
+        { anchor: "questions.md#polar-particle", quote: "`yael` does a different job, taking up an option someone offered, as English *sure* does." },
+        { anchor: "polar-inventory.md#the-six-polar-words", quote: "Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`)." },
+      ],
+      accept: ["yaol.", "yuol.", "yael.", "yaem."],
+      reject: [],
+      differ: [["yel zazozon vowurol. yaol.", "yel zazozon vowurol. yuol."]],
+    },
+    {
+      // `fuller`: the series `ue`, `ua`, `oe`.
+      id: "polar.fuller",
+      shape: "word",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS", root: "fuller" }],
+      status: "allowed",
+      cite: [
+        { anchor: "polar-inventory.md#the-six-polar-words", quote: "Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*." },
+      ],
+      accept: ["yuel.", "yual.", "yoel.", "yuar.", "yoem."],
+      reject: [],
+    },
+
+    // ---- reservations (§ Turn words) ----
+    // A polar word before an act word, or a second one (`enforceForcePair`, enforce-structure.ts, from `enforceResult`):
+    // a count and an order on the left edge, which no field the parser reads states (run-state R5, Fields).
+    {
+      id: "polarOrder",
+      shape: "predicate",
+      rejection: "polarOrder",
+      predicate: "enforceForcePair",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
+      status: "closed",
+      decision: "D-31",
+      advice: "An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).",
+      cite: [
+        { anchor: "questions.md#polar-particle", quote: "A turn has one polar word." },
+        { anchor: "questions.md#polar-particle", quote: "Don't stack two, and don't put one before an act word: an answer followed by a question is two turns." },
+        { anchor: "polar-inventory.md#answer-command", quote: "After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn." },
+      ],
+      accept: ["yaol. yel zazozon vowurol.", "yel zazozon vowurol. yaol zazozon vowurol. yuol."],
+      reject: ["yael yal.", "yael yuel.", "yaol yel zazozon vowurol.", "yaol yuol.", "yaol yaol."],
+    },
+    {
+      // D-31's topic-only question. `yel xazozon.` parses (`y-question | x-Azozon`), so the spelling is no reject
+      // witness, and nothing raises an id (run-state R5, Differences).
+      id: "reserved.topicOnlyQuestion",
+      shape: "word",
+      noSpelling: true,
+      noWord: true,
+      status: "closed",
+      decision: "D-31",
+      advice: "For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.",
+      site: "questions.md#polar-particle",
+      accept: [],
+      reject: [],
+    },
+    // A check-back with a body after it. Raised only after the parse fails (`diagnoseParseError`, enforce.ts: a run of
+    // polar words after an act word, right before the token where the parse stopped): no field (run-state R5, Fields).
+    {
+      id: "checkBackBody",
+      shape: "predicate",
+      rejection: "checkBackBody",
+      predicate: "diagnoseParseError",
+      slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
+      status: "open",
+      note: "The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one.",
+      advice: "End the check-back with a period (`zazozon vowurol. yol yael.`).",
+      cite: [
+        { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." },
+        { anchor: "polar-inventory.md#yes-no-and-not-that", quote: "Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer." },
+        { anchor: "questions.md#polar-particle", quote: "To ask the listener to confirm instead (*…, right?*), put the question word `yel` before it: `yel yaol.`" },
+      ],
+      accept: ["zazozon vowurol. yel yaol.", "zazozon vowurol. yem yaol.", "zazozon vowurol. yol yael."],
+      reject: ["yol yael zazozon vowurol.", "yel yaol zazozon vowurol.", "zazozon vowurol. yel yael zazozon vowurol."],
+    },
+  ],
+  prose: {
+    judged: ["polar-inventory.md"],
+    noise: [
+      // questions.md, Polar particle
+      { anchor: "questions.md#polar-particle", quote: "After a *yes* / *no* question, you often answer with a short word that means *yes*, *no*, or *I’ll take that*.", why: "*no* names an answer; an introduction" },
+      { anchor: "questions.md#polar-particle", quote: "**Compare with:** English *no* and *not* cover three jobs, and only one of them is a polar word.", why: "a contrast with English; *no* names the word and no form is ruled out" },
+      // polar-inventory.md
+      { anchor: "polar-inventory.md#yes-no-and-not-that", quote: "A yes/no question can also check one named item with a join.", why: "*no* names an answer; an overview of the page" },
+      { anchor: "polar-inventory.md#the-six-polar-words", quote: "English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*.", why: "*no* names an answer; English usage" },
+      { anchor: "polar-inventory.md#the-six-polar-words", quote: "*Have you stopped saying untrue things?* has no honest *yes* or *no* if you never did.", why: "an English example of a loaded question; no form is ruled out" },
+      { anchor: "polar-inventory.md#the-six-polar-words", quote: "`yuol` after the same question says only that the claim is false:", why: "*only* is about the meaning (`yuol` against `yual`); no form is ruled out" },
+      { anchor: "polar-inventory.md#polar-endings", quote: "`-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.", why: "the reading of the `-r` ending; no form is ruled out" },
+      { anchor: "polar-inventory.md#polar-endings", quote: "Here's *no* with each ending, as an answer to the same question:", why: "*no* names the word" },
+      { anchor: "polar-inventory.md#polar-endings", quote: "`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question.", why: "the reading of the `oe` words; *no* names an answer" },
+      { anchor: "polar-inventory.md#answer-command", quote: "The second word only says how the turn sounds.", why: "*only* = merely: the reading of two stacked act words; no form is ruled out" },
+      { anchor: "polar-inventory.md#answer-command", quote: "`!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*", why: "an English gloss" },
+      { anchor: "polar-inventory.md#answer-command", quote: "After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*).", why: "the reading of the body after `yuol`; *no* is in a gloss" },
+      { anchor: "polar-inventory.md#answer-command", quote: "Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.", why: "*no* names an answer; a contrast with `zul` / `vul`" },
+      { anchor: "polar-inventory.md#confirming-a-negative", quote: "When the question already contains *not* (*Didn’t Azozon run?*), *yes* and *no* still say whether *that claim* matches.", why: "the reading of an answer to a negative question; *no* names an answer" },
+      { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "<a id=\"yes-no-single-item-standalone\"></a> <a id=\"under-question\"></a>", why: "markup: anchor ids" },
+      { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "A *yes/no* question can also check a *named* item: put a single-item join after `yel` instead of a fill-ask blank.", why: "*no* names an answer; the single-item join's rows are joins'" },
+      { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "A single-item join is a join after one item (`zazozon zal` *just Azozon*), and a standalone join has no items before it (`dal` *nothing*).", why: "defines two join kinds (joins' rows); no form is ruled out" },
+      { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "There the join is a blank for the listener to fill, and here it names the item and asks only for *yes* or *no*.", why: "a contrast of readings; *no* names an answer" },
+      { anchor: "polar-inventory.md#intermediate-english-to-ageben", quote: "*No, sometimes Alazun does.*", why: "a practice gloss" },
+      { anchor: "polar-inventory.md#intermediate-english-to-ageben", quote: "y-question | z-Alazun | [v-tell | v-not] . y-no . z-Alazun | v-tell | h-sometimes", why: "a practice gloss" },
+      { anchor: "polar-inventory.md#intermediate-ageben-to-english", quote: "::: details Show answer z-Azozon | v-misstate . y-question | y-no", why: "a practice gloss" },
+      { anchor: "polar-inventory.md#intermediate-ageben-to-english", quote: "*Hell no!* :::", why: "a practice gloss" },
+      { anchor: "polar-inventory.md#intermediate-pick-one", quote: "y-question | z-Alazun | [v-misstate | v-not] . y-no", why: "a practice gloss" },
+      { anchor: "polar-inventory.md#intermediate-pick-one", quote: "(you never did) `yel zawan venumul huvum. yual.` or `yel zawan venumul huvum. yuol.`", why: "a practice answer" },
+      { anchor: "polar-inventory.md#intermediate-pick-one", quote: "y-question | z-listener | v-misstate | h-no-longer . y-reject-frame", why: "a practice gloss" },
+    ],
+    pending: [
+      { anchor: "polar-inventory.md#answer-command", quote: "A request that sounds like a question (`yol yel …`) takes `yael` / `yuel`, not a *yes* or *no* about whether you could.", why: "which polar series fits the act before it is the solver's (`talkOf`, translate-links.ts), and no row field holds a series value (run-state R5, Fields)" },
+    ],
+  },
 } satisfies GrammarFile;
