@@ -199,6 +199,12 @@ export function points(n: number): string {
   return (Math.round(n * 10) / 10).toFixed(1);
 }
 
+/** A wall-clock span in milliseconds as the queue's log gives it: `42s` under a minute, else `16m06s`. */
+export function duration(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`;
+}
+
 /** The points a list of steps used in all, and how many of them went unmeasured. */
 export function spentTotal(steps: StepCost[]): { points: number; unmeasured: number } {
   let sum = 0;

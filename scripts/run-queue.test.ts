@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
-import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading } from "./lib/run-queue-procs.ts";
+import { agentArgs, subagentSpans, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading, type SubagentSpan } from "./lib/run-queue-procs.ts";
 import type { PlanCheck } from "./lib/plan-check.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
@@ -301,6 +301,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
     queueFile: file,
     unitCap: opts.unitCap ?? 4,
     planCheck: () => ({ issues: [], notes: [], ...w.checkHook?.(w.checks++) }),
+    subagents: (): SubagentSpan[] => [],
     now: () => new Date("2026-12-05T00:00:00Z"),
     log: (line) => w.lines.push(line),
     usage: (): Reading => ({ used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 }),
@@ -394,6 +395,66 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0, optimize 0.0"));
     assert.equal(lines.at(-1), "run-queue: q used 11.0 points over 1 ticket(s) in all");
+  });
+
+  it("logs each step's wall-clock time and the planner's research units", async () => {
+    const w = world(queueOf(["alpha"]));
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    // The clock moves a minute at each look, so planning (from its start to its usage line) spans several.
+    let minute = 0;
+    w.deps.now = () => new Date(Date.UTC(2026, 11, 5, 0, minute++));
+    // Spans counted from the planner's launch, which the queue passes as `since`.
+    w.deps.subagents = (_cwd, session, since) => {
+      if (session !== "s-1") return [];
+      const at = (m: number, s = 0) => new Date(since.getTime() + (m * 60 + s) * 1000);
+      return [
+        { type: "Explore", description: "rule shapes", start: at(2), end: at(9, 30) },
+        { type: "Explore", description: "", start: at(2, 5), end: at(7) },
+      ];
+    };
+    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(lines.some((l) => /^run-queue: alpha planning used 2\.0 points in [1-9]\d*m00s; 7d 12%$/.test(l)), "planning's line gives its time");
+    const planner = lines.findIndex((l) => l.startsWith("run-queue: alpha planner finished"));
+    assert.deepEqual(lines.slice(planner + 1, planner + 4), [
+      "run-queue: alpha planner ran 2 subagent(s): 7m30s from the first start to the last end, the first started after 2m00s",
+      'run-queue: alpha planner subagent Explore "rule shapes": started at +2m00s, ran 7m30s',
+      "run-queue: alpha planner subagent Explore: started at +2m05s, ran 4m55s",
+    ]);
+    assert.ok(!lines.some((l) => l.startsWith("run-queue: alpha retro ran")), "an agent with no subagents adds no line");
+  });
+
+  it("reads a session's own subagents from its transcripts, leaving out earlier and nested ones", () => {
+    const config = mkdtempSync(join(tmpdir(), "run-queue-config-"));
+    const cwd = "/work/x/.claude/worktrees/t";
+    const dir = join(config, "projects", "-work-x--claude-worktrees-t", "sess", "subagents");
+    mkdirSync(dir, { recursive: true });
+    const write = (id: string, meta: object, stamps: string[]) => {
+      writeFileSync(join(dir, `agent-${id}.meta.json`), JSON.stringify(meta));
+      writeFileSync(join(dir, `agent-${id}.jsonl`), stamps.map((t) => JSON.stringify({ type: "user", timestamp: t })).join("\n") + "\n{\"type\":\"permission\"}\n");
+    };
+    write("b", { agentType: "Explore", description: "second" }, ["2026-12-05T10:02:00Z", "2026-12-05T10:09:00Z"]);
+    write("a", { agentType: "Explore", description: "first", spawnDepth: 1 }, ["2026-12-05T10:01:00Z", "2026-12-05T10:05:00Z"]);
+    write("old", { agentType: "Explore", description: "before the launch" }, ["2026-12-05T09:00:00Z", "2026-12-05T09:30:00Z"]);
+    write("deep", { agentType: "worker", description: "nested", spawnDepth: 2 }, ["2026-12-05T10:03:00Z", "2026-12-05T10:04:00Z"]);
+    const was = process.env.CLAUDE_CONFIG_DIR;
+    process.env.CLAUDE_CONFIG_DIR = config;
+    try {
+      const spans = subagentSpans(cwd, "sess", new Date("2026-12-05T10:00:00Z"));
+      assert.deepEqual(
+        spans.map((s) => [s.description, s.start.toISOString(), s.end.toISOString()]),
+        [
+          ["first", "2026-12-05T10:01:00.000Z", "2026-12-05T10:05:00.000Z"],
+          ["second", "2026-12-05T10:02:00.000Z", "2026-12-05T10:09:00.000Z"],
+        ],
+      );
+      assert.deepEqual(subagentSpans(cwd, "missing", new Date(0)), []);
+    } finally {
+      if (was === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+      else process.env.CLAUDE_CONFIG_DIR = was;
+      rmSync(config, { recursive: true, force: true });
+    }
   });
 
   it("records the step a stop ends, and logs the queue's usage so far", async () => {

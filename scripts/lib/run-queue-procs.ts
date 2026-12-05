@@ -6,7 +6,8 @@
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, statSync, symlinkSync } from "node:fs";
+import { closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, symlinkSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
@@ -133,6 +134,48 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
     }
   }
   return { session, exit, result: parsed, log };
+}
+
+/** One subagent a queue agent's session started: its agent type, its description, and when its transcript begins and ends. */
+export type SubagentSpan = { type: string; description: string; start: Date; end: Date };
+
+/**
+ * The subagents the session `session`, run in `cwd`, started at or after `since` (so a resumed session's earlier
+ * ones are left out), earliest first: the session's own, not theirs. Read from Claude Code's transcripts,
+ * `<config>/projects/<cwd slug>/<session>/subagents/` (the folder token-report reads): each `.meta.json` gives the type
+ * and description, and the first and last timestamps of its `.jsonl` the span. Empty when the folder is missing; an
+ * unreadable entry is skipped.
+ */
+export function subagentSpans(cwd: string, session: string, since: Date): SubagentSpan[] {
+  const config = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
+  const dir = join(config, "projects", cwd.replace(/[^A-Za-z0-9]/g, "-"), session, "subagents");
+  let metas: string[];
+  try {
+    metas = readdirSync(dir).filter((name) => name.endsWith(".meta.json"));
+  } catch {
+    return [];
+  }
+  const spans: SubagentSpan[] = [];
+  for (const name of metas) {
+    try {
+      const meta = JSON.parse(readFileSync(join(dir, name), "utf8")) as { agentType?: string; description?: string; spawnDepth?: number };
+      if ((meta.spawnDepth ?? 1) > 1) continue;
+      const text = readFileSync(join(dir, name.replace(/\.meta\.json$/, ".jsonl")), "utf8");
+      let first = Infinity;
+      let last = -Infinity;
+      for (const m of text.matchAll(/"timestamp":"([^"]+)"/g)) {
+        const t = Date.parse(m[1]!);
+        if (Number.isNaN(t)) continue;
+        first = Math.min(first, t);
+        last = Math.max(last, t);
+      }
+      if (first === Infinity || first < since.getTime()) continue;
+      spans.push({ type: meta.agentType ?? "agent", description: meta.description ?? "", start: new Date(first), end: new Date(last) });
+    } catch {
+      continue;
+    }
+  }
+  return spans.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };

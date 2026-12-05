@@ -63,6 +63,7 @@ import {
   readUsage,
   resultPath,
   runAgent,
+  subagentSpans,
   runPhase,
   runLogged,
   worktreePath,
@@ -71,11 +72,13 @@ import {
   type Git,
   type PhaseRun,
   type Reading,
+  type SubagentSpan,
 } from "./lib/run-queue-procs.ts";
 import {
   DEFAULT_CEILING_HEADROOM,
   DEFAULT_CEILING_MAX,
   defaultCeiling,
+  duration,
   PHASE_LIMIT,
   blockingDirtyPaths,
   buildReads,
@@ -147,6 +150,8 @@ export type Deps = {
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
   planCheck(cwd: string, id: string): PlanCheck;
+  /** The subagents an agent's session started since `since` (a planner's research units), for the log. */
+  subagents(cwd: string, session: string, since: Date): SubagentSpan[];
 };
 
 /** `small`: the planner judged the whole ticket one phase of units that need no order between them. */
@@ -192,7 +197,7 @@ export class QueueRun {
   private retroExit: number | null = null;
   /** The ceiling while the limits file sets none: fixed at launch, so it does not climb with the window. */
   private readonly defaultCeiling: number;
-  private open:{ ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
+  private open:{ ticket: Ticket; cwd: string; step: string; since: Date; before: Reading | null } | null = null;
 
   /**
    * The limits come from `base.limits()`, read again at each check; `resume` clears the current ticket's stop;
@@ -230,13 +235,10 @@ export class QueueRun {
   /**
    * `base` with every agent and npm run announced when it starts and when it ends, with its log path and elapsed
    * time, so a long step shows what is running. Every planner, checker, merger and retro launch, and the verify,
-   * pass through here.
+   * pass through here. An agent that started subagents (a planner's research units) then has them listed.
    */
   private logged(base: Deps): Deps {
-    const elapsed = (since: Date) => {
-      const s = Math.round((base.now().getTime() - since.getTime()) / 1000);
-      return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`;
-    };
+    const elapsed = (since: Date) => duration(base.now().getTime() - since.getTime());
     return {
       ...base,
       agent: async (launch) => {
@@ -245,6 +247,7 @@ export class QueueRun {
         base.log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch, base.root))}`);
         const run = await base.agent(launch);
         base.log(`run-queue: ${what} finished, exit ${run.exit}${run.result === null ? ", no result file" : ""}, ${elapsed(since)}`);
+        this.logSubagents(base, what, since, base.subagents(launch.cwd, run.session, since));
         return run;
       },
       npm: async (cwd, script, ...args) => {
@@ -262,6 +265,22 @@ export class QueueRun {
         return run;
       },
     };
+  }
+
+  /**
+   * One line for the subagents an agent started: how many, the span from the first start to the last end, and the
+   * agent's own time before the first; then one line each, with its start counted from the agent's launch and its
+   * own length, so the log shows whether research units ran side by side and what the agent did around them.
+   */
+  private logSubagents(base: Deps, what: string, since: Date, units: SubagentSpan[]): void {
+    if (!units.length) return;
+    const first = units[0]!.start.getTime();
+    const last = Math.max(...units.map((u) => u.end.getTime()));
+    base.log(`run-queue: ${what} ran ${units.length} subagent(s): ${duration(last - first)} from the first start to the last end, the first started after ${duration(first - since.getTime())}`);
+    for (const u of units) {
+      const desc = u.description ? ` "${u.description}"` : "";
+      base.log(`run-queue: ${what} subagent ${u.type}${desc}: started at +${duration(u.start.getTime() - since.getTime())}, ran ${duration(u.end.getTime() - u.start.getTime())}`);
+    }
   }
 
   /** The phase price and the ceiling the planner's budget, the plan budget check and the phase budget check use. */
@@ -335,13 +354,14 @@ export class QueueRun {
    * Starts measuring a step's usage from `before`, a reading already taken, or else from a new one. The labels
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
-  private begin(ticket: Ticket, cwd: string, step: string, before?: Reading | null): void {
-    this.open = { ticket, cwd, step, before: before === undefined ? this.deps.usage(cwd, `before ${ticket.id}.md ${step}`) : before };
+  private begin(ticket: Ticket, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
+    this.open = { ticket, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${ticket.id}.md ${step}`) : before };
   }
 
   /**
    * Ends the step being measured: takes the `after` reading, records the step's points in `ticket.spent` (null when
-   * a reading failed or the window reset in between) and logs them. The caller's next save writes them.
+   * a reading failed or the window reset in between) and logs them with the step's wall-clock time. The caller's
+   * next save writes them.
    */
   private spend(): { after: Reading | null; points: number | null } {
     const o = this.open;
@@ -350,8 +370,9 @@ export class QueueRun {
     const after = this.deps.usage(o.cwd, `after ${o.ticket.id}.md ${o.step}`);
     const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
     (o.ticket.spent ??= []).push({ step: o.step, points: used });
-    if (used !== null) this.deps.log(`run-queue: ${o.ticket.id} ${o.step} used ${points(used)} points; 7d ${after!.used}%`);
-    else this.deps.log(`run-queue: ${o.ticket.id} ${o.step} usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);
+    const took = duration(this.deps.now().getTime() - o.since.getTime());
+    if (used !== null) this.deps.log(`run-queue: ${o.ticket.id} ${o.step} used ${points(used)} points in ${took}; 7d ${after!.used}%`);
+    else this.deps.log(`run-queue: ${o.ticket.id} ${o.step} took ${took}, usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);
     return { after, points: used };
   }
 
@@ -485,6 +506,7 @@ export class QueueRun {
   private async plan(ticket: Ticket): Promise<void> {
     this.checkStop(ticket, "planning");
     this.checkProposalReady(ticket);
+    const since = this.deps.now();
     const made = this.deps.makeWorktree(ticket.id);
     if (!made.ok) this.stop(ticket, `could not make the run worktree: ${made.out}`);
     const cwd = this.deps.worktree(ticket.id);
@@ -494,7 +516,7 @@ export class QueueRun {
     this.deps.git(cwd, "merge", "--ff-only", "main");
     const reading = this.deps.usage(cwd, `before ${ticket.id}.md planning`);
     if (!reading) this.stop(ticket, "the usage reading failed before planning");
-    this.begin(ticket, cwd, "planning", reading);
+    this.begin(ticket, cwd, "planning", reading, since);
     const budget = plannerBudget(reading.used, this.limits);
     this.deps.log(`run-queue: ${ticket.id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s) of at most ${this.deps.unitCap} unit(s)`);
     const ask: PlanAsk = { mode: "plan", ...budget };
@@ -1167,6 +1189,7 @@ async function main(): Promise<void> {
     worktree: (id) => worktreePath(id),
     makeWorktree: (id) => makeWorktree(id),
     agent: runAgent,
+    subagents: subagentSpans,
     phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
     git,
     npm: npmRun,
