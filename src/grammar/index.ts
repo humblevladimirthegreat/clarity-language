@@ -2,6 +2,7 @@
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
 import { grammar as clauseCore } from "./clause/core.js";
 import { grammar as clauseModifiers } from "./clause/modifiers.js";
+import { grammar as compounds } from "./compounds.js";
 import { grammar as dependentsHinges } from "./dependents/hinges.js";
 import { grammar as dependentsLinkers } from "./dependents/linkers.js";
 import { grammar as dependentsStandInVowels } from "./dependents/stand-in-vowels.js";
@@ -27,6 +28,9 @@ import { grammar as may } from "./knowing/may.js";
 import { grammar as knowingMoods } from "./knowing/moods.js";
 import { grammar as say } from "./knowing/say.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
+import { grammar as pronounsPointers } from "./pronouns/pointers.js";
+import { grammar as pronounsResume } from "./pronouns/resume.js";
+import { grammar as pronounsTags } from "./pronouns/tags.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
@@ -71,4 +75,8 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   dependentsHinges,
   dependentsLinkers,
   dependentsStandInVowels,
+  compounds,
+  pronounsResume,
+  pronounsPointers,
+  pronounsTags,
 ];
