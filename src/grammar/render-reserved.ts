@@ -38,6 +38,7 @@ export const RESERVED_PAGE = "unassigned-reserved.md";
 export const PLACEMENT: Readonly<Record<string, string>> = {
   "joins|(no cite)": "Restrictors (`/h/` / `/w/`)",
   "knowing|knowing.md#may": "Turn words (`/y/`)",
+  "numbers|*": "Numbers — free forms",
   "knowing|knowing.md#when-unsure": "Closed-root endings",
   "knowing|dated-channel.md#counting-from-now": "Hosted relations",
   "knowing|evidentiality.md#hand-depth": "Numbers — free forms",

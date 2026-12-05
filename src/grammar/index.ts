@@ -30,6 +30,10 @@ import { grammar as holder } from "./knowing/holder.js";
 import { grammar as may } from "./knowing/may.js";
 import { grammar as knowingMoods } from "./knowing/moods.js";
 import { grammar as say } from "./knowing/say.js";
+import { grammar as numbersCore } from "./numbers/core.js";
+import { grammar as numbersExponents } from "./numbers/exponents.js";
+import { grammar as numbersRoles } from "./numbers/roles.js";
+import { grammar as numbersSpecialValues } from "./numbers/special-values.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
 import { grammar as plurality } from "./plurality.js";
 import { grammar as predicationCore } from "./predication/core.js";
@@ -111,4 +115,8 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   restrictorsCore,
   restrictorsOccasions,
   fillAsk,
+  numbersCore,
+  numbersRoles,
+  numbersExponents,
+  numbersSpecialValues,
 ];
