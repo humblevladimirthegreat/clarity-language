@@ -1,76 +1,105 @@
 # Planning (editors)
 
-How an idea becomes a proposal, and a proposal becomes one or more plans someone can build: what each holds, when each is ready, and how a plan's work splits into phases and units. Ideas and the folders each document sits in are [ideas.md](ideas.md); the rule against linking to a proposal or plan is [folder and links](conducting.md#folder-and-links). Carrying a plan out (workers, checks, commits, resuming, consolidating) is [conducting.md](conducting.md). A plan that runs through workers also follows [running with subagents](conducting.md#running-with-subagents), which sets how units are sized and briefed.
+How an idea becomes an epic, an epic splits into stories, and each story becomes a plan someone can build: what each holds, when each is ready and when it is done, and how a plan's work splits into phases and units. Ideas and the folders each document sits in are [ideas.md](ideas.md). Stories, and the product backlog that ranks them for the runner, are [the backlog](backlog.md). The rule against linking to an epic, a story or a plan is [folder and links](conducting.md#folder-and-links). Carrying a plan out (workers, checks, commits, resuming, consolidating) is [conducting.md](conducting.md). A plan that runs through workers also follows [running with subagents](conducting.md#running-with-subagents), which sets how units are sized and briefed.
 
-## What a proposal holds
+## What an epic holds
+<a id="what-an-epic-holds"></a>
 <a id="what-a-proposal-holds"></a>
 
-A **proposal** is the settled design for a change too large to make in one edit. It starts as an idea, and the agent writes it when the user wants the idea built. The user settles its decisions, and it changes only by a user decision and by its Status line as plans land. Building it is the job of its plans ([what a plan holds](#what-a-plan-holds)), one for the whole proposal or one for each part.
+An **epic** is the settled design for a change too large to make in one edit. It starts as an idea, and the agent writes it when the user wants the idea built. The user settles its decisions, and it changes only by a user decision and by its Status line as plans land. Its **stories** split it into parts, and each story is built by one plan ([what a plan holds](#what-a-plan-holds)): one story for the whole epic, or one for each part.
 
 **Header lines**, in this order:
 
 | Line | Holds |
 |------|-------|
-| **Status:** | `DRAFT` or `READY`, the date, and each user decision with its date. Each plan that lands adds *plan `x.md` landed <date>*, and its *Decided by agent* entries the user has not reviewed ([when a plan lands](conducting.md#consolidate)). |
+| **Status:** | `REFINING` or `READY`, the date, and each user decision with its date. Each plan that lands adds *plan `x.md` landed <date>*, and its *Decided by agent* entries the user has not reviewed ([when a plan lands](conducting.md#consolidate)). |
+| **Priority:** | A number that ranks the epic in the product backlog: `1` before `2`, and `1.5` between them. Optional. |
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
-| **Depends on:** / **Order:** | Other proposals that must land first, as backtick filenames. |
+| **Depends on:** / **Order:** | Other epics that must land first, as backtick filenames. |
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
-| **Decisions:** | Optional, and only at the user's word: *audited* makes it an [audited proposal](conducting.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
+| **Decisions:** | Optional, and only at the user's word: *audited* makes it an [audited epic](conducting.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
 
-**Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. A proposal's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). It holds no phases, units, digest, checks, or commit plan: those are the plan's.
+The **Priority:** line places the epic among the other epics and the lone stories at the top of the product backlog. While the epic is next, every one of its stories runs before anything outside it, so a story's own priority ranks it only among the epic's stories. An epic with no **Priority:** line is not an error: its stories can be written, and refinement lists it, but none of them is ready to run until the line is there.
 
-A proposal sits in `docs/proposals/draft/` while any of its open decisions is unsettled, and in `docs/proposals/accepted/` when none is. When the user settles the last one, `git mv` it to `accepted/` and set Status to `READY` with the date. A decision the user must settle that turns up later, while a plan is written or run, goes into the proposal's **Open decisions**, and the proposal moves back to `draft/` ([stop and alert](conducting.md#stop-and-alert)). A plan's cites still resolve, because they name the file and not the folder.
+**Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). It holds no phases, units, digest, checks, or commit plan: those are the plan's.
 
-When a plan lands, its last phase adds its clause to the proposal's Status line. When nothing of the proposal is left unplanned and its last plan lands, the proposal is deleted, since the grammar pages and meta notes then own the result. A proposal whose rest nobody will plan is cut back to an idea per [ideas.md](ideas.md#rules).
+An epic sits in `docs/backlog/epics/refining/` while any of its open decisions is unsettled, and in `docs/backlog/epics/ready/` when none is. When the user settles the last one, `git mv` it to `ready/` and set Status to `READY` with the date. A decision the user must settle that turns up later, while a plan is written or run, goes into the epic's **Open decisions**, and the epic moves back to `refining/` ([stop and alert](conducting.md#stop-and-alert)). A plan's cites still resolve, because they name the file and not the folder.
+
+When a plan lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will plan is cut back to an idea per [ideas.md](ideas.md#rules); an epic with nothing left unplanned is deleted once it is [done](#definition-of-done).
 
 ## What a plan holds
 <a id="what-a-plan-holds"></a>
 
-A **plan** breaks a ready proposal, or one part of it, into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it when the queue's plan check finds an issue, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
+A **plan** builds one story: a part of a ready epic, or a lone story. It breaks that work into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it after the plan checker reads it, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
 
 **Header lines**, in this order:
 
 | Line | Holds |
 |------|-------|
 | **Status:** | `READY` or `IN PROGRESS`, the date, and while a run is in progress, which phases and units are done ([resuming](conducting.md#resuming)). |
-| **Proposal:** | The proposal's backtick filename and the part this plan builds: `` `units.md` (all of it) ``. |
+| **Epic:** or **Story:** | The epic's backtick filename and the part this plan builds, `` `units.md` (all of it) ``; for a lone story, **Story:** and the story's backtick filename, `` `brief-cite-messages.md` ``. |
 | **Related:** | Links out to the pages, data, and code it touches. Optional. |
-| **Depends on:** / **Order:** | Other plans or proposals that must land first, as backtick filenames. |
-| **Decisions:** | *audited*, copied from the proposal when the proposal has it. |
+| **Depends on:** / **Order:** | Other plans or epics that must land first, as backtick filenames. |
+| **Decisions:** | *audited*, copied from the epic when the epic has it. |
 
-**Body sections:** the implementation plan per [the plan section](#the-plan-section), then **Open decisions** of the conductor's classes (autonomous and review later), each logged per [open decisions](conducting.md#open-decisions). A plan has no Background section: the problem and goals stay in the proposal.
+**Body sections:** the implementation plan per [the plan section](#the-plan-section), then **Open decisions** of the conductor's classes (autonomous and review later), each logged per [open decisions](conducting.md#open-decisions). A plan has no Background section: the problem and goals stay in the epic, or in the lone story's body.
 
-Every plan states that at the end of each [phase](#phases), and if the user says to stop partway, the conductor [consolidates the plan](conducting.md#consolidate) before the session ends. Consolidation applies to the plan only; the proposal is not rewritten.
+Every plan states that at the end of each [phase](#phases), and if the user says to stop partway, the conductor [consolidates the plan](conducting.md#consolidate) before the session ends. Consolidation applies to the plan only; the epic is not rewritten.
 
 ### Cites
 <a id="cites"></a>
 
-A unit's item cites the proposal's design instead of copying it: a backtick file and anchor, `` `name.md#id` ``, never a link. `npm run brief` finds `name.md` under `docs/proposals/accepted/` or `draft/` and puts the section the anchor names, up to the next heading of the same or a higher level, into the brief, as it does for a same-page link. A cite it cannot resolve (a missing file, a bad anchor), and a **Proposal:** line naming a missing file, get the warning `cite`.
+A unit's item cites the design instead of copying it: a backtick file and anchor, `` `name.md#id` ``, never a link. For a plan with an **Epic:** line, `npm run brief` finds `name.md` under `docs/backlog/epics/ready/` or `refining/`; for a plan with a **Story:** line, it looks in the lone story's file under `docs/backlog/stories/`. It puts the section the anchor names, up to the next heading of the same or a higher level, into the brief, as it does for a same-page link. A cite it cannot resolve (a missing file, a bad anchor), and an **Epic:** or **Story:** line naming a missing file, get the warning `cite`.
 
-### A plan with no proposal
+### A plan for a lone story
+<a id="a-plan-for-a-lone-story"></a>
 <a id="a-plan-with-no-proposal"></a>
 
-A tooling-only change with no user decision (design authority *none*) may have a plan and no proposal. Its header has no **Proposal:** line, and its body opens with a short Problem and Goals of its own before the plan section.
+A change too small for an epic is a **lone story**: a story outside any epic, whose body holds its own Problem and Goals and a **Design authority:** line. Its plan's header has **Story:** in place of **Epic:**, and its cites resolve in the story's file. A tooling-only plan the user asks for outside the backlog (design authority *none*) may have neither line; its body then opens with a short Problem and Goals of its own before the plan section.
 
-## Ready to implement
+## Definition of Ready
+<a id="definition-of-ready"></a>
 <a id="ready-to-implement"></a>
 
-A **proposal** is ready, and sits in `docs/proposals/accepted/`, when all of these hold:
+An epic, a story and a plan each pass their own gate before the next step builds on them.
+
+An **epic** is ready, and sits in `docs/backlog/epics/ready/`, when all of these hold:
 
 - No open decision is left that the user must settle.
 - **Design authority:** names exactly which forms and readings it changes, or says *none*.
 
-The agent writes the proposal and its missing header lines; the user settles its decisions.
+The agent writes the epic and its missing header lines; the user settles its decisions.
 
-A **plan** is written only from a ready proposal, or a part of one, once the user wants it built. It is ready, and sits in `docs/plans/ready/`, when all of these hold:
+A **story** is ready to run when all of these hold:
 
-- Its proposal is in `accepted/`, and its **Proposal:** line names it and the part.
+- Its status is `todo`, and it has a priority.
+- Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
+- A standing request lists it.
+- For a story in an epic: the epic is in `ready/` with a **Priority:** line, and every epic on the epic's **Depends on:** line has landed.
+- For a lone story: its body has a **Design authority:** line and no open decision the user must settle.
+
+A **plan** is written only from a ready story, once the user wants it built. It is ready, and sits in `docs/plans/ready/`, when all of these hold:
+
+- Its **Epic:** line names an epic in `ready/` and the part, or its **Story:** line names the lone story.
 - The plan section is complete per [the plan section](#the-plan-section).
-- Every plan or proposal named under **Depends on:** has landed.
+- Every plan or epic named under **Depends on:** has landed.
 
 The agent writes the plan and sets its Status to `READY` with the date; in a queue, the [plan check](queues.md#the-plan-check) passes it.
 
-A queue's standing request is the user's word that each of its tickets is to be built ([queues.md](queues.md#the-queue-file)). A **ticket** names a ready proposal and, optionally, the `part` to plan. The planner writes the ticket's plan straight to `docs/plans/ready/`, and the queue's plan check passes it. What does not fit in the plan comes back as a **carryover ticket** for the same proposal, with a `part` naming what is left. A ticket whose whole part is one phase of units with no order between them is a small ticket, and its one-phase plan runs at once ([small tickets](queues.md#small-tickets)). A planner that meets a decision the user must settle writes it into the proposal's **Open decisions**, and the queue moves the proposal to `draft/` on `main` and stops ([a blocked proposal](queues.md#a-blocked-proposal)).
+The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A standing request there is the user's word that each story it lists is to be built. A story in an epic names the epic and, optionally, the `part` to plan. The planner writes the story's plan straight to `docs/plans/ready/` once the plan checker passes it. What does not fit in the plan comes back as a **carryover story** with a `part` naming what is left, in the same epic, or a lone story when its parent was one.
+
+A planner that meets a decision the user must settle writes it into the epic's **Open decisions**, and the runner moves the epic to `refining/` on `main`. For a lone story, the decision goes into the story's body, and the story is not ready until the user settles it.
+
+## Definition of Done
+<a id="definition-of-done"></a>
+
+A **story** is done when all of these hold:
+
+- Its plan's run has merged into `main` with `--no-ff` after a passing verify.
+- The plan and its run state are deleted.
+- The retro has run. A retro or optimize failure is logged and does not hold the story back.
+
+An **epic** is done when every part of it is planned and its last story is done. It is then deleted, since the grammar pages and meta notes own the result, and each done story keeps naming it.
 
 ## One session or several workers
 <a id="one-session-or-several-subagents"></a>
@@ -155,10 +184,10 @@ A plan that runs through workers also states:
 
 - the units, with IDs, their phase, their items, and for each the agent type (`worker` unless a more specific agent fits, [step 6](conducting.md#running-with-subagents)), the Agent tool `model` value (`fable`, `opus`, `sonnet`, `haiku`) and reasoning effort (one fresh worker per unit; a unit is usually one item, sized per [step 1](conducting.md#running-with-subagents)). Write the units as paragraphs, never as a table, because item text is too long to read in a table cell. Each unit starts with its bold ID and name, then a line with the agent, `model` and effort, and the procedure file the unit's task names in `AGENTS.md`'s *Procedures* table with the headings it uses (or *no procedure*), then its items, then a **May edit:** line. The planner already knows the task, so naming the file here spares each conductor a search of `AGENTS.md`. This shape is what `npm run brief` parses to write the briefs ([step 2](conducting.md#running-with-subagents)), so keep to it:
   - each phase is a bullet under `### Phases` that starts `**Phase N` or `**PN`, with its `Units: A, B, C.` and `Tail: S.` lists (in a plan with no `Units:` line, one phase runs every unit not marked *conductor*)
-  - each unit is a paragraph under `### Units` that starts with its bold ID (`**B1 …**`), then its agent line, then its items as lines that start `(1)` or `1.`, then its **May edit:** line. Each same-page link in the paragraph (`](#id)`), and each [cite](#cites) of the proposal (`` `name.md#id` ``), brings the section it names into the brief, up to the next heading of the same or a higher level
+  - each unit is a paragraph under `### Units` that starts with its bold ID (`**B1 …**`), then its agent line, then its items as lines that start `(1)` or `1.`, then its **May edit:** line. Each same-page link in the paragraph (`](#id)`), and each [cite](#cites) of the epic or the lone story (`` `name.md#id` ``), brings the section it names into the brief, up to the next heading of the same or a higher level
   - the digest is the blockquote under `### Rule digest`, with its *Reserved* line
 
-  A unit with more than two items over more than one file outside the editor notes (`docs/meta/`, `docs/proposals/`, `docs/plans/`) splits into units that share no file, launched in one phase ([step 1](conducting.md#running-with-subagents)); the command warns `split` on it. A unit marked *conductor* names its one page and the slice it reads. A code unit that adds solver or reader rows, or realizer rules, holds one of them (one reproduction line). Two rows go to two units in one phase when their lists share no file, or to two units in phases one after the other, with the first's diff in the second's notes; the command warns `split` on a unit with two or more reproduction lines and more than five files outside the editor notes. A row brief names [solver.md § Adding a row](../solver.md#adding-a-row).
+  A unit with more than two items over more than one file outside the editor notes (`docs/meta/`, `docs/backlog/`, `docs/plans/`) splits into units that share no file, launched in one phase ([step 1](conducting.md#running-with-subagents)); the command warns `split` on it. A unit marked *conductor* names its one page and the slice it reads. A code unit that adds solver or reader rows, or realizer rules, holds one of them (one reproduction line). Two rows go to two units in one phase when their lists share no file, or to two units in phases one after the other, with the first's diff in the second's notes; the command warns `split` on a unit with two or more reproduction lines and more than five files outside the editor notes. A row brief names [solver.md § Adding a row](../solver.md#adding-a-row).
 - the reproductions: each item that names a defect (a gap, a bug, a wrong reading) carries one reproduction line: the input, the command, and the wrong output, such as `npm run realize -- view '<text>'` → `gap:noRule lexReading:sake`. A brief copies the item text ([step 2 of running with subagents](conducting.md#running-with-subagents)), so the reproduction reaches the worker. A research brief about the round trip cites [realizer.md, The ratchet](../realizer.md#round-trip), for which keys a failed trip counts under.
 - the files each unit may edit. A unit that adds a file under `src/`, `scripts/` or `docs/grammar/.vitepress/` that names a grammar path also lists `scripts/page-readers.ts` (for `WHOLE_SITE`), or names the contract it imports from `src/page-contracts.ts` ([read-by blocks](../grammar-docs.md#read-by-blocks)). A code unit that makes a stage act on something new names the field or type its change reads, and the plan greps once to confirm that the value reaches the files listed. When it doesn't, the plan also lists the files that carry it there (a type in `src/parse/types.ts`, the resolver that fills it). A parser or reader unit names directories (`src/parse/`, which holds `grammar/`, and its tests) rather than single files, since a list of single files misses the grammar rules and lints a change reaches. Where two units of one phase both touch the parser, each lists single files instead, checked against the code per [step 2](conducting.md#running-with-subagents). A unit whose list holds `src/interpret/read*.ts`, `src/interpret/translate*.ts` or `src/grammar/joins/` changes what the realizer is handed, so its list also names the `src/realize/` file that renders the key it changes, and its items end with `npm run round-trip -- --check` before it reports; the command warns `realize` on such a unit with no `src/realize/` path. A unit that adds an overlay kind or a word slot copies the list in [adding an overlay kind](../parser-pipeline.md#adding-an-overlay-kind). When that list runs past one worker's cap, the plan splits the unit by layer (parser, reader, realizer, teaching) across phases, as for a solver row ([solver.md § Adding a row](../solver.md#adding-a-row)).
 - the rule digest copied into every brief, with its report format and the standing stop line from [step 2](conducting.md#running-with-subagents). A digest for units that touch `src/realize/` or add doc examples names `npm run round-trip -- --check`, which says whether the change raised the [ratchet](../realizer.md#round-trip) and writes nothing. A digest for units with an engine item names `npm run engine-diff -- --save --reuse` before the item (not `--save`: the worktree already holds the record saved on its fork commit) and `npm run engine-diff -- --diff` after it, in the foreground after `verify -- --changed`, never in the background with a wait loop. A digest for units that add or move links on stage pages names `npm run -s lint:forward-links` and its `--from` / `--to` query for one link
