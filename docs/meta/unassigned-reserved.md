@@ -357,6 +357,10 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **open:** An interjection addresses no one. Turn the kind into a title in `-n` and call it (`yogozenx`). Spellings: `yogozelx.`, `yogozemx.`; parser: `pluralInterjection`. Row `pluralInterjection`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows topic -->
+- **open:** The topic pronoun is the topic itself, so there is nothing to set or return to. To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`. Spellings: `xalen.`, `xaler.`, `zaler vowurol.`, `xazozon zaler vowurol.`, `xazozon daler vayebel.`, `xazozon zalen baler vayebel.`; parser: `topicOfTopic`. Row `topicOfTopic`.
+<!-- /generated -->
+
 
 ## Name instances (`-ln`)
 
@@ -492,6 +496,10 @@ Source: [sakes.md](/sakes)
 - **open:** A sake word is a stance on a belonging, an unowned noun, or the clause, and these slots are none of those. For *walks healthily*, use the clause stance (`thobatham`). Spellings: `zuwatham vezuyol.`, `zazozon vezuyol duwatham.`, `zazozon vezuyol buwatham.`, `zazozon vuwatham.`, `zazozon vezuyol huwatham.`, `xuwatham zazozon vezuyol.`, `yawetham zazozon vowurol.`; parser: `sakeSlot`. Row `reserved.sakeSlot`.
 - **closed ([D-36](design-decisions.md)):** End the sake word in `-l`, `-m` or `-r`. Spellings: `zazozon vezuyol thuwathan.`, `zewal gawethan.`, `zewal wawethan goyom.`; parser: `sakeEnding`. Row `reserved.sakeEnding`.
 - **open:** Its endings are the warrant for a move, and a noun is not a move. For what a noun is for, use `tho` (`gawethom`). Spellings: `zewal gawethel.`, `zewal wawethel goyom.`; parser: `prescriptionSlot`. Row `reserved.prescriptionSlot`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows feelings -->
+- **closed ([feeling words](design-decisions.md#feeling-words)):** The one `bl-` is the landmark or whose stake. Say someone else's stake in a sentence of its own, on a plain sake word, then your feeling (`thunathul blazozon. thudathumoem blazozon.`). Spellings: `thudathumem blazozon blalazun.`, `thawethamam blazozon blalazun.`; parser: `blNoHost`. Row `reserved.feelingSecondBl`.
 <!-- /generated -->
 
 - **open:** forced listener / third-person possessives on sake ascription. A `/ɡ/` sake already means the speaker's belonging ([personal possession](/sakes#personal-possession)); anyone else's noun is **`goyom`** or ownership (`gegunum`), so a second possessive reading would compete.
