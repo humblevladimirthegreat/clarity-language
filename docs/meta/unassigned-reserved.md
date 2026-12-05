@@ -122,6 +122,7 @@ Source: [restrictors.md](/restrictors)
 
 <!-- generated:unassigned-rows restrictors -->
 - **open:** *Respectively something* has no reading. Spellings: `zazozon zalazun zal gelazem gamezem wubam gar.`, `zazozon zalazun zal gelazem gamezem wubam gan.`, `zazozon zalazun zal vowurol veruvol wubam var.`, `zazozon zalazun zal vowurol veruvol wubam van.`; parser: `joinDetail`. Row `reserved.joinDetail`.
+- **open:** Other join spellings under `/h/` / `/w/` beyond the defined restrictor core and the join-relations have no reading: a stacked blank (`-r` after two vowels) has no statement job. Spellings: `zazozon vowurol haer.`, `zazozon vowurol huar.`; parser: `stackedJoinResume`. Row `reserved.stackedJoinResume`.
 <!-- /generated -->
 
 - **open:** bare restrictors beyond `hal` / `hual` / `har` / `her` / `hur` / `hor`: **`hel` / `hem`**, **`hael` / `haem`**, **`hul` / `hum`**, **`huel` / `huem`**, **`hol` / `hom`**, **`haol` / `haom`**. With no occasions two readings compete: the restrictor's empty list (*never* / *always*) and the matching standalone join (`zel` *no options*, `zael` *nothing more needed*, `zuel` *anything goes*, `zol` *no favorite*, `zaol` *in no particular order*), so none is guessable.
