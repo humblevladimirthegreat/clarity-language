@@ -182,6 +182,7 @@ export const grammar = {
         { anchor: "fault.md#fault", quote: "With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others." },
         { anchor: "fault.md#fault", quote: "In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending." },
         { anchor: "because-and-iff.md#closed-hinges", quote: "You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`." },
+        { anchor: "review.md#beginner-pick-one", quote: "**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed." },
       ],
       accept: ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thomam thahul blarl zalazun vezuyol."],
       reject: [],

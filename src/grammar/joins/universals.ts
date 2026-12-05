@@ -162,6 +162,9 @@ export const grammar = {
         { anchor: "universals-domains.md#bound-tags", quote: "When the bound A expires, A is its earlier holder again, and with no earlier holder, A is free." },
         { anchor: "universals-domains.md#bound-tags", quote: "A tag assigned later is inside the reach of every bound tag before it." },
         { anchor: "universals-domains.md#bound-tags", quote: "*If*, *only if*, and *iff* are [condition hinges](/causation): `thohem blarl` plus its condition sentence, which falls inside the reach." },
+        { anchor: "word-reach.md#reach-sizes", quote: "Here `blarl` points to the next sentence, so the *every* phrase still reaches it, and `zogozer` there is each cat in turn:" },
+        { anchor: "word-reach.md#boxes", quote: "An *every* phrase and a bound tag reach into the sentence a stand-in points to as well ([bound tags](universals-domains.md#bound-tags))." },
+        { anchor: "word-reach.md#past-the-period", quote: "An *every* phrase and a bound tag end with their sentence, though they reach on into the sentences a stand-in in that stretch points to." },
       ],
       accept: [
         "zual gogozel zwal vezuvel thohem blarl zwar guzemel.",
@@ -217,7 +220,10 @@ export const grammar = {
       self: true,
       textCites: [
         {
-          cites: [{ anchor: "joins.md#everything-ua", quote: "That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which." }],
+          cites: [
+            { anchor: "joins.md#everything-ua", quote: "That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which." },
+            { anchor: "word-reach.md#earlier-covers-later", quote: "An *every* phrase and a noun you mention for the first time take part in the same order, so you choose which covers which by moving one of them to the front." },
+          ],
           with: ["binder"],
         },
         {

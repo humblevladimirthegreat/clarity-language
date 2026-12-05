@@ -140,6 +140,7 @@ export const grammar = {
         { anchor: "hook-compounds.md#hook-compounds", quote: "The left word keeps its own ending inside the fused verb, so you can always find the two pieces" },
         { anchor: "hook-compounds.md#hook-compounds", quote: "same-role *including* / *rather* / *instead* / *except* never fuse." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "They are always separate hook words." },
+        { anchor: "review-advanced.md#advanced-what-changes", quote: "With **`um`**, Azozon only recedes from it, moving away without leaving it behind." },
       ],
       accept: ["zazozon dezahol vowurolul.", "zazozon dezahol vowurolum.", "zazozon vowurolul."],
       reject: [],

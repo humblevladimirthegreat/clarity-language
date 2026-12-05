@@ -8,7 +8,7 @@ export const grammar = {
   file: "src/grammar/word-reach.ts",
   constructions: [],
   prose: {
-    judged: [],
+    judged: ["word-reach.md"],
     noise: [
       { anchor: "word-reach.md#word-reach", quote: "In English you often have to guess how far a word reaches: in *I doubt Azozon said the dog runs*, only context tells you whether you doubt the saying or the running.", why: "the *only* is about English, a contrast; no Ageben rule" },
       { anchor: "word-reach.md#reach-sizes", quote: "Watch the first word of each sentence below: `thevemem` is about Azozon walking only, and `yel` asks about both clauses.", why: "it narrates the two examples under it; the sentence before states the rule" },
@@ -35,6 +35,7 @@ export const grammar = {
       { anchor: "word-reach.md#intermediate-english-to-ageben", quote: "(only the skiing is in doubt)", why: "a gloss note on a practice answer" },
     ],
     pending: [
+      { anchor: "word-reach.md#earlier-covers-later", quote: "An *every* phrase and a noun you mention for the first time take part in the same order, so you choose which covers which by moving one of them to the front.", why: "the order rule is the `binder` family's text-order cite (joins/universals.ts), which quotes it but runs nothing; no row's witnesses hold the order of an *every* phrase and a first mention" },
       {
         anchor: "word-reach.md#reach-sizes",
         quote: "Such a word stays in its clause even when another clause is joined to it, while the act word at the start of the turn reaches every clause of the join.",

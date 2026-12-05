@@ -221,7 +221,10 @@ export const grammar = {
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "ending:rn" },
       status: "allowed",
-      cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
+      cite: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
+        { anchor: "review-advanced.md#advanced-pick-one", quote: "**`vorn`** takes the next sentence as an instruction; **`varn`** would only state that Alazun cooks." },
+      ],
       accept: ["zazozon varn zalazun vehohel.", "zazozon vurn zalazun vehohel."],
       reject: [],
       differ: [["zazozon varn zalazun vehohel.", "zazozon vurn zalazun vehohel."]],

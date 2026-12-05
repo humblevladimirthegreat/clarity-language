@@ -21,6 +21,7 @@ export const grammar = {
         { anchor: "joins.md#everything-ua", quote: "Which phrases take part in this order? The ones that bring in a new member." },
         { anchor: "joins.md#new-member-in-a-statement", quote: "In a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." },
         { anchor: "joins.md#new-member-in-a-command", quote: "In a command, a noun you mention for the first time, such as *a door*, asks the listener to act on one such thing, whichever one they pick." },
+        { anchor: "word-reach.md#reach-sizes", quote: "Three more kinds of word reach from their place to the end of the sentence: an *every* phrase, a noun you mention for the first time, and a bound tag, which is the tag right after a phrase such as *every cat* that names each cat in turn." },
       ],
       accept: ["zalazun dogozel vayebel.", "yol vohel dohel.", "zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],
       reject: [],

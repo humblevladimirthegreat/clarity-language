@@ -7,7 +7,7 @@ export const grammar = {
   file: "src/grammar/reviews.ts",
   constructions: [],
   prose: {
-    judged: [],
+    judged: ["review.md", "review-intermediate.md", "review-advanced.md"],
     noise: [
       { anchor: "review.md#beginner-review", quote: "It mixes every page of that level, one item per page, so you meet each decision again after the pages that followed it.", why: "about the review itself; no form is ruled out" },
       { anchor: "review.md#beginner-review", quote: "Take the review once you have finished every page at that level.", why: "about the review itself; no form is ruled out" },

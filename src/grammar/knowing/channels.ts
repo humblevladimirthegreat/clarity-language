@@ -20,6 +20,7 @@ export const grammar = {
       cite: [
         { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." },
         { anchor: "evidentiality.md#evidence-strength", quote: "In Ageben the ending on the channel word says how strong your evidence is." },
+        { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-l`** says you could show the clues; **`theyom`** only describes them." },
       ],
       accept: ["zazozon th{member} vowurol."],
       reject: [],

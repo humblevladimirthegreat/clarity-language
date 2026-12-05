@@ -39,6 +39,8 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "It answers a yes/no question with a plain `vul` *no*, or with how often or how sure" },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "In the next example the statement has no `/b/` noun, so `balazun` is added." },
+        { anchor: "word-reach.md#past-the-period", quote: "A short reply is a piece of a sentence with no verb, such as *sometimes*, and it adds its words to the sentence before ([short replies](/fill-ask-jobs#short-replies))." },
+        { anchor: "word-reach.md#past-the-period", quote: "For a short reply, a sentence with no clause in it, such as a lone *no*, is skipped." },
       ],
       accept: [
         "yel zahelan vowurol. har.",

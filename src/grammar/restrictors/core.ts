@@ -56,6 +56,7 @@ export const grammar = {
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "On `w`, *never* is about *sleepy*." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*." },
         { anchor: "restrictors.md#listed-occasions-open", quote: "With no occasion before it, `ham` is the open form of *never*:" },
+        { anchor: "review.md#beginner-pick-one", quote: "Closed **`hal`** says night is the only time; open **`ham`** leaves room for other times." },
       ],
       accept: [
         "zazozon vowurol herulal hal.",
@@ -85,6 +86,7 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "The next sentence has the same words as *Azozon walks only when it rains*, with `hual` in place of `hal`, and the rainy times are now the ones the claim leaves out:" },
         { anchor: "restrictors.md#listed-occasions-open", quote: "The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed." },
         { anchor: "more-occasions.md#more-occasions", quote: "`hual` you know: it's *always except when…*, every time minus the exceptions you list." },
+        { anchor: "review-intermediate.md#intermediate-what-changes", quote: "With **`hual`**, Alazun fights at every time except at night." },
       ],
       accept: ["zahelan vozuyel hual.", "zahelan vozuyel huam.", "zazozon vowurol herulal hual.", "zazozon vowurol herulal huam.", "zalazun wual guzemel."],
       reject: [],

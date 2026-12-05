@@ -166,6 +166,7 @@ export const grammar = {
         { anchor: "ranges.md#ranges", quote: "Only `uel` and `aol` depend on which end you say first." },
         { anchor: "ranges.md#number-ranges", quote: "That's the whole range: no join word closes it, and no extra word names the scale." },
         { anchor: "ranges.md#number-ranges", quote: "Put the range hook and the second label after it to name every room from 3 through 5" },
+        { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`oel`** names the range; **`zal`** is only the two ends." },
       ],
       accept: [
         "zazozon oel zahelan vowurol.",
