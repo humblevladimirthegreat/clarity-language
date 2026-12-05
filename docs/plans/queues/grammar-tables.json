@@ -946,7 +946,7 @@
       "id": "grammar-tables-close",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The close of the migration, the last batch in the proposal's Design: word-reach judged; word-slots.csv and constructions.ts gone; the classification and translation tables of interpreter.md and solver.md read from rows; every rejection id with a status or ruled; every stage page judged but the phonology pages; the refactor that moves the named functions that recur into the tables. Keep the template's rules for every unit, checks and commits.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "228b65cf-0d6e-49bc-9e7b-7c101382ed79",
         "fbd96f14-6f72-4715-a16c-c748e08cdc85",
@@ -957,7 +957,27 @@
         "a1337307-bf2c-49ef-8a6e-e083c0d60a62",
         "d35b6f5a-bf78-4d49-863e-2e4d28889616",
         "44731812-ff47-4508-b190-93ed99f300c9"
-      ]
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 3
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "phase": "P1",
+      "rest": false
+    },
+    {
+      "id": "grammar-tables-close-tables",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The rest of the close, the last batch in the proposal's Design, after the plan grammar-tables-close.md (word-reach and the three level reviews judged; the four bound-tag hand entries of docs/meta/unassigned-reserved.md, D-71 tagConstantBound, D-72 tagBoundExpired and tagBoundRebind, D-73 tagNegatedEvery, made generated entries from their rows in src/grammar/joins/universals.ts; word-slots.csv and constructions.ts folded into the rows and deleted). Read the list 'Left by the close, part one' under Design first. Left to plan: (1) the classification table and the Construction ids table of docs/meta/interpreter.md read from rows: the keys still by hand in src/interpret/classes.ts and src/parse/scope.ts and the hinge profile come from rows, the id -> key maps of classes.ts (SENTENCE, TOKEN_TABLE, constructionKey) read the rows, the table's notes move onto the rows, class-row, grammar-rows --page, page-readers and the tests read the rows, and the page loses both tables; (2) the translation table of docs/meta/solver.md read from rows: each of its 60 rows is a solve on its grammar row, a template or a named function, the rows that cite solver.md#translation-table are re-cited, and the page loses the table; (3) the refactor that moves the named functions that recur into the tables, from the census in that list (77 functions named as predicate by 164 rows, 37 of them by two or more rows): a field for each rule shape that recurs, the rows restated with it, and the engine code they replace deleted; (4) every rejection id with a status or ruled: the two ids with no status, pointerOtherState and pointerOtherExtent, wait on item 9 of the idea grammar-tables-roles-intention-rulings.md, so check at the end that grammar-rows --statuses lists no other id and record that they wait on that ruling; (5) any bound-tag hand entry that list says part one's unit R4 left by hand (a row that had to stay allowed because something read its status): carry it out as close work, a closed reservation row with its decision (D-71, D-72 or D-73) and advice in src/grammar/joins/universals.ts replacing the hand entry, then unassigned-rows --write; when the list names none, the four are done; (6) the migration's end: what the proposal's lists still leave after that (the fields missing, the pairs unnamed, and the hand entries each earlier batch left by hand under an open decision of its plan, each with its reason) cut back to an idea, and the proposal deleted when its last plan lands. Keep the template's rules for every unit, checks and commits (docs/meta/grammar-tables.md#batch-template): no output changes, and differences logged into a rulings idea and not settled. Hand back what does not fit the budget as a further carryover, split between (1), (2) and (3).",
+      "status": "todo"
     }
   ]
 }
