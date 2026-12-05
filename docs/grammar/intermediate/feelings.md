@@ -6,8 +6,10 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #feeling-whose-stake: 1 construction home, 2 interpreter rows, 2 interpreter classes
-- #speaker-attitude: 1 interpreter row, 1 interpreter class, 1 frame key, 7 pair-table rules
+- #emotion-compose: 6 grammar row cites (src/grammar/)
+- #feeling-whose-stake: 1 construction home, 2 interpreter rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
+- #feeling-strength: 1 grammar row cite (src/grammar/)
+- #speaker-attitude: 1 interpreter row, 1 interpreter class, 1 frame key, 7 pair-table rules, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- feelings.md
 -->
 

@@ -4,10 +4,12 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #say-words: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice, 3 grammar row cites (src/grammar/)
-- #permission: 2 rejections, 1 canonical choice, 1 grammar row cite (src/grammar/)
-- #consent: 2 grammar row cites (src/grammar/)
-- #say-reach: 1 grammar row cite (src/grammar/)
+- #say-words: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice, 7 grammar row cites (src/grammar/)
+- #permission: 2 rejections, 1 canonical choice, 3 grammar row cites (src/grammar/)
+- #consent: 10 grammar row cites (src/grammar/)
+- #say-reach: 6 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
 -->
 
