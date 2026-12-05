@@ -326,8 +326,6 @@ Source: [proper-names.md](/proper-names#name-instance--ln)
 - **open:** **-ln** names one thing that fills a role, and these slots take no participant. Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`). Spellings: `gazozoln`, `vazozoln`, `hazozoln`, `wazozoln`, `thazozoln`; parser: `nameInstanceSlot`. Row `reserved.nameInstanceSlot`.
 <!-- /generated -->
 
-- **open:** **-ln** on `/ɡ/` / `/v/` / `/h/` / `/w/` / `/th/` (`gazozoln`, `vazozoln`). **-ln** names one thing that fills a role, and these slots take no participant. Parser: `nameInstanceSlot`.
-
 ## Holder seams
 
 Source: [holder.md](/holder#naming-a-holder)
@@ -344,7 +342,6 @@ Source: [predication.md](/predication)
 - **open:** **-x** on `gorel`. No guessable reading (*the same as a group*?); on a joined subject, plain `gorel` already compares the members.
 - **open:** a `/z/` or `/d/` as the second identity label. The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
 - **closed (D-33):** a bare `/ɡ/` right after the verb (depictive / resultative).
-- **open:** a plain `/ɡ/` ahead of every noun in a clause with a verb (`gonumul zodozel vowurol.`). A plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first ([left-bound-adjectives.md](/left-bound-adjectives#left-bound-adjectives)). Parser: `predicateBeforeNoun`.
 
 ## Closed-root endings
 
@@ -443,12 +440,6 @@ Source: [clause.md](/clause)
 - **open:** A `gl-` adjective with no noun after it: it describes the next noun, and there is none. An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`). Spellings: `zazozon globulol.`, `zazozon dedavol globulol vayebel.`, `zodozel glonumul.`; parser: `glNoNoun`. Row `glNoNoun`.
 <!-- /generated -->
 
-- **open:** a `gl-` adjective with no noun after it (`zazozon globulol.`, `zazozon dedavol globulol vayebel.`). It describes the next noun, and there is none; an adjective on the noun before it is a plain `/ɡ/` word. Parser: `glNoNoun`.
-- **open:** a `bl-` word with no `/ɡ/`, `/h/`, or `/th/` host right before it (`zazozon varal blazozon.`). It completes the word before it, and that word names no relation; the recipient is a plain `/b/`. Parser: `blNoHost`.
-- **open:** a plain `/b/` item in a hosted list (`hazam blodahal bozedel bal`). Every item of the hosted slot takes `bl-`. Parser: `blListItem`.
-- **open:** lean **`l`** on any role letter but `/ɡ/` and `/b/`: `zl-` / `dl-` / `vl-` / `hl-` / `thl-` / `wl-`. No job: a noun modifying a noun is mid-word **`x`** ([compounds](/compound-families#ordinary-compound-order)); an event root on `/ɡ/` or in `gl-` is already an act [in progress](/predication#in-progress); `/h/` and `/th/` already go anywhere; `/w/` already sits before its host.
-- **open:** `/w/` before `/z/`, `/d/`, `/b/`, or `/v/`. Not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.
-- **closed (D-22):** a `bl-` word after `/z/`, `/d/`, `/v/`, or `/w/`.
 - **closed (D-46):** a `bl-` person after WANT or PLAN (`thalom blalazun`, `thagom blalazun`), and any `bl-` word after DECISION (`thogem blalazun`, `thogem blral`). Someone else's want, plan or decision goes through a holder. Parser: `intentionHost`.
 - **closed (D-48):** `/h/` on the map or check root (`hagom`, `hogem`, any ending but **-n**). Parser: `retiredIntentionRoot`.
 - **closed (D-64):** `/h/` on the goal root with **-m** (`hovam`), as the purpose hinge or anything else, and a letterless same-role `ovam`. Purpose is `thovam`. Parser: `retiredPurposeHinge`.
