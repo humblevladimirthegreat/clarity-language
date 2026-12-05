@@ -14,7 +14,7 @@ export const STOP_WHENS = ["now", "after-phase", "after-plan"] as const;
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /**
- * The limits file's fields; null leaves a limit unset (no ceiling means 98%, no plans means no cap). `plans` is how
+ * The limits file's fields; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
  * many more plans this run may merge, the running one included: the runner lowers it by one at each merge, 1 lets the
  * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the runner between any two steps
  * and records it. `reload` asks the runner to start itself again on its current code at the next phase or story

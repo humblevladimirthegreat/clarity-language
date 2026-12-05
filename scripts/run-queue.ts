@@ -25,8 +25,8 @@
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
 // with none open it exits 0. For each story, under `queue.json`'s settings: make the run worktree, plan the story
 // (the planner agent, with a planner trial while one is pending), check the plan, run the plan budget check on the
-// 7-day window, run each phase through `conduct` with the runner's phase budget check and checks, then rebase, merge
-// into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
+// 7-day window, run each phase through `conduct` with the runner's phase budget check and checks, rebasing onto main
+// before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
 // retro that exits 0 `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge
 // carries both. Each status change commits the story file and its state file alone in the main checkout; git writes
 // there retry while the launcher holds its index.lock. Any stop records its reason in the story's state file, commits
@@ -202,11 +202,14 @@ export class QueueRun {
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
   /** The retro's exit in this process; null when it ran in an earlier one (optimize then finds no tips if it failed). */
   private retroExit: number | null = null;
+  /** The ceiling while the limits file sets none: fixed at launch, so it does not climb with the window. */
+  private readonly defaultCeiling: number;
   private open: { story: StoryRun; cwd: string; step: string; before: Reading | null } | null = null;
 
   /**
    * The limits come from `base.limits()`, read again at each check; `resume` clears the current story's stop;
-   * `merged` is the plans this run merged before a reload.
+   * `merged` is the plans this run merged before a reload; `defaultCeiling` is the ceiling while the limits file sets
+   * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given.
    */
   constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number }) {
     this.deps = this.logged(base);
@@ -287,7 +290,7 @@ export class QueueRun {
 
   /** The phase price and the ceiling the planner's budget, the plan budget check and the phase budget check use. */
   private get limits(): { phasePrice: number; ceiling: number } {
-    return { phasePrice: this.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? DEFAULT_CEILING };
+    return { phasePrice: this.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? this.defaultCeiling };
   }
 
   /**
@@ -854,6 +857,7 @@ export class QueueRun {
       // A graceful stop lets a partial phase finish its rest: only a new phase waits.
       if (!partial) this.checkStop(story, `phase ${phase.name}`, true);
       partial = false;
+      await this.rebaseBeforePhase(story, cwd, phase.name);
       const before = this.deps.usage(cwd, `before ${story.id}.md phase ${phase.name}`);
       if (!before) this.stop(story, `the usage reading failed before phase ${phase.name}`);
       const forecast = phaseForecast(phase.units, story.costs ?? [], this.earlierCosts(story));
@@ -936,22 +940,9 @@ export class QueueRun {
     // The retro and the optimize run in the run worktree, so the merge below carries their commits to main.
     await this.retro(story, cwd);
     await this.optimize(story, cwd);
-    if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) {
+    if (this.mainMoved(story)) {
       this.checkStop(story, "the rebase onto main");
-      this.deps.log(`run-queue: ${story.id} rebasing ${branch} onto main`);
-      this.begin(story, cwd, "rebase");
-      const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
-      const changed = this.deps.git(root, "diff", "--name-only", base, "main").out.split("\n");
-      if (!this.deps.git(cwd, "rebase", "main").ok) {
-        this.deps.git(cwd, "rebase", "--abort");
-        this.deps.log(`run-queue: ${story.id} rebase conflicted; the run-merger agent takes over`);
-        const result = resultPath(cwd, { id: story.id, role: "run-merger" });
-        const s = this.settings;
-        const run = await this.deps.agent({ role: "run-merger", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(story.id, cwd, result) });
-        this.session(story, run.session);
-        const r = run.result as MergerResult | null;
-        if (r?.outcome !== "rebased") this.stop(story, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
-      }
+      const changed = await this.rebaseOntoMain(story, cwd, "rebase");
       if (buildReads(changed)) {
         this.checkStop(story, "the verify after the rebase");
         if (!(await this.deps.npm(cwd, "verify"))) this.stop(story, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
@@ -980,6 +971,51 @@ export class QueueRun {
     this.previous = story.id;
     this.setStatus(story, "done", "merged");
     this.deps.log(`run-queue: ${story.id} merged into main`);
+  }
+
+  /** Whether local main has commits the run branch lacks. */
+  private mainMoved(story: StoryRun): boolean {
+    return !this.deps.git(this.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok;
+  }
+
+  /**
+   * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
+   * runner stops for the user. Returns the paths main changed since the branch's old base. The caller ends the step.
+   */
+  private async rebaseOntoMain(story: StoryRun, cwd: string, step: string): Promise<string[]> {
+    const branch = `run/${story.id}`;
+    this.deps.log(`run-queue: ${story.id} rebasing ${branch} onto main (${step})`);
+    this.begin(story, cwd, step);
+    const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
+    const changed = this.deps.git(this.deps.root, "diff", "--name-only", base, "main").out.split("\n");
+    if (!this.deps.git(cwd, "rebase", "main").ok) {
+      this.deps.git(cwd, "rebase", "--abort");
+      this.deps.log(`run-queue: ${story.id} rebase conflicted; the run-merger agent takes over`);
+      const result = resultPath(cwd, { id: story.id, role: "run-merger" });
+      const s = this.settings;
+      const run = await this.deps.agent({ role: "run-merger", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(story.id, cwd, result) });
+      this.session(story, run.session);
+      const r = run.result as MergerResult | null;
+      if (r?.outcome !== "rebased") this.stop(story, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
+    }
+    return changed;
+  }
+
+  /**
+   * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
+   * partial phase's rest, whose unit worktrees may still branch from the old commits. No verify follows: the next
+   * conductor's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
+   */
+  private async rebaseBeforePhase(story: StoryRun, cwd: string, phase: string): Promise<void> {
+    if (story.rest || !this.mainMoved(story)) return;
+    const dirty = this.deps.git(cwd, "status", "--porcelain", "--untracked-files=no").out.trim();
+    if (dirty) {
+      this.deps.log(`run-queue: ${story.id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
+      return;
+    }
+    await this.rebaseOntoMain(story, cwd, `rebase before phase ${phase}`);
+    this.spend();
+    this.save(story);
   }
 
   private stepDone(story: StoryRun, step: string): boolean {
