@@ -250,7 +250,8 @@
         "1e24b33c-c15d-4fd6-ac2d-f67c78b014ac",
         "43e1ddb6-9d62-468c-8118-2e585e5cd06b",
         "7bc12de6-7c39-4fb4-b7cc-4cb47e7f9ddc",
-        "179b41c9-e3b6-4fc3-aec1-bdb76831da16"
+        "179b41c9-e3b6-4fc3-aec1-bdb76831da16",
+        "b861af9d-e990-4040-b6c0-1a8451f50742"
       ],
       "spent": [
         {
@@ -264,6 +265,10 @@
         {
           "step": "phase P2",
           "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 1
         }
       ],
       "phases": [
@@ -272,7 +277,7 @@
         "P3",
         "P4"
       ],
-      "phase": "P3",
+      "phase": "P4",
       "rest": false,
       "costs": [
         {
@@ -284,8 +289,17 @@
           "phase": "P2",
           "units": 4,
           "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 3,
+          "delta": 1
         }
-      ]
+      ],
+      "stop": {
+        "reason": "stopped on request, before phase P4",
+        "at": "2026-12-05T04:12:36.026Z"
+      }
     },
     {
       "id": "grammar-tables-predication-questions",
