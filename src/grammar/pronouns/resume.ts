@@ -134,7 +134,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["resume-sense.md"],
+    judged: ["pronouns.md", "resume-sense.md"],
     noise: [
       { anchor: "pronouns.md#resume-r", quote: "Ageben has no separate article, and `-r` does that job.", why: "a comparison with English; the rule is `word.ending.r`" },
       { anchor: "pronouns.md#resume-r", quote: "**Compare with:** the lexicon doesn't list every name (a new person, a pet's name).", why: "a fact of the lexicon; the rule is the next sentence, `resumeUnbound`" },
