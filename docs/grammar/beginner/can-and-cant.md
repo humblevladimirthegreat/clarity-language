@@ -20,11 +20,50 @@ Ageben puts English *can* and *can't* inside the verb or adjective: after the ro
 ### Ability and incapability {#ability}
 <a id="incapability"></a>
 <!-- Agent summary: can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; `xo` can't just for now (usually can); `xe` can't yet (the one to pick when unsure how lasting); `xu` can never / impossible. Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th` + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x` + vowel. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/intention/ability.ts)
+form ability = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form ability = (no English: a parser set member) | no job | set parser.WORD_READING_CONSTRUCTIONS
+form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+family ability | seat body | order text | forms lexReading:ability/clause, xFamily:ability/word, overlay:ability:h/clause, overlay:ability:w/adjective
+  in a short reply: carried
+  boundary: outerFrames
+row word.xFamily.ability | word | allowed
+  slot: root ability {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reads: frame:ability | family ability | reach word | key xFamily:ability
+  also cites: can-and-cant.md#can-t-xe-xo-xu
+  accept: zazozon vozuyexal.
+row word.reading.ability | word | allowed
+  slot: root ability {parser.WORD_READING_CONSTRUCTIONS}
+  reads: frame:ability | family ability | reach clause | key lexReading:ability
+  also cites: can-and-cant.md#ability-fallback
+  accept: zazozon hodaxol.
+row role.ability | word | allowed
+  slot: g root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  reads: frame:ability | family ability | reach word | key xFamily:ability
+  also cites: can-and-cant.md#can-be-role-ability
+  accept: zalazun gwuzaruyoxam.
+  reject: zazozon zwozeduyoxul vowurol.
+row reserved.abilitySlot | word | open | rejects abilitySlot
+  slot: z|d|b|h|w|th|x|y
+  note: *Can* belongs to an act or a quality, and a noun, a name, a pronoun, an adverb, a degree, a stance, a topic or a call is none of those.
+  advice: Put *can* in the verb or adjective (`vozuyexal`), or use `hodaxal` on `/h/` or `wodaxam` on `/w/` when no single root names it.
+  accept: zazozon vozuyexal.
+  reject: zodozexal vowurol.
+-->
 
 English *can* and *can't* usually sit in front of the verb (*can sing*, *can't sing*). In Ageben the meaning goes inside the verb or adjective itself: after the root, write **`x`**, then a vowel for *can* or for which kind of *can't*, then the same [ending](word-endings.md) the word would have without it. That vowel is the **ability vowel**. It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid.
 
 #### Can (`xa`)
 <a id="can"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/intention/ability.ts)
+row abilitySlot | word | allowed | rejects abilitySlot
+  slot: v|g
+  also cites: can-and-cant.md#can-xa
+  accept: zazozon vozuyexal.
+  reject: zodozexal vowurol.
+-->
 
 To say someone can do something (*can sing*) or can have a quality, keep the verb or adjective and add `x` and `a` after the root, before the usual ending. The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed. (cue: `a` ≈ full can-do)
 
@@ -82,6 +121,14 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 #### Can't (`xe` / `xo` / `xu`)
 <a id="ability-changeability"></a>
 <a id="ability-stance"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/intention/ability.ts)
+row reserved.abilityStackedVowel | word | open
+  note: Two vowels after ability `x` are not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence, and *can again* is `xa` plus a sentence.
+  advice: Write one ability vowel after `x`, and say *again* or *it depends* in a sentence of its own.
+  accept: zazozon vozuyexal.
+  reject: zazozon vozuyexual.
+-->
 
 For *can't*, the vowel after `x` says which kind: `o` for *just for now*, `e` for *not yet*, `u` for *never*. If you aren't sure how lasting it is, pick `e`.
 
@@ -131,6 +178,24 @@ Two more, with other people and another verb:
 
 ### When there is no single verb (`oda`) {#ability-fallback}
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/intention/ability.ts)
+form hodam / wodam = ABIL | no job | set overlay.ability
+row overlay.odam.h | word | allowed
+  slot: h root odam {overlay.ability}
+  reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  also cites: can-and-cant.md#ability-fallback
+  accept: zazozon hodaxol.
+row overlay.odam.w | word | allowed
+  slot: w root odam {overlay.ability}
+  reads: frame:ability | family ability | reach adjective | key overlay:ability:w
+  accept: zazozon dogozel wodaxam guzemel vayebel.
+row token.clauseAdverb | word | allowed
+  slot: h
+  reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
+  accept: zazozon hodaxol.
+-->
 
 Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence. With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades. That lets you say *can* / *can't* without naming the activity in that word. (cue: same root as `odal` *bowl*: it holds what you can do)
 

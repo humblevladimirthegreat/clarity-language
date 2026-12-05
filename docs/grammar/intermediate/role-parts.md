@@ -89,6 +89,14 @@ Reach works on [role pointers](/pronouns#role-pointers) too, the short words tha
 
 ### Acting as (`/h/`) {#acting-as}
 <!-- Agent summary: a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/roles/parts.ts)
+form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row role.actingAs | word | allowed
+  slot: h root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#acting-as
+  accept: zazozon vezuyol hwozeduyol.
+-->
 
 English *as a teacher, I …* names the role the act is done in, and adds no person to the event. Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`. A person can't be an adverb, so on `/h/` the word means the role.
 
@@ -186,6 +194,67 @@ When nobody has named the landmark, name it as *somewhere* with [`el bar`](/here
 
 ### Content of the event {#content-of-the-event}
 <!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h` how, when, or where it happened (`dwuhowurol`, `dwuher`); `g` the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th` a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w` how much or how intense (`dwuwowurol`, `dwuwer`); `y` the turn that said it (`dwuyowurol`, `dwuyer`); `x` what followed from it (`dwuxowurol`, `dwuxer`); `v` the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; no manner word → the event's own manner, unnamed; it skips a restrictor, a time hinge, a say word on `/h/`. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g` pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w` pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a` pointer on `g` or `w`. `th` pointer reads sake words, feeling roots, causation hinges on `/th/`; skips a channel, MAY, the notional, a holder; with none, still the reason for it. `y` pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; `dwuyem` what the saying did. `x` pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h` part is a quality of the event. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 14 (src/grammar/roles/parts.ts)
+form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+row role.part.h | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: dwuhowurol vayebel.
+row role.part.g | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: dwuguguyol vayebel.
+row role.part.th | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: dwuthowurol vayebel.
+row role.part.w | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: dwuwowurol vayebel.
+row role.part.y | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: dwuyowurol vayebel.
+row role.part.x | word | allowed
+  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: dwuxowurol vayebel.
+row pointer.part.h | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
+row pointer.part.g | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
+row pointer.part.th | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: zazozon vowurol. zahelan dwuther vayebel.
+row pointer.part.w | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: zazozon vowurol. zahelan dwuwer vayebel.
+row pointer.part.y | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: yel zazozon vowurol. zahelan dwuyer vayebel.
+row pointer.part.x | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
+row pointer.part.v | word | allowed
+  slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  also cites: role-parts.md#content-of-the-event
+  accept: zazozon vowurol. zahelan dwuver vayebel.
+row reserved.roleNonPart | word | open
+  note: Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading.
+  advice: Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.
+  reject: zweyual vowurol.
+-->
 
 English *the way it was done*, *what it left them*, *what came of it*, or *that remark* names a quality of an event, not a person in it. Write the same role-word shape, and put a part consonant for that quality after the reach vowel. The word is then a thing you can talk about, resume, or point to.
 

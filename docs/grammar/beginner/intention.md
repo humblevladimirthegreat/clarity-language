@@ -14,6 +14,28 @@ Inbound links: npm run page-refs -- intention.md
 ### Plan
 <a id="plan-predict"></a>
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/intention/core.ts)
+form thagor = plan-sketch | no job | set overlay.plan
+form thagom = plan-itinerary | no job | set overlay.plan
+form thagol = plan-atlas | no job | set overlay.plan
+form ago = (no English) | no job | no inventory row
+form oge = (no English) | no job | no inventory row
+family intention | seat body | order text | forms overlay:plan:th/clause, overlay:decision:th/clause, overlay:attempt:h/clause, overlay:want:th/clause
+  in a short reply: carried
+  boundary: outerFrames
+row overlay.plan.th | word | allowed | each member of overlay.plan
+  slot: th {overlay.plan}
+  reads: frame:intention | family intention | reach clause | key overlay:plan:th
+  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out
+  accept: zuwen th{member} vowurol.
+row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
+  slot: h root ago !-n ; h root oge !-n
+  decision: D-48
+  advice: PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.
+  accept: zazozon thagom vowurol.
+  reject: zazozon hagom vowurol. (retiredIntentionRoot)
+-->
 
 English *will* and *going to* can state either an intention (what someone means to do) or a forecast (what someone expects to happen later). To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It's about a later act, and as with any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
 

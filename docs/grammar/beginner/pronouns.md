@@ -63,6 +63,15 @@ row resolve.role.bound | reach | allowed
   also cites: roles.md#roles
   accept: zazozon vehohel. zwuzehoher vowurol.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/roles/core.ts)
+row resolve.role.unbound | reach | allowed
+  slot: -r
+  reach: none
+  reads: link | key anaphor:role
+  also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben
+  accept: zwuzeduyor vezuvel.
+-->
 
 Once you've named a person or thing, the next sentence can point back to them instead of naming them fresh. The word you point back to is the **antecedent**. Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`. A word built this way is a resume, and it means the most recent word with that same stem. (cue: think of `r` as *resume*: you pick the earlier word up again)
 
