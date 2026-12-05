@@ -65,13 +65,13 @@ export const grammar = {
       reject: ["zahelan wohevem thomal vagamul.", "zahelan wohevem thomar vagamul."],
     },
     {
-      // The next word's reading is *ordinary* (a content word, not an overlay or a closed member): no slot field says
-      // it (F1), so the rule stays code.
+      // The next word's reading is *ordinary* (a content word, not an overlay or a closed member). Its site's code,
+      // `enforceUnpicked` (src/parse/enforce-word.ts), still runs it, after the join route and `unpickedEnding`.
       id: "unpickedContent",
-      shape: "predicate",
+      shape: "partner",
       rejection: "unpickedContent",
       slots: [{ letters: ["w"], set: "overlay.unpicked" }],
-      predicate: "enforceUnpicked",
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { reading: ["ordinary"] } },
       status: "closed",
       decision: "D-86",
       message: "the unpicked marker `wohevem` goes before a word whose ending picks from a set, such as MAY `thomam`; an ordinary noun or adjective's ending picks a sense, which is never left open",
@@ -85,13 +85,13 @@ export const grammar = {
 
     // ---- offsets from now (dated-channel.md#counting-from-now, #now) ----
     {
-      // MEMORY takes no `+` offset. The sign test is code (`offsetSign` in enforceOffsets, src/parse/enforce-structure.ts):
-      // a zero body is unsigned, and no number-body field says *not zero* or *the amount of a hosted time measure* (F3).
+      // MEMORY takes no `+` offset: the offset is the hosted `/b/`, or the amount after a `/b/` that is no number
+      // (`amount`); a zero body is unsigned (`sign`). Its site's code, `enforceChannelSign` (src/parse/enforce-structure.ts), still runs it.
       id: "channelOffsetSign",
-      shape: "predicate",
+      shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      predicate: "enforceOffsets",
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+"] } }, amount: { body: { sign: ["+"] } } },
       status: "closed",
       decision: "D-10",
       message: "MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one",
@@ -108,29 +108,30 @@ export const grammar = {
         "zazozon thevum blugorum grugel vowurol.",
         "zazozon thevum blazurom gramol vowurol.",
         "zazozon thevum bl_#22,7 vowurol.",
+        "zazozon thevum blrul gragel vowurol.",
       ],
       reject: ["zazozon thevum blugorum gragel vowurol."],
     },
     {
       // LIVE takes no signed offset; zero is unsigned (F3).
       id: "channelOffsetSign.live",
-      shape: "predicate",
+      shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      predicate: "enforceOffsets",
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["+", "-"] } }, amount: { body: { sign: ["+", "-"] } } },
       status: "closed",
       decision: "D-10",
       cite: { anchor: "dated-channel.md#counting-from-now", quote: "LIVE `thugem` takes no offset of either sign." },
-      accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol."],
+      accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol.", "zazozon thugem blazurom gramol vowurol."],
       reject: ["zazozon thugem blugorum grugel vowurol.", "zazozon thugem blazurom grabal vowurol."],
     },
     {
       // PLAN takes no `-` offset (F3).
       id: "channelOffsetSign.plan",
-      shape: "predicate",
+      shape: "partner",
       rejection: "channelOffsetSign",
       slots: [{ letters: ["th"], set: "overlay.plan" }],
-      predicate: "enforceOffsets",
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { body: { sign: ["-"] } }, amount: { body: { sign: ["-"] } } },
       status: "closed",
       decision: "D-10",
       cite: {

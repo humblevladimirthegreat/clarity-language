@@ -321,19 +321,29 @@ export const grammar = {
       reject: ["zazozon vowurol hovam blarl zalazun vehohel.", "zazozon vowurol hovam blozulul."],
     },
     {
-      // `hezem` + a `bl-` noun that is no stand-in, grounds channel or number (`RETIRED.retiredDespiteHinge`, run by
-      // enforceRetiredHUnit in enforce-retired.ts). No slot or partner field says *a hosted noun that is no stand-in*.
+      // `hezem` + a `bl-` noun that is no stand-in or number, with no grounds stand-in after an offset. Its site's code,
+      // `RETIRED.retiredDespiteHinge` (run by enforceRetiredHUnit in enforce-retired.ts), still runs it.
       id: "retiredDespiteHinge",
-      shape: "predicate",
+      shape: "partner",
       rejection: "retiredDespiteHinge",
-      slots: [{ letters: ["h"], root: "ezem" }],
-      predicate: "enforceRetiredHUnit",
+      slots: [{ letters: ["h"], root: "eze", endings: ["m"] }],
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: {},
+        grounds: false,
+        except: [
+          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { kind: "standIn" } },
+          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { body: {} } },
+        ],
+      },
       status: "closed",
       decision: "D-76",
       advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
       message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
       cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
-      accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun."],
+      accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun.", "zazozon vowurol hezel blalazun."],
       reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul."],
     },
   ],

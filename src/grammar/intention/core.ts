@@ -113,17 +113,26 @@ export const grammar = {
 
     // ---- reservation (§ Role-letter structure) ----
     {
-      // `enforceIntentionHost` (enforce-structure.ts), called on every `hUnit`: WANT, PLAN or DECISION hosting a `/b/`.
-      // The hosted `/b/` test and its exception, a number offset on WANT or PLAN, stay code (run-state R3, Fields).
+      // WANT, PLAN or DECISION hosting a `/b/`, but a number offset on WANT or PLAN: the hosted `/b/`, or the amount after
+      // a `/b/` that is no number. Its site's code, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), still runs it.
       id: "intentionHost",
-      shape: "predicate",
+      shape: "partner",
       rejection: "intentionHost",
-      predicate: "enforceIntentionHost",
       slots: [
         { letters: ["th"], set: "overlay.want" },
         { letters: ["th"], set: "overlay.plan" },
         { letters: ["th"], set: "overlay.decision" },
       ],
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: {},
+        except: [
+          { host: { letters: ["th"], set: "overlay.want" }, partner: { body: {} }, amount: { body: {} } },
+          { host: { letters: ["th"], set: "overlay.plan" }, partner: { body: {} }, amount: { body: {} } },
+        ],
+      },
       status: "closed",
       decision: "D-46",
       advice: "Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).",
