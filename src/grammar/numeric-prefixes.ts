@@ -138,6 +138,16 @@ export const grammar = {
         classAnchor: "numeric-derivation.md",
         classNote: "Number + `x` + root; a detail or term keeps `built: numeric`, `number`, `approx` and its stem as `root`; on `/th/` it reads by `slot:th`, a stance word built on its root (`speech-manner.md#speech-manner`); the solver writes its kind as `px(B, K)` ([solver.md](solver.md#translation-table), row 60)",
       },
+      solve: {
+        fn: "prefixedKind",
+        table: {
+          row: 60,
+          title: "A numeric prefix on a kind",
+          keys: "`xFamily:numeric`",
+          anchors: "`numeric-derivation.md#numeric-derivation`",
+          program: "Where the root's kind `K` is written (`d(K)`, `isa(X, K)`, a detail's kind), write `px(B, K)`; a prefixed verb is `act(px(B, K), ..)`. `B` is the body's value term (`v(3)`, `pct(50)`, `rk(1)`, `rke(1)`, `cd(..)`, `inf`), or `w(\"<shorthand>\")` for a body with no value (`w(\"-e-\")`), and `ap(B)` when the seam is `mx`. `head(px(B, K), K).` for a body that keeps the kind, so `holds(isa(X, K))` follows under `switch(widen)` and never without it (`zazozon dragexezuyol vayebel.`: `isa(nm(\"t:0.0\",d),px(v(3),ezuyo))`, `ayebe(z(azozo),d(nm(\"t:0.0\",d)))`, `head(px(v(3),ezuyo),ezuyo)`)",
+        },
+      },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending." },
       accept: ["zrawaxolamal vayebel.", "zazozon dragemxezuyol vayebel.", "zazozon bragexezuyol vayebel.", "zazozon hragexezuyol vayebel.", "zazozon vruxonom.", "zazozon thragexezuyol vayebel."],

@@ -17,6 +17,16 @@ export const grammar = {
         classKey: "wordFamily:number",
         classNote: "Read by `lexReading:number`; markers and endings are the term's `values`: a `number` term keeps its marker and digits in `stem` and its ending in `values.ending` (`-l` exact, `-m` about, `-n` named; `number-markers.md#number-endings`), the written mark `~` / `@` being that ending; a number detail keeps both in `values` (`number`, `ending`)",
       },
+      solve: {
+        fn: "Translator.finish",
+        table: {
+          row: 13,
+          title: "Numbers",
+          keys: "`wordFamily:number`, `lexReading:number`",
+          anchors: "`numbers.md#counts`",
+          program: "`count(nm(Id, P), V)`; `less(V1, V2)` or `same(V1, V2)` from `compareValues` for each pair of values; `within(V, R)` for each value and each stated range or ray (`ranges.md#ranges`, `open-ranges.md#rays`). A number word with no value gets no facts",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },

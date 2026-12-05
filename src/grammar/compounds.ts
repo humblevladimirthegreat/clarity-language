@@ -63,6 +63,16 @@ export const grammar = {
         ],
       },
       reads: { class: "label", classKey: "xFamily:compound" },
+      solve: {
+        fn: "Translator.finish",
+        table: {
+          row: 12,
+          title: "Compound head (switch `widen`)",
+          keys: "step `compoundHeads`",
+          anchors: "`compounds.md#two-roots-one-word`",
+          program: "`head(C, H).` facts and the generic widen rule; it runs only from compound to head",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "compounds.md#two-roots-one-word", quote: "In Ageben you write both roots in one word and put `x` between them." },

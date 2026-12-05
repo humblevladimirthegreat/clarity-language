@@ -32,6 +32,28 @@ export const grammar = {
       shape: "word",
       summary: "restrictor",
       reads: { class: "frame:occasion", family: "occasion", classKey: "lexReading:restrictor", reach: "clause" },
+      solve: [
+        {
+          fn: "Translator.body",
+          table: {
+            row: 15,
+            title: "Bare *always* / *never*",
+            keys: "`lexReading:restrictor` (`hual`, `hal`, `huam`)",
+            anchors: "`restrictors.md#always-hual`, `restrictors.md#only-when-never-hal`",
+            program: "Bare `hual` + P: row 1 plus the marker `always(P)`; bare `hal`: row 2 plus `never(P)`; open `huam`: row 10's choice rule. With listed exceptions or occasions, only the marker: `zazozon vowurol herulal hual.` claims nothing about the rainy times, so walking in the rain is neither entailed nor denied",
+          },
+        },
+        {
+          fn: "Translator.body",
+          table: {
+            row: 38,
+            title: "A restrictor's occasion clause (R4d-6)",
+            keys: "`lexReading:standIn` (link) on a restrictor's `blarl` (`huxal blarl …`)",
+            anchors: "`restrictors.md#only-when-never-hal`",
+            program: "Row 15 with listed occasions: only the marker, `never(P)` / `always(P)`, with the occasion's nested reading in the marker's data (`zawan vebal huxal blarl zayan vavobol al bohahal.`). The stand-in is used",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "restrictors.md#only-when-never-hal", quote: "In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**." },

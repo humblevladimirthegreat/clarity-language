@@ -33,6 +33,16 @@ export const grammar = {
         positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:vp" },
+      solve: {
+        fn: "Translator.body",
+        table: {
+          row: 1,
+          title: "Plain claim",
+          keys: "`unit:vp`, `unit:np`, `unit:predicate`",
+          anchors: "`clause.md#who-acts-and-the-action`, `predication.md#identity`",
+          program: "`holds(T) :- on(Id).` A predicate `/ɡ/` gives `holds(isa(X, K))`; one that hosts a `bl-` word keeps it, `isa(X, kd(K, w(D)))` (`zalazun gorel blazozon.`). A plain `/ɡ/` on a named thing in an asserted role is its property, `holds(isa(N, K))` as the verbless claim writes it (`zazozon gadamul vezuvel hewem blodozel.`, longer-chains.md)",
+        },
+      },
       status: "allowed",
       cite: { anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." },
       accept: ["zodozel vowurol.", "zazozon vowurol."],

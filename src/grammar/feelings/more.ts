@@ -68,6 +68,32 @@ export const grammar = {
         classKey: "reading:feelingLandmark",
         classNote: "The `bl-` is the urge's landmark, the `hosted` term of the feeling word's sake frame (`lexReading:sake`), not its `party` (`thewathumum blalazun.`, how-you-feel.md#urge-landmark)",
       },
+      solve: [
+        {
+          takes: ["slot:th"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 54,
+            title: "An attitude or speech manner on your claim",
+            keys: "`slot:th` (frame:attitude)",
+            anchors: "`feelings.md#speaker-attitude`, `speech-manner.md#speech-manner`",
+            program: "Row 1, with the attitude word in `Translation.notes`, when it is the reading's only frame and no frame carries to it (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`). Beside any other frame it stays left",
+          },
+        },
+        {
+          takes: ["slot:th", "xFamily:holder"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 55,
+            title: "An attitude over a holder",
+            keys: "`slot:th` (frame:attitude) over `xFamily:holder` whose seam word is a channel",
+            anchors: "`holder.md#what-the-holder-covers`",
+            program: "*Holders* row 1 with `via`; the attitude is yours, outside the view, in `Translation.notes`, in either word order (`zalazun theguyom theyomazozon vudurul.`). The holder's `composesWith` lists `attitude`. Beside any other frame it stays left",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "feelings.md#feeling-whose-stake", quote: "After the other seven urges it is the landmark, so it cannot also name whose stake it is." },
