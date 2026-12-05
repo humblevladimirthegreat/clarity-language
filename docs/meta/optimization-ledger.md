@@ -108,3 +108,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
+
+### OPT-005 Tell the planner where a landed plan is
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `6367d5df`, `tips-from_grammar-tables-clause.md` #1
+- **Cause:** a landed plan is gone from the tree, and nothing told the planner where to find one; it ran ten `git log` searches for two earlier batch plans (about 137k weighted tokens)
+- **Change:** `docs/meta/procedures/queues.md`
+- **Expected:** about 120k weighted tokens per run whose planner uses an earlier batch's plan as a model
+- **Watch:** the planner's `git log` and `git show` calls for earlier plans: whether it runs the lookup command once per plan, and the tokens those calls cost
+- **Harm:** the planner reads earlier plans it did not need, or a lookup that finds nothing and starts a longer search than before
+- **Status:** trial
+- **Runs:**
