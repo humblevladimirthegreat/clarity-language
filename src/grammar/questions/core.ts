@@ -195,7 +195,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: [],
+    judged: ["questions.md"],
     noise: [
       { anchor: "questions.md#questions", quote: "You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fill-ask).", why: "*no* names an answer; an overview of the page" },
       { anchor: "questions.md#questions", quote: "After a *yes* / *no* question, you can answer with a short *yes* / *no* / *sure* word (a polar particle).", why: "*no* names an answer; an overview of the page" },
