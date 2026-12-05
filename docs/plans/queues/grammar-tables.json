@@ -12,130 +12,7 @@
       "model": "opus",
       "effort": "high"
     },
-    "phasePrice": 1,
-    "trial": {
-      "status": "pending",
-      "models": [
-        "opus",
-        "fable"
-      ],
-      "every": true,
-      "results": [
-        {
-          "ticket": "grammar-tables-predication-questions",
-          "a": "opus",
-          "b": "fable",
-          "winner": "opus",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no cite warning and name only things that exist, but B says `labelReachStem` has no hand entry when `unassigned-reserved.md` line 252 has an open entry naming it beside `roleCompoundStem`, so B would have the conductor settle a status the batch template leaves to the entry and would leave that mixed entry unhandled, whereas A cuts it (Open decision 3), uses fewer units (12 against B's 14, near the last batch's 13) and has only a small miscount (it says eight `scope.vowel.*` ids where there are ten)."
-        },
-        {
-          "ticket": "grammar-tables-spans-causation",
-          "a": "fable",
-          "b": "opus",
-          "winner": "opus",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Plan A has three issues: it defers the count reader that the batch template and the proposal's decision 6 assign to the first family that needs it, without carrying it over; it names a set `overlay.clause_hinge` that does not exist (the set is `overlay.clauseHinge`); and it plans reservation rows for closed-root spellings the parser accepts (and names solver rows 10, 12 and 18, which do not cite these pages), while plan B builds the reader as F1 and resolves cites and names cleanly."
-        },
-        {
-          "ticket": "grammar-tables-sakes-restrictors",
-          "a": "opus",
-          "b": "fable",
-          "winner": "fable",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "A has two issues to B's one: it deletes the `sake word` and `prescription` rows of `word-slots.csv` without their `SLOT_FEATURES` entries, which breaks `src/parse/word-slots.test.ts`, and it leaves `barKind` without a status, unplanned and not handed back; B's units are also closer in size to the last batch's (five row units, the restrictor absolutes split 38 / 15)"
-        },
-        {
-          "ticket": "grammar-tables-numbers",
-          "a": "fable",
-          "b": "opus",
-          "winner": "fable",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no warnings and name only files, symbols and anchors that exist, but B misstates two facts its units rely on (it counts 24 `number.*` ids where `NUMBER_FEATURE_CONSTRUCTIONS` holds 27, and names the resume row `number.bound` where it is `resolve.number.bound`), while A's findings checked out and its six row files keep every row unit near one unit's usual load of absolutes."
-        },
-        {
-          "ticket": "grammar-tables-comparatives-relations",
-          "a": "opus",
-          "b": "fable",
-          "winner": "opus",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no warnings and every path, symbol, line and anchor they name exists, but B's E2 lists single parser files where the only parser unit of its phase must name `src/parse/` and its tests, and B's surveys leave out the open closed-root -l bullets on the exchange, proxy, of-relation, locative and as-of words without saying they stay by hand; A's only slips are small (it counts 51 overlay ids where there are 58, and calls the edited table `CLASSES`, which is filled from `OTHER_TABLE`), so A runs."
-        },
-        {
-          "ticket": "grammar-tables-roles-intention",
-          "a": "fable",
-          "b": "opus",
-          "checkedBy": [
-            "opus",
-            "fable"
-          ],
-          "rounds": [
-            1,
-            1
-          ],
-          "winner": "opus",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no cite warnings, name only files, symbols and anchors that exist, and cover all seven pages in three phases, but A's Open decision 5 rewrites closed hand entries that name no decision as `open` rows with ledger lines, a ruling that grammar-tables.md#batch-scope keeps for entries with no hand entry, while B leaves those entries by hand and only has cosmetic slips (a total of 66 where its table sums to 65, one line range off by one)."
-        },
-        {
-          "ticket": "grammar-tables-feelings-topic",
-          "a": "opus",
-          "b": "fable",
-          "checkedBy": [
-            "fable",
-            "opus"
-          ],
-          "rounds": [
-            1,
-            1
-          ],
-          "winner": "fable",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no cite warnings and plan the whole part in three phases of about ten units, but A has small mistakes that B does not: A gives how-you-feel 7 teaching H3s where the page has 8, puts topicOfTopic at enforce-word.ts 289 to 293 where it sits at 290 to 294, and lists P3's end work in two different orders (after the phase checks in Phases, before the full verify in The end)."
-        },
-        {
-          "ticket": "grammar-tables-close",
-          "a": "fable",
-          "b": "opus",
-          "checkedBy": [
-            "opus",
-            "fable"
-          ],
-          "rounds": [
-            2,
-            2
-          ],
-          "winner": "fable",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no cite warnings and name only files, symbols and anchors that exist, but B's Open decision 6 settles item 9 of the rulings idea `grammar-tables-roles-intention-rulings.md` (pointerOtherState/Extent, explicitly left until a ruling, a batch may not rule an id with a hand entry), and B leaves the May edit lists of J1, R1 and R2 to *Settled in P1*, so the no-shared-file claim of P3 cannot be checked; A has concrete lists in every unit and hands that ruling, the two tables and the refactor to its carryover ticket."
-        },
-        {
-          "ticket": "grammar-tables-close-tables",
-          "a": "opus",
-          "b": "fable",
-          "checkedBy": [
-            "fable",
-            "opus"
-          ],
-          "rounds": [
-            2,
-            1
-          ],
-          "winner": "fable",
-          "judge": "opus",
-          "date": "2026-12-05",
-          "reason": "Both plans parse with no cite warning, stay within 8 units per phase, and name only paths, symbols and line numbers that exist, but A plans only 4 of 14 phases and hands back the whole refactor (item 3) to re-survey shapes that B names at planning time and starts on (four shapes, 27 rows, in 7 phases), so B builds more of the ticket and its issues are smaller (a src/realize/ reservation that clashes with its May-edit notes, and grammar files outside every Q unit's list)."
-        }
-      ]
-    }
+    "phasePrice": 1
   },
   "tickets": [
     {
@@ -1054,7 +931,7 @@
       "id": "grammar-tables-close-tables",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The rest of the close, the last batch in the proposal's Design, after the plan grammar-tables-close.md (word-reach and the three level reviews judged; the four bound-tag hand entries of docs/meta/unassigned-reserved.md, D-71 tagConstantBound, D-72 tagBoundExpired and tagBoundRebind, D-73 tagNegatedEvery, made generated entries from their rows in src/grammar/joins/universals.ts; word-slots.csv and constructions.ts folded into the rows and deleted). Read the list 'Left by the close, part one' under Design first. Left to plan: (1) the classification table and the Construction ids table of docs/meta/interpreter.md read from rows: the keys still by hand in src/interpret/classes.ts and src/parse/scope.ts and the hinge profile come from rows, the id -> key maps of classes.ts (SENTENCE, TOKEN_TABLE, constructionKey) read the rows, the table's notes move onto the rows, class-row, grammar-rows --page, page-readers and the tests read the rows, and the page loses both tables; (2) the translation table of docs/meta/solver.md read from rows: each of its 60 rows is a solve on its grammar row, a template or a named function, the rows that cite solver.md#translation-table are re-cited, and the page loses the table; (3) the refactor that moves the named functions that recur into the tables, from the census in that list (77 functions named as predicate by 164 rows, 37 of them by two or more rows): a field for each rule shape that recurs, the rows restated with it, and the engine code they replace deleted; (4) every rejection id with a status or ruled: the two ids with no status, pointerOtherState and pointerOtherExtent, wait on item 9 of the idea grammar-tables-roles-intention-rulings.md, so check at the end that grammar-rows --statuses lists no other id and record that they wait on that ruling; (5) any bound-tag hand entry that list says part one's unit R4 left by hand (a row that had to stay allowed because something read its status): carry it out as close work, a closed reservation row with its decision (D-71, D-72 or D-73) and advice in src/grammar/joins/universals.ts replacing the hand entry, then unassigned-rows --write; when the list names none, the four are done; (6) the migration's end: what the proposal's lists still leave after that (the fields missing, the pairs unnamed, and the hand entries each earlier batch left by hand under an open decision of its plan, each with its reason) cut back to an idea, and the proposal deleted when its last plan lands. Keep the template's rules for every unit, checks and commits (docs/meta/grammar-tables.md#batch-template): no output changes, and differences logged into a rulings idea and not settled. Hand back what does not fit the budget as a further carryover, split between (1), (2) and (3).",
-      "status": "running",
+      "status": "done",
       "sessions": [
         "f0870953-c47e-4abe-9b1e-7dbb6acd1bd3",
         "f918b653-ac37-44f5-8b2d-5c63c4974647",
@@ -1066,7 +943,9 @@
         "c5ff122b-4030-4765-8af5-da026be88ecf",
         "f7280661-7c17-478d-97b3-3c996a11a453",
         "0e41f73b-5c9d-4c35-8f4b-da36f3b8ec25",
-        "5c440cf8-aed4-4d96-bb96-973ddaa34f32"
+        "5c440cf8-aed4-4d96-bb96-973ddaa34f32",
+        "2989523b-6ead-4e7c-a6a4-0fbbff0e5093",
+        "2f4c6fc8-fa27-4756-925a-88d8e2ff4fc0"
       ],
       "spent": [
         {
@@ -1104,6 +983,26 @@
         {
           "step": "rebase before phase P6",
           "points": 0
+        },
+        {
+          "step": "phase P6",
+          "points": 1
+        },
+        {
+          "step": "rebase before phase P7",
+          "points": 0
+        },
+        {
+          "step": "phase P7",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
         }
       ],
       "phases": [
@@ -1115,8 +1014,6 @@
         "P6",
         "P7"
       ],
-      "phase": "P6",
-      "rest": false,
       "costs": [
         {
           "phase": "P1",
@@ -1141,6 +1038,16 @@
         {
           "phase": "P5",
           "units": 3,
+          "delta": 0
+        },
+        {
+          "phase": "P6",
+          "units": 4,
+          "delta": 1
+        },
+        {
+          "phase": "P7",
+          "units": 4,
           "delta": 0
         }
       ]
