@@ -1,41 +1,47 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
+import { expandFiles } from "../grammar/expand.js";
+import { GRAMMAR_FILES } from "../grammar/index.js";
 import { constructionRegistry } from "../grammar/registry.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { FRAME_KEYS, pairRow, type FrameFamily } from "../parse/scope.js";
+import { frameKeyRows } from "../parse/scope-rows.js";
 import { CLASSES, constructionKey } from "./classes.js";
+import { MEMBER_JOBS, rowClasses, rowIdKeys } from "./read-rows.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const note = readFileSync(join(rootDir, "docs", "meta", "interpreter.md"), "utf8");
-const section = (heading: string, next: string): string => note.slice(note.indexOf(heading), note.indexOf(next));
 const overlays = [...loadDefaultTables().overlays.values()];
+const constructionRows = expandFiles(GRAMMAR_FILES, MEMBER_JOBS).flatMap((file) => file.constructions ?? []);
 
-/** The note's classification table: key → [class, first anchor]. */
-const noteRows = new Map<string, [string, string]>();
-for (const m of section("## Classification table", "## Links").matchAll(/^\| (\w+) \| `([^`]+)` \| ([^|]+?) \|([^|]*?)\|(.*)\|$/gm)) {
-  noteRows.set(`${m[1]}:${m[2]}`, [m[3]!.trim(), m[4]!.trim().match(/^`([^`]+)`/)?.[1] ?? ""]);
-}
-
-describe("classification table (interpreter.md#classification-table)", () => {
-  it("transcribes every row of the note, with its class and anchor", () => {
-    assert.ok(noteRows.size > 170, `parsed only ${noteRows.size} note rows`);
+describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
+  it("takes every key from a construction row's reads or a family row's form, none by hand", () => {
+    assert.ok(Object.keys(CLASSES).length > 170, `CLASSES holds only ${Object.keys(CLASSES).length} keys`);
+    const forms = frameKeyRows();
+    const reads = rowClasses();
     const wrong: string[] = [];
-    for (const [key, [cls, anchor]] of noteRows) {
-      const row = CLASSES[key];
-      if (!row) wrong.push(`${key}: missing`);
-      else if (row.cls !== cls || row.anchor !== anchor) wrong.push(`${key}: ${row.cls} ${row.anchor} ≠ note ${cls} ${anchor}`);
+    for (const [key, row] of Object.entries(CLASSES)) {
+      const stated = FRAME_KEYS[key]
+        ? (forms.get(key) ?? []).map((f) => ({ cls: `frame:${f.family}`, anchor: f.anchor, reach: f.reach }))
+        : (reads.get(key) ?? []);
+      if (stated.length === 0) wrong.push(`${key}: no grammar row states it`);
+      for (const entry of stated) if (JSON.stringify(entry) !== JSON.stringify(row)) wrong.push(`${key}: ${JSON.stringify(row)} ≠ row ${JSON.stringify(entry)}`);
     }
     assert.deepEqual(wrong, []);
   });
 
-  it("takes every frame row from scope.ts, and every frame row of the note is one", () => {
+  it("takes every frame row from scope.ts, and every frame key a row states is one of FRAME_KEYS", () => {
     for (const [key, row] of Object.entries(FRAME_KEYS)) assert.equal(CLASSES[key]?.cls, `frame:${row.family}`, key);
-    const noteFrames = [...noteRows].filter(([, [cls]]) => cls.startsWith("frame:")).map(([key]) => key);
-    assert.deepEqual(noteFrames.filter((key) => !FRAME_KEYS[key]), []);
+    const frames = Object.entries(CLASSES).filter(([, row]) => row.cls.startsWith("frame:")).map(([key]) => key);
+    assert.deepEqual(frames.filter((key) => !FRAME_KEYS[key]), []);
+    const stated = constructionRows.flatMap((row) => (row.reads?.classKey && row.reads.class.startsWith("frame:") ? [`${row.reads.classKey} ${row.reads.class}`] : []));
+    stated.push(...[...frameKeyRows()].flatMap(([key, rows]) => rows.map((f) => `${key} frame:${f.family}`)));
+    assert.deepEqual(
+      stated.filter((line) => {
+        const [key, cls] = line.split(" ");
+        return CLASSES[key!]?.cls !== cls || !FRAME_KEYS[key!];
+      }),
+      [],
+    );
   });
 
   it("maps every construction id to a row (interpreter.md#construction-ids)", () => {
@@ -43,16 +49,20 @@ describe("classification table (interpreter.md#classification-table)", () => {
       const key = constructionKey(id, overlays);
       return !key || !CLASSES[key];
     });
-    assert.deepEqual(unmapped, [], "classify each new construction in docs/meta/interpreter.md and src/interpret/classes.ts");
+    assert.deepEqual(unmapped, [], "give each new construction row a `reads.classKey` or an `idKey` that CLASSES holds (src/grammar/)");
   });
 
-  it("maps construction ids as the note's Construction ids section lists them", () => {
-    const listed = new Map<string, string>();
-    for (const m of section("## Construction ids", "\n## Z").matchAll(/^\| `([^`]+)` \| (.*) \|$/gm)) {
-      for (const id of m[2]!.matchAll(/`([^`]+)`/g)) listed.set(id[1]!, m[1]!);
-    }
-    assert.ok(listed.size > 300, `parsed only ${listed.size} ids from the note`);
-    const differ = [...listed].filter(([id, key]) => constructionKey(id, overlays) !== key).map(([id, key]) => `${id}: note ${key}`);
+  it("maps each registry id to the key on its row, which CLASSES holds", () => {
+    const ids = rowIdKeys();
+    const registry = [...constructionRegistry(overlays).keys()];
+    assert.ok(registry.length > 300, `the registry holds only ${registry.length} ids`);
+    const differ = registry.flatMap((id) => {
+      const key = ids.get(id);
+      if (key === undefined) return [`${id}: its row states no reads.classKey or idKey`];
+      if (!CLASSES[key]) return [`${id}: ${key} is not a key of CLASSES`];
+      const mapped = constructionKey(id, overlays);
+      return mapped === key ? [] : [`${id}: constructionKey ${mapped} ≠ row ${key}`];
+    });
     assert.deepEqual(differ, []);
   });
 

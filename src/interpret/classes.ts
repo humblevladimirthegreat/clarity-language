@@ -1,15 +1,17 @@
 /**
- * The classification table (docs/meta/interpreter.md#classification-table), one typed const the reader switches on.
+ * The classification table, one typed const the reader switches on. The grammar rows hold it
+ * (docs/meta/grammar-tables.md#rows): a construction row's `reads` gives a key's class and anchor, a family row's
+ * `forms` a frame key's. Nothing here is by hand.
  *
- * Frame rows are not copied here: they come from {@link FRAME_KEYS} in `src/parse/scope.ts`, the same rows the resolve
- * stage reads. The other rows are transcribed from the note; `classes.test.ts` checks the note and this table agree,
- * and that every id in `constructionRegistry()` maps to a row (interpreter.md#construction-ids).
+ * Frame keys come from {@link FRAME_KEYS} in `src/parse/scope.ts`, the same rows the resolve stage reads; every other
+ * key from the construction rows (read-rows.ts `rowClasses`), in the order {@link OTHER_TABLE} lists them. A
+ * construction id's key is its row's `reads.classKey`, else its `idKey` (read-rows.ts `rowIdKeys`); an overlay id's is
+ * its overlay row's kind and PoS ({@link overlayClassKey}). `classes.test.ts` checks that every registry id has a key
+ * this table holds.
  */
 import { FRAME_KEYS, type FrameFamily, type FrameReach } from "../parse/scope.js";
 import { fillFromRows, FROM_ROWS, type FromRows } from "../parse/scope-rows.js";
-import { expandFiles } from "../grammar/expand.js";
-import { GRAMMAR_FILES } from "../grammar/index.js";
-import { MEMBER_JOBS, rowClasses, rowTokenKeys } from "./read-rows.js";
+import { rowClasses, rowIdKeys } from "./read-rows.js";
 
 /** `frame:<family>`, `detail:<kind>`, `label`, `link`, or `structure`. */
 export type ClassName = `frame:${FrameFamily}` | `detail:${string}` | "label" | "link" | "structure";
@@ -23,14 +25,14 @@ export type ClassRow = {
 };
 
 /**
- * Rows that are not frames, transcribed from the note. A `FROM_ROWS` entry comes from the construction rows in
- * `src/grammar/` whose `reads.classKey` is the key (read-rows.ts).
+ * The keys that are not frames, in the table's order. Each entry comes from the construction rows in `src/grammar/`
+ * whose `reads.classKey` is the key (read-rows.ts); a key no row states is an error at load.
  */
-const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
-  "unit:np": { cls: "structure", anchor: "clause.md#who-acts-and-the-action" },
-  "unit:vp": { cls: "structure", anchor: "clause.md#who-acts-and-the-action" },
+const OTHER_TABLE: Record<string, FromRows> = {
+  "unit:np": FROM_ROWS,
+  "unit:vp": FROM_ROWS,
   "unit:predicate": FROM_ROWS,
-  "unit:h": { cls: "detail:adverb", anchor: "clause.md#adverbs-h" },
+  "unit:h": FROM_ROWS,
   "unit:linker": FROM_ROWS,
   "unit:hook": FROM_ROWS,
   "unit:island": FROM_ROWS,
@@ -44,7 +46,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "hookJob:span": FROM_ROWS,
   "hookJob:resume": FROM_ROWS,
   "lexReading:ordinary": FROM_ROWS,
-  "lexReading:overlay": { cls: "structure", anchor: "parser-pipeline.md#overlay-kinds" },
+  "lexReading:overlay": FROM_ROWS,
   "lexReading:mention": FROM_ROWS,
   "lexReading:sameRole": FROM_ROWS,
   "lexReading:join": FROM_ROWS,
@@ -54,12 +56,12 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "lexReading:listVerb": FROM_ROWS,
   "lexReading:joinRelation": FROM_ROWS,
   "lexReading:number": FROM_ROWS,
-  "wordFamily:content": { cls: "structure", anchor: "phonology.md#word-edges" },
+  "wordFamily:content": FROM_ROWS,
   "wordFamily:number": FROM_ROWS,
   "wordFamily:x": FROM_ROWS,
   "wordFamily:hook": FROM_ROWS,
   "wordFamily:hookCompound": FROM_ROWS,
-  "wordFamily:joinMarker": { cls: "structure", anchor: "joins.md#right-close" },
+  "wordFamily:joinMarker": FROM_ROWS,
   "wordFamily:writingSpan": FROM_ROWS,
   "wordFamily:foreign": FROM_ROWS,
   "wordFamily:tag": FROM_ROWS,
@@ -68,7 +70,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "xFamily:hookPrefix": FROM_ROWS,
   "xFamily:scope": FROM_ROWS,
   "xFamily:lateral": FROM_ROWS,
-  "xFamily:numeric": { cls: "label", anchor: "numeric-derivation.md" },
+  "xFamily:numeric": FROM_ROWS,
   "xFamily:compound": FROM_ROWS,
   "overlay:identity:g": FROM_ROWS,
   "overlay:clause_hinge:*:while": FROM_ROWS,
@@ -103,7 +105,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "joinSeries:ao": FROM_ROWS,
   "joinSeries:e": FROM_ROWS,
   "joinSeries:ae": FROM_ROWS,
-  "joinSeries:oe": { cls: "structure", anchor: "rank-joins.md#rank-joins" },
+  "joinSeries:oe": FROM_ROWS,
   "anaphor:content": FROM_ROWS,
   "anaphor:number": FROM_ROWS,
   "anaphor:role": FROM_ROWS,
@@ -118,8 +120,8 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "shared:scale": FROM_ROWS,
   "shared:equative": FROM_ROWS,
   "shared:kind": FROM_ROWS,
-  "shared:ordinary": { cls: "link", anchor: "list-structure.md#a-word-for-the-whole-list" },
-  "ending:l": { cls: "label", anchor: "phonology.md#word-edges" },
+  "shared:ordinary": FROM_ROWS,
+  "ending:l": FROM_ROWS,
   "ending:m": FROM_ROWS,
   "ending:n": FROM_ROWS,
   "ending:ln": FROM_ROWS,
@@ -143,13 +145,13 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "edge:polar": FROM_ROWS,
   "edge:hook": FROM_ROWS,
   "body:sentence": FROM_ROWS,
-  "body:fragment": { cls: "structure", anchor: "spans.md#asides-th" },
+  "body:fragment": FROM_ROWS,
   "body:topicMarker": FROM_ROWS,
   "reading:existence": FROM_ROWS,
   "reading:shortReply": FROM_ROWS,
   "reading:blankAnswer": FROM_ROWS,
   "reading:kind": FROM_ROWS,
-  "reading:amountScale": { cls: "detail:degree", anchor: "vague-amounts.md" },
+  "reading:amountScale": FROM_ROWS,
   "reading:frequencyScale": FROM_ROWS,
   "reading:covarying": FROM_ROWS,
   "reading:verbFirstItem": FROM_ROWS,
@@ -162,7 +164,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "word:rangeMember": FROM_ROWS,
 };
 
-/** Every key of the classification table, frame rows from scope.ts. */
+/** Every key of the classification table: the construction rows' keys, then the frame keys from scope.ts. */
 export const CLASSES: Readonly<Record<string, ClassRow>> = {
   ...fillFromRows(OTHER_TABLE, rowClasses(), "CLASSES"),
   ...Object.fromEntries(
@@ -186,142 +188,15 @@ export function overlayClassKey(overlay: { kind: string; pos: string; gloss: str
   return CLASSES[override] ? override : `overlay:${overlay.kind}:${overlay.pos}`;
 }
 
-const SENTENCE: [RegExp, string][] = [
-  [/^document\./, "body:sentence"],
-  [/^sentence\.(leftEdge|edgeBody|bodyClause)$/, "body:sentence"],
-  [/^sentence\.fragment$/, "body:fragment"],
-  [/^(leftEdge\.turnWord|turnWord\.(Vocative|gPackage|glAdj|W))$/, "edge:vocative"],
-  [/^turnWord\.Interjection$/, "edge:interjection"],
-  [/^leftEdge\.Polar$/, "edge:polar"],
-  [/^leftEdge\.(W|Hook)$/, "edge:hook"],
-  [/^leftEdge\.Force/, "edge:force"],
-  [/^bodyClause\.Linker$/, "unit:linker"],
-  [/^bodyClause\.topicMarker$/, "body:topicMarker"],
-  [/^(bodyClause\.clause|clause\.clauseItem|clauseItem\.unit|unit\.unit)$/, "body:sentence"],
-  [/^(clause\.midJoin|clauseItem\.standIn|bodyClause\.crossJoin)$/, "unit:clauseCoord"],
-  [/^(unit\.islandUnit|islandUnit\.)/, "unit:island"],
-  [/^(unit\.[zdb]Coord|[zdb]Coord\.|[zdb]CoordPart\.npConjunct|npPackage\.[ZDB])$/, "unit:np"],
-  [/^(unit\.[zdb]Coord|[zdb]Coord\.[zdb]CoordPart)$/, "unit:np"],
-  [/^[zdb]CoordPart\.bar$/, "slot:bar"],
-  [/^([zdb]CoordPart\.(npJoinClose|standaloneJoin)|npJoinClose\.(Join[ZDB]|W)|[vg]JoinClose\.(W|Join[VG])|(vpCoordPart|gCoordPart|hCoordPart)\.(vJoinClose|gJoinClose|hJoinClose|standaloneJoin)|hJoinClose\.JoinH)$/, "wordFamily:joinMarker"],
-  [/^npJoinClose\.(factor)$/, "shared:scale"],
-  [/^sharedAfterJoin\.scale$/, "shared:scale"],
-  [/^npJoinClose\.sharedAfterJoin$/, "shared:ordinary"],
-  [/^npJoinClose\.joinLandmark$/, "word:hookedJoin"],
-  [/^(unit\.vpCoord|vpCoord\.|vpCoordPart\.(V|B|vpItemUnit)|vpItemUnit\.|vJoinClose\.sharedAfterJoin)/, "unit:vp"],
-  [/^(unit\.gCoord|gCoord\.|gCoordPart\.gPackage)/, "unit:gCoord"],
-  [/^(unit\.hCoord|hCoord\.hCoordPart|hCoordPart\.(hUnitRule|lateBound)|hUnitRule\.H|sharedAfterJoin\.hUnitRule)$/, "unit:h"],
-  [/^(hUnitRule|gPackage|turnWord)\.W$/, "slot:w"],
-  [/^(hUnitRule|gPackage)\.[BG]$/, "slot:hosted"],
-  [/^hUnitRule\.Held$/, "hookJob:zone"],
-  [/^hookUnit\.zone$/, "hookJob:zone"],
-  [/^(hUnitRule|npPackage)\.Odo$/, "slot:dependent"],
-  [/^(hUnitRule|npPackage|gPackage|sharedAfterJoin)\.gPackage$/, "slot:adj"],
-  [/^hookUnit\.Hook$/, "hookJob:discourse"],
-  [/^(unit\.hookUnit|hookUnit\.W|npCoordPart\.itemHook(Bound)?)$/, "unit:hook"],
-  [/^(unit\.sameRolePair|sameRolePair\.)/, "lexReading:sameRole"],
-  [/^npPackage\.WritingSpan$/, "wordFamily:writingSpan"],
-  [/^npPackage\.Citation$/, "ending:n"],
-  [/^(npCoordPart\.groupTag|npPackage\.tag)$/, "slot:tag"],
-  [/^(hUnitRule|gPackage)\.boundJoinTail$|^boundJoinTail\./, "slot:boundJoin"],
-  [/^(asOfWPair\.|gPackage\.asOfWPair$)/, "slot:asOf"],
-  [/^(likenessWPair\.|gPackage\.likenessWPair$)/, "slot:likeness"],
-];
-
-/** `token.<tail>` ids → keys. A `FROM_ROWS` entry is the `reads.classKey` of the construction row `token.<tail>`. */
-const TOKEN_TABLE: Record<string, string | FromRows> = {
-  hook: FROM_ROWS,
-  writingSpanSlot: "wordFamily:writingSpan",
-  writingSpan: "wordFamily:writingSpan",
-  standIn: "lexReading:standIn",
-  join: FROM_ROWS,
-  listVerb: FROM_ROWS,
-  joinRelationG: FROM_ROWS,
-  joinRelationH: FROM_ROWS,
-  greeting: "lexReading:greeting",
-  polar: "edge:polar",
-  force: "edge:force",
-  yVocative: "edge:vocative",
-  yInterjection: "edge:interjection",
-  linker: "unit:linker",
-  clauseAdverb: "overlay:ability:h",
-  tagAssign: FROM_ROWS,
-  content: "lexReading:ordinary",
-  sameRole: "lexReading:sameRole",
-  citationFallback: "lexReading:ordinary",
-};
-
-const TOKEN = fillFromRows(TOKEN_TABLE, rowTokenKeys(), "construction key token");
-
-/** `hook.<form>` ids → keys: the `reads.classKey` of the construction row with that id, where one states it (the rows win). */
-const HOOK_ROWS = new Map(
-  expandFiles(GRAMMAR_FILES, MEMBER_JOBS)
-    .flatMap((file) => file.constructions ?? [])
-    .flatMap((row) => (row.id.startsWith("hook.") && row.reads?.classKey ? [[row.id, row.reads.classKey] as const] : [])),
-);
+/** Each construction row's key by id: its `reads.classKey`, else its `idKey`. */
+const ID_KEYS = rowIdKeys();
 
 /**
  * The table key a construction id maps to (interpreter.md#construction-ids), or undefined when none does.
  * `overlays` names each overlay id's row (`loadDefaultTables().overlays.values()`).
  */
 export function constructionKey(id: string, overlays: Iterable<OverlayRef>): string | undefined {
-  const [head, ...rest] = id.split(".");
-  const tail = rest.join(".");
-  switch (head) {
-    case "overlay": {
-      for (const o of overlays) if (`overlay.${o.senseForm}.${o.pos}` === id) return overlayClassKey(o);
-      return undefined;
-    }
-    case "sentence":
-      return SENTENCE.find(([re]) => re.test(tail))?.[1];
-    case "token":
-      return TOKEN[tail];
-    case "word": {
-      if (tail.startsWith("family.")) return `wordFamily:${rest[1]}`;
-      if (tail.startsWith("xFamily.")) return `xFamily:${rest[1]}`;
-      if (tail.startsWith("reading.")) return `lexReading:${rest[1]}`;
-      if (tail.startsWith("ending.")) return `ending:${rest[1]}`;
-      if (tail.startsWith("plural.")) return "word:plural";
-      if (tail === "gl") return "slot:gl";
-      if (tail === "bl") return "slot:hosted";
-      if (tail === "hookedJoin") return "word:hookedJoin";
-      return undefined;
-    }
-    case "resolve":
-      return `anaphor:${rest[0]}`;
-    case "reading":
-      return `reading:${tail}`;
-    case "tone":
-      return "edge:tone";
-    case "number":
-      return "wordFamily:number";
-    case "sake":
-      return "lexReading:sake";
-    case "scope":
-      return "xFamily:scope";
-    case "join":
-      return tail === "plural" ? "wordFamily:joinMarker" : `joinSeries:${tail}`;
-    case "force":
-      return "edge:force";
-    case "polar":
-      return "edge:polar";
-    case "restrictor":
-      return "lexReading:restrictor";
-    case "standIn":
-      return "lexReading:standIn";
-    case "standInBack":
-      return "lexReading:standInBack";
-    case "hook":
-      return HOOK_ROWS.get(id) ?? "wordFamily:hook";
-    case "rangeMember":
-      return "word:rangeMember";
-    case "span":
-      return "wordFamily:writingSpan";
-    case "role":
-      return tail === "ability" ? "xFamily:ability" : "xFamily:role";
-    case "pointer":
-      return "xFamily:pointer";
-    default:
-      return undefined;
-  }
+  if (!id.startsWith("overlay.")) return ID_KEYS.get(id);
+  for (const o of overlays) if (`overlay.${o.senseForm}.${o.pos}` === id) return overlayClassKey(o);
+  return undefined;
 }
