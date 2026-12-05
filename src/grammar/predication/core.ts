@@ -24,7 +24,7 @@ export const grammar = {
           { name: "predicate", slot: { letters: ["g"] }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "structure", classKey: "unit:predicate" },
+      reads: { class: "structure", classKey: "unit:predicate", classNote: "Clause-level `/ɡ/`: fills `claim.predicate`" },
       status: "allowed",
       cite: [
         { anchor: "predication.md#identity", quote: "On `/ɡ/` it puts Azozon in the kind:" },
@@ -64,7 +64,7 @@ export const grammar = {
       summary: "a clause whose verb is vuzuvem: there is …",
       reader: "`v-exist` says that something exists: `z-bird | v-exist` = *There is a bird*; with a count on the subject, how many there are (`[z-bird-x | g-three] | v-exist` = *There are three birds*). A noun alone with no verb is never *there is*: it is a short reply to the sentence before.",
       slots: [{ letters: ["v"], root: "uzuve", endings: ["m"] }],
-      reads: { class: "structure", classKey: "reading:existence" },
+      reads: { class: "structure", classKey: "reading:existence", classNote: "A clause whose verb is `vuzuvem`" },
       status: "allowed",
       cite: [
         {
@@ -100,7 +100,7 @@ export const grammar = {
       id: "overlay.orel.g",
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.identity" }],
-      reads: { class: "structure", classKey: "overlay:identity:g" },
+      reads: { class: "structure", classKey: "overlay:identity:g", classNote: "fills `claim.predicate`" },
       status: "allowed",
       cite: [
         {

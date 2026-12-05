@@ -35,7 +35,7 @@ export const grammar = {
       summary: "mid-word x compound",
       taughtAt: "sakes.md#met",
       slots: [{}],
-      reads: { class: "structure", classKey: "wordFamily:x" },
+      reads: { class: "structure", classKey: "wordFamily:x", classNote: "Read by its `xFamily`" },
       status: "allowed",
       cite: [
         { anchor: "compounds.md#two-roots-one-word", quote: "In Ageben you write both roots in one word and put `x` between them." },
@@ -91,6 +91,7 @@ export const grammar = {
     // that other families' rows hold.
     {
       id: "token.greeting",
+      idKey: "lexReading:greeting",
       shape: "word",
       summary: "conversation-length bid (citation + x + vowel + -n)",
       slots: [{ endings: ["n"] }],

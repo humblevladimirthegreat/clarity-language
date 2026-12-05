@@ -33,7 +33,12 @@ export const grammar = {
       shape: "word",
       reader: "`w-UNPICKED` before a word in `-m` leaves that word's ending choice open: `z-X | [w-UNPICKED | th-MAY] | v-cry` = X may cry, said with no claim about what follows (MAY alone, not *we'll see*). It never adds a meaning of its own; drop it and the `-m` word reads as its usual middle.",
       slots: [{ letters: ["w"], set: "overlay.unpicked" }],
-      reads: { class: "detail:unpicked", classKey: "overlay:unpicked:w", attaches: "word" },
+      reads: {
+        class: "detail:unpicked",
+        classKey: "overlay:unpicked:w",
+        attaches: "word",
+        classNote: "Right before an `-m` word: a detail of that word's frame (`details`), whose ending it leaves unclaimed: the reader moves the frame's `values.ending` to `values.unpicked`, so no rule reads the `-m` member (MAY's follow-up, a sake's horizon, a grade) and the frame reads as its bare host. Right before the tie `zoem` or a hooked join on `-m`: a detail of that join's part (`parts[i].details`), whose `values.ending` (and the list's, for its last join) moves to `values.unpicked`",
+      },
       status: "allowed",
       cite: [
         { anchor: "knowing.md#when-unsure", quote: "The `-m` word keeps its place, and its ending no longer says which member you mean." },
@@ -237,10 +242,10 @@ export const grammar = {
         },
       ],
       forms: [
-        { key: "overlay:evidential:th", reach: "clause", anchor: "knowing.md#live-vs-memory" },
-        { key: "overlay:evidential:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+        { key: "overlay:evidential:th", reach: "clause", anchor: "knowing.md#live-vs-memory", note: "On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`)" },
+        { key: "overlay:evidential:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", note: "adjective reach" },
         { key: "overlay:may:th", reach: "clause", anchor: "knowing.md#may" },
-        { key: "overlay:may:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+        { key: "overlay:may:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", note: "adjective reach" },
         { key: "joinSeries:a:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:o:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:ao:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },

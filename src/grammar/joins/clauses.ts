@@ -47,7 +47,7 @@ export const grammar = {
       id: "joinSeries.o",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "o" }],
-      reads: { class: "structure", classKey: "joinSeries:o" },
+      reads: { class: "structure", classKey: "joinSeries:o", classNote: "A list term, rank" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#rank-o", quote: "When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one." },
@@ -60,6 +60,7 @@ export const grammar = {
     // `-x` after a join's `-r` on `/z/` `/d/` `/b/`: an unspecified group. No slot field holds the plural `-x`.
     {
       id: "join.plural",
+      idKey: "wordFamily:joinMarker",
       shape: "word",
       summary: "-x after a join -r: some ones (zarx)",
       slots: [{ set: "parser.JOIN_SERIES", letters: ["z", "d", "b"], endings: ["r"] }],
@@ -131,7 +132,11 @@ export const grammar = {
       shape: "placement",
       summary: "/x/ join between clauses",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
-      reads: { class: "structure", classKey: "unit:clauseCoord" },
+      reads: {
+        class: "structure",
+        classKey: "unit:clauseCoord",
+        classNote: "One reading per member (rule 1); the join itself is read by its `joinSeries` row",
+      },
       status: "allowed",
       cite: [
         { anchor: "joins.md#clause-joins", quote: "To join two whole clauses (*Azozon walks and Alazun runs*), use a join that starts with `x`, and put it between them: first clause, join, second clause." },
@@ -150,6 +155,7 @@ export const grammar = {
     // item of a clause list.
     {
       id: "sentence.clauseItem.standIn",
+      idKey: "unit:clauseCoord",
       shape: "placement",
       summary: "standalone /x/ join as a stand-in clause",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
@@ -165,6 +171,7 @@ export const grammar = {
     // clause-rules.ts). It parses with no sentence before it too (`xul zazozon vowurol.`): see `clauseSingleItem`.
     {
       id: "sentence.bodyClause.crossJoin",
+      idKey: "unit:clauseCoord",
       shape: "placement",
       summary: "/x/ join linking the prior sentence to this one",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],

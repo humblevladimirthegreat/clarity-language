@@ -148,7 +148,7 @@ export const grammar = {
       id: "overlay.erol.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "erol" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only", classNote: "closed time hinge (*only while*), `/h/` or `/ɡ/`" },
       status: "allowed",
       cite: [
         { anchor: "because-and-iff.md#closed-hinges", quote: "With `herol`, the walk happens during the storm and at no other time:" },

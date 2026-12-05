@@ -79,7 +79,11 @@ export const grammar = {
       id: "overlay.erom.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "erom" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while" },
+      reads: {
+        class: "detail:time",
+        classKey: "overlay:clause_hinge:*:while",
+        classNote: "time hinge, any PoS. On a clause-level `/h/` time hinge (*while*, *until*, *by*, *before*, *after*), `blarl` that ends its clause outside a dependent takes a `grounds` link, with no frame, to the next sentence (`joins.md`: a stand-in points to the sentence right after it). With no next sentence there is no link: the stand-in has no content and stays unread, not rejected (a speaker can trail off)",
+      },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
@@ -93,7 +97,7 @@ export const grammar = {
       id: "overlay.arum.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "arum" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
@@ -107,7 +111,7 @@ export const grammar = {
       id: "overlay.uvahum.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "uvahum" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
@@ -121,7 +125,7 @@ export const grammar = {
       id: "overlay.abam.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "abam" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
@@ -135,7 +139,7 @@ export const grammar = {
       id: "overlay.alam.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "alam" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },

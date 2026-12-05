@@ -67,7 +67,13 @@ export const grammar = {
           { name: "body", rest: true, min: 0 },
         ],
       },
-      reads: { class: "link", edge: "edge:hook", job: "fromMember", classKey: "edge:hook" },
+      reads: {
+        class: "link",
+        edge: "edge:hook",
+        job: "fromMember",
+        classKey: "edge:hook",
+        classNote: "The left-edge hook; read as `hookJob:discourse`. A hook right after the act word is one too (`yal al …` = `al yal …`), and each opening hook gives its own link in text order, the first covering the second and the rest (`er al …`, `discourse-hooks.md#discourse-placements`)",
+      },
       readsAs: [
         {
           left: "HOOK yal BODY",
@@ -157,7 +163,13 @@ export const grammar = {
         afterJoin: { run: {} },
         afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } },
       },
-      reads: { class: "link", edge: "hookJob:discourse", job: "fromMember", classKey: "hookJob:discourse" },
+      reads: {
+        class: "link",
+        edge: "hookJob:discourse",
+        job: "fromMember",
+        classKey: "hookJob:discourse",
+        classNote: "Ties this sentence to prior talk: add, reword, replace, except. With `-r` it points back to an earlier stretch (`discourse-hooks.md#discourse`)",
+      },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },

@@ -15,7 +15,7 @@ export const grammar = {
       shape: "word",
       summary: "-x on /z/",
       slots: [{ letters: ["z"] }],
-      reads: { class: "label", classKey: "word:plural" },
+      reads: { class: "label", classKey: "word:plural", classNote: "On a verb it is collective (`collectives.md#verbs-v`)" },
       status: "allowed",
       cite: [
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
@@ -109,7 +109,11 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } },
       at: ["afterListJoin"],
       predicate: "classifySharedRole",
-      reads: { class: "link", classKey: "shared:collective" },
+      reads: {
+        class: "link",
+        classKey: "shared:collective",
+        classNote: "The list acts as one. On a `/ɡ/` adjective, the list as one, `isa(ls(..), K)`; no member facts",
+      },
       status: "allowed",
       cite: [
         { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
@@ -127,7 +131,11 @@ export const grammar = {
       shape: "predicate",
       slots: [{ set: "closed.pronoun", root: "awan" }],
       predicate: "buildHeadTerm",
-      reads: { class: "link", classKey: "slot:addressees" },
+      reads: {
+        class: "link",
+        classKey: "slot:addressees",
+        classNote: "Plural *you* (`zawanx`, `awanx` in any role) to each call that names someone it covers (see [links](#links))",
+      },
       status: "allowed",
       cite: [
         { anchor: "collectives.md#addressing-several-people", quote: "Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses." },

@@ -17,7 +17,7 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.mention", root: "egol" }],
       predicate: "markMentions",
-      reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g" },
+      reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g", classNote: "fills a `literal` term" },
       status: "allowed",
       cite: [
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
@@ -61,7 +61,11 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.mention" }],
       predicate: "markMentions",
-      reads: { class: "structure", classKey: "lexReading:mention" },
+      reads: {
+        class: "structure",
+        classKey: "lexReading:mention",
+        classNote: "Fills a `literal` term. A cite `[…]` after the marker spells Ageben, so the term's `content` holds its words read as their own text, as a quote's `readings` are, where they parse as one; a root's bare spelling (`glegol z[odoze]`) and an opaque span have no `content` and are not `unread`",
+      },
       status: "allowed",
       cite: [
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
@@ -85,7 +89,11 @@ export const grammar = {
           { name: "body", rest: true, min: 0 },
         ],
       },
-      reads: { class: "link", classKey: "body:topicMarker" },
+      reads: {
+        class: "link",
+        classKey: "body:topicMarker",
+        classNote: "Sets the topic later pronouns follow; the `topic` link carries the marker's `root` (`ego`), `ending` and `gloss` (`glegol` MENTION, `glegon` NAME.MENTION; `spans-as-words.md#mention`)",
+      },
       status: "allowed",
       cite: [
         { anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." },
@@ -101,6 +109,7 @@ export const grammar = {
       // The mark is lexed with the span (tokens.ts); the trace names it per `family.marks`. Its one rejection, `^@` on
       // `/ɡ/ /v/ /h/ /w/ /th/`, is `nameInstanceSlot`, homed on proper-names.md.
       id: "span.mark.^@",
+      idKey: "wordFamily:writingSpan",
       shape: "word",
       summary: "^@ one thing the span's name applies to",
       status: "allowed",

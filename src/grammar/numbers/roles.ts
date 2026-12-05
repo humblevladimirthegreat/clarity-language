@@ -14,7 +14,11 @@ export const grammar = {
       summary: "number",
       taughtAt: "numbers.md#counts",
       slots: [{}],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: {
+        class: "structure",
+        classKey: "lexReading:number",
+        classNote: "Read by PoS: on `/th/` frame:stance (`number-roles.md#number-as-stance-by-marker`, whole clause); on `/h/` detail:adverb; on `/w/` detail:degree; on a noun a `number` term (rule 7)",
+      },
       status: "allowed",
       cite: [
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
@@ -27,6 +31,7 @@ export const grammar = {
     // ---- the roles (their registry entries, src/grammar/registry.ts) ----
     {
       id: "number.pos.v",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as verb",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.v" }],
@@ -42,6 +47,7 @@ export const grammar = {
     },
     {
       id: "number.pos.y",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as interjection",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.y" }],
@@ -55,6 +61,7 @@ export const grammar = {
     },
     {
       id: "number.pos.x",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as discourse marker",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.x" }],
@@ -69,6 +76,7 @@ export const grammar = {
     },
     {
       id: "number.pos.th",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as stance",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.th" }],
@@ -89,6 +97,7 @@ export const grammar = {
     // ---- the stacked markers (stacked-markers.md) ----
     {
       id: "number.marker.ordinalEnd",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "#- ordinal from the end",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalEnd" }],
@@ -109,6 +118,7 @@ export const grammar = {
     },
     {
       id: "number.marker.negativeLabel",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "#_ negative label",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.negativeLabel" }],
@@ -123,6 +133,7 @@ export const grammar = {
     },
     {
       id: "number.marker.errorBound",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "+- error bound",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.errorBound" }],

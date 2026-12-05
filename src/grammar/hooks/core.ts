@@ -11,7 +11,7 @@ export const grammar = {
       shape: "word",
       summary: "hook",
       slots: [{ kind: "hook" }],
-      reads: { class: "structure", classKey: "wordFamily:hook" },
+      reads: { class: "structure", classKey: "wordFamily:hook", classNote: "Read by its `hookJob`" },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
@@ -67,7 +67,7 @@ export const grammar = {
           { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "structure", classKey: "unit:hook" },
+      reads: { class: "structure", classKey: "unit:hook", classNote: "Read by its `hookJob` row" },
       status: "allowed",
       cite: [{ anchor: "hooks.md#including-am-al", quote: "You've named something, A, and you want to add what English adds with *including B*." }],
       accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
@@ -148,7 +148,11 @@ export const grammar = {
         ],
       },
       predicate: "hookJob",
-      reads: { class: "detail:place", classKey: "hookJob:extraNoun" },
+      reads: {
+        class: "detail:place",
+        classKey: "hookJob:extraNoun",
+        classNote: "On, through, using, near: a landmark for the clause or a hosted landmark; `hooks.md#since` is the time case. Right after a landmark `/b/` it describes that landmark (`extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m`), so it is a detail of the landmark's term, with `values.onLeft`. On `-n` it titles the unit before it together with its landmark (`proper-names.md#titled-phrases`), named by `values.titleLeft`: that unit's role letter, `v` a verb, `g` a predicate, `h` a stance",
+      },
       status: "allowed",
       cite: [
         {
@@ -189,6 +193,7 @@ export const grammar = {
     // form is a range hook too (ranges.md), so each keeps `wordFamily:hook`.
     {
       id: "hook.oel",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "oel toward / through",
       reader: "Range hooks between two same-role words: `through` A, B and all between; `through-excluding` A up to B, B (the end said second) left out; `outside` only what lies beyond the A–B band; `strictly-between` only what lies between; `taking-turns` A through B one after another. `.approx` softens the ends, `.named` names the band, `some.` is one unnamed member. A hook + `b-` right after a landmark always describes that landmark, never a range.",
@@ -200,6 +205,7 @@ export const grammar = {
     },
     {
       id: "hook.oem",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "oem",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oem", job: ["extraNoun"] }],
@@ -218,6 +224,7 @@ export const grammar = {
     },
     {
       id: "hook.ual",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "ual out of / outside",
       reader: "`A | outside | B` between two values is everything beyond the band: `z-two | outside | z-nine` = below 2 or above 9.",
@@ -229,6 +236,7 @@ export const grammar = {
     },
     {
       id: "hook.uam",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "uam",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uam", job: ["extraNoun"] }],
@@ -240,6 +248,7 @@ export const grammar = {
     },
     {
       id: "hook.uol",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "uol against / strictly-between",
       reader: "`A | strictly-between | B` is only what lies between the ends, both ends left out: `z-two | strictly-between | z-nine` = above 2 and below 9.",
@@ -251,6 +260,7 @@ export const grammar = {
     },
     {
       id: "hook.uom",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "uom contrary-to",
       reader: "`[contrary-to | th-…]` = against that one stance (my plan, my wishes). A holder first makes it that person's, as one stance: `[contrary-to | th-CLUES-X | th-plan-itinerary]` = against X's plan, as far as I can tell.",
@@ -262,6 +272,7 @@ export const grammar = {
     },
     {
       id: "hook.uel",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "uel through / through-excluding",
       reader: "`A | through-excluding | B` = from A up to B, the end said second left out: `z-3 | through-excluding | z-5` = 3 up to but not including 5; `z-5 | through-excluding | z-3` leaves 3 out.",
@@ -273,6 +284,7 @@ export const grammar = {
     },
     {
       id: "hook.uem",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "uem by-way-of",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uem", job: ["extraNoun"] }],

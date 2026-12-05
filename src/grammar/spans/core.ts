@@ -20,7 +20,7 @@ export const grammar = {
         scope: "clause",
         positions: [{ name: "span", slot: {}, min: 1, max: 1 }],
       },
-      reads: { class: "structure", classKey: "wordFamily:writingSpan" },
+      reads: { class: "structure", classKey: "wordFamily:writingSpan", classNote: "Read by `unit:writingSpan`" },
       status: "allowed",
       cite: [
         { anchor: "spans.md#writing", quote: "To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words." },
@@ -75,6 +75,7 @@ export const grammar = {
     // that names no page (run-state R1, Fields). It is a frame row, so this row states no `reads`.
     {
       id: "word.reading.unknown",
+      idKey: "lexReading:unknown",
       shape: "word",
       summary: "unclassified root",
       status: "allowed",
@@ -121,7 +122,7 @@ export const grammar = {
       id: "word.family.foreign",
       shape: "word",
       summary: "foreign / opaque payload",
-      reads: { class: "label", classKey: "wordFamily:foreign" },
+      reads: { class: "label", classKey: "wordFamily:foreign", classNote: "A loan or opaque payload: a `literal` term" },
       status: "allowed",
       cite: { anchor: "spans.md#loans", quote: "That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words." },
       accept: ["zazozon d<kimchi> vayebel.", "zazozon d@<Sam> vayebel."],
@@ -266,7 +267,7 @@ export const grammar = {
       order: "text",
       // Never in a pair (interpreter.md, `NEVER_PAIRS` in scope.ts).
       never: true,
-      forms: [{ key: "unit:writingSpan", reach: "nested", anchor: "spans.md#writing" }],
+      forms: [{ key: "unit:writingSpan", reach: "nested", anchor: "spans.md#writing", note: "A cite fills one role; its words are a nested reading that keeps its own act word and frames (`quote-contents.md#quote-acts`, `evidentiality.md#carry-forward`). Loan, opaque and mention spans are `literal` terms (`spans.md#loans`); an aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`) is an `aside` detail whose content is the aside's own readings, a nested reading of kind `aside` that keeps its own act word, a statement when it has none (`spans.md#asides-th`). The span's frame, `literal` term or `aside` detail carries in `values` its `bracket` (`[`, `<`, `(`), its `marks` (`~`, `@`, `^@`), an editorial `close` just inside a cite's or aside's bracket (`#`, `|`; `span-nesting.md#close-forms-complete-editorial-close-all`), its ending and its letter as `pos` (for an aside, what it comments on), and `side: \"gl\"` for a `/ɡ/` span before its noun (`gl(…)`, `gl<…>`; `spans-as-words.md#gl-spans`), absent after it; a span with no readings to hold its words (an opaque reaction `y<…>`, a loan on a describing letter `h<…>`) carries them as `values.payload` on its frame, and a topic span (`x[odoze]`) on its `linker` link (`spans.md#exact-approximate-proper`, `spans.md#pos`, `spans.md#y-spans`)" }],
       boundaryColumn: "outerFrames",
       // A span not on `/th/` carries into a short reply (read-reply.ts `carries`; read from the code, not probed).
       inShortReply: "carried",

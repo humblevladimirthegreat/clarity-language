@@ -28,7 +28,11 @@ export const grammar = {
       id: "overlay.ewem.w",
       shape: "word",
       slots: [{ letters: ["w"], set: "overlay.likeness", root: "ewem" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:w" },
+      reads: {
+        class: "detail:likeness",
+        classKey: "overlay:likeness:w",
+        classNote: "The `/w/` word of a likeness pair (`wewem`, `wewel`); the pair reads as `slot:likeness`",
+      },
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
@@ -50,7 +54,11 @@ export const grammar = {
           { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "detail:likeness", classKey: "slot:likeness" },
+      reads: {
+        class: "detail:likeness",
+        classKey: "slot:likeness",
+        classNote: "A `/w/` likeness pair before an adjective (`wewem bohahal gelazem` *as big as a house*): a detail of the adjective that hosts the `/b/` model. The graded adjective names the scale and claims only the match: `kd(K, w(likeness))`, so a denial of the plain adjective does not clash with it, and in the matcher a plain adjective never fits a graded one (*about as big as a house* never answers *is big*)",
+      },
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "After `wewem`, the adjective names the scale and claims only the match, as a tie does." },
@@ -238,7 +246,11 @@ export const grammar = {
       id: "hookJob.genitive",
       shape: "word",
       slots: [{ kind: "hook", job: ["genitive"] }],
-      reads: { class: "detail:relation", classKey: "hookJob:genitive" },
+      reads: {
+        class: "detail:relation",
+        classKey: "hookJob:genitive",
+        classNote: "`om` + `/b/` on the noun to its left: a detail of that term. The noun's adjectives belong to it (`zodozel gelazem om buwen`), so a hook after them is still that noun's detail, after its adjectives, with `values.onLeft`",
+      },
       status: "allowed",
       cite: [
         { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `/b/` word (call that person B)." },
@@ -255,7 +267,7 @@ export const grammar = {
       rejection: "genitiveHost",
       predicate: "enforceUnitList",
       slots: [{ kind: "hook", job: ["stray"] }],
-      reads: { class: "structure", classKey: "hookJob:stray" },
+      reads: { class: "structure", classKey: "hookJob:stray", classNote: "Rejected by enforce; never reaches a reading" },
       status: "allowed",
       message: "`om` + `/b/` follows the noun B uses",
       cite: [

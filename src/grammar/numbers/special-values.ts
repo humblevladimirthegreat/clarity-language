@@ -10,6 +10,7 @@ export const grammar = {
     // homes span six files ----
     {
       id: "number.exp.landmark",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "digitless exponent e / e-",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.landmark" }],
@@ -25,6 +26,7 @@ export const grammar = {
     },
     {
       id: "number.exp.zero",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "zero × exponent 0e / ±0e-1",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.zero" }],
@@ -35,6 +37,7 @@ export const grammar = {
     },
     {
       id: "number.exp.hyperbole",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "mantissa + digitless exponent (1e)",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.hyperbole" }],
@@ -45,6 +48,7 @@ export const grammar = {
     },
     {
       id: "number.exp.shortfall",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "just-short -e-",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.shortfall" }],

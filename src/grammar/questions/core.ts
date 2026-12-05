@@ -18,7 +18,7 @@ export const grammar = {
       id: "ask.none",
       shape: "predicate",
       predicate: "resolveVisitor",
-      reads: { class: "structure", classKey: "ask:none" },
+      reads: { class: "structure", classKey: "ask:none", classNote: "Not a question" },
       status: "allowed",
       cite: [
         { anchor: "questions.md#question", quote: "Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement." },
@@ -75,7 +75,7 @@ export const grammar = {
       id: "link.answer",
       shape: "predicate",
       predicate: "fillAnswers",
-      reads: { class: "link", classKey: "answer:answer" },
+      reads: { class: "link", classKey: "answer:answer", classNote: "A reply filling a blank" },
       status: "allowed",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "Only the one right after the question fills the blank, whoever says it." },
@@ -102,7 +102,7 @@ export const grammar = {
           { name: "fillers", rest: true, min: 1 },
         ],
       },
-      reads: { class: "structure", classKey: "reading:blankAnswer" },
+      reads: { class: "structure", classKey: "reading:blankAnswer", classNote: "A verbless reply that fills the blank of the question before" },
       status: "allowed",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },

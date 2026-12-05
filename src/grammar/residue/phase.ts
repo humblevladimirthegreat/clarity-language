@@ -13,7 +13,7 @@ export const grammar = {
       // The three forms of `FRAME_KEY_TABLE` (scope.ts): the `/h/` and `/th/` words reach the clause, the `/w/` word its adjective.
       forms: [
         { key: "overlay:phasal:h", reach: "clause", anchor: "already-still-yet.md#stage-of-change" },
-        { key: "overlay:phasal:w", reach: "adjective", anchor: "already-still-yet.md#stage-of-change" },
+        { key: "overlay:phasal:w", reach: "adjective", anchor: "already-still-yet.md#stage-of-change", note: "adjective reach" },
         { key: "overlay:phasal:th", reach: "clause", anchor: "already-still-yet.md#stage-of-change", inShortReply: "dropped" },
       ],
       boundaryColumn: "outerFrames",

@@ -23,7 +23,7 @@ export const grammar = {
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },
-      reads: { class: "link", classKey: "xFamily:pointer" },
+      reads: { class: "link", classKey: "xFamily:pointer", classNote: "Read through `anaphor:pointer`" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
@@ -49,6 +49,7 @@ export const grammar = {
     },
     {
       id: "pointer.scope.u",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "this episode u",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -60,6 +61,7 @@ export const grammar = {
     // ---- the part consonant: the role the person had in the earlier event ----
     {
       id: "pointer.part.z",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the doer",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -73,6 +75,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.d",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the undergoer",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -86,6 +89,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.b",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the extra party",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -100,6 +104,7 @@ export const grammar = {
     // ---- the pointer vowel: which earlier event ----
     {
       id: "pointer.vowel.e",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "same: the latest predicate with that role",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -113,6 +118,7 @@ export const grammar = {
     },
     {
       id: "pointer.vowel.o",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "self: this clause's predicate",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -123,6 +129,7 @@ export const grammar = {
     },
     {
       id: "pointer.vowel.a",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "other: the nearest predicate with someone else in that role",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -136,6 +143,7 @@ export const grammar = {
     },
     {
       id: "pointer.vowel.u",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "unsaid: the latest predicate that left that role unsaid",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -150,6 +158,7 @@ export const grammar = {
     // ---- the endings: a new one (`-l`) and a share (`-m`) ----
     {
       id: "pointer.new",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "-l a new one of the participant's kind",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["l"] }],
@@ -170,6 +179,7 @@ export const grammar = {
     },
     {
       id: "pointer.share",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "-m the participant's part in the event",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["m"] }],

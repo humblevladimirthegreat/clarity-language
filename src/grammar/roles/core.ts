@@ -26,6 +26,7 @@ export const grammar = {
     // `role.scope.a`, `.e` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
     {
       id: "role.part.z",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "agent z",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -36,6 +37,7 @@ export const grammar = {
     },
     {
       id: "role.part.d",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "patient d",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -46,6 +48,7 @@ export const grammar = {
     },
     {
       id: "role.part.b",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "recipient b",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -60,6 +63,7 @@ export const grammar = {
     },
     {
       id: "role.scope.u",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "this episode u",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -74,6 +78,7 @@ export const grammar = {
     },
     {
       id: "role.scope.o",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "practiced role o",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -87,6 +92,7 @@ export const grammar = {
     // The bound reading, `resolve.role.bound` (class `anaphor:role`), is pronouns/resume.ts's row.
     {
       id: "role.instance",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "-r this instance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["r"] }],

@@ -10,6 +10,7 @@ export const grammar = {
     // or its ending, so these are plain rows, one per id, each naming its member of the sake feature set.
     {
       id: "sake.stance.e",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "prescription the",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.e" }],
@@ -24,6 +25,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.e.l",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "invited prescription",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.l" }],
@@ -37,6 +39,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.e.m",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "unasked prescription",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.m" }],
@@ -50,6 +53,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.e.r",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "tryout prescription",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.r" }],
@@ -65,6 +69,7 @@ export const grammar = {
     // ---- the motive stance `o` and its time horizon endings: trace only, as above ----
     {
       id: "sake.stance.o",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "motive tho",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.o" }],
@@ -78,6 +83,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.o.l",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -l",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.l" }],
@@ -91,6 +97,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.o.m",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -m",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.m" }],
@@ -103,6 +110,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.o.r",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.r" }],

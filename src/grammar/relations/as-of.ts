@@ -70,7 +70,7 @@ export const grammar = {
       id: "overlay.enam.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "enam" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
         { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
@@ -175,7 +175,7 @@ export const grammar = {
       id: "overlay.unom.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "unom" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
       accept: ["zazozon hunom bl_#22,7 vehohel al bohahal."],

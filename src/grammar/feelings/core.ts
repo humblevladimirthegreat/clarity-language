@@ -10,6 +10,7 @@ export const grammar = {
     // mid-word ending fire the sakes family's rows (`sake.stance.*`, `sake.ending.*`). ----
     {
       id: "sake.emotion",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "emotion tail (urge vowel + duration ending)",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],

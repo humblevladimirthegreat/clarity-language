@@ -200,6 +200,7 @@ export const grammar = {
     // ---- hooked joins (hooked-joins.md) ----
     {
       id: "word.hookedJoin",
+      idKey: "word:hookedJoin",
       shape: "word",
       summary: "hooked join: role letter + hook + x + join, bounded by the bl- landmark after it",
       reader: "`z-HOOK-x-JOIN | bl-LANDMARK` is one join whose set is bounded by the landmark: the members that stand in that hook's relation to it, not where the event happens. `[z-at-x-everything | bl-house] | v-sleep` = everyone at the house sleeps; `[z-near-x-everything | bl-speaker]` = everyone here; `[d-for-x-wh | bl-speaker]` under a question = what is there for me?; `[z-against-x-everything | bl-speaker]` = everyone against me. Items before it are the whole list within that set: `[z-X | z-at-x-and | bl-house]` = of everyone at the house, only X. `.open` on the join = as far as I know. A point-back hook (`thero`, `from.there`, `on.it`) has no `bl-` word: the landmark is the place already named (`z-there-x-everything` = everyone there). On `h-` it bounds a time word: `[h-from-x-never | bl-storm]` = never since the storm, `[h-toward-x-always | bl-…]` = always, until …, `[h-near-x-always | bl-…]` = always around the time of …, `[h-in-x-always | bl-…]` = always, during …; `h-since.then-x-never` = never since then; with `bl-that-clause` the next sentence names the time.",
@@ -235,7 +236,11 @@ export const grammar = {
       summary: "a hooked join's bl- landmark",
       slots: [{ letters: ["z", "d", "b", "h"], seam: "lx" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
-      reads: { class: "detail:bound", classKey: "word:hookedJoin" },
+      reads: {
+        class: "detail:bound",
+        classKey: "word:hookedJoin",
+        classNote: "\"the hook now says which members count: the ones that stand in that relation to the landmark\": the list term's `bound`, or the blank's detail",
+      },
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
@@ -320,7 +325,7 @@ export const grammar = {
       summary: "a hooked join's point-back binds the landmark already in play",
       reach: "antecedent",
       slots: [{ seam: "rx" }],
-      reads: { class: "link", classKey: "anaphor:landmark" },
+      reads: { class: "link", classKey: "anaphor:landmark", classNote: "A hooked join's landmark pointing back" },
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m` zone, or its `-r` point back" },

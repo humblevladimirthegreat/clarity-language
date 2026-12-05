@@ -228,7 +228,7 @@ export const grammar = {
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
       },
       underForce: { anchor: "holder.md#what-the-holder-covers", quote: "the sentence is still your turn" },
-      forms: [{ key: "xFamily:holder", reach: "clause", anchor: "holder.md#naming-a-holder" }],
+      forms: [{ key: "xFamily:holder", reach: "clause", anchor: "holder.md#naming-a-holder", note: "Fixed by word shape: the seam sits on its stance; `party` is the holder, marked `named` on `-n` / `-ln` as the same name in a role is, and on `-r` (\"someone already named\", read as the name it resumes). The topic pronoun is a pronoun with the topic it is bound to as its antecedent (`topic.md#topic-pronoun`); the listener is the listener term, as `zawan` is in a role" }],
       boundaryColumn: "holder",
       boundaryCells: [
         { nested: "member", verdict: "blocks", cite: { anchor: "joins.md#clause-joins" } },

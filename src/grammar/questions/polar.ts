@@ -20,7 +20,7 @@ export const grammar = {
           { name: "body", rest: true, min: 0 },
         ],
       },
-      reads: { class: "link", classKey: "edge:polar" },
+      reads: { class: "link", classKey: "edge:polar", classNote: "Replies to the yes / no question before it; a body after it is the answer" },
       status: "allowed",
       cite: [
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },
@@ -51,6 +51,7 @@ export const grammar = {
     {
       // `starter`: the series `ae`, `ao`, `uo`.
       id: "polar.starter",
+      idKey: "edge:polar",
       shape: "word",
       summary: "yaol yes / yuol no / yael sure",
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS", root: "starter" }],
@@ -67,6 +68,7 @@ export const grammar = {
     {
       // `fuller`: the series `ue`, `ua`, `oe`.
       id: "polar.fuller",
+      idKey: "edge:polar",
       shape: "word",
       summary: "yuel / yual / yoel",
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS", root: "fuller" }],

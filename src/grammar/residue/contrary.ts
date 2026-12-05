@@ -64,6 +64,7 @@ export const grammar = {
     // against is the holder's. The solver writes `against(E, plan(H))`; a holder on the zone's own channel is the zone row.
     {
       id: "sentence.hUnitRule.Held",
+      idKey: "hookJob:zone",
       shape: "placement",
       summary: "WANT, PLAN, or DECISION after a holder zone of uom: the holder's intention the event goes against",
       slots: [{ letters: ["th"] }],
@@ -132,7 +133,7 @@ export const grammar = {
       order: "text",
       remark: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["ability", "phase", "residue", "occasion"] }],
-      forms: [{ key: "hookJob:zone", reach: "clause", anchor: "contrary-to.md#contrary-to-stance" }],
+      forms: [{ key: "hookJob:zone", reach: "clause", anchor: "contrary-to.md#contrary-to-stance", note: "`uom` + the stance it holds as the opposing zone; that stance is the frame's `content`, not a frame on the claim. A holder word there (`contrary-to.md#contrary-to-holder`) gives the holder frame with its `party`, and its host stance, with that stance's own gloss, in the holder's `inner`: no word-shape order is kept inside the zone, so the host nests (rule 2)" }],
       boundaryColumn: "outerFrames",
       // The frame's word is the hook `uom`, not a `/th/` word, so a short reply keeps it (read-reply.ts `carries`; read
       // from the code, not probed).

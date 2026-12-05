@@ -13,7 +13,7 @@ export const grammar = {
       shape: "word",
       summary: "stand-in (darl / barl / …)",
       slots: [{ endings: ["rl", "rm"] }],
-      reads: { class: "link", classKey: "lexReading:standIn" },
+      reads: { class: "link", classKey: "lexReading:standIn", classNote: "The slot a dependent fills; the dependent is a nested reading" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
@@ -41,7 +41,7 @@ export const grammar = {
       shape: "word",
       summary: "-rl stand-in",
       slots: [{ endings: ["rl"] }],
-      reads: { class: "link", classKey: "ending:rl" },
+      reads: { class: "link", classKey: "ending:rl", classNote: "Stand-in for the dependent that follows" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
@@ -94,7 +94,7 @@ export const grammar = {
         scope: "clause",
         positions: [{ name: "standIn", slot: { endings: ["rl", "rm", "rn"] }, min: 1, max: 1 }],
       },
-      reads: { class: "structure", classKey: "slot:dependent" },
+      reads: { class: "structure", classKey: "slot:dependent", classNote: "`Clause.dependent`: a nested reading in the stand-in's term" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },

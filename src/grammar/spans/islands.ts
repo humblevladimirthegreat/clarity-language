@@ -18,7 +18,7 @@ export const grammar = {
       id: "sentence.unit.islandUnit",
       shape: "placement",
       summary: "scope island",
-      reads: { class: "structure", classKey: "unit:island" },
+      reads: { class: "structure", classKey: "unit:island", classNote: "Nests: a stance inside frames that chunk only (rule 2)" },
       status: "allowed",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "Put that part in braces **`{ … }`**, with the word that applies to it inside." },

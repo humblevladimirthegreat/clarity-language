@@ -10,6 +10,7 @@ export const grammar = {
     // (restrictors/core.ts). ----
     {
       id: "restrictor.ranked",
+      idKey: "lexReading:restrictor",
       shape: "word",
       summary: "ranked restrictor",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "ranked" }],

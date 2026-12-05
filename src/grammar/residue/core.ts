@@ -112,9 +112,9 @@ export const grammar = {
       // The `/w/` forms are taught on universality.md (a mood on one adjective).
       forms: [
         { key: "overlay:residue:h", reach: "clause", anchor: "residue-and-former.md#residue" },
-        { key: "overlay:residue:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+        { key: "overlay:residue:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", note: "adjective reach" },
         { key: "overlay:former_climate:h", reach: "clause", anchor: "residue-and-former.md#former-climate" },
-        { key: "overlay:former_climate:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+        { key: "overlay:former_climate:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
       // An `/h/` word, so a short reply keeps it (read-reply.ts `carries`).
@@ -134,7 +134,7 @@ export const grammar = {
       forms: [
         { key: "overlay:notional:th", reach: "clause", anchor: "notional.md#notional-as-if-framing" },
         // A `/w/` word is no `/th/` word, so a short reply keeps it.
-        { key: "overlay:notional:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", inShortReply: "carried" },
+        { key: "overlay:notional:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", inShortReply: "carried", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
       // The supposition carries to later claims with no channel (carry.ts), and a NOTIONAL question asks inside it.

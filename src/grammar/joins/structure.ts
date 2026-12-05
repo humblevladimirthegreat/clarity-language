@@ -15,7 +15,7 @@ export const grammar = {
       id: "overlay.ubam.w",
       shape: "word",
       slots: [{ letters: ["w"], set: "overlay.pairing", root: "ubam" }],
-      reads: { class: "link", classKey: "overlay:pairing:w" },
+      reads: { class: "link", classKey: "overlay:pairing:w", classNote: "*Respectively*: pairs two lists' members by position" },
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#respectively", quote: "put **`wubam`** right before the join word of one of the two lists" },
@@ -41,6 +41,7 @@ export const grammar = {
     },
     {
       id: "sentence.vJoinClose.W",
+      idKey: "wordFamily:joinMarker",
       shape: "placement",
       summary: "respectively /w/ before a verb join word",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
@@ -60,6 +61,7 @@ export const grammar = {
     },
     {
       id: "sentence.gJoinClose.W",
+      idKey: "wordFamily:joinMarker",
       shape: "placement",
       summary: "respectively /w/ before an adjective join word",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
@@ -154,6 +156,7 @@ export const grammar = {
     // phrases in one role); its status row is `reserved.listHookNotLast` (hooks/in-clause.ts).
     {
       id: "sentence.npCoordPart.itemHook",
+      idKey: "unit:hook",
       shape: "placement",
       summary: "hook on the last join item, before the join word",
       slots: [{ kind: "hook" }],
@@ -180,6 +183,7 @@ export const grammar = {
     },
     {
       id: "sentence.npCoordPart.itemHookBound",
+      idKey: "unit:hook",
       shape: "placement",
       summary: "/b/ of a hook on the last join item",
       slots: [{ letters: ["b"] }],
@@ -207,7 +211,11 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } },
       at: ["afterListJoin"],
       predicate: "classifySharedRole",
-      reads: { class: "link", classKey: "shared:distribute" },
+      reads: {
+        class: "link",
+        classKey: "shared:distribute",
+        classNote: "SHARED describes each member. A hook right after a noun list's join word (\"is SHARED, like an adjective there: it belongs to every item\") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details; the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member",
+      },
       status: "allowed",
       cite: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them." },
@@ -223,7 +231,11 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.SCALE_SERIES" } },
       at: ["afterListJoin"],
       predicate: "classifySharedRole",
-      reads: { class: "link", classKey: "shared:scale" },
+      reads: {
+        class: "link",
+        classKey: "shared:scale",
+        classNote: "A shared scale word after the join; one item before `o`: the superlative, `most(S, A)`, or with an ordinal on `/w/` a place, `place(S, A, N)` (D22)",
+      },
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on." },
       accept: ["zodozel zogozel zol garolem.", "zodozel zogozel zuol garolem.", "zodozel zogozel zaol garolem."],
@@ -237,7 +249,11 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "oe" } },
       at: ["afterListJoin"],
       predicate: "classifySharedRole",
-      reads: { class: "link", classKey: "shared:equative" },
+      reads: {
+        class: "link",
+        classKey: "shared:equative",
+        classNote: "A tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17)",
+      },
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With the tie `zoel`, `zodozel zogozel zoel garolem.` is *the dog is as heavy as the cat*." },
       accept: ["zodozel zogozel zoel garolem."],
@@ -262,7 +278,7 @@ export const grammar = {
       id: "joinSeries.ao",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ao" }],
-      reads: { class: "structure", classKey: "joinSeries:ao" },
+      reads: { class: "structure", classKey: "joinSeries:ao", classNote: "A list term, in order" },
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#route-ao", quote: "write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner." },
@@ -304,7 +320,7 @@ export const grammar = {
       id: "joinSeries.ae",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ae" }],
-      reads: { class: "structure", classKey: "joinSeries:ae" },
+      reads: { class: "structure", classKey: "joinSeries:ae", classNote: "A list term" },
       status: "allowed",
       cite: [
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Closed `zael` says the item is enough, and open `zaem` says *at least* that item" },
@@ -318,7 +334,11 @@ export const grammar = {
       id: "joinSeries.oe",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "oe" }],
-      reads: { class: "structure", classKey: "joinSeries:oe" },
+      reads: {
+        class: "structure",
+        classKey: "joinSeries:oe",
+        classNote: "A list term; with a shared scale a tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17)",
+      },
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#rank-joins", quote: "use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**)" },

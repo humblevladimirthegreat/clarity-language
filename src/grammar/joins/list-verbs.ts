@@ -16,7 +16,11 @@ export const grammar = {
       shape: "word",
       summary: "list verb",
       slots: [{ letters: ["v"], endings: ["n"], set: "overlay.listVerb" }],
-      reads: { class: "structure", classKey: "lexReading:listVerb" },
+      reads: {
+        class: "structure",
+        classKey: "lexReading:listVerb",
+        classNote: "A verb whose act is a join move (*includes*, *chooses*): fills `claim.verb`, a `thing` term whose `values.gloss` is the move's gloss (`includes`, `picks`) and which is not `named`, since on these verbs `-n` does not mark a name; its `/d/` is the list",
+      },
       status: "allowed",
       cite: [
         { anchor: "list-verbs.md#list-verbs", quote: "Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n`" },
@@ -45,7 +49,7 @@ export const grammar = {
       slots: [{ letters: ["v"], set: "overlay.listVerb" }],
       eachMember: true,
       memberId: "overlay.{member}.v",
-      reads: { class: "structure", classKey: "overlay:list_verb:v" },
+      reads: { class: "structure", classKey: "overlay:list_verb:v", classNote: "as `lexReading:listVerb`" },
       status: "allowed",
       cite: [
         { anchor: "list-verbs.md#list-verbs", quote: "The four single vowels are the four join vowels, and the cues below read each as a move" },

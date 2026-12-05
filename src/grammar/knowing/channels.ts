@@ -123,7 +123,7 @@ export const grammar = {
       shape: "predicate",
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
       predicate: "hostedTerm",
-      reads: { class: "link", classKey: "slot:grounds" },
+      reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
       status: "allowed",
       cite: [
         { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds" },

@@ -38,6 +38,7 @@ export const grammar = {
     // A trace mark of `numberFeatures` (construction-trace.ts) on a digit group with percent; the parser runs nothing.
     {
       id: "number.percent",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "percent / percentage points",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "percent" }],

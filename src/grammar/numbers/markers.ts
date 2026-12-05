@@ -10,6 +10,7 @@ export const grammar = {
     // in no slot field (the run-state file's Fields); the slot names the parser set's member ----
     {
       id: "number.marker.scalarNeg",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "- negative",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarNeg" }],
@@ -23,6 +24,7 @@ export const grammar = {
     },
     {
       id: "number.code",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "code with letters",
       reader: "A `_` code may hold letters as well as digits, read as the letters themselves: `_b12` = B12, `_4b` = 4B, `_v16` = F-16 (Ageben `v`, `b`, `d`, `g`, `z` stand for English f, p, t, k, s). With `@` (`.named`) and only letters it is usually a title's initials (`@_nl` = the NL, short for a long two-root title).",
@@ -37,6 +39,7 @@ export const grammar = {
     },
     {
       id: "number.writingMark.~",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "~ = -m in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.~" }],
@@ -54,6 +57,7 @@ export const grammar = {
     },
     {
       id: "number.writingMark.@",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "@ = -n in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.@" }],
@@ -64,6 +68,7 @@ export const grammar = {
     },
     {
       id: "number.writingMark.=",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "= = -r in writing",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "writingMark.=" }],

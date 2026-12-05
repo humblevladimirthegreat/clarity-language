@@ -13,7 +13,7 @@ export const grammar = {
       id: "word.family.tag",
       shape: "word",
       summary: "tag pronoun (role letter + w + tag vowel)",
-      reads: { class: "link", classKey: "wordFamily:tag" },
+      reads: { class: "link", classKey: "wordFamily:tag", classNote: "Assigns a tag, or recalls one through `anaphor:tag`" },
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
@@ -52,7 +52,7 @@ export const grammar = {
           { name: "tag", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "link", classKey: "slot:tag" },
+      reads: { class: "link", classKey: "slot:tag", classNote: "After a `zual` / `zuam` / `zul` fence it binds (`universals-domains.md#bound-tags`)" },
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },

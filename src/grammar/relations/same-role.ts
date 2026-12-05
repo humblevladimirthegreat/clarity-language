@@ -20,7 +20,7 @@ export const grammar = {
           { name: "blank", min: 1, max: 1 },
         ],
       },
-      reads: { class: "detail:time", classKey: "lexReading:sameRole" },
+      reads: { class: "detail:time", classKey: "lexReading:sameRole", classNote: "`A CITE B`: before, after, while, like between two phrases of one role" },
       status: "allowed",
       cite: [
         { anchor: "same-role-words.md#before-and-after", quote: "To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first." },
@@ -72,6 +72,7 @@ export const grammar = {
     // dependents/hinges.ts state with their own anchors; so no `classKey` here.
     {
       id: "overlay.abam.cite",
+      idKey: "overlay:clause_hinge:*:before",
       shape: "word",
       slots: [{ set: "overlay.clauseHinge", root: "abam" }],
       reads: { class: "detail:time" },
@@ -82,6 +83,7 @@ export const grammar = {
     },
     {
       id: "overlay.abal.cite",
+      idKey: "overlay:clause_hinge:*:before",
       shape: "word",
       slots: [{ set: "overlay.clauseHinge", root: "abal" }],
       reads: { class: "detail:time" },
@@ -92,6 +94,7 @@ export const grammar = {
     },
     {
       id: "overlay.alam.cite",
+      idKey: "overlay:clause_hinge:*:after",
       shape: "word",
       slots: [{ set: "overlay.clauseHinge", root: "alam" }],
       reads: { class: "detail:time" },
@@ -102,6 +105,7 @@ export const grammar = {
     },
     {
       id: "overlay.alal.cite",
+      idKey: "overlay:clause_hinge:*:after",
       shape: "word",
       slots: [{ set: "overlay.clauseHinge", root: "alal" }],
       reads: { class: "detail:time" },
@@ -112,6 +116,7 @@ export const grammar = {
     },
     {
       id: "overlay.erom.cite",
+      idKey: "overlay:clause_hinge:*:while",
       shape: "word",
       slots: [{ set: "overlay.clauseHinge", root: "erom" }],
       reads: { class: "detail:time" },
@@ -122,6 +127,7 @@ export const grammar = {
     },
     {
       id: "overlay.erol.cite",
+      idKey: "overlay:clause_hinge:*:while",
       shape: "word",
       slots: [{ set: "overlay.clauseHinge", root: "erol" }],
       reads: { class: "detail:time" },
@@ -134,7 +140,7 @@ export const grammar = {
       id: "overlay.ewem.cite",
       shape: "word",
       slots: [{ set: "overlay.likeness", root: "ewem" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:cite" },
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:cite", classNote: "same-role words" },
       status: "allowed",
       cite: { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
       accept: ["zazozon ewem zahelan vowurol.", "yel zar vowurol. zazozon ewem zahelan."],

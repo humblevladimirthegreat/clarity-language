@@ -18,7 +18,14 @@ export const grammar = {
       summary: "join-relation on /ɡ/",
       slots: [{ letters: ["g"], endings: ["n"], set: "overlay.joinRelation" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
-      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "lexReading:joinRelation", attaches: "noun" },
+      reads: {
+        class: "detail:relation",
+        edge: "lexReading:joinRelation",
+        job: "fromMember",
+        classKey: "lexReading:joinRelation",
+        attaches: "noun",
+        classNote: "*with*, *without*, *prioritizing* + `/b/`",
+      },
       compare: "bySpelling",
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
@@ -109,6 +116,7 @@ export const grammar = {
     // ---- a phrase join filling the hosted /b/ slot ----
     {
       id: "sentence.hUnitRule.boundJoinTail",
+      idKey: "slot:boundJoin",
       shape: "placement",
       summary: "hosted /b/ slot filled by a join",
       taughtAt: "join-relations.md#join-relations",
@@ -137,6 +145,7 @@ export const grammar = {
     },
     {
       id: "sentence.gPackage.boundJoinTail",
+      idKey: "slot:boundJoin",
       shape: "placement",
       summary: "hosted /b/ slot on /ɡ/ filled by a join",
       taughtAt: "join-relations.md#join-relations",
@@ -161,6 +170,7 @@ export const grammar = {
     },
     {
       id: "sentence.boundJoinTail.B",
+      idKey: "slot:boundJoin",
       shape: "placement",
       summary: "later member of a hosted /b/ join",
       taughtAt: "join-relations.md#join-relations",
@@ -173,6 +183,7 @@ export const grammar = {
     },
     {
       id: "sentence.boundJoinTail.JoinB",
+      idKey: "slot:boundJoin",
       shape: "placement",
       summary: "join word closing a hosted /b/ slot",
       taughtAt: "join-relations.md#join-relations",

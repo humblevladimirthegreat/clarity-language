@@ -17,9 +17,9 @@ export const grammar = {
       members: [{ id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" }],
       // The three forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
-        { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude" },
-        { key: "edge:interjection", reach: "clause", anchor: "speech-moves.md#interjections-reactions" },
-        { key: "edge:tone", reach: "clause", anchor: "tone-marks.md#showing-your-tone" },
+        { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude", note: "**Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, \"Any feeling root works the same way\", `feelings.md#speaker-attitude`) and speech manner (`speech-manner.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id yet: today it reads as `lexReading:ordinary`" },
+        { key: "edge:interjection", reach: "clause", anchor: "speech-moves.md#interjections-reactions", note: "A reaction" },
+        { key: "edge:tone", reach: "clause", anchor: "tone-marks.md#showing-your-tone", note: "Voice only, never the act. Reach by `tone.scope.*` (the resolve stage's `ToneRecord`): a word or span tone is a frame on that word's term, detail or frame (its `inner`); an island tone, on the island's reading; a free-standing tone at the start of its sentence (`ToneRecord.initial`), a whole-clause frame of the clause its first colored body word sits in, placed just before that word; a free-standing tone later in the sentence, a frame on each word it colors (up to the period or the next free-standing mark), with no clause reach. No word carries a tone: its frame's `words` is empty, and `values` hold `mark`, `names` and `scope`" },
       ],
       // A free-standing tone mark crosses by the `tone` column instead (scope.ts `copied`: `frame.tone`).
       boundaryColumn: "outerFrames",
@@ -39,7 +39,11 @@ export const grammar = {
       reader: "After a feeling with the urge STAYING, HELD, or UNPLACED, a `bl-` word says whose stake it is: the payoff is that person's, and the feeling is still the speaker's. `th-autonomy-unmet-irreversible-STAYING-LINGERING | bl-X` = X lost their say for good, and I'm sitting with that.",
       predicate: "addFeelingHost",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
-      reads: { class: "structure", classKey: "reading:feelingStake" },
+      reads: {
+        class: "structure",
+        classKey: "reading:feelingStake",
+        classNote: "No frame of its own: the `bl-` is the `party` of the feeling word's sake frame (`lexReading:sake`), \"the need is theirs, and the feeling is yours\"",
+      },
       status: "allowed",
       cite: [
         { anchor: "feelings.md#feeling-whose-stake", quote: "After the three urges with no landmark, `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours." },
@@ -59,7 +63,11 @@ export const grammar = {
       taughtAt: "how-you-feel.md#urge-landmark",
       predicate: "addFeelingHost",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
-      reads: { class: "structure", classKey: "reading:feelingLandmark" },
+      reads: {
+        class: "structure",
+        classKey: "reading:feelingLandmark",
+        classNote: "The `bl-` is the urge's landmark, the `hosted` term of the feeling word's sake frame (`lexReading:sake`), not its `party` (`thewathumum blalazun.`, how-you-feel.md#urge-landmark)",
+      },
       status: "allowed",
       cite: [
         { anchor: "feelings.md#feeling-whose-stake", quote: "After the other seven urges it is the landmark, so it cannot also name whose stake it is." },

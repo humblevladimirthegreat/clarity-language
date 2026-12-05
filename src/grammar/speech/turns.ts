@@ -166,7 +166,11 @@ export const grammar = {
       shape: "predicate",
       slots: [{ set: "closed.pronoun", root: "awan" }],
       predicate: "buildHeadTerm",
-      reads: { class: "link", classKey: "slot:listener" },
+      reads: {
+        class: "link",
+        classKey: "slot:listener",
+        classNote: "Singular *you* (`zawan`, `awa` on `-n` in any role) to the call that settles who it is (see [links](#links))",
+      },
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "After a call, `zawan` (*you*) is the one you called, until you call someone else or someone says goodbye." },
@@ -362,7 +366,11 @@ export const grammar = {
           { name: "body", rest: true, min: 1 },
         ],
       },
-      reads: { class: "link", classKey: "unit:linker" },
+      reads: {
+        class: "link",
+        classKey: "unit:linker",
+        classNote: "Points back to the one sentence before the period. A sentence-initial `xan` or `xun` sits here too and reads as `xevewom`, clearing the topic; `xun` also wraps its clause's verb in the denial `vul` gives, as in a clause join (`read-clauses.ts`, `sentence-linkers.md#continue-x`). On any other `/x/` word, a topic word or agenda number (`topic.md#topic`): links nothing to the claim",
+      },
       status: "allowed",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },

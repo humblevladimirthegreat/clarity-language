@@ -8,6 +8,7 @@ export const grammar = {
     // ---- acting as: a participant's role compound on `/h/` (the `z d b` limit is `roleCompoundSlot`, roles/core.ts) ----
     {
       id: "role.actingAs",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "slot-part role compound on /h/: the role the act is done in",
       slots: [{ letters: ["h"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -22,6 +23,7 @@ export const grammar = {
     // ---- the content parts on a role compound (`v` has none: the event noun is the stem) ----
     {
       id: "role.part.h",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "manner h",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -35,6 +37,7 @@ export const grammar = {
     },
     {
       id: "role.part.g",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "state g",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -48,6 +51,7 @@ export const grammar = {
     },
     {
       id: "role.part.th",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "stance th",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -61,6 +65,7 @@ export const grammar = {
     },
     {
       id: "role.part.w",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "extent w",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -74,6 +79,7 @@ export const grammar = {
     },
     {
       id: "role.part.y",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "speech move y",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -87,6 +93,7 @@ export const grammar = {
     },
     {
       id: "role.part.x",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "outcome x",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -101,6 +108,7 @@ export const grammar = {
     // ---- the content parts on a role pointer: the latest matching event (what each reads is `bindContentPointer`, resolve.ts) ----
     {
       id: "pointer.part.h",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the manner",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -114,6 +122,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.g",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the resulting state",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -127,6 +136,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.th",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the stance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -140,6 +150,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.w",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the extent",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -153,6 +164,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.y",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the speech move",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -166,6 +178,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.x",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the outcome",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
@@ -179,6 +192,7 @@ export const grammar = {
     },
     {
       id: "pointer.part.v",
+      idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the event",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],

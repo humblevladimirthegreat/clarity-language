@@ -32,7 +32,7 @@ export const grammar = {
       summary: "-r binds an earlier content word",
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:content" },
+      reads: { class: "link", classKey: "anaphor:content", classNote: "Whole-stem resume" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -101,7 +101,7 @@ export const grammar = {
       taughtAt: "number-markers.md#number-endings",
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:number" },
+      reads: { class: "link", classKey: "anaphor:number", classNote: "A number resumed with `-r`" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -118,7 +118,7 @@ export const grammar = {
       taughtAt: "roles.md#role-compounds",
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "anaphor:role" },
+      reads: { class: "link", classKey: "anaphor:role", classNote: "Resume by role compound" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
