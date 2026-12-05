@@ -133,8 +133,8 @@ export const grammar = {
       reject: ["ur bazozon zalazun vezuvel.", "zazozon vowurol ar bohahal.", "zazozon ur bazozon vowurol.", "xahom ur bazozon zalazun vezuvel.", "zazozon vowurol xam ur bazozon zalazun vezuvel."],
     },
     // A stacked hook on `-r` that is not a range hook (only `ae` is left), right after a phrase, with no verb before it
-    // and a verb after it. "Right after a phrase" is a predicate no field holds (the previous unit is not a hook or a
-    // linker); `beforeVerb` has no site yet. In a clause with no verb, the predicate stands for the verb.
+    // and a verb after it. The `beforeVerb` site (enforce-structure.ts) finds the verb test, with the predicate standing
+    // for the verb in a clause with no verb; *right after a phrase* is the `atOnly` condition on the word before.
     {
       id: "stackedPointBackBeforeVerb",
       shape: "placement",

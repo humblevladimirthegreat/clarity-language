@@ -172,7 +172,7 @@ export const grammar = {
       ],
     },
     // Reserved (unassigned-reserved.md, Joins): `-r` on a two-vowel join on `z d b v x g h` (`parser.STACKED_JOIN_R_POS`,
-    // `enforceStackedJoinR`, enforce-word.ts), and on `/th/` outside a question (`pushGap`, resolve.ts). No slot field says
+    // run by `enforceWord`, enforce-word.ts), and on `/th/` outside a question (`pushGap`, resolve.ts). No slot field says
     // *not in a set* (the slots list the six two-vowel series) or *under a question*, so the slots list only the
     // `z d b v x g h` half; the `/th/` half stays code in `pushGap` (the `/th/` fill-asks are accept witnesses).
     {

@@ -347,8 +347,8 @@ export const grammar = {
     },
     // ---- a clause (hooked-joins.md#hooked-joins-clause) ----
     {
-      // Two sites today (enforce-structure.ts: the landmark is a stand-in and the join is not /h/; enforceLocks: a `bl-`
-      // stand-in after a hooked join that took no host): one row.
+      // One row, run by two sites through `enforceAfterRow` (enforce-structure.ts: the landmark is a stand-in and the
+      // join is not /h/; enforceLocks: a `bl-` stand-in after a hooked join that took no host).
       id: "hookedJoinClause",
       shape: "partner",
       rejection: "hookedJoinClause",

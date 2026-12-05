@@ -102,7 +102,8 @@ export const grammar = {
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. Only `ul` + a
     // stand-in of series `a` (`barl`) has a reading: the partner's `except` names that pair. The zone hook `uom` with a
-    // stance after it is the site's case, not this row's (`enforceHookStandIn`, enforce-structure.ts).
+    // stance after it is the site's case, not this row's: `enforceUnitList` (enforce-structure.ts) runs the row only on a
+    // hook with no zone.
     {
       id: "hookStandIn",
       shape: "partner",
