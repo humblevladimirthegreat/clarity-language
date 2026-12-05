@@ -26,6 +26,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 - Never link to a page under `docs/proposals/` or `docs/plans/`; name it by filename in backticks.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`. When a result says *Output too large … saved to*, grep or slice that file. List a long file's headings with `npm run -s outline -- <file>` and read ranges.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`, `--exclude='*.test.ts'`) and check that a path glob matches before you use it.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s); if it still fails, stop and report it.
 
 ## Scope

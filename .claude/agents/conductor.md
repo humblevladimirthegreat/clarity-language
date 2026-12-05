@@ -23,6 +23,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 - A parser change ships with its grammar edit: a unit that changes what the parser accepts, rejects, or how it reads a form also edits the owning grammar page (plus `unassigned-reserved.md` for a newly rejected spelling), and classifies any new construction in the classification table of `docs/meta/interpreter.md`, in the same change.
 - Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first. When the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` (one call; don't grep for it) and take the file the unit's task names.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`, `--exclude='*.test.ts'`) and check that a path glob matches before you use it.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s); if it still fails, stop and report it.
 
 ## Workers
