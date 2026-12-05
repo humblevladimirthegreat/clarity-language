@@ -881,6 +881,22 @@ export function queueLogPath(name: string, root = REPO_ROOT): string {
   return join(root, tmpRel("logs", "queue", `${name}.log`));
 }
 
+const STAMP_PARTS = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZoneName: "shortGeneric",
+});
+
+/** A log line's time stamp in the machine's local time zone, to the minute, with the zone's generic code: 2026-12-05 10:34 ET. */
+export function logStamp(at = new Date()): string {
+  const part = Object.fromEntries(STAMP_PARTS.formatToParts(at).map((p) => [p.type, p.value]));
+  return `${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute} ${part.timeZoneName}`;
+}
+
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -1030,7 +1046,7 @@ async function main(): Promise<void> {
       process.stdout.write(text);
       out.write(text);
     };
-    out.write(`\n${new Date().toISOString().slice(0, 16)} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
+    out.write(`\n${logStamp()} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
     const logLine = `run-queue: log ${relative(REPO_ROOT, log)}\n`;
     let child: ChildProcess | null = null;
     // Ctrl-C reaches the child through the terminal's process group, so this process only waits; a SIGTERM sent here is passed on.
@@ -1056,7 +1072,7 @@ async function main(): Promise<void> {
         c.on("close", (exit, signal) => done(exit ?? (signal ? 128 + (osConstants.signals[signal] ?? 0) : 1)));
       });
       if (code !== RELOAD_EXIT) break;
-      emit(`${new Date().toISOString().slice(0, 16)} run-queue: ${name} reloading: starting the queue again on the current code\n`);
+      emit(`${logStamp()} run-queue: ${name} reloading: starting the queue again on the current code\n`);
       argv = [args.queue];
       env = { ...env, [QUEUE_RELOAD_ENV]: "1" };
     }
@@ -1088,7 +1104,7 @@ async function main(): Promise<void> {
     queueFile: file,
     unitCap: cap,
     now: () => new Date(),
-    log: (line) => console.log(`${new Date().toISOString().slice(0, 16)} ${line}`),
+    log: (line) => console.log(`${logStamp()} ${line}`),
     usage: readUsage,
     worktree: (id) => worktreePath(id),
     makeWorktree: (id) => makeWorktree(id),
