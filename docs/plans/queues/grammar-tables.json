@@ -167,15 +167,47 @@
       "id": "grammar-tables-speech-dependents",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The speech moves and dependents families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: speech-moves, firm-soft, more-turn-words, speech-manner, tone-marks, dependents, sentence-linkers, more-hinges, stand-in-vowels, stand-in-roles, nested-dependents.",
-      "status": "planned",
+      "status": "done",
       "sessions": [
         "8a717e77-6d30-41b3-aa4b-dc99ef04e368",
-        "32ac092f-e941-4d5a-9bf0-7e589e3cfd24"
+        "32ac092f-e941-4d5a-9bf0-7e589e3cfd24",
+        "3b16acbb-4d0e-4530-90d6-ac6c7d204e0b",
+        "c7d1713d-d5d9-4338-8a8b-a39c1664edfb",
+        "091d410c-11a5-4eab-a44e-cd7f56b4d1a8",
+        "963dccdc-8b87-4da4-b0ce-329f8adfb24a"
       ],
       "spent": [
         {
           "step": "planning",
           "points": 1
+        },
+        {
+          "step": "phase P1",
+          "points": 0
+        },
+        {
+          "step": "phase P2",
+          "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 1
+        },
+        {
+          "step": "phase P4",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ],
       "phases": [
@@ -184,8 +216,28 @@
         "P3",
         "P4"
       ],
-      "phase": "P1",
-      "rest": false
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 4,
+          "delta": 1
+        },
+        {
+          "phase": "P4",
+          "units": 4,
+          "delta": 0
+        }
+      ]
     },
     {
       "id": "grammar-tables-compounds-pronouns",
