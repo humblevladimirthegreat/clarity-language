@@ -1,7 +1,314 @@
-// The rows of the hinge part of dependents.md and more-hinges.md (the dependents family): the clause hinges; what the engines do today (filled in P3 of
-// grammar-tables-speech-dependents).
+// The rows of the hinge part of dependents.md and more-hinges.md (the dependents family): the clause hinges; what the
+// engines do today (filled in P3 of grammar-tables-speech-dependents).
+//
+// The hinge family row, with its forms `overlay:clause_hinge:th`, `:g` and `:h`, is in hinge.ts. Here: one word row per
+// hinge overlay this file's pages anchor, the two retired hinge shapes, and the time hinges' class keys. A time hinge's
+// key drops its role letter (`overlay:clause_hinge:*:after`, `overlayClassKey` in src/interpret/classes.ts), so the
+// `/h/` and `/ɡ/` rows of one time root read the same key, and each cites that key's hand anchor (`dependents.md#hinges`)
+// first. No overlay set holds exactly the time roots (`overlay.clauseHinge` has 24 members), so each root has its row.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/dependents/hinges.ts",
+  constructions: [
+    // ---- the `/th/` hinges (dependents.md#hinges, #so-that) ----
+    {
+      id: "overlay.ahum.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ahum" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
+        { anchor: "dependents.md#hinges", quote: "Because the pair comes last, any other word about the whole claim comes before it." },
+      ],
+      accept: [
+        "zazozon vozuyel thahum blarl zalazun vowurol.",
+        "zazozon vowurol thahum blarl zalazun veruvol.",
+        "thevemem zazozon vozuyel thahum blarl zalazun vowurol.",
+        "zalazun vehohel thahum blarl thevemem zazozon vowurol.",
+      ],
+      reject: [],
+      differ: [
+        ["zazozon vozuyel thahum blarl zalazun vowurol.", "zazozon vozuyel thezem blarl zalazun vowurol."],
+        ["zazozon vozuyel thahum blarl zalazun vowurol.", "zazozon vozuyel herom blarl zalazun vowurol."],
+      ],
+    },
+    {
+      id: "overlay.ezem.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ezem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go." },
+        { anchor: "dependents.md#hinges", quote: "As with *although*, the obstacle is taken as fact, and you add no second word for it." },
+      ],
+      accept: ["zazozon vozuyel thezem blarl zalazun vowurol.", "zazozon vowurol thezem blalazun.", "zazozon vowurol thezem blozulul."],
+      reject: [],
+      differ: [["zalazun vehohel thezem blarl zagayul veruvol.", "zalazun vehohel hezem blarl zagayul veruvol."]],
+    },
+    {
+      // Taught in *So that*, anchored on #hinges.
+      id: "overlay.ovam.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ovam" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "*so that* is your own aim for the event" },
+        { anchor: "dependents.md#so-that", quote: "Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`." },
+      ],
+      accept: ["zuwen vowurol thovam blarl zalazun vehohel.", "zuwen vowurol thovam blarl zuwen vehohel.", "zazozon vowurol thovam blarl zalazun vehohel."],
+      reject: [],
+      differ: [["zuwen vowurol thovam blarl zalazun vehohel.", "zuwen vowurol thahum blarl zalazun vehohel."]],
+    },
+    // ---- the `/h/` hinges (dependents.md#hinges, #time-hinges) ----
+    {
+      id: "overlay.ezem.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ezem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." },
+      accept: ["zalazun vehohel hezem blarl zagayul veruvol.", "zazozon vowurol hezem blarl zalazun veruvol."],
+      reject: [],
+    },
+    {
+      id: "overlay.erom.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "erom" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
+        { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*" },
+      ],
+      accept: ["zazozon vozuyel herom blarl zalazun vowurol.", "zazozon vowurol herom blozulul."],
+      reject: [],
+      differ: [["zazozon vowurol herom blozulul.", "zazozon vowurol harum blozulul."]],
+    },
+    {
+      id: "overlay.arum.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "arum" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
+        { anchor: "dependents.md#time-hinges", quote: "`harum` *until* says this event lasts up to the endpoint." },
+      ],
+      accept: ["zazozon vowurol harum blozulul.", "zazozon vowurol harum blarl zalazun vehohel."],
+      reject: [],
+      differ: [["zazozon vowurol harum blozulul.", "zazozon vowurol huvahum blozulul."]],
+    },
+    {
+      id: "overlay.uvahum.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "uvahum" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
+        { anchor: "dependents.md#time-hinges", quote: "`huvahum` *by* says this event is done at the endpoint or sooner." },
+      ],
+      accept: ["zazozon vowurol huvahum blozulul.", "zazozon vowurol huvahum blarl zalazun vehohel."],
+      reject: [],
+      differ: [["zazozon vowurol huvahum blozulul.", "zazozon vowurol habam blozulul."]],
+    },
+    {
+      id: "overlay.abam.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "abam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
+        { anchor: "dependents.md#time-hinges", quote: "Change only the hinge to say whether the sitting comes before the storm or after it:" },
+      ],
+      accept: ["zazozon vehohel habam blozulul.", "zazozon vowurol habam blarl zalazun vehohel."],
+      reject: [],
+      differ: [["zazozon vehohel habam blozulul.", "zazozon vehohel halam blozulul."]],
+    },
+    {
+      id: "overlay.alam.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "alam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
+        { anchor: "dependents.md#time-hinges", quote: "For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it." },
+      ],
+      accept: [
+        "zazozon vehohel halam blozulul.",
+        "zazozon vowurol halam blarl zalazun vehohel.",
+        "zazozon vowurol wadurom halam blarl zalazun vehohel.",
+      ],
+      reject: [],
+      differ: [["zazozon vowurol halam blarl zalazun vehohel.", "zazozon vowurol wadurom halam blarl zalazun vehohel."]],
+    },
+    // ---- the result hinge (more-hinges.md#result-hinge) ----
+    {
+      id: "overlay.ahom.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ahom" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "more-hinges.md#result-hinge", quote: "Without one, `hahom` is a plain result in the same sentence: the first event led to the second, and the degree word, when you add it, says only that it did so by being *so much*." },
+        { anchor: "more-hinges.md#result-hinge", quote: "A `bl-` noun in place of `blarl` names the result as one event, with no second clause, the way `thezem blalazun` names the obstacle:" },
+      ],
+      accept: [
+        "zazozon welazem gadamul hahom blarl zazozor vezuvel.",
+        "zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.",
+        "zazozon vowurol hahom blarl zalazun veruvol.",
+        "zazozon welazem gadamul hahom blezuvel.",
+      ],
+      reject: [],
+      differ: [["zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.", "zazozon welazem hadurom vowurol thovam blarl zalazun veruvol."]],
+    },
+    // ---- the hinges on a noun (more-hinges.md#time-hinge-on-noun) ----
+    {
+      id: "overlay.erom.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "erom" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it:" },
+      ],
+      accept: ["zalazun dowurol gerom blozulul vayebel."],
+      reject: [],
+      differ: [["zalazun dowurol gerom blozulul vayebel.", "zalazun dowurol herom blozulul vayebel."]],
+    },
+    {
+      id: "overlay.arum.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "arum" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`garum` and `guvahum` keep their Beginner difference: with `garum` the walk lasts up to the thunderstorm, and with `guvahum` it's done at the thunderstorm or sooner." },
+      ],
+      accept: ["zalazun dowurol garum blozulul vayebel."],
+      reject: [],
+      differ: [["zalazun dowurol garum blozulul vayebel.", "zalazun dowurol guvahum blozulul vayebel."]],
+    },
+    {
+      id: "overlay.uvahum.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "uvahum" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`garum` and `guvahum` keep their Beginner difference: with `garum` the walk lasts up to the thunderstorm, and with `guvahum` it's done at the thunderstorm or sooner." },
+      ],
+      accept: ["zalazun dowurol guvahum blozulul vayebel."],
+      reject: [],
+    },
+    {
+      id: "overlay.abam.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "abam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "*Before*, for example, is `gabam`" },
+      ],
+      accept: ["zalazun dowurol gabam blozulul vayebel."],
+      reject: [],
+      differ: [["zalazun dowurol gabam blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
+    },
+    {
+      id: "overlay.alam.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "alam" }],
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
+      status: "allowed",
+      cite: [
+        { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "The next two sentences have the same words, apart from the hinge's first letter." },
+      ],
+      accept: ["zalazun dowurol galam blozulul vayebel."],
+      reject: [],
+      differ: [["zalazun dowurol galam blozulul vayebel.", "zalazun dowurol halam blozulul vayebel."]],
+    },
+    {
+      id: "overlay.ezem.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ezem" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      status: "allowed",
+      cite: [
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "For an obstacle to the seeing itself, use `thezem` as in Beginner." },
+      ],
+      accept: ["zalazun dowurol gezem blozulul vayebel."],
+      reject: [],
+      differ: [["zalazun dowurol gezem blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
+    },
+    {
+      id: "overlay.ovam.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ovam" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      status: "allowed",
+      cite: [
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." },
+        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "That is the difference from `thovam`, which names your own aim." },
+      ],
+      accept: ["zalazun dowurol govam bluvodal vayebel."],
+      reject: [],
+      differ: [["zalazun dowurol govam bluvodal vayebel.", "zalazun dowurol gezem bluvodal vayebel."]],
+    },
+    // ---- the retired hinge shapes ----
+    {
+      // `/h/` on the goal root with `-m`. A slot names one root, so the rule stays the retired-shape code
+      // (`RETIRED.retiredPurposeHinge`, enforce-retired.ts). The hand entry's letterless same-role `ovam` fails with
+      // another error (a bare word, questions.md#fill-ask), so it is no witness here.
+      id: "retiredPurposeHinge",
+      shape: "predicate",
+      rejection: "retiredPurposeHinge",
+      slots: [{ letters: ["h"], root: "ovam" }],
+      predicate: "enforceRetiredWord",
+      status: "closed",
+      decision: "D-64",
+      advice: "Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).",
+      cite: { anchor: "dependents.md#so-that", quote: "An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's." },
+      accept: ["zazozon vowurol thovam blarl zalazun vehohel."],
+      reject: ["zazozon vowurol hovam blarl zalazun vehohel.", "zazozon vowurol hovam blozulul."],
+    },
+    {
+      // `hezem` + a `bl-` noun that is no stand-in, grounds channel or number (`RETIRED.retiredDespiteHinge`, run by
+      // enforceRetiredHUnit in enforce-retired.ts). No slot or partner field says *a hosted noun that is no stand-in*.
+      id: "retiredDespiteHinge",
+      shape: "predicate",
+      rejection: "retiredDespiteHinge",
+      slots: [{ letters: ["h"], root: "ezem" }],
+      predicate: "enforceRetiredHUnit",
+      status: "closed",
+      decision: "D-76",
+      advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
+      cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
+      accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun."],
+      reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul."],
+    },
+  ],
+  prose: {
+    judged: ["more-hinges.md"],
+    noise: [
+      { anchor: "dependents.md#time-hinges", quote: "Ageben verbs have no past or future form.", why: "a pointer to tense, which tense.md owns; no hinge form is ruled out" },
+      { anchor: "dependents.md#so-that", quote: "It says nothing about what Azozon is aiming at, so never read it as *Azozon wants* or *Azozon intends*.", why: "a reading claim about whose aim `thovam` names; no form is ruled out" },
+      { anchor: "more-hinges.md#result-hinge", quote: "English *so that* looks similar and is a different hinge, `thovam`, which names only your aim.", why: "a reading contrast between two accepted hinges; no form is ruled out" },
+      { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`govam` names what the walk is for, and no one's mind holds that aim: *the walk for fruit* says what kind of walk it is, much as *the fruit walk* would.", why: "a reading claim about `govam`; no form is ruled out" },
+      { anchor: "more-hinges.md#intermediate-fix-it", quote: "English *so … that* is not *so that*: **`thovam`** makes the sitting only the speaker's aim, while **`hahom`** says Azozon really sits as a result of the haste.", why: "a practice answer contrasting two accepted hinges; no form is ruled out" },
+      { anchor: "more-hinges.md#intermediate-what-changes", quote: "With **`thovam`**, the crying is only the speaker's aim, and nobody says Alazun cries.", why: "a practice answer on the reading of `thovam`; no form is ruled out" },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
