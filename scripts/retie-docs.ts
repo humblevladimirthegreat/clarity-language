@@ -43,19 +43,19 @@ import { lineNumberAt, peelChunk } from "../src/retie/tokens.js";
 import { lexiconConverted, retieTables } from "../src/retie/tables.js";
 import { verifyRetiedSpans } from "../src/retie/verify.js";
 import { REPO_ROOT, dataPath, grammarFile } from "../src/repo-paths.js";
-import { PLANS_ROOT, PROPOSALS_ROOT, REJECTED_DIR } from "./lib/plan-paths.js";
+import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "./lib/plan-paths.js";
 import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf, listFixtures } from "../src/retie/fixtures.js";
 import { applyResumeKeeps, bareResumeDrift, newLintFindings, rootsInUse } from "../src/retie/drift.js";
 
-/** The proposal and plan folders: retied like the docs, but a collision only they see is theirs to fix. */
-const NOTE_DIRS = [PROPOSALS_ROOT, PLANS_ROOT].map((root) => join(REPO_ROOT, root.slice(0, -1)));
+/** The backlog and plan folders: retied like the docs, but a collision only they see is theirs to fix. */
+const NOTE_DIRS = [BACKLOG_ROOT, PLANS_ROOT].map((root) => join(REPO_ROOT, root.slice(0, -1)));
 const markdownDirs = [
   join(REPO_ROOT, "docs", "grammar"),
   join(REPO_ROOT, "docs", "examples"),
   join(REPO_ROOT, "docs", "meta"),
   ...NOTE_DIRS,
 ];
-/** Rejected ideas and proposals record a past design, spelled as it was. */
+/** Rejected ideas and epics record a past design, spelled as it was. */
 const SKIP_DIRS = [join(REPO_ROOT, REJECTED_DIR)];
 /** TODO.md is planning notes and is never retied. */
 const topLevelMarkdown = ["AGENTS.md", "README.md"].map((name) => join(REPO_ROOT, name));
@@ -122,7 +122,7 @@ function printUsage(): void {
   console.error(`Usage: npm run retie-docs -- [--map PATH] [--write] [--force]
 
 Reads ${RETIE_MAP_RELATIVE_PATH} (from convert-word --lexicon) and reties Ageben in
-docs/grammar/, docs/examples/, docs/meta/, ${PROPOSALS_ROOT} (not ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals
+docs/grammar/, docs/examples/, docs/meta/, ${BACKLOG_ROOT} (not ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals
 under src/ (tests included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt;
 their solve-*.lp goldens are rebuilt), and overlay anchors.
 convert-word --lexicon already retied the lexicon CSVs; this only checks them.
@@ -239,7 +239,7 @@ async function main(): Promise<void> {
   })) {
     block(`map  old root ${oldRoot} is not a legal spelling now; do spelling-rule passes before convert-word --lexicon or after the retie`);
   }
-  // A collision only a proposal or plan sees (a coined form there) is its to fix, not a block.
+  // A collision only a backlog file or plan sees (a coined form there) is its to fix, not a block.
   const inUse = (files: string[]) => rootsInUse(files.map((file) => sources.get(file)!));
   const learnerRoots = inUse(markdownFiles.filter((file) => !NOTE_DIRS.some((dir) => file.startsWith(`${dir}/`))));
   for (const collision of checkMapCollisions(map, {
@@ -248,7 +248,7 @@ async function main(): Promise<void> {
   })) {
     if (collision.reason.startsWith("already spells") && !learnerRoots.has(collision.newRoot)) {
       warnings += 1;
-      console.warn(`collision  ${collision.newRoot}  ${collision.reason} (only in ${PROPOSALS_ROOT} or ${PLANS_ROOT}: fix the proposal or plan)`);
+      console.warn(`collision  ${collision.newRoot}  ${collision.reason} (only in ${BACKLOG_ROOT} or ${PLANS_ROOT}: fix the epic, story or plan)`);
       continue;
     }
     block(`collision  ${collision.newRoot}  ${collision.reason}`);

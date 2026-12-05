@@ -2,7 +2,7 @@
  * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/queues.md). Each names the
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  */
-import { PLANS_READY_DIR, PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR } from "./plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, PLANS_READY_DIR } from "./plan-paths.ts";
 import { proposalName, type QueueSettings, type Ticket } from "./run-queue-state.ts";
 import { UNIT_CAP_ENV } from "./unit-cap.ts";
 
@@ -27,7 +27,7 @@ export type PlannerPromptArgs = {
 
 /** The ticket in one line: its proposal file and the part to plan. */
 function ticketLine(t: Pick<Ticket, "proposal" | "part">): string {
-  const file = `${PROPOSALS_ACCEPTED_DIR}/${proposalName(t.proposal)}`;
+  const file = `${EPICS_READY_DIR}/${proposalName(t.proposal)}`;
   return t.part ? `Proposal \`${file}\`, the part to plan: ${t.part}` : `Proposal \`${file}\`, the whole of it.`;
 }
 
@@ -67,7 +67,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     budget,
     unitCapLine(a.unitCap),
     `What does not fit the budget comes back as a carryover ticket for the same proposal: \`"carryover": { "id": "<next plan file name>", "part": "<the part of \`${proposal}\` left to plan>" }\`, or \`null\` when the plan covers the whole ticket.`,
-    `A decision the user must settle: write it into the proposal's **Open decisions** in \`${PROPOSALS_ACCEPTED_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The queue moves the proposal to \`${PROPOSALS_DRAFT_DIR}/\` on \`main\`.`,
+    `A decision the user must settle: write it into the proposal's **Open decisions** in \`${EPICS_READY_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The queue moves the proposal to \`${EPICS_REFINING_DIR}/\` on \`main\`.`,
     a.previous ? `The ticket before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No ticket ran before this one.",
     `A small ticket, one whose whole part is a single phase of units with no order between them, gets a one-phase plan and \`"small": true\` in the result: the queue then starts that phase at once, with no plan budget check.`,
     `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": …, "small": true | false }\` or the \`blocked\` result above.`,

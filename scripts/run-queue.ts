@@ -50,9 +50,8 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
-import { planIssues, type PlanCheck } from "./lib/plan-check.ts";
-import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, RUN_STATE_DIR, planFile, proposalFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
-import { mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
+import { epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, queueFile, RUN_STATE_DIR, runStateDir } from "./lib/plan-paths.ts";
+import { checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
   agentLogPath,
   git,
@@ -541,12 +540,12 @@ export class QueueRun {
    */
   private draftOnMain(ticket: Ticket, cwd: string): string {
     const name = proposalName(ticket.proposal);
-    const from = `${PROPOSALS_ACCEPTED_DIR}/${name}`;
-    const to = `${PROPOSALS_DRAFT_DIR}/${name}`;
+    const from = `${EPICS_READY_DIR}/${name}`;
+    const to = `${EPICS_REFINING_DIR}/${name}`;
     const edited = join(cwd, from);
     if (!existsSync(edited)) this.stop(ticket, `the planner reported a blocking decision but \`${from}\` is not in the run worktree; read the planner's log`);
     const root = this.deps.root;
-    mkdirSync(join(root, PROPOSALS_DRAFT_DIR), { recursive: true });
+    mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
     writeFileSync(join(root, to), readFileSync(edited, "utf8"));
     rmSync(join(root, from));
     this.gitMain("add", "--", from, to);
@@ -557,10 +556,10 @@ export class QueueRun {
 
   /** A ticket names a ready proposal: stops when the main checkout has the ticket's proposal in no folder or only in draft. */
   private checkProposalReady(ticket: Ticket): void {
-    const file = proposalFile(this.deps.root, ticket.proposal);
-    if (file !== null && dirname(file) === join(this.deps.root, PROPOSALS_ACCEPTED_DIR)) return;
+    const file = epicFile(this.deps.root, ticket.proposal);
+    if (file !== null && dirname(file) === join(this.deps.root, EPICS_READY_DIR)) return;
     const where = file === null ? "no proposal folder has it" : `it is in ${relative(this.deps.root, dirname(file))}/`;
-    this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${PROPOSALS_ACCEPTED_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
+    this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${EPICS_READY_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
   }
 
   /**

@@ -5,9 +5,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
-import { agentArgs, subagentSpans, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading, type SubagentSpan } from "./lib/run-queue-procs.ts";
-import type { PlanCheck } from "./lib/plan-check.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
   blockingDirtyPaths,
@@ -144,12 +143,12 @@ describe("run-queue state", () => {
   });
 
   it("keeps going past another session's notes only", () => {
-    const status = " M docs/meta/notes.md\n?? docs/proposals/ideas/x.md\n M docs/proposals/in-progress/p.md\n M src/a.ts\n M docs/meta/named.md";
-    assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/proposals/in-progress/p.md", "src/a.ts", "docs/meta/named.md"]);
+    const status = " M docs/meta/notes.md\n?? docs/backlog/ideas/x.md\n M docs/backlog/epics/ready/p.md\n M src/a.ts\n M docs/meta/named.md";
+    assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/ready/p.md", "src/a.ts", "docs/meta/named.md"]);
   });
 
   it("knows which changes reach the build", () => {
-    assert.equal(buildReads(["docs/meta/a.md", "README.md", "docs/proposals/x.md"]), false);
+    assert.equal(buildReads(["docs/meta/a.md", "README.md", "docs/backlog/x.md"]), false);
     assert.equal(buildReads(["docs/grammar/a.md"]), true);
   });
 
@@ -270,8 +269,8 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean; u
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(queue));
   // Every ticket's proposal is ready, as the queue requires before planning.
-  mkdirSync(join(root, PROPOSALS_ACCEPTED_DIR), { recursive: true });
-  for (const t of queue.tickets) writeFileSync(join(root, PROPOSALS_ACCEPTED_DIR, t.proposal), "# Proposal\n");
+  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+  for (const t of queue.tickets) writeFileSync(join(root, EPICS_READY_DIR, t.proposal), "# Proposal\n");
   const w: World = {
     root,
     usage: [],
@@ -807,15 +806,15 @@ describe("run-queue loop", () => {
   it("refuses a ticket whose proposal is not ready, before planning, and plans it once it is", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
-    mkdirSync(join(w.root, PROPOSALS_DRAFT_DIR), { recursive: true });
-    renameSync(join(w.root, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md"), join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
+    mkdirSync(join(w.root, EPICS_REFINING_DIR), { recursive: true });
+    renameSync(join(w.root, EPICS_READY_DIR, "alpha-proposal.md"), join(w.root, EPICS_REFINING_DIR, "alpha-proposal.md"));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /the proposal `alpha-proposal\.md` is not in docs\/proposals\/accepted\/ \(it is in docs\/proposals\/draft\/\)/);
-    rmSync(join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
+    assert.match(w.queue().tickets[0]!.stop!.reason, /the proposal `alpha-proposal\.md` is not in docs\/backlog\/epics\/ready\/ \(it is in docs\/backlog\/epics\/refining\/\)/);
+    rmSync(join(w.root, EPICS_REFINING_DIR, "alpha-proposal.md"));
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /alpha-proposal\.md` is not in .*no proposal folder has it/);
     assert.deepEqual(w.agents, []);
-    writeFileSync(join(w.root, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md"), "# Proposal\n");
+    writeFileSync(join(w.root, EPICS_READY_DIR, "alpha-proposal.md"), "# Proposal\n");
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.equal(w.queue().tickets[0]!.status, "done");
   });
@@ -916,23 +915,23 @@ describe("run-queue loop", () => {
     w.deps.agent = async (launch) => {
       if (launch.role !== "planner") return agent(launch);
       // The planner writes the decision into the proposal in its worktree and moves nothing.
-      mkdirSync(join(launch.cwd, PROPOSALS_ACCEPTED_DIR), { recursive: true });
-      writeFileSync(join(launch.cwd, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md"), "# Proposal\n\n## Open decisions\n\nwhich spelling\n");
+      mkdirSync(join(launch.cwd, EPICS_READY_DIR), { recursive: true });
+      writeFileSync(join(launch.cwd, EPICS_READY_DIR, "alpha-proposal.md"), "# Proposal\n\n## Open decisions\n\nwhich spelling\n");
       return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /blocking decision .*draft\/alpha-proposal\.md` on main.*which spelling/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /blocking decision .*refining\/alpha-proposal\.md` on main.*which spelling/);
     assert.deepEqual(
       w.agents.map((a) => a.role),
       [],
     );
     // On main, the proposal is in draft/ with the planner's Open decisions, in a commit of its own.
-    assert.equal(existsSync(join(w.root, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md")), false);
-    assert.match(readFileSync(join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"), "utf8"), /Open decisions\n\nwhich spelling/);
+    assert.equal(existsSync(join(w.root, EPICS_READY_DIR, "alpha-proposal.md")), false);
+    assert.match(readFileSync(join(w.root, EPICS_REFINING_DIR, "alpha-proposal.md"), "utf8"), /Open decisions\n\nwhich spelling/);
     assert.ok(w.commits.some((c) => /alpha-proposal\.md waits on a user decision, moved to draft/.test(c)));
     // The resumed queue refuses to plan it again until the user moves it back.
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /is not in .*accepted\/ \(it is in .*draft\/\)/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /is not in .*ready\/ \(it is in .*refining\/\)/);
   });
 
   it("issues that outlast the one revision stop the queue; a note alone holds nothing back", async () => {
@@ -1057,8 +1056,8 @@ describe("run-queue prompts", () => {
     const prompt = plannerPrompt({ ...args, ticket: { id: "pronouns", proposal: "grammar-tables", part: "the pronoun family" } });
     assert.match(prompt, /grammar-tables\.md`, the part to plan: the pronoun family/);
     assert.match(prompt, /pronouns\.md/);
-    assert.match(prompt, /Open decisions\*\* in `[^`]*accepted\/`, leave the file uncommitted/);
-    assert.match(prompt, /The queue moves the proposal to `[^`]*draft\/` on `main`/);
+    assert.match(prompt, /Open decisions\*\* in `[^`]*ready\/`, leave the file uncommitted/);
+    assert.match(prompt, /The queue moves the proposal to `[^`]*refining\/` on `main`/);
     assert.match(prompt, /"outcome": "blocked"/);
     assert.match(prompt, /"carryover"/);
     assert.match(plannerPrompt({ ...args, ticket: { id: "p", proposal: "x.md" } }), /x\.md`, the whole of it/);

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, PROPOSALS_DRAFT_DIR, proposalFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -31,12 +31,6 @@ describe("plan-paths", () => {
     assert.equal(newPlanFile(r, "c"), join(r, PLANS_READY_DIR, "c.md"));
   });
 
-  it("finds a proposal in ready or draft", () => {
-    const r = checkout([`${PROPOSALS_DRAFT_DIR}/p.md`]);
-    assert.equal(proposalFile(r, "p"), join(r, PROPOSALS_DRAFT_DIR, "p.md"));
-    assert.equal(proposalFile(r, "q"), null);
-  });
-
   it("finds an epic in ready before refining, with or without .md", () => {
     const r = checkout([`${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
     assert.deepEqual([...EPIC_DIRS], [EPICS_READY_DIR, EPICS_REFINING_DIR]);
@@ -60,11 +54,13 @@ describe("plan-paths", () => {
 
   it("classifies editor notes and no-link paths", () => {
     assert.equal(isEditorNote("docs/meta/x.md"), true);
-    assert.equal(isEditorNote("docs/proposals/accepted/x.md"), true);
+    assert.equal(isEditorNote("docs/backlog/epics/ready/x.md"), true);
+    assert.equal(isEditorNote("docs/proposals/accepted/x.md"), false);
     assert.equal(isEditorNote("docs/plans/active/x.md"), true);
     assert.equal(isEditorNote("docs/grammar/x.md"), false);
     assert.equal(isNoLinkPath("docs/plans"), true);
-    assert.equal(isNoLinkPath("docs/proposals/ideas/x.md"), true);
+    assert.equal(isNoLinkPath("docs/backlog/ideas/x.md"), true);
+    assert.equal(isNoLinkPath("docs/backlog"), true);
     assert.equal(isNoLinkPath("docs/meta/x.md"), false);
   });
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Writes subagent briefs from a proposal's plan (docs/meta/procedures/conducting.md, *Running with subagents*, step 2).
+ * Writes subagent briefs from a plan (docs/meta/procedures/conducting.md, *Running with subagents*, step 2).
  *
  *   npm run -s brief -- PLAN --phase ID --write DIR [--notes DIR]
  *   npm run -s brief -- PLAN UNIT… --write DIR [--notes DIR]
@@ -17,10 +17,12 @@
  * line its *Open decisions* heading starts on; the worktree path, from
  * the same function `npm run -s unit-worktree -- path <ID>…` calls, for the whole wave at once, and its
  * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; under
- * *Proposal sections*, each section of the proposal it cites as `` `name.md#id` `` (only when the plan has a
- * **Proposal:** header line; the file is found with `proposalFile`, ready then draft; a backtick anchor whose file
- * it does not find, other than the **Proposal:** line's, is not a cite and is left alone; a cite to a missing section,
- * or to a missing **Proposal:** file, gets the warning `cite`); the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
+ * *Epic sections* (or *Story sections*), each section of the epic (or lone story) it cites as `` `name.md#id` ``
+ * (only when the plan has an **Epic:** or **Story:** header line; an epic is found with `epicFile`, ready then
+ * refining, and a lone story with `storyFile`, which resolves only the **Story:** line's own file; a backtick anchor
+ * whose file it does not find, other than the header line's, is not a cite and is left alone; a cite to a missing
+ * section, or to a missing epic or story file, gets the warning `cite`). A tooling-only plan with neither line has
+ * none. Then the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
  * digest; and `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -36,7 +38,7 @@ import {
   type Plan,
   type PlanUnit,
 } from "./lib/brief-plan.ts";
-import { isEditorNote, proposalFile } from "./lib/plan-paths.ts";
+import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
 import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
 
@@ -151,8 +153,8 @@ export type BriefInput = {
   worktree: string | null;
   stubs: readonly string[];
   linked: readonly LinkedSection[];
-  /** The proposal sections the unit's paragraph cites; none when the plan has no **Proposal:** line. */
-  proposal?: readonly LinkedSection[];
+  /** The epic or story sections the unit's paragraph cites, and which of the two; none when the plan has neither line. */
+  cited?: { kind: SourceKind; sections: readonly LinkedSection[] };
   procedure: readonly string[];
   reserved: readonly string[];
   digest: string | null;
@@ -170,11 +172,11 @@ export function briefText(input: BriefInput): string {
     parts.push(
       `## Worktree\n\nYour worktree is \`${wt}\` (call it \`<wt>\`). Every Bash command starts \`cd ${wt} && \`; every Read, Edit and Write path starts \`${wt}/\`. Never \`cd\` anywhere else, and never edit the main checkout.`,
     );
-  parts.push(`## Your unit (from the proposal)\n\n${input.unit.paragraph}`);
+  parts.push(`## Your unit (from the plan)\n\n${input.unit.paragraph}`);
   if (input.linked.length)
     parts.push(`## Linked sections\n\n${input.linked.map((s) => `### ${s.heading}\n\n${s.text}`).join("\n\n")}`);
-  if (input.proposal?.length)
-    parts.push(`## Proposal sections\n\n${input.proposal.map((s) => `### ${s.heading}\n\n${s.text}`).join("\n\n")}`);
+  if (input.cited?.sections.length)
+    parts.push(`## ${input.cited.kind === "epic" ? "Epic" : "Story"} sections\n\n${input.cited.sections.map((s) => `### ${s.heading}\n\n${s.text}`).join("\n\n")}`);
   parts.push(`## Procedure\n\n${input.procedure.join("\n")}`);
   parts.push(`## Reserved\n\n${input.reserved.join("\n")}`);
   parts.push(`## Turn cap\n\n${TURN_CAP}`);
@@ -204,18 +206,24 @@ function outermost<T extends LinkedSection>(sections: readonly T[], same: (a: T,
   return sections.filter((a) => !sections.some((b) => inside(a, b)));
 }
 
-/** The proposal a plan's **Proposal:** header line names (its first backtick `.md` file), or null when the header has none. */
-export function planProposal(planText: string): string | null {
+/** Where a plan's cites resolve: an epic, or a lone story. */
+export type SourceKind = "epic" | "story";
+
+/**
+ * The epic a plan's **Epic:** header line names, or the lone story its **Story:** line names (the line's first
+ * backtick `.md` file, without its folder), or null when the header has neither (a tooling-only plan).
+ */
+export function planSource(planText: string): { kind: SourceKind; file: string } | null {
   for (const line of planText.split("\n")) {
     if (/^##\s/.test(line)) break;
-    const m = /^\*\*Proposal:\*\*.*?`([^`\s]+\.md)`/.exec(line);
-    if (m) return m[1]!.replace(/^.*\//, "");
+    const m = /^\*\*(Epic|Story):\*\*.*?`([^`\s]+\.md)`/.exec(line);
+    if (m) return { kind: m[1] === "Epic" ? "epic" : "story", file: m[2]!.replace(/^.*\//, "") };
   }
   return null;
 }
 
-/** Proposal cites (`` `name.md#id` ``) in `text`, in order of first use. */
-export function proposalCites(text: string): { file: string; id: string }[] {
+/** Cites (`` `name.md#id` ``) in `text`, in order of first use. */
+export function sourceCites(text: string): { file: string; id: string }[] {
   const out: { file: string; id: string }[] = [];
   for (const m of text.matchAll(/`([^`\s/#]+\.md)#([^`\s]+)`/g))
     if (!out.some((c) => c.file === m[1] && c.id === m[2])) out.push({ file: m[1]!, id: m[2]! });
@@ -223,30 +231,42 @@ export function proposalCites(text: string): { file: string; id: string }[] {
 }
 
 /**
- * The proposal sections a unit's paragraph cites, found under the checkout at `root`, and the cites that
- * resolve to no file or no section (`name.md#id: no such proposal` / `section`), led by the **Proposal:** line's own file
- * when it resolves to none. A plan with no **Proposal:** line has none of either. A backtick anchor whose file
- * `proposalFile` does not find and the **Proposal:** line does not name (a grammar page's `` `causation.md#if` ``)
- * is not a cite and is left alone.
+ * The epic or story sections a unit's paragraph cites, found under the checkout at `root`, and the cites that
+ * resolve to no file or no section (`name.md#id: no such epic` / `story` / `section`), led by the header line's own
+ * file when it resolves to none. A plan with neither an **Epic:** nor a **Story:** line has none of either. An epic
+ * plan resolves a cite's file with `epicFile`; a story plan resolves only its own story's file, with `storyFile`.
+ * A backtick anchor whose file is not found and that the header line does not name (a grammar page's
+ * `` `causation.md#if` ``) is not a cite and is left alone.
  */
-export function citedSections(planText: string, unit: PlanUnit, root: string): { sections: LinkedSection[]; missing: string[] } {
-  const header = planProposal(planText);
-  if (header === null) return { sections: [], missing: [] };
+export function citedSections(
+  planText: string,
+  unit: PlanUnit,
+  root: string,
+): { kind: SourceKind | null; sections: LinkedSection[]; missing: string[] } {
+  const source = planSource(planText);
+  if (source === null) return { kind: null, sections: [], missing: [] };
+  const { kind, file: header } = source;
+  const find = (file: string): string | null => {
+    if (kind === "epic") return epicFile(root, file);
+    const path = storyFile(root, file.replace(/\.md$/, ""));
+    return file === header && existsSync(path) ? path : null;
+  };
+  const line = kind === "epic" ? "**Epic:**" : "**Story:**";
   const found: (LinkedSection & { file: string })[] = [];
-  const missing: string[] = proposalFile(root, header) ? [] : [`${header}: no such proposal (the **Proposal:** line)`];
+  const missing: string[] = find(header) ? [] : [`${header}: no such ${kind} (the ${line} line)`];
   const texts = new Map<string, string | null>();
-  for (const { file, id } of proposalCites(unit.paragraph)) {
+  for (const { file, id } of sourceCites(unit.paragraph)) {
     if (!texts.has(file)) {
-      const path = proposalFile(root, file);
+      const path = find(file);
       texts.set(file, path ? readFileSync(path, "utf8") : null);
     }
     const text = texts.get(file);
     if (text == null && file !== header) continue;
     const section = text == null ? null : resolveSection(text, id);
     if (section) found.push({ ...section, file });
-    else missing.push(`${file}#${id}: no such ${text == null ? "proposal" : "section"}`);
+    else missing.push(`${file}#${id}: no such ${text == null ? kind : "section"}`);
   }
-  return { sections: outermost(found, (a, b) => a.file === b.file).map(({ file: _file, ...s }) => s), missing };
+  return { kind, sections: outermost(found, (a, b) => a.file === b.file).map(({ file: _file, ...s }) => s), missing };
 }
 
 export type Job = { unit: PlanUnit; wave: PlanUnit[]; tail: boolean };
@@ -330,7 +350,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         worktree: wt,
         stubs: stubFiles(job.unit.mayEdit ?? [], base),
         linked: sections,
-        proposal: cited.sections,
+        cited: cited.kind ? { kind: cited.kind, sections: cited.sections } : undefined,
         procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt),
         reserved: reservedLines(plan, job.unit, job.wave, planPath),
         digest: plan.digest?.text ?? null,
