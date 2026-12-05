@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-05. User decisions 2026-12-05, in [decided](#decided): build the tracker in the repo on the model of Beads (`bd`), not adopt Beads or Linear; there is one queue, whose top level holds epics, which nest their stories, and lone stories outside any epic, each with a priority (revised the same day from several queues, each with a priority); a missing priority means not ready yet, never an error; an epic's priority is a header line in the epic; standing requests are a list; the runner has no selector and always asks for the next story; an item with open stories but none ready is passed over; a carryover story joins its parent's standing request; priority is a number, decimals allowed, lower first; the workflow takes Scrum's names where their meaning matches.
 
-**Related:** [planning.md](../../meta/procedures/planning.md), [ideas.md](../../meta/procedures/ideas.md), [queues.md](../../meta/procedures/queues.md), [conducting.md](../../meta/procedures/conducting.md), [runs.md](../../meta/procedures/runs.md), [optimizations.md](../../meta/procedures/optimizations.md), [AGENTS.md](../../../AGENTS.md), [agents-md.md](../../meta/agents-md.md), `.claude/agents/` (`planner.md`, `plan-checker.md`, `conductor.md`, `worker.md`, `retro.md`, `run-merger.md`, `optimization-applier.md`, `style-editor.md`), `scripts/lib/plan-paths.ts` (names every folder below), `scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/brief.ts`, `scripts/lib/brief-plan.ts`, `scripts/conduct.ts`, `scripts/optimize.ts`, `scripts/verify.ts`, `scripts/hooks/deny-run-queue.mjs`, `docs/plans/queues/grammar-tables.json`.
+**Related:** [planning.md](../../../meta/procedures/planning.md), [ideas.md](../../../meta/procedures/ideas.md), [queues.md](../../../meta/procedures/queues.md), [conducting.md](../../../meta/procedures/conducting.md), [runs.md](../../../meta/procedures/runs.md), [optimizations.md](../../../meta/procedures/optimizations.md), [AGENTS.md](../../../../AGENTS.md), [agents-md.md](../../../meta/agents-md.md), `.claude/agents/` (`planner.md`, `plan-checker.md`, `conductor.md`, `worker.md`, `retro.md`, `run-merger.md`, `optimization-applier.md`, `style-editor.md`), `scripts/lib/plan-paths.ts` (names every folder below), `scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/brief.ts`, `scripts/lib/brief-plan.ts`, `scripts/conduct.ts`, `scripts/optimize.ts`, `scripts/verify.ts`, `scripts/hooks/deny-run-queue.mjs`, `docs/plans/queues/grammar-tables.json`.
 
 **Depends on:** none.
 
@@ -29,7 +29,7 @@
 - **No outside tracker.** Beads and Linear were surveyed ([research](#research)) and turned down.
 - **No sprints.** A run is one story, as long as it takes; nothing is time-boxed, and no word implies it.
 - **No parallel runs.** The runner still runs one story at a time; there is no `touches:` field.
-- **No change to what a plan holds** beyond its names: phases, units, tails, the digest and the checks stay as [planning.md](../../meta/procedures/planning.md) sets them.
+- **No change to what a plan holds** beyond its names: phases, units, tails, the digest and the checks stay as [planning.md](../../../meta/procedures/planning.md) sets them.
 
 ## Terms
 
@@ -62,7 +62,7 @@ docs/backlog/stories/<id>.state.json    a story's execution state
 docs/plans/ready/  docs/plans/active/  docs/plans/run-state/<plan>/   as now
 ```
 
-`docs/proposals/` and `docs/plans/queues/` go. Nothing may link into `docs/backlog/` or `docs/plans/`; a file there is named by filename in backticks, as now ([folder and links](../../meta/procedures/conducting.md#folder-and-links)). `scripts/lib/plan-paths.ts` stays the one module that names these folders.
+`docs/proposals/` and `docs/plans/queues/` go. Nothing may link into `docs/backlog/` or `docs/plans/`; a file there is named by filename in backticks, as now ([folder and links](../../../meta/procedures/conducting.md#folder-and-links)). `scripts/lib/plan-paths.ts` stays the one module that names these folders.
 
 ## Stories
 
@@ -114,12 +114,12 @@ epic grammar-tables-later-batches.md (p2): 3 open
 epic glossary-cleanup.md (no priority): 2 open, not ready yet
 ```
 
-**The runner** (`npm run run-queue`) takes no queue name. Before each story it asks `next`, and runs the story under the queue's settings; the loop's steps ([the loop](../../meta/procedures/queues.md#the-loop)) are otherwise unchanged. `--resume` carries on the stopped story before it asks `next` again. `--status` prints the product backlog by top-level item, in priority order, with each story's status and block, any stop, the limits in force, the ledger's open opportunities, and whether the runner is running. A window stop still stops the runner; it never reaches for a smaller story. A planner that meets a user decision moves the epic to `refining/` on `main`, as it moves a proposal to `draft/` now; for a lone story it writes the decision into the story's body, which keeps the story from being ready until the user settles it.
+**The runner** (`npm run run-queue`) takes no queue name. Before each story it asks `next`, and runs the story under the queue's settings; the loop's steps ([the loop](../../../meta/procedures/queues.md#the-loop)) are otherwise unchanged. `--resume` carries on the stopped story before it asks `next` again. `--status` prints the product backlog by top-level item, in priority order, with each story's status and block, any stop, the limits in force, the ledger's open opportunities, and whether the runner is running. A window stop still stops the runner; it never reaches for a smaller story. A planner that meets a user decision moves the epic to `refining/` on `main`, as it moves a proposal to `draft/` now; for a lone story it writes the decision into the story's body, which keeps the story from being ready until the user settles it.
 
 ## Definition of Ready
 <a id="definition-of-ready"></a>
 
-The section [ready to implement](../../meta/procedures/planning.md#ready-to-implement) becomes *Definition of Ready*, with one list for each:
+The section [ready to implement](../../../meta/procedures/planning.md#ready-to-implement) becomes *Definition of Ready*, with one list for each:
 
 - **An epic** is ready, in `epics/ready/`, when no user decision is open and **Design authority:** is set (as now for a proposal).
 - **A story** is ready when its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and a standing request lists it; for a story in an epic, also when its epic is in `epics/ready/` with a **Priority:** line and every epic its epic depends on has landed; for a lone story, also when its body has a **Design authority:** line and no user decision open.
@@ -154,7 +154,7 @@ A **refinement** sitting with the user walks the report and records each decisio
 
 ## Migration
 
-- `git mv` every file under `docs/proposals/` to its new folder, then fix every link and path literal in the same change, as [moving files](../../../AGENTS.md) requires.
+- `git mv` every file under `docs/proposals/` to its new folder, then fix every link and path literal in the same change, as [moving files](../../../../AGENTS.md) requires.
 - No queue file is migrated: `grammar-tables.json` finishes before the move, so its file is deleted and the backlog starts with no story and no `queue.json` until the first refinement writes one.
 - Open plans' **Proposal:** lines are rewritten to **Epic:** in the same change, so the tools read one shape, as the earlier terminology change did with old outcome strings.
 - The agent files, prompts and briefs speak the new terms; the planner's carryover becomes a story file, not a queue entry.

@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-02 (replanned: two phases, each one parallel wave, after an orchestrator setup that writes the shared types and entry point so builder and component units run at once).
 
-**Proposal:** `mind-map-view.md` (all of it).
+**Epic:** `mind-map-view.md` (all of it).
 
 **Depends on:** `ageben-interpreter.md`, landed. **Order:** the proposal's (the topic-stretch helper of `syntax-highlighting.md` and the topic emoji of `speed-reading-view.md` are reused if those have landed when B1 runs).
 

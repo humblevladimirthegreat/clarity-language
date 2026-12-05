@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-02. No phase started.
 
-**Proposal:** `shared-interpretation.md` (all of it).
+**Epic:** `shared-interpretation.md` (all of it).
 
 **Depends on:** nothing unlanded. **Order:** this plan runs before the plan of every proposal or idea it rewrites (the list ends the proposal's **Related:** line); none of those plans starts until phase 4 has rewritten its proposal. `reading-realizer.md` (in progress) edits `reply.ts`, `log.ts` and `src/game/host.ts` (kind switches only); A1 edits other parts of `src/game/`, and each phase's rebase handles the rest.
 

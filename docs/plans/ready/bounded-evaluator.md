@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-02.
 
-**Proposal:** `bounded-evaluator.md` (all of it).
+**Epic:** `bounded-evaluator.md` (all of it).
 
 **Depends on:** nothing unlanded. **Order:** `reading-realizer.md` (in progress) also edits `reply.ts`, `log.ts` and `src/game/host.ts` (kind switches only), and `who-knows-what.md` (ready) edits the `Turn` type in `log.ts`; this plan edits other parts of those files, and each phase's rebase handles the rest. `grammar-newcomer-rewrite.md` (in progress) rewrites `causation.md`, `clause-sequence.md`, `joins.md` and `restrictors.md`; U1 and U7 add their sentences to whatever text those pages hold when the phase starts.
 

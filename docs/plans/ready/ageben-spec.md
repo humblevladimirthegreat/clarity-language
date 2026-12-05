@@ -7,7 +7,7 @@
 - The IR carries the realizer's meaning view, and a round-trip check warns where a sentence's reading may not hold its whole meaning. The other option: the raw reading, which carries word pointers into the prompt.
 - Spec files use the solver fixture's line format (`@ id`, Ageben, `= English`), read by `parseProbe`. The free English is the author's own line, not a model's output: `--llm-prompt` builds a prompt and does not translate.
 
-**Proposal:** `ageben-spec.md` (all of it).
+**Epic:** `ageben-spec.md` (all of it).
 
 **Depends on:** `reading-realizer.md` (in progress; it lands before phase 1).
 

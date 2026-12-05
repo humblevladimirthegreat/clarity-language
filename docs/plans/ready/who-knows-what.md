@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-02.
 
-**Proposal:** `who-knows-what.md` (all of it).
+**Epic:** `who-knows-what.md` (all of it).
 
 **Depends on:** nothing unlanded. **Order:** U5's spell-back of a hand number (`th#N`) returns the `lexReading:number:th` gap until `reading-realizer.md` lands its number unit. Both plans edit `src/interpret/`, but not the same files (this one: `log.ts`'s `Turn` type, new `view*.ts`, `cli.ts`); the phase rebase handles the rest.
 
