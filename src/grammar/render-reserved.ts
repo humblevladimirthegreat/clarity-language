@@ -106,6 +106,14 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "knowing|(no cite)": "Holder seams",
   "numeric-prefixes|design-decisions.md#hooked-joins": "Hooked joins",
   "numeric-prefixes|*": "Numbers — numeric prefixes",
+  "predication|predication.md#property-is-adj": "Identity (`IDENTITY`)",
+  "predication|predication.md#identity": "Identity (`IDENTITY`)",
+  "predication|predication.md#existence": "Role-letter structure",
+  "predication|label-reach.md#identity-endings": "Hosted relations",
+  "predication|label-seams.md#reach-vowels": "Label reach",
+  "predication|label-seams.md#reach-role": "Role compounds",
+  "questions|questions.md#fill-ask": "Role-letter structure",
+  "fill-ask|fill-ask-jobs.md#short-replies": "Role-letter structure",
 };
 
 /** One reservation row as the page shows it. */
