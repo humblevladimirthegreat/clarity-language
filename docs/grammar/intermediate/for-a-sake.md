@@ -6,8 +6,11 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #motive-tho-time-horizon: 4 construction homes
-- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules
+- #doing-it-for-a-sake: 1 grammar row cite (src/grammar/)
+- #motive-tho-time-horizon: 4 construction homes, 7 grammar row cites (src/grammar/)
+- #which-ending-table: 4 grammar row cites (src/grammar/)
+- #attachment-sites: 2 grammar row cites (src/grammar/)
+- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- for-a-sake.md
 -->
 
