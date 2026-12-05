@@ -148,3 +148,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that spend calls checking globs that would have matched, or quote a glob the shell must expand, so a command finds no files
 - **Status:** trial
 - **Runs:**
+
+### OPT-008 grammar-rows --page takes the page's file name with .md
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `1c4710ba`, `tips-from_grammar-tables-speech-dependents.md` #3
+- **Cause:** `grammar-rows --page` printed `0 ids` for a page name without `.md` or for a path, and the docs said only `PAGE`; the four survey workers spent 18 calls finding the form that works (about 150k weighted tokens)
+- **Change:** `docs/meta/grammar-tables.md`
+- **Expected:** about 150k weighted tokens per run with survey units
+- **Watch:** `grammar-rows --page` calls that print `0 ids` for a page with rows, and the calls a worker spends after one finding the right form
+- **Harm:** none expected; a worker that passes the file name with `.md` where a later fix of `runPage` wants another form
+- **Status:** trial
+- **Runs:**
