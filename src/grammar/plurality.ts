@@ -181,7 +181,7 @@ export const grammar = {
       id: "reserved.pluralOnPos",
       shape: "word",
       rejection: "pluralOnPos",
-      predicate: "enforceWord",
+      slotsList: "rejected",
       slots: [{ letters: ["h", "w"] }, { letters: ["x"], set: "parser.LINKER_ENGLISH" }],
       status: "open",
       note: "An adverb, a degree word, or a linker names no group.",

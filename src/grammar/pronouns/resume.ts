@@ -130,12 +130,16 @@ export const grammar = {
     },
     // ---- pronouns.md#generic-pronoun ----
     // `eye` + `-n` with `-x`, as a noun or a holder's right root (`isGenericPronoun`, src/parse/resolve.ts), in
-    // `enforceWord` (src/parse/enforce-word.ts): no slot field says plural, and `slot.root` misses the holder form.
+    // `enforceWord` (src/parse/enforce-word.ts). A holder has one right root, so `rightRoots` is that root.
     {
       id: "genericPlural",
-      shape: "predicate",
+      shape: "word",
       rejection: "genericPlural",
-      predicate: "enforceWord",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["z", "d", "b"], root: "eye", endings: ["n"], plural: true },
+        { seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true },
+      ],
       status: "allowed",
       message: "the generic pronoun already means people at large, so it takes no -x",
       cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number and no `-x`, because it already means people at large." },
