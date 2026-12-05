@@ -1,7 +1,100 @@
 // The rows of sentence-linkers.md (the dependents family): the sentence linkers; what the engines do today (filled in P3 of
-// grammar-tables-speech-dependents).
+// grammar-tables-speech-dependents). The linker itself (`sentence.bodyClause.Linker`, `token.linker`, class key
+// `unit:linker`) is speech/turns.ts's.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/dependents/linkers.ts",
+  constructions: [
+    // ---- where a linker stands: a rule on tokens, before any word exists ----
+    // A `Linker` token after a token that is no linker must follow `.`, or a word of branch force, polar, yVocative,
+    // yInterjection, greeting or hook, or a mention (`enforceTokens`, enforce.ts). No sited position states *the word
+    // before* (run-state R7, Fields).
+    {
+      id: "linkerMidSentence",
+      shape: "predicate",
+      rejection: "linkerMidSentence",
+      predicate: "enforceTokens",
+      slots: [{ kind: "linker" }],
+      status: "allowed",
+      cite: [
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Linkers and topic words come only at the start of a sentence." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Only `/y/` turn words or a [fronted discourse hook](/hooks#discourse-hooks) may come before them." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "They never follow a [clause join](/joins#clause-joins), and they never open the sentence after a [stand-in](/dependents#dependent-clauses), because that sentence belongs to the dependent." },
+      ],
+      accept: [
+        "zalazun veruvol. xezem zazozon vowurol.",
+        "zalazun veruvol. al xezem zazozon vowurol.",
+        "yel xavedam zawan vebal.",
+        "xazozon. xezem zalazun veruvol.",
+      ],
+      reject: [
+        "zazozon xezem vowurol.",
+        "zazozon vowurol xezem zalazun veruvol.",
+        "zazozon vowurol xam xezem zalazun veruvol.",
+        "zazozon vowurol hahom blarl xezem zalazun veruvol.",
+      ],
+    },
+
+    // ---- what a sentence that opens with a linker needs: rules on the parsed result (`enforceResult`, enforce.ts) ----
+    // A body with a linker and no units, when the linker clears no topic or is a sequence join (`xan`, `xun`). No count
+    // gives a body a minimum of units, and no field names the linker's topic effect (run-state R7, Fields).
+    {
+      id: "linkerAlone",
+      shape: "predicate",
+      rejection: "linkerAlone",
+      predicate: "enforceResult",
+      slots: [{ kind: "linker" }],
+      status: "open",
+      note: "A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own.",
+      advice: "Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`).",
+      cite: [
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Two of the linkers also clear the topic: after one of them the talk has no topic until a topic word introduces one or returns to one." },
+      ],
+      accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
+      reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
+    },
+    // `xen` / `xaen` opening a sentence (`isChoiceSequenceJoin`). The clause join between two clauses is joins'.
+    {
+      id: "choiceJoinOpens",
+      shape: "predicate",
+      rejection: "choiceJoinOpens",
+      predicate: "enforceResult",
+      status: "closed",
+      decision: "D-90",
+      advice: "Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`",
+      cite: [
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "`xen` *or else* can't start a sentence." },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of two options." },
+      ],
+      accept: ["zazozon vowurol xen zazozor veruvol.", "zazozon vehohel. xan zazozor vowurol."],
+      reject: ["zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],
+    },
+  ],
+  prose: {
+    judged: ["sentence-linkers.md"],
+    noise: [
+      { anchor: "sentence-linkers.md#continue-x-overview", quote: "It has no first letter, and it uses the hook endings.", why: "the form of a discourse hook, which hooks.md's rows state; no form is ruled out here" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "After a rest, a new `/y/` turn word (*yes*, *no*, a call, or an act word) starts a new act.", why: "a reading (which act a sentence after a rest has); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A bare body, with no `/y/` word and no linker, is a statement, whatever came before it.", why: "a reading (the act of a bare body); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A clause join is a different case, because there's no period and no rest before it.", why: "a reading (a clause join keeps its sentence's act); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A call, a *yes* or *no*, or an interjection that you close with a period is a whole move, and it reaches only its own turn.", why: "a reading (how far a closed call or reply reaches); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "That's so when the call opens the same turn, with no period after it.", why: "a reading (a call in the same turn); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A *yes* or *no* and an interjection stop at the period in the same way: in `yaol. zazozon veruvol.` (*Yes.", why: "a reading (a closed *yes* does not reach the claim after it); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "They are a sentence linker (the next section), a [discourse hook](/hooks#discourse-hooks) at the front of a sentence, a [polar word](/questions#polar-particle) such as `yaol` *yes*, and a [short reply](/fill-ask-jobs#short-replies), the answer with no verb that adds its words to the sentence before.", why: "a list of the words that read the sentence before; no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read.", why: "a reading (a goodbye ends the conversation); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "*Soft* is the `-m` form of an act word or of *yes* / *no*.", why: "a definition of *soft*, whose forms firm-soft.md's rows state" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "A firm *yes* or *no* implies `yal` for its turn and a soft one implies `yam`, and since the `-m` is heard in the word, a soft statement needs nothing extra in speech.", why: "a reading (the act a firm or soft reply implies); no form is ruled out" },
+      { anchor: "sentence-linkers.md#past-a-period", quote: "The clause comes right after the stand-in and fills its role, so there's no rest until the last dependent is finished, and the period goes after the whole stretch, as it does with a clause join.", why: "where a stand-in's clause goes is dependents.md's (the stand-in rows); a pointer, no form is ruled out here" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "Use it when the link holds with no room for doubt, and keep `-m` otherwise.", why: "advice on when to say a firm link; no form is ruled out" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "On a topic word, `-l`, `-m` and `-n` keep their content jobs (`xodozel` *the dog*, `xodozem` *loyalty*, `xazozon` *Azozon*); only `-r` changes what the word does.", why: "a reading (the endings on a topic word); no form is ruled out" },
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "With no earlier linker to point back to, `-r` is a plain topic return (`xezer` *back to the zebra*).", why: "a reading (`-r` with no earlier linker); no form is ruled out" },
+      { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "(the contrast holds no matter what) `zahelan veruvol. xezel zalazun vehohel.` or `zahelan veruvol. xezem zalazun vehohel.`", why: "a practice question on firm `xezel` against `xezem`; no form is ruled out" },
+      { anchor: "sentence-linkers.md#intermediate-pick-one", quote: "Firm **-l** says the contrast holds no matter what; **`xezem`** is plain *however*. :::", why: "a practice answer's meaning; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists, and firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, which the hand entry says the parser rejects (run-state R7, Differences)" },
+    ],
+  },
 } satisfies GrammarFile;
