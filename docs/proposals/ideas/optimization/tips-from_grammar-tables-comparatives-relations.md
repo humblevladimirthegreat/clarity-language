@@ -14,21 +14,9 @@ No token cause passed the bar. The four surveys (0.53M to 0.62M each, peaks 99k 
    - P4 (`4c439e82`): 13:12:17 to 13:14:14 (2.0 min), then the full verify (1.8 min). Its *Inefficient* line names this.
    - Each `npm test` failed only on the known `scripts/optimization-ledger.test.ts` failure, which is in the baseline, so the verify that followed found the same thing. It should cost about 0. This is the ninth retro to see this cause.
 
-## Sketch
-
-1. Run the suite once at a phase's end. The shapes are under *Open questions*. They touch `docs/meta/procedures/conducting.md` (*Commits* step 6, *Running with workers* step 11) and `.claude/agents/conductor.md` (the merge line that names `npm test` in the foreground), or `scripts/verify.ts` for shape (b). Confidence **medium** that one run is enough, since in nine retros the early `npm test` has never caught a failure that the verify missed.
-   **Tier:** opportunity: tests-run-twice-at-phase-end, about 6.3 critical-path minutes per run
-
 ## Open questions
 
 1. Which shape removes the second run? (a) Drop step 6 and read the verify's `rerun:` line. (b) Keep step 6, and have `scripts/verify.ts` reuse a green `npm test` result recorded for the same tree. (c) Keep both only when the phase's diff touches `src/` or `scripts/`. **Recommendation:** (a), confidence **low**. It is the smallest change, and in this run the early failure gave the conductor nothing the verify did not. Choose (b) if the user values failing a minute earlier.
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit came near its cap (R1 to R6 peaked at 48k to 76k), so the trigger was not met
-- OPT-004: not exercised, 0 `guard-wait-loop` fires, and no `for` wait loop on `pgrep -f` in 4 conductors and 12 workers
-- OPT-010: helped, P1 (12:39:40), P2 (call 43) and P3 (call 42) gated on `git rev-list -1 HEAD..origin/main`, with no rebase and no `reset`; `main` did not move during the run; P4 ran no rebase check
-- OPT-011: not exercised, no Bash call ran to its timeout, and the 4 conductors exited 3 to 7 s after writing their reports
 
 ## Below the bar
 
