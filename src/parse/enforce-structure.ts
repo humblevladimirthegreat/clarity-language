@@ -12,6 +12,7 @@ import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
+import { unitWord } from "./slot-match.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -544,13 +545,11 @@ export function enforceForcePair(left: LeftEdge): void {
  * A bare `/ɡ/` after the verb is not a depictive or resultative (predication.md § Property), nor is one after the verb
  * and a point-back hook; a `/ɡ/` before the object noun or with a hosted `/b/` is a different shape.
  */
-export function enforceVerbPredicate(units: Unit[]): void {
+export function enforceVerbPredicate(units: Unit[], tables: ClassifyTables): void {
   units.forEach((unit, i) => {
-    const prev = units[i - 1];
-    const before = prev?.kind === "hook" && prev.job === "resume" ? units[i - 2] : prev;
-    if (unit.kind !== "predicate" || before?.kind !== "vp" || unit.adj.hosted) return;
-    if (units[i + 1]?.kind === "np") return;
-    throw new ConstructionError("predicateAfterVerb", unit.adj.word.raw);
+    const next = units[i + 1];
+    const word = next && (unitWord(next) ?? unitWords(next)[0]);
+    if (unit.kind === "vp" && word) enforceAt("afterVerb", { word, job: next.kind === "hook" ? next.job : undefined, unit: next, later: units.slice(i + 2) }, tables);
   });
 }
 
@@ -559,12 +558,10 @@ export function enforceVerbPredicate(units: Unit[]): void {
  * (left-bound-adjectives.md#left-bound-adjectives). A verbless clause may lead with its predicate (`yel war guzemel
  * zazozon.`), and a stand-in clause after it is that predicate's subject (`gunugem zarl …`).
  */
-export function enforceLeadingPredicate(units: Unit[]): void {
-  const at = units.findIndex((unit) => unit.kind === "predicate" || unit.kind === "np" || unit.kind === "vp");
-  const unit = units[at];
-  if (unit?.kind !== "predicate" || unit.adj.hosted) return;
-  if (!units.slice(at + 1).some((later) => later.kind === "vp")) return;
-  throw new ConstructionError("predicateBeforeNoun", unit.adj.word.raw);
+export function enforceLeadingPredicate(units: Unit[], tables: ClassifyTables): void {
+  const first = units[0];
+  const word = first && (unitWord(first) ?? unitWords(first)[0]);
+  if (word) enforceAt("clauseStart", { word, job: first.kind === "hook" ? first.job : undefined, unit: first, later: units.slice(1) }, tables);
 }
 
 /**
