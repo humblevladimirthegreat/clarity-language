@@ -43,6 +43,7 @@ import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
 import { grammar as restrictorsCore } from "./restrictors/core.js";
+import { grammar as restrictorsOccasions } from "./restrictors/occasions.js";
 import { grammar as sakesBars } from "./sakes/bars.js";
 import { grammar as sakesCore } from "./sakes/core.js";
 import { grammar as sakesStances } from "./sakes/stances.js";
@@ -108,5 +109,6 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   sakesStances,
   sakesBars,
   restrictorsCore,
+  restrictorsOccasions,
   fillAsk,
 ];

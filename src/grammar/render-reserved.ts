@@ -125,6 +125,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "sakes|ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake": "Values and sakes",
   "sakes|bars.md#bars": "Comparison bars",
   "restrictors|list-structure.md#respectively": "Restrictors (`/h/` / `/w/`)",
+  "restrictors|more-occasions.md#defined-core-full": "Restrictors (`/h/` / `/w/`)",
 };
 
 /** One reservation row as the page shows it. */
