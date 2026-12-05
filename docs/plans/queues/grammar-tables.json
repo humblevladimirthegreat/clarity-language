@@ -510,16 +510,43 @@
       "id": "grammar-tables-sakes-restrictors",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The sakes and restrictors families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: sakes, ought-for-a-sake, for-a-sake, bars, restrictors, more-occasions.",
-      "status": "planned",
+      "status": "done",
       "sessions": [
         "fe71dc4f-fe4d-4c53-92a5-c8b0e26c6c95",
         "6aef472d-01e1-4aa9-abb6-4658ffdefc11",
         "f2705c88-ad73-491a-bf59-0fb28e514e86",
-        "9b72db3a-de69-4f27-a9b7-37e978c02a72"
+        "9b72db3a-de69-4f27-a9b7-37e978c02a72",
+        "18b53a3b-bf49-4e62-b43a-08bce5097732",
+        "574def89-e175-4030-8d04-4c1f498b1f13",
+        "aec0f997-424c-444e-936c-bf40ea96c4c2"
       ],
       "spent": [
         {
           "step": "planning",
+          "points": 0
+        },
+        {
+          "step": "phase P1",
+          "points": 1
+        },
+        {
+          "step": "phase P2",
+          "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
           "points": 0
         }
       ],
@@ -528,8 +555,23 @@
         "P2",
         "P3"
       ],
-      "phase": "P1",
-      "rest": false
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 3,
+          "delta": 1
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 3,
+          "delta": 0
+        }
+      ]
     },
     {
       "id": "grammar-tables-numbers",
