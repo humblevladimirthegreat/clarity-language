@@ -188,24 +188,6 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"]): void {
   if (wrong) throw new ConstructionError("channelOffsetSign", `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`);
 }
 
-/** A first-hand channel: LIVE or MEMORY, which no hand count can follow (evidentiality.md#hand-depth). */
-function isFirstHandChannel(word: LexWord): boolean {
-  if (word.pos !== "th" || word.overlay?.kind !== "evidential") return false;
-  const base = word.overlay.gloss.split(".")[0];
-  return base === "LIVE" || base === "MEMORY";
-}
-
-/** `th#N` counts hands between the event and you, so a first-hand channel in the same clause contradicts it. */
-export function enforceHandDepthChannel(units: Unit[]): void {
-  const depth = units.find(
-    (unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "number" && isRankMarker(unit.unit.word.family.stem.marker),
-  );
-  const first = units.find((unit) => unit.kind === "h" && isFirstHandChannel(unit.unit.word));
-  if (depth?.kind === "h" && first?.kind === "h") {
-    throw new ConstructionError("handDepthChannel", `${first.unit.word.raw} ${depth.unit.word.raw}`);
-  }
-}
-
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */
 export function enforceOffsets(units: Unit[], directive: boolean, tables: ClassifyTables): void {
   let warranted = directive;

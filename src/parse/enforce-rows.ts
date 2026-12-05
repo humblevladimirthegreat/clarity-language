@@ -27,13 +27,6 @@ const PREDICATES: Record<string, WordPredicate> = {
   isNonHostSeam,
   // A same-role word: the classifier reads the root that way only in a clause (same-role-words.md), and no slot field names a reading.
   isSameRoleWord: (word) => word.reading === "sameRole",
-  // `-x` on a join: after `-r` on a noun slot (`zarx`), or on a `/v/` join (`varx`) or a list verb (`vanx`), one shared
-  // act; no slot field says *plural*, or an either-or by letter on the ending (joins.md#unspecified-member-r-phrase,
-  // collectives.md#verbs-v, list-verbs.md#list-verbs).
-  enforceJoinPlural: (word) =>
-    Boolean(word.plural) &&
-    word.family.kind === "joinMarker" &&
-    !(word.reading === "listVerb" || (word.reading === "join" && ((word.ending === "r" && ["z", "d", "b"].includes(word.pos ?? "")) || word.pos === "v"))),
   // `-n` on the neutral root (D-69): no slot field names a closed root.
   retiredSomeone: (word) => word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.neutral && word.ending === "n",
   // `/th/` on the record or scroll root, any ending but `-n` (D-42): no slot field names a closed root, and a slot names one root.

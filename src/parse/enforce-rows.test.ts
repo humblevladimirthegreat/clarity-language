@@ -13,7 +13,6 @@ import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../gram
 import { classify, createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { enforceAfterRow, enforceAt, enforceMainClause, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches, wordRuleAllows } from "./enforce-rows.js";
-import { enforceHandDepthChannel } from "./enforce-structure.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
 import { parseWord } from "./word.js";
@@ -593,7 +592,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       for (const join of joins.filter((j) => ["z", "d", "b"].includes(j.pos ?? "") && j.ending === "r")) assert.equal(join.reading, "join", join.raw);
     });
 
-    it("the restated row raises exactly where enforceJoinPlural does", () => {
+    it("the restated row raises exactly where the parser's joinPlural row does", () => {
       for (const join of joins) assert.equal(raised(() => readWordRow(row, join, tables)), raised(() => enforceWordRow("joinPlural", join, tables)), join.raw);
     });
   });
@@ -621,11 +620,22 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
         readScopeRow(live, "mainClause", words, tables);
       });
     };
-    const cases = [["thevum", "throdol"], ["thevur", "throgel"], ["thugem", "throdol"], ["thugel", "throdol"], ["throdol", "thugem"], ["thevum"], ["thugem"], ["thebam", "throdol"], ["throdol"], ["thevum", "thradol"]];
+    /** Each case with the rejection and detail the hand-written check gave (channel first, then the hand count), before the rows replaced it. */
+    const cases: [string[], string | undefined][] = [
+      [["thevum", "throdol"], "handDepthChannel: thevum throdol"],
+      [["thevur", "throgel"], "handDepthChannel: thevur throgel"],
+      [["thugem", "throdol"], "handDepthChannel: thugem throdol"],
+      [["thugel", "throdol"], "handDepthChannel: thugel throdol"],
+      [["throdol", "thugem"], "handDepthChannel: thugem throdol"],
+      [["thevum"], undefined],
+      [["thugem"], undefined],
+      [["thebam", "throdol"], undefined],
+      [["throdol"], undefined],
+      [["thevum", "thradol"], undefined],
+    ];
 
-    it("raises as enforceHandDepthChannel does, with its detail", () => {
-      for (const raws of cases) assert.equal(byRows(raws), detail(() => enforceHandDepthChannel(units(raws))), raws.join(" "));
-      assert.equal(byRows(["thevum", "throdol"]), "handDepthChannel: thevum throdol");
+    it("raises as the hand-written check did, with its detail", () => {
+      for (const [raws, expected] of cases) assert.equal(byRows(raws), expected, raws.join(" "));
     });
 
     it("runs over the main clause only where its partner reads it", () => {
@@ -634,10 +644,10 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       assert.equal(raised(() => readScopeRow({ ...memory, partner: { ...memory.partner!, scope: "clause" } }, "clause", words, tables)), "handDepthChannel");
     });
 
-    it("the main clause's entry point reads the restated rows as enforceHandDepthChannel does", () => {
+    it("the main clause's entry point reads the restated rows as the hand-written check did", () => {
       assert.equal(SITED_SCOPES.includes("mainClause"), true);
-      for (const raws of cases) {
-        assert.equal(detail(() => enforceMainClause(units(raws), tables)), detail(() => enforceHandDepthChannel(units(raws))), raws.join(" "));
+      for (const [raws, expected] of cases) {
+        assert.equal(detail(() => enforceMainClause(units(raws), tables)), expected, raws.join(" "));
       }
     });
   });
