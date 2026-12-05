@@ -346,7 +346,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
     throw new ConstructionError("sakeEnding", word.raw);
   }
   if (family.kind === "x" && family.xFamily === "scope") {
-    if (word.pos && !slotAllows(slots, "label reach", word.pos)) throw new ConstructionError("labelReachSlot", word.raw);
+    // Label reach on /w/ /th/ /x/ /y/ (label-seams.md#reach-vowels).
+    if (word.pos) enforceWordRow("labelReachSlot", word, tables);
     if (family.leftRoots.some((root) => arrowRoots().has(root))) throw new ConstructionError("labelReachArrow", word.raw);
     if (word.ending === "n" && family.leftRoots.some((root) => rolePronounRoots().has(root))) throw new ConstructionError("labelReachStem", word.raw);
   }

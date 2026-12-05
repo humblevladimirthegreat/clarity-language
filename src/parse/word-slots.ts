@@ -23,7 +23,6 @@ const POS_LETTERS: ReadonlySet<string> = new Set<Pos>(["z", "d", "b", "v", "g", 
 export const SLOT_FEATURES = [
   "sake word",
   "prescription",
-  "label reach",
   "role compound",
   "hook prefix",
   "hooked join",
