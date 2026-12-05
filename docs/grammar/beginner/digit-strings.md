@@ -4,9 +4,10 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #digit-strings: 2 construction homes
-- #plural-labels: 1 rejection
-- #time: 3 construction homes
+- #digit-strings-and-time: 1 grammar row cite (src/grammar/)
+- #digit-strings: 2 construction homes, 4 grammar row cites (src/grammar/)
+- #plural-labels: 1 rejection, 1 grammar row cite (src/grammar/)
+- #time: 3 construction homes, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- digit-strings.md
 -->
 

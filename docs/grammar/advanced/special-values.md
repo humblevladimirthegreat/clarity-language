@@ -6,12 +6,18 @@ band: advanced
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #special-values: 1 construction home, 1 rejection
-- #special-referential: 1 construction home
-- #special-number-as-discourse: 1 canonical choice
-- #zero-exponent: 1 construction home
-- #hyperbole: 1 construction home
-- #special-number-as-stance: 1 canonical choice
+- #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
+- #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
+- #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
+- #special-number-as-discourse: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 1 grammar row cite (src/grammar/)
+- #zero-exponent-referential: 1 grammar row cite (src/grammar/)
+- #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
+- #hyperbole: 1 construction home, 2 grammar row cites (src/grammar/)
+- #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
+- #special-number-as-stance: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->
 
