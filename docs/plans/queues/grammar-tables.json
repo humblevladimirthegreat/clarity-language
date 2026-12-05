@@ -762,7 +762,7 @@
       "id": "grammar-tables-roles-intention",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The roles and intention families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: roles, viewpoint, role-parts, intention, can-and-cant, try, want-and-decide.",
-      "status": "running",
+      "status": "merging",
       "sessions": [
         "ec9eb00c-b05b-4697-94cc-c09c5948d6b4",
         "ae9799e5-8304-4843-9ea7-9ba2950b9a4a",
@@ -770,7 +770,8 @@
         "12941fcd-1f02-42ce-858e-7f8168bf6f0f",
         "1aa08095-0b6d-41df-8927-b9be3e4dc622",
         "b330f893-1005-4cb7-9c74-b061d8fdc28b",
-        "c7af295d-4b5d-4f94-a432-01e0299310fc"
+        "c7af295d-4b5d-4f94-a432-01e0299310fc",
+        "e26fa708-6390-49b8-928d-5e6c7ebafa2b"
       ],
       "spent": [
         {
@@ -783,6 +784,22 @@
         },
         {
           "step": "phase P2",
+          "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
           "points": 0
         }
       ],
@@ -803,8 +820,17 @@
           "phase": "P2",
           "units": 4,
           "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 2,
+          "delta": 0
         }
-      ]
+      ],
+      "stop": {
+        "reason": "git merge --no-ff run/grammar-tables-roles-intention refused: error: Your local changes to the following files would be overwritten by merge:\n  docs/proposals/accepted/backlog-tracker.md\nMerge with strategy ort failed.",
+        "at": "2026-12-05T14:42:23.340Z"
+      }
     },
     {
       "id": "grammar-tables-feelings-topic",
