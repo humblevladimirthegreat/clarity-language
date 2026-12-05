@@ -1,8 +1,0 @@
-- Outcome: BLOCKED
-- Phase: P2, stopped before the baseline, briefs or worktrees; no unit started.
-- Commits: b014c3c6 (the plan's Status line records the stop)
-- Decided by agent: none
-- Blocked: the plan's **Order** is not met. The `grammar-tables` queue is still running (`run-queue grammar-tables --resume` is live; `grammar-tables-close` is in P3 and `grammar-tables-close-tables` is todo). P2 moves `docs/proposals/` and `docs/plans/queues/`, which that runner reads, and B3's script refuses a queue with open tickets. Options: (a) wait until every ticket in `grammar-tables.json` is `done` and no queue runs, then rerun P2 unchanged (recommended); (b) stop the queue and migrate its open tickets, which changes B3 and the plan's "no queue is migrated" and needs a revised plan; (c) override **Order** and run P2 now, which breaks the live queue.
-- Checks: none run
-- Units: 0
-- Inefficient: the runner launched P2 while the queue the plan's **Order** names was still running; it should check **Order** before launching a phase.
