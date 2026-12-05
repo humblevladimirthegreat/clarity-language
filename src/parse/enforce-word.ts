@@ -396,8 +396,7 @@ function enforceDegreeNumber(word: LexWord, stem: NumberStem): void {
 function enforceTag(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("tagSlot", word, tables);
   enforceWordRow("tagEnding", word, tables);
-  // No slot field counts the tag vowels, so this one stays code (its row names `enforceTag`).
-  if (word.ending === "l" && word.family.kind === "tag" && word.family.vowels.length > 1) throw new ConstructionError("tagPairAssign", word.raw);
+  enforceWordRow("tagPairAssign", word, tables);
   enforceWordRow("tagPlural", word, tables);
 }
 
