@@ -91,6 +91,10 @@
         {
           "step": "rebase",
           "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
         }
       ]
     },
