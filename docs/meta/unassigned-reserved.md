@@ -49,11 +49,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **open:** Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`. Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`). Spellings: `xruowal zazozon vayebel.`, `x#-e zazozon vayebel.`; parser: `specialValueMarker`. Row `number.reserved.discourseFromEnd`.
 <!-- /generated -->
 
-### `w` + `o` / `e` in a number body
-
-- **closed (D-52):** `wo` in a number body. It is a hard confusion pair with digit 6 `vo`.
-- **closed (D-52):** `we` in a number body. It is a hard confusion pair with digit 7 `re`.
-
 ### Mantissa `0` + named exp `0` (`…0e0`)
 
 - **`g+0e0`**, **`v+0e0`**, **`h+0e0`**, **`y+0e0`**, ordinal **`#0e0`**, overlays, …: mantissa **`0`** + named exp **`0`**. Zero is zero at every magnitude, so asserting the ones place on it changes nothing.
@@ -61,10 +56,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 ### Other `±0eN` / `±0e-N` for `N≠1`
 
 - Positive **`…0eN`** and other **`±0eN`** / **`±0e-N`** bands. Only **`±0e-1`** is assigned ([zero × exponent](/special-values#zero-exponent)); no job has asked for a wipe or residue at another named scale.
-
-### Short digit groups in a count
-
-- **closed (D-91):** **`g+1,5`**: a count's group with no exponent after the first in its run of such groups must have three digits; `g+1,5` would read as a decimal comma. For *1.5* write `g+1.5` ([group separator](/digitless-exponents#group-separator)).
 
 ### Codes (`_`)
 
@@ -85,20 +76,13 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 ### Overlay `/x/`
 
 - No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-- Digitless-exp on end-relative marker **`#-`** / **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
+- Digitless-exp on the end-relative marker **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 
-### Digitless-exp / hyperbole on `#-`
-
-- **open:** a special value on the end-relative **`#-`** (`ruo`): any `#-` stem with no digit groups and a digitless exponent: a bare `wa` / `wu` (`gruowal`, `gruowul`, `g#-e`, `g~#-e-`, `yruowul`), zero × exponent (`vruomowal` `#-0e`), a bare band (`gruowamol` `#-e0`, `g#-e3`) and hyperbole (`gruobawal` `#-1e`). [special-values.md](/special-values#special-values) gives these from `ra`, `ru` and `ro` only; counting from the end flips which landmark the form points at, so no reading is guessable. A `#-` number with digit groups stays (`g#-3e3`, [digitful generation](/generations#generation-counting) `gruowamoyabal`). Parser: `specialValueMarker`.
-
 ### Number markers on `/w/`, `/th/`, and stacks
 
-- **open:** **`w+N`**, **`w-N`**, **`w_N`** (a count or fraction on `/w/`). Not guessable: before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*). A factor is `hradol` / `hrudol` on `/h/` ([factor](/comparative-arity#factor)).
-- **open:** **`w#-N`**, **`w#1`**, and `w#N` outside a single-name `zol` / `zuol` frame. No learner reaches for them: English never says *the first biggest* (first place is the plain superlative) or counts a scale *from the end* (*second smallest* is `zuol` + `w#2`), and `w#N` needs one name before the fence to rank within.
-- **open:** **`th-N`** and **`th#-N`**. A minus on a likelihood (`th-30`: *30% unlikely*, or *30 points less likely*?) and an end-relative count of tellers have no guessable reading.
-- **open:** marker stacks **`rao`** (`+_`) and **`rae`** (`+#`). No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
+- **open:** `w#N` outside a single-name `zol` / `zuol` frame: `w#N` needs one name before the fence to rank within.
 
 ## Numbers — numeric prefixes {#numeric-prefixes}
 
