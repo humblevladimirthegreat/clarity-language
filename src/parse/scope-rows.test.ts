@@ -49,4 +49,20 @@ describe("scope-rows", () => {
     assert.deepEqual(CLASSES["joinSeries:o"], { cls: "structure", anchor: "joins.md#rank-o" });
     assert.deepEqual(CLASSES["overlay:list_verb:v"], { cls: "structure", anchor: "list-verbs.md#list-verbs" });
   });
+
+  it("the speech moves' profiles come from the rows, first in the list", () => {
+    assert.deepEqual(PROFILES.slice(0, 2).map((p) => p.family), ["force", "call"]);
+    assert.deepEqual(PROFILES[1], { family: "call", seat: "edge", order: "commutes", orderAnchor: "speech-moves.md#vocative", self: true });
+    const force = PROFILES[0];
+    assert.deepEqual(
+      force?.members?.map((m) => [m.id, m.member ?? null, m.keys ?? null, m.claims ?? null, m.anchor]),
+      [
+        ["repeat", "repeat", null, null, "more-turn-words.md#doubled-act"],
+        ["greeting", null, ["reading:greeting"], false, "evidentiality.md#carry-forward"],
+      ],
+    );
+    assert.deepEqual(FRAME_KEYS["ask:rhetorical"], { family: "force", reach: "clause", anchor: "more-turn-words.md#rhetorical" });
+    assert.deepEqual(FRAME_KEYS["edge:vocative"], { family: "call", reach: "clause", anchor: "speech-moves.md#vocative" });
+    assert.deepEqual(FRAME_KEYS["overlay:clause_hinge:g"], { family: "hinge", reach: "noun", anchor: "causation.md#if" });
+  });
 });

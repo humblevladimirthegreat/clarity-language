@@ -18,7 +18,6 @@ export const MAY_BEFORE = "already-still-yet.md#stage-of-change";
 /** The holder covers its clause and any dependent sentence inside it. */
 export const HOLDER = "holder.md#what-the-holder-covers";
 const ACT_EDGE = "speech-moves.md#speech-act-statement-question-command";
-const CALL = "speech-moves.md#vocative";
 const HINGES = "dependents.md#hinges";
 const STAND_IN_BACK = "stand-in-vowels.md#stand-in-back";
 const CONTRARY = "contrary-to.md#contrary-to-stance";
@@ -107,17 +106,8 @@ export type FamilyProfile = {
  * `src/grammar/` (scope-rows.ts).
  */
 const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
-  {
-    family: "force",
-    seat: "edge",
-    order: "text",
-    self: true,
-    members: [
-      { id: "repeat", member: "repeat", anchor: "more-turn-words.md#doubled-act" },
-      { id: "greeting", keys: ["reading:greeting"], claims: false, anchor: "evidentiality.md#carry-forward" },
-    ],
-  },
-  { family: "call", seat: "edge", order: "commutes", orderAnchor: CALL, self: true },
+  { fromRows: "force" },
+  { fromRows: "call" },
   // A channel backs the claim and is not part of it: attitude and mirative commute with it, and it covers a hinge
   // wherever it sits. MAY is part of the claim: text order.
   { fromRows: "stance" },
