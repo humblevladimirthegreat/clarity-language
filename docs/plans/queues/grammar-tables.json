@@ -1056,7 +1056,31 @@
       "id": "grammar-tables-close-refactor",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The end of the close, the last batch in the proposal's Design, after the plan grammar-tables-close-tables.md (the classification table and the Construction ids table of docs/meta/interpreter.md and the translation table of docs/meta/solver.md read from rows and cut from their pages; the class fields reads.classAnchor, reads.classNote and idKey; a solve as a list with its table line, and the registry SOLVE_FNS in src/interpret/solve-fns.ts; and the refactor's first four rule shapes: a hosted partner with an ending condition, the number body, a plural slot, a slot that is any of several sets). Read the list 'Left by the close, part two' under Design first, with its 'For the carryover' entry, the short form of the worklist the unit S4 wrote. Left to plan: (1) the rest of the refactor that moves the named functions that recur into the tables: for each rule shape that list names as waiting (of the census's fourteen, the ten not moved: a part consonant or pointer vowel on a slot, the x-family slot fields, the sited positions afterListJoin, listFirst, listLast, clauseStart and afterVerb, a count over listPart, unitList or a sentence, a span bracket on a slot, a binding reader for enforceBindings and enforcePointer, a list of closed roots or a root in a parser set, a dispatcher on a failed parse's tokens for diagnoseParseError, act-series agreement for stackKind, a bl- slot with a before partner for enforceLocks; and any shape the earlier units' Fields added), a field unit (the type in src/grammar/types.ts, the check, the reader in src/parse/enforce-rows.ts and its test; one field unit a phase, since they share those three files), then the rows restated with the field and their predicate dropped, then the sites switched to the rows and the engine code deleted, with engine-diff 0 and the order of rejections held; the rows of the first four shapes that plan left with their predicate, where a field can now state them; the named functions that are no parser rejection (classifiers such as classifySharedRole and markMentions, the reader's buildHeadTerm, the resolve stage's fillAnswers), each restated or recorded as a function that stays, as hookJob's first-match order does; and the solver functions that several translation rows name (Translator.body, Translator.ranked and the others that list gives), each made a template the translator reads from its row where the golden programs stay identical, or recorded as staying a named function; (2) every rejection id with a status or ruled: the two ids with no status, pointerOtherState and pointerOtherExtent, wait on item 9 of the idea grammar-tables-roles-intention-rulings.md, so check at the end that grammar-rows --statuses lists no other id and record that they wait on that ruling; (3) the migration's end: what the proposal's lists still leave after that (the fields missing, the pairs unnamed, the keys or profiles a tripwire left by hand, the scope-order exceptions of src/parse/scope-profiles.ts, and the hand entries each earlier batch left by hand under an open decision of its plan, each with its reason) cut back to an idea, and the proposal deleted when its last plan lands. Keep the template's rules for every unit, checks and commits (docs/meta/grammar-tables.md#batch-template): no output changes, and differences logged into a rulings idea and not settled. Hand back what does not fit the budget as a further carryover, split at a rule shape.",
-      "status": "todo"
+      "status": "planned",
+      "sessions": [
+        "e277cac5-200b-45da-b429-d313cdd6f7ab"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 2
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11"
+      ],
+      "phase": "P1",
+      "rest": false
     }
   ]
 }
