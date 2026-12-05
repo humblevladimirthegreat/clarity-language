@@ -1,6 +1,6 @@
 # Grammar tables: the word endings and the clause
 
-**Status:** READY, 2026-12-04; planned by the run queue on the user's standing request of 2026-12-04 (`grammar-tables.json`).
+**Status:** IN PROGRESS, 2026-12-05: P1 under way; planned by the run queue on the user's standing request of 2026-12-04 (`grammar-tables.json`).
 **Proposal:** `grammar-tables-later-batches.md`, the part *the word endings and clause families* (the ticket `grammar-tables-clause` of its table under *The queue*): pages word-endings, proper-names, place-name-roots, clause, no-subject, left-bound-adjectives, very-and-slightly, longer-chains, as [a migration batch](../../meta/grammar-tables.md#batch-template).
 **Related:** [grammar tables](../../meta/grammar-tables.md), [`types.ts`](../../../src/grammar/types.ts), [`index.ts`](../../../src/grammar/index.ts), [`render-reserved.ts`](../../../src/grammar/render-reserved.ts), [`enforce-rows.ts`](../../../src/parse/enforce-rows.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`enforce-structure.ts`](../../../src/parse/enforce-structure.ts), [`enforce.ts`](../../../src/parse/enforce.ts), [`scope-profiles.ts`](../../../src/parse/scope-profiles.ts), [`classes.ts`](../../../src/interpret/classes.ts), [interpreter.md](../../meta/interpreter.md#classification-table), [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 **Depends on:** none; `grammar-tables-first-leftovers.md` has landed. **Order:** the second ticket of the queue `grammar-tables.json`, before `grammar-tables-speech-dependents`.
