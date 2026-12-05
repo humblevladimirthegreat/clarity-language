@@ -184,14 +184,14 @@ export const grammar = {
       accept: [],
       reject: ["zwazuduyethel vezuvel.", "zwuzuduyethel vezuvel."],
     },
-    // The § Role compounds hand entry: a special pronoun (root + `-n`) as the stem. The code tests the stem against
-    // the special pronouns (`rolePronounRoots()`, resolve.ts), which no parser set holds.
+    // The § Role compounds hand entry: a special pronoun (root + `-n`) as the stem, the special pronouns
+    // (`rolePronounRoots()`, resolve.ts) as literals. The slot holds on any x family; the site runs it on a role word only.
     {
       id: "roleCompoundStem",
-      shape: "predicate",
+      shape: "word",
       rejection: "roleCompoundStem",
-      predicate: "enforceWord",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["n"] }],
+      slots: [{ endings: ["n"], rightRoots: ["uwe", "awa", "aya"] }],
+      slotsList: "rejected",
       status: "open",
       note: "It is neither an event nor a label.",
       advice: "Use the root on `-l` as the stem (`zwuzuwel`).",
@@ -225,13 +225,14 @@ export const grammar = {
     },
 
     // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, and the row below) ----
-    // The arrow roots (`arrowRoots()`, classify.ts) have no parser set, so the root test stays code.
+    // The arrow roots (`arrowRoots()`, classify.ts) as literals, left of a reach seam. The slot holds on any x family;
+    // the site runs it on a scope word only.
     {
       id: "labelReachArrow",
-      shape: "predicate",
+      shape: "word",
       rejection: "labelReachArrow",
-      predicate: "enforceWord",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
+      slots: [{ leftRoots: ["onuho", "unuho", "aho", "ozuho", "azuho", "uzuho", "ewuho", "anuho"] }],
+      slotsList: "rejected",
       status: "allowed",
       message: "on a direction root the th seam takes only e (the landmark's own facing)",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "Arrow roots take no other reach vowel." },
