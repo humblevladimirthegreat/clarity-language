@@ -29,6 +29,7 @@ import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { citesOf, compareList, rowSite, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import type {
+  ActCondition,
   AtPosition,
   ConstructionRow,
   Count,
@@ -128,6 +129,7 @@ export function bodyString(body: NumberBody): string {
   if (body.percentPoints) parts.push("percentPoints");
   if (body.groups) parts.push("groups");
   if (body.groupCount) parts.push(`groups ${boundString(body.groupCount)}`);
+  if (body.sign?.length) parts.push(`sign ${body.sign.join("|")}`);
   return parts.length ? `body(${parts.join(", ")})` : "body";
 }
 
@@ -163,7 +165,9 @@ export function partnerString(p: Partner): string {
   if (p.whenEnding?.length) notes.push(`when -${p.whenEnding.join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${p.unlessEnding.join("|")}`);
   if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
-  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}`);
+  if (p.amount) notes.push(`or amount ${slotString(p.amount)}`);
+  if (p.grounds !== undefined) notes.push(p.grounds ? "grounds" : "no grounds");
+  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}` : ""}`);
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
   return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
 }
@@ -182,6 +186,16 @@ export function failureString(f: FailurePattern): string {
   if (f.before?.length) parts.push(`after ${f.before.map(token).join(", ")}`);
   if (f.depth) parts.push(`depth ${f.depth}`);
   return parts.join(" ");
+}
+
+/** A row's act-word condition as one string: `when act y(o), inner y(a)`, `agree word` (`ConstructionRow.whenAct`). */
+export function actString(a: ActCondition): string {
+  const parts: string[] = [];
+  if (a.act) parts.push(`when act ${slotString(a.act)}`);
+  if (a.notAct) parts.push(`unless act ${slotString(a.notAct)}`);
+  if (a.inner) parts.push(`inner ${slotString(a.inner)}`);
+  if (a.agree) parts.push(`agree ${a.agree}`);
+  return parts.join(", ");
 }
 
 /**
@@ -302,6 +316,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));
   fact("on failure", row.onFailure && failureString(row.onFailure));
+  fact("act", row.whenAct && actString(row.whenAct));
   fact("reach", row.reach);
   fact("bind", row.bind && [row.bind.kind, row.bind.state].filter(Boolean).join(" "));
   fact("reads", row.reads && readsString(row.reads));

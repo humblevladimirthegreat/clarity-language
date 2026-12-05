@@ -111,6 +111,14 @@ describe("grammar block render", () => {
     assert.ok(lines({ kind: "number" }).includes("  bind: number"));
   });
 
+  it("writes a row's act-word condition: the act word, the word it is not, the inner one, and agreement", () => {
+    const row: ConstructionRow = { id: "directiveMay", shape: "word", rejection: "directiveMay", slotsList: "rejected", slots: [{ letters: ["th"] }], status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
+    const lines = (whenAct: ConstructionRow["whenAct"]) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, whenAct }] }, inventory)[0]!.lines;
+    const act = { letters: ["y" as const], roots: ["a"] };
+    assert.ok(lines({ act, notAct: { roots: ["e"] }, inner: { roots: ["o"] } }).includes(`  act: when act ${slotString(act)}, unless act ${slotString({ roots: ["e"] })}, inner ${slotString({ roots: ["o"] })}`));
+    assert.ok(lines({ agree: "word" }).includes("  act: agree word"));
+  });
+
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
@@ -299,6 +307,13 @@ describe("grammar partner render", () => {
     const except = [{ host: { kind: "hook" as const, root: "u", endings: ["l" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
+  });
+
+  it("writes a hosted partner's amount, its grounds, an except pair's amount, and a body's sign", () => {
+    const signed = { body: { sign: ["+" as const, "-" as const] } };
+    assert.equal(slotString(signed), "body(sign +|-)");
+    const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: signed, amount: signed, grounds: false, except: [{ host: { letters: ["th"] }, partner: { body: {} }, amount: { body: {} } }] });
+    assert.equal(text, `after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-), no grounds, except ${slotString({ letters: ["th"] })} + body or amount body]`);
   });
 });
 

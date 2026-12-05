@@ -310,3 +310,14 @@ describe("slot-match: a number body's group count, and a numeric prefix's body",
     assert.equal(slotMatches({ body: {} }, lex("thavurom")), false);
   });
 });
+
+describe("slot-match: a number body's sign, as an offset from now reads it", () => {
+  it("picks out a signed body that is not zero", () => {
+    assert.equal(slotMatches({ body: { sign: ["+"] } }, lex("gragel")), true);
+    assert.equal(slotMatches({ body: { sign: ["-"] } }, lex("gragel")), false);
+    assert.equal(slotMatches({ body: { sign: ["-"] } }, lex("brul")), true);
+    assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("gramol")), false);
+    assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("grumol")), false);
+    assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("thavurom")), false);
+  });
+});

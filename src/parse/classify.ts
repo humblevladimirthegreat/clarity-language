@@ -441,7 +441,7 @@ function hostOverlay(word: MorphWord, tables: ClassifyTables): { hostOverlay?: L
 }
 
 /** Channels whose hosted `/b/` may be a clause: the grounds, by clues, by pattern, or the premises (evidentiality.md#evidence-clause). */
-const GROUNDS_CHANNELS = new Set(["CLUES", "PATTERN", "DEDUCED"]);
+export const GROUNDS_CHANNELS: ReadonlySet<string> = new Set(["CLUES", "PATTERN", "DEDUCED"]);
 
 /** A CLUES, PATTERN or DEDUCED `/th/` channel, with or without a holder seam (`thevem`, `thabelazawan`). */
 export function isGroundsChannel(word: LexWord, tables: ClassifyTables): boolean {

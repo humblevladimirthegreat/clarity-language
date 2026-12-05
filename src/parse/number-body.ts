@@ -6,7 +6,7 @@ import { NUMBER_SYLLABLES } from "../tts/numbers.js";
 import type { LexWord, NumberStem } from "./types.js";
 
 /** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
-export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount"]);
+export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign"]);
 
 /** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
 const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
@@ -68,6 +68,17 @@ export function bodyTail(stem: NumberStem): string | undefined {
 }
 
 /**
+ * A body's sign as an offset from now reads it (`offsetSign`, enforce-structure.ts): `+` for `ra`, `-` for `ru`,
+ * and none for any other marker or for zero (every group's mantissa zero, with no exponent digits).
+ */
+export function bodySign(stem: NumberStem): "+" | "-" | undefined {
+  if (stem.groups.length > 0 && stem.groups.every((g) => /^(0+|(ma)+)$/.test(g.mantissa ?? "") && !g.exponentDigits)) return undefined;
+  if (stem.marker === "+" || stem.marker === "ra") return "+";
+  if (stem.marker === "-" || stem.marker === "ru") return "-";
+  return undefined;
+}
+
+/**
  * Whether a word carries a number body (`bodyStem`: a number, or a numeric prefix's body) that a slot's `body` picks
  * out: every field given holds, and `{}` is any such word.
  */
@@ -99,5 +110,10 @@ export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   }
   // A special value: no digit group, and a digitless tail (special-values.md#special-values).
   if (body.special !== undefined && body.special !== (stem.groups.length === 0 && !!stem.digitlessExp)) return false;
+  // Signed and not zero, as an offset from now (dated-channel.md#counting-from-now).
+  if (body.sign) {
+    const sign = bodySign(stem);
+    if (sign === undefined || !body.sign.includes(sign)) return false;
+  }
   return true;
 }

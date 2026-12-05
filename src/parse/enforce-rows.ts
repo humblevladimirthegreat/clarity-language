@@ -200,6 +200,10 @@ export type Placed = {
   before?: LexWord;
   /** The word right after it, where the site reads one (a channel's hosted `/b/`, the word after the unpicked marker). */
   after?: LexWord;
+  /** The number word after the hosted `/b/` (`Hosted.amount`), where the site reads one: a partner's `amount` reads it. */
+  amount?: LexWord;
+  /** The stand-in after an offset (`Hosted.grounds`), where the site reads one: a partner's `grounds` asks whether it is there. */
+  grounds?: LexWord;
   /** The unit right after it, where the site reads a unit list: whether there is one, and its letter (a noun phrase's level). */
   next?: { letter?: string };
   /** At a unit position, the unit at the position: a slot's `unit` and `hosts` read it, and its other fields its own word (`unitWord`). */
@@ -229,7 +233,27 @@ function checkAfterRow(row: RejectionRow): void {
   if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree) {
     refuse("the parser reads a partner after the word with no count, ending condition, skipped letters or agreement");
   }
-  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner]) checkSlot(row.id, slot);
+  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner, ...(pair.amount ? [pair.amount] : [])]) checkSlot(row.id, slot);
+  if (partner.amount) checkSlot(row.id, partner.amount);
+}
+
+/** What a hosted partner reads beyond the word after the host: the amount after the `/b/` and the stand-in after an offset. */
+export type HostedParts = Pick<Placed, "amount" | "grounds">;
+
+/**
+ * Whether the partner a slot and an `amount` pick out is the word after the host (`Partner.amount`): the slot picks out
+ * the `/b/`, or the `/b/` is no number and `amount` picks out the number after it, the offset `offsetSign` reads.
+ */
+function hostedFound(slot: Slot, amount: Slot | undefined, after: LexWord | undefined, hosted: HostedParts): boolean {
+  if (after === undefined) return false;
+  if (slotMatches(slot, after)) return true;
+  return amount !== undefined && after.family.kind !== "number" && hosted.amount !== undefined && slotMatches(amount, hosted.amount);
+}
+
+/** Whether a partner after the host is there: `hostedFound`, and the stand-in after an offset is there or not as `grounds` says. */
+function partnerFound(partner: Partner, after: LexWord | undefined, hosted: HostedParts): boolean {
+  if (partner.grounds !== undefined && (hosted.grounds !== undefined) !== partner.grounds) return false;
+  return hostedFound(partner.slot, partner.amount, after, hosted);
 }
 
 /**
@@ -258,10 +282,10 @@ export function readAfterRow(row: ConstructionRow, placed: Placed, tables: Class
 function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables): void {
   if (!picks({ row, predicate: row.predicate ? PREDICATES[row.predicate] : undefined }, placed.word, placed.job, tables)) return;
   const partner = row.partner!;
-  const found = placed.after !== undefined && slotMatches(partner.slot, placed.after);
+  const found = partnerFound(partner, placed.after, placed);
   // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
   const after = placed.after;
-  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job) && slotMatches(pair.partner, after))) return;
+  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job) && hostedFound(pair.partner, pair.amount, after, placed))) return;
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
 }
 
@@ -273,10 +297,11 @@ const heldRows = new Map<string, ConstructionRow>();
 /**
  * Whether a partner row with no rejection holds for a word and the word right after it, with no error raised: a slot
  * picks out the word, and its partner, adjacent after it, is there (`required`) or is not (`forbidden`). The site acts
- * on the answer (`token.hookHosting`: mark-context.ts retypes the hook). Read when first asked, never at load, since
+ * on the answer (`token.hookHosting`: mark-context.ts retypes the hook). A partner's `amount` and `grounds` read what
+ * the site hands over in `hosted` (none: no amount and no grounds). Read when first asked, never at load, since
  * mark-context.ts and this file meet in an import cycle. Any other field is a build error that names the row.
  */
-export function partnerHolds(id: string, word: LexWord, after: LexWord | undefined): boolean {
+export function partnerHolds(id: string, word: LexWord, after: LexWord | undefined, hosted: HostedParts = {}): boolean {
   let row = heldRows.get(id);
   if (!row) {
     const found = ROWS.get(id);
@@ -293,12 +318,12 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
     if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree || partner.except) {
       refuse("the parser tests a partner after the word with no count, ending condition, skipped letters, agreement or except");
     }
-    for (const slot of [...found.slots, partner.slot]) checkSlot(id, slot);
+    for (const slot of [...found.slots, partner.slot, ...(partner.amount ? [partner.amount] : [])]) checkSlot(id, slot);
     row = found;
     heldRows.set(id, row);
   }
   if (!row.slots!.some((slot) => slotMatches(slot, word))) return false;
-  const found = after !== undefined && slotMatches(row.partner!.slot, after);
+  const found = partnerFound(row.partner!, after, hosted);
   return row.partner!.need === "required" ? found : !found;
 }
 
@@ -354,8 +379,8 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
   for (const slot of [...(row.slots ?? []), ...(row.partner ? [row.partner.slot] : [])]) checkSlot(row.id, slot);
   const partner = row.partner;
   if (row.shape === "partner" && !partner) refuse("a partner row with no partner");
-  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree)) {
-    refuse("the parser reads a partner with no count, ending condition, skipped letters, exception or agreement");
+  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree || partner.amount || partner.grounds !== undefined)) {
+    refuse("the parser reads a partner with no count, ending condition, skipped letters, exception, agreement, amount or grounds");
   }
   // At a position the sites give the word before, and at a unit position the units after; over a scope the partner is any other word of it.
   const unitSites = (row.at ?? []).filter((at) => SITED_POSITIONS.includes(at)).every((at) => UNIT_POSITIONS.includes(at));
@@ -672,8 +697,8 @@ function checkSidesRow(row: RejectionRow): void {
   if (row.predicate && !SIDE_PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
   for (const slot of row.slots ?? []) checkSlot(row.id, slot);
   if (partner.side !== "both" || !partner.adjacent || !partner.agree || partner.need === "forbidden") refuse("the parser reads a both-sides partner only as adjacent, agreeing, required or optional");
-  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || (partner.scope !== undefined && partner.scope !== "unitList")) {
-    refuse("the parser reads a both-sides partner with no count, ending condition or exception, in its unit list");
+  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || partner.amount || partner.grounds !== undefined || (partner.scope !== undefined && partner.scope !== "unitList")) {
+    refuse("the parser reads a both-sides partner with no count, ending condition, exception, amount or grounds, in its unit list");
   }
   if (partner.skipSide && !partner.skip?.length) refuse("skipSide says which side the skip letters are passed over on, and the partner has no skip");
 }

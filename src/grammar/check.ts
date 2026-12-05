@@ -470,8 +470,16 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     for (const pair of p.except) {
       checkSlot(pair.host, `${what} except host`, inList, field);
       checkSlot(pair.partner, `${what} except partner`, inList, field);
+      if (pair.amount) checkSlot(pair.amount, `${what} except amount`, inList, field);
     }
   }
+  // The amount after a hosted `/b/` and the stand-in after an offset are read on the word after the host only.
+  for (const name of ["amount", "grounds"] as const) {
+    if (p[name] !== undefined && (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined)) {
+      field(`${what} ${name} goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
+    }
+  }
+  if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
 }
 
 function checkSlot(slot: Slot, what: string, inList: InList, field: (message: string) => void): void {
@@ -516,6 +524,8 @@ function checkBody(body: NumberBody, what: string, field: (message: string) => v
   if (body.notTails?.length === 0) field(`${what} notTails names no tail; omit it`);
   for (const tail of body.notTails ?? []) if (body.tails?.includes(tail)) field(`${what} tail ${tail} is in both tails and notTails`);
   if (body.value && body.plain === false) field(`${what} value reads a plain body only, so it never holds with plain: false`);
+  if (body.sign?.length === 0) field(`${what} sign names no sign; omit it`);
+  for (const sign of body.sign ?? []) if (sign !== "+" && sign !== "-") field(`${what} sign ${sign} is not + or -`);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {

@@ -277,6 +277,12 @@ export type NumberBody = {
   groups?: true;
   /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrer`). */
   groupCount?: { min?: number; max?: number };
+  /**
+   * The body is signed with one of these and is not zero (`+` is `ra`, `-` is `ru`; a body whose every group's
+   * mantissa is zero with no exponent digits has no sign), as an offset from now reads it (`offsetSign`): `brul`
+   * is `-`.
+   */
+  sign?: ("+" | "-")[];
 };
 
 /** An exception to a word rule, listed by name. */
@@ -319,10 +325,25 @@ export type Partner = {
   skip?: Letter[];
   /** With `side: "both"` and `skip`: the letters are passed over on this side only (on the other, the partner is the next word). */
   skipSide?: "before" | "after";
-  /** Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner` does (`ul` + `barl`). */
-  except?: { host: Slot; partner: Slot }[];
+  /**
+   * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
+   * does (`ul` + `barl`). A pair's `amount` is read as the partner's: the pair's partner is the hosted `/b/` its
+   * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out.
+   */
+  except?: { host: Slot; partner: Slot; amount?: Slot }[];
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
+  /**
+   * The partner is a hosted `/b/`'s offset: found when the slot picks out the `/b/`, or when the `/b/` is no number
+   * and this slot picks out the number word after it (`Hosted.amount`: `gragel` in `thevum blugorum gragel`). The
+   * offset is the first number of the two, as `offsetSign` reads it; a `/b/` with no amount after it is read alone.
+   */
+  amount?: Slot;
+  /**
+   * The hosted word is (`true`) or is not (`false`) the stand-in after an offset (`Hosted.grounds`: `barl` in
+   * `theyom blugorum gragel barl`); a partner the test fails is not found.
+   */
+  grounds?: boolean;
 };
 
 /** What a rule depends on beyond the word and its neighbor. */

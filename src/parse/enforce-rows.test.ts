@@ -541,7 +541,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("refuses a body field the parser cannot read", () => {
-    assert.throws(() => readAfterRow(slotRow({ body: { sign: "-" } as never }), { word: parseWord("throl") as never }, tables), /cannot read number body field sign/);
+    assert.throws(() => readAfterRow(slotRow({ body: { exponent: "-" } as never }), { word: parseWord("throl") as never }, tables), /cannot read number body field exponent/);
   });
 
   it("reads the plural -x (Slot.plural), each way", () => {
@@ -786,5 +786,45 @@ describe("enforce-rows: a word row read with the binding (pointers, tags)", () =
     const plural = rejected("reserved.tagPairPlural", "tagPlural", [{ endings: ["m"], tagVowels: 2, plural: true }]);
     assert.equal(raised(() => readWordRow(plural, word("zwaemx"), tables)), "tagPlural");
     assert.equal(raised(() => readWordRow(plural, word("zwamx"), tables)), undefined);
+  });
+});
+
+describe("enforce-rows: a hosted partner's amount and grounds (Partner.amount, Partner.grounds)", () => {
+  const word = (raw: string) => classify(parseWord(raw), tables);
+  const after = (id: string, rejection: string, slots: Slot[], partner: Partner): ConstructionRow =>
+    ({ id, shape: "partner", rejection, slots, partner, status: "open", note: "a test row", accept: [], reject: [] }) as ConstructionRow;
+  const forbidden = { side: "after", need: "forbidden", adjacent: true } as const;
+
+  it("channelOffsetSign as its row would state it: the offset is the /b/ when it is a number, else the amount after it", () => {
+    const signed = { body: { sign: ["+" as const] } };
+    const row = after("channelOffsetSign", "channelOffsetSign", [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }], { ...forbidden, slot: signed, amount: signed });
+    const thevum = word("thevum");
+    assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), "channelOffsetSign");
+    assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("brul"), amount: word("gragel") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow({ ...row, partner: { ...row.partner!, amount: undefined } }, { word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
+  });
+
+  it("intentionHost as its row would state it: an except pair's amount, a number after a /b/ that is none", () => {
+    const offset = { partner: { body: {} }, amount: { body: {} } };
+    const row = after("intentionHost", "intentionHost", [{ letters: ["th"], set: "overlay.plan" }, { letters: ["th"], set: "overlay.decision" }], {
+      ...forbidden,
+      slot: {},
+      except: [{ host: { letters: ["th"], set: "overlay.plan" }, ...offset }],
+    });
+    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum") }, tables)), "intentionHost");
+    assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "intentionHost");
+  });
+
+  it("retiredDespiteHinge's grounds clause as its row would state it: a /b/ after an offset is no partner", () => {
+    const row = after("retiredDespiteHinge", "retiredDespiteHinge", [{ letters: ["h"], root: "eze" }], { ...forbidden, slot: {}, grounds: false });
+    const hezem = word("hezem");
+    assert.equal(raised(() => readAfterRow(row, { word: hezem, after: word("blalazun") }, tables)), "retiredDespiteHinge");
+    assert.equal(raised(() => readAfterRow(row, { word: hezem, after: word("barl"), grounds: word("barl") }, tables)), undefined);
+    const grounds = after("standInHost", "standInHost", [{ letters: ["h"], root: "eze" }], { ...forbidden, slot: { kind: "standIn" }, grounds: true });
+    assert.equal(raised(() => readAfterRow(grounds, { word: hezem, after: word("barl"), grounds: word("barl") }, tables)), "standInHost");
+    assert.equal(raised(() => readAfterRow(grounds, { word: hezem, after: word("barl") }, tables)), undefined);
   });
 });

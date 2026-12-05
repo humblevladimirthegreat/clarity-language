@@ -477,6 +477,15 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, need: "optional" } }), [except]);
     assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: after.partner!.except } }), [except]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, except: [] } }), ["partner except names no pair; omit it"]);
+    // A hosted partner's amount and grounds, and an except pair's amount, on the word after the host only.
+    const hosted = { ...after.partner!, amount: { body: { sign: ["+" as const] } }, grounds: false, except: [{ ...after.partner!.except![0]!, amount: { body: {} } }] };
+    assert.deepEqual(fieldsOf({ ...after, partner: hosted }), []);
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, amount: { body: {} }, grounds: true } }), [
+      "partner amount goes on a row's adjacent partner after the word, required or forbidden, with no scope",
+      "partner grounds goes on a row's adjacent partner after the word, required or forbidden, with no scope",
+    ]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] } } } }), ["partner amount body sign names no sign; omit it"]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }).length, 1);
     const when = { ...after.partner!, slot: { letters: ["b" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
       "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",
