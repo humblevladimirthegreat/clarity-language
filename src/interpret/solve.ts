@@ -438,7 +438,7 @@ function positive(claim: Claim): { claim: Claim; negated: boolean } {
 
 type Hits = { yes: string[]; no: string[]; switches: SolveSwitch[] };
 
-function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
+export function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
   // A wrapped question (a holder's view, a say word) is matched inside atoms with the same wrap; a plain one, outside any.
   const wrap = p.qid ? p.translation.wraps.get(p.qid) : undefined;
   // R4e-4: a question over a hinge asks for its conditional, matched through the R4e-2 fits between conditionals.
