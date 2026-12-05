@@ -376,7 +376,7 @@ export const grammar = {
       { anchor: "firm-soft.md#beginner-pick-one", quote: "**-r** holds the *don't* only for now; **`yul`** forbids outright.", why: "a practice answer on the meaning of `yur` and `yul`; no form is ruled out" },
     ],
     pending: [
-      { anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims.", why: "the `call` family's order (commutes with every frame) is the family row of `speech/frames.ts` (R4), not written in this file" },
+      { anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims.", why: "the `call` family row's `orderCite` (`speech/frames.ts`) quotes it, but `--prose` counts no family row's cite as backing" },
       { anchor: "speech-moves.md#vocative", quote: "If you have called no one and only two people are talking, it's the other one.", why: "the log's addressee rule (decision D16 of `solver-coverage.md`): no field states a default addressee" },
     ],
   },
