@@ -65,6 +65,23 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Both plans parse with no warnings and every path, symbol, line and anchor they name exists, but B's E2 lists single parser files where the only parser unit of its phase must name `src/parse/` and its tests, and B's surveys leave out the open closed-root -l bullets on the exchange, proxy, of-relation, locative and as-of words without saying they stay by hand; A's only slips are small (it counts 51 overlay ids where there are 58, and calls the edited table `CLASSES`, which is filled from `OTHER_TABLE`), so A runs."
+        },
+        {
+          "ticket": "grammar-tables-roles-intention",
+          "a": "fable",
+          "b": "opus",
+          "checkedBy": [
+            "opus",
+            "fable"
+          ],
+          "rounds": [
+            1,
+            1
+          ],
+          "winner": "opus",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no cite warnings, name only files, symbols and anchors that exist, and cover all seven pages in three phases, but A's Open decision 5 rewrites closed hand entries that name no decision as `open` rows with ledger lines, a ruling that grammar-tables.md#batch-scope keeps for entries with no hand entry, while B leaves those entries by hand and only has cosmetic slips (a total of 66 where its table sums to 65, one line range off by one)."
         }
       ]
     }
@@ -745,7 +762,14 @@
       "id": "grammar-tables-roles-intention",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The roles and intention families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: roles, viewpoint, role-parts, intention, can-and-cant, try, want-and-decide.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "ec9eb00c-b05b-4697-94cc-c09c5948d6b4",
+        "ae9799e5-8304-4843-9ea7-9ba2950b9a4a",
+        "d46526d8-7687-4efd-88a1-ef1d967e4bb4",
+        "12941fcd-1f02-42ce-858e-7f8168bf6f0f",
+        "1aa08095-0b6d-41df-8927-b9be3e4dc622"
+      ]
     },
     {
       "id": "grammar-tables-feelings-topic",
