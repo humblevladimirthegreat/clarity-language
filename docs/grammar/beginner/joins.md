@@ -111,7 +111,6 @@ row sentence.vJoinClose.JoinV | word | allowed
 row leftFence | placement | allowed | rejects leftFence
   slot: {parser.JOIN_SERIES}
   at: listFirst
-  predicate: enforceLeadingFence (kept as code)
   accept: zazozon zal zalazun zal vowurol.
   reject: zal zazozon zalazun vowurol. (leftFence)
 -->

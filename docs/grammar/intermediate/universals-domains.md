@@ -40,10 +40,9 @@ row shared.kind | partner | allowed
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
-  slot: g
+  slot: g plural
   partner: before {parser.KIND_SERIES} [forbidden, adjacent]
   at: afterListJoin
-  predicate: enforceShared (kept as code)
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
   reject: zual gogozelx vezuvel.
