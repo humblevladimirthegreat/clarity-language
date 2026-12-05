@@ -1,5 +1,8 @@
 // The grammar files the engines and the row check read, one per owning grammar page, or a family folder's files.
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
+import { grammar as clauseCore } from "./clause/core.js";
+import { grammar as clauseModifiers } from "./clause/modifiers.js";
+import { grammar as endings } from "./endings.js";
 import { grammar as everyProgram } from "./every-program.js";
 import { grammar as hinge } from "./hinge.js";
 import { grammar as coreHooks } from "./hooks/core.js";
@@ -49,4 +52,7 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   residuePhase,
   hinge,
   numericPrefixes,
+  endings,
+  clauseCore,
+  clauseModifiers,
 ];
