@@ -1,7 +1,142 @@
-// The rows of root-tails.md, compounds.md, compound-families.md, conversation-length.md and tail-suffixes.md (the compounds family); what the engines do today (filled in P2 of
-// grammar-tables-compounds-pronouns).
+// The rows of root-tails.md, compounds.md, compound-families.md, conversation-length.md and tail-suffixes.md (the
+// compounds family): what the engines do today (filled in P2 of grammar-tables-compounds-pronouns).
+//
+// Which `x` family a word is, the stack order and a root's shape are the word grammar's (`word.peggy`: the order
+// `HookPrefix / ValueCompound / LateralCompound / AbilityCompound / NumericPrefix / OrdinaryCompound`), and the
+// dictionary compounds and tail suffixes are lexicon rows: no row states them, and their absolutes are pending.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
   file: "src/grammar/compounds.ts",
+  wordRules: [
+    {
+      // The bid of conversation-length.md in a clause body (unassigned-reserved.md § Role compounds): the parser raises
+      // `abilitySlot` (enforce-word.ts, the `word-slots.csv` row `ability`, letters v g). No slot field says *x + one
+      // vowel*, so the row names the ending only.
+      id: "compounds.bidInClause",
+      feature: "a conversation-length bid (name + x + vowel + -n) in a clause body",
+      rejection: "abilitySlot",
+      endings: ["n"],
+      status: "open",
+      note: "A bid is said to someone when arriving or leaving; inside a clause it has no job.",
+      advice: "Say the bid as a turn of its own, your name alone (`alazuxen.`) or a call under `/y/` (`yalazuxon.`), and give the name in the clause plain `-n` (`zalazun dazozon vayebel.`).",
+      cite: { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
+      accept: ["alazuxen.", "yalazuxon.", "zalazun dazozon vayebel."],
+      reject: ["zalazun zazozoxon veruvol.", "zalazun dazozoxon vayebel.", "dazozoxan"],
+    },
+  ],
+  constructions: [
+    // ---- compounds.md#two-roots-one-word ----
+    // Every word with a mid-word `x` (an ordinary compound, a stack, an ability word, a numeric or hook prefix) traces
+    // this family; which `x` family it is, is the word grammar's. No slot field says *a mid-word `x`*.
+    {
+      id: "word.family.x",
+      shape: "word",
+      slots: [{}],
+      reads: { class: "structure", classKey: "wordFamily:x" },
+      status: "allowed",
+      cite: [
+        { anchor: "compounds.md#two-roots-one-word", quote: "In Ageben you write both roots in one word and put `x` between them." },
+      ],
+      accept: ["zazozon dodozexohahal vayebel.", "gagamaxolamal", "zazozoxalazun vowurol.", "zrawaxolamal vayebel.", "alazuxen."],
+      reject: [],
+    },
+    // The reader also sets `built: "compound"` (read-context.ts, BUILT_X); not written as `values`, as numeric-prefixes.ts
+    // does. The solver's compound head (row 12, `compoundHeads` in steps.ts: the last right root, then the lexicon's
+    // compound rows) is a step behind the `widen` switch, which no `solve` template states.
+    {
+      id: "word.xFamily.compound",
+      shape: "word",
+      placement: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 0, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { name: "x", spell: ["x"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "ending", spell: ["l", "m", "n", "r", "ln"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
+      reads: { class: "label", classKey: "xFamily:compound" },
+      status: "allowed",
+      cite: [
+        { anchor: "compounds.md#two-roots-one-word", quote: "In Ageben you write both roots in one word and put `x` between them." },
+        { anchor: "compounds.md#two-roots-one-word", quote: "The root before `x` is written without an ending: `uwedal` *peanut* and `ubudal` *butter* make `uwedaxubudal`." },
+        { anchor: "compounds.md#two-roots-one-word", quote: "The last root is the kind of thing, and the root before `x` specifies it, by its field or by an extra label." },
+        { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." },
+      ],
+      accept: [
+        "zazozon dodozexohahal vayebel.",
+        "zazozon duwedaxubudal vumewel.",
+        "gagamaxolamal",
+        "zazozoxalazun vowurol.",
+        "zazozon dodozexohahaxanal vayebel.",
+        "odozexohahal.",
+      ],
+      reject: ["zuwedalxubudal"],
+      differ: [
+        ["zazozon dodozexohahal vayebel.", "zazozon dohahaxodozel vayebel."],
+        ["zazozon duwedaxubudal vumewel.", "zazozon duwedal dubudal dal vumewel."],
+      ],
+    },
+    // ---- conversation-length.md#conversation-length ----
+    // A bid is an ability-family word (`AbilityCompound`, xFamily ability) whose `-n` with no role letter, or under /y/,
+    // is a greeting token (tokens.ts). No slot field says *x + one vowel* or *no role letter*. No `reads`: with no
+    // letter the reader keys it `reading:greeting` (frame force), under /y/ `edge:vocative` (frame call), two classes
+    // that other families' rows hold.
+    {
+      id: "token.greeting",
+      shape: "word",
+      slots: [{ endings: ["n"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "conversation-length.md#conversation-length", quote: "A name with this vowel is a **bid**: your offer of how much time you have." },
+        { anchor: "conversation-length.md#conversation-length", quote: "A name takes only one of these vowels." },
+        { anchor: "conversation-length.md#conversation-length", quote: "A family name takes no bid, since `x` + vowel on a `/ɡ/` word is ability." },
+        { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
+      ],
+      accept: ["alazuxen.", "yalazuxon.", "azozoxan. alazuxen.", "yalazuxun.", "aloxon golowon."],
+      reject: ["alazuxexon."],
+      differ: [["alazuxen.", "yalazuxen."]],
+    },
+  ],
+  prose: {
+    judged: ["root-tails.md", "compounds.md", "compound-families.md", "conversation-length.md", "tail-suffixes.md"],
+    noise: [
+      { anchor: "root-tails.md#root-tails", quote: "So learn each kind from the **Echo** column, for example `h` for places because `/h/` says where, and learn `r` on its own, because it has no echo.", why: "learning advice; no form is ruled out" },
+      { anchor: "root-tails.md#root-tails", quote: "No rule of grammar depends on either one, and you never build a root from its tail: you learn each root as a word.", why: "says no grammar reads a tail" },
+      { anchor: "root-tails.md#root-tails", quote: "When no job fits, go by the thing's outline: hollow `a`, long `o`, round or compact `e`, sharp `u`.", why: "how roots are coined; no grammar reads it" },
+      { anchor: "root-tails.md#root-tails", quote: "In every kind but feelings, it usually says how big the thing is compared with you:", why: "a root's meaning hint; no grammar reads it" },
+      { anchor: "root-tails.md#root-tails", quote: "Feelings have no size, so the middle `e` of `evemu` *fear* has no meaning.", why: "a root's meaning hint; no grammar reads it" },
+      { anchor: "root-tails.md#root-tails", quote: "The `w` says a tool, the last `e` says one whole thing, and the middle `e` says it's no bigger than your hand.", why: "an example's gloss" },
+      { anchor: "root-tails.md#beginner-practice", quote: "The new words are animals, so use each tail to remember which root is which; no grammar reads it.", why: "practice instructions" },
+      { anchor: "compounds.md#compounds", quote: "If the dictionary lists the word, you look it up, and it has no `x`; if it doesn't, you can build the word yourself by putting `x` between the two roots.", why: "page overview; the rules are in its sections" },
+      { anchor: "compounds.md#words-you-look-up-not-build", quote: "The entry names the familiar kind, while a word you build with `x` says only the literal pairing", why: "word-choice advice; the reader keys no value for a familiar kind" },
+      { anchor: "compounds.md#one-thing-or-two", quote: "One thing doesn't always take an `x`.", why: "word-choice advice; both forms parse" },
+      { anchor: "compounds.md#beginner-fix-it", quote: "`zohexeboral` is a correct word, but it says only the literal pairing, *a bell on a door*.", why: "practice; the word parses" },
+      { anchor: "compound-families.md#families-by-shape", quote: "You've built words from two roots joined with `x`, and you've looked up dictionary words that have no `x`.", why: "a recap of earlier pages" },
+      { anchor: "compound-families.md#ordinary-compound-order", quote: "It has no `x`, so it is not this stack.", why: "a contrast note on another form" },
+      { anchor: "conversation-length.md#conversation-length", quote: "English *I can stay a while* or *I only have a minute* tells the other person how long you can talk.", why: "describes English, not a form" },
+      { anchor: "conversation-length.md#intermediate-ageben-to-english", quote: "*I only have time for one thing.* / *I'm about to leave.*", why: "practice; an English gloss" },
+      { anchor: "conversation-length.md#intermediate-pick-one", quote: "**`u`** says there is no time to talk; **`a`** would say you have time to stay.", why: "practice; a reading of one answer" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "The two letters already say what kind of thing the word names, so it needs no second root such as *person*.", why: "a meaning note; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "root-tails.md#root-tails", quote: "Every root ends in a **tail**, its last two letters", why: "a root's shape is the word grammar's and the lexicon's; no field states it" },
+      { anchor: "root-tails.md#root-tails", quote: "A country or territory name has no tail, because it's spelled from the English sound", why: "the shape of a place-name root is the lexicon's; no field states it" },
+      { anchor: "root-tails.md#root-tails", quote: "A three-letter root, such as the `eze` of `ezel` *zebra*, has only two vowels and no middle vowel.", why: "a root's shape is the word grammar's; no field states it" },
+      { anchor: "compounds.md#words-you-look-up-not-build", quote: "A few dictionary words end in a bare tail in place of a second root, and those have no join letter.", why: "a lexicon entry's shape (`tables.compounds`); no field states it" },
+      { anchor: "compound-families.md#families-by-shape", quote: "On the left of `x`, a root is at least three letters, so one or two vowels there are never a root.", why: "which `x` family a word is, is the word grammar's (word.peggy); no field states it" },
+      { anchor: "compound-families.md#families-by-shape", quote: "Each opens with `w`, a reach vowel, and a part consonant, and only a noun inside its stem takes `x`.", why: "the role compound's shape is the word grammar's (the roles batch's construction)" },
+      { anchor: "compound-families.md#ordinary-compound-order", quote: "but is never one piece of a stack.", why: "the stack's pieces are the word grammar's; also the open role-compound entry of unassigned-reserved.md (roles batch)" },
+      { anchor: "compound-families.md#which-family-is-this", quote: "After a sake root, letters that look like a root are always that tail.", why: "the sake-tail split is the word grammar's; no field states it" },
+      { anchor: "compound-families.md#which-family-is-this", quote: "so the word is the sake word `guwatham` with a feeling tail, never a lateral.", why: "the sake-tail split is the word grammar's; no field states it" },
+      { anchor: "compound-families.md#which-family-is-this", quote: "For a word with no `th` in the middle, read both sides of its first `x`, and take the first of these that fits:", why: "the family order is the word grammar's alternation (word.peggy); no field states it" },
+      { anchor: "conversation-length.md#conversation-length", quote: "The table gives `a` no departure reading, so there are three forms for leaving:", why: "the reader keys no arrival or departure value for a bid; no field states it" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "The left piece is always a five-letter root, and there is no join letter after it.", why: "a lexicon entry's shape; no field states it" },
+      { anchor: "tail-suffixes.md#tail-suffixes", quote: "you never add a tail to a root on the spot", why: "only the lexicon's rows are words (`zodozehal` is not in the lexicon); no field states it" },
+    ],
+  },
 } satisfies GrammarFile;
