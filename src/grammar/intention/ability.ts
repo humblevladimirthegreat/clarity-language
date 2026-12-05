@@ -4,4 +4,193 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/intention/ability.ts",
+  families: [
+    {
+      family: "ability",
+      anchor: "can-and-cant.md#ability",
+      seat: "body",
+      order: "text",
+      // Only the clause.md cite: a second cite would add a text anchor the hand profile (scope-profiles.ts) lacks.
+      // `ability × intention` is named by the `intention` row (intention/core.ts).
+      textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude"] }],
+      // The four forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
+      forms: [
+        { key: "lexReading:ability", reach: "clause", anchor: "can-and-cant.md#ability" },
+        { key: "xFamily:ability", reach: "word", anchor: "can-and-cant.md#ability" },
+        { key: "overlay:ability:h", reach: "clause", anchor: "can-and-cant.md#ability-fallback" },
+        { key: "overlay:ability:w", reach: "adjective", anchor: "can-and-cant.md#ability-fallback" },
+      ],
+      boundaryColumn: "outerFrames",
+      // No form is on `/th/`, so every one carries into a short reply (read-reply.ts `carries`).
+      inShortReply: "carried",
+    },
+  ],
+  constructions: [
+    // ---- the ability vowel (`x` + vowel) ----
+    {
+      id: "word.xFamily.ability",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "ability" }],
+      reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
+      status: "allowed",
+      cite: [
+        { anchor: "can-and-cant.md#ability", quote: "It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid." },
+        { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "For *can't*, the vowel after `x` says which kind: `o` for *just for now*, `e` for *not yet*, `u` for *never*." },
+      ],
+      accept: ["zazozon vozuyexal.", "zazozon gozuyexal.", "zalazun vozuyexol.", "zalazun vozuyexel.", "zalazun vozuyexul.", "zazozon vowuroxal. zalazun vowuroxar."],
+      reject: [],
+      differ: [
+        ["zazozon vozuyexal.", "zazozon vozuyel."],
+        ["zalazun vozuyexol.", "zalazun vozuyexul."],
+      ],
+    },
+    // The scope stage gives `lexReading:ability` a frame only on `/h/` (`wordFrames`, scope.ts); see Fields in R4.md.
+    {
+      id: "word.reading.ability",
+      shape: "word",
+      slots: [{ set: "parser.WORD_READING_CONSTRUCTIONS", root: "ability" }],
+      reads: { class: "frame:ability", family: "ability", classKey: "lexReading:ability", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "can-and-cant.md#ability", quote: "That vowel is the **ability vowel**." },
+        { anchor: "can-and-cant.md#ability-fallback", quote: "With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades." },
+      ],
+      accept: ["zazozon hodaxol.", "zazozon vozuyexol.", "zazozon dogozel wodaxam guzemel vayebel."],
+      reject: [],
+    },
+    // A role compound takes ability only on `/ɡ/`: the word grammar gives no word on another letter (no rejection id).
+    // The id → key map (`role.ability` → `xFamily:ability`) is code (classes.ts). No `differ`: the reader gives no
+    // ability frame on a role compound (Differences in R4.md).
+    {
+      id: "role.ability",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
+      status: "allowed",
+      cite: [
+        { anchor: "can-and-cant.md#ability", quote: "That vowel is the **ability vowel**." },
+        { anchor: "can-and-cant.md#can-be-role-ability", quote: "This works only on `/ɡ/`, the same first letter that says *is a teacher* ([classification](predication.md#classification))." },
+      ],
+      accept: ["zalazun gwuzaruyoxam.", "zazozon gwozeduyoxul."],
+      reject: ["zazozon zwozeduyoxul vowurol.", "zazozon dwozeduyoxul vayebel."],
+    },
+    // ---- which letters take the ability vowel (`enforceWord`, enforce-word.ts) ----
+    // The hostless root `oda` goes on any letter (the `word-slots.csv` row `ability`): a guard in `enforceWord`.
+    {
+      id: "abilitySlot",
+      shape: "word",
+      rejection: "abilitySlot",
+      slots: [{ letters: ["v", "g"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "can-and-cant.md#can-xa", quote: "The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed." },
+        { anchor: "can-and-cant.md#can-xa", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
+      ],
+      accept: ["zazozon vozuyexal.", "zazozon gozuyexal.", "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel."],
+      reject: [
+        "zodozexal vowurol.",
+        "zazozon dodozexal vayebel.",
+        "zazozon bodozexal vahuyal.",
+        "zuwexen vowurol.",
+        "zazozon howuroxal.",
+        "zazozon wowuroxal guzemel vayebel.",
+        "zazozon vowurol thowuroxal.",
+        "xowuroxal zazozon vowurol.",
+        "yowuroxal zazozon vowurol.",
+      ],
+    },
+    // ---- the special word `oda` (`overlay.ability`, one member) ----
+    {
+      id: "overlay.odam.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.ability", root: "odam" }],
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "can-and-cant.md#ability-fallback", quote: "With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades." },
+        { anchor: "can-and-cant.md#ability-fallback", quote: "Put the rest of the clause around `hodaxol`, and the *can't* covers the whole sentence, so an activity that takes more than one root (*walk the dog*) is said this way too:" },
+      ],
+      accept: ["zazozon hodaxol.", "zazozon hodaxol dodozel vowurol.", "hodaxol zazozon."],
+      reject: [],
+    },
+    {
+      id: "overlay.odam.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.ability", root: "odam" }],
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:w", reach: "adjective" },
+      status: "allowed",
+      cite: { anchor: "can-and-cant.md#ability-fallback", quote: "Here is the `/w/` form, with `wodaxam` immediately before `guzemel` (*sleepy*), the adjective it grades:" },
+      accept: ["zazozon dogozel wodaxam guzemel vayebel."],
+      reject: [],
+      differ: [["zazozon dogozel wodaxam guzemel vayebel.", "zazozon dogozel guzemel vayebel."]],
+    },
+    // ---- intention adverbs ----
+    // `TOKEN_TABLE.clauseAdverb` (classes.ts) names ability's class key for every intention adverb (try, a say word,
+    // RESIDUE, FORMER); the frame each opens comes from its overlay id (Fields in R4.md).
+    {
+      id: "token.clauseAdverb",
+      shape: "word",
+      slots: [{ letters: ["h"] }],
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "can-and-cant.md#ability-fallback", quote: "Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence." },
+        { anchor: "can-and-cant.md#intention-adverbs", quote: "Some `/h/` words are about the whole claim instead, as a [stance](clause.md#stance-th) is, and these are called **intention adverbs**." },
+        { anchor: "can-and-cant.md#intention-adverbs", quote: "You may put an intention adverb anywhere in the sentence, and here it comes first:" },
+      ],
+      accept: ["zazozon hodaxol.", "hodaxol zazozon.", "zalazun haram vudurul."],
+      reject: [],
+      same: [["hodaxol zazozon.", "zazozon hodaxol."]],
+    },
+    // ---- reservations ----
+    // § Role compounds: ability on another letter.
+    {
+      id: "reserved.abilitySlot",
+      shape: "word",
+      rejection: "abilitySlot",
+      slots: [{ letters: ["z", "d", "b", "h", "w", "th", "x", "y"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "*Can* belongs to an act or a quality, and a noun, a name, a pronoun, an adverb, a degree, a stance, a topic or a call is none of those.",
+      advice: "Put *can* in the verb or adjective (`vozuyexal`), or use `hodaxal` on `/h/` or `wodaxam` on `/w/` when no single root names it.",
+      site: "can-and-cant.md#ability",
+      accept: ["zazozon vozuyexal.", "zazozon hodaxol."],
+      reject: [
+        "zodozexal vowurol.",
+        "zazozon wowuroxal guzemel vayebel.",
+        "zazozon dodozexal vayebel.",
+        "zazozon bodozexal vahuyal.",
+        "zuwexen vowurol.",
+        "zazozon howuroxal.",
+        "zazozon vowurol thowuroxal.",
+        "xowuroxal zazozon vowurol.",
+        "yowuroxal zazozon vowurol.",
+      ],
+    },
+    // § Vowel series and tone marks, the ability half: two vowels after ability `x` fail in the word grammar.
+    {
+      id: "reserved.abilityStackedVowel",
+      shape: "word",
+      noWord: true,
+      status: "open",
+      note: "Two vowels after ability `x` are not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence, and *can again* is `xa` plus a sentence.",
+      advice: "Write one ability vowel after `x`, and say *again* or *it depends* in a sentence of its own.",
+      site: "can-and-cant.md#can-t-xe-xo-xu",
+      accept: ["zazozon vozuyexal.", "zazozon hodaxol."],
+      reject: ["zazozon vozuyexual.", "zazozon vozuyexuam.", "zazozon gozuyexual.", "zazozon hodaxual."],
+    },
+  ],
+  prose: {
+    judged: ["can-and-cant.md"],
+    noise: [
+      { anchor: "can-and-cant.md#can-and-cant", quote: "Ageben puts English *can* and *can't* inside the verb or adjective: after the root you write `x` and a vowel, and the vowel also says whether a *can't* is for now, not yet, or never.", why: "the page's introduction; *never* names a vowel's meaning, and #can-xa and #can-t-xe-xo-xu state the rule" },
+      { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead.", why: "the page's introduction to #ability-fallback, which states the rule (overlay.odam.h)" },
+      { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "Put `e` or `u` in its place, and the sentence says *not yet* or *never*:", why: "*never* names the vowel's meaning in an example's lead-in, not a rule" },
+      { anchor: "can-and-cant.md#beginner-ageben-to-english", quote: "*Ahelan can never run.*", why: "a Practice answer, an English gloss" },
+      { anchor: "can-and-cant.md#beginner-pick-one", quote: "**`xo`** is *can't, just for now*; **`xu`** is *can never*.", why: "a Practice answer restating #can-t-xe-xo-xu" },
+      { anchor: "can-and-cant.md#beginner-fix-it", quote: "With one named verb, say *can* inside it with **`x`** and **`a`**; **`hodaxal`** is for a *can* with no single verb.", why: "a Practice answer restating #can-xa and #ability-fallback" },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
