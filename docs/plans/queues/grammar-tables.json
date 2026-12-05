@@ -423,16 +423,48 @@
       "id": "grammar-tables-spans-causation",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The spans and causation families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: spans, spans-as-words, quote-contents, scope-islands, span-nesting, causation, fault, because-and-iff, cause.",
-      "status": "planned",
+      "status": "done",
       "sessions": [
         "da2abe0e-c542-41b6-a924-626ff366ff1e",
         "ddb22582-e409-4f1d-80f8-6ee07f01aaa7",
         "756f79d4-4e51-4d86-b4ba-1eaed622ffed",
-        "b822cc8e-7e5e-43ff-bb27-6196b6b40ef1"
+        "b822cc8e-7e5e-43ff-bb27-6196b6b40ef1",
+        "ef523762-4638-4a73-a975-b83aa8095c82",
+        "a320dfdf-3653-4555-808e-8ab3da130c3a",
+        "e4062514-6c97-453b-9cdf-8b1ff2d6bc43",
+        "0d935539-40cd-4689-8878-23da567b59bd"
       ],
       "spent": [
         {
           "step": "planning",
+          "points": 0
+        },
+        {
+          "step": "phase P1",
+          "points": 1
+        },
+        {
+          "step": "phase P2",
+          "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "phase P4",
+          "points": 0
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 1
+        },
+        {
+          "step": "rebase",
           "points": 0
         }
       ],
@@ -442,8 +474,28 @@
         "P3",
         "P4"
       ],
-      "phase": "P1",
-      "rest": false
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 4,
+          "delta": 1
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 3,
+          "delta": 0
+        },
+        {
+          "phase": "P4",
+          "units": 2,
+          "delta": 0
+        }
+      ]
     },
     {
       "id": "grammar-tables-sakes-restrictors",
