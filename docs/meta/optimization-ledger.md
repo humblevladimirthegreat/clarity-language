@@ -30,9 +30,9 @@ the user sets queued or dismissed. Notified is none until the first notice.
 ### tests-run-twice-at-phase-end
 
 - **Cause:** at each phase end the conductor runs `npm test` and then `npm run verify -- --allow-generate`, which runs the same suite again as its `test` job; `tips-from_grammar-tables-knowing-frames.md` measured it too (4.8 min) but did not propose a fix, calling it a deliberate trade-off
-- **Estimate:** about 3.7 to 6.8 critical-path minutes per run, 4 retros, about 23 critical-path minutes in total
+- **Estimate:** about 3.7 to 6.8 critical-path minutes per run, 5 retros, about 28 critical-path minutes in total
 - **Fix size:** small, `conducting.md` *Commits* step 6 and *Running with workers* step 11, and `.claude/agents/conductor.md`; it removes a step, so it is for the user
-- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`
+- **Source:** `tips-from_grammar-tables-first-leftovers.md`, `tips-from_grammar-tables-clause.md`, `tips-from_grammar-tables-speech-dependents.md`, `tips-from_grammar-tables-compounds-pronouns.md`, `tips-from_grammar-tables-predication-questions.md`
 - **Notified:** none
 - **Status:** open
 
