@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { runsQueue } from "./deny-run-queue.mjs";
+import { denial, LIMITS_REASON, REASON, runsQueue } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env.HOOK_FIRE_LOG = devNull;
@@ -59,5 +59,30 @@ describe("deny-run-queue", () => {
       encoding: "utf8",
     });
     assert.equal(quiet, "");
+  });
+
+  it("denies writing a queue's limits file, by Bash or by Edit and Write, and lets reads through", () => {
+    for (const command of [
+      "echo '{\"stop\": \"now\"}' > tmp/state/queues/grammar-tables.limits.json",
+      "jq '.stop = \"now\"' tmp/state/queues/g.limits.json > x && mv x tmp/state/queues/g.limits.json",
+      "sed -i 's/90/80/' tmp/state/queues/g.limits.json",
+      "cat new.json | tee tmp/state/queues/g.limits.json",
+      "rm tmp/state/queues/g.limits.json",
+      "node scripts/set.mjs tmp/state/queues/g.limits.json",
+    ]) {
+      assert.ok(denial({ tool_input: { command } }), command);
+    }
+    for (const command of [
+      "cat tmp/state/queues/grammar-tables.limits.json",
+      "jq . tmp/state/queues/g.limits.json 2>&1",
+      "ls tmp/state/queues/*.limits.json 2>/dev/null",
+      "grep -n limits scripts/run-queue.ts",
+      "npm test -- scripts/run-queue.test.ts",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/tmp/state/queues/g.limits.json" } }), LIMITS_REASON);
+    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/run-queue-limits.ts" } }), null);
+    assert.equal(denial({ tool_input: { command: "npm run run-queue -- g --stop after-phase" } }), REASON);
   });
 });

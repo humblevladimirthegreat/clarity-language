@@ -1,15 +1,21 @@
 // Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/queues.md).
 //
 // Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done
-//      npm run run-queue -- <queue> --stop        ask a running queue to stop gracefully
-//      npm run run-queue -- <queue> --status      print each ticket's status and any stop
+//      npm run run-queue -- <queue> --stop [now|after-phase|after-plan]   ask a running queue to stop (default now)
+//      npm run run-queue -- <queue> --status      print each ticket's status, any stop, and the limits
 //   <queue>    a queue file in the queues folder (QUEUES_DIR of scripts/lib/plan-paths.ts), by name (`grammar-tables`) or path
 //   --resume   clear the stop recorded on the current ticket and carry on
-//   --ceiling  the share of the 7-day window the queue may fill, for this run: the planner plans to it, and a plan
-//              whose forecast would pass it does not start. The only ceiling: a queue file holds none.
-//   A run needs --plans or --ceiling; with only --plans the ceiling is 98.
+//   --ceiling  the share of the 7-day window the queue may fill, for this run: the planner plans to it, a plan
+//              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
+//              The only ceiling: a queue file holds none.
 //   --plans    merge at most N plans in this run, then exit 0 before planning the next ticket; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the queue sooner when they would.
+//
+// The limits live in the limits file, tmp/state/queues/<queue>.limits.json (scripts/lib/run-queue-limits.ts):
+// `--ceiling` and `--plans` only write it (replacing it whole; with neither, its limits stand), every launch clears its
+// stop, and `--stop` writes its stop. The running queue reads it again at each point that checks a limit, so an edit
+// takes effect there; a file that does not parse is logged and the last good limits stand. A run needs a limit in
+// the file or a flag; with only plans the ceiling is 98.
 //
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
@@ -20,9 +26,9 @@
 // and exits 3; `--resume` clears the stop and carries on from where the ticket stood. `--status`, and the queue
 // when it exits, end with the optimization ledger's open opportunities.
 //
-// Graceful stop: the first SIGINT or SIGTERM (or `--stop`, which sends SIGTERM to the pid in the lock file) lets
-// the running phase or agent finish, then stops before anything new starts. A second one ends every child
-// process group and exits at once.
+// Graceful stop: the first SIGINT or SIGTERM, or a stop of `now` in the limits file, lets the running phase or agent
+// finish, then stops before anything new starts; `after-phase` waits for the next phase boundary and `after-plan`
+// for the next merge. A second signal ends every child process group and exits at once.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -77,6 +83,17 @@ import {
   type Ticket,
   type Trial,
 } from "./lib/run-queue-state.ts";
+import {
+  formatLimits,
+  isStopWhen,
+  launchLimits,
+  limitsLine,
+  limitsPath,
+  parseLimits,
+  STOP_WHENS,
+  type RunLimits,
+  type StopWhen,
+} from "./lib/run-queue-limits.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "./optimization-ledger.ts";
 
 // ── Dependencies ──
@@ -99,8 +116,12 @@ export type Deps = {
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
   /** Waits `ms` before a retry. */
   pause(ms: number): void;
-  /** True once a graceful stop was asked for. */
+  /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
+  /** The limits file's text, or null when there is none. */
+  limits(): string | null;
+  /** Told the count each time this run merges a plan. */
+  merged(count: number): void;
 };
 
 type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; blocking?: string };
@@ -125,28 +146,40 @@ export class QueueRun {
   private queue: Queue;
   private readonly name: string;
   private resume: boolean;
-  private readonly ceiling: number;
-  private readonly plans: number;
+  /** The last good limits read from the limits file, and the text they were read from. */
+  private current: RunLimits = { ceiling: null, plans: null, stop: null };
+  private limitsText: string | null | undefined = undefined;
   private readonly deps: Deps;
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
   /** The retro's exit in this process; null when it ran in an earlier one (optimize then finds no tips if it failed). */
   private retroExit: number | null = null;
   private open: { ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
 
-  /**
-   * `ceiling` (the `--ceiling` option) overrides the queue file's ceiling for this run; neither given means 98%.
-   * `plans` (the `--plans` option) caps the tickets merged in this run; absent means no cap.
-   */
-  constructor(
-    base: Deps,
-    options: { resume: boolean; ceiling?: number; plans?: number },
-  ) {
+  /** The limits come from `base.limits()`, read again at each check; `resume` clears the current ticket's stop. */
+  constructor(base: Deps, options: { resume: boolean }) {
     this.deps = this.logged(base);
     this.queue = loadQueue(base.queueFile);
     this.name = basename(base.queueFile).replace(/\.json$/, "");
     this.resume = options.resume;
-    this.ceiling = options.ceiling ?? DEFAULT_CEILING;
-    this.plans = options.plans ?? Infinity;
+    this.refreshLimits();
+  }
+
+  /**
+   * Reads the limits file again. A changed file's limits are logged and stand from here on; a missing or bad one is
+   * logged once and the last good limits stand.
+   */
+  private refreshLimits(): RunLimits {
+    const text = this.deps.limits();
+    if (text === this.limitsText) return this.current;
+    this.limitsText = text;
+    const parsed = text === null ? "the file is missing" : parseLimits(text);
+    if (typeof parsed === "string") {
+      this.deps.log(`run-queue: the limits file is not usable (${parsed}); keeping ${limitsLine(this.current)}`);
+      return this.current;
+    }
+    if (formatLimits(parsed) !== formatLimits(this.current)) this.deps.log(`run-queue: limits: ${limitsLine(parsed)}`);
+    this.current = parsed;
+    return parsed;
   }
 
   /**
@@ -186,12 +219,12 @@ export class QueueRun {
     };
   }
 
-  /** The phase price and the ceiling the planner's budget and the plan budget check use. */
+  /** The phase price and the ceiling the planner's budget, the plan budget check and the phase budget check use. */
   private get limits(): { phasePrice: number; ceiling: number } {
-    return { phasePrice: this.queue.settings.phasePrice, ceiling: this.ceiling };
+    return { phasePrice: this.queue.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? DEFAULT_CEILING };
   }
 
-  /** Runs tickets until the queue is done or `plans` tickets have merged (0), or it stops (3). */
+  /** Runs tickets until the queue is done, `plans` tickets have merged or a stop asks to end between plans (0), or it stops (3). */
   async run(): Promise<number> {
     let merged = 0;
     for (;;) {
@@ -201,9 +234,12 @@ export class QueueRun {
         this.deps.log(`run-queue: ${this.name} used ${queueSpentLine(this.queue)} in all`);
         return 0;
       }
-      // Checked before the next ticket's stop too, so a stopped ticket is left as it is.
-      if (merged >= this.plans) {
-        this.deps.log(`run-queue: ${merged} plan(s) merged, the --plans limit; ${ticket.id} is next`);
+      // Checked before the next ticket's stop too, so a stopped ticket is left as it is. Between plans nothing is
+      // half done, so any stop in the limits file ends the run here with no stop recorded.
+      const { plans, stop } = this.refreshLimits();
+      const end = plans !== null && merged >= plans ? `${merged} plan(s) merged, the plans limit` : stop ? `stop ${stop} in the limits file` : null;
+      if (end) {
+        this.deps.log(`run-queue: ${end}; ${ticket.id} is next`);
         this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
         return 0;
       }
@@ -222,6 +258,7 @@ export class QueueRun {
       try {
         await this.advance(ticket, resumed);
         merged++;
+        this.deps.merged(merged);
       } catch (e) {
         if (e instanceof Stop) {
           this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
@@ -293,9 +330,14 @@ export class QueueRun {
     throw new Stop(reason);
   }
 
-  /** The graceful stop: between steps, never inside one. */
-  private checkStop(ticket: Ticket, next: string): void {
+  /**
+   * The graceful stop: between steps, never inside one. A signal or a stop of `now` stops at any step; `after-phase`
+   * only where `next` starts a phase (`phase` true). `after-plan` waits for the top of the loop.
+   */
+  private checkStop(ticket: Ticket, next: string, phase = false): void {
     if (this.deps.stopRequested()) this.stop(ticket, `stopped on request, before ${next}`);
+    const { stop } = this.refreshLimits();
+    if (stop === "now" || (stop === "after-phase" && phase)) this.stop(ticket, `stopped on request (stop ${stop} in the limits file), before ${next}`);
   }
 
   /** The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch. */
@@ -542,7 +584,7 @@ export class QueueRun {
       this.accept(ticket, cwd, r);
     }
     for (;;) {
-      this.checkStop(ticket, "the run");
+      this.checkStop(ticket, "the run", true);
       const reading = this.deps.usage(cwd, `before ${ticket.id}.md run`);
       if (!reading) this.stop(ticket, "the usage reading failed before the run");
       const phases = ticket.phases ?? [];
@@ -589,13 +631,16 @@ export class QueueRun {
       if (at < 0) this.stop(ticket, `the plan has no phase ${ticket.phase} any more`);
       const phase = phases[at]!;
       // A graceful stop lets a partial phase finish its rest: only a new phase waits.
-      if (!partial) this.checkStop(ticket, `phase ${phase.name}`);
+      if (!partial) this.checkStop(ticket, `phase ${phase.name}`, true);
       partial = false;
       const before = this.deps.usage(cwd, `before ${ticket.id}.md phase ${phase.name}`);
       if (!before) this.stop(ticket, `the usage reading failed before phase ${phase.name}`);
       const forecast = phaseForecast(phase.units, ticket.costs ?? [], this.earlierCosts(ticket));
-      if (before.used + forecast >= PHASE_LIMIT) this.stop(ticket, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points`);
-      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name}${ticket.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (limit ${PHASE_LIMIT}%)`);
+      // The ceiling binds each phase too, so lowering it in the limits file stops a running plan at its next phase.
+      const { ceiling } = this.limits;
+      const over = before.used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : before.used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
+      if (over) this.stop(ticket, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
+      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name}${ticket.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
       this.begin(ticket, cwd, `phase ${phase.name}`, before);
       const run = await this.deps.phase(cwd, ticket.id, phase.name, ticket.rest ?? false);
       this.session(ticket, run.session);
@@ -766,9 +811,9 @@ export function statusLines(queue: Queue, ledgerFile = LEDGER_PATH): string[] {
   return [...out, ...opportunitySummary(ledgerFile)];
 }
 
-export type QueueArgs = { queue: string; mode: "run" | "stop" | "status"; resume: boolean; ceiling?: number; plans?: number };
+export type QueueArgs = { queue: string; mode: "run" | "stop" | "status"; resume: boolean; ceiling?: number; plans?: number; when?: StopWhen };
 
-const USAGE = "Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] | --stop | --status";
+const USAGE = `Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] | --stop [${STOP_WHENS.join("|")}] | --status`;
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
@@ -777,7 +822,10 @@ export function parseArgs(argv: string[]): QueueArgs {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--resume") out.resume = true;
-    else if (arg === "--stop") out.mode = "stop";
+    else if (arg === "--stop") {
+      out.mode = "stop";
+      if (isStopWhen(argv[i + 1] ?? "")) out.when = argv[++i] as StopWhen;
+    }
     else if (arg === "--status") out.mode = "status";
     else if (arg === "--ceiling") {
       const n = Number(argv[++i]);
@@ -802,7 +850,6 @@ async function main(): Promise<void> {
     console.error(`run-queue: ${(e as Error).message}`);
     process.exit(2);
   }
-  const { ceiling, plans } = args;
   const file = queuePath(args.queue);
   if (!existsSync(file)) {
     console.error(`run-queue: no queue file ${relative(REPO_ROOT, file)}`);
@@ -810,29 +857,57 @@ async function main(): Promise<void> {
   }
   const name = basename(file).replace(/\.json$/, "");
   const lock = lockPath(name);
-  const holder = existsSync(lock) ? Number(readFileSync(lock, "utf8").trim()) : 0;
+  // The lock holds the pid, then `merged N` once this run has merged a plan.
+  const [pidLine = "", mergedLine = ""] = existsSync(lock) ? readFileSync(lock, "utf8").split("\n") : [];
+  const holder = Number(pidLine.trim()) || 0;
+  const running = holder > 0 && alive(holder);
+  const limitsFile = limitsPath(REPO_ROOT, name);
+  const limitsRel = relative(REPO_ROOT, limitsFile);
+  const limitsText = existsSync(limitsFile) ? readFileSync(limitsFile, "utf8") : null;
+  const existing = limitsText === null ? null : parseLimits(limitsText);
   if (args.mode === "status") {
     for (const line of statusLines(loadQueue(file))) console.log(line);
-    console.log(holder && alive(holder) ? `running, pid ${holder}` : "not running");
+    console.log(existing === null ? `limits: no ${limitsRel}` : typeof existing === "string" ? `limits: ${limitsRel} is not usable: ${existing}` : `limits: ${limitsLine(existing)}`);
+    console.log(running ? `running, pid ${holder}, ${/^merged (\d+)$/.exec(mergedLine.trim())?.[1] ?? 0} plan(s) merged in this run` : "not running");
     return;
   }
   if (args.mode === "stop") {
-    if (!holder || !alive(holder)) {
+    const when = args.when ?? "now";
+    if (!running) {
       console.log(`run-queue: ${name} is not running`);
       return;
     }
-    process.kill(holder, "SIGTERM");
-    console.log(`run-queue: asked ${name} (pid ${holder}) to stop after its running step`);
+    if (existing === null) {
+      // A queue started before the limits file existed reads no file: it stops on a signal instead.
+      process.kill(holder, "SIGTERM");
+      console.log(`run-queue: ${name} (pid ${holder}) has no limits file; sent SIGTERM, so it stops after its running step`);
+      return;
+    }
+    if (typeof existing === "string") {
+      console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, then set its stop`);
+      process.exit(2);
+    }
+    writeFileSync(limitsFile, formatLimits({ ...existing, stop: when }));
+    console.log(`run-queue: asked ${name} (pid ${holder}) to stop ${when}, in ${limitsRel}`);
     return;
   }
-  if (ceiling === undefined && plans === undefined) {
-    console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT\n${USAGE}`);
-    process.exit(2);
-  }
-  if (holder && alive(holder)) {
+  if (running) {
     console.error(`run-queue: ${name} is already running, pid ${holder}`);
     process.exit(2);
   }
+  const flags = { ceiling: args.ceiling, plans: args.plans };
+  if (typeof existing === "string" && flags.ceiling === undefined && flags.plans === undefined) {
+    console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`);
+    process.exit(2);
+  }
+  const limits = launchLimits(typeof existing === "string" ? null : existing, flags);
+  if (!limits) {
+    console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
+    process.exit(2);
+  }
+  mkdirSync(dirname(limitsFile), { recursive: true });
+  writeFileSync(limitsFile, formatLimits(limits));
+  console.log(`run-queue: limits in ${limitsRel}: ${limitsLine(limits)}`);
   mkdirSync(dirname(lock), { recursive: true });
   writeFileSync(lock, `${process.pid}\n`);
   let asked = false;
@@ -863,10 +938,12 @@ async function main(): Promise<void> {
     runLogged,
     pause,
     stopRequested: () => asked,
+    limits: () => (existsSync(limitsFile) ? readFileSync(limitsFile, "utf8") : null),
+    merged: (count) => writeFileSync(lock, `${process.pid}\nmerged ${count}\n`),
   };
   let code = 1;
   try {
-    code = await new QueueRun(deps, { resume: args.resume, ceiling, plans }).run();
+    code = await new QueueRun(deps, { resume: args.resume }).run();
   } finally {
     rmSync(lock, { force: true });
     for (const line of opportunitySummary()) console.log(line);

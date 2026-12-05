@@ -28,7 +28,7 @@ A queue is a JSON file under `docs/plans/queues/`, named for the work (`grammar-
 - **standingRequest** is the user's word that every ticket is to be planned and run, with its date. It stands in for the user's word that a proposal is to be built ([ready to implement](planning.md#ready-to-implement)), so the queue's planner writes each plan without the user asking for it. Its text also carries anything that holds for every ticket.
 - **planner** and **checker** are the model and effort of the planner and of the plan checker (also used for the run merger and the retro).
 - **phasePrice** is what one phase is forecast to cost, in points of the 7-day window, for the [plan budget check](#the-window). 1 unless the user sets another.
-- **No ceiling.** The share of the window a queue may fill belongs to each run, `--ceiling` when it starts ([starting, stopping, resuming](#starting-stopping-resuming)), never to the queue file or a plan; the queue refuses a file with a `ceiling`.
+- **No ceiling.** The share of the window a queue may fill belongs to each run, in [the limits file](#the-limits-file), never to the queue file or a plan; the queue refuses a file with a `ceiling`.
 - **trial**, while `pending`, makes the next ticket a [planner trial](#planner-trial). The script records the result here. With `"every": true` it makes every ticket one, and an optional `"judge": { "model", "effort" }` picks in place of the checker.
 - Each **ticket** has an `id` (the plan's file name without `.md`, which also names the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`), a `proposal` (the file name of a proposal in `docs/proposals/accepted/`, which the planner plans from), an optional `part` (the part of that proposal to plan, in words a planner with no other context can plan from; the whole proposal when absent), and a `status`: `todo` to start with. The script adds the rest: the statuses `planned`, `running`, `merging` or `done`, the phase list, the next phase and whether it is a rest, whether the plan was trimmed, each phase's cost, the session ids, and a `stop` with its reason.
 
@@ -42,11 +42,33 @@ The user starts, resumes and stops a queue from the main checkout, in a terminal
 nohup npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3] > tmp/logs/run-queue-grammar-tables.log 2>&1 &
 ```
 
-- **`--ceiling PERCENT`** is the share of the 7-day window, in percent, that this run may fill, and the only ceiling a queue has. A run must have a limit, `--ceiling` or `--plans`; with only `--plans`, the ceiling is 98.
-- **`--plans N`** caps how many plans this run merges. Once N tickets have merged, the queue exits 0 before it plans the next one, and it records no stop, so a later run starts there without `--resume`. A resumed ticket counts once it merges, and so does a carryover ticket. With `--ceiling` and no `--plans`, there is no cap, and the queue runs until [the window](#the-window) stops it. A run with neither refuses to start. The window always wins: when the plan or phase budget check stops the queue first, it stops there even if fewer than N plans have merged.
-- `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, the ledger's open opportunities ([the loop](#the-loop)), and whether the queue is running.
-- **Graceful stop:** Ctrl-C in the queue's terminal, `kill -TERM <pid>`, or `npm run run-queue -- <queue> --stop` (which signals the pid in the lock file). The running phase, or the running planner or plan checker, finishes; a `PARTIAL` phase also finishes its rest; then the queue records the stop and exits before starting anything new. A second signal ends every child process at once. The queue's children run in process groups of their own, so a Ctrl-C reaches only the queue.
+- **`--ceiling PERCENT`** and **`--plans N`** only write [the limits file](#the-limits-file), which says what they mean. Either flag replaces the whole file, so a limit not passed is unset. With neither, the file's limits stand. A run with neither flag and no usable file refuses to start.
+- `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, the ledger's open opportunities ([the loop](#the-loop)), the limits in force, and whether the queue is running, with the plans this run has merged.
+- **Graceful stop:** set the file's `stop`, by hand or with `npm run run-queue -- <queue> --stop [now|after-phase|after-plan]` (default `now`). Ctrl-C in the queue's terminal and `kill -TERM <pid>` still work as a stop of `now`, and a second signal ends every child process at once. The queue's children run in process groups of their own, so a Ctrl-C reaches only the queue. A queue started before the limits file existed has none; `--stop` then signals the pid in the lock file.
 - **Resume** with `npm run run-queue -- <queue> --resume`. It clears the current ticket's stop and carries on from its status. A stopped ticket is never resumed without the flag.
+
+## The limits file
+
+`tmp/state/queues/<queue>.limits.json`, next to the queue's lock, holds the running queue's limits. It is not in git. The queue reads it again at each point that checks a limit, so an edit takes effect at the next one; nothing needs restarting.
+
+```json
+{
+  "ceiling": 90,
+  "plans": 3,
+  "stop": null
+}
+```
+
+- **`ceiling`** is the share of the 7-day window, in percent, that this run may fill, and the only ceiling a queue has. `null` means 98. It caps the planner's budget and the plan budget check ([the window](#the-window)), and also each phase: a phase whose forecast would take the window past it does not start, so lowering it stops a running plan at its next phase.
+- **`plans`** caps how many plans this run merges; `null` means no cap, and the queue runs until [the window](#the-window) stops it. Once that many tickets have merged, the queue exits 0 before it plans the next one, and it records no stop, so a later run starts there without `--resume`. A resumed ticket counts once it merges, and so does a carryover ticket. Raising it mid-run lets the run take more plans. The window always wins: when a budget check stops the queue first, it stops there even if fewer plans have merged.
+- **`stop`** asks the queue to stop:
+  - `"now"`: the running step finishes (a phase, the planner, the plan checker, the retro); a `PARTIAL` phase also finishes its rest. Then the queue records the stop and exits 3 before starting anything new.
+  - `"after-phase"`: steps that are not phases go on (planning, the plan check, the retro, the merge); the queue records the stop and exits 3 before the next phase starts. A `PARTIAL` phase finishes its rest first.
+  - `"after-plan"`: the running plan merges, then the queue exits 0, as the `plans` cap does.
+
+  Between two tickets nothing is half done, so any `stop` there exits 0 and records no stop.
+
+A file must set `ceiling` or `plans`. Every key is optional; a missing one reads as `null`, and an unknown key makes the file unusable. Every launch clears `stop`. When the file does not parse or holds a bad value, the queue logs why and keeps the last good limits; it also logs each change it picks up. A session never writes the file: the hook `scripts/hooks/deny-run-queue.mjs` denies an Edit or Write to it and a Bash command that writes it. A session gives the user the edit or the `--stop` command instead.
 
 ## The loop
 
@@ -70,8 +92,8 @@ The script commits only the queue file, alone, in the main checkout, at each cha
 
 Two limits apply, both on the account-wide 7-day window:
 
-- **The ceiling** (the run's `--ceiling`, or 98% with only `--plans`) caps whole plans. The planner's budget is the room under the ceiling, in phases: (ceiling − current use) ÷ phase price, rounded down. When the ticket's part does not fit, the planner plans the part that does and hands the rest back as a carryover ticket. Before the run, the plan budget check forecasts the plan as its phase count × the phase price; if current use plus that would pass the ceiling, the plan goes back to the planner once to be trimmed to the room left, the rest becoming a carryover ticket. When not even one phase fits, the planner still plans, for a fresh window (only a plan gives the forecast), and the queue then stops before the run, keeping the plan. Resume it once the window has room.
-- **The phase budget check** of [runs.md](runs.md#phase-budget-check) still runs before each phase: the phase's units × the pooled cost of a unit (the finished phases' deltas summed ÷ their units summed: this run's, or the queue's earlier tickets' while this run's still reads 0), plus a quarter, or 1 point when both read 0, must stay under 99%. The window reads in whole points, so a single phase often reads 0; pooling evens that out.
+- **The ceiling** (the [limits file](#the-limits-file)'s `ceiling`, or 98%) caps whole plans. The planner's budget is the room under the ceiling, in phases: (ceiling − current use) ÷ phase price, rounded down. When the ticket's part does not fit, the planner plans the part that does and hands the rest back as a carryover ticket. Before the run, the plan budget check forecasts the plan as its phase count × the phase price; if current use plus that would pass the ceiling, the plan goes back to the planner once to be trimmed to the room left, the rest becoming a carryover ticket. When not even one phase fits, the planner still plans, for a fresh window (only a plan gives the forecast), and the queue then stops before the run, keeping the plan. Resume it once the window has room.
+- **The phase budget check** of [runs.md](runs.md#phase-budget-check) still runs before each phase: the phase's units × the pooled cost of a unit (the finished phases' deltas summed ÷ their units summed: this run's, or the queue's earlier tickets' while this run's still reads 0), plus a quarter, or 1 point when both read 0, must stay under 99% and must not pass the ceiling. The window reads in whole points, so a single phase often reads 0; pooling evens that out.
 
 ## The planner
 

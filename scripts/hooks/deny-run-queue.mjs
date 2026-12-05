@@ -10,6 +10,11 @@
  * runner. Passes: `--status` (it only reads the queue file and the lock), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *
+ * Also denied, since the running queue reads its limits and stop from it: a write to a queue's limits file
+ * (`tmp/state/queues/<queue>.limits.json`), by Edit, Write or MultiEdit, or by a Bash command that names the file
+ * and is not a plain read (`cat`, `head`, `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>`
+ * redirect). Wired on Bash and on Edit|Write|MultiEdit.
+ *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. Any internal
  * error lets the call run.
  */
@@ -68,24 +73,61 @@ export function runsQueue(command) {
     });
 }
 
+/** True when a path is a queue's limits file. */
+export const isLimitsFile = (path) => /(?:^|\/)tmp\/state\/queues\/[^/]+\.limits\.json$/.test(path);
+
+const LIMITS_MENTION = /\.limits\.json\b/;
+const READERS = new Set(["cat", "head", "tail", "less", "more", "grep", "rg", "jq", "wc", "ls", "stat", "diff", "file"]);
+
+/** True when a shell command may write a queue's limits file: it names one outside a plain read. */
+export function writesLimits(command) {
+  return command
+    .split(/&&|\|\||[;|\n]|\$\(|`/)
+    .filter((segment) => LIMITS_MENTION.test(segment))
+    .some((segment) => {
+      // Redirects of stderr or to /dev/null write nothing that matters.
+      const bare = segment.replace(/\d*>&\d+/g, "").replace(/[&\d]*>>?\s*\/dev\/null/g, "");
+      const words = bare.trim().split(/\s+/).filter(Boolean);
+      let i = 0;
+      while (i < words.length && (/^\w+=/.test(words[i]) || WRAPPERS.has(words[i]))) i++;
+      return bare.includes(">") || !READERS.has(unquote(words[i] ?? ""));
+    });
+}
+
 export const REASON =
   "Starting, resuming or stopping a run queue is the user's to do, in their own terminal: a queue runs for days and " +
   "starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
   "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead. `npm run run-queue -- <queue> " +
   "--status` is allowed.";
 
+export const LIMITS_REASON =
+  "A queue's limits file (tmp/state/queues/<queue>.limits.json) steers a running queue: its ceiling, plan cap and " +
+  "stop are the user's to set. Give the user the edit, or the `npm run run-queue -- <queue> --stop` command, from " +
+  "docs/meta/procedures/queues.md#the-limits-file instead. Reading it (Read, cat, jq) is allowed.";
+
+/** The deny reason for a tool call, or null to let it run. */
+export function denial(input) {
+  const tool = input?.tool_input ?? {};
+  if (typeof tool.command === "string") {
+    if (runsQueue(tool.command)) return REASON;
+    if (writesLimits(tool.command)) return LIMITS_REASON;
+  }
+  if (typeof tool.file_path === "string" && isLimitsFile(tool.file_path)) return LIMITS_REASON;
+  return null;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const input = JSON.parse(readFileSync(0, "utf8"));
-    const command = input?.tool_input?.command;
-    if (typeof command === "string" && runsQueue(command)) {
+    const reason = denial(input);
+    if (reason) {
       logFire("deny-run-queue", "deny", input);
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {
             hookEventName: "PreToolUse",
             permissionDecision: "deny",
-            permissionDecisionReason: REASON,
+            permissionDecisionReason: reason,
           },
         }),
       );

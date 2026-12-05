@@ -23,6 +23,7 @@ import {
   ticketSpentLine,
   type Queue,
 } from "./lib/run-queue-state.ts";
+import { formatLimits, launchLimits, limitsLine, parseLimits, type RunLimits } from "./lib/run-queue-limits.ts";
 import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, statusLines, type Deps } from "./run-queue.ts";
 
 function planWith(phases: number, prefix = "P"): string {
@@ -133,10 +134,33 @@ describe("run-queue state", () => {
   });
 });
 
+describe("run-queue limits file", () => {
+  it("reads every limit, a missing key as null, and names what is wrong with a bad file", () => {
+    assert.deepEqual(parseLimits('{"ceiling": 90, "plans": 3, "stop": "after-phase"}'), { ceiling: 90, plans: 3, stop: "after-phase" });
+    assert.deepEqual(parseLimits('{"plans": 1}'), { ceiling: null, plans: 1, stop: null });
+    assert.match(parseLimits("{") as string, /^not JSON/);
+    assert.match(parseLimits('{"ceilling": 90}') as string, /unknown key\(s\) "ceilling"/);
+    assert.match(parseLimits('{"ceiling": 0}') as string, /ceiling must be/);
+    assert.match(parseLimits('{"plans": 1.5}') as string, /plans must be/);
+    assert.match(parseLimits('{"ceiling": 90, "stop": "later"}') as string, /stop must be/);
+    assert.match(parseLimits('{"ceiling": null, "plans": null}') as string, /needs a limit/);
+    assert.deepEqual(parseLimits(formatLimits({ ceiling: 90, plans: null, stop: null })), { ceiling: 90, plans: null, stop: null });
+  });
+
+  it("a launch's flags replace the file, no flags keep it, and either clears the stop", () => {
+    const file: RunLimits = { ceiling: 90, plans: 3, stop: "now" };
+    assert.deepEqual(launchLimits(file, { plans: 1 }), { ceiling: null, plans: 1, stop: null });
+    assert.deepEqual(launchLimits(file, {}), { ceiling: 90, plans: 3, stop: null });
+    assert.equal(launchLimits(null, {}), null);
+    assert.equal(limitsLine({ ceiling: null, plans: null, stop: "after-plan" }), "ceiling 98% (default), plans no cap, stop after-plan");
+  });
+});
+
 describe("run-queue arguments", () => {
   it("takes a queue, --resume and --ceiling, or --stop / --status", () => {
     assert.deepEqual(parseArgs(["g", "--resume", "--ceiling", "80"]), { queue: "g", mode: "run", resume: true, ceiling: 80 });
     assert.deepEqual(parseArgs(["--stop", "g"]), { queue: "g", mode: "stop", resume: false });
+    assert.deepEqual(parseArgs(["g", "--stop", "after-phase"]), { queue: "g", mode: "stop", resume: false, when: "after-phase" });
     assert.throws(() => parseArgs(["g", "--target", "80"]), /unknown option --target/);
     assert.throws(() => parseArgs(["g", "--ceiling", "0"]), /--ceiling needs a percentage/);
     assert.deepEqual(parseArgs(["g", "--plans", "2"]), { queue: "g", mode: "run", resume: false, plans: 2 });
@@ -163,8 +187,19 @@ type World = {
   retroExit: number;
   /** Answers a git call before the default success, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => Git | null) | null;
+  /** The limits file's text; null when there is none. */
+  limits: string | null;
+  /** Called after each phase with the count run so far, as the user editing the limits file mid-run. */
+  afterPhase: ((count: number) => void) | null;
+  /** The counts the run reported after each merge. */
+  merges: number[];
   queue(): Queue;
 };
+
+/** A limits file's text, unset limits as null. */
+function limitsOf(limits: Partial<RunLimits>): string {
+  return formatLimits({ ceiling: null, plans: null, stop: null, ...limits });
+}
 
 /** A fake world: a temp main checkout, worktrees under it, agents that write plans, phases that write reports. */
 function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } = {}): World {
@@ -187,6 +222,9 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
     pauses: [],
     retroExit: 0,
     gitHook: null,
+    limits: limitsOf({ ceiling: 98 }),
+    afterPhase: null,
+    merges: [],
     queue: () => JSON.parse(readFileSync(file, "utf8")) as Queue,
     deps: undefined as unknown as Deps,
   };
@@ -229,6 +267,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
       writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n`);
       if (w.stopAfterPhase !== null && w.phases.length >= w.stopAfterPhase) stop = true;
+      w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     git: (cwd, ...args) => {
@@ -245,6 +284,8 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
     },
     pause: (ms) => w.pauses.push(ms),
     stopRequested: () => stop,
+    limits: () => w.limits,
+    merged: (count) => w.merges.push(count),
   };
   return w;
 }
@@ -351,30 +392,34 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
   });
 
-  it("--ceiling sets the run's ceiling", async () => {
+  it("the limits file's ceiling is the run's ceiling", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [49.5];
-    assert.equal(await new QueueRun(w.deps, { resume: false, ceiling: 50 }).run(), 3);
+    w.limits = limitsOf({ ceiling: 50 });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 50%/);
   });
 
-  it("--plans stops after that many merges without recording a stop", async () => {
+  it("the limits file's plans stops after that many merges without recording a stop", async () => {
     const w = world(queueOf(["alpha", "beta"]));
     w.usage = [10];
-    assert.equal(await new QueueRun(w.deps, { resume: false, plans: 1 }).run(), 0);
+    w.limits = limitsOf({ plans: 1 });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     let [alpha, beta] = w.queue().tickets;
     assert.equal(alpha!.status, "done");
     assert.equal(beta!.status, "todo");
     assert.equal(beta!.stop, undefined);
-    assert.equal(await new QueueRun(w.deps, { resume: false, plans: 1 }).run(), 0, "the next run takes the next plan");
+    assert.deepEqual(w.merges, [1]);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "the next run takes the next plan");
     [, beta] = w.queue().tickets;
     assert.equal(beta!.status, "done");
   });
 
-  it("the plan budget check wins over --plans", async () => {
+  it("the plan budget check wins over plans", async () => {
     const w = world(queueOf(["alpha", "beta"]));
     w.usage = [97.5];
-    assert.equal(await new QueueRun(w.deps, { resume: false, plans: 2 }).run(), 3);
+    w.limits = limitsOf({ plans: 2 });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /^window:/);
     assert.deepEqual(w.phases, []);
   });
@@ -428,11 +473,70 @@ describe("run-queue loop", () => {
     assert.equal(w.queue().tickets[0]!.status, "done");
   });
 
-  it("with no --ceiling the run's ceiling is 98", async () => {
+  it("with no ceiling the run's ceiling is 98", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [97.5];
-    assert.equal(await new QueueRun(w.deps, { resume: false, plans: 1 }).run(), 3);
+    w.limits = limitsOf({ plans: 1 });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 98%/);
+  });
+
+  it("a ceiling lowered mid-plan stops the run at its next phase", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10, 10, 10, 10, 20, 20];
+    w.afterPhase = () => (w.limits = limitsOf({ ceiling: 20 }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1"]);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /^phase budget check: .*phase P2.*; ceiling 20%$/);
+  });
+
+  it("stop after-phase in the limits file stops before the next phase, even of a partial one's rest", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    w.outcomes = ["PARTIAL", "DONE"];
+    w.afterPhase = () => (w.limits = limitsOf({ ceiling: 98, stop: "after-phase" }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest"]);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /stopped on request \(stop after-phase in the limits file\), before phase P2/);
+  });
+
+  it("stop now in the limits file stops before the next step, even one that is not a phase", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    w.afterPhase = (n) => n === 2 && (w.limits = limitsOf({ ceiling: 98, stop: "now" }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /stop now in the limits file\), before the retro/);
+    assert.ok(!w.agents.some((a) => a.role === "retro"));
+  });
+
+  it("stop after-plan lets the running plan merge, then exits 0 with no stop recorded", async () => {
+    const w = world(queueOf(["alpha", "beta"]));
+    w.usage = [10];
+    w.afterPhase = () => (w.limits = limitsOf({ ceiling: 98, stop: "after-plan" }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const [alpha, beta] = w.queue().tickets;
+    assert.equal(alpha!.status, "done");
+    assert.equal(beta!.status, "todo");
+    assert.equal(beta!.stop, undefined);
+  });
+
+  it("plans raised mid-run takes another plan; a bad limits file is logged and the last good limits stand", async () => {
+    const w = world(queueOf(["alpha", "beta", "gamma"]));
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    w.usage = [10];
+    w.limits = limitsOf({ plans: 1 });
+    w.afterPhase = (n) => {
+      if (n === 1) w.limits = limitsOf({ plans: 2 });
+      if (n === 3) w.limits = "{ plans: 3 ";
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(
+      w.queue().tickets.map((t) => t.status),
+      ["done", "done", "todo"],
+    );
+    assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), plans 2, stop none"));
+    assert.ok(lines.some((l) => /^run-queue: the limits file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), plans 2, stop none$/.test(l)));
   });
 
   it("a planner that meets a user decision stops the queue before the plan check", async () => {

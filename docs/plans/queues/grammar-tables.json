@@ -243,16 +243,26 @@
       "id": "grammar-tables-compounds-pronouns",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The compounds, pronouns and plurality families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: root-tails, compounds, compound-families, conversation-length, tail-suffixes, pronouns, resume-sense, tag-pronouns, plurality, collectives.",
-      "status": "planned",
+      "status": "running",
       "sessions": [
         "473bb60a-270c-484d-9404-9b296457d074",
         "45d846c8-549f-4a49-9568-2f0122ac3e0c",
         "1e24b33c-c15d-4fd6-ac2d-f67c78b014ac",
-        "43e1ddb6-9d62-468c-8118-2e585e5cd06b"
+        "43e1ddb6-9d62-468c-8118-2e585e5cd06b",
+        "7bc12de6-7c39-4fb4-b7cc-4cb47e7f9ddc",
+        "179b41c9-e3b6-4fc3-aec1-bdb76831da16"
       ],
       "spent": [
         {
           "step": "planning",
+          "points": 0
+        },
+        {
+          "step": "phase P1",
+          "points": 1
+        },
+        {
+          "step": "phase P2",
           "points": 0
         }
       ],
@@ -262,8 +272,20 @@
         "P3",
         "P4"
       ],
-      "phase": "P1",
-      "rest": false
+      "phase": "P3",
+      "rest": false,
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 4,
+          "delta": 1
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 0
+        }
+      ]
     },
     {
       "id": "grammar-tables-predication-questions",
