@@ -44,7 +44,7 @@ export const grammar = {
     // ---- reservations: the say-word spellings with no reading ----
     {
       // `/th/` on the green, no-entry or memo root (`CLOSED.green`, `CLOSED.noEntry`, `CLOSED.memo`), any ending but
-      // `-n`. The parser still runs the retired-shape code (`RETIRED.retiredDeonticRoot`, enforce-retired.ts).
+      // `-n`. The parser runs this row in `enforceWord` (enforce-word.ts), after `retiredIntentionRoot`.
       id: "retiredDeonticRoot",
       shape: "word",
       rejection: "retiredDeonticRoot",

@@ -304,8 +304,8 @@ export const grammar = {
     },
     // ---- the retired hinge shapes ----
     {
-      // `/h/` on the goal root (`CLOSED.goal`) with `-m`. The parser still runs the retired-shape code
-      // (`RETIRED.retiredPurposeHinge`, enforce-retired.ts). The hand entry's letterless same-role `ovam` fails with
+      // `/h/` on the goal root (`CLOSED.goal`) with `-m`. The parser runs this row in `enforceWord`
+      // (enforce-word.ts), after `retiredDeonticRoot`. The hand entry's letterless same-role `ovam` fails with
       // another error (a bare word, questions.md#fill-ask), so it is no witness here.
       id: "retiredPurposeHinge",
       shape: "word",

@@ -2,7 +2,6 @@
 import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
-import { enforceRetiredWord } from "./enforce-retired.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
@@ -273,7 +272,6 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word);
   // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x.
   if (word.plural && word.pos && !holder && !topic) enforceWordRow("pluralOnPos", word, tables);
-  const stemRoot = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
   enforceWordRow("topicOfTopic", word, tables);
   if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
@@ -285,7 +283,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("retiredChannelRoot", word, tables);
   enforceWordRow("retiredNotYet", word, tables);
   enforceWordRow("retiredIntentionRoot", word, tables);
-  enforceRetiredWord(word, stemRoot);
+  enforceWordRow("retiredDeonticRoot", word, tables);
+  enforceWordRow("retiredPurposeHinge", word, tables);
   // `/th/` + number (number-roles.md#number-as-stance-by-marker): `+` likelihood, `_` source, `#N` Nth-hand from 2.
   if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
   if (word.pos === "w" && word.family.kind === "number") {
