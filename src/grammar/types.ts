@@ -8,7 +8,7 @@ import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { AnaphorKind, PointerVowel, ReachVowel, RolePart, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, PointerVowel, ReachVowel, RolePart, Unit, WritingBracket } from "../parse/types.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -127,6 +127,14 @@ export type Scope = (typeof SCOPES)[number];
 export const WORD_KINDS = ["hook", "act", "standIn", "linker"] as const;
 export type WordKind = (typeof WORD_KINDS)[number];
 
+/**
+ * The kinds of unit a slot may name at a unit position (a closed list, the parser's `Unit` kinds): `np` a noun phrase,
+ * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `h` an `/h/` or `/th/` word, `hook` a hook,
+ * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join.
+ */
+export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
+export type UnitKind = (typeof UNIT_KINDS)[number];
+
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
   letters?: Letter[];
@@ -193,6 +201,14 @@ export type Slot = {
   part?: RolePart[];
   /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
   tagVowels?: number;
+  /**
+   * The unit is of one of these kinds ({@link UNIT_KINDS}; `unitRole` gives its phrase role), read where the site hands
+   * over a unit: `{ unit: ["predicate"] }` is a `/ɡ/` predicate, not a `/ɡ/` join. A word handed over with no unit never
+   * matches. The slot's word fields read the unit's own word (a predicate's `/ɡ/`, a hook, an `/h/` word, a linker).
+   */
+  unit?: UnitKind[];
+  /** The unit, a `/ɡ/` predicate or an `/h/` word, hosts a `/b/` (`true`: `gegunum blahelan`) or hosts none (`false`); any other unit never matches. */
+  hosts?: boolean;
 };
 
 /** The kinds of binding a row's `bind` names: resolve's {@link AnaphorKind}s. */
@@ -318,8 +334,16 @@ export type Count = {
 export type AtPosition = {
   /** The row's word may stand here several times in a row: at most `max` (omit `max` for no bound). Without `run`, once. */
   run?: { max?: number };
-  /** The row runs here only when this partner test holds (after a linker: no `/b/` noun right after the hook). */
+  /**
+   * The row runs here only when this partner test holds: on the word before (after a linker: no `/b/` noun right after
+   * the hook), or with `side: "after"` on the units after the row's unit in its unit list (`adjacent`: the next one).
+   */
   when?: Partner;
+  /**
+   * The row passes over the units these slots pick out from the position on (a resume hook after the verb) and reads
+   * the first unit after them, at a unit position.
+   */
+  skip?: Slot[];
 };
 
 /** Where a template is laid over the text. `word`: the parts of one word, in spelling order (body, seam, stem, ending). */

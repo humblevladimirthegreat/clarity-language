@@ -1,15 +1,15 @@
 // The slot readers: which words a grammar row's `Slot` picks out (`slotMatches`), and the build check that refuses a
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
 import { type SetName, GRAMMAR_SETS } from "../grammar/sets.generated.js";
-import type { Slot, WordKind } from "../grammar/types.js";
+import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { isStandIn } from "./classify.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
-import type { AnaphorBind, LexWord, PointerVowel, RolePart } from "./types.js";
+import type { AnaphorBind, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -90,6 +90,8 @@ export function checkSlot(id: string, slot: Slot): void {
   if (slot.kind === "act" || slot.notKind?.includes("act")) throw new Error(`grammar row ${id}: the parser reads only the hook, stand-in and linker kinds`);
   const bodyExtra = Object.keys(slot.body ?? {}).filter((key) => !BODY_FIELDS.has(key));
   if (bodyExtra.length) throw new Error(`grammar row ${id}: the parser cannot read number body field ${bodyExtra.join(", ")}`);
+  const badUnit = slot.unit?.find((unit) => !(UNIT_KINDS as readonly string[]).includes(unit));
+  if (badUnit !== undefined) throw new Error(`grammar row ${id}: the parser reads no unit kind ${badUnit}`);
   if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
 }
 
@@ -115,6 +117,8 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
  * binding resolve gave the word (a role pointer's event vowel and part), where the site knows them.
  */
 export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind): boolean {
+  // A unit's kind and what it hosts are read on a unit (`unitMatches`): a word handed over alone never has them.
+  if (slot.unit || slot.hosts !== undefined) return false;
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
@@ -160,4 +164,30 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: Ana
   if (slot.notKind?.some((kind) => ofKind(word, kind))) return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   return true;
+}
+
+/** The word a unit is, where it is one word (a predicate's `/ɡ/`, an `/h/` word, a hook, a linker, a writing span); a phrase, an island or a join has none. */
+export function unitWord(unit: Unit): LexWord | undefined {
+  if (unit.kind === "predicate") return unit.adj.word;
+  if (unit.kind === "h") return unit.unit.word;
+  if (unit.kind === "hook" || unit.kind === "linker" || unit.kind === "writingSpan") return unit.word;
+  return undefined;
+}
+
+/**
+ * Whether a unit is one a slot picks out, where the site hands over a unit: its kind is one of `unit`, it hosts a `/b/`
+ * as `hosts` says (a predicate's or an `/h/` word's package; any other unit never matches `hosts`), and the slot's
+ * word fields hold on its own word (`unitWord`), a hook's with its job. A slot with a word field never picks out a
+ * unit with no word of its own (a phrase, an island, a join).
+ */
+export function unitMatches(slot: Slot, unit: Unit): boolean {
+  const { unit: kinds, hosts, ...rest } = slot;
+  if (kinds && !kinds.includes(unit.kind)) return false;
+  if (hosts !== undefined) {
+    const hosted = unit.kind === "predicate" ? unit.adj.hosted : unit.kind === "h" ? unit.unit.hosted : undefined;
+    if ((unit.kind !== "predicate" && unit.kind !== "h") || Boolean(hosted) !== hosts) return false;
+  }
+  if (!Object.keys(rest).length) return true;
+  const word = unitWord(unit);
+  return word !== undefined && slotMatches(rest, word, unit.kind === "hook" ? unit.job : undefined);
 }

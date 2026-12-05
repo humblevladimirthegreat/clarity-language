@@ -374,6 +374,11 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ pointerVowel: ["o"], part: ["g", "w"], tagVowels: 2 }), []);
     assert.deepEqual(slotted({ pointerVowel: [], part: [] }), ["partner slot pointerVowel names no vowel; omit it", "partner slot part names no part; omit it"]);
     assert.deepEqual(slotted({ tagVowels: 3 }), ["partner slot tagVowels 3 is not 1 or 2"]);
+    assert.deepEqual(slotted({ unit: ["predicate", "h"], hosts: false }), []);
+    assert.deepEqual(slotted({ unit: [] }), ["partner slot unit names no kind; omit it"]);
+    assert.deepEqual(slotted({ unit: ["clause" as never] }), ["partner slot unit clause is not in UNIT_KINDS"]);
+    assert.deepEqual(slotted({ unit: ["np"], hosts: true }), ["partner slot hosts is read on a predicate or h unit: name it in unit"]);
+    assert.deepEqual(slotted({ hosts: true }), ["partner slot hosts is read on a predicate or h unit: name it in unit"]);
   });
 
   it("reads a row's bind: a kind and state from the lists, the state on its kind, on a reach or predicate row with a rejection and no predicate", () => {
@@ -407,9 +412,14 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], atOnly: { afterJoin: { run: {} } } }), ["atOnly afterJoin is not one of the row's at"]);
     const when = { side: "before", need: "forbidden", adjacent: true, slot: { kind: "hook" } } as const;
     assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when } } }), []);
-    const loose = "atOnly clauseEnd when is an adjacent partner, required or forbidden";
+    const loose = "atOnly clauseEnd when is an adjacent partner or one on a later unit, required or forbidden";
     assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, adjacent: false } } } }), [loose]);
     assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, need: "optional" } } } }), [loose]);
+    // A condition on any later unit, and the units a position passes over.
+    const later = { side: "after" as const, need: "required" as const, adjacent: false, slot: { unit: ["vp" as const] } };
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseStart"], atOnly: { clauseStart: { when: later, skip: [{ unit: ["h", "hook"] }] } } }), []);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["afterVerb"], atOnly: { afterVerb: { skip: [] } } }), ["atOnly afterVerb skip names no slot; omit it"]);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["afterVerb"], atOnly: { afterVerb: { skip: [{ kind: "particle" as never }] } } }), ["atOnly afterVerb skip kind particle is not in WORD_KINDS"]);
   });
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {

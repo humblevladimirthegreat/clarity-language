@@ -6,13 +6,13 @@
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
-import type { ConstructionRow, Partner, Position, Scope, WordRule } from "../grammar/types.js";
+import type { AtPosition, ConstructionRow, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, LexWord, Unit } from "./types.js";
-import { checkSlot, slotMatches } from "./slot-match.js";
+import { checkSlot, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -41,7 +41,13 @@ const PREDICATES: Record<string, WordPredicate> = {
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
  * for (`enforceScope`). A row that names only another position or scope is not run by the parser yet.
  */
-export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb"];
+export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb", "afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin"];
+/**
+ * The unit positions: their site hands over the unit (`Placed.unit`) and the units after it (`Placed.later`), so a row
+ * there may read a unit's kind, a later unit (`when` or a partner after it) and pass over units (`skip`). A row there
+ * that still names a `predicate` is not run by position: its site's code runs it.
+ */
+export const UNIT_POSITIONS: readonly Position[] = ["afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin"];
 export const SITED_SCOPES: readonly Scope[] = ["clause", "mainClause"];
 /** The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. */
 export const COUNTED_SCOPES: readonly Scope[] = ["island"];
@@ -189,6 +195,10 @@ export type Placed = {
   after?: LexWord;
   /** The unit right after it, where the site reads a unit list: whether there is one, and its letter (a noun phrase's level). */
   next?: { letter?: string };
+  /** At a unit position, the unit at the position: a slot's `unit` and `hosts` read it, and its other fields its own word (`unitWord`). */
+  unit?: Unit;
+  /** At a unit position, the units after it in its unit list, nearest first (none: an empty list): `when`, `skip` and a partner after it read them. */
+  later?: readonly Unit[];
   /** A partner row's error text, when it is more than the word (the word and its run). */
   detail?: string;
 };
@@ -285,30 +295,42 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
   return row.partner!.need === "required" ? found : !found;
 }
 
-/** A row the dispatcher runs, with its predicate looked up, and the condition on the word before at each position whose `atOnly` gives one. */
-type PlacedRow = { row: RejectionRow; predicate?: WordPredicate; when?: Partial<Record<Position, Partner>> };
+/** What the dispatcher reads of a row's `atOnly` at one position: a condition (`when`), and the units it passes over (`skip`). */
+type PlacedOnly = Pick<AtPosition, "when" | "skip">;
+
+/** A row the dispatcher runs, with its predicate looked up, and its `atOnly` at each position that gives one. */
+type PlacedRow = { row: RejectionRow; predicate?: WordPredicate; only?: Partial<Record<Position, PlacedOnly>> };
 
 /**
- * A row's `atOnly` as the dispatcher by position reads it: at a sited position of its `at`, a `when` only, an adjacent
- * partner before the word, required or forbidden, read on the word before (`Placed.before`), as `openingAt` reads the
- * unit after an opening hook. `run`, and a position the row's `at` lacks or the parser has no site for, are build errors.
+ * A row's `atOnly` as the dispatcher by position reads it, at a sited position of its `at`: a `when`, required or
+ * forbidden, by its slot, read on the word before (adjacent, `Placed.before`) as `openingAt` reads the unit after an
+ * opening hook, or at a unit position on the units after the row's unit (`Placed.later`: the next one when adjacent,
+ * any when not); and at a unit position a `skip`, the units passed over. `run`, and a position the row's `at` lacks
+ * or the parser has no site for, are build errors.
  */
-function placedWhen(row: RejectionRow, refuse: (what: string) => never): Partial<Record<Position, Partner>> | undefined {
+function placedOnly(row: RejectionRow, refuse: (what: string) => never): Partial<Record<Position, PlacedOnly>> | undefined {
   if (!row.atOnly) return undefined;
-  const when: Partial<Record<Position, Partner>> = {};
-  for (const [at, only] of Object.entries(row.atOnly) as [Position, NonNullable<ConstructionRow["atOnly"]>[Position]][]) {
+  const read: Partial<Record<Position, PlacedOnly>> = {};
+  for (const [at, only] of Object.entries(row.atOnly) as [Position, AtPosition | undefined][]) {
     if (!row.at?.includes(at)) refuse(`atOnly names ${at}, which its at does not`);
     if (!SITED_POSITIONS.includes(at)) refuse(`the parser reads atOnly only at a sited position, not at ${at}`);
-    if (Object.keys(only ?? {}).some((key) => key !== "when") || !only?.when) refuse(`the parser reads only when in atOnly.${at}`);
-    const partner = only!.when!;
-    const extra = Object.keys(partner).filter((key) => !["side", "need", "adjacent", "slot"].includes(key));
-    if (extra.length || partner.side !== "before" || !partner.adjacent || partner.need === "optional") {
-      refuse(`atOnly.${at}.when is read on the word before only: required or forbidden, adjacent, before the word, by its slot`);
+    const unitSite = UNIT_POSITIONS.includes(at);
+    if (Object.keys(only ?? {}).some((key) => key !== "when" && key !== "skip") || !(only?.when || only?.skip)) refuse(`the parser reads only when and skip in atOnly.${at}`);
+    if (only!.skip && !unitSite) refuse(`atOnly.${at}.skip passes over units, read at a unit position only`);
+    for (const slot of only!.skip ?? []) checkSlot(row.id, slot);
+    const partner = only!.when;
+    if (partner) {
+      const extra = Object.keys(partner).filter((key) => !["side", "need", "adjacent", "slot"].includes(key));
+      const before = partner.side === "before" && partner.adjacent;
+      const later = partner.side === "after" && unitSite;
+      if (extra.length || !(before || later) || partner.need === "optional") {
+        refuse(`atOnly.${at}.when is read on the word before (adjacent) or, at a unit position, on a later unit: required or forbidden, by its slot`);
+      }
+      checkSlot(row.id, partner.slot);
     }
-    checkSlot(row.id, partner.slot);
-    when[at] = partner;
+    read[at] = { when: partner, skip: only!.skip };
   }
-  return when;
+  return read;
 }
 
 /** A row as the dispatcher runs it: every field it uses is one the parser reads, or a build error names the row. */
@@ -319,7 +341,7 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
   if (row.shape !== "placement" && row.shape !== "partner") refuse(`the parser runs a placement or partner row by ${by}, not shape ${row.shape}`);
   if (row.notAt || row.count) refuse("the parser does not read notAt or count yet");
   if (row.atOnly && by === "scope") refuse("over a scope the parser does not read atOnly");
-  const when = by === "position" ? placedWhen(row, refuse) : undefined;
+  const only = by === "position" ? placedOnly(row, refuse) : undefined;
   const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
   if (row.predicate && !predicate) refuse(`no registered predicate ${row.predicate}`);
   for (const slot of [...(row.slots ?? []), ...(row.partner ? [row.partner.slot] : [])]) checkSlot(row.id, slot);
@@ -328,12 +350,15 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
   if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree)) {
     refuse("the parser reads a partner with no count, ending condition, skipped letters, exception or agreement");
   }
-  // At a position the sites give the word before only; over a scope the partner is any other word of it.
-  if (partner && by === "position" && !(partner.adjacent && partner.side === "before")) refuse("at a position the parser reads only an adjacent partner before the word");
+  // At a position the sites give the word before, and at a unit position the units after; over a scope the partner is any other word of it.
+  const unitSites = (row.at ?? []).filter((at) => SITED_POSITIONS.includes(at)).every((at) => UNIT_POSITIONS.includes(at));
+  if (partner && by === "position" && !((partner.adjacent && partner.side === "before") || (partner.side === "after" && unitSites))) {
+    refuse("at a position the parser reads an adjacent partner before the word, or at a unit position a partner after it");
+  }
   if (partner && by === "scope" && !(!partner.adjacent && partner.need === "forbidden" && partner.side === "both")) {
     refuse("over a scope the parser reads a partner only as forbidden, on both sides, not adjacent");
   }
-  return { row, predicate, when };
+  return { row, predicate, only };
 }
 
 type PlacedRows = { at: Map<Position, PlacedRow[]>; scope: Map<Scope, PlacedRow[]> };
@@ -347,7 +372,8 @@ function rowsByPlace(): PlacedRows {
   for (const row of ROWS.values()) {
     if (!row.rejection) continue;
     const positions = (row.at ?? []).filter((position) => SITED_POSITIONS.includes(position));
-    if (positions.length) {
+    // A row at a unit position that still names a predicate is its site's code, not run by position.
+    if (positions.length && !(row.predicate && positions.some((position) => UNIT_POSITIONS.includes(position)))) {
       const placed = placedRow(row as RejectionRow, "position");
       for (const position of positions) at.set(position, [...(at.get(position) ?? []), placed]);
     }
@@ -357,12 +383,15 @@ function rowsByPlace(): PlacedRows {
   return (placedRows = { at, scope });
 }
 
-/** Whether the row is about this word: its predicate holds, and one of its slots picks the word out (a partner row with no slot is about any word). */
-function picks({ row, predicate }: PlacedRow, word: LexWord, job: HookJob | undefined, tables: ClassifyTables): boolean {
+/**
+ * Whether the row is about this word: its predicate holds, and one of its slots picks the word out (a partner row with
+ * no slot is about any word). Where the site hands over a unit, the slots read the unit (`unitMatches`).
+ */
+function picks({ row, predicate }: PlacedRow, word: LexWord, job: HookJob | undefined, tables: ClassifyTables, unit?: Unit): boolean {
   if (predicate && !predicate(word, tables)) return false;
   const slots = row.slots ?? [];
   if (!slots.length) return row.shape === "partner" || predicate !== undefined;
-  return slots.some((slot) => slotMatches(slot, word, job));
+  return slots.some((slot) => (unit ? unitMatches(slot, unit) : slotMatches(slot, word, job)));
 }
 
 /**
@@ -387,15 +416,46 @@ function beforeHolds(partner: Partner, before: LexWord | undefined): boolean {
   return partner.need === "required" ? found : partner.need === "forbidden" ? !found : true;
 }
 
+/** The units after the row's unit, as a unit site hands them over: a test on a later unit where the site gives none is a build error. */
+function laterUnits(row: RejectionRow, position: Position, placed: Placed): readonly Unit[] {
+  if (!placed.later) throw new Error(`grammar row ${row.id}: the site at ${position} hands over no later units`);
+  return placed.later;
+}
+
+/** Whether a partner test on the units after holds: the next unit (`adjacent`) or any later one is there and the slot picks it (`required`), or not (`forbidden`). */
+function laterHolds(partner: Partner, later: readonly Unit[]): boolean {
+  const found = (partner.adjacent ? later.slice(0, 1) : later).some((unit) => unitMatches(partner.slot, unit));
+  return partner.need === "required" ? found : partner.need === "forbidden" ? !found : true;
+}
+
+/**
+ * `atOnly[position].skip`: from the position's unit on, the row passes over the units a skip slot picks out and reads
+ * the first after them (none: the row does not run). The word before it is the last unit passed over.
+ */
+function skipUnits(row: RejectionRow, position: Position, placed: Placed, skip: readonly Slot[]): Placed | undefined {
+  let at = placed;
+  while (at.unit && skip.some((slot) => unitMatches(slot, at.unit!))) {
+    const [next, ...rest] = laterUnits(row, position, at);
+    if (!next) return undefined;
+    at = { word: unitWord(next) ?? at.word, job: next.kind === "hook" ? next.job : undefined, before: unitWord(at.unit!), unit: next, later: rest };
+  }
+  return at;
+}
+
 function runAt(entry: PlacedRow, position: Position, placed: Placed, tables: ClassifyTables): void {
-  // `atOnly[position].when`: the row runs here only when its test on the word before holds.
-  const when = entry.when?.[position];
-  if (when && !beforeHolds(when, placed.before)) return;
-  if (!picks(entry, placed.word, placed.job, tables)) return;
   const { row } = entry;
-  if (row.shape === "placement") throw new ConstructionError(row.rejection, placed.word.raw);
+  const only = entry.only?.[position];
+  const at = only?.skip ? skipUnits(row, position, placed, only.skip) : placed;
+  if (!at) return;
+  // `atOnly[position].when`: the row runs here only when its test on the word before, or on a later unit, holds.
+  const when = only?.when;
+  if (when && !(when.side === "after" ? laterHolds(when, laterUnits(row, position, at)) : beforeHolds(when, at.before))) return;
+  if (!picks(entry, at.word, at.job, tables, at.unit)) return;
+  if (row.shape === "placement") throw new ConstructionError(row.rejection, at.word.raw);
   const partner = row.partner!;
-  if (partner.need !== "optional" && !beforeHolds(partner, placed.before)) throw new ConstructionError(row.rejection, placed.detail ?? placed.word.raw);
+  if (partner.need === "optional") return;
+  const holds = partner.side === "after" ? laterHolds(partner, laterUnits(row, position, at)) : beforeHolds(partner, at.before);
+  if (!holds) throw new ConstructionError(row.rejection, at.detail ?? at.word.raw);
 }
 
 /**

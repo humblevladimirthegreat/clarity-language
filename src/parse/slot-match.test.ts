@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { slotMatches } from "./slot-match.js";
+import { slotMatches, unitMatches } from "./slot-match.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {
@@ -178,5 +178,35 @@ describe("slot-match: a pointer's event vowel, a part and a tag's count", () => 
     assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwal), false);
     assert.equal(slotMatches({ tagVowels: 1 }, zwal), true);
     assert.equal(slotMatches({ tagVowels: 1 }, noun), false);
+  });
+});
+
+describe("slot-match: a unit's kind and what it hosts", () => {
+  // `gadamul` as a plain predicate and with a hosted `/b/`, a resume hook, and a noun phrase (no word of its own).
+  const gadamul = { raw: "gadamul", pos: "g", ending: "l", family: { kind: "content", roots: ["adamu"] } } as never;
+  const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as never;
+  const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as never;
+  const resume = { kind: "hook", word: { raw: "or", pos: undefined, ending: "r", family: { kind: "hook", form: "or" } }, modifiers: [], job: "resume" } as never;
+  const np = { kind: "np", coord: { level: "z", parts: [] } } as never;
+
+  it("reads a unit's kind, and the slot's word fields on the unit's own word", () => {
+    assert.equal(unitMatches({ unit: ["predicate"], letters: ["g"] }, plain), true);
+    assert.equal(unitMatches({ unit: ["gCoord", "np"] }, plain), false);
+    assert.equal(unitMatches({ unit: ["np"] }, np), true);
+    assert.equal(unitMatches({ unit: ["np"], letters: ["z"] }, np), false);
+    assert.equal(unitMatches({ kind: "hook", job: ["resume"] }, resume), true);
+    assert.equal(unitMatches({ kind: "hook", job: ["clause"] }, resume), false);
+  });
+
+  it("reads hosts on a predicate or an /h/ word: a hosted /b/ or none, and any other unit never matches", () => {
+    assert.equal(unitMatches({ unit: ["predicate"], hosts: false }, plain), true);
+    assert.equal(unitMatches({ unit: ["predicate"], hosts: false }, hosting), false);
+    assert.equal(unitMatches({ unit: ["predicate"], hosts: true }, hosting), true);
+    assert.equal(unitMatches({ hosts: false }, np), false);
+  });
+
+  it("never picks out a word handed over with no unit by a unit field", () => {
+    assert.equal(slotMatches({ unit: ["predicate"] }, gadamul), false);
+    assert.equal(slotMatches({ hosts: false }, gadamul), false);
   });
 });

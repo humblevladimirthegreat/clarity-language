@@ -34,6 +34,7 @@ import {
   PLACEHOLDERS,
   POSITIONS,
   SCOPES,
+  UNIT_KINDS,
   WORD_KINDS,
   type ConstructionRow,
   type FamilyRow,
@@ -326,10 +327,11 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
 /**
  * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
  * each scope in `SCOPES`, a count's key in `COUNT_KEYS` (and the count gives a `min`, a `max` or both, `min` no
- * higher than `max`), a slot's kind and notKind in `WORD_KINDS`. `at` goes on a `placement` or
+ * higher than `max`), a slot's kind and notKind in `WORD_KINDS`, its unit in `UNIT_KINDS`. `at` goes on a `placement` or
  * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`, and its `when` a test on
- * the word or unit next to the row's word (adjacent), required or forbidden, since an optional one always holds (the
- * parser reads it before the word at a sited position, and after an opening hook: enforce-rows.ts). `slotsList` is on
+ * the word or unit next to the row's word (adjacent), or on any later unit (after it, not adjacent), required or
+ * forbidden, since an optional one always holds (the parser reads it before the word at a sited position, after it at a
+ * unit position, and after an opening hook: enforce-rows.ts); its `skip` names a slot or more. `slotsList` is on
  * every `word` row with a rejection, slots and no predicate, and on no other row.
  */
 function checkFields(row: ConstructionRow, add: Add): void {
@@ -351,7 +353,13 @@ function checkFields(row: ConstructionRow, add: Add): void {
     if (!(row.at ?? ["anywhere"]).includes(p as (typeof POSITIONS)[number])) field(`atOnly ${p} is not one of the row's at`);
     if (only?.when) {
       checkPartner(only.when, `atOnly ${p} when`, inList, field);
-      if (!only.when.adjacent || only.when.need === "optional") field(`atOnly ${p} when is an adjacent partner, required or forbidden`);
+      if ((!only.when.adjacent && only.when.side !== "after") || only.when.need === "optional") {
+        field(`atOnly ${p} when is an adjacent partner or one on a later unit, required or forbidden`);
+      }
+    }
+    if (only?.skip) {
+      if (only.skip.length === 0) field(`atOnly ${p} skip names no slot; omit it`);
+      for (const slot of only.skip) checkSlot(slot, `atOnly ${p} skip`, inList, field);
     }
   }
   if (row.partner) checkPartner(row.partner, "partner", inList, field);
@@ -424,6 +432,9 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.kind !== undefined) inList(WORD_KINDS, "WORD_KINDS", `${what} kind`, slot.kind);
   for (const kind of slot.notKind ?? []) inList(WORD_KINDS, "WORD_KINDS", `${what} notKind`, kind);
   if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
+  for (const unit of slot.unit ?? []) inList(UNIT_KINDS, "UNIT_KINDS", `${what} unit`, unit);
+  if (slot.unit?.length === 0) field(`${what} unit names no kind; omit it`);
+  if (slot.hosts !== undefined && !slot.unit?.every((unit) => unit === "predicate" || unit === "h")) field(`${what} hosts is read on a predicate or h unit: name it in unit`);
   if (slot.roots?.length === 0) field(`${what} roots names no root; omit it`);
   if (slot.roots !== undefined && slot.root !== undefined) field(`${what} names both root and roots; give the one root in roots, or roots alone`);
   if (slot.bracket?.length === 0) field(`${what} bracket names no bracket; omit it`);

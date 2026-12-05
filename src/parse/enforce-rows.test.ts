@@ -12,7 +12,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../grammar/types.js";
 import { classify, createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceMainClause, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, wordRuleAllows } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceMainClause, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
@@ -203,11 +203,94 @@ describe("enforce-rows: the dispatcher", () => {
     refused({ clauseEnd: { when, run: { max: 2 } } });
     refused({ clauseEnd: {} });
     refused({ afterJoin: { when } });
-    refused({ listLast: { when } }, ["clauseEnd", "listLast"]);
+    refused({ turn: { when } }, ["clauseEnd", "turn"]);
     refused({ clauseEnd: { when: { ...when, side: "after" } } });
     refused({ clauseEnd: { when: { ...when, need: "optional" } } });
     refused({ clauseEnd: { when: { ...when, scope: "clause" } } });
     assert.throws(() => readPlacedRow({ ...row, notAt: ["afterJoin"] } as ConstructionRow, "clauseEnd", { word: hook("al") }, tables), /notAt or count/);
+  });
+});
+
+describe("enforce-rows: the unit positions", () => {
+  const word = (raw: string, pos: string | undefined, kind = "content") => ({ raw, pos, ending: raw.at(-1), family: kind === "hook" ? { kind, form: raw } : { kind, roots: [raw.slice(1, -1)] } }) as never;
+  const gadamul = word("gadamul", "g");
+  const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as Unit;
+  const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as unknown as Unit;
+  const resume = { kind: "hook", word: word("or", undefined, "hook"), modifiers: [], job: "resume" } as Unit;
+  const np = { kind: "np", coord: { level: "z", parts: [] } } as unknown as Unit;
+  const vp = { kind: "vp", coord: { parts: [] } } as unknown as Unit;
+  const stance = { kind: "h", unit: { word: word("thomam", "th") } } as unknown as Unit;
+  const base = { status: "allowed", accept: [], reject: [] };
+  // `predicateAfterVerb` as R7 restates it: a plain predicate right after the verb, past a resume hook, needs a noun after it.
+  const afterVerb = {
+    ...base,
+    id: "predicateAfterVerb",
+    shape: "partner",
+    rejection: "predicateAfterVerb",
+    at: ["afterVerb"],
+    slots: [{ unit: ["predicate"], hosts: false }],
+    partner: { side: "after", need: "required", adjacent: true, slot: { unit: ["np"] } },
+    atOnly: { afterVerb: { skip: [{ kind: "hook", job: ["resume"] }] } },
+  } as unknown as ConstructionRow;
+  // `predicateBeforeNoun` as R7 restates it: the first predicate, noun or verb of a clause is a plain predicate, and a verb follows.
+  const clauseStart = {
+    ...base,
+    id: "predicateBeforeNoun",
+    shape: "placement",
+    rejection: "predicateBeforeNoun",
+    at: ["clauseStart"],
+    slots: [{ unit: ["predicate"], hosts: false }],
+    atOnly: {
+      clauseStart: {
+        skip: [{ unit: ["h", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+        when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
+      },
+    },
+  } as unknown as ConstructionRow;
+
+  it("reads a unit's kind and what it hosts, a partner on the next unit, and passes over the units skip picks out", () => {
+    const at = (unit: Unit, later: Unit[]) => raised(() => readPlacedRow(afterVerb, "afterVerb", { word: gadamul, unit, later }, tables));
+    assert.equal(at(plain, []), "predicateAfterVerb");
+    assert.equal(at(plain, [vp]), "predicateAfterVerb");
+    assert.equal(at(plain, [np]), undefined);
+    assert.equal(at(hosting, []), undefined);
+    assert.equal(at(np, []), undefined);
+    assert.equal(at(resume, [plain]), "predicateAfterVerb");
+    assert.equal(at(resume, [plain, np]), undefined);
+    assert.equal(at(resume, []), undefined);
+    assert.throws(() => readPlacedRow(afterVerb, "afterVerb", { word: gadamul, unit: plain }, tables), /hands over no later units/);
+  });
+
+  it("runs a row only where its when holds on any later unit", () => {
+    const at = (unit: Unit, later: Unit[]) => raised(() => readPlacedRow(clauseStart, "clauseStart", { word: gadamul, unit, later }, tables));
+    assert.equal(at(plain, [np, vp]), "predicateBeforeNoun");
+    assert.equal(at(stance, [resume, plain, vp]), "predicateBeforeNoun");
+    assert.equal(at(plain, [np]), undefined);
+    assert.equal(at(np, [plain, vp]), undefined);
+    assert.equal(at(stance, [np, plain, vp]), undefined);
+    assert.equal(at(stance, [hosting, vp]), undefined);
+  });
+
+  it("reads skip, a later unit and a partner after the word at a unit position only", () => {
+    const refused = (row: object) => assert.throws(() => readPlacedRow({ ...clauseStart, ...row } as ConstructionRow, "clauseEnd", { word: gadamul, later: [] }, tables), /grammar row predicateBeforeNoun: /);
+    refused({ at: ["clauseEnd"], atOnly: { clauseEnd: { skip: [{ kind: "hook" }] } } });
+    refused({ at: ["clauseEnd"], atOnly: { clauseEnd: { when: clauseStart.atOnly!.clauseStart!.when } } });
+    refused({ shape: "partner", at: ["clauseEnd"], atOnly: undefined, partner: afterVerb.partner });
+    refused({ at: ["clauseStart"], atOnly: { clauseStart: { skip: [{ unit: ["phrase"] }] } } });
+  });
+
+  it("does not run a row at a unit position that still names a predicate: its site's code runs it", () => {
+    const named = rows.filter((row) => row.predicate && (row.at ?? []).some((p) => UNIT_POSITIONS.includes(p)));
+    assert.equal(named.length, 14);
+    for (const position of UNIT_POSITIONS) {
+      assert.ok(SITED_POSITIONS.includes(position), position);
+      for (const row of named.filter((r) => r.at!.includes(position))) {
+        for (const slot of row.slots ?? []) {
+          const picked = { word: word("zuzon", slot.letters?.[0] ?? "z"), before: word("zual", "z", "joinMarker"), later: [] };
+          assert.equal(raised(() => enforceAt(position, picked, tables)), undefined, `${row.id} at ${position}`);
+        }
+      }
+    }
   });
 });
 
