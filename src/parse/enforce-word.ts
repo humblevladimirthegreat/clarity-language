@@ -11,7 +11,6 @@ import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
-import { foldedDigits, plainDigits } from "./number-body.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS = new Set(["z", "d", "b"]);
@@ -299,14 +298,20 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("retiredNotYet", word, tables);
   enforceWordRow("retiredIntentionRoot", word, tables);
   enforceRetiredWord(word, stemRoot);
-  if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem, tables);
-  if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
+  // `/th/` + number (number-roles.md#number-as-stance-by-marker): `+` likelihood, `_` source, `#N` Nth-hand from 2.
+  if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
+  if (word.pos === "w" && word.family.kind === "number") {
+    enforceWordRow("number.reserved.degreeRank", word, tables);
+    enforceDegreeNumber(word, word.family.stem);
+  }
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
     enforceThousandsGroups(word, word.family.numberStem);
     enforcePrefixSpecialValueMarker(word, word.family.numberStem);
   }
-  if (word.family.kind === "number") enforceSpecialValueMarker(word, word.family.stem);
+  // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
+  // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
+  if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
   if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
   if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
     throw new ConstructionError("numberPlural", word.raw);
@@ -368,17 +373,8 @@ const isMinus = (m: NumberMarker) => m === "-" || m === "ru";
 
 export const isRankMarker = (m: NumberMarker) => m === "#" || m === "ro";
 
-/** `/th/` + number (numbers.md § Number as stance): `+` likelihood, `_` source, `#N` Nth-hand from 2. */
-function enforceStanceNumber(word: LexWord, stem: NumberStem, tables: ClassifyTables): void {
-  const { marker, groups } = stem;
-  enforceWordRow("number.reserved.stanceFromEnd", word, tables);
-  // A minus with digits (`th-70`) or folded digits (`thrudol`): no slot field holds digit groups (row `number.reserved.stanceMinus`).
-  if (isMinus(marker) && (groups.length > 0 || foldedDigits(stem))) throw new ConstructionError("stanceNumber", word.raw);
-  if (!isRankMarker(marker)) return;
-  const blank = word.ending === "r" && groups.length === 0 && !stem.digitlessExp;
-  const depth = plainDigits(stem);
-  if (!blank && (depth === undefined || depth < 2)) throw new ConstructionError("handDepth", word.raw);
-}
+/** The rows a `/th/` number runs, in the order the parser raises them: `th#-` first, then a minus with digits, then the hand depth. */
+const STANCE_NUMBER_ROWS = ["number.reserved.stanceFromEnd", "number.reserved.stanceMinus", "handDepth", "handDepth.digitless"];
 
 const isCountMarker = (m: NumberMarker) => m === "+" || m === "ra" || isMinus(m);
 
@@ -396,28 +392,22 @@ function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
   });
 }
 
-/**
- * A special value (no digit groups, a digitless exponent: bare `wa` / `wu`, zero × exponent, a bare band, hyperbole)
- * comes from `ra`, `ru` or `ro`; `ruo` gives none (special-values.md#special-values).
- */
-function enforceSpecialValueMarker(word: LexWord, stem: NumberStem): void {
-  const special = stem.groups.length === 0 && !!stem.digitlessExp;
-  if (special && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
-}
-
 /** A numeric prefix's `ruo` body takes no digitless exponent at all, with digits before it (`#-1e`, `#-12e`) or not. */
 function enforcePrefixSpecialValueMarker(word: LexWord, stem: NumberStem): void {
   if (stem.digitlessExp && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
 }
 
-/** `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame). */
+/**
+ * `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame).
+ * The rank half (`#`, `#-`) is the row `number.reserved.degreeRank`, run before this; the count half stays code (row
+ * `number.reserved.degreeCount`): no slot field tells a label's blank `wrewar` from the blank `wrer`.
+ */
 function enforceDegreeNumber(word: LexWord, stem: NumberStem): void {
   const { marker, groups } = stem;
+  if (isRankMarker(marker) || marker === "#-" || marker === "ruo") return;
   const blank = word.ending === "r" && groups.length === 0 && !stem.digitlessExp;
   const hairs = groups.length === 0 && stem.digitlessExp === "e-" && (marker === "+" || marker === "ra" || isMinus(marker));
-  if (blank || hairs) return;
-  const place = isRankMarker(marker) ? plainDigits(stem) : undefined;
-  if (place === undefined || place < 2) throw new ConstructionError("degreeNumber", word.raw);
+  if (!blank && !hairs) throw new ConstructionError("degreeNumber", word.raw);
 }
 
 /**
