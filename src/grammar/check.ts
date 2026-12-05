@@ -7,7 +7,8 @@
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
  * of its page; no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
- * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}).
+ * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
+ * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
@@ -21,7 +22,7 @@ import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
-import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString } from "./expand.js";
+import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString } from "./expand.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
@@ -120,6 +121,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   }
   findings.push(...checkWordRuleKeys(files));
   findings.push(...checkRegistryFields(files, sectionsOf));
+  findings.push(...checkClassFields(files, sectionsOf));
   return { rows, findings };
 }
 
@@ -202,6 +204,45 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
     }
   }
   return findings;
+}
+
+/**
+ * The class fields of the rows, on the rows as written (a set row once, not as its members): an `idKey` goes on a row
+ * that states no `reads.classKey`, and has `{member}` only on a set row; a `classAnchor` or a `classNote` goes with a
+ * `reads.classKey`; a `classAnchor` names a page (`page.md`) or a section of one (`page.md#id`); and no two rows or
+ * family forms give one key a note.
+ */
+function checkClassFields(files: readonly GrammarFile[], sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): Finding[] {
+  const findings: Finding[] = [];
+  const notes = new Map<string, string>();
+  const note = (file: string, row: string, key: string) => {
+    const earlier = notes.get(key);
+    if (earlier === undefined) notes.set(key, `${file} ${row}`);
+    else findings.push({ file, row, kind: "field", message: `the note of class key ${key} is given twice: ${earlier} gives it first` });
+  };
+  for (const file of files) {
+    const add = (row: string, message: string) => findings.push({ file: file.file, row, kind: "field", message });
+    for (const row of file.constructions ?? []) {
+      const key = row.reads?.classKey;
+      if (row.idKey !== undefined && key !== undefined) add(row.id, "idKey goes on a row that states no reads.classKey, which names the key itself");
+      if (row.idKey?.includes(MEMBER) && !row.eachMember) add(row.id, `idKey has ${MEMBER}, but the row is no set row (eachMember)`);
+      if (row.reads?.classAnchor !== undefined && key === undefined) add(row.id, "classAnchor goes with a reads.classKey");
+      if (row.reads?.classNote !== undefined && key === undefined) add(row.id, "classNote goes with a reads.classKey");
+      if (row.reads?.classAnchor !== undefined) {
+        const problem = classAnchorProblem(row.reads.classAnchor, sectionsOf);
+        if (problem) add(row.id, `classAnchor ${problem}`);
+      }
+      if (row.reads?.classNote !== undefined && key !== undefined) note(file.file, row.id, key);
+    }
+    for (const f of file.families ?? []) for (const form of f.forms) if (form.note !== undefined) note(file.file, `family ${f.family}`, form.key);
+  }
+  return findings;
+}
+
+/** What is wrong with a class anchor: a page alone (`page.md`) must exist, and `page.md#id` must name a section of it. */
+function classAnchorProblem(anchor: string, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
+  if (anchor.includes("#") || !anchor.endsWith(".md")) return citeProblem({ anchor }, sectionsOf);
+  return sectionsOf(anchor) ? undefined : `${anchor}: no page ${anchor}`;
 }
 
 /** Every rejection id the row registry gives (ids.generated.ts). */

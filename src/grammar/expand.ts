@@ -20,7 +20,7 @@ const memberRowId = (row: ConstructionRow, member: string): string => (row.membe
 
 /**
  * One member's row of a set row: the id `<id>.<member>` (or its `memberId`), the member as the slot's root, its job, its
- * `to` (`reads.toByMember`), its witnesses. A pair that names `{other}` is written once per member after this one in
+ * `to` (`reads.toByMember`), its `idKey` and its witnesses, each with `{member}` filled in. A pair that names `{other}` is written once per member after this one in
  * `members`, so the member rows together hold each two members once.
  */
 function memberRow(row: ConstructionRow, at: number, member: string, job: string | undefined, members: readonly string[]): ConstructionRow {
@@ -40,6 +40,7 @@ function memberRow(row: ConstructionRow, at: number, member: string, job: string
   };
   delete out.eachMember;
   delete out.memberId;
+  if (row.idKey) out.idKey = fill(row.idKey);
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
   if (row.reads?.toByMember) {
     const { toByMember, ...reads } = out.reads!;

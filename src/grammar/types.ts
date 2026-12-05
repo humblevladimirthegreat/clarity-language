@@ -302,6 +302,13 @@ export type Reads = {
   job?: "fromMember" | JobId;
   /** Today's classification-table key. */
   classKey?: string;
+  /**
+   * The class row's anchor where it is not the row's first cite (with `classKey` only), taken as written: `page.md#id`,
+   * or a page alone (`page.md`).
+   */
+  classAnchor?: string;
+  /** The class row's note (with `classKey` only), on one row per key: no two rows or forms give one key a note. */
+  classNote?: string;
   reach?: FrameReach;
   /** Where a `g` / `h` detail attaches: the noun it describes, the verb, the whole clause, or the one word next to it. */
   attaches?: DetailAttach;
@@ -395,6 +402,11 @@ export type ConstructionRow = {
   eachMember?: true;
   /** A member row's id where it is not `<id>.<member>`: a template with `{member}` (`overlay.{member}.g`). */
   memberId?: string;
+  /**
+   * The classification key the row's id maps to, on a row that states no `reads.classKey` (which names the key itself).
+   * On a set row a template with `{member}`, filled for each member row as `memberId` is.
+   */
+  idKey?: string;
   partner?: Partner;
   placement?: SlotTemplate;
   /** The positions the rule runs at ({@link POSITIONS}), on a row of shape `placement` or `partner`; omit for `anywhere`. */
@@ -559,8 +571,11 @@ export type FamilyRow = {
   textCites?: { cites: AnchorCite[]; with?: FrameFamily[]; except?: FrameFamily[] }[];
   members?: MemberRow[];
   never?: true;
-  /** The forms that are this family (today's `FRAME_KEYS` rows). */
-  forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped" }[];
+  /**
+   * The forms that are this family (today's `FRAME_KEYS` rows). An empty `anchor` is the one key whose page has no
+   * section for it (`lexReading:unknown`); `note` is the key's classification note.
+   */
+  forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped"; note?: string }[];
   boundaryColumn: Extract<BoundaryColumn, "outerFrames" | "holder" | "binder" | "tone">;
   /** The cells of `boundaryColumn` that this family's page states, one per nested kind. */
   boundaryCells?: BoundaryCellRow[];

@@ -214,6 +214,49 @@ describe("grammar row statuses", () => {
   });
 });
 
+describe("grammar row class fields", () => {
+  const reads = { class: "structure", classKey: "unit:fixture" };
+  const family = holder.families.find((f) => f.family === "holder")!;
+  const withNote = (key: string): FamilyRow => ({ ...family, forms: [{ ...family.forms[0]!, key, note: "A form's note" }] });
+  const run = (rows: ConstructionRow[], families: FamilyRow[] = []) =>
+    checkGrammarFiles([{ ...fileWith(...rows), families }], { tables, readPage }).findings.filter((f) => f.kind === "field").map((f) => `${f.row}: ${f.message}`);
+
+  it("passes an idKey, a set row's idKey template, a class anchor to a section or a page, and one note per key", () => {
+    const set: ConstructionRow = { ...base, id: "turn", slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [], idKey: "turn:{member}" };
+    const rows: ConstructionRow[] = [
+      { ...base, idKey: "unit:fixture" },
+      set,
+      { ...base, id: "a", reads: { ...reads, classAnchor: "fixture.md#ends", classNote: "The row's note" } },
+      { ...base, id: "b", reads: { ...reads, classKey: "unit:paged", classAnchor: "fixture.md" } },
+    ];
+    assert.deepEqual(run(rows, [withNote("unit:formed")]), []);
+  });
+
+  it("reports an idKey beside a classKey, and a {member} idKey on a row that is no set row", () => {
+    assert.deepEqual(run([{ ...base, reads, idKey: "unit:fixture" }]), ["sentenceEndMark: idKey goes on a row that states no reads.classKey, which names the key itself"]);
+    assert.deepEqual(run([{ ...base, idKey: "turn:{member}" }]), ["sentenceEndMark: idKey has {member}, but the row is no set row (eachMember)"]);
+  });
+
+  it("reports a classAnchor or a classNote with no classKey", () => {
+    const bare = { class: "structure" };
+    assert.deepEqual(run([{ ...base, reads: { ...bare, classAnchor: "fixture.md#ends" } }]), ["sentenceEndMark: classAnchor goes with a reads.classKey"]);
+    assert.deepEqual(run([{ ...base, reads: { ...bare, classNote: "A note" } }]), ["sentenceEndMark: classNote goes with a reads.classKey"]);
+  });
+
+  it("reports a classAnchor that names no page, no such page, or no such section", () => {
+    const at = (classAnchor: string) => run([{ ...base, reads: { ...reads, classAnchor } }]);
+    assert.deepEqual(at("ends"), ["sentenceEndMark: classAnchor ends: names no page; write page.md#ends"]);
+    assert.deepEqual(at("gone.md"), ["sentenceEndMark: classAnchor gone.md: no page gone.md"]);
+    assert.deepEqual(at("fixture.md#gone"), ["sentenceEndMark: classAnchor fixture.md#gone: no such anchor on fixture.md"]);
+  });
+
+  it("reports two notes for one key, from two rows or from a row and a form", () => {
+    const noted = (id: string): ConstructionRow => ({ ...base, id, reads: { ...reads, classNote: `${id}'s note` } });
+    assert.deepEqual(run([noted("a"), noted("b")]), ["b: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);
+    assert.deepEqual(run([noted("a")], [withNote("unit:fixture")]), ["family holder: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);
+  });
+});
+
 describe("grammar row fields", () => {
   const partner: ConstructionRow = {
     ...base,
