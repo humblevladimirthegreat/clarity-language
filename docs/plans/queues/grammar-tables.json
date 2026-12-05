@@ -334,19 +334,51 @@
       "id": "grammar-tables-predication-questions",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The predication, questions and fill-ask roles families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: predication, label-seams, label-reach, questions, polar-inventory, fill-ask-roles, fill-ask-jobs.",
-      "status": "planned",
+      "status": "done",
       "sessions": [
         "ff1bc0e0-2d18-44db-9f0c-94e7ac03f86d",
         "340d9fe2-ed31-4b95-ab73-fa755f7dd22b",
         "cc1b1e64-b941-450d-b9f0-816063a727f4",
         "c89aa279-0181-4dd7-abeb-258c99eb83d5",
         "24c17a0a-cb2a-4d61-9629-8a5e278bf8a9",
-        "2936e4c9-f650-4846-b927-0c6e2f83a579"
+        "2936e4c9-f650-4846-b927-0c6e2f83a579",
+        "56848c16-b2e4-4339-863f-134b438cd341",
+        "9635bd8f-e67a-4b58-a30d-bb885ba74896",
+        "a676e297-e770-4dd9-b365-b5a6335fe5e8",
+        "4a8bb15c-c492-4f99-ba3f-ba0b520759d4"
       ],
       "spent": [
         {
           "step": "planning",
           "points": 1
+        },
+        {
+          "step": "phase P1",
+          "points": 0
+        },
+        {
+          "step": "phase P2",
+          "points": 0
+        },
+        {
+          "step": "phase P3",
+          "points": 0
+        },
+        {
+          "step": "phase P4",
+          "points": 1
+        },
+        {
+          "step": "retro",
+          "points": 0
+        },
+        {
+          "step": "optimize",
+          "points": 0
+        },
+        {
+          "step": "rebase",
+          "points": 0
         }
       ],
       "phases": [
@@ -355,8 +387,28 @@
         "P3",
         "P4"
       ],
-      "phase": "P1",
-      "rest": false
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 3,
+          "delta": 0
+        },
+        {
+          "phase": "P2",
+          "units": 4,
+          "delta": 0
+        },
+        {
+          "phase": "P3",
+          "units": 3,
+          "delta": 0
+        },
+        {
+          "phase": "P4",
+          "units": 1,
+          "delta": 1
+        }
+      ]
     },
     {
       "id": "grammar-tables-spans-causation",
