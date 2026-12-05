@@ -53,6 +53,10 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon thevum blugorum grugel blahelan vowurol.`; parser: `slotlessHost`. Row `slotlessHost`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows comparatives -->
+- **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
+<!-- /generated -->
+
 ### Mantissa `0` + named exp `0` (`…0e0`)
 
 - **`g+0e0`**, **`v+0e0`**, **`h+0e0`**, **`y+0e0`**, ordinal **`#0e0`**, overlays, …: mantissa **`0`** + named exp **`0`**. Zero is zero at every magnitude, so asserting the ones place on it changes nothing.
@@ -143,6 +147,10 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 - **open:** No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only. For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`). Spellings: `zazozon vowurol thaer.`, `zazozon vowurol thuor.`, `thuar zazozon vowurol.`, `yel zazozon vowurol vaer.`, `yel zuar vowurol.`, `zazozon vowurol veruvol vaor.`, `zazozon vowurol xuar zalazun veruvol.`, `zuburol gaor buwedal.`, `zazozon vowurol haer.`, `zazozon vowurol huar.`; parser: `stackedJoinResume`. Row `stackedJoinResume`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows comparatives -->
+- **closed ([D-83](design-decisions.md)):** Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`). Spellings: `zazozon zalazun zoel wohalal gamahum.`, `zazozon zalazun zoem wamezem gamahum.`, `zazozon zoel wrodol gelazem.`; parser: `tieDegree`. Row `reserved.tieDegree`.
+<!-- /generated -->
+
 - **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. A number right after a rank or route join is a shared word that counts the list (`zodozel zogozel zel gragel vowurol.`, also after `zuel` and `zael`), so a threshold reading has no form. Ranges use hooks and [rays](/open-ranges#rays).
 - **closed (D-83):** a `/w/` word between a tie (`zoel` / `zoem`) and its adjective (`zazozon zalazun zoel wohalal gamahum.`). A tie has no gap to size ([comparatives.md](/comparatives#equatives)). Parser: `tieDegree`.
 
@@ -170,6 +178,10 @@ Source: [relations.md](/relations)
 
 <!-- generated:unassigned-rows predication -->
 - **open:** A loose match needs the other side to match; *the same as each other* would have to guess it. Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`). Spellings: `zalazun gorem.`; parser: `looseIdentityNoLabel`. Row `reserved.looseIdentityNoLabel`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows relations -->
+- **open:** With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Put the model as a plain `/b/` word right after `wewem`. Spellings: `zodozel wewem gelazem vowurol.`, `wewem gelazem`, `zodozel wewem gelazem.`; parser: `likenessIntroduceModel`. Row `reserved.likenessIntroduceModel`.
 <!-- /generated -->
 
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
