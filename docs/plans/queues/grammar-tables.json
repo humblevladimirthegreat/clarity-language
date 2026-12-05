@@ -586,12 +586,26 @@
       "id": "grammar-tables-numbers",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The numbers family, per the batch template in docs/meta/grammar-tables.md#batch-template; the numeric prefixes already have rows. Pages: numbers, number-markers, number-roles, stacked-markers, digitless-exponents, special-values, measures-and-percent, digit-strings, initials, open-ranges, generations.",
-      "status": "todo",
+      "status": "planned",
       "sessions": [
         "80ec7792-8ec3-418f-86d5-52cc59c6ecc3",
         "c9dd5113-2082-4ee4-9d26-3512baa3a710",
-        "4f938857-c9a1-4956-8d69-5edf319a4501"
-      ]
+        "4f938857-c9a1-4956-8d69-5edf319a4501",
+        "01f18439-85d9-4b53-b68b-26abe4bd63b8"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 1
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-comparatives-relations",
