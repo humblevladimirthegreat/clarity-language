@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: P2 (compounds and pronouns rows), merged, checked and consolidated; next is P3
+- Commits: f5a4e2fa 4668aa06 8f8dc7aa b5f0f070 789fafb4 f9175c92 09e82c6e eade8d9f 0faf89d4 1c15cd85 bc5d21bb 86219568
+- Decided by agent: none new. `--rulings` gives 6 rulings, 6 unreviewed (6 no-reading, 0 load-bearing, 0 flagged, 0 tentative), unchanged from before the phase
+- Checks: `verify: PASS, 0 new, 0 resolved, 2 baseline still open` (baseline only: test, the known optimization-ledger failure). `npm test` fails only that baseline test. engine-diff 0 (saved), sweep unchanged. grammar-rows --check 681 rows, 0 findings; --lint 0. Round-trip ratchet holds. No recall check (the plan has none).
+- Units: 4 (R1 to R4), 46 rows. 14 hand entries replaced and deleted.
+- Inefficient: R3 put `pronouns.md` in its own `prose.judged`, against Open decision 2. When I removed the line I left the required `judged` field out, which failed one full verify (tsc); fixed with `judged: []`. `origin/main` had no commits the branch lacked, but I ran `git rebase` anyway. It flattened the branch's two run-merge commits, and I restored the old history with `reset --hard ORIG_HEAD` (identical tree).

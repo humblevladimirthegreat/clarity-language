@@ -1,0 +1,14 @@
+- Outcome: DONE
+- Phase: P3 of `grammar-tables-compounds-pronouns.md`. All three units are merged, the full verify passes, and the plan is consolidated. Next is P4 (E3, E4 and the end).
+- Commits: 887459b7 2af1f323 a23e95db 31c4e361 6bd581b2 e43e49c0 e43f2ce5 849317c9 c0f0406e d4b06a7f 6a1704a4
+- Decided by agent: `--rulings` unchanged: 6 rulings, 6 unreviewed (0 load-bearing, 0 flagged, 0 tentative; 6 no-reading). P3 added no ledger line.
+- Checks:
+  - Final verify: `verify: PASS, 0 new, 0 resolved, 2 baseline still open (baseline only: test)`.
+  - `engine-diff --diff --save` 0; `sweep --diff` no change; `round-trip --check` 2340 → 2340; `grammar-rows --check` 693 rows, 0 findings.
+  - `npm test`: only the known baseline failure, `optimization-ledger.test.ts`.
+  - The plan runs no recall check.
+- Units: 3 (R5, E1, E2).
+  - R5 wrote 11 plurality rows.
+  - E1 made `pointerSlot` run from its row and deleted the `role pointer` row from `word-slots.csv`.
+  - E2 made 10 class keys `FROM_ROWS`. Its solver item was skipped because no row has a `solve`.
+- Inefficient: The first full verify failed on one stale read-by block in `pronouns.md`, which the CSV row deletion caused after the merge's `page-readers` run. Fixing it took a second full verify (~2 min). Running `page-readers --write` after the registry edits would have avoided this.

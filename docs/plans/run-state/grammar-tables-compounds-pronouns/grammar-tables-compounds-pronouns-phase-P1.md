@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: P1 (the surveys) is finished. Four worklists are in `docs/plans/run-state/grammar-tables-compounds-pronouns/`, the plan is consolidated, and the statuses are under *Settled in P1*. Next is P2.
+- Commits: 289f7ead 171f114d 11359e21 b63b2763 d27a6557 ff238096 0bf0b227
+- Decided by agent: no ledger lines. Every hand entry keeps its status (Open decision 5). Five ids have no hand entry but their pages state the rule, so they get cited `allowed` rows: resumeUnbound, genericPlural, pointerUnbound, pointerOwnSlot and tagUnbound. `--rulings`: 6 rulings, all unreviewed and all from earlier plans; 0 load-bearing, 0 flagged.
+- Checks: verify PASS (0 new; the 2 baseline errors are still open, both from the known optimization-ledger test). engine-diff 0 and saved; sweep unchanged; grammar-rows check, lint and rulings at 0.
+- Units: 4.
+- Inefficient: I committed the move to `active/` before staging the Status edit. That took a second commit and left the baseline and engine-diff records one commit behind HEAD. S4 also spent calls finding that the run-state folder didn't exist yet; setup should have created it.
