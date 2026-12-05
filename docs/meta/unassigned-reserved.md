@@ -367,6 +367,15 @@ An **-r** grade on a closed root without its own **-r** would take away the live
 
 Source: [dependents.md](/stand-in-vowels#stand-in)
 
+<!-- generated:unassigned-rows dependents -->
+- **open:** The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says). Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). Spellings: `zazozon vowurol thezem blarl hwavul.`, `zazozon vowurol thahum blarl thevemem.`; parser: `dependentStanceOnly`. Row `dependentStanceOnly`.
+- **closed ([D-64](design-decisions.md)):** Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`). Spellings: `zazozon vowurol hovam blarl zalazun vehohel.`, `zazozon vowurol hovam blozulul.`; parser: `retiredPurposeHinge`. Row `retiredPurposeHinge`.
+- **closed ([D-76](design-decisions.md)):** *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*. Spellings: `zazozon vowurol hezem blalazun.`, `zazozon vowurol hezem blozulul.`; parser: `retiredDespiteHinge`. Row `retiredDespiteHinge`.
+- **closed ([D-32](design-decisions.md)):** For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `garl`, `garth`, `garm`, `garn`; parser: `standInRole`. Row `standInRole`.
+- **open:** Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition. For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`. Spellings: `harth`, `tharn`, `warl`, `harl`, `thorm`, `hurm`, `worth`, `thern`; parser: `standInRole`. Row `reserved.standInRole.hwth`.
+- **closed ([D-82](design-decisions.md)):** For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`). Spellings: `xarl`, `xorl`, `xerl`, `xurl`, `xarm`, `xorm`, `xerm`, `xurm`; parser: `standInClause`. Row `standInClause`.
+<!-- /generated -->
+
 - **closed (D-32):** a stand-in on `/ɡ/` (`garl`).
 - **closed (D-82):** a forward stand-in on `/x/` (`xarl`, `xorl`, `xerl`, `xurl`, and `xarm` … `xurm`). `/x/` marks no role, so the clause would have nowhere to sit; clause *and* is `xal` / `xan`. Parser: `standInClause`.
 - **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/h/` `/w/` `/th/` (`harth`, `tharn`) and on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition, and `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`. Parser: `standInRole`.
@@ -376,6 +385,11 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 ## Sentence linkers (`/x/`)
 
 Source: [dependents.md](/sentence-linkers#sentence-linkers)
+
+<!-- generated:unassigned-rows dependents -->
+- **open:** A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`). Spellings: `zalazun veruvol. xezem.`, `zalazun veruvol. xrodol.`; parser: `linkerAlone`. Row `linkerAlone`.
+- **closed ([D-90](design-decisions.md)):** Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`. Spellings: `zazozon vowurol. xen zazozor veruvol.`, `zazozon vowurol. xaen zazozor veruvol.`; parser: `choiceJoinOpens`. Row `choiceJoinOpens`.
+<!-- /generated -->
 
 - **closed (D-32):** a linker and a topic word in one sentence (`xezem xazozon …`).
 - **closed (D-90):** `xen` or `xaen` at the start of a sentence (`zazozon vowurol. xen zazozor veruvol.`). A finished, asserted sentence can't become one of two options; join the clauses in one sentence. Parser: `choiceJoinOpens`.
