@@ -1,10 +1,10 @@
 // The act-word reader: a grammar row's `whenAct` (src/grammar/types.ts, `ActCondition`) over an utterance's left edge,
 // the act word the turn really does (the outer of two stacked act words, or the only one) and the inner one. A site
-// that knows the turn asks whether a row's condition holds (`actRow`) and raises or reads as the code does. No site
-// calls it yet.
+// that knows the turn asks whether a row's condition holds (`actRow`) and raises or reads as the code does;
+// `stackKind` reads the kind of two stacked act words from the rows.
 import type { ActAgree, ActCondition, ConstructionRow } from "../grammar/types.js";
 import { grammarRow } from "./enforce-rows.js";
-import { actWord } from "./series.js";
+import { actWord, type StackKind } from "./series.js";
 import { checkSlot, slotMatches } from "./slot-match.js";
 import type { LeftEdge, LexWord } from "./types.js";
 
@@ -51,4 +51,23 @@ export function actRow(id: string, left: ActWords): boolean {
 /** `actRow` with one row given whole, not by the grammar files (the tests' rows). */
 export function readActRow(row: ConstructionRow, left: ActWords): boolean {
   return actMatches(actCondition(row.id, row), left);
+}
+
+/** The rows that name a stack's kind, in the order they are tried: the first whose `whenAct` holds gives it. */
+const STACK_ROWS: readonly (readonly [string, StackKind])[] = [
+  ["sentence.leftEdge.ForceEcho", "emphatic"],
+  ["sentence.leftEdge.ForceAnswer", "rhetorical"],
+  ["sentence.leftEdge.ForceQuiz", "quiz"],
+];
+
+/**
+ * Two opening act words: the same word twice is emphasis; otherwise the outer word is the real act and the inner one how
+ * the turn sounds. A statement over a question is the rhetorical question, a question over a statement the quiz
+ * (questions.md § rhetorical, § quiz). The kind is the first of `STACK_ROWS` whose `whenAct` holds; any other two act
+ * words are a plain `stack` (`sentence.leftEdge.ForceStack`, whose `predicate` this is).
+ */
+export function stackKind(lead: LexWord | undefined, force: LexWord | undefined): StackKind | undefined {
+  if (!lead || !force) return undefined;
+  const left = { leadForce: lead, force };
+  return STACK_ROWS.find(([id]) => actRow(id, left))?.[1] ?? "stack";
 }
