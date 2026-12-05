@@ -82,35 +82,41 @@ export const grammar = {
 
     // ---- hand depth (evidentiality.md#hand-depth) ----
     {
-      // `th#1` as *first-hand*. The depth test is code (enforceStanceNumber, enforce-word.ts): `NumberBody.digits`
-      // counts digit syllables, not the value, so no field says *a depth below 2*.
+      // `th#1` as *first-hand*, and a `th#` with digits that is no plain count (`th#2,3`, `th#2e3`, `th#3e`). The
+      // parser still raises it in code (enforceStanceNumber, enforce-word.ts).
       id: "handDepth",
-      shape: "predicate",
+      shape: "word",
       rejection: "handDepth",
-      slots: [{ letters: ["th"], body: { markers: ["ro"], digits: { min: 1, max: 1 } } }],
-      predicate: "enforceStanceNumber",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["th"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+      ],
       status: "closed",
       decision: "D-38",
       advice: "First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).",
       message: "th#N counts the hands between the event and you, from 2 (th#2 second-hand, a secondary source); first-hand is a channel word",
       cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
       accept: ["zazozon thebam throdol vowurol.", "zazozon throdol vowurol."],
-      reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol."],
+      reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol.", "zazozon th#2,3 vowurol."],
     },
     {
-      // Digitless non-blank `th#` (`throl`, `throm`); the blank `thror` stays. The same code; the digitless tails
-      // that pass have no field apart from the blank either.
+      // Digitless non-blank `th#` (`throl`, `throm`), and a special value on `th#` as a blank (`throwar`); the plain
+      // blank `thror` stays. The same code as the row above.
       id: "handDepth.digitless",
-      shape: "predicate",
+      shape: "word",
       rejection: "handDepth",
-      slots: [{ letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } }],
-      predicate: "enforceStanceNumber",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
+        { letters: ["th"], endings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
+      ],
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
       advice: "Give the count (`throdol`), or ask it with the blank `thror` under a question.",
       cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
       accept: ["zazozon thror vowurol.", "zazozon thebam throdol vowurol."],
-      reject: ["zazozon throl vowurol."],
+      reject: ["zazozon throl vowurol.", "zazozon throwar vowurol."],
     },
     {
       // `th#N` in a clause with MEMORY (enforceHandDepthChannel, enforce-structure.ts, per clause body). A partner

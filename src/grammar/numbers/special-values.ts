@@ -60,20 +60,21 @@ export const grammar = {
 
     // ---- a special value on `#-` (enforceSpecialValueMarker, enforce-word.ts, the free-number site) ----
     {
-      // The test is code: a digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on
-      // `#-`; `digits` and `tails` are not read by a slot, and a `ruo` slot alone would reject `g#-3e3`. The kind
-      // twin is `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts, enforcePrefixSpecialValueMarker).
+      // A digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on `#-`; the parser still
+      // raises it in code (enforceSpecialValueMarker, enforce-word.ts). The slot names no letter, so it also picks out
+      // the `/x/` words of the row below, with the same rejection. The kind twin is
+      // `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts, enforcePrefixSpecialValueMarker).
       id: "number.reserved.fromEndSpecial",
-      shape: "predicate",
+      shape: "word",
       rejection: "specialValueMarker",
-      slots: [{ body: { markers: ["ruo"], digits: { min: 0, max: 0 } } }],
-      predicate: "enforceSpecialValueMarker",
+      slotsList: "rejected",
+      slots: [{ body: { markers: ["ruo"], digits: { min: 0, max: 0 }, special: true } }],
       status: "open",
       note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
       advice: "Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
       message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) it has no reading",
       cite: { anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." },
-      accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel."],
+      accept: ["zazozon g#-3e3 vayebel.", "zazozon gruowamoyabal vayebel.", "zazozon gruol vayebel.", "zazozon gruor vayebel."],
       reject: [
         "zazozon gruowal vayebel.",
         "zazozon gruowul vayebel.",
@@ -90,10 +91,10 @@ export const grammar = {
       // The `/x/` half of the hand entry on `#-` / `rue`; the `rue` half (`xruewal`, accepted as a negative label)
       // stays by hand. The same code as the row above.
       id: "number.reserved.discourseFromEnd",
-      shape: "predicate",
+      shape: "word",
       rejection: "specialValueMarker",
-      slots: [{ letters: ["x"], body: { markers: ["ruo"], digits: { min: 0, max: 0 } } }],
-      predicate: "enforceSpecialValueMarker",
+      slotsList: "rejected",
+      slots: [{ letters: ["x"], body: { markers: ["ruo"], digits: { min: 0, max: 0 }, special: true } }],
       status: "open",
       note: "Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.",
       advice: "Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).",

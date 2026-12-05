@@ -151,6 +151,7 @@ export const grammar = {
     {
       // `degreeNumber` (enforceDegreeNumber, enforce-word.ts): a `/w/` number passes as the blank, the `e-` tail or
       // a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive (run-state R2, Fields).
+      // A label with a code and the blank's `-r` (`wrewar`) has no field apart from the blank `wrer` (run-state R5, Fields).
       id: "number.reserved.degreeCount",
       shape: "predicate",
       rejection: "degreeNumber",
@@ -170,17 +171,25 @@ export const grammar = {
       accept: ["zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem."],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
-        "zanal wragel gelazem vuzuvem.",
+        "zanal wragel gelazem vuzuvem.", "zazozon zol wruel gelazem.", "zazozon zol wruawal gelazem.",
+        "zazozon zol wrewar gelazem.",
       ],
     },
     {
-      // The rank half of the same code: `w#1` and `w#-N`. `w#N` outside a single-name `zol` / `zuol` frame is
-      // `degreePlaceShape` (enforce.ts), the comparatives batch's, and stays in the hand entry.
+      // The rank half of the same code: `w#1`, a `w#` with digits that is no plain count, and `w#-N`. `w#N` outside a
+      // single-name `zol` / `zuol` frame is `degreePlaceShape` (enforce.ts), the comparatives batch's, and stays in the
+      // hand entry.
       id: "number.reserved.degreeRank",
-      shape: "predicate",
+      shape: "word",
       rejection: "degreeNumber",
-      slots: [{ letters: ["w"], body: { markers: ["ro", "ruo"] } }],
-      predicate: "enforceDegreeNumber",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["w"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["w"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+        { letters: ["w"], body: { markers: ["ruo"], digits: { min: 1 } } },
+        { letters: ["w"], notEndings: ["r"], body: { markers: ["ro", "ruo"], digits: { min: 0, max: 0 }, special: false } },
+        { letters: ["w"], body: { markers: ["ro", "ruo"], special: true } },
+      ],
       status: "open",
       note: "No learner reaches for these: English never says *the first biggest* or counts a scale from the end.",
       advice: "First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.",
@@ -189,16 +198,19 @@ export const grammar = {
         quote: "The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number.",
       },
       accept: ["zazozon zol wrodol gelazem.", "zazozon zol gelazem."],
-      reject: ["zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem."],
+      reject: [
+        "zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem.", "zazozon zol w#2,3 gelazem.", "zazozon zol wrol gelazem.",
+        "zazozon zol wrowar gelazem.",
+      ],
     },
     {
-      // `stanceNumber` (enforceStanceNumber, enforce-word.ts), the minus half: a minus marker with digits. *Digits
-      // present* has no field the parser reads, so the slot is descriptive (run-state R2, Fields).
+      // `stanceNumber` (enforceStanceNumber, enforce-word.ts), the minus half: a minus marker with digits. The parser
+      // still raises it in code.
       id: "number.reserved.stanceMinus",
-      shape: "predicate",
+      shape: "word",
       rejection: "stanceNumber",
-      slots: [{ letters: ["th"], body: { markers: ["ru"] } }],
-      predicate: "enforceStanceNumber",
+      slotsList: "rejected",
+      slots: [{ letters: ["th"], body: { markers: ["ru"], digits: { min: 1 } } }],
       status: "open",
       note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
       advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
