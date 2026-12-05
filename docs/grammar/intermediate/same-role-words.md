@@ -65,7 +65,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 12 (src/grammar/relations/same-role.ts)
+rows: 13 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | no job | set overlay.clauseHinge
 form citeabal = before | no job | set overlay.clauseHinge
 form halam / galam / citealam = after | no job | set overlay.clauseHinge
@@ -108,10 +108,16 @@ row reserved.sameRoleSides | word | closed | rejects sameRoleSides
   advice: Put a phrase of B's role on each side of the word; a lone listed word is the root's own citation (`abam.`).
   accept: zazozon abam zahelan vowurol.
   reject: zazozon abam vowurol.
-row reserved.sameRoleExtraNoun | predicate | closed | rejects sameRoleExtraNoun
-  predicate: enforceSameRoleWord (kept as code)
+row reserved.sameRoleExtraNoun | placement | closed | rejects sameRoleExtraNoun
+  slot: hook reading sameRole job extraNoun|genitive|stray
   decision: D-66
   advice: A landmark goes on the `/h/` relation (`habam blahelan`).
+  accept: zazozon vowurol habam blahelan.
+  reject: zazozon vowurol abam bahelan.
+row reserved.sameRoleExtraNoun.b | partner | closed | rejects sameRoleExtraNoun
+  slot: hook reading sameRole
+  partner: after b [forbidden, adjacent]
+  decision: D-66
   accept: zazozon vowurol habam blahelan.
   reject: zazozon vowurol abam bahelan.
 row reserved.sameRoleOtherRelation | word | closed | rejects citationInClause

@@ -53,22 +53,22 @@ form before = (no English: a parser set member) | no job | set parser.ENFORCE_TI
 form by = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
 form until = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
 form while = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
-row channelOffsetSign | predicate | closed | rejects channelOffsetSign
+row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
-  predicate: enforceOffsets (kept as code)
+  partner: after body(sign +) [forbidden, adjacent, or amount body(sign +)]
   decision: D-10
   also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now
   accept: zazozon thevum blugorum grugel vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
-row channelOffsetSign.live | predicate | closed | rejects channelOffsetSign
+row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
-  predicate: enforceOffsets (kept as code)
+  partner: after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-)]
   decision: D-10
   accept: zazozon thugem vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
-row channelOffsetSign.plan | predicate | closed | rejects channelOffsetSign
+row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   slot: th {overlay.plan}
-  predicate: enforceOffsets (kept as code)
+  partner: after body(sign -) [forbidden, adjacent, or amount body(sign -)]
   decision: D-10
   accept: zuwen thagom blazurom grabal vudurul.
   reject: zuwen thagom blazurom grubal vudurul.

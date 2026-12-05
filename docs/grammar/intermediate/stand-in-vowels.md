@@ -24,6 +24,32 @@ form a = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTR
 form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
 form o = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
 form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form thohem / gohem = if | no job | set overlay.clauseHinge
+form thohel / gohel = iff.enough | no job | set overlay.clauseHinge
+form thewum / gewum = iff | no job | set overlay.clauseHinge
+form thahum / gahum = because | no job | set overlay.clauseHinge
+form thahul = because.fault | no job | set overlay.clauseHinge
+form thahur = because.share | no job | set overlay.clauseHinge
+form thebem / gebem = only-if | no job | set overlay.clauseHinge
+form thebel / gebel = iff.needed | no job | set overlay.clauseHinge
+form hezem = whereas | no job | set overlay.clauseHinge
+form thezem / gezem = although | no job | set overlay.clauseHinge
+form herom / gerom / citeerom = while | no job | set overlay.clauseHinge
+form herol / gerol = while.only | no job | set overlay.clauseHinge
+form harum / garum = until | no job | set overlay.clauseHinge
+form huvahum / guvahum = by | no job | set overlay.clauseHinge
+form habam / gabam / citeabam = before | no job | set overlay.clauseHinge
+form halam / galam / citealam = after | no job | set overlay.clauseHinge
+form thovam / govam = so-that | no job | set overlay.clauseHinge
+form thoval / goval = so-that.only | no job | set overlay.clauseHinge
+form hahom = so-result | no job | set overlay.clauseHinge
+form henam / genam / wenam / thenam = as-of.ledger | no job | set overlay.clauseHinge
+form henar / genar / wenar / thenar = as-of.ledger | no job | set overlay.clauseHinge
+form hunom / gunom / wunom / thunom = as-of.bookmark | no job | set overlay.clauseHinge
+form hunor / gunor / wunor / thunor = as-of.bookmark | no job | set overlay.clauseHinge
+form citeabal = before | no job | set overlay.clauseHinge
+form citealal = after | no job | set overlay.clauseHinge
+form citeerol = while | no job | set overlay.clauseHinge
 form gohevem / wohevem = UNPICKED | no job | set overlay.unpicked
 row word.ending.rm | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
@@ -50,9 +76,9 @@ row standInClause | word | closed | rejects standInClause
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol xal zalazun vehohel.
   reject: xarl
-row standInHostUndo | predicate | allowed | rejects standInHostUndo
-  slot: th ; b root u {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
-  predicate: enforceHostedStandIn (kept as code)
+row standInHostUndo | partner | allowed | rejects standInHostUndo
+  slot: {overlay.clauseHinge}
+  partner: after standIn root u [forbidden, adjacent, except root ova {overlay.clauseHinge} -m|l + b standIn root u, except root ohe {overlay.clauseHinge} -m + b standIn root u]
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol thovam blurl zalazun vezuvel.
   reject: zazozon vowurol thahum blurl zalazun vezuvel.

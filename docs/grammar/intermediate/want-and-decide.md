@@ -236,9 +236,9 @@ form thagol = plan-atlas | no job | set overlay.plan
 form thogel = DECISION-irreversible | no job | set overlay.decision
 form thogem = DECISION-modifiable | no job | set overlay.decision
 form thoger = DECISION-temporary | no job | set overlay.decision
-row intentionHost | predicate | closed | rejects intentionHost
+row intentionHost | partner | closed | rejects intentionHost
   slot: th {overlay.want} ; th {overlay.plan} ; th {overlay.decision}
-  predicate: enforceIntentionHost (kept as code)
+  partner: after * [forbidden, adjacent, except th {overlay.want} + body or amount body, except th {overlay.plan} + body or amount body]
   decision: D-46
   advice: Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).
   also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar

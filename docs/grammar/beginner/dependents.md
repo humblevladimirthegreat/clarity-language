@@ -184,7 +184,7 @@ form harum / garum = until | no job | set overlay.clauseHinge
 form huvahum / guvahum = by | no job | set overlay.clauseHinge
 form habam / gabam = before | no job | set overlay.clauseHinge
 form halam / galam = after | no job | set overlay.clauseHinge
-form ezem = (no English) | no job | no inventory row
+form eze = (no English) | no job | no inventory row
 row overlay.ahum.th | word | allowed
   slot: th root ahum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
@@ -257,9 +257,9 @@ row overlay.alam.g | word | allowed
   reads: detail:time | key overlay:clause_hinge:*:after
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol galam blozulul vayebel.
-row retiredDespiteHinge | predicate | closed | rejects retiredDespiteHinge
-  slot: h root ezem
-  predicate: enforceRetiredHUnit (kept as code)
+row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge
+  slot: h root eze -m
+  partner: after * [forbidden, adjacent, no grounds, except h root eze -m + standIn, except h root eze -m + body]
   decision: D-76
   advice: *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.
   accept: zazozon vowurol hezem blarl zalazun veruvol.
