@@ -1,7 +1,192 @@
-// The rows of scope-islands.md (the spans family): the island braces and their counts;
-// what the engines do today (filled in P2 of grammar-tables-spans-causation).
+// The rows of scope-islands.md (the spans family): the island braces and their counts; what the engines do today
+// (filled in P2 of grammar-tables-spans-causation).
+//
+// An island is one clause unit (`islandUnit`, unit-rules.ts): `{`, an optional `unit` chain, `}`. `enforceIsland`
+// (enforce-structure.ts) checks each island's own top-level units in this order, and the order shows in output:
+// `emptyIsland`, then `islandBinder` (`islandHasBinder`, which stays code), then `islandSlotRole` and `islandOneSlot`.
+// So `zazozon { al } vayebel.` and `zazozon { dodozel vayebel }.` raise `islandBinder`, not a count's id. The brace
+// pairing (`islandUnclosed`, `islandStrayClose`) is a token walk in `diagnoseParseError` (enforce.ts), run only after
+// the sentence parser fails, so it stays code.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/spans/islands.ts",
+  constructions: [
+    // ---- the island unit: `classKeyOf` reads `unit.islandUnit` and every `islandUnit.*` id as `unit:island` (classes.ts) ----
+    // An island stands as one clause unit (`unitList`'s `islandUnit` entry, unit-rules.ts).
+    {
+      id: "sentence.unit.islandUnit",
+      shape: "placement",
+      reads: { class: "structure", classKey: "unit:island" },
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "Put that part in braces **`{ … }`**, with the word that applies to it inside." },
+        { anchor: "scope-islands.md#scope-islands", quote: "The braced part is called an **island**, and that word is its **binder**: it reaches only what the braces hold." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Here `hogugem` reaches only *a red dog*, not the seeing." },
+        { anchor: "scope-islands.md#scope-islands", quote: "`zal` is inside, so it joins only what the island holds, and `zam` is outside, so it looks back in the ordinary way:" },
+      ],
+      accept: [
+        "zazozon { hogugem zodozel gerulol } vayebel.",
+        "zazozon { hogugem dodozel } vayebel.",
+        "zazozon { zalazun zal } zam vowurol.",
+        "{ hogugem zazozon zalazun zam } vowurol.",
+      ],
+      reject: [],
+    },
+    // The braces are the island's own tokens (`islandUnit`, `CONSUME(IslandOpen)` and `CONSUME(IslandClose)`).
+    {
+      id: "sentence.islandUnit.IslandOpen",
+      shape: "placement",
+      reads: { class: "structure", classKey: "unit:island" },
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "Put that part in braces **`{ … }`**, with the word that applies to it inside." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Braces have no other use." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Speech has no word for the edges: you hear a pause, then one tight phrase." },
+      ],
+      accept: ["zazozon { hogugem dodozel } vayebel."],
+      reject: [],
+    },
+    {
+      id: "sentence.islandUnit.IslandClose",
+      shape: "placement",
+      reads: { class: "structure", classKey: "unit:island" },
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "Put that part in braces **`{ … }`**, with the word that applies to it inside." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Braces have no other use." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Speech has no word for the edges: you hear a pause, then one tight phrase." },
+      ],
+      accept: ["zazozon { hogugem dodozel } vayebel."],
+      reject: [],
+    },
+    // The island holds one `unit` chain, which the rule makes optional (`OPTION`): `{ }` parses, and `emptyIsland`
+    // rejects it after. The chain may stop partway through a phrase.
+    {
+      id: "sentence.islandUnit.unit",
+      shape: "placement",
+      reads: { class: "structure", classKey: "unit:island" },
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "Put that part in braces **`{ … }`**, with the word that applies to it inside." },
+        { anchor: "scope-islands.md#scope-islands", quote: "The island may close early: it can stop partway through its phrase, and the pause marks where." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Here only *not small* is grouped, so `gul` denies *small* alone and `gal` adds it to *red*:" },
+        { anchor: "scope-islands.md#scope-islands", quote: "A recipient is a plain `/b/` ([extra nouns](/clause#extra-nouns)), so it can share an island with an adverb." },
+      ],
+      accept: [
+        "zodozel gerulol { gamezem gul } gal vowurol.",
+        "zazozon { hogugem balazun } vezuyol.",
+        "zazozon { balazun hogugem } vezuyol.",
+        "zazozon { hogugem denumul } vayebel.",
+      ],
+      reject: [],
+    },
+    // A mark right before `{` colors the whole island (`enforceTones`, enforce-word.ts, `tone.scope.${scope}`).
+    {
+      id: "tone.scope.island",
+      shape: "word",
+      reads: { class: "frame:attitude", family: "attitude", classKey: "edge:tone", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
+        { anchor: "scope-islands.md#scope-islands", quote: "A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`)." },
+      ],
+      accept: ["zazozon !{ hogugem zodozel gerulol } vayebel."],
+      reject: [],
+    },
+
+    // ---- what an island holds (`enforceIsland`, enforce-structure.ts), in the order the code checks it ----
+    // Each count runs over one island's own top-level units; `distinctRoles` counts the distinct phrase roles (an
+    // `np` its level, `v` for a `vp`, `g` for a predicate or `gCoord`; none for `h`, a hook, a join or a nested island).
+    {
+      id: "emptyIsland",
+      shape: "placement",
+      rejection: "emptyIsland",
+      count: { slot: {}, min: 1, scope: "island" },
+      status: "allowed",
+      cite: [{ anchor: "scope-islands.md#scope-islands", quote: "Empty `{ }` has no reading." }],
+      accept: ["zazozon { hogugem dodozel } vayebel."],
+      reject: ["zazozon { } vayebel."],
+    },
+    // Some unit at any depth is a binder (an `h` or clause-join unit, a joined part, a `gCoord`, recursing into
+    // nested islands): no field states it. Runs before the role counts, so an island with no binder and no role, or
+    // with no binder and two roles, raises this id.
+    {
+      id: "islandBinder",
+      shape: "predicate",
+      rejection: "islandBinder",
+      predicate: "islandHasBinder",
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "Every island needs a binder inside it." },
+        { anchor: "scope-islands.md#scope-islands", quote: "A [hook](/hooks) is never a binder." },
+      ],
+      accept: ["zazozon { hogugem dodozel } vayebel.", "zazozon { zalazun zal } zam vowurol."],
+      reject: ["zazozon { dodozel } vayebel.", "zazozon { al dodozel } vayebel.", "zazozon { al } vayebel.", "zazozon { dodozel vayebel }."],
+    },
+    {
+      id: "islandSlotRole",
+      shape: "placement",
+      rejection: "islandSlotRole",
+      count: { slot: {}, min: 1, key: "distinctRoles", scope: "island" },
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
+        { anchor: "scope-islands.md#scope-islands", quote: "An `/h/` word is a binder, never the phrase." },
+      ],
+      accept: ["zazozon { hogugem dodozel } vayebel.", "zodozel gerulol { gamezem gul } gal vowurol."],
+      reject: ["zazozon { hogugem } vayebel.", "zazozon { hogugem { hogugem dodozel } } vayebel."],
+    },
+    {
+      id: "islandOneSlot",
+      shape: "placement",
+      rejection: "islandOneSlot",
+      count: { slot: {}, max: 1, key: "distinctRoles", scope: "island" },
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join." },
+      ],
+      accept: ["zazozon { hogugem balazun } vezuyol."],
+      reject: ["zazozon { hogugem dodozel vayebel }."],
+    },
+
+    // ---- braces pair within one sentence (the token walk in `diagnoseParseError`, enforce.ts) ----
+    {
+      id: "islandUnclosed",
+      shape: "predicate",
+      rejection: "islandUnclosed",
+      predicate: "diagnoseParseError",
+      status: "allowed",
+      cite: [
+        { anchor: "scope-islands.md#scope-islands", quote: "By the end of the phrase at the latest, it has closed: a new role letter or the outer join always comes after the island." },
+      ],
+      accept: ["zazozon { hogugem dodozel } vayebel."],
+      reject: ["zazozon { hogugem dodozel vayebel."],
+    },
+    {
+      id: "islandStrayClose",
+      shape: "predicate",
+      rejection: "islandStrayClose",
+      predicate: "diagnoseParseError",
+      status: "open",
+      note: "A `}` with no `{` before it: the page teaches braces only as a pair.",
+      advice: "Put a `{` before the chunk the `}` closes, or drop the `}`.",
+      site: "scope-islands.md#scope-islands",
+      accept: [],
+      reject: ["zazozon hogugem zodozel } vayebel.", "zazozon { hogugem dodozel } vayebel } ."],
+    },
+  ],
+  prose: {
+    judged: ["scope-islands.md"],
+    noise: [
+      { anchor: "scope-islands.md#scope-islands", quote: "Sometimes a word like *possibly*, or a join, should apply to only part of the sentence instead of the whole clause.", why: "why islands exist; the rule is the next sentence's (`unit:island`)" },
+      { anchor: "scope-islands.md#scope-islands", quote: "Without the braces, `gul` would close every adjective before it and deny each one: `zodozel gerulol gamezem gul vowurol.` is *A dog that is neither red nor small walks.*", why: "the reading of a sentence with no island; how `gul` closes is the joins page's rule" },
+      { anchor: "scope-islands.md#scope-islands", quote: "Islands only group so a binder inside can apply to that chunk.", why: "a contrast with spans; no form is ruled out" },
+      { anchor: "scope-islands.md#scope-islands", quote: "Because an island never runs past one phrase, a listener who misses the closing break is off by at most part of that phrase.", why: "how an island is heard; the rule is `islandOneSlot`'s" },
+      { anchor: "scope-islands.md#intermediate-pick-one", quote: "Inside braces, **`hogugem`** reaches only that chunk; outside, it applies to the whole seeing. :::", why: "a practice answer's reading (`zazozon { hogugem denumul } vayebel.`, a `sentence.islandUnit.unit` witness); no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "scope-islands.md#scope-islands", quote: "- No role letter on the edges.", why: "a letter written on a brace (`zazozon z{ hogugem dodozel } vayebel.`) fails in the word grammar as the word `z`, with no rejection id, and no row states it" },
+    ],
+  },
 } satisfies GrammarFile;
