@@ -119,7 +119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 3 critical-path minutes per run where a worker polls a background check with a `for` loop
 - **Watch:** `guard-wait-loop` fires in the *Hook fires* section on `for` loops, and whether the worker then runs the check in the foreground or acts on the completion notice; any `for` wait loop on `pgrep -f` that still runs out
 - **Harm:** a deny on a command that does not wait on itself, such as a one-shot `pgrep -f` next to an unrelated `for` loop, or a write whose text holds the word `for` and `pgrep -f`
-- **Status:** trial
+- **Status:** reverted 3bf08fc7 2026-12-05: one harm, a deny on a one-shot `pgrep -f` next to a `for` loop that kills, not a wait loop (grammar-tables-roles-intention P1)
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
   - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
