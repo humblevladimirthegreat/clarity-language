@@ -243,7 +243,27 @@
       "id": "grammar-tables-compounds-pronouns",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The compounds, pronouns and plurality families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: root-tails, compounds, compound-families, conversation-length, tail-suffixes, pronouns, resume-sense, tag-pronouns, plurality, collectives.",
-      "status": "todo"
+      "status": "planned",
+      "sessions": [
+        "473bb60a-270c-484d-9404-9b296457d074",
+        "45d846c8-549f-4a49-9568-2f0122ac3e0c",
+        "1e24b33c-c15d-4fd6-ac2d-f67c78b014ac",
+        "43e1ddb6-9d62-468c-8118-2e585e5cd06b"
+      ],
+      "spent": [
+        {
+          "step": "planning",
+          "points": 0
+        }
+      ],
+      "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "phase": "P1",
+      "rest": false
     },
     {
       "id": "grammar-tables-predication-questions",
