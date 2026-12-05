@@ -76,7 +76,7 @@ export const grammar = {
       { anchor: "feelings.md#emotion-compose", quote: "Six more name pulls the four have no vowel for: turning to someone, pushing back, letting go, keeping the peace, holding still, and not knowing yet.", why: "the ten urge vowels come from the word grammar (`family.locus`); no field names a sake word's urge" },
       { anchor: "feelings.md#emotion-compose", quote: "Prescription `the` is advice, not a feeling, so it takes no urge.", why: "the `emotionTail` row (feelings/core.ts) backs it once it cites this sentence" },
       { anchor: "feelings.md#speaker-attitude", quote: "The `/th/` word is always the speaker's attitude, never the subject's.", why: "states `slot:th`'s reading; the word traces `word.reading.ordinary`, and a family row's `forms` entry carries no quote" },
-      { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:", why: "the `attitude` family row's `remark` states it (`force × attitude`, derived); a family row's cite backs no sentence, and `PROFILE_TABLE` still holds the hand profile" },
+      { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:", why: "the `attitude` family row's `remark` states it (`force × attitude`, derived); a family row's cite backs no sentence, though `PROFILE_TABLE` now reads the profile from that row" },
     ],
   },
 } satisfies GrammarFile;
