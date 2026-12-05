@@ -1667,8 +1667,8 @@
     "hash": "cbdce5e4a91d",
     "reads": []
   },
-  "src/parse/constructions.test.ts": {
-    "hash": "e1de149c58d3",
+  "src/parse/construction-registry.test.ts": {
+    "hash": "60d9a5372300",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
