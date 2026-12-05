@@ -137,9 +137,37 @@ export const grammar = {
       accept: ["zodozel zwal vowurol. zeyel zwan vayebel.", "zodozel zwal vowurol. zwar vayebel."],
       reject: ["zodozel zwal vowurol. zwan vayebel.", "zodozel zwal vowurol. zwaon vayebel.", "zodozel zwal vowurol. zwanx veruvol."],
     },
-    // ---- reservations: the tag word (`enforceTag`, enforce-word.ts) ----
-    // `tagSlot` reads the `word-slots.csv` row `tag pronoun` (`z d b`); a `gl-` word has the letter `g`. The two hand
-    // statuses take a row each.
+    // ---- the tag word (`enforceTag`, enforce-word.ts, runs these two rows in this order) ----
+    // The letters a tag fills; a `gl-` word has the letter `g`, and a word with no letter is rejected too.
+    {
+      id: "tagSlot",
+      shape: "word",
+      rejection: "tagSlot",
+      slots: [{ letters: ["z", "d", "b"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Tags fill `/z/`, `/d/`, and `/b/` only." },
+      accept: ["zwal vowurol. dwar vayebel.", "zwal vowurol. bwul."],
+      reject: ["zwal vowurol. vwar.", "zwal vowurol. glwar.", "ywar vowurol."],
+    },
+    // The endings a tag takes. The word grammar gives a tag no other ending than these and the stand-in endings
+    // `-rl` / `-rm` / `-rn` (word.peggy).
+    {
+      id: "tagEnding",
+      shape: "word",
+      rejection: "tagEnding",
+      slots: [{ endings: ["l", "r", "m", "n"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "The ending says what you're doing with the tag." },
+      ],
+      accept: ["zwal vowurol. zwar veruvol.", "zwal vowurol. zwam veruvol.", "zwanx vowurol."],
+      reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarn veruvol."],
+    },
+    // ---- reservations: the tag word ----
+    // Why each other letter takes no tag: the two hand statuses take a row each.
     {
       id: "reserved.tagSlot.yx",
       shape: "word",
@@ -168,7 +196,7 @@ export const grammar = {
     },
     // The stand-in endings `-rl` / `-rm` on a tag; no sentence of the page states the four endings as the only ones.
     {
-      id: "tagEnding",
+      id: "reserved.tagEnding",
       shape: "word",
       rejection: "tagEnding",
       slots: [{ endings: ["rl", "rm"] }],

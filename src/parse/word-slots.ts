@@ -31,8 +31,6 @@ export const SLOT_FEATURES = [
   "aside span",
   "cite, mention or opaque span",
   "name instance -ln",
-  "tag pronoun",
-  "plural -x",
   "unpicked marker host",
 ] as const;
 export type SlotFeature = (typeof SLOT_FEATURES)[number];

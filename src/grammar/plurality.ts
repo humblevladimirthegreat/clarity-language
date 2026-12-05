@@ -131,8 +131,23 @@ export const grammar = {
 
     // ---- rejections: `-x` where the word names no group (`enforceWord`, enforce-word.ts) ----
     // `pluralOnPos` is a letter test with two exceptions no field holds (a holder, and an `/x/` topic word that is not a
-    // published linker), so the reservation rows name the code. The say words' `/h/` row is `reserved.sayPlural`
-    // (knowing/say.ts); `-x` on a join word is `joinPlural` (joins/clauses.ts).
+    // published linker): `enforceWord` skips those two and runs this row on any other word with `-x` and a letter. The
+    // reservation rows say why each other letter takes none, and name the code. The say words' `/h/` row is
+    // `reserved.sayPlural` (knowing/say.ts); `-x` on a join word is `joinPlural` (joins/clauses.ts).
+    {
+      id: "pluralOnPos",
+      shape: "word",
+      rejection: "pluralOnPos",
+      slots: [{ letters: ["z", "d", "b", "v", "g", "y"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#where-x-sits", quote: "The table adds the rest of the words that take it:" },
+        { anchor: "collectives.md#where-x-sits", quote: "On a verb or an adjective, `-x` doesn't say who is in the group." },
+      ],
+      accept: ["zazozonx vowurol.", "zazozon vowurolx.", "zodozelx garolemx.", "yogozenx.", "xazozonx zazozon vowurol.", "zalazun theyomazozonx vudurul."],
+      reject: ["zazozon vowurol hurolx.", "zazozon wowurolx vowurol.", "zazozon thomamx vowurol."],
+    },
     {
       id: "reserved.pluralOnPos",
       shape: "word",
