@@ -101,8 +101,8 @@ export const REASON =
   "--status` is allowed.";
 
 export const LIMITS_REASON =
-  "A queue's limits file (tmp/state/queues/<queue>.limits.json) steers a running queue: its ceiling, plans left, stop and " +
-  "reload are the user's to set. Give the user the edit, or the `npm run run-queue -- <queue> --stop` or `--reload` " +
+  "A queue's limits file (tmp/state/queues/<queue>.limits.json) steers a running queue: its ceiling, plans left, stop, " +
+  "reload and skipRetro are the user's to set. Give the user the edit, or the `npm run run-queue -- <queue> --stop` or `--reload` " +
   "command, from " +
   "docs/meta/procedures/queues.md#the-limits-file instead. Reading it (Read, cat, jq) is allowed.";
 

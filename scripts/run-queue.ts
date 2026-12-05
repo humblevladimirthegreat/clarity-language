@@ -1,6 +1,6 @@
 // Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/queues.md).
 //
-// Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done,
+// Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro]   run the queue from its first ticket not done,
 //        in the foreground: after its launch checks it starts itself again as a child and copies the child's output
 //        to the terminal and to tmp/logs/queue/<queue>.log (appended to by each launch), exiting with its code;
 //        a child that exits RELOAD_EXIT is started again, on the code as it now stands
@@ -15,6 +15,8 @@
 //   --plans    merge at most N plans in this run, then exit 0 before planning the next ticket; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the queue sooner when they would.
 //              The queue lowers the file's `plans` by one at each merge, so it always says how many more may merge.
+//   --skip-retro  skip each merge's retro and optimize: sets the file's `skipRetro`, which `--resume` and a reload
+//              keep and a launch without `--resume` clears unless the flag is passed again.
 //
 // The limits live in the limits file, tmp/state/queues/<queue>.limits.json (scripts/lib/run-queue-limits.ts):
 // `--ceiling` and `--plans` only write it (replacing it whole; with neither, its limits stand), every launch clears its
@@ -177,7 +179,7 @@ export class QueueRun {
   private readonly name: string;
   private resume: boolean;
   /** The last good limits read from the limits file, and the text they were read from. */
-  private current: RunLimits = { ceiling: null, plans: null, stop: false, reload: false };
+  private current: RunLimits = { ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
   /**
    * Plans merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
    * The plans limit counts down in the limits file itself (`countMerge`), so a reload carries it with no help.
@@ -838,10 +840,15 @@ export class QueueRun {
 
   /**
    * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
-   * next planner reads it. A resumed ticket that already has the step recorded skips it.
+   * next planner reads it. A resumed ticket that already has the step recorded skips it, and so does every ticket
+   * while the limits file's `skipRetro` is set (the optimize then skips too).
    */
   private async retro(ticket: Ticket, cwd: string): Promise<void> {
     if (this.stepDone(ticket, "retro")) return;
+    if (this.refreshLimits().skipRetro) {
+      this.deps.log(`run-queue: retro and optimize for ${ticket.id} skipped (skipRetro in the limits file)`);
+      return;
+    }
     const reports = join(cwd, "tmp", "state", "full-runs");
     const inefficient = existsSync(reports)
       ? readdirSync(reports)
@@ -864,7 +871,7 @@ export class QueueRun {
    * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the queue.
    */
   private async optimize(ticket: Ticket, cwd: string): Promise<void> {
-    if (this.stepDone(ticket, "optimize") || (this.retroExit !== null && this.retroExit !== 0)) return;
+    if (this.stepDone(ticket, "optimize") || (this.retroExit !== null && this.retroExit !== 0) || this.refreshLimits().skipRetro) return;
     const { root } = this.deps;
     const log = tmpRel("logs", "queue", `optimize-${ticket.id}.log`);
     this.begin(ticket, cwd, "optimize");
@@ -948,9 +955,17 @@ export function statusLines(queue: Queue, ledgerFile = LEDGER_PATH): string[] {
   return [...out, ...opportunitySummary(ledgerFile)];
 }
 
-export type QueueArgs = { queue: string; mode: "run" | "stop" | "reload" | "status"; resume: boolean; ceiling?: number; plans?: number; when?: StopWhen };
+export type QueueArgs = {
+  queue: string;
+  mode: "run" | "stop" | "reload" | "status";
+  resume: boolean;
+  ceiling?: number;
+  plans?: number;
+  skipRetro?: boolean;
+  when?: StopWhen;
+};
 
-const USAGE = `Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
+const USAGE = `Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
@@ -959,6 +974,7 @@ export function parseArgs(argv: string[]): QueueArgs {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--resume") out.resume = true;
+    else if (arg === "--skip-retro") out.skipRetro = true;
     else if (arg === "--stop") {
       out.mode = "stop";
       if (isStopWhen(argv[i + 1] ?? "")) out.when = argv[++i] as StopWhen;
@@ -1052,12 +1068,12 @@ async function main(): Promise<void> {
     console.error(`run-queue: ${name} is already running, pid ${holder}`);
     process.exit(2);
   }
-  const flags = { ceiling: args.ceiling, plans: args.plans };
+  const flags = { ceiling: args.ceiling, plans: args.plans, skipRetro: args.skipRetro };
   if (typeof existing === "string" && flags.ceiling === undefined && flags.plans === undefined) {
     console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`);
     process.exit(2);
   }
-  const limits = launchLimits(typeof existing === "string" ? null : existing, flags, reloaded);
+  const limits = launchLimits(typeof existing === "string" ? null : existing, flags, reloaded, args.resume);
   if (!limits) {
     console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
     process.exit(2);

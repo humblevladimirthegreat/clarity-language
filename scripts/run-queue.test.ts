@@ -165,35 +165,44 @@ describe("run-queue state", () => {
 
 describe("run-queue limits file", () => {
   it("reads every limit, a missing key as null, and names what is wrong with a bad file", () => {
-    assert.deepEqual(parseLimits('{"ceiling": 90, "plans": 3, "stop": true, "reload": true}'), { ceiling: 90, plans: 3, stop: true, reload: true });
-    assert.deepEqual(parseLimits('{"plans": 1}'), { ceiling: null, plans: 1, stop: false, reload: false });
-    assert.deepEqual(parseLimits('{"plans": 1, "stop": null}'), { ceiling: null, plans: 1, stop: false, reload: false }, "an older file's null stop");
+    assert.deepEqual(parseLimits('{"ceiling": 90, "plans": 3, "stop": true, "reload": true}'), { ceiling: 90, plans: 3, stop: true, reload: true, skipRetro: false });
+    assert.deepEqual(parseLimits('{"plans": 1}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false });
+    assert.deepEqual(parseLimits('{"plans": 1, "stop": null}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false }, "an older file's null stop");
     assert.match(parseLimits('{"plans": 1, "reload": "yes"}') as string, /reload must be true or false/);
     assert.match(parseLimits("{") as string, /^not JSON/);
-    assert.deepEqual(parseLimits('{"plans": 1, "later": true}'), { ceiling: null, plans: 1, stop: false, reload: false }, "an unknown key is ignored");
+    assert.deepEqual(parseLimits('{"plans": 1, "later": true}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false }, "an unknown key is ignored");
     assert.match(parseLimits('{"ceiling": 0}') as string, /ceiling must be/);
     assert.match(parseLimits('{"plans": 1.5}') as string, /plans must be/);
-    assert.deepEqual(parseLimits('{"plans": 0}'), { ceiling: null, plans: 0, stop: false, reload: false }, "0: no plan left in this run");
+    assert.deepEqual(parseLimits('{"plans": 0}'), { ceiling: null, plans: 0, stop: false, reload: false, skipRetro: false }, "0: no plan left in this run");
     assert.match(parseLimits('{"plans": -1}') as string, /plans must be/);
     assert.match(parseLimits('{"ceiling": 90, "stop": "after-phase"}') as string, /stop must be true or false .*set plans to 0 or 1/);
     assert.match(parseLimits('{"ceiling": null, "plans": null}') as string, /needs a limit/);
-    const all: RunLimits = { ceiling: 90, plans: null, stop: false, reload: true };
+    const all: RunLimits = { ceiling: 90, plans: null, stop: false, reload: true, skipRetro: false };
     assert.deepEqual(parseLimits(formatLimits(all)), all);
   });
 
   it("a launch's flags replace the file, no flags keep it, and either clears the stop and the reload", () => {
-    const file: RunLimits = { ceiling: 90, plans: 3, stop: true, reload: true };
-    assert.deepEqual(launchLimits(file, { plans: 1 }), { ceiling: null, plans: 1, stop: false, reload: false });
-    assert.deepEqual(launchLimits(file, {}), { ceiling: 90, plans: 3, stop: false, reload: false });
-    assert.deepEqual(launchLimits(file, {}, true), { ceiling: 90, plans: 3, stop: true, reload: false }, "a reload keeps the stop");
+    const file: RunLimits = { ceiling: 90, plans: 3, stop: true, reload: true, skipRetro: false };
+    assert.deepEqual(launchLimits(file, { plans: 1 }), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false });
+    assert.deepEqual(launchLimits(file, {}), { ceiling: 90, plans: 3, stop: false, reload: false, skipRetro: false });
+    assert.deepEqual(launchLimits(file, {}, true), { ceiling: 90, plans: 3, stop: true, reload: false, skipRetro: false }, "a reload keeps the stop");
     assert.equal(launchLimits(null, {}), null);
-    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: true, reload: false }, 70), "ceiling 70% (default), plans 2 left, stop asked");
-    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: false, reload: false }), "ceiling default (use at launch + 20, at most 98%), plans 2 left");
-    assert.equal(limitsLine({ ceiling: 90, plans: null, stop: false, reload: true }), "ceiling 90%, plans no cap, reload asked");
+    const skipping: RunLimits = { ceiling: 90, plans: 3, stop: false, reload: false, skipRetro: true };
+    assert.equal(launchLimits(skipping, {})!.skipRetro, false, "a fresh start clears skipRetro");
+    assert.equal(launchLimits(skipping, { plans: 1 }, false, true)!.skipRetro, true, "--resume keeps it, flags or not");
+    assert.equal(launchLimits(skipping, {}, true)!.skipRetro, true, "a reload keeps it");
+    assert.equal(launchLimits({ ...skipping, skipRetro: false }, { skipRetro: true })!.skipRetro, true, "--skip-retro sets it");
+    assert.equal(launchLimits(null, { plans: 1, skipRetro: true })!.skipRetro, true);
+    assert.deepEqual(parseLimits('{"plans": 1, "skipRetro": true}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: true });
+    assert.match(parseLimits('{"plans": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
+    assert.equal(limitsLine({ ...skipping, plans: null }), "ceiling 90%, plans no cap, retro skipped");
+    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: true, reload: false, skipRetro: false }, 70), "ceiling 70% (default), plans 2 left, stop asked");
+    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: false, reload: false, skipRetro: false }), "ceiling default (use at launch + 20, at most 98%), plans 2 left");
+    assert.equal(limitsLine({ ceiling: 90, plans: null, stop: false, reload: true, skipRetro: false }), "ceiling 90%, plans no cap, reload asked");
   });
 
   it("--stop now sets the stop; after-phase and after-plan lower plans to 0 or 1, never raise it", () => {
-    const file: RunLimits = { ceiling: 90, plans: null, stop: false, reload: false };
+    const file: RunLimits = { ceiling: 90, plans: null, stop: false, reload: false, skipRetro: false };
     assert.deepEqual(stopLimits(file, "now"), { ...file, stop: true });
     assert.deepEqual(stopLimits(file, "after-phase"), { ...file, plans: 0 });
     assert.deepEqual(stopLimits(file, "after-plan"), { ...file, plans: 1 });
@@ -213,6 +222,7 @@ describe("run-queue arguments", () => {
     assert.deepEqual(parseArgs(["g", "--plans", "2"]), { queue: "g", mode: "run", resume: false, plans: 2 });
     assert.throws(() => parseArgs(["g", "--plans", "0"]), /--plans needs a whole number/);
     assert.throws(() => parseArgs(["g", "--plans", "1.5"]), /--plans needs a whole number/);
+    assert.deepEqual(parseArgs(["g", "--skip-retro", "--resume"]), { queue: "g", mode: "run", resume: true, skipRetro: true });
     assert.throws(() => parseArgs(["g", "--fast"]), /unknown option/);
     assert.throws(() => parseArgs([]), /expected one queue/);
   });
@@ -250,7 +260,7 @@ type World = {
 
 /** A limits file's text, unset limits as null. */
 function limitsOf(limits: Partial<RunLimits>): string {
-  return formatLimits({ ceiling: null, plans: null, stop: false, reload: false, ...limits });
+  return formatLimits({ ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...limits });
 }
 
 /** A fake world: a temp main checkout, worktrees under it, agents that write plans, phases that write reports. */
@@ -718,7 +728,7 @@ describe("run-queue loop", () => {
       ["done", "done", "todo"],
     );
     assert.deepEqual(w.merges, [2, 3], "the merged count still runs on from before the reload");
-    assert.deepEqual(parseLimits(w.limits!), { ceiling: 90, plans: 0, stop: false, reload: false });
+    assert.deepEqual(parseLimits(w.limits!), { ceiling: 90, plans: 0, stop: false, reload: false, skipRetro: false });
     assert.ok(lines.includes("run-queue: plans limit: 1 more plan(s) may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 plan(s) merged, no plan left in the plans limit; gamma is next"));
   });
@@ -929,6 +939,17 @@ describe("run-queue and the optimize launcher", () => {
     failed.retroExit = 1;
     assert.equal(await new QueueRun(failed.deps, { resume: false }).run(), 0);
     assert.deepEqual(failed.detached, []);
+  });
+
+  it("skips the retro and the optimize while the limits file's skipRetro is set, and still merges", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    w.limits = limitsOf({ ceiling: 98, skipRetro: true });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(!w.agents.some((a) => a.role === "retro"));
+    assert.deepEqual(w.detached, []);
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the limits file)"));
+    assert.equal(w.queue().tickets[0]!.status, "done");
   });
 
   it("retries a main-checkout git write while another process holds index.lock", async () => {
