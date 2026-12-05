@@ -4,7 +4,7 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #left-bound-adjectives: 2 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class
+- #left-bound-adjectives: 2 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class, 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- left-bound-adjectives.md
 -->
 

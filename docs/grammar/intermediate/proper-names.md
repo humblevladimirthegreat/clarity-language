@@ -6,9 +6,11 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #proper-name--n: 1 canonical choice
-- #name-instance--ln: 1 construction home, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes
-- #multipart-names: 1 canonical choice
+- #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
+- #proper-name--n: 1 canonical choice, 1 grammar row cite (src/grammar/)
+- #name-instance--ln: 1 construction home, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
+- #multipart-names: 1 canonical choice, 3 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
