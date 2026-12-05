@@ -4,4 +4,185 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/intention/core.ts",
+  families: [
+    {
+      family: "intention",
+      anchor: "intention.md#plan",
+      seat: "body",
+      order: "text",
+      underForce: { anchor: "want-and-decide.md#whose-intention" },
+      holderSeam: { anchor: "want-and-decide.md#whose-intention" },
+      self: true,
+      // The first entry names `attitude × intention` and `ability × intention`; the second is the hand profile's `text`
+      // (`intention × intention`).
+      textCites: [
+        { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "ability"] },
+        { cites: [{ anchor: "intention.md#plan", quote: "Next to another word about the whole sentence, the earlier of the two covers the later" }], with: ["intention"] },
+      ],
+      members: [{ id: "aim", keys: ["overlay:want:th", "overlay:plan:th", "overlay:decision:th"], claims: false, anchor: "evidentiality.md#carry-forward" }],
+      // The four forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
+      forms: [
+        { key: "overlay:plan:th", reach: "clause", anchor: "intention.md#plan", inShortReply: "dropped" },
+        { key: "overlay:decision:th", reach: "clause", anchor: "want-and-decide.md#decision-revisability", inShortReply: "dropped" },
+        { key: "overlay:attempt:h", reach: "clause", anchor: "try.md#trying" },
+        { key: "overlay:want:th", reach: "clause", anchor: "want-and-decide.md#want", inShortReply: "dropped" },
+      ],
+      boundaryColumn: "outerFrames",
+      // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`).
+      inShortReply: "carried",
+      // No wrap and no composesWith: the solver's intention rows stay code, and a composesWith would change `pairRule`.
+    },
+  ],
+  constructions: [
+    // ---- the overlay rows (`lexicon-overlays.csv`, kinds plan, attempt, want and decision) ----
+    {
+      id: "overlay.plan.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.plan" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "intention.md#plan", quote: "For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**." },
+        { anchor: "intention.md#endings-how-much-of-the-plan-is-worked-out", quote: "The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only." },
+      ],
+      accept: ["zuwen th{member} vowurol."],
+      reject: [],
+      differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
+    },
+    {
+      id: "overlay.attempt.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.attempt" }],
+      eachMember: true,
+      memberId: "overlay.{member}.h",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:attempt:h", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "try.md#trying", quote: "In Ageben the attempt is the `/h/` word, and `varuyol` is still the only verb." },
+        { anchor: "try.md#fallback", quote: "An intention adverb covers only its own clause, so the backup above is a plain *Azozon sings*." },
+      ],
+      accept: ["zazozon h{member} varuyol."],
+      reject: [],
+      differ: [["zazozon h{member} varuyol.", "zazozon h{other} varuyol."]],
+    },
+    {
+      id: "overlay.want.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.want" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:th", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "want-and-decide.md#want", quote: "Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**." },
+      accept: ["zuwen th{member} vowurol."],
+      reject: [],
+      differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
+    },
+    {
+      id: "overlay.decision.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.decision" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:th", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb." },
+      accept: ["zuwen th{member} vowurol."],
+      reject: [],
+      differ: [["zuwen th{member} vowurol.", "zuwen th{other} vowurol."]],
+    },
+
+    // ---- reservation (§ Role-letter structure) ----
+    {
+      // `enforceIntentionHost` (enforce-structure.ts), called on every `hUnit`: WANT, PLAN or DECISION hosting a `/b/`.
+      // The hosted `/b/` test and its exception, a number offset on WANT or PLAN, stay code (run-state R3, Fields).
+      id: "intentionHost",
+      shape: "predicate",
+      rejection: "intentionHost",
+      predicate: "enforceIntentionHost",
+      slots: [
+        { letters: ["th"], set: "overlay.want" },
+        { letters: ["th"], set: "overlay.plan" },
+        { letters: ["th"], set: "overlay.decision" },
+      ],
+      status: "closed",
+      decision: "D-46",
+      advice: "Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).",
+      cite: [
+        { anchor: "want-and-decide.md#whose-intention", quote: "In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/`." },
+      ],
+      accept: ["zazozon thalom blugorum grugel vowurol.", "zazozon thagom blugorum gragel vowurol.", "zazozon theyomazozon thogem vowurol."],
+      reject: [
+        { text: "zazozon thalom blalazun vowurol.", rejection: "intentionHost" },
+        { text: "zazozon thagom blalazun vowurol.", rejection: "intentionHost" },
+        { text: "zazozon thogem blalazun vowurol.", rejection: "intentionHost" },
+        { text: "zazozon thogem blral vowurol.", rejection: "intentionHost" },
+        { text: "zazozon thogem blugorum grugel vowurol.", rejection: "intentionHost" },
+        { text: "zanal thalom blalazun zuol garolem.", rejection: "intentionHost" },
+        { text: "zanal thagom blalazun zuol garolem.", rejection: "intentionHost" },
+      ],
+    },
+    {
+      // `/h/` on the map root and the check root (`CLOSED.map`, `CLOSED.check`, closed-roots.ts), any ending but `-n`
+      // (`hagon` and `hogen` are names). One slot per root: a slot names one root.
+      id: "retiredIntentionRoot",
+      shape: "word",
+      rejection: "retiredIntentionRoot",
+      slots: [
+        { letters: ["h"], root: "ago", notEndings: ["n"] },
+        { letters: ["h"], root: "oge", notEndings: ["n"] },
+      ],
+      slotsList: "rejected",
+      status: "closed",
+      decision: "D-48",
+      advice: "PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.",
+      cite: { anchor: "intention.md#plan", quote: "Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance." },
+      accept: ["zazozon thagom vowurol.", "zazozon thogem vowurol.", "zazozon hagon vowurol.", "zazozon hogen vowurol."],
+      reject: [
+        { text: "zazozon hagom vowurol.", rejection: "retiredIntentionRoot" },
+        { text: "zazozon hogem vowurol.", rejection: "retiredIntentionRoot" },
+        { text: "zazozon hagol vowurol.", rejection: "retiredIntentionRoot" },
+        { text: "zazozon hagor vowurol.", rejection: "retiredIntentionRoot" },
+        { text: "zazozon hogel vowurol.", rejection: "retiredIntentionRoot" },
+        { text: "zazozon hoger vowurol.", rejection: "retiredIntentionRoot" },
+      ],
+    },
+  ],
+  pairExceptions: [
+    {
+      // A command or a question over WANT, PLAN or DECISION: `noRow` as found (`pairRule`, translate-pairs.ts: neither
+      // frame lists the other in `composesWith`). Reading: `yel zawan vowurol thalom.` → `edge:force > overlay:want:th`.
+      over: "force",
+      under: "intention",
+      rules: "noRow",
+      cite: { anchor: "want-and-decide.md#whose-intention", quote: "In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, with no holder." },
+    },
+  ],
+  prose: {
+    judged: ["intention.md", "try.md", "want-and-decide.md"],
+    noise: [
+      { anchor: "intention.md#plan", quote: "Leave PLAN out when you are only saying what happens.", why: "usage advice; no form is ruled out" },
+      { anchor: "intention.md#endings-how-much-of-the-plan-is-worked-out", quote: "No level is better: match the detail to the plan, and a sketch is often all a small or early plan needs.", why: "usage advice; no form is ruled out" },
+      { anchor: "intention.md#endings-how-much-of-the-plan-is-worked-out", quote: "You know how far your own plan is worked out, so a listener takes `thagom` from you to mean you have no backups yet", why: "what a listener infers from the ending; no form is ruled out" },
+      { anchor: "intention.md#beginner-pick-one", quote: "is a sketch, only the direction; **-l** would claim backups are ready.", why: "a practice answer's explanation; no form is ruled out" },
+      { anchor: "try.md#try-sitting", quote: "A clause join then adds a backup that is used only if the attempt fails.", why: "the page's introduction to a reading of `xen`; no form is ruled out" },
+      { anchor: "try.md#trying", quote: "An attempt is something others can watch, so it isn't a stance and needs no holder", why: "why the attempt is on `/h/`; `zazozon thowam varuyol.` is another word (th-experiment), not a form ruled out" },
+      { anchor: "try.md#fallback", quote: "As with any `xen`, the backup applies only if the attempt before it fails, so exactly one of them holds.", why: "the reading of the join `xen` (joins family); no form is ruled out" },
+      { anchor: "try.md#fallback", quote: "an attempt makes no claim either way.", why: "a comparison with ability; no form is ruled out" },
+      { anchor: "try.md#fallback", quote: "which has no first choice and no backup.", why: "a comparison with `xel`; no form is ruled out" },
+      { anchor: "try.md#intermediate-pick-one", quote: "commits to the attempt; **-r** is only a trial run.", why: "a practice answer's explanation; no form is ruled out" },
+      { anchor: "want-and-decide.md#want-endings", quote: "After `uom`, the stance word says what the event goes against and no longer applies to the claim.", why: "the reading of `uom` (the contrary family, residue/contrary.ts); no form is ruled out here" },
+      { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION says how readily you may change a choice, and it carries no time.", why: "the reading of DECISION; the `/b/` it rules out is the next sentence, backed by `intentionHost`" },
+      { anchor: "want-and-decide.md#decision-revisability", quote: "`zuwen vowurol hwuzal.` is *I promise to walk*, which others can hold you to", why: "a comparison of two readings; no form is ruled out" },
+      { anchor: "want-and-decide.md#whose-intention", quote: "In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, with no holder.", why: "a reading of a question over an intention word, named by the `force × intention` pair exception (which runs nothing); no form is ruled out" },
+      { anchor: "want-and-decide.md#whose-intention", quote: "says only that you chose how things go, the way a coach decides who plays, with nothing asked of Azozon.", why: "a reading; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "want-and-decide.md#whose-intention", quote: "You are never a holder yourself: your own view needs no holder.", why: "the holder family's rule: the `holderSeamSpeaker` row (knowing/holder.ts) rejects it (`zuwen thebamuwen thalom vowurol.`); a further cite on that row backs it" },
+    ],
+  },
 } satisfies GrammarFile;
