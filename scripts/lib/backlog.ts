@@ -34,7 +34,7 @@ export type StoryFront = StoryLinks & {
   size: number | null;
   /** An ISO date before which the story is not ready. */
   defer_until: string | null;
-  /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md#a-standing-epic`). */
+  /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
   kind?: string;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;
@@ -430,7 +430,7 @@ export type ItemReport = { kind: "epic" | "story"; name: string; priority: numbe
 export type NextResult = {
   /** The story to run next; null when no story anywhere is ready, or when a refill is next. */
   story: Story | null;
-  /** A standing epic due a refill, next in place of a story, and the refill story's id (`standing-epics.md#the-trigger`). */
+  /** A standing epic due a refill, next in place of a story, and the refill story's id (`backlog.md#refill`). */
   refill: { epic: string; id: string } | null;
   /** The item `story` or `refill` belongs to, with every open story in it. */
   item: ItemReport | null;
@@ -462,7 +462,7 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
  * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  * A standing epic is an item even with no open story; with none ready, it is next as a refill when `refillDue` says
- * so (`standing-epics.md#the-trigger`), and is passed over with the reason when not. Writes nothing.
+ * so (`backlog.md#refill`), and is passed over with the reason when not. Writes nothing.
  */
 export function next(backlog: Backlog): NextResult {
   const open = backlog.stories.filter((s) => s.status !== "done");
@@ -524,7 +524,7 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 /**
  * The `next --explain` log of a result: each passed-over item, the chosen one, then the items with no priority. A
  * standing epic's head says so; passed over, it names the condition that held its refill; next as a refill, it counts
- * its stories awaiting review and ends with the refill's line (`standing-epics.md#the-trigger`).
+ * its stories awaiting review and ends with the refill's line (`backlog.md#refill`).
  */
 export function explainNext(result: NextResult): string {
   const out: string[] = [];

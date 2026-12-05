@@ -1061,7 +1061,7 @@ export class QueueRun {
   }
 
   /**
-   * A refill's audit (`standing-epics.md#the-auditor`), after its phases and before the retro: the auditor, on the
+   * A refill's audit (`backlog.md#auditor`), after its phases and before the retro: the auditor, on the
    * stories the run branch added, then the refill's outcome in its story's state file for the back-off. An auditor
    * that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
    */

@@ -69,7 +69,7 @@ export function firstAdded(root: string, rels: string[]): Map<string, number | n
 
 /**
  * Each of `rels`' (repo-relative paths) last commit that changed its `"priority"` line, its short hash and subject, from
- * one `git log -G`; a file with no such commit is left out (`standing-epics.md#priority-is-the-word`).
+ * one `git log -G`; a file with no such commit is left out (`backlog.md#who-sets-a-priority`).
  */
 export function lastPriorityCommits(root: string, rels: readonly string[]): Map<string, { hash: string; subject: string }> {
   const out = new Map<string, { hash: string; subject: string }>();
@@ -138,7 +138,7 @@ function spent(backlog: Backlog, s: Story): string {
 
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
-/** Each standing epic's refill state (`standing-epics.md#the-trigger`): ready stories, due, or the condition that holds it; then its back-off. */
+/** Each standing epic's refill state (`backlog.md#refill`): ready stories, due, or the condition that holds it; then its back-off. */
 function standingLines(backlog: Backlog): string[] {
   const out: string[] = [];
   for (const [name, info] of [...backlog.epics].sort(([a], [b]) => a.localeCompare(b))) {
@@ -155,7 +155,7 @@ function standingLines(backlog: Backlog): string[] {
   return out;
 }
 
-/** The standing epics' stories not done with no priority, with their kind and `audit` label (`standing-epics.md#priority-is-the-word`). */
+/** The standing epics' stories not done with no priority, with their kind and `audit` label (`backlog.md#who-sets-a-priority`). */
 function awaitingLines(backlog: Backlog, open: Story[]): string[] {
   const standing = (s: Story) => s.epic !== null && !!backlog.epics.get(md(s.epic))?.standing;
   return open
@@ -166,7 +166,7 @@ function awaitingLines(backlog: Backlog, open: Story[]): string[] {
 
 /**
  * The stories not done whose priority an AI commit set last: a commit ending `[skip-cd]` that is not the runner's
- * carryover or refill commit nor an auditor's (`standing-epics.md#priority-is-the-word`).
+ * carryover or refill commit nor an auditor's (`backlog.md#who-sets-a-priority`).
  */
 function agentSetLines(backlog: Backlog, open: Story[]): string[] {
   const rel = (s: Story) => `${STORIES_DIR}/${s.id}.md`;

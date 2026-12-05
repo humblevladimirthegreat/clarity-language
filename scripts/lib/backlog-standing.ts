@@ -1,7 +1,7 @@
 /**
- * Standing epics (`standing-epics.md#a-standing-epic`): an epic in `epics/ready/` with a **Standing:** header line, never
+ * Standing epics (`backlog.md#standing-epics`): an epic in `epics/ready/` with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
- * the `## Kinds` table, decides when a standing epic is due a refill (`standing-epics.md#the-trigger`), and builds the
+ * the `## Kinds` table, decides when a standing epic is due a refill (`backlog.md#refill`), and builds the
  * refill story's id, frontmatter and plan. It imports only types from `backlog.ts`, which calls it; no CLI.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -133,7 +133,7 @@ export function backOffUntil(backlog: Backlog, epic: string, standing: Standing)
   return { until: addDays(ended[ended.length - 1]!.at, standing.backOff * 2 ** (empty - 1)), empty };
 }
 
-/** Whether standing epic `epic` is due a refill (`standing-epics.md#the-trigger`); the caller has found none of its stories ready. */
+/** Whether standing epic `epic` is due a refill (`backlog.md#refill`); the caller has found none of its stories ready. */
 export function refillDue(backlog: Backlog, epic: string, standing: Standing): RefillDue {
   const awaiting = awaitingReview(backlog, epic).length;
   const open = epicStories(backlog, epic).find((s) => s.kind === REFILL_KIND && s.status !== "done");

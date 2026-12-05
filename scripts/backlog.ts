@@ -278,7 +278,7 @@ function mermaidLines(backlog: Backlog, items: ReturnType<typeof topLevel>): str
 
 /**
  * A standing epic's story names a kind of its `## Kinds` table, and is labelled `auto` only for a kind whose tier is
- * `auto` (`standing-epics.md#a-standing-epic`). An epic with no `## Kinds` table takes any kind.
+ * `auto` (`backlog.md#standing-epics`). An epic with no `## Kinds` table takes any kind.
  */
 function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]): void {
   if (!kinds.length || args.kind === REFILL_KIND) return;
@@ -340,7 +340,7 @@ const setReviewTier = (kind: string, what: string) => (body: string[]): string[]
 };
 
 /**
- * Turns story `id` down (`standing-epics.md#turning-down`): deletes a story that has not started, adds its line to its
+ * Turns story `id` down (`backlog.md#turning-down`): deletes a story that has not started, adds its line to its
  * epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
  * Checks everything before it writes; `ledger` is the ledger page.
