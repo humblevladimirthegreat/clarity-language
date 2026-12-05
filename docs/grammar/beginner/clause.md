@@ -406,6 +406,15 @@ row sentence.hUnitRule.G | placement | allowed
   also cites: measures-and-percent.md#measure-phrases
   accept: zazozon danal heham bluberem grazal veham.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/relations/core.ts)
+form hewel = exactly-like | no job | set overlay.likeness
+row overlay.ewel.h | word | allowed
+  slot: h root ewel {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:h
+  also cites: exactly-like.md#exactly-like
+  accept: zazozon hewel bladozal vowurol.
+-->
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.
 

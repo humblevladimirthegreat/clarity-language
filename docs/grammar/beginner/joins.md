@@ -267,6 +267,17 @@ row sentence.gCoordPart.standaloneJoin | placement | allowed
   also cites: fill-ask-jobs.md#what-kind, fill-ask-jobs.md#what-kind
   accept: yel gar zodozel.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/comparatives/core.ts)
+row sentence.npJoinClose.W | partner | allowed
+  slot: w
+  partner: after {parser.JOIN_SERIES} [required, adjacent]
+  at: listLast
+  reads: structure | key wordFamily:joinMarker
+  also cites: comparatives.md#equatives-oe-shared-scale
+  accept: zazozon zalazun wohevem zoem gamahum.
+  reject: zazozon zalazun wohevem zoel gamahum. (unpickedEnding)
+-->
 
 Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end.
 

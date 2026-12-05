@@ -65,6 +65,23 @@ row shared.ordinary | partner | allowed
   predicate: classifySharedRole (kept as code)
   accept: zodozel zogozel zel garolem.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/comparatives/arity.ts)
+row sentence.sharedAfterJoin.scale | placement | allowed
+  template: [list] shared:b
+  at: afterListJoin
+  reads: link | key shared:scale
+  also cites: comparative-arity.md#time-scale
+  accept: zazozon zalazun zol bral vavurol.
+row sentence.npJoinClose.factor | partner | allowed
+  slot: h
+  partner: before g [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:scale
+  also cites: comparative-arity.md#factor, comparative-arity.md#factor
+  accept: zazozon zalazun zoel gelazem hradol.
+  reject: zazozon zalazun zoel gelazem hradol blragel. (slotlessHost)
+-->
 
 When an adjective or extra noun is meant for the whole list (*both challenging*, *Azozon's dog and cat*), write it immediately after the join word. A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them. A modifier that belongs to one item stays on that item instead, after its noun. Compare where `gamahum` sits in these two:
 

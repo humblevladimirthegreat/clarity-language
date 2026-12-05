@@ -20,6 +20,54 @@ You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation 
 
 ### Likeness (*like*) {#likeness}
 <!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` with no relation word before it = the recipient (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a plain `/b/` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem bohahal gelazem vowurol.`); `/b/` right after `wewem` = the model; no `/b/` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`), the default with no verb; the sentence is about one thing and the other is only the measure → `wewem` + `/b/`. Before a verb they differ: `zodozel wewem bohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 9 (src/grammar/relations/core.ts)
+form gewem / wewem = like | no job | set overlay.likeness
+form gewel / wewel = exactly-like | no job | set overlay.likeness
+row overlay.ewem.g | word | allowed
+  slot: g root ewem {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:g
+  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness
+  accept: zohahal gewem blazozon
+row overlay.ewem.w | word | allowed
+  slot: w root ewem {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:w
+  accept: zodozel wewem bohahal gelazem vowurol.
+row sentence.gPackage.likenessWPair | placement | allowed
+  template: [clause] likeness:(w {overlay.likeness}) model:(b !bl) adjective:g
+  reads: detail:likeness | key slot:likeness
+  also cites: relations.md#likeness, relations.md#likeness
+  accept: zodozel wewem bohahal gelazem vowurol.
+row sentence.likenessWPair.W | placement | allowed
+  template: [clause] likeness:(w {overlay.likeness})
+  reads: detail:likeness | key slot:likeness
+  accept: zodozel wewem bohahal gelazem vowurol.
+row sentence.likenessWPair.B | placement | allowed
+  template: [clause] likeness:(w {overlay.likeness}) model:(b !bl)
+  reads: detail:likeness | key slot:likeness
+  also cites: relations.md#likeness, exactly-like.md#exactly-like
+  accept: zodozel wewem bohahal gelazem vowurol.
+  reject: zodozel wewem blohahal gelazem vowurol. (blNoHost)
+row likenessIntroduceModel | predicate | allowed | rejects likenessIntroduceModel
+  predicate: enforceLikenessPair (kept as code)
+  accept: zodozel wewem bohahal gelazem vowurol.
+  reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
+row reserved.likenessIntroduceModel | predicate | open | rejects likenessIntroduceModel
+  predicate: enforceLikenessPair (kept as code)
+  note: With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.
+  advice: Put the model as a plain `/b/` word right after `wewem`.
+  reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
+row overlay.ewel.g | word | allowed
+  slot: g root ewel {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:g
+  also cites: exactly-like.md#exactly-like
+  accept: zohahal gewel blazozon
+row overlay.ewel.w | word | allowed
+  slot: w root ewel {overlay.likeness}
+  reads: detail:likeness | key overlay:likeness:w
+  also cites: exactly-like.md#exactly-like
+  accept: zodozel wewel badozal gelazem vowurol.
+-->
 
 When English says something resembles a model (*walks like a duck*, *a house like Azozon’s*), use the relation word **`hewem`** and put the model in a `bl-` word right after it. This is the hosted pair from the [clause](clause.md#extra-nouns) page, where a `bl-` word completes the relation word right before it. The event or thing itself is real, and the `bl-` word only names what you compare it to. (cue: same root as `ewel` *mirror*: you see a reflection, not the same object twice)
 
@@ -138,6 +186,19 @@ English *as … as* is about how far two things have a quality, and you already 
 ### Exchange (*for*) {#exchange}
 <a id="in-exchange-for"></a>
 <!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-` word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-` word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word with no relation word before it (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/relations/core.ts)
+form heham / geham = in-exchange-for | no job | set overlay.exchange
+row overlay.eham.h | word | allowed
+  slot: h root eham {overlay.exchange}
+  reads: detail:relation | key overlay:exchange:h
+  accept: zazozon danal heham blohowel veham.
+row overlay.eham.g | word | allowed
+  slot: g root eham {overlay.exchange}
+  reads: detail:relation | key overlay:exchange:g
+  also cites: relations.md#likeness
+  accept: danal geham blohowel
+-->
 
 When English names the other side of a swap (*a book for a hammer*), use the same hosted pair as *like*: a relation word, then a `bl-` word right after it. The relation word is **`heham`**, and its `bl-` word names what is given in return. (cue: same root as `ehal` *currency exchange*: one thing is swapped for another, and the `bl-` word is the other side)
 
@@ -173,6 +234,19 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 
 ### Proxy (*on behalf of*) {#proxy}
 <!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-` word = the person they act for; who hears the telling = the recipient, a plain `/b/` word with no relation word before it (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan.`). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol balazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/relations/core.ts)
+form hanem / ganem = on-behalf-of | no job | set overlay.proxy
+row overlay.anem.h | word | allowed
+  slot: h root anem {overlay.proxy}
+  reads: detail:relation | key overlay:proxy:h
+  also cites: relations.md#proxy
+  accept: zazozon hanem blalazun vezuyol.
+row overlay.anem.g | word | allowed
+  slot: g root anem {overlay.proxy}
+  reads: detail:relation | key overlay:proxy:g
+  accept: danal ganem blalazun
+-->
 
 English *on behalf of* says someone acts as another person’s agent (*tells on behalf of Alazun*). Write the relation word **`hanem`**, then the person the subject acts for as the `bl-` word right after it, the hosted pair you used for [*like*](#likeness). The subject still does the act. (cue: same root as `anel` *id*: an id card stands as an authorized face, and the `bl-` word is that person)
 
