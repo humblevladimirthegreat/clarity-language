@@ -5,7 +5,7 @@
       "text": "Plan and run every ticket. Each plan is a migration batch of grammar-tables-later-batches.md, an audited run that follows the batch template in docs/meta/grammar-tables.md#batch-template: no output changes, and each batch logs its differences into a rulings idea of its own and settles none."
     },
     "planner": {
-      "model": "opus",
+      "model": "fable",
       "effort": "high"
     },
     "checker": {
@@ -38,6 +38,15 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Plan A has three issues: it defers the count reader that the batch template and the proposal's decision 6 assign to the first family that needs it, without carrying it over; it names a set `overlay.clause_hinge` that does not exist (the set is `overlay.clauseHinge`); and it plans reservation rows for closed-root spellings the parser accepts (and names solver rows 10, 12 and 18, which do not cite these pages), while plan B builds the reader as F1 and resolves cites and names cleanly."
+        },
+        {
+          "ticket": "grammar-tables-sakes-restrictors",
+          "a": "opus",
+          "b": "fable",
+          "winner": "fable",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "A has two issues to B's one: it deletes the `sake word` and `prescription` rows of `word-slots.csv` without their `SLOT_FEATURES` entries, which breaks `src/parse/word-slots.test.ts`, and it leaves `barKind` without a status, unplanned and not handed back; B's units are also closer in size to the last batch's (five row units, the restrictor absolutes split 38 / 15)"
         }
       ]
     }
@@ -501,7 +510,12 @@
       "id": "grammar-tables-sakes-restrictors",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The sakes and restrictors families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: sakes, ought-for-a-sake, for-a-sake, bars, restrictors, more-occasions.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "fe71dc4f-fe4d-4c53-92a5-c8b0e26c6c95",
+        "6aef472d-01e1-4aa9-abb6-4658ffdefc11",
+        "f2705c88-ad73-491a-bf59-0fb28e514e86"
+      ]
     },
     {
       "id": "grammar-tables-numbers",
