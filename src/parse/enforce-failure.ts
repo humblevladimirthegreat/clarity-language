@@ -1,6 +1,6 @@
 // The reader of a row's `onFailure` (src/grammar/types.ts, `FailurePattern`): a pattern on the token stream of a parse
 // that failed, as `markContext` retyped it. The caller (`diagnoseParseError`, enforce.ts) gives the rows by id in its
-// order, and the first row whose pattern matches names the failure. No site calls it yet.
+// order, and the first row whose pattern matches names the failure. `diagnoseParseError` (`enforce.ts`) calls it.
 import { tokenMatcher, type IToken } from "chevrotain";
 import type { ConstructionRow, FailurePattern, FailureToken } from "../grammar/types.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
