@@ -11,7 +11,7 @@ import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from 
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
-import type { LexWord, Unit } from "./types.js";
+import type { AnaphorBind, LexWord, Unit } from "./types.js";
 import { checkSlot, slotMatches } from "./slot-match.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
@@ -60,6 +60,9 @@ export function wordRuleAllows(id: string, pos: string): boolean {
   if (!letters) throw new Error(`word rule ${id}: no grammar file holds it with letters`);
   return (letters as readonly string[]).includes(pos);
 }
+
+/** The row the grammar files hold under `id` (a set row's member rows by their own ids), or none. */
+export const grammarRow = (id: string): ConstructionRow | undefined => ROWS.get(id);
 
 /** The row the parser runs under `id`, with its rejection id: a missing row or rejection is a build error, not a pass. */
 function rejectionRow(id: string, shape: ConstructionRow["shape"]): RejectionRow {
@@ -133,24 +136,25 @@ export function openingAt(position: OpeningPosition): Opening | undefined {
  * raises the row's rejection; with none, the row's `slotsList` says how its slots read: `allowed`, they name what the
  * word may be, and the parser raises the rejection when no slot picks it out (the hooks rows); `rejected`, they name
  * the words the row rejects, and the parser raises it when a slot does (the joins rows: `sequenceSeries` lists the
- * five series that take no sequence `-n`). The site decides which words the row is about.
+ * five series that take no sequence `-n`). The site decides which words the row is about. `bind` is the binding resolve
+ * gave the word, where the site has one: the slots read a role pointer's event vowel and part from it.
  */
-export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables): void {
-  runWordRow(rejectionRow(id, "word"), word, tables);
+export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
+  runWordRow(rejectionRow(id, "word"), word, tables, bind);
 }
 
 /** `enforceWordRow` with one row given whole, not by the grammar files (the tests' rows that no grammar file holds). */
-export function readWordRow(row: ConstructionRow, word: LexWord, tables: ClassifyTables): void {
+export function readWordRow(row: ConstructionRow, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
   if (row.shape !== "word" || !row.rejection) throw new Error(`grammar row ${row.id}: no word row with a rejection`);
   for (const slot of row.predicate ? [] : (row.slots ?? [])) checkSlot(row.id, slot);
-  runWordRow(row as RejectionRow, word, tables);
+  runWordRow(row as RejectionRow, word, tables, bind);
 }
 
-function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables): void {
+function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
   const { id } = row;
   if (!row.predicate) {
     if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
-    const picked = row.slots.some((slot) => slotMatches(slot, word));
+    const picked = row.slots.some((slot) => slotMatches(slot, word, undefined, bind));
     if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, word.raw);
     return;
   }

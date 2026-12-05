@@ -8,7 +8,7 @@ import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { ReachVowel, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, PointerVowel, ReachVowel, RolePart, WritingBracket } from "../parse/types.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -181,7 +181,35 @@ export type Slot = {
   landmark?: true;
   /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */
   plural?: boolean;
+  /**
+   * A role pointer's event vowel is one of these (`o` in `zwuzor`; pronouns.md#role-pointers): the binding's, where the
+   * site passes one, else the word's own. A word that is no role pointer never matches.
+   */
+  pointerVowel?: PointerVowel[];
+  /**
+   * The part consonant is one of these: a role pointer's (the binding's, where the site passes one), a role compound's
+   * (`h` in `hwuhowurol`), or a say word's (`d` in `hwudum`). A word with no part never matches.
+   */
+  part?: RolePart[];
+  /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
+  tagVowels?: number;
 };
+
+/** The kinds of binding a row's `bind` names: resolve's {@link AnaphorKind}s. */
+export const BIND_KINDS = ["content", "number", "role", "pointer", "tag", "topic", "landmark"] as const satisfies readonly AnaphorKind[];
+
+/**
+ * The states of a resolved binding a row's `bind` names: `rebind`, a bound tag assigned again while it is live
+ * (`boundRebind`); `expired`, a tag recalled after its bound reach ended (`boundExpired`); `nameHeld`, a tag **-n**
+ * whose tag an **-l** holds (`placeholderHeld`); `pairMixed`, a pair **-n** with one tag free and one held
+ * (`pairMixed`); `unbound`, no antecedent; `ownSlot`, a self pointer that names its own slot (`ownSlot`). All but
+ * `rebind` are bindings with no antecedent.
+ */
+export const BIND_STATES = ["rebind", "expired", "nameHeld", "pairMixed", "unbound", "ownSlot"] as const;
+export type BindState = (typeof BIND_STATES)[number];
+
+/** A condition on one resolved binding (`AnaphorBind`, src/parse/types.ts): its kind, and the state it is in where one is named. */
+export type BindCondition = { kind: AnaphorKind; state?: BindState };
 
 /**
  * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
@@ -462,6 +490,11 @@ export type ConstructionRow = {
   /** A count over a scope, with or without a key. */
   count?: Count;
   reach?: Reach;
+  /**
+   * A condition on the binding resolve gave the row's word (`enforce-bind-rows.ts`): the rule holds on a binding of
+   * this kind in this state, whose pronoun one of the row's slots picks out where it has slots.
+   */
+  bind?: BindCondition;
   /** A named test that stays code (shape `predicate`, or a condition no field holds). */
   predicate?: FnName;
   reads?: Reads;

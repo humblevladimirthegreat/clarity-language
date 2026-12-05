@@ -369,6 +369,25 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ bl: true, notBl: true }), ["partner slot names both bl and notBl; no word is both"]);
   });
 
+  it("reads a slot's pointer vowel, part and tag count: lists that name one at least, and a count of 1 or 2", () => {
+    const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
+    assert.deepEqual(slotted({ pointerVowel: ["o"], part: ["g", "w"], tagVowels: 2 }), []);
+    assert.deepEqual(slotted({ pointerVowel: [], part: [] }), ["partner slot pointerVowel names no vowel; omit it", "partner slot part names no part; omit it"]);
+    assert.deepEqual(slotted({ tagVowels: 3 }), ["partner slot tagVowels 3 is not 1 or 2"]);
+  });
+
+  it("reads a row's bind: a kind and state from the lists, the state on its kind, on a reach or predicate row with a rejection and no predicate", () => {
+    const bound: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", bind: { kind: "tag", state: "rebind" }, status: "open", note: "no reading", accept: [], reject: [] };
+    assert.deepEqual(fieldsOf(bound), []);
+    assert.deepEqual(fieldsOf({ ...bound, shape: "predicate", bind: { kind: "number", state: "unbound" } }), []);
+    assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "topic", state: "ownSlot" } }), ["bind state ownSlot is a pointer binding's, not a topic binding's"]);
+    assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "tag", state: "lost" } } as unknown as ConstructionRow), ["bind state lost is not in BIND_STATES"]);
+    assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "noun" } } as unknown as ConstructionRow), ["bind kind noun is not in BIND_KINDS"]);
+    assert.deepEqual(fieldsOf({ ...bound, shape: "partner" }), ["bind goes on a reach or predicate row, not shape partner"]);
+    assert.deepEqual(fieldsOf({ ...bound, predicate: "enforceBindings" }), ["bind goes on a row with no predicate: the reader reads the condition, not the code"]);
+    assert.deepEqual(fieldsOf({ ...bound, rejection: undefined }), ["bind goes on a row with a rejection: the reader raises it"]);
+  });
+
   it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
     const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body } } } as ConstructionRow);
     assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 1 }, plain: false, value: { max: 1 } }), ["partner slot body value reads a plain body only, so it never holds with plain: false"]);

@@ -28,6 +28,8 @@ import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import {
+  BIND_KINDS,
+  BIND_STATES,
   COUNT_KEYS,
   PLACEHOLDERS,
   POSITIONS,
@@ -362,12 +364,39 @@ function checkFields(row: ConstructionRow, add: Add): void {
     if (min !== undefined && max !== undefined && min > max) field(`count min ${min} is above its max ${max}`);
   }
   for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList, field);
+  if (row.bind) checkBind(row, inList, field);
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
   if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
 }
 
 type InList = (list: readonly string[], name: string, what: string, value: string) => void;
+
+/** The binding states resolve gives one kind only: a bound, held or mixed tag, and a self pointer on its own slot. */
+const BIND_STATE_KIND: Partial<Record<(typeof BIND_STATES)[number], (typeof BIND_KINDS)[number]>> = {
+  rebind: "tag",
+  expired: "tag",
+  nameHeld: "tag",
+  pairMixed: "tag",
+  ownSlot: "pointer",
+};
+
+/**
+ * A row's `bind` against its lists, on a `reach` or `predicate` row (a `word` row's slots read as `slotsList` says),
+ * with a state of the kind resolve gives it on, and no predicate beside it: the reader reads the condition, not code.
+ */
+function checkBind(row: ConstructionRow, inList: InList, field: (message: string) => void): void {
+  const bind = row.bind!;
+  inList(BIND_KINDS, "BIND_KINDS", "bind kind", bind.kind);
+  if (bind.state !== undefined) {
+    inList(BIND_STATES, "BIND_STATES", "bind state", bind.state);
+    const only = BIND_STATE_KIND[bind.state];
+    if (only !== undefined && only !== bind.kind) field(`bind state ${bind.state} is a ${only} binding's, not a ${bind.kind} binding's`);
+  }
+  if (row.shape !== "reach" && row.shape !== "predicate") field(`bind goes on a reach or predicate row, not shape ${row.shape}`);
+  if (row.predicate !== undefined) field("bind goes on a row with no predicate: the reader reads the condition, not the code");
+  if (!row.rejection) field("bind goes on a row with a rejection: the reader raises it");
+}
 
 /**
  * A partner's fields against their lists, and the two the parser reads in one place only, a row's own partner (not an
@@ -405,6 +434,9 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   }
   if (slot.leftRoots?.length === 0) field(`${what} leftRoots names no root; omit it`);
   if (slot.rightRoots?.length === 0) field(`${what} rightRoots names no root; omit it`);
+  if (slot.pointerVowel?.length === 0) field(`${what} pointerVowel names no vowel; omit it`);
+  if (slot.part?.length === 0) field(`${what} part names no part; omit it`);
+  if (slot.tagVowels !== undefined && slot.tagVowels !== 1 && slot.tagVowels !== 2) field(`${what} tagVowels ${slot.tagVowels} is not 1 or 2`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
   if (slot.body) checkBody(slot.body, `${what} body`, field);
 }

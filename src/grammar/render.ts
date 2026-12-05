@@ -88,6 +88,9 @@ export function slotString(slot: Slot): string {
   if (typeof slot.stanceVowel === "number") parts.push(`stance ${slot.stanceVowel} letters`);
   else if (slot.stanceVowel?.length) parts.push(`stance ${slot.stanceVowel.join("|")}`);
   if (slot.horizon !== undefined) parts.push(slot.horizon ? "horizon" : "!horizon");
+  if (slot.pointerVowel?.length) parts.push(`pointer ${slot.pointerVowel.join("|")}`);
+  if (slot.part?.length) parts.push(`part ${slot.part.join("|")}`);
+  if (slot.tagVowels !== undefined) parts.push(`${slot.tagVowels} tag${slot.tagVowels === 1 ? "" : "s"}`);
   if (slot.body) parts.push(bodyString(slot.body));
   if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
   if (slot.bl) parts.push("bl");
@@ -274,6 +277,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));
   fact("reach", row.reach);
+  fact("bind", row.bind && [row.bind.kind, row.bind.state].filter(Boolean).join(" "));
   fact("reads", row.reads && readsString(row.reads));
   fact("compare", row.compare && `${compareList(row.compare).join(" then ")}${row.keepEnding ? " (keeps the ending)" : ""}`);
   fact("prefer", row.prefer && preferString(row.prefer));

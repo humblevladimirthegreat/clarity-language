@@ -6,10 +6,10 @@ import { isStandIn } from "./classify.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
-import type { LexWord } from "./types.js";
+import type { AnaphorBind, LexWord, PointerVowel, RolePart } from "./types.js";
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -20,6 +20,16 @@ function stanceMatches(want: number | readonly string[], word: LexWord): boolean
   if (!x) return false;
   return typeof want === "number" ? (x.stanceVowel?.length ?? 0) === want : x.stanceVowel !== undefined && want.includes(x.stanceVowel);
 }
+
+/** A role pointer's event vowel: the binding's, where the site passes one, else the word's own (the same, resolve.ts). */
+const pointerVowelOf = (word: LexWord, bind?: AnaphorBind): PointerVowel | undefined => bind?.pointerVowel ?? xParts(word)?.pointerVowel;
+
+/** The part consonant: a role pointer's binding's, else a role compound's or role pointer's, else a say word's. */
+const partOf = (word: LexWord, bind?: AnaphorBind): RolePart | undefined =>
+  bind?.part ?? xParts(word)?.part ?? (word.family.kind === "say" ? word.family.part : undefined);
+
+/** Whether a value the word may lack is one of a slot's list: a missing one never is. */
+const listed = <T>(list: readonly T[], value: T | undefined): boolean => value !== undefined && list.includes(value);
 
 /** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
@@ -100,8 +110,11 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
   throw new Error(`the parser does not read the ${kind} kind in a slot`);
 }
 
-/** Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, where the site knows it. */
-export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
+/**
+ * Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, and `bind` the
+ * binding resolve gave the word (a role pointer's event vowel and part), where the site knows them.
+ */
+export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: AnaphorBind): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
@@ -129,6 +142,11 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   // Any root on that side, not the whole list (`labelReachArrow`'s `some`); a holder has one root on each side.
   if (slot.leftRoots && !xParts(word)?.leftRoots.some((root) => slot.leftRoots!.includes(root))) return false;
   if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.includes(root))) return false;
+  // A role pointer's event vowel and a part consonant (pronouns.md#role-pointers, roles.md#role-compounds): a word with none never matches.
+  if (slot.pointerVowel && !listed(slot.pointerVowel, pointerVowelOf(word, bind))) return false;
+  if (slot.part && !listed(slot.part, partOf(word, bind))) return false;
+  // How many tags a tag pronoun names (`zwaol`, a pair, names two; tag-pronouns.md#tag-pairs).
+  if (slot.tagVowels !== undefined && !(word.family.kind === "tag" && word.family.vowels.length === slot.tagVowels)) return false;
   // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
   if (slot.body && !bodyMatches(slot.body, word)) return false;
   // A lateral with a landmark (`gewuhothel`): a viewpoint lateral, no anchor root.

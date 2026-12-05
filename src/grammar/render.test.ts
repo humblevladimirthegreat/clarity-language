@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
-import type { GrammarFile } from "./types.js";
+import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
   "overlay.joinRelation": [
@@ -104,6 +104,13 @@ describe("grammar block render", () => {
     assert.equal(solveString({ takes: [], rules: [], noRule: true, withdraws: ["c"] }), "takes  | no rule of its own | withdraws c");
   });
 
+  it("writes a row's bind as its kind and its state", () => {
+    const row: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
+    const lines = (bind: BindCondition) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, bind }] }, inventory)[0]!.lines;
+    assert.ok(lines({ kind: "tag", state: "rebind" }).includes("  bind: tag rebind"));
+    assert.ok(lines({ kind: "number" }).includes("  bind: number"));
+  });
+
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
@@ -116,6 +123,10 @@ describe("grammar block render", () => {
     assert.equal(slotString({ letters: ["th"], seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true }), "th -n plural +x right eye");
     assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["n"] }), "-n left uwe|awa");
     assert.equal(slotString({ letters: ["b"], bl: true }), "b bl");
+    assert.equal(slotString({ endings: ["m"], pointerVowel: ["o"] }), "-m pointer o");
+    assert.equal(slotString({ letters: ["h"], part: ["g", "w"] }), "h part g|w");
+    assert.equal(slotString({ endings: ["l"], tagVowels: 2 }), "-l 2 tags");
+    assert.equal(slotString({ tagVowels: 1 }), "1 tag");
     assert.equal(slotString({ body: { markers: ["ro"], digits: { min: 1 }, tails: [], value: { min: 2, max: 2 }, plain: false } }), "body(markers ro, digits 1.., tails none, value 2, !plain)");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
   });

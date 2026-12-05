@@ -645,3 +645,26 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
     assert.throws(() => enforceUnitsRow("unpickedEnding", "island", []), /grammar row unpickedEnding: /);
   });
 });
+
+describe("enforce-rows: a word row read with the binding (pointers, tags)", () => {
+  const word = (raw: string) => classify(parseWord(raw), tables);
+  const rejected = (id: string, rejection: string, slots: Slot[]): ConstructionRow =>
+    ({ id, shape: "word", rejection, slotsList: "rejected", slots, status: "open", note: "a test row", accept: [], reject: [] }) as ConstructionRow;
+
+  it("reserved.pointerShareSelf as its row would state it: a self pointer's share raises, another's does not", () => {
+    const row = rejected("reserved.pointerShareSelf", "pointerShareSelf", [{ endings: ["m"], pointerVowel: ["o"] }]);
+    const dwuzom = word("dwuzom");
+    assert.equal(raised(() => readWordRow(row, dwuzom, tables, { pronoun: dwuzom, kind: "pointer", part: "z", pointerVowel: "o" })), "pointerShareSelf");
+    const dwuzem = word("dwuzem");
+    assert.equal(raised(() => readWordRow(row, dwuzem, tables, { pronoun: dwuzem, kind: "pointer", part: "z", pointerVowel: "e" })), undefined);
+  });
+
+  it("tagPairAssign and reserved.tagPairPlural as their rows would state them: a pair's -l, and a pair's -mx, raise", () => {
+    const assign = rejected("tagPairAssign", "tagPairAssign", [{ endings: ["l"], tagVowels: 2 }]);
+    assert.equal(raised(() => readWordRow(assign, word("zwael"), tables)), "tagPairAssign");
+    assert.equal(raised(() => readWordRow(assign, word("zwal"), tables)), undefined);
+    const plural = rejected("reserved.tagPairPlural", "tagPlural", [{ endings: ["m"], tagVowels: 2, plural: true }]);
+    assert.equal(raised(() => readWordRow(plural, word("zwaemx"), tables)), "tagPlural");
+    assert.equal(raised(() => readWordRow(plural, word("zwamx"), tables)), undefined);
+  });
+});

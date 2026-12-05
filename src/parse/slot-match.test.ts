@@ -147,3 +147,36 @@ describe("slot-match: a join's series", () => {
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "n", family: { kind: "hook", form: "an" } } as never), false);
   });
 });
+
+describe("slot-match: a pointer's event vowel, a part and a tag's count", () => {
+  // A role pointer and a role compound as classify gives them, a say word, and a tag and a tag pair.
+  const zwuzor = { raw: "zwuzor", pos: "z", ending: "r", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
+  const hwuhowurol = { raw: "hwuhowurol", pos: "h", ending: "l", family: { kind: "x", xFamily: "role", leftRoots: [], part: "h" } } as never;
+  const hwudum = { raw: "hwudum", pos: "h", ending: "m", family: { kind: "say", reach: "u", part: "d", answer: "u" } } as never;
+  const zwal = { raw: "zwal", pos: "z", ending: "l", family: { kind: "tag", vowels: ["a"] } } as never;
+  const zwael = { raw: "zwael", pos: "z", ending: "l", family: { kind: "tag", vowels: ["a", "e"] } } as never;
+  const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+
+  it("reads a pointer's event vowel from the binding where the site passes one, else from the word", () => {
+    assert.equal(slotMatches({ pointerVowel: ["o"] }, zwuzor), true);
+    assert.equal(slotMatches({ pointerVowel: ["a", "u"] }, zwuzor), false);
+    assert.equal(slotMatches({ pointerVowel: ["u"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: "z", pointerVowel: "u" }), true);
+    assert.equal(slotMatches({ pointerVowel: ["o"] }, noun), false);
+  });
+
+  it("reads a part from the binding, a role compound or pointer, or a say word; a word with none never matches", () => {
+    assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: "g", pointerVowel: "a" }), true);
+    assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor), false);
+    assert.equal(slotMatches({ letters: ["h"], part: ["h", "g"] }, hwuhowurol), true);
+    assert.equal(slotMatches({ part: ["z", "b"] }, hwudum), false);
+    assert.equal(slotMatches({ part: ["d"] }, hwudum), true);
+    assert.equal(slotMatches({ part: ["z"] }, noun), false);
+  });
+
+  it("counts a tag's vowels: a pair names two, and a word that is no tag none", () => {
+    assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwael), true);
+    assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwal), false);
+    assert.equal(slotMatches({ tagVowels: 1 }, zwal), true);
+    assert.equal(slotMatches({ tagVowels: 1 }, noun), false);
+  });
+});
