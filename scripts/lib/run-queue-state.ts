@@ -111,8 +111,8 @@ export function writeTrial(root: string, trial: Trial, planner: AgentSetting): v
 /**
  * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`): the parent's epic (none for a lone
  * parent) and priority, `from` and `after` naming the parent, and the planner's words as its body, with a lone
- * parent's **Design authority:** line, which a lone story needs to be ready. A taken id gets `-2`, `-3`, … Its id joins
- * each standing request in `queue.json` that lists the parent. Returns the story and the repo-relative files written.
+ * parent's **Design authority:** line, which a lone story needs to be ready. A taken id gets `-2`, `-3`, … Returns the story and
+ * the repo-relative files written: its story file alone.
  */
 export function writeCarryover(root: string, parent: Story, carryover: Carryover): { story: Story; files: string[] } {
   let id = carryover.id;
@@ -121,10 +121,7 @@ export function writeCarryover(root: string, parent: Story, carryover: Carryover
   const body = `${carryover.part.trim()}\n${authority ? `\n${authority}\n` : ""}`;
   const story: Story = { id, status: "todo", epic: parent.epic, priority: parent.priority, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, body };
   writeStory(root, story);
-  editQueueJson(root, (raw) => {
-    for (const r of (raw.standingRequests ?? []) as { stories?: string[] }[]) if (r.stories?.includes(parent.id) && !r.stories.includes(id)) r.stories.push(id);
-  });
-  return { story, files: [relative(root, storyFile(root, id)), BACKLOG_QUEUE_FILE] };
+  return { story, files: [relative(root, storyFile(root, id))] };
 }
 
 /** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */

@@ -154,9 +154,11 @@ describe("run-queue state", () => {
     const settings = settingsOf();
     const parent = storyOf("a", { epic: "e.md", priority: 2 });
     const root = backlogRoot(settings, [parent, storyOf("b")]);
+    const queue = readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8");
     const { story, files } = writeCarryover(root, parent, { id: "b", part: "the rest" });
+    assert.equal(readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8"), queue);
     assert.equal(story.id, "b-2");
-    assert.deepEqual(files, [`${STORIES_DIR}/b-2.md`, BACKLOG_QUEUE_FILE]);
+    assert.deepEqual(files, [`${STORIES_DIR}/b-2.md`], "a carryover touches no standing request: queue.json stays out");
     const written = readStory(root, "b-2");
     assert.deepEqual(
       [written.status, written.epic, written.priority, written.after, written.from, written.body],
@@ -526,9 +528,9 @@ describe("run-queue loop", () => {
     );
     const rest = w.story("alpha-rest");
     assert.deepEqual([rest.epic, rest.priority, rest.after, rest.from, rest.body], ["alpha-epic.md", 1, ["alpha"], "alpha", "the rest\n"]);
-    // The carryover story's file and queue.json ride in its parent's `planned` commit.
+    // The carryover story's file rides in its parent's `planned` commit, and queue.json stays out of it.
     const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest [skip-cd]")!;
-    assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`, BACKLOG_QUEUE_FILE]);
+    assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`]);
     const restPrompt = w.agents.find((a) => a.role === "planner" && a.id === "alpha-rest")!.prompt;
     assert.match(restPrompt, /Story `[^`]*stories\/alpha-rest\.md`, of the epic `[^`]*ready\/alpha-epic\.md`/);
   });

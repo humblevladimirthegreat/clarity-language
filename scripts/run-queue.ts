@@ -51,7 +51,8 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, writeStory, writeStoryState, type Backlog, type NextResult, type QueueSettings, type StoryStatus } from "./lib/backlog.ts";
 import { BACKLOG_QUEUE_FILE, epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, RUN_STATE_DIR, runStateDir, storyFile, storyStateFile } from "./lib/plan-paths.ts";
-import { checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
+import { REFILL_KIND } from "./lib/backlog-standing.ts";
+import { auditorPrompt, checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
   agentLogPath,
   git,
@@ -114,6 +115,7 @@ import {
   type RunLimits,
   type StopWhen,
 } from "./lib/run-queue-limits.ts";
+import { auditLogLine, closeOpportunity, refillAdded, refillOutcome, refillStory, writeRefillPlan, writeRefillStory } from "./lib/run-queue-standing.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { UNIT_CAP_ENV, overCap, unitCap } from "./lib/unit-cap.ts";
 
@@ -364,7 +366,9 @@ export class QueueRun {
     if (under) return under;
     const result = next(backlog);
     // With none ready, `noneReady` logs the whole explanation, the passed-over items included.
-    if (result.story) for (const line of passedOverLines(result)) this.deps.log(`run-queue: ${line}`);
+    if (result.story || result.refill) for (const line of passedOverLines(result)) this.deps.log(`run-queue: ${line}`);
+    // A refill's story is written when it starts (`planRefill`), so a run that ends before it leaves nothing behind.
+    if (result.refill) return storyRun(this.deps.root, refillStory(result.refill));
     return result.story ? runs.find((r) => r.id === result.story!.id)! : null;
   }
 
@@ -570,6 +574,7 @@ export class QueueRun {
 
   /** Plans the story: trial or single planner, then the plan check with one revision, then the carryover story. */
   private async plan(story: StoryRun): Promise<void> {
+    if (story.spec.kind === REFILL_KIND) return this.planRefill(story);
     this.checkStop(story, "planning");
     this.checkReady(story);
     const made = this.deps.makeWorktree(story.id);
@@ -665,6 +670,36 @@ export class QueueRun {
     const spec = backlog.stories.find((s) => s.id === story.id) ?? story.spec;
     const r = readiness(backlog, spec);
     if (!r.ready) this.stop(story, `the story is not ready to plan: ${r.blocks.join("; ")}`);
+  }
+
+  /**
+   * A refill story's planning (docs/meta/procedures/queues.md#the-loop, step 2): its story file, committed alone on main
+   * when it starts; the run worktree; its plan from the epic's `## Refill` section, committed there; no planner and no
+   * plan check. The story is then `planned` as any other.
+   */
+  private planRefill(story: StoryRun): void {
+    const written = writeRefillStory(this.deps.root, story.spec);
+    if (written) {
+      this.gitMain("add", "--", written.file);
+      this.gitMain("commit", "-m", written.message, "--", written.file);
+      this.deps.log(`run-queue: refill story ${story.id} written for ${story.spec.epic}`);
+    }
+    this.checkStop(story, "planning");
+    this.checkReady(story);
+    const made = this.deps.makeWorktree(story.id);
+    if (!made.ok) this.stop(story, `could not make the run worktree: ${made.out}`);
+    const cwd = this.deps.worktree(story.id);
+    this.deps.git(cwd, "merge", "--ff-only", "main");
+    let plan: { file: string; message: string };
+    try {
+      plan = writeRefillPlan(cwd, story.spec, this.deps.now().toISOString().slice(0, 10));
+    } catch (e) {
+      this.stop(story, `could not write the refill plan: ${(e as Error).message}`);
+    }
+    this.deps.git(cwd, "add", "--", plan.file);
+    this.deps.git(cwd, "commit", "-m", plan.message, "--", plan.file);
+    this.deps.log(`run-queue: ${story.id} refill plan written from ${story.spec.epic}; no planner, no plan check`);
+    this.accept(story, cwd, { outcome: "planned", carryover: null }, ", refill plan from the epic");
   }
 
   /**
@@ -773,13 +808,13 @@ export class QueueRun {
   }
 
   /** Takes a checked plan: its phases, and its carryover story, written beside the story and committed with it. */
-  private accept(story: StoryRun, cwd: string, result: PlannerResult): void {
+  private accept(story: StoryRun, cwd: string, result: PlannerResult, what = ""): void {
     const phases = planPhases(planText(cwd, story.id) ?? "");
     if (!phases.length) this.stop(story, "the plan has no phase list `npm run brief` can read");
     story.phases = phases.map((p) => p.name);
     story.phase = story.phases[0];
     story.rest = false;
-    let note = `${phases.length} phase(s)`;
+    let note = `${phases.length} phase(s)${what}`;
     let also: string[] = [];
     if (result.carryover?.id && result.carryover.part) {
       const added = writeCarryover(this.deps.root, story.spec, result.carryover);
@@ -937,7 +972,8 @@ export class QueueRun {
     const { root } = this.deps;
     const cwd = this.deps.worktree(story.id);
     const branch = `run/${story.id}`;
-    // The retro and the optimize run in the run worktree, so the merge below carries their commits to main.
+    // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
+    if (story.spec.kind === REFILL_KIND) await this.audit(story, cwd);
     await this.retro(story, cwd);
     await this.optimize(story, cwd);
     if (this.mainMoved(story)) {
@@ -969,7 +1005,9 @@ export class QueueRun {
     delete story.phase;
     delete story.rest;
     this.previous = story.id;
-    this.setStatus(story, "done", "merged");
+    const ledger = closeOpportunity(root, story.spec);
+    if (ledger.line) this.deps.log(`run-queue: ${ledger.line}`);
+    this.setStatus(story, "done", ledger.files.length ? `merged, opportunity ${story.spec.opportunity} done` : "merged", ledger.files);
     this.deps.log(`run-queue: ${story.id} merged into main`);
   }
 
@@ -1020,6 +1058,30 @@ export class QueueRun {
 
   private stepDone(story: StoryRun, step: string): boolean {
     return (story.spent ?? []).some((e) => e.step === step);
+  }
+
+  /**
+   * A refill's audit (`standing-epics.md#the-auditor`), after its phases and before the retro: the auditor, on the
+   * stories the run branch added, then the refill's outcome in its story's state file for the back-off. An auditor
+   * that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
+   */
+  private async audit(story: StoryRun, cwd: string): Promise<void> {
+    if (this.stepDone(story, "audit") || story.refill) return;
+    const added = refillAdded((...args) => this.deps.git(cwd, ...args), story.id);
+    // Counted before the auditor, which turns an `auto` story that fails to `review`.
+    const outcome = refillOutcome(cwd, added, this.deps.now());
+    if (added.length) {
+      const s = this.settings;
+      this.checkStop(story, "the audit");
+      this.begin(story, cwd, "audit");
+      const run = await this.deps.agent({ role: "auditor", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.epic ?? "", story.id, added, cwd) });
+      this.session(story, run.session);
+      this.deps.log(`run-queue: ${auditLogLine(story.id, run)}`);
+      this.spend();
+    } else this.deps.log(`run-queue: the refill ${story.id} added no story; no audit`);
+    story.refill = outcome;
+    this.save(story);
+    this.deps.log(`run-queue: refill ${story.id}: ${outcome.written} story(ies) written, ${outcome.auto} auto`);
   }
 
   /**

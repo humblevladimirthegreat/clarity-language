@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { recordEnd, recordStart } from "../conduct.ts";
 
-export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier";
+export type AgentRole = "planner" | "plan-checker" | "run-merger" | "retro" | "optimization-applier" | "auditor";
 
 /** The agent file each role runs. */
 export const AGENT_FILE: Record<AgentRole, string> = {
@@ -21,10 +21,11 @@ export const AGENT_FILE: Record<AgentRole, string> = {
   "run-merger": "run-merger",
   retro: "retro",
   "optimization-applier": "optimization-applier",
+  auditor: "auditor",
 };
 
 /** The roles whose agent file omits AGENTS.md. */
-const NO_AGENTS_MD: ReadonlySet<AgentRole> = new Set(["retro", "optimization-applier"]);
+const NO_AGENTS_MD: ReadonlySet<AgentRole> = new Set(["retro", "optimization-applier", "auditor"]);
 
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
 

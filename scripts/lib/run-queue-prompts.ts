@@ -126,3 +126,11 @@ export function retroPrompt(id: string, sessions: string[], inefficient: string[
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");
 }
+
+/** The auditor's prompt: the standing epic, the refill story, and the ids of the stories the refill added (`standing-epics.md#the-auditor`). */
+export function auditorPrompt(epic: string, refill: string, added: string[], cwd: string): string {
+  return [
+    `Audit the stories that the refill \`${refill}\` of the standing epic \`${epic}\` added, as \`npm run run-queue\`'s auditor, in the run worktree \`${cwd}\`.`,
+    `The stories, under \`${STORIES_DIR}/\`: ${added.map((id) => `\`${id}\``).join(", ")}`,
+  ].join("\n\n");
+}

@@ -1,9 +1,10 @@
 // What `npm run run-queue -- --status` prints before the lock's line (docs/meta/procedures/queues.md): the product
-// backlog by top-level item in priority order, each open story's status, phase, stop and blocks, the planner and
-// trial, and the optimization ledger's open opportunities.
+// backlog by top-level item in priority order, each open story's status, phase, stop and blocks, a standing epic's
+// refill state, the planner and trial, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
 import { epicPriority, firstCommit, readiness, readStoryState, type Backlog, type Story } from "./backlog.ts";
+import { refillDue } from "./backlog-standing.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
 
@@ -18,7 +19,10 @@ type Item = { kind: "epic" | "story"; name: string; priority: number | null; fil
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
-/** The open top-level items: epics holding an open story and lone stories not done, by priority, then the older file, then the name; no priority last. */
+/**
+ * The open top-level items: epics holding an open story, standing epics, and lone stories not done, by priority, then
+ * the older file, then the name; no priority last.
+ */
 function openItems(backlog: Backlog): Item[] {
   const items: Item[] = [];
   const epics = new Map<string, Item>();
@@ -38,10 +42,27 @@ function openItems(backlog: Backlog): Item[] {
     }
     item.stories.push(s);
   }
+  for (const [name, info] of backlog.epics) {
+    if (!info.standing || epics.has(name)) continue;
+    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+    epics.set(name, item);
+    items.push(item);
+  }
   const ages = new Map(items.map((i) => [i, (i.file ? firstCommit(backlog.root, i.file, i.kind === "epic") : null) ?? Infinity]));
   items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || ages.get(a)! - ages.get(b)! || a.name.localeCompare(b.name));
   for (const i of items) i.stories.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id));
   return items;
+}
+
+/**
+ * A standing epic's refill state, in the words of `next --explain`: the condition that holds its refill, or that it is
+ * due; null for an epic that is not standing, has no priority, or holds a ready story.
+ */
+function refillState(backlog: Backlog, item: Item): string | null {
+  const standing = item.kind === "epic" ? backlog.epics.get(item.name)?.standing : null;
+  if (!standing || item.priority === null || item.stories.some((s) => readiness(backlog, s).ready)) return null;
+  const due = refillDue(backlog, item.name, standing);
+  return due.due ? `0 ready, ${due.awaiting} awaiting review, refill due` : due.reason;
 }
 
 /** One open story's line: its status, phase and any stop, then `ready` or its blocks. */
@@ -73,7 +94,10 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   if (!items.length) out.push("no open story");
   for (const item of items) {
     const notReady = item.priority === null ? ", not ready yet" : "";
-    out.push(item.kind === "epic" ? `epic ${item.name} (${p(item.priority)}): ${item.stories.length} open${notReady}` : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
+    const standing = item.kind === "epic" && backlog.epics.get(item.name)?.standing ? ", standing" : "";
+    const refill = refillState(backlog, item);
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${refill ? `, ${refill}` : ""}${notReady}`;
+    out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
     for (const s of item.stories) out.push(storyLine(backlog, s));
   }
   const planner = backlog.settings?.planner;
