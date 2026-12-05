@@ -32,6 +32,8 @@ import { grammar as knowingMoods } from "./knowing/moods.js";
 import { grammar as say } from "./knowing/say.js";
 import { grammar as numbersCore } from "./numbers/core.js";
 import { grammar as numbersExponents } from "./numbers/exponents.js";
+import { grammar as numbersMarkers } from "./numbers/markers.js";
+import { grammar as numbersMeasures } from "./numbers/measures.js";
 import { grammar as numbersRoles } from "./numbers/roles.js";
 import { grammar as numbersSpecialValues } from "./numbers/special-values.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
@@ -119,4 +121,6 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   numbersRoles,
   numbersExponents,
   numbersSpecialValues,
+  numbersMarkers,
+  numbersMeasures,
 ];

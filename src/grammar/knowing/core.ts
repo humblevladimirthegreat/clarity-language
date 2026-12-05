@@ -243,6 +243,7 @@ export const grammar = {
         { key: "joinSeries:ae:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:oe:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:ue:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+        { key: "lexReading:number:th", reach: "clause", anchor: "number-roles.md#number-as-stance-by-marker" },
       ],
       boundaryColumn: "outerFrames",
       // A channel carries forward with its offset (carry.ts `CARRY_KEYS`, `overlay:evidential:th` → `channel`); MAY does not.
