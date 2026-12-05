@@ -46,6 +46,7 @@ export const grammar = {
       solve: [
         {
           fn: "Translator.body",
+          rules: [{ head: "holds(T[X])", body: ["holds(isa(X, K))", "on(Id)"], kind: "holds" }],
           table: {
             row: 8,
             title: "Closed every kind; *no K* with the head denied",
@@ -56,6 +57,10 @@ export const grammar = {
         },
         {
           fn: "Translator.body",
+          rules: [
+            { head: "{ holds(T[X]) }", body: ["holds(isa(X, K))", "not holds(neg(T[X]))", "on(Id)"], kind: "choice" },
+            { head: "holds(T[X])", body: ["holds(isa(X, K))", "not holds(neg(T[X]))", "switch(defaults)", "on(Id)"], kind: "holds" },
+          ],
           table: {
             row: 10,
             title: "Open every kind",
@@ -82,6 +87,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "joinSeries:o", classNote: "A list term, rank" },
       solve: {
         fn: "Translator.ranked",
+        heads: [{ term: "more(S, A, B)", over: "pair" }],
         table: {
           row: 17,
           title: "*More cats than dogs* with no counts; a rank of two or more (R4c decisions 1 to 3)",
@@ -184,6 +190,7 @@ export const grammar = {
       },
       solve: {
         fn: "clauseSequence",
+        rules: [{ head: "holds(then(E1, E2))", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 50,
           title: "A clause sequence: `xan` claims each clause, `xun` denies the later one",
