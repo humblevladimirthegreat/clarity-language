@@ -1,6 +1,6 @@
 # Grammar tables: the close, the refactor and the migration's end
 
-**Status:** READY, 2026-12-05; planned by the run queue on the user's standing request of 2026-12-04 (`grammar-tables.json`). P1 done 2026-12-05 (the rejection probe; F1's slot-match split, `Slot.roots`, `Slot.bracket`; the surveys S1 to S6, recorded under [Settled in P1](#settled-p1)); `engine-diff` 0, `sweep` unchanged, verify PASS. Next: P2.
+**Status:** READY, 2026-12-05; planned by the run queue on the user's standing request of 2026-12-04 (`grammar-tables.json`). P1 done 2026-12-05 (the rejection probe; F1's slot-match split, `Slot.roots`, `Slot.bracket`; the surveys S1 to S6, recorded under [Settled in P1](#settled-p1)). P2 done 2026-12-05 (F2's `Slot.stanceVowel`, `horizon`, `leftRoots`, `rightRoots`, `bl`; R1 and R2 restated five rows, recorded under [Settled in P2](#settled-p2)); `engine-diff` 0, `sweep` unchanged, verify PASS. Next: P3.
 **Proposal:** `grammar-tables-later-batches.md`, the part *the close, the refactor* (the ticket `grammar-tables-close-refactor` of the table in `grammar-tables-later-batches.md#the-queue`, the end of the last batch of `grammar-tables-later-batches.md#design`), all of it: the other ten rule shapes of the named-function refactor, the rows the first four shapes left, the hosted partners left, the functions that are no parser rejection, the solver functions several translation rows name, the last check of the two rejection ids with no status, and the migration's end. Nothing is handed back.
 **Related:** [grammar tables](../../meta/grammar-tables.md), [solver.md](../../meta/solver.md#translation-table), [code layout](../../meta/code-layout.md), [`types.ts`](../../../src/grammar/types.ts), [`check.ts`](../../../src/grammar/check.ts), [`render.ts`](../../../src/grammar/render.ts), [`enforce-rows.ts`](../../../src/parse/enforce-rows.ts), [`enforce.ts`](../../../src/parse/enforce.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`enforce-structure.ts`](../../../src/parse/enforce-structure.ts), [`enforce-binding.ts`](../../../src/parse/enforce-binding.ts), [`enforce-retired.ts`](../../../src/parse/enforce-retired.ts), [`translate.ts`](../../../src/interpret/translate.ts), [`translate-rows.ts`](../../../src/interpret/translate-rows.ts), [`solve-fns.ts`](../../../src/interpret/solve-fns.ts), [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 **Depends on:** none; `grammar-tables-close-tables.md` has landed. **Order:** the last ticket of the queue `grammar-tables.json`.
@@ -151,7 +151,6 @@ The nine functions two or more translation rows name. *Rule calls* are the `this
 
 ### Phases
 
-- **P2 Shapes 5 and 8 restated; the fields of 4 and 10.** Units: F2, R1, R2. F2 edits the field files; R1 and R2 grammar files, three and two. No file is shared, and F1's fields landed in P1. Cut: P3's site units read rows restated and checked.
 - **P3 The sites of 5 and 8; shapes 4 and 10 restated; the fields of 2 and 3.** Units: F3, R3, R4, E1, E2. F3 edits the field files and a new reader; R3 and R4 grammar files; E1 `enforce-word.ts`; E2 `enforce-retired.ts`, `enforce-structure.ts` and `enforce.ts`. No file is shared: no site unit edits a field file, and each needs only P2's rows.
 - **P4 The sites of 4 and 10; shapes 2 and 3 restated; the sited positions.** Units: F4, R5, R6, E3. R5 has the two pronoun files that both shapes share, R6 the six others; E3 edits `enforce-word.ts`. No file is shared.
 - **P5 The sites of 2 and 3; shape 6 restated; the fields of 7 and 1.** Units: F5, R7, R8, E4, E5. R7 has the clause positions' files, R8 the list positions'; E4 edits `enforce-binding.ts`; E5 `enforce-structure.ts` and `enforce-word.ts`. No file is shared.
@@ -196,6 +195,19 @@ From the run-state files of F1 and S1 to S6 (`docs/plans/run-state/grammar-table
 **Rows marked to stay** (keep their `predicate`, Open decision 6 (a)): `wReplyHostless` and `replyLetterMismatch` (S5); `number.reserved.shortGroup` and `reserved.pluralStance` (S6); `barKind`'s `/h/` ability arm (so `barKind` keeps `isBarStance` unless the rest states it whole); `pluralOnPos`'s topic-compound arm; `hingeStack` (the unit before), `unpickedStandIn` at 276 (`gl`) and `reserved.degreePlaceShape` (`joinShared`), unless the row unit finds today's fields state them; `sentence.hookUnit.zone` when its alternatives need more than one slot at its position (R12 tries it). S5 finds `unpickedStandIn` at 268, `genitiveHost`, `retiredDespiteHinge` but its grounds clause, and `reserved.sameRoleExtraNoun` (as two rows) statable with today's fields. S2 settles nothing on F2's `rightRoots`: F2 states whether it means the whole list or any root of it (`genericPlural` wants exactly one).
 
 **Differences logged** (for the rulings idea): S3 one (the say pair exceptions' `C`, `S` against the program's `P`), S5 four, S6 one; F1 none.
+
+### Settled in P2
+<a id="settled-p2"></a>
+
+From the run-state files F2, R1 and R2.
+
+**F2's fields** (read in `slotMatches`, checked in `checkSlot`, rendered by `slotString`). `stanceVowel`: a count (0 to 2, 0 meaning none) or a list of vowels. `horizon`: `true` the word has one, `false` it has none. `leftRoots`, `rightRoots`: literal root lists, matching when **any** root on that side is listed (settled, autonomous, high: the `some` of `labelReachArrow`, `labelReachStem`, `roleCompoundStem`; a holder has one right root, so `genericPlural` still says exactly `eye`). No root-set arm: no root set exists in `sets.generated.ts` (F1's finding); it comes with the first one. `bl: true`: the word is `bl-`. F2.md gives the worked rows for R3 and R4. **Fields:** the x family itself (`WORD_XFAMILY_CONSTRUCTIONS` has no `SET_PARTS` entry, so the restated shape-4 rows keep the site's family gate); `enforceLocks`' hosted-list state (`blListItem` stays); whether a `bl-` word was hosted (`reserved.blNoHost`, `reserved.feelingSecondBl` stay); `reserved.blAfterRole` states as a partner row but would raise at `runAfterRow`'s site, so R4 checks its order.
+
+**R1 (shape 5).** Restated: `retiredDeonticRoot` (`{ letters: ["th"], roots: ["olo", "egu", "ona"], notEndings: ["n"] }`) and `retiredPurposeHinge` (`{ letters: ["h"], root: "ova", endings: ["m"] }`), both `shape: "word"`, `slotsList: "rejected"`, each with one accept witness added. Left: `retiredDespiteHinge` (a hosted-noun field, R15), `reserved.sameRoleEnding` (no *no letter* field, no same-role root set, no clause scope). E2's notes carry R1.md's **Order** probes.
+
+**R2 (shape 8).** Restated with `bracket`: `ySpanType` (`{ letters: ["y"], bracket: ["("] }`, shape now `word`), `reserved.spanSlot` (`z d b v` with `(`, `th` with `[ <`), `reserved.spanSlotTopicAside` (`x` with `(`), all `slotsList: "rejected"`. Left: `closedSpanBracket` (raw text after a close-all `|`), `reserved.turnWordModifier.numberOrSpan` (no field for the word it describes). E1's notes carry R2.md's **Order** probes.
+
+**Differences logged:** none in P2.
 
 ### Units
 
