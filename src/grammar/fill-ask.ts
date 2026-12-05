@@ -134,6 +134,16 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
+      solve: {
+        fn: "reportedQuestion",
+        table: {
+          row: 49,
+          title: "A reported question: a blank under `derl` stays open in the content",
+          keys: "`lexReading:standIn` (series `e`) naming a clause with a blank",
+          anchors: "`fill-ask-roles.md#blank-in-dependent`",
+          program: "Row 1 with the content clause's blank as the constant `blank` (`zazozon vanam derl zar vowurol.`: `ana(z(azozo), d(cl(owuro(z(blank)))))`); a blank under `darl` keeps its other reading",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },

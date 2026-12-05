@@ -78,6 +78,16 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.POINT_BACK_HOOKS", job: ["resume"] }],
       reads: { class: "link", edge: "hookJob:resume", classKey: "hookJob:resume", classNote: "`-r` hook: points back to a landmark (see [links](#links))" },
+      solve: {
+        fn: "resumedDetails",
+        table: {
+          row: 39,
+          title: "A point-back hook takes the landmark it points to (R4d-7)",
+          keys: "`hookJob:resume` (link) on `er`, `ur`, `ar`, `aor`, `aer`, `uer` after the verb",
+          anchors: "`in-clause-hooks.md#hook-resume`",
+          program: "The reader's `to` is the sentence of the latest extra-noun hook in an earlier sentence (stacked vowels: the latest with the same vowels), `Link.resumed` that hook's detail. The clause gains `dt(\"hookJob:extraNoun\", V, L, w)`, V this hook's vowels with the resumed hook's ending and L the resumed landmark's own term (its constant, `nm(R, b)` for a first mention), so *there* is the same house. Under a denial the detail stays inside the denied term. With no hook before it, the reading stays `unused`",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "after the verb, the hook points back to a landmark already named" },

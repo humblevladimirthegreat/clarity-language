@@ -36,6 +36,30 @@ export const grammar = {
       summary: "polar particle",
       slots: [{ set: "parser.POLAR_CONSTRUCTIONS" }],
       reads: { class: "link", classKey: "edge:polar" },
+      solve: [
+        {
+          fn: "talkRules",
+          table: {
+            row: 34,
+            title: "A yes / no verdict takes the claim it answers (R4d-2, R4d decision O-4)",
+            keys: "`edge:polar` (link) on `ao` / `uo` (its `series`), any ending",
+            anchors: "`questions.md#polar-particle`, `polar-inventory.md#polar-endings`",
+            program: "With R the `to` reading (a statement or a yes / no question with no frame but its act word and first mentions, and no list but a negative body, blank, clause or quote) and T its claim, written at R's sites: `ao` gives `holds(T) :- on(Id).`, `uo` row 2's `holds(neg(T)) :- on(Id).` A negative body (R's claim has one list, a plain `u` denial of one item, `yel zazozon veruvol vul.`) flips the verdict, with T the claim with that item: `ao` (*true, they didn't*) gives `holds(neg(T))`, `uo` (*they did*) `holds(T)`. A first mention in T takes the answer's constants and witness lines under `ao`, its kind under `uo` (the verdict's sign, after a negative body's flip). `-r` (*for now*) claims as `-l` and `-m` do, in the shared pool; the word goes to the notes. A body after the particle takes row 1 too. On a fill question, or an R of another shape, the reading stays `unused`",
+          },
+        },
+        {
+          takes: ["edge:polar"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 35,
+            title: "A polar word with no verdict (R4d-3, R4d decision O-5)",
+            keys: "`edge:polar` (link) on `ua`, `oe`, `ae`, `ue`; any polar word on a command (`yol`, `yul`, `yom`) or with no reading before it",
+            anchors: "`polar-inventory.md#polar-endings`, `polar-inventory.md#answer-command`",
+            program: "No rule: the word goes to the notes and T stays open. Taking up or rejecting an offer (`yael`, `yuel`) is a turn act, not a claim",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },

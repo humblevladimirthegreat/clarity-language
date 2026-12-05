@@ -53,6 +53,18 @@ export const grammar = {
         ],
       },
       reads: { class: "link", classKey: "slot:tag", classNote: "After a `zual` / `zuam` / `zul` fence it binds (`universals-domains.md#bound-tags`)" },
+      solve: {
+        takes: ["slot:tag"],
+        rules: [],
+        noRule: true,
+        table: {
+          row: 36,
+          title: "Tags (R4d-4)",
+          keys: "`slot:tag` (link)",
+          anchors: "`tag-pronouns.md#naming-with-a-tag`, `universals-domains.md#bound-tags`",
+          program: "The tagged phrase takes its own row (a name, a first mention, a list term, row 8's template); a recall binds through its anaphor link. The tag goes to the notes once the reading is written",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },

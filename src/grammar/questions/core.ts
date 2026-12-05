@@ -35,6 +35,16 @@ export const grammar = {
       summary: "soft speech act (-m)",
       slots: [{ letters: ["y"], kind: "act", endings: ["m"] }],
       reads: { class: "frame:force", classKey: "edge:force" },
+      solve: {
+        fn: "hits",
+        table: {
+          row: 19,
+          title: "A question over a hinge asks whether the conditional holds",
+          keys: "`force` × `hinge` pair row",
+          anchors: "`questions.md#question`, `causation.md#if`",
+          program: "The question's reading gives its term `if(c(Q), o(Q))` with its claim switched off. *Yes* from a held `TA` with `fits(TQ, TA)`, *no* from a held `neg(TA)` with `fits(TA, TQ)`, read in TypeScript. A conditional reached only by chaining two stated ones answers *unknown*",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "questions.md#question", quote: "Soft **`yem`** asks the same question more gently: wondering rather than pressing for an answer." },
@@ -103,6 +113,16 @@ export const grammar = {
         ],
       },
       reads: { class: "structure", classKey: "reading:blankAnswer", classNote: "A verbless reply that fills the blank of the question before" },
+      solve: {
+        fn: "fill",
+        table: {
+          row: 46,
+          title: "The fill job: each blank a variable, bound by `match()` against the solved atoms; `gar` from `isa`, *why* from `cause` (R4c-9 to R4c-13, D10)",
+          keys: "`ask:fillAsk` (frame:force); a *because* hinge hosting `blar` (`overlay:clause_hinge:th`)",
+          anchors: "`questions.md#fill-ask`, `questions.md#fill-all`, `fill-ask-roles.md#fill-ask-arity`, `fill-ask-jobs.md#what-kind`, `fill-ask-jobs.md#why`",
+          program: "No lines of its own: the question's claim stays off and only `fill` marks its blanks used (`TranslateOptions.blanks`). See [Jobs](#jobs)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A reply of more than one noun keeps its letters." },

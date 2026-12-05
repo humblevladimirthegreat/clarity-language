@@ -170,6 +170,16 @@ export const grammar = {
         classKey: "hookJob:discourse",
         classNote: "Ties this sentence to prior talk: add, reword, replace, except. With `-r` it points back to an earlier stretch (`discourse-hooks.md#discourse`)",
       },
+      solve: {
+        fn: "clauseSequence",
+        table: {
+          row: 51,
+          title: "A run of discourse hooks on a later clause, or after a linker: each hook does its own job, as at the front",
+          keys: "`hookJob:discourse` (link) on a member of a row-50 clause list, or after a sentence linker; a hook that points back (`el`, `em`, `ul`, `um`, `-r`) has the reader's `to`, on a later member the member before it (`t:0.0/m0`)",
+          anchors: "`discourse-hooks.md#discourse-placements`, `discourse-hooks.md#discourse`",
+          program: "Row 50 on each member, under the outer reading's `on(Id)`. A kept hook (rows 37, 41: `al`, `am`, `ol`, `om`, `ar`, `or`, `er`, `aol`, `aom`, `ael`, `aem`) goes to the notes on the member's id. A withdrawing hook (`el`, `em`, `ur`) leaves the member before it unwritten, with no `then` step that takes it (`zazozon vowurol xan el zalazun vezuvel.`: only `holds(ezuve(z(alazu))) :- on(\"t:0.0\").`). An excepting hook (`ul`, `um`) is row 42 with the member before it as the prior (`zazozon zalazun zal vewobol xan ul zalazun vewobol vul.`: `holds(ewobo(z(X))) :- member(ls(\"t:0.0/m0\",z),X,G), X!=alazu, on(\"t:0.0\").`). After a linker each hook takes its row as at the front (`zazozon vowurol. xahom al el zalazun vezuvel.`: `on(\"t:0.0\")` dropped, the linker's `cause` kept)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
@@ -381,7 +391,18 @@ export const grammar = {
         classKey: "edge:hook",
         toByMember: { ar: "sentenceBefore", or: "sentenceBefore", er: "sentenceBefore" },
       },
-      solve: { takes: ["edge:hook"], rules: [], noRule: true },
+      solve: {
+        takes: ["edge:hook"],
+        rules: [],
+        noRule: true,
+        table: {
+          row: 37,
+          title: "A discourse hook that adds, rewords or returns (R4d-5)",
+          keys: "`edge:hook` (link, read as `hookJob:discourse`) on `al`, `am`, `ar`, `ol`, `om`, `or`, `aol`, `aom`, `ael`, `aem`, `er`, by its job (`add`, `reword`, `backToMain`, …): a job whose `hook.*` row in `src/grammar/hooks/discourse.ts` writes no rule",
+          anchors: "`hooks.md#discourse-hooks`, `discourse-hooks.md#discourse`, `discourse-hooks.md#stacked-discourse`",
+          program: "Row 1 on the body; the hook goes to the notes; the prior reading is untouched",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "the vowels keep their meanings: add, say another way, replace, take out" },
@@ -408,7 +429,19 @@ export const grammar = {
       reach: "priorSentence",
       compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "replace", classKey: "edge:hook", to: "sentenceBefore" },
-      solve: { takes: ["edge:hook"], rules: [], noRule: true, withdraws: ["on(@to)"] },
+      solve: {
+        takes: ["edge:hook"],
+        rules: [],
+        noRule: true,
+        withdraws: ["on(@to)"],
+        table: {
+          row: 41,
+          title: "*Instead*, *never mind*, *drop the last point* withdraw the claim before them (R4d decision O-2)",
+          keys: "`edge:hook` (link) on `el`, `em`, `ur` (job `replace`, `replaceOpen`, `dropLast`: the rows with `withdraws`), with the reader's `to`",
+          anchors: "`hooks.md#discourse-hooks`",
+          program: "Row 1 on the body; the hook goes to the notes; the `to` reading's `on(Id)` fact is dropped from the program, so nothing it claimed holds (`zalazun veruvol. el zalazun vezuvel.`: *does Alazun run?* is unknown)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." },
@@ -445,7 +478,16 @@ export const grammar = {
       reach: "priorSentence",
       compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "except", classKey: "edge:hook", to: "sentenceBefore" },
-      solve: { fn: "excepted" },
+      solve: {
+        fn: "excepted",
+        table: {
+          row: 42,
+          title: "*Except* keeps the claim before it, minus the members it names (R4d decision O-3)",
+          keys: "`edge:hook` (link) on `ul`, `um` (job `except`, `exceptOpen`: the rows whose `solve` is the function `excepted`), with the reader's `to`",
+          anchors: "`hooks.md#discourse-hooks`",
+          program: "Row 1 on the body; the hook goes to the notes. Each named individual in a role of the exception whose role in the `to` reading is a universal or a list (rows 8, 10) is skipped there: the universal or member rule takes `X != M` (`holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on(Id).`), the template, member and universal-hinge terms skip M. The two never clash through M. With a first mention in that role (`zuvayal vowurol. ul zalazun vowurol vul.`) nothing is skipped, and the exception's own claim answers",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "`ul …` makes an exception to the claim before it." },
