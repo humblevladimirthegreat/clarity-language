@@ -10,8 +10,7 @@
   "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "containerEnv": {
     "TZ": "America/New_York",
-    "LM_STUDIO_BASE_URL": "http://host.docker.internal:1234/v1",
-    "AGEBEN_MAX_UNITS": "${localEnv:AGEBEN_MAX_UNITS}"
+    "LM_STUDIO_BASE_URL": "http://host.docker.internal:1234/v1"
   },
   "postCreateCommand": "sudo chown -R node:node /home/node/.claude && sudo apt-get update && sudo apt-get install -y python3-venv && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && npm install && node scripts/echo-pronunciation.ts",
   "customizations": {

@@ -405,7 +405,7 @@ describe("run-queue loop", () => {
     const ok = world(queueOf(["alpha"]));
     ok.usage = [10];
     assert.equal(await new QueueRun(ok.deps, { resume: false }).run(), 0);
-    for (const a of ok.agents.filter((a) => a.role !== "retro")) assert.match(a.prompt, /wave may hold at most 4 units, the machine's `AGEBEN_MAX_UNITS`/);
+    for (const a of ok.agents.filter((a) => a.role !== "retro")) assert.match(a.prompt, /wave may hold at most 4 units, the machine's `MAX_WORKERS`/);
     const w = world(queueOf(["alpha"]), { unitCap: 1 });
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
@@ -425,7 +425,7 @@ describe("run-queue loop", () => {
     w.usage = [5];
     assert.equal(await new QueueRun({ ...w.deps, unitCap: 1 }, { resume: true }).run(), 3);
     assert.deepEqual(w.phases, []);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /^phase P1 runs 2 units at once, over this machine's unit cap of 1 .*; run it where AGEBEN_MAX_UNITS is at least 2/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /^phase P1 runs 2 units at once, over this machine's unit cap of 1 .*; run it where MAX_WORKERS is at least 2/);
   });
 
   it("the limits file's ceiling is the run's ceiling", async () => {

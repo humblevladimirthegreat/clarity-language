@@ -115,14 +115,14 @@ Never cut inside a unit or where the tree is not green.
 
 ### The unit cap
 
-A phase's wave holds at most the machine's **unit cap**: the `AGEBEN_MAX_UNITS` environment variable, 4 when it is unset or empty. A tail does not count, because it runs after the merge. The cap is set by memory. One full `verify` peaked at about 4.8 GB with the build's tests in one shard, and a scoped check (`verify --changed`) stays under 1 GB. The heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of 4.8 GB and about 1 GB a unit. Two [run worktrees](runs.md#running-in-a-worktree) never wait on each other, so two phases at once add up.
+A phase's wave holds at most the machine's **unit cap**: the `MAX_WORKERS` environment variable, 4 when it is unset or empty. A tail does not count, because it runs after the merge. The cap is set by memory. One full `verify` peaked at about 4.8 GB with the build's tests in one shard, and a scoped check (`verify --changed`) stays under 1 GB. The heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of 4.8 GB and about 1 GB a unit. Two [run worktrees](runs.md#running-in-a-worktree) never wait on each other, so two phases at once add up.
 
 | Machine | Memory | Cap | Why |
 |---------|--------|-----|-----|
 | Cloud | 14.3 GB | 4, the default | One full verify and four scoped checks at once peaked at 11.35 GB. |
 | Desktop | 31 GB, about 7 GB in use before a run | 8 | Two phases of eight peak at about 16 GB, estimated from the figures above, not measured. |
 
-Set the variable in the environment of the shell that starts the session or the queue. The dev container passes the host's `AGEBEN_MAX_UNITS` through (`containerEnv` in `.devcontainer/devcontainer.json`), so on the desktop set it on the host and rebuild the container; where the host leaves it unset, the cap is 4. A plan is sized to the cap where it is planned and checked against the cap where it runs:
+Set it in the main checkout's `.env` (`.env.example` shows the line), or in the environment, which wins. The tools read the main checkout's `.env` from a run or unit worktree too, since a worktree has none of its own. A plan is sized to the cap where it is planned and checked against the cap where it runs:
 
 - `npm run run-queue` tells its planner and plan checker the cap, and sends a plan with a phase over it back to the planner without a plan check.
 - `run-queue` before each phase, `npm run conduct`, and `npm run brief -- PLAN --phase ID` each refuse a phase over the cap and name it.

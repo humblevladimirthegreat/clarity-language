@@ -4,20 +4,33 @@ import { describe, it } from "node:test";
 import { DEFAULT_UNIT_CAP, overCap, phaseOverCap, unitCap } from "./unit-cap.ts";
 
 describe("unit cap", () => {
-  it("reads AGEBEN_MAX_UNITS, 4 when it is unset or empty", () => {
-    assert.equal(unitCap({}), DEFAULT_UNIT_CAP);
+  it("reads MAX_WORKERS, 4 when it is unset or empty", () => {
+    assert.equal(unitCap({}, {}), DEFAULT_UNIT_CAP);
     assert.equal(DEFAULT_UNIT_CAP, 4);
-    assert.equal(unitCap({ AGEBEN_MAX_UNITS: "" }), 4);
-    assert.equal(unitCap({ AGEBEN_MAX_UNITS: " 8 " }), 8);
+    assert.equal(unitCap({ MAX_WORKERS: "" }, {}), 4);
+    assert.equal(unitCap({ MAX_WORKERS: " 8 " }, {}), 8);
+  });
+
+  it("falls back to .env when the environment leaves it unset or empty, and the environment wins", () => {
+    assert.equal(unitCap({}, { MAX_WORKERS: "8" }), 8);
+    assert.equal(unitCap({ MAX_WORKERS: "" }, { MAX_WORKERS: "8" }), 8);
+    assert.equal(unitCap({ MAX_WORKERS: "6" }, { MAX_WORKERS: "8" }), 6);
+    let read = false;
+    assert.equal(
+      unitCap({ MAX_WORKERS: "6" }, () => ((read = true), {})),
+      6,
+    );
+    assert.equal(read, false, "a set environment never reads the file");
   });
 
   it("refuses a value that is not a whole number of at least 1", () => {
-    for (const bad of ["0", "-2", "6.5", "eight", "08"]) assert.throws(() => unitCap({ AGEBEN_MAX_UNITS: bad }), /AGEBEN_MAX_UNITS must be a whole number/);
+    for (const bad of ["0", "-2", "6.5", "eight", "08"]) assert.throws(() => unitCap({ MAX_WORKERS: bad }, {}), /MAX_WORKERS must be a whole number/);
+    assert.throws(() => unitCap({}, { MAX_WORKERS: "x" }), /not "x"/);
   });
 
   it("names a wave over the cap, and passes one at or under it", () => {
     assert.equal(overCap("P1", 4, 4), null);
-    assert.equal(overCap("P2", 6, 4), "phase P2 runs 6 units at once, over this machine's unit cap of 4 (AGEBEN_MAX_UNITS, default 4)");
+    assert.equal(overCap("P2", 6, 4), "phase P2 runs 6 units at once, over this machine's unit cap of 4 (MAX_WORKERS, default 4)");
   });
 
   it("counts a plan phase's wave and not its tail", () => {

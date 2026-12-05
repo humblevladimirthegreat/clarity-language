@@ -1,15 +1,35 @@
 /**
  * The unit cap: how many units of a phase's wave may run at once on this machine (docs/meta/procedures/planning.md#the-unit-cap).
- * `AGEBEN_MAX_UNITS` sets it; unset or empty, it is 4, which fits the cloud machine's memory.
+ * `MAX_WORKERS` sets it, from the environment or else the main checkout's `.env`; unset or empty in both, it is 4,
+ * which fits the cloud machine's memory.
  */
-import { findPhase, parsePlan } from "./brief-plan.ts";
+import { join } from "node:path";
 
-export const UNIT_CAP_ENV = "AGEBEN_MAX_UNITS";
+import { findPhase, parsePlan } from "./brief-plan.ts";
+import { readEnvFile } from "./load-env.ts";
+import { mainRoot } from "../unit-worktree.ts";
+
+export const UNIT_CAP_ENV = "MAX_WORKERS";
 export const DEFAULT_UNIT_CAP = 4;
 
-/** This machine's unit cap, from `AGEBEN_MAX_UNITS`; throws on a value that is not a whole number of at least 1. */
-export function unitCap(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = env[UNIT_CAP_ENV]?.trim();
+/**
+ * The main checkout's `.env`, which a run or unit worktree does not have (it is gitignored); `cwd`'s own when git
+ * cannot name the main checkout.
+ */
+export function mainEnvFile(cwd: string = process.cwd()): string {
+  try {
+    return join(mainRoot(cwd), ".env");
+  } catch {
+    return join(cwd, ".env");
+  }
+}
+
+/**
+ * This machine's unit cap: `MAX_WORKERS` from `env`, else from the env file `dotenv` (the main checkout's
+ * `.env`), else 4. Throws on a value that is not a whole number of at least 1.
+ */
+export function unitCap(env: NodeJS.ProcessEnv = process.env, dotenv: Record<string, string> | (() => Record<string, string>) = () => readEnvFile(mainEnvFile())): number {
+  const raw = env[UNIT_CAP_ENV]?.trim() || (typeof dotenv === "function" ? dotenv() : dotenv)[UNIT_CAP_ENV]?.trim();
   if (!raw) return DEFAULT_UNIT_CAP;
   if (!/^[1-9]\d*$/.test(raw)) throw new Error(`${UNIT_CAP_ENV} must be a whole number of at least 1, not "${raw}"`);
   return Number(raw);

@@ -6,9 +6,21 @@ import { join } from "node:path";
  * No dependency on dotenv; supports KEY=VALUE lines and # comments.
  */
 export function loadEnvFile(path: string): void {
-  if (!existsSync(path)) return;
+  for (const [key, value] of Object.entries(readEnvFile(path))) {
+    if (!(key in process.env)) {
+      process.env[key] = value;
+    }
+  }
+}
 
-  const content = readFileSync(path, "utf8");
+/** The KEY=VALUE pairs of an env file, `{}` when it does not exist; one pair of surrounding quotes is dropped. */
+export function readEnvFile(path: string): Record<string, string> {
+  if (!existsSync(path)) return {};
+  return parseEnvText(readFileSync(path, "utf8"));
+}
+
+export function parseEnvText(content: string): Record<string, string> {
+  const pairs: Record<string, string> = {};
   for (const line of content.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
@@ -26,10 +38,10 @@ export function loadEnvFile(path: string): void {
       value = value.slice(1, -1);
     }
 
-    if (!(key in process.env)) {
-      process.env[key] = value;
-    }
+    // The first line for a key wins, as it did when each line went straight into process.env.
+    if (!(key in pairs)) pairs[key] = value;
   }
+  return pairs;
 }
 
 export function loadProjectEnv(rootDir: string): void {

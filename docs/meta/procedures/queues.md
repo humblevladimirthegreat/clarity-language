@@ -129,7 +129,7 @@ The queue stops, records why in the ticket's `stop`, commits the queue file and 
 | The window (plan or phase budget check) | Waits for the window to have room. When `main` moved meanwhile, the kept plan is rebased and checked again before it runs. |
 | A failed launch, a conductor's nonzero exit, a missing report, a dirty run worktree | Looks at the log or the paths the stop names, as [after each phase](runs.md#after-each-phase) step 1 says. |
 | A plan that fails the plan checker twice, or cannot be trimmed to fit | Reads the checker's issues; fixes the plan by hand or rewrites the ticket's `part`. |
-| A phase over this machine's [unit cap](planning.md#the-unit-cap), planned where `AGEBEN_MAX_UNITS` was higher | Resumes where the cap allows the phase, or splits the phase in the plan by hand. |
+| A phase over this machine's [unit cap](planning.md#the-unit-cap), planned where `MAX_WORKERS` was higher | Resumes where the cap allows the phase, or splits the phase in the plan by hand. |
 | A rebase that needs a choice, a failed verify, a refused merge or cleanup | Settles it in the run worktree. |
 | A graceful stop | Nothing. |
 
