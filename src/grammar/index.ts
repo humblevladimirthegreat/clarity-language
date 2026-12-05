@@ -36,6 +36,7 @@ import { grammar as pronounsPointers } from "./pronouns/pointers.js";
 import { grammar as pronounsResume } from "./pronouns/resume.js";
 import { grammar as pronounsTags } from "./pronouns/tags.js";
 import { grammar as questionsCore } from "./questions/core.js";
+import { grammar as questionsPolar } from "./questions/polar.js";
 import { grammar as residueContrary } from "./residue/contrary.js";
 import { grammar as residueCore } from "./residue/core.js";
 import { grammar as residuePhase } from "./residue/phase.js";
@@ -88,5 +89,6 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   predicationCore,
   predicationReach,
   questionsCore,
+  questionsPolar,
   fillAsk,
 ];

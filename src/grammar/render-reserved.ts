@@ -113,6 +113,8 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "predication|label-seams.md#reach-vowels": "Label reach",
   "predication|label-seams.md#reach-role": "Role compounds",
   "questions|questions.md#fill-ask": "Role-letter structure",
+  "questions|questions.md#polar-particle": "Turn words (`/y/`)",
+  "questions|polar-inventory.md#check-backs": "Turn words (`/y/`)",
   "fill-ask|fill-ask-jobs.md#short-replies": "Role-letter structure",
 };
 
