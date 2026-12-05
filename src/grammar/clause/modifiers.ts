@@ -206,21 +206,27 @@ export const grammar = {
       accept: ["glonumul yodozel.", "glonumul yodozel. zazozon vowurol."],
       reject: [],
     },
-    // A plain `/ɡ/` that opens a clause with a verb: a rule on units (the clause's first unit is an unhosted predicate,
-    // and a verb follows somewhere later), which no position or partner field holds (run-state R3, Fields).
+    // A plain `/ɡ/` that opens a clause with a verb: the clause's first predicate, noun or verb unit (past stance words,
+    // hooks, linkers, spans, islands and coordinations) is an unhosted predicate, and a `vp` unit follows somewhere later.
     {
       id: "predicateBeforeNoun",
-      shape: "predicate",
+      shape: "placement",
       rejection: "predicateBeforeNoun",
-      predicate: "enforceLeadingPredicate",
-      slots: [{ letters: ["g"] }],
+      at: ["clauseStart"],
+      slots: [{ unit: ["predicate"], hosts: false }],
+      atOnly: {
+        clauseStart: {
+          skip: [{ unit: ["h", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+          when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
+        },
+      },
       status: "open",
       note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.",
       advice: "To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).",
       message: "a plain /ɡ/ word describes the noun before it, so with no noun before it has no reading; to put the adjective first, use gl- (`glonumul zodozel`)",
       cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.`" },
       accept: ["glonumul zodozel vowurol.", "gonumul zodozel."],
-      reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol."],
+      reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol.", "thomam gonumul zodozel vowurol."],
     },
     // A `gl-` word with no noun after it. Raised after the parse fails (`diagnoseParseError`, enforce.ts): from where it
     // stopped, forward past hosted `bl-`, amounts, joins, `/w/` and plain `/ɡ/` to a head in `LEAN_HEADS`. The parsed
