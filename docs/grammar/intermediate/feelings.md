@@ -17,6 +17,14 @@ English *anxious* and *hopefully* mix a feeling and how you feel about a claim. 
 
 ### Six more urges {#emotion-compose}
 <!-- Agent summary: six two-vowel urges, each the vowel pair of a two-vowel hook, in the same place in the word as `a` `e` `o` `u`: `oe` TOWARD (turn to someone), `uo` RESISTING (push back), `ua` RELEASING (let go, yield), `ao` PLACATING (keep the peace), `ae` HELD (frozen, a lid on it), `ue` UNPLACED (can't tell which way it pulls). Groups: `oe` `uo` `ua` `ao` move you relative to someone → landmark in a `bl-` word (`thunathumuom blalazun.` vs `thunathumuam blalazun.`); `ae` `ue` take none, like `a`. `oe`: met sake = want to tell someone (`zobewom guwathamoem.`), unmet = want someone with you (`thawethumoem.`). Staying put three ways: `a` nothing pulls; `ae` something pulls, holding still; `ue` something pulls, can't tell which way yet (`zonal wawethumam goyom.` vs `zonal wawethumaem goyom.`). No urge is correct; two pulls mix → the stronger, or two feeling words for both. A feeling word builds on met `tha`, motive `tho` or unmet `thu`; prescription `the` takes no urge. Bare noun *emotion*: `zabelohalal`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/feelings/core.ts)
+row emotionTail | predicate | allowed | rejects emotionTail
+  predicate: enforceWord (kept as code)
+  also cites: sakes.md#word-shape
+  accept: zobewom guwathamel.
+  reject: zobewom guwathemol.
+-->
 
 The [four urges](/how-you-feel#urges) name staying, acting on someone, doing something for them, and moving off. Six more name pulls the four have no vowel for: turning to someone, pushing back, letting go, keeping the peace, holding still, and not knowing yet. Each is the vowel pair of a two-vowel hook, and it sits in the same place in the word as the four. You can then name a pull such as freezing or appeasing before you follow it, and choose whether to.
 
@@ -133,6 +141,22 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 
 ### Whose stake {#feeling-whose-stake}
 <!-- Agent summary: after `a`, `ae`, `ue` (the urges with no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-` word; after the other seven urges it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/feelings/more.ts)
+form emotion = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+row reading.feelingStake | predicate | allowed
+  slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  reads: structure | key reading:feelingStake
+  predicate: addFeelingHost (kept as code)
+  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark
+  accept: thunathulam blazozon.
+row reading.feelingLandmark | predicate | allowed
+  slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  reads: structure | key reading:feelingLandmark
+  predicate: addFeelingHost (kept as code)
+  also cites: how-you-feel.md#urge-landmark
+  accept: thunathulem blazozon.
+-->
 
 English *upset for Azozon* is your feeling about someone else's need. On a plain sake word, a `bl-` word right after it names [whose stake](/for-a-sake#whose-stake) it is: with no `bl-` word the sake is yours, and with one it's that person's. After the three urges with no landmark, `a`, `ae`, and `ue`, a `bl-` word keeps that reading: the need is theirs, and the feeling is yours. You can then say you are sitting with someone's loss without claiming it as your own.
 
@@ -236,6 +260,12 @@ Read these whole words part by part. The parentheses give the reading of each pa
 
 ### Hopefully and other attitudes {#speaker-attitude}
 <!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (example at evidentiality.md `#forecast`). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → make hope the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope: never `theguyom`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/feelings/more.ts)
+family attitude | seat body | order text | forms slot:th/clause, edge:interjection/clause, edge:tone/clause
+  in a short reply: dropped
+  boundary: outerFrames
+-->
 
 English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`. Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed. This lets you say how you feel about a claim without making your feeling the claim.
 

@@ -50,6 +50,15 @@ row overlay.uvam.h | word | allowed
   reads: detail:relation | key overlay:of_relation:h
   accept: zazozon vubewol huvam blalazun.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/topic.ts)
+form hehugom = about | no job | set overlay.ofRelation
+row overlay.ehugom.h | word | allowed
+  slot: h root ehugom {overlay.ofRelation}
+  reads: detail:relation | key overlay:of_relation:h
+  also cites: topic.md#topic-dependents, topic.md#topic-dependents, topic.md#topic-question
+  accept: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.
+-->
 
 English *of* and *from* tie one noun to another without saying what the tie is. It can be a part of a whole (*a hand of Alazun*), what fills a vessel (*a teapot of tea*), a material (*a house of wood*), an origin (*Alazun from the city*), what a picture shows (*a photo of us*), or what a book or talk is about (*a book about Alazun*). Ageben has a relation word for each of these six ties, so your sentence says which one you mean.
 
