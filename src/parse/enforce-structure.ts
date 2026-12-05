@@ -3,7 +3,7 @@ import { CLOSED } from "../closed-roots.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAfterRow, type Placed, enforceAt, enforceCount, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
+import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
@@ -530,11 +530,10 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
   };
 }
 
-export function enforceForcePair(left: LeftEdge): void {
+export function enforceForcePair(left: LeftEdge, tables: ClassifyTables): void {
   // A polar word is one answer or one tag: not two in a row, and not before an act word (questions.md § polar particle).
   // An act or polar series with **-n** names no one to call (speech-moves.md#vocative).
-  const seriesCall = left.vocatives.find((call) => call.family.kind === "joinMarker");
-  if (seriesCall) throw new ConstructionError("turnSeriesCall", seriesCall.raw);
+  for (const call of left.vocatives) enforceWordRow("turnSeriesCall", call, tables);
   const act = actWord(left);
   if (left.polars.length > 1 || (act && left.polars.some((polar) => (polar.at ?? 0) < (act.at ?? 0)))) {
     throw new ConstructionError("polarOrder", left.polars.map((polar) => polar.raw).join(" "));

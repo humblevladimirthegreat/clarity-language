@@ -171,7 +171,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       enforceOffsets(body.clause.units, directive, tables);
       enforceMainClause(body.clause.units, tables);
     }
-    enforceForcePair(left);
+    enforceForcePair(left, tables);
     enforceTurnWordMods(left, tables);
   }
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };

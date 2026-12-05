@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/speech/more-turns.ts",
   constructions: [
     // ---- two act words (more-turn-words.md): `edge:force` twice, with an `order` between the two frames ----
-    // The four split on the two act words, as `stackKind` (src/parse/series.ts) does: `emphatic` for the same word
+    // The four split on the two act words, as `stackKind` (src/parse/enforce-act.ts) does: `emphatic` for the same word
     // twice, `rhetorical` for outer `a` and inner `e`, `quiz` for outer `e` and inner `a`, each a `whenAct`, and
     // `stack` for the rest, which no field states (run-state R13, Fields). A slot of `kind: "act"` has no site that
     // reads it, so each act word is a `/y/`.

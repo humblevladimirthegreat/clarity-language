@@ -247,7 +247,13 @@ export const ruleString = (r: SolverRule): string => `${r.body.length ? `${r.hea
 
 /** One solver field as one line: its function, or what it takes, whether it writes a rule, its rules and what it withdraws. */
 export function solveString(s: SolverField): string {
-  if ("fn" in s) return s.takes ? `fn ${s.fn} | takes ${s.takes.join(", ")}` : `fn ${s.fn}`;
+  if ("fn" in s) {
+    const parts = [`fn ${s.fn}`];
+    if (s.takes) parts.push(`takes ${s.takes.join(", ")}`);
+    if (s.rules?.length) parts.push(s.rules.map((r) => (r.when ? `[${r.when}] ${ruleString(r)}` : ruleString(r))).join(" "));
+    if (s.heads?.length) parts.push(`heads ${s.heads.map((h) => `${h.term} over ${h.over}${h.body?.length ? ` :- ${h.body.join(", ")}` : ""}`).join("; ")}`);
+    return parts.join(" | ");
+  }
   const parts = [`takes ${s.takes.join(", ")}`];
   if (s.noRule) parts.push("no rule of its own");
   if (s.rules.length) parts.push(s.rules.map(ruleString).join(" "));
