@@ -139,15 +139,14 @@ export const grammar = {
       reject: [],
       differ: [["yemem.", "welazem yemem."]],
     },
-    // `turnWordModifier` (`enforceTurnWordMods`, src/parse/enforce-structure.ts) reads the parsed left edge. Its call
-    // half could be a forbidden partner run by `enforceAfterRow`; no site runs it there today.
+    // `turnWordModifier`'s call half: `enforceTurnWordMods` (src/parse/enforce-structure.ts) runs it by `enforceAfterRow`
+    // on the last `/w/` before each call of the parsed left edge.
     {
       id: "turnWordModifier",
       shape: "partner",
       rejection: "turnWordModifier",
       slots: [{ letters: ["w"] }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["y"], endings: ["n"] } },
-      predicate: "enforceTurnWordMods",
       status: "open",
       note: "The person called is not more or less called.",
       advice: "Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).",
