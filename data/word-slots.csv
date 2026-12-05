@@ -11,11 +11,8 @@ ability,abilitySlot,v g,,"the hostless ability root goes anywhere (tables.hostle
 aside span,spanSlot,th g w h,,"/y/ is checked by ySpanType (enforceWord, enforce-word.ts)",spans.md#pos
 "cite, mention or opaque span",spanSlot,z d b v g h w x,,"/x/ only for a cite or mention span (isTopicSpan in enforceSpanSlot, enforce-word.ts); /y/ unchecked here",spans.md#pos
 name instance -ln,nameInstanceSlot,z d b x y,,"never gl-, never on a pronoun root, star or person (enforceNameInstance, enforce-word.ts)",proper-names.md#name-instance--ln
-tag pronoun,tagSlot,z d b,,"never gl- (enforceTag, enforce-word.ts); a word with no letter is rejected",tag-pronouns.md#naming-with-a-tag
 self pointer,pointerOwnSlot,,,"not a letter rule: names its own slot (enforcePointer, enforce-binding.ts)",pronouns.md#themself
 scope island,islandOneSlot,,,"not a letter rule: at most one phrase role (islandSlot / enforceIsland, enforce-structure.ts)",scope-islands.md#scope-islands
-plural -x,pluralOnPos,z d b v g y,,"a holder and a topic word that is not a published linker take -x on /x/ (enforceWord, enforce-word.ts)",plurality.md#associative
-plural -x under /y/,pluralInterjection,,n r,"code checks the token branch yInterjection (classifyTokenBranch), not the ending (enforceWord, enforce-word.ts)",collectives.md#vocatives-y
 act or polar series word,turnSeriesCall,,l m r,"code rejects a series word among the left-edge calls (enforceForcePair, enforce-structure.ts)",speech-moves.md#vocative
 unpicked marker host,unpickedHost,th h g w,m,"the word right after `wohevem`; code rejects another ending with unpickedEnding and an ordinary noun or adjective with unpickedContent, and a stand-in with unpickedStandIn; a join word is the unpicked marker join row (enforceUnpicked, enforce-word.ts)",knowing.md#when-unsure
 unpicked marker join,unpickedJoin,,m,"a join word right after `wohevem`: the tie `zoem` or a hooked join on -m; code rejects another join word with unpickedJoin and another ending with unpickedEnding (enforceUnpicked, enforce-word.ts)",comparatives.md#equatives-oe-shared-scale
