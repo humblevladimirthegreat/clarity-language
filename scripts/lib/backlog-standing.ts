@@ -47,9 +47,20 @@ export function setsPriorityByRule(subject: string): boolean {
 const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+),\s*auto\s+(\d+),\s*review\s+(\d+),\s*back-off\s+(\d+)\s*$/m;
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
-/** The **Standing:** line's numbers of an epic's text; null when it has no such line, or one that does not parse. */
+/**
+ * The **Standing:** line's numbers of an epic's text; null when it has no such line, or one that does not parse. Only the
+ * header counts (the lines before the first `## ` heading, outside code fences), so a page that shows the line as an
+ * example is not a standing epic.
+ */
 export function epicStanding(text: string): Standing | null {
-  const m = text.replace(/\r\n/g, "\n").match(STANDING_LINE);
+  const header: string[] = [];
+  let fenced = false;
+  for (const line of text.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^##\s/.test(line) && !fenced) break;
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    else if (!fenced) header.push(line);
+  }
+  const m = header.join("\n").match(STANDING_LINE);
   return m ? { stories: Number(m[1]), auto: Number(m[2]), review: Number(m[3]), backOff: Number(m[4]) } : null;
 }
 

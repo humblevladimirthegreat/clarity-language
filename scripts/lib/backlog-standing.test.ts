@@ -105,6 +105,8 @@ describe("backlog-standing: the epic", () => {
     const text = epicText("opt.md", STANDING);
     assert.deepEqual(epicStanding(text), { stories: 5, auto: 3, review: 2, backOff: 7 });
     assert.equal(epicStanding(epicText("opt.md", "**Priority:** 1")), null);
+    const example = "# Epic\n\n**Priority:** 1\n\n## The standing line\n\n```\n**Standing:** stories 5, auto 3, review 4, back-off 7\n```\n";
+    assert.equal(epicStanding(example), null, "a Standing line under a heading or in a code block is an example");
     assert.deepEqual(epicKinds(text), [
       { kind: "dead-code", tier: "auto", rules: "No output changes." },
       { kind: "test-speed", tier: "review", rules: "Same tests, same verdicts." },
