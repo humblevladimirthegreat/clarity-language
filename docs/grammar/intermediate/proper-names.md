@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
 - #proper-name--n: 1 canonical choice, 1 grammar row cite (src/grammar/)
-- #name-instance--ln: 1 construction home, 1 rejection, 2 interpreter rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 1 rejection, 2 interpreter classes, 4 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
 - #multipart-names: 1 canonical choice, 3 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows

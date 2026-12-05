@@ -11,8 +11,8 @@ Sections named by data:
 - #met: 5 construction homes, 4 grammar row cites (src/grammar/)
 - #time-horizon-endings-on-met: 2 construction homes, 2 grammar row cites (src/grammar/)
 - #unmet-thu-detracts-from-the-sake: 4 construction homes, 6 grammar row cites (src/grammar/)
-- #word-shape: 2 rejections, 9 overlay rows, 3 interpreter rows, 3 interpreter classes, 3 frame keys, 1 canonical choice, 12 grammar row cites (src/grammar/)
-- #personal-possession: 10 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #word-shape: 2 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 1 canonical choice, 12 grammar row cites (src/grammar/)
+- #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sakes.md
 -->
 
@@ -91,6 +91,7 @@ form stance.a = (no English: a parser set member) | no job | set parser.SAKE_FEA
 form ending.a.m = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
   slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  solve: fn sakeRow
   accept: zohahal guwatham.
 row sake.ending.a.m | word | allowed
   slot: root ending.a.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
@@ -274,6 +275,7 @@ row word.xFamily.sake | word | allowed
 row word.reading.sake | word | allowed
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key lexReading:sake
+  solve: fn motiveRow
   also cites: sakes.md#sake-inventory, sakes.md#personal-possession
   accept: zazozon vezuyol thuwatham.
 row overlay.sake.th | word | allowed | each member of overlay.sake

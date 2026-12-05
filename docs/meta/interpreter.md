@@ -5,7 +5,7 @@
 **Status:** all keys classified; pair table filled; host contract and loop shipped  
 **Design authority:** [`docs/grammar/`](../grammar/introduction.md). The reader copies what the parse tree and the resolve stage already say; it never re-derives a reading.
 
-The interpreter turns a parse into **readings**, one per clause, so tools can compare, show, or check what a text says without walking the parse tree for meaning. This note owns the terms, the frame families, the classification table every reader switches on, the links, the scope statements copied from the grammar pages, the reader rules, the log, the matcher's rules, the host contract, the loop with its pass-through list and default verdict, and which tools read readings and which the parse. Every row cites the grammar anchor that decides it; a row with no anchor is still to be classified. The parser side is in [parser pipeline](parser-pipeline.md); construction ids come from `constructionRegistry()` in `src/grammar/registry.ts`, which derives them from the grammar rows.
+The interpreter turns a parse into **readings**, one per clause, so tools can compare, show, or check what a text says without walking the parse tree for meaning. This note owns the terms, the frame families, the key types of the classification table every reader switches on, the links, the scope statements copied from the grammar pages, the reader rules, the log, the matcher's rules, the host contract, the loop with its pass-through list and default verdict, and which tools read readings and which the parse. The classification rows themselves are grammar rows, each naming the grammar anchor that decides its key; only `lexReading:unknown`, the key of what no row reads, has none. The parser side is in [parser pipeline](parser-pipeline.md); construction ids come from `constructionRegistry()` in `src/grammar/registry.ts`, which derives them from the grammar rows.
 
 ## Terms
 
@@ -55,199 +55,9 @@ R1a dropped no first-cut family and added `intention`, `ability`, and `residue`:
 
 ## Classification table
 
-Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexReading`; `wordFamily` is `MorphWordFamily.kind`; `xFamily` is `XFamily`; `overlay` is overlay `kind` and PoS letter (`overlay:<kind>:<pos>`, with `overlay:<kind>:<pos>:<gloss>` overriding it for one gloss); `joinSeries` is the join series; `anaphor`, `ask`, `answer`, and `shared` are the resolve records (`AnaphorBind` by kind, `AskRecord` by kind, `AnswerRecord`, `SharedRecord` by role); `ending`, `slot`, `edge`, `body`, `reading`, and `word` are keys that only construction ids use (see [construction ids](#construction-ids)).
+Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexReading`; `wordFamily` is `MorphWordFamily.kind`; `xFamily` is `XFamily`; `overlay` is overlay `kind` and PoS letter (`overlay:<kind>:<pos>`, with `overlay:<kind>:*:<gloss>` overriding it for one gloss); `joinSeries` is the join series; `anaphor`, `ask`, `answer`, and `shared` are the resolve records (`AnaphorBind` by kind, `AskRecord` by kind, `AnswerRecord`, `SharedRecord` by role); `ending`, `slot`, `edge`, `body`, `reading`, and `word` are keys that only construction ids use (see [construction ids](#construction-ids)).
 
-| Key type | Key | Class | Anchor | Note |
-|----------|-----|-------|--------|------|
-| unit | `np` | structure | `clause.md#who-acts-and-the-action` | A role phrase: fills `claim.roles` by its role letter |
-| unit | `vp` | structure | `clause.md#who-acts-and-the-action` | Fills `claim.verb`; a joined verb list is a list term, its join read by its `joinSeries` row |
-| unit | `predicate` | structure | `predication.md#identity` | Clause-level `/ɡ/`: fills `claim.predicate` |
-| unit | `h` | detail:adverb | `clause.md#adverbs-h` | Default for a plain `/h/` word. An `/h/` word with a restrictor, ability, or overlay reading takes that word's row first, except on a restrictor's occasion list, where it is this row whatever its reading (`residue-and-former.md#former-climate`). A plain `/h/` resume the resolver binds (`hazuror`, *on that day*) hosts its pronoun term, with the antecedent it names (`pronouns.md#resume-r`) |
-| unit | `linker` | link | `sentence-linkers.md#sentence-linkers` | Points back to the one sentence before the period. A sentence-initial `xan` or `xun` sits here too and reads as `xevewom`, clearing the topic; `xun` also wraps its clause's verb in the denial `vul` gives, as in a clause join (`read-clauses.ts`, `sentence-linkers.md#continue-x`). On any other `/x/` word, a topic word or agenda number (`topic.md#topic`): links nothing to the claim |
-| unit | `hook` | structure | `hooks.md#including-am-al` | Read by its `hookJob` row |
-| unit | `writingSpan` | frame:quote | `spans.md#writing` | A cite fills one role; its words are a nested reading that keeps its own act word and frames (`quote-contents.md#quote-acts`, `evidentiality.md#carry-forward`). Loan, opaque and mention spans are `literal` terms (`spans.md#loans`); an aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`) is an `aside` detail whose content is the aside's own readings, a nested reading of kind `aside` that keeps its own act word, a statement when it has none (`spans.md#asides-th`). The span's frame, `literal` term or `aside` detail carries in `values` its `bracket` (`[`, `<`, `(`), its `marks` (`~`, `@`, `^@`), an editorial `close` just inside a cite's or aside's bracket (`#`, `|`; `span-nesting.md#close-forms-complete-editorial-close-all`), its ending and its letter as `pos` (for an aside, what it comments on), and `side: "gl"` for a `/ɡ/` span before its noun (`gl(…)`, `gl<…>`; `spans-as-words.md#gl-spans`), absent after it; a span with no readings to hold its words (an opaque reaction `y<…>`, a loan on a describing letter `h<…>`) carries them as `values.payload` on its frame, and a topic span (`x[odoze]`) on its `linker` link (`spans.md#exact-approximate-proper`, `spans.md#pos`, `spans.md#y-spans`) |
-| unit | `island` | structure | `scope-islands.md#scope-islands` | Nests: a stance inside frames that chunk only (rule 2) |
-| unit | `clauseCoord` | structure | `joins.md#clause-joins` | One reading per member (rule 1); the join itself is read by its `joinSeries` row |
-| unit | `gCoord` | structure | `joins.md#right-close` | A `/ɡ/` list; its join is read by its `joinSeries` row |
-| hookJob | `discourse` | link | `hooks.md#discourse-hooks` | Ties this sentence to prior talk: add, reword, replace, except. With `-r` it points back to an earlier stretch (`discourse-hooks.md#discourse`) |
-| hookJob | `clause` | detail:hook | `in-clause-hooks.md#in-clause` | Including, rather, instead, except on a phrase of the clause |
-| hookJob | `extraNoun` | detail:place | `extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m` | On, through, using, near: a landmark for the clause or a hosted landmark; `hooks.md#since` is the time case. Right after a landmark `/b/` it describes that landmark (`extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m`), so it is a detail of the landmark's term, with `values.onLeft`. On `-n` it titles the unit before it together with its landmark (`proper-names.md#titled-phrases`), named by `values.titleLeft`: that unit's role letter, `v` a verb, `g` a predicate, `h` a stance |
-| hookJob | `genitive` | detail:relation | `social-ties.md#genitive` | `om` + `/b/` on the noun to its left: a detail of that term. The noun's adjectives belong to it (`zodozel gelazem om buwen`), so a hook after them is still that noun's detail, after its adjectives, with `values.onLeft` |
-| hookJob | `stray` | structure | `social-ties.md#genitive` | Rejected by enforce; never reaches a reading |
-| hookJob | `span` | detail:range | `ranges.md#ranges` | A hook between two endpoints of one kind: the first end fills the role and the detail hosts the second (`zragel oel zrazal`). On a counted noun (`ranges.md#number-ranges`, `open-ranges.md#rays`: "put the endpoints on the counted noun"), a span between the noun's number and a second number (`zodozel gragel oel grazal`, `dodozel grawal uel gragel`) is a detail of that number detail, with both ends there: the first end is that detail's own word, and the range hosts the second as a `number` term. A landmark a hook holds takes the same span on its own number (`al burahal g_3 oel g_5`, `al burahal gragel oel grazal`): the `/ɡ/` after the hook is the second end, not an extra noun, since only a `/b/` there is one. No second number is read as the clause's predicate |
-| hookJob | `resume` | link | `in-clause-hooks.md#hook-resume` | `-r` hook: points back to a landmark (see [links](#links)) |
-| hookJob | `zone` | frame:contrary | `contrary-to.md#contrary-to-stance` | `uom` + the stance it holds as the opposing zone; that stance is the frame's `content`, not a frame on the claim. A holder word there (`contrary-to.md#contrary-to-holder`) gives the holder frame with its `party`, and its host stance, with that stance's own gloss, in the holder's `inner`: no word-shape order is kept inside the zone, so the host nests (rule 2) |
-| lexReading | `ordinary` | structure | `clause.md#who-acts-and-the-action` | Read by its PoS slot |
-| lexReading | `sake` | frame:sake | `sakes.md#word-shape` | Met, unmet, motive, prescription. On `/th/` it is about the whole claim (`for-a-sake.md#whose-stake`); on `/ɡ/` it nests under its noun. A `bl-` is whose stake (`party`). Feeling words read here too (`how-you-feel.md#feeling-word`); after one whose urge moves you relative to someone (`e`, `o`, `u`), the `bl-` is the urge's landmark (`hosted`, `reading:feelingLandmark`) |
-| lexReading | `ability` | frame:ability | `can-and-cant.md#ability` | |
-| lexReading | `greeting` | frame:force | `word-endings.md#greeting` | A greeting turn |
-| lexReading | `restrictor` | frame:occasion | `restrictors.md#only-when-never-hal` | `/h/` limits the whole clause; `/w/` limits one adjective (`restrictors.md#on-the-following-adjective-w`). An `/h/` restrictor's frame holds its occasions in text order (`occasions`): the unbroken run of `/h/` words right before it, which the resolve stage marks (`ScopeFrame.occasions`). An earlier restrictor ends the run, since an occasion is one simple content word (`restrictors.md#listed-occasions-open`) or an `/h/` word with its `/b/` (`zahelan vozuyel halam blozulul hal.`, `more-occasions.md#occasions-vs-a-dependent-when`), and never a restrictor with its own list. Each occasion stays a `unit:h` detail of the claim; the frame points at it, and it is no frame of its own |
-| lexReading | `overlay` | structure | `parser-pipeline.md#overlay-kinds` | Read by its `overlay` row |
-| lexReading | `mention` | structure | `spans-as-words.md#mention` | Fills a `literal` term. A cite `[…]` after the marker spells Ageben, so the term's `content` holds its words read as their own text, as a quote's `readings` are, where they parse as one; a root's bare spelling (`glegol z[odoze]`) and an opaque span have no `content` and are not `unread` |
-| lexReading | `sameRole` | detail:time | `same-role-words.md#before-and-after` | `A CITE B`: before, after, while, like between two phrases of one role |
-| lexReading | `join` | structure | `joins.md#right-close` | Read by its `joinSeries` row |
-| lexReading | `standIn` | link | `dependents.md#dependent-clauses` | The slot a dependent fills; the dependent is a nested reading |
-| lexReading | `standInNamed` | link | `stand-in-roles.md#speech-act-verbs` | |
-| lexReading | `standInBack` | link | `stand-in-vowels.md#stand-in-back` | `-rth`: points back to the most recent content of its kind (see [links](#links)) |
-| lexReading | `listVerb` | structure | `list-verbs.md#list-verbs` | A verb whose act is a join move (*includes*, *chooses*): fills `claim.verb`, a `thing` term whose `values.gloss` is the move's gloss (`includes`, `picks`) and which is not `named`, since on these verbs `-n` does not mark a name; its `/d/` is the list |
-| lexReading | `joinRelation` | detail:relation | `join-relations.md#join-relations` | *with*, *without*, *prioritizing* + `/b/` |
-| lexReading | `number` | structure | `number-roles.md#number-as-verb-by-marker` | Read by PoS: on `/th/` frame:stance (`number-roles.md#number-as-stance-by-marker`, whole clause); on `/h/` detail:adverb; on `/w/` detail:degree; on a noun a `number` term (rule 7) |
-| lexReading | `unknown` | frame:unknown | | Also an `unread` entry |
-| wordFamily | `content` | structure | `phonology.md#word-edges` | Read by its `lexReading` |
-| wordFamily | `number` | structure | `numbers.md#counts` | Read by `lexReading:number`; markers and endings are the term's `values`: a `number` term keeps its marker and digits in `stem` and its ending in `values.ending` (`-l` exact, `-m` about, `-n` named; `number-markers.md#number-endings`), the written mark `~` / `@` being that ending; a number detail keeps both in `values` (`number`, `ending`) |
-| wordFamily | `x` | structure | `compounds.md#two-roots-one-word` | Read by its `xFamily` |
-| wordFamily | `hook` | structure | `hooks.md#including-am-al` | Read by its `hookJob` |
-| wordFamily | `hookCompound` | label | `hook-compounds.md#hook-compounds` | |
-| wordFamily | `joinMarker` | structure | `joins.md#right-close` | Closes a list; read by its `joinSeries` row |
-| wordFamily | `writingSpan` | structure | `spans.md#writing` | Read by `unit:writingSpan` |
-| wordFamily | `foreign` | label | `spans.md#loans` | A loan or opaque payload: a `literal` term |
-| wordFamily | `tag` | link | `tag-pronouns.md#naming-with-a-tag` | Assigns a tag, or recalls one through `anaphor:tag` |
-| wordFamily | `say` | frame:say | `permission-consent.md#say-words` | Covers the whole clause. Fixed by word shape: reach, whose say (`party`), answer, ending are `values` (`permission-consent.md#say-reach`) |
-| xFamily | `role` | label | `roles.md#role-compounds` | |
-| xFamily | `pointer` | link | `pronouns.md#role-pointers` | Read through `anaphor:pointer` |
-| xFamily | `hookPrefix` | label | `hook-compounds.md#hook-prefixes` | |
-| xFamily | `sake` | frame:sake | `sakes.md#word-shape` | The sake seam; read as `lexReading:sake` |
-| xFamily | `scope` | label | `label-seams.md#reach-vowels` | How far a label reaches |
-| xFamily | `lateral` | label | `viewpoint.md#a-side-of-a-facing-person` | |
-| xFamily | `holder` | frame:holder | `holder.md#naming-a-holder` | Fixed by word shape: the seam sits on its stance; `party` is the holder, marked `named` on `-n` / `-ln` as the same name in a role is, and on `-r` ("someone already named", read as the name it resumes). The topic pronoun is a pronoun with the topic it is bound to as its antecedent (`topic.md#topic-pronoun`); the listener is the listener term, as `zawan` is in a role |
-| xFamily | `ability` | frame:ability | `can-and-cant.md#ability` | Inside the verb or adjective word; reaches that word's claim |
-| xFamily | `numeric` | label | `numeric-derivation.md` | Number + `x` + root; a detail or term keeps `built: numeric`, `number`, `approx` and its stem as `root`; on `/th/` it reads by `slot:th`, a stance word built on its root (`speech-manner.md#speech-manner`); the solver writes its kind as `px(B, K)` ([solver.md](solver.md#translation-table), row 60) |
-| xFamily | `compound` | label | `compounds.md#two-roots-one-word` | |
-| overlay | `sake:th` | frame:sake | `sakes.md#word-shape` |  |
-| overlay | `sake:w` | frame:sake | `sakes.md#personal-possession` | adjective reach |
-| overlay | `evidential:th` | frame:stance | `knowing.md#live-vs-memory` | On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`) |
-| overlay | `evidential:w` | frame:stance | `universality.md#mood-on-one-adjective` | adjective reach |
-| overlay | `mirative:th` | frame:mirative | `mirative.md#mirative` |  |
-| overlay | `residue:h` | frame:residue | `residue-and-former.md#residue` |  |
-| overlay | `residue:w` | frame:residue | `universality.md#mood-on-one-adjective` | adjective reach |
-| overlay | `former_climate:h` | frame:residue | `residue-and-former.md#former-climate` |  |
-| overlay | `former_climate:w` | frame:residue | `universality.md#mood-on-one-adjective` | adjective reach |
-| overlay | `plan:th` | frame:intention | `intention.md#plan` |  |
-| overlay | `decision:th` | frame:intention | `want-and-decide.md#decision-revisability` |  |
-| overlay | `may:th` | frame:stance | `knowing.md#may` |  |
-| overlay | `may:w` | frame:stance | `universality.md#mood-on-one-adjective` | adjective reach |
-| overlay | `notional:th` | frame:notional | `notional.md#notional-as-if-framing` |  |
-| overlay | `notional:w` | frame:notional | `universality.md#mood-on-one-adjective` | adjective reach |
-| overlay | `ability:h` | frame:ability | `can-and-cant.md#ability-fallback` |  |
-| overlay | `ability:w` | frame:ability | `can-and-cant.md#ability-fallback` | adjective reach |
-| overlay | `identity:g` | structure | `predication.md#identity` | fills `claim.predicate` |
-| overlay | `clause_hinge:th` | frame:hinge | `causation.md#if` | Stacked hinge: a `/th/` hinge-family word (`clause_hinge:th`, `cause:th`) with no `/b/`, right before a `/th/` hinge that has one, shares that `/b/`: the same `hosted` term, and its own `grounds` link when the `/b/` is the next sentence. The pages state *only because* `thebem thahum` (`because-and-iff.md#choosing-a-hinge`), *even if* `thezem thohem` (`because-and-iff.md#unless-and-even-if`), and CAUSE `thewom` before a hinge (`cause.md#mechanism`) |
-| overlay | `clause_hinge:g` | frame:hinge | `causation.md#if` | on a noun; frame by default. Stacks the same way among one noun's details, *depends on* `gebem gahum` (`because-and-iff.md#choosing-a-hinge`): a hinge detail with no `/b/`, right before one that has one, shares its `hosted` term (`/ɡ/` takes no `blarl`) |
-| overlay | `clause_hinge:h` | frame:hinge | `dependents.md#hinges` | whereas, so … that; frame by default |
-| overlay | `clause_hinge:*:while` | detail:time | `dependents.md#hinges` | time hinge, any PoS. On a clause-level `/h/` time hinge (*while*, *until*, *by*, *before*, *after*), `blarl` that ends its clause outside a dependent takes a `grounds` link, with no frame, to the next sentence (`joins.md`: a stand-in points to the sentence right after it). With no next sentence there is no link: the stand-in has no content and stays unread, not rejected (a speaker can trail off) |
-| overlay | `clause_hinge:*:while.only` | detail:time | `because-and-iff.md#closed-hinges` | closed time hinge (*only while*), `/h/` or `/ɡ/` |
-| overlay | `clause_hinge:*:until` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
-| overlay | `clause_hinge:*:by` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
-| overlay | `clause_hinge:*:before` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
-| overlay | `clause_hinge:*:after` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
-| overlay | `clause_hinge:*:as-of.ledger` | detail:time | `as-of.md#as-of` | as-of, any PoS; on `/th/` it dates the stance |
-| overlay | `clause_hinge:*:as-of.bookmark` | detail:time | `as-of.md#as-of` | as-of, any PoS; on `/th/` it dates the stance |
-| overlay | `cause:th` | frame:hinge | `cause.md#mechanism` | Right before a hinge with a `/b/`, shares it (the stacked hinge, the `clause_hinge:th` row) |
-| overlay | `cause:w` | frame:hinge | `cause.md#mechanism` | adjective reach; frame by default |
-| overlay | `list_verb:v` | structure | `list-verbs.md#list-verbs` | as `lexReading:listVerb` |
-| overlay | `join_relation:g` | detail:relation | `join-relations.md#join-relations` |  |
-| overlay | `join_relation:h` | detail:relation | `join-relations.md#join-relations` |  |
-| overlay | `locative:h` | detail:place | `locative-relations.md#locative-relations` |  |
-| overlay | `locative:g` | detail:place | `locative-relations.md#locative-relations` |  |
-| overlay | `likeness:h` | detail:likeness | `clause.md#extra-nouns` |  |
-| overlay | `likeness:g` | detail:likeness | `relations.md#likeness` |  |
-| overlay | `likeness:w` | detail:likeness | `relations.md#likeness` | The `/w/` word of a likeness pair (`wewem`, `wewel`); the pair reads as `slot:likeness` |
-| overlay | `exchange:h` | detail:relation | `relations.md#exchange` |  |
-| overlay | `exchange:g` | detail:relation | `relations.md#exchange` |  |
-| overlay | `proxy:h` | detail:relation | `relations.md#proxy` |  |
-| overlay | `proxy:g` | detail:relation | `relations.md#proxy` |  |
-| overlay | `stimulus:g` | frame:sake | `sakes.md#personal-possession` | a sake about a noun you do not possess; nests under its noun |
-| overlay | `of_relation:h` | detail:relation | `of-relations.md#of-relations` |  |
-| overlay | `of_relation:g` | detail:relation | `of-relations.md#of-relations` |  |
-| overlay | `phasal:h` | frame:phase | `already-still-yet.md#stage-of-change` |  |
-| overlay | `phasal:w` | frame:phase | `already-still-yet.md#stage-of-change` | adjective reach |
-| overlay | `phasal:th` | frame:phase | `already-still-yet.md#stage-of-change` |  |
-| overlay | `attempt:h` | frame:intention | `try.md#trying` |  |
-| overlay | `want:th` | frame:intention | `want-and-decide.md#want` |  |
-| overlay | `pairing:w` | link | `list-structure.md#respectively` | *Respectively*: pairs two lists' members by position |
-| overlay | `unpicked:w` | detail:unpicked | `knowing.md#when-unsure` | Right before an `-m` word: a detail of that word's frame (`details`), whose ending it leaves unclaimed: the reader moves the frame's `values.ending` to `values.unpicked`, so no rule reads the `-m` member (MAY's follow-up, a sake's horizon, a grade) and the frame reads as its bare host. Right before the tie `zoem` or a hooked join on `-m`: a detail of that join's part (`parts[i].details`), whose `values.ending` (and the list's, for its last join) moves to `values.unpicked` |
-| overlay | `unpicked:g` | detail:unpicked | `stand-in-vowels.md#stand-in` | Beside a stand-in on `-rm` (`gohevem` right after it, `glohevem` right before it): a detail of the stand-in's `standIn` link (`details`), not one of its adjectives; the link's `values.ending` moves to `values.unpicked` |
-| overlay | `mention:g` | structure | `spans-as-words.md#mention` | fills a `literal` term |
-| overlay | `likeness:cite` | detail:likeness | `same-role-words.md#same-role-like` | same-role words |
-| joinSeries | `a` | structure | `joins.md#and-lists-a` | A list term, set *and*; on a verb list, a claim per verb (`verb-and-stance-joins.md#vp-clause-forms`). Every list term keeps its last join's values in `values`, and each of its parts (fences, `list-structure.md#fence-nesting`) keeps its own join's values and the SHARED words right after that join (`shared`), since each fence's join says what that fence does. A standalone join read as a plain term (a `bl-` landmark, `zexual blual`, `hooked-joins.md#hooked-joins-endings`) keeps its series in `values.series` |
-| joinSeries | `o` | structure | `joins.md#rank-o` | A list term, rank |
-| joinSeries | `ao` | structure | `rank-joins.md#route-ao` | A list term, in order |
-| joinSeries | `u` | frame:polarity | `joins.md#negation-u` | List reach: a list join denies only its items, so it nests in its list term (rule 2) and does not pair. On `/v/` it denies the verb (`verb-and-stance-joins.md#vp-clause-forms`); on `/th/` the stance words right before it, so it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`, `verb-and-stance-joins.md#stance-join-reach`). A standalone `/th/` join (`thul`, `thum`, `thur`) has no stance words right before it and says how to take the whole claim, so it pairs (`verb-and-stance-joins.md#standalone-stance-joins`). A standalone `/th/` join of any other series (`thal`, `thol`, `thual`, `ther`, …) is a `stance` frame under `joinSeries:S:standalone` (`S` its series), whatever its row above says of the series; it leaves the claim untouched, so the program reads it as a standalone note, as it reads `thul`. Under a question a standalone `-r` join of any series (`yel thar …`, `yel thuar …`) is a fill-ask for the grounds (`questions.md#fill-ask`): a blank, with no frame, read as an adverb detail under its series' key before that series' row, since "Every vowel takes `-r` there" (`verb-and-stance-joins.md#standalone-stance-joins`). A `zul` fence with no items and a shared kind is `u:kind`. Two `u` lists in one clause: every pairing denied, `neg(T[a][b])` (D9) |
-| joinSeries | `u:kind` | frame:binder | `universals-domains.md#universals-domains-generics` | *No K*: a `zul` fence (any role level) with no items and the kind on shared `/ɡ/`, "the same shape with `u`" as *every K* (`zul gogozel vehohel.`; with no verb, *there is no K*: `zul godozel vuzuvem.`). The fence binds as `ua` does and hosts its list; the `u` denial is the frame's `inner` (a `joinSeries:u` polarity frame on the same word), not a frame on the list term. Its shared word is `shared:kind` |
-| joinSeries | `ua` | frame:binder | `joins.md#everything-ua` | *Every K* / *everything but X* (`universals-domains.md#universals-domains-generics`); reaches from where it stands to the end of its sentence. On `/th/` after stance words (`thual`, *every ground but these*), it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`) |
-| joinSeries | `uo` | frame:binder | `rank-joins.md#invert-u-stacks` | Ranked counterpart of `ua`; frame by default. On `/th/` after stance words, it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`) |
-| joinSeries | `e` | structure | `joins.md#choice-e` | A list term, choice |
-| joinSeries | `ae` | structure | `set-joins.md#set-joins-with-one-item-or-none` | A list term |
-| joinSeries | `oe` | structure | `rank-joins.md#rank-joins` | A list term; with a shared scale a tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17) |
-| joinSeries | `ue` | frame:polarity | `rank-joins.md#invert-u-stacks` | List reach, as `u`; frame by default. Row 2 on each item; nothing for the outside item (D7). With no verb, a fragment |
-| anaphor | `content` | link | `pronouns.md#resume-r` | Whole-stem resume |
-| anaphor | `number` | link | `pronouns.md#resume-r` | A number resumed with `-r` |
-| anaphor | `role` | link | `pronouns.md#resume-r` | Resume by role compound |
-| anaphor | `pointer` | link | `pronouns.md#role-pointers` |  |
-| anaphor | `tag` | link | `tag-pronouns.md#naming-with-a-tag` | A bound tag names each member in turn (`universals-domains.md#bound-tags`) |
-| anaphor | `topic` | link | `topic.md#topic-pronoun` |  |
-| anaphor | `landmark` | link | `hooked-joins.md#hooked-joins` | A hooked join's landmark pointing back |
-| ask | `yesNo` | frame:force | `questions.md#question` | `AskRecord`: the question type is a `value` of the force frame |
-| ask | `fillAsk` | frame:force | `questions.md#fill-ask` | The blank is a `blank` term, which carries its join word's `values`: the `series` that says what it asks for (`fill-ask-roles.md#fill-ask-arity`), its `ending`, a hooked join's `hook` and a plural `x`; a digitless number blank (`drar`) carries its `number` and `marker` instead of a `series`; the fill job binds each `blank` term; `follows` / `couldBe` answer `beyond` |
-| ask | `rhetorical` | frame:force | `more-turn-words.md#rhetorical` |  |
-| ask | `none` | structure | `questions.md#question` | Not a question |
-| answer | `answer` | link | `questions.md#fill-ask` | A reply filling a blank |
-| shared | `distribute` | link | `list-structure.md#a-word-for-the-whole-list` | SHARED describes each member. A hook right after a noun list's join word ("is SHARED, like an adjective there: it belongs to every item") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details; the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member |
-| shared | `collective` | link | `collectives.md#verbs-v` | The list acts as one. On a `/ɡ/` adjective, the list as one, `isa(ls(..), K)`; no member facts |
-| shared | `scale` | link | `list-structure.md#a-word-for-the-whole-list` | A shared scale word after the join; one item before `o`: the superlative, `most(S, A)`, or with an ordinal on `/w/` a place, `place(S, A, N)` (D22) |
-| shared | `equative` | link | `list-structure.md#a-word-for-the-whole-list` | A tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17) |
-| shared | `kind` | link | `universals-domains.md#universals-domains-generics` | The kind after a `ua` / `uo` fence, or after a *no K* `zul` fence (`joinSeries:u:kind`) |
-| shared | `ordinary` | link | `list-structure.md#a-word-for-the-whole-list` |  |
-| ending | `l` | label | `phonology.md#word-edges` | |
-| ending | `m` | label | `word-endings.md#abstract-m` | |
-| ending | `n` | label | `proper-names.md#name-instance--ln` | Named reference; the term's `named` |
-| ending | `ln` | label | `proper-names.md#name-instance--ln` | One thing the name applies to. On `/x/` a topic word (`unit:linker`), introduced and resumed as an `-l` topic (`topic.md#topic`); on `/y/` a call (`edge:vocative`) to one bearer of the name (`speech-moves.md#vocative`) |
-| ending | `r` | link | `pronouns.md#resume-r` |  |
-| ending | `rl` | link | `dependents.md#dependent-clauses` | Stand-in for the dependent that follows |
-| ending | `rm` | link | `stand-in-vowels.md#stand-in` | |
-| ending | `rn` | link | `stand-in-roles.md#speech-act-verbs` | |
-| ending | `rth` | link | `stand-in-vowels.md#stand-in-back` | |
-| slot | `adj` | detail:adjective | `clause.md#adjectives-ɡ` | A `/ɡ/` on a noun: a detail of that term |
-| slot | `w` | detail:degree | `clause.md#adjective-detail-w` | A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending |
-| slot | `hosted` | structure | `clause.md#extra-nouns` | The hosted `/b/`: its host's landmark or content |
-| slot | `gl` | detail:adjective | `left-bound-adjectives.md#left-bound-adjectives` | |
-| slot | `asOf` | detail:time | `as-of.md#as-of` | |
-| slot | `likeness` | detail:likeness | `relations.md#likeness` | A `/w/` likeness pair before an adjective (`wewem bohahal gelazem` *as big as a house*): a detail of the adjective that hosts the `/b/` model. The graded adjective names the scale and claims only the match: `kd(K, w(likeness))`, so a denial of the plain adjective does not clash with it, and in the matcher a plain adjective never fits a graded one (*about as big as a house* never answers *is big*) |
-| slot | `grounds` | link | `evidentiality.md#evidence-clause` | `blarl`: the next sentence is the content of the frame it hosts on (see [links](#links)) |
-| slot | `boundJoin` | structure | `locative-relations.md#locative-relations` | A join as a `bl-` partner (`blal` *nobody*) |
-| slot | `newMember` | frame:binder | `joins.md#everything-ua` | **Added.** A `/z/`, `/d/` or plain `/b/` phrase that brings in a new member (decided 2026-11-17): a lone first-mention noun, concrete `-l` or abstract `-m` (`word-endings.md#concrete-l`, `#abstract-m`), a root or an `x` compound, a tag may name it, or a "new one" pointer in `-l` (`pronouns.md#a-new-one`; settled 2026-11-19, `joins.md#new-member-in-a-statement`: it stands for the noun it copies written out, and after a name it is a new thing the name applies to; `sameReadings` spells the frame's word as the antecedent's head written out), and its adjectives (a number among them, `numbers.md`) sit inside the phrase; an and-list of such nouns, fenced or not, scoped as one phrase at its position; a phrase whose join is the unspecified member `-r` (`zar`, `joins.md#unspecified-member-r-phrase`). A hook's landmark counts (*at a house*). Not a new member (decided 2026-11-17): a fill-ask blank, which asks (`questions.md#fill-ask`; the resolve stage's ask gaps, so two blanks make no pair), a measure phrase, an `-m` unit noun carrying a `/ɡ/` number, which gives an amount (`measures-and-percent.md#units`; a counted `-l` noun and an `-m` noun with no number keep the frame), and the phrases on either side of a titling `-n` hook, a name's wording (`proper-names.md#titled-phrases`). A role phrase of a verb-list item is one of that item's reading, in the item's own scope record; one every verb shares is the clause's. The frame keeps the phrase's first word and hosts its term (the role's, or the hook's landmark). An earlier clause-join member's frame reaches each later member (a binder reaches to the end of its sentence): the later member's reading holds it too, hosting the term the earlier member read, the same object. No construction id |
-| slot | `tag` | link | `tag-pronouns.md#naming-with-a-tag` | After a `zual` / `zuam` / `zul` fence it binds (`universals-domains.md#bound-tags`) |
-| slot | `listener` | link | `speech-moves.md#vocative` | Singular *you* (`zawan`, `awa` on `-n` in any role) to the call that settles who it is (see [links](#links)) |
-| slot | `addressees` | link | `collectives.md#addressing-several-people` | Plural *you* (`zawanx`, `awanx` in any role) to each call that names someone it covers (see [links](#links)) |
-| slot | `bar` | frame:bar | `bars.md#bars` | Inside the rank fence: covers only the ranking, so it nests (rule 2) and is never in a pair. A holder word right before a PLAN or WANT bar (`theyomalazun thalom`) is a holder frame in the bar frame's `inner`, with its host stance nested in it as after `uom`; no holder frame reaches the clause |
-| slot | `th` | frame:attitude | `feelings.md#speaker-attitude` | **Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, "Any feeling root works the same way", `feelings.md#speaker-attitude`) and speech manner (`speech-manner.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id yet: today it reads as `lexReading:ordinary` |
-| slot | `dependent` | structure | `dependents.md#dependent-clauses` | `Clause.dependent`: a nested reading in the stand-in's term |
-| edge | `vocative` | frame:call | `speech-moves.md#vocative` | Names the addressee (`party`); in the scope record, and commutes with every frame. The log gives each turn its `addressees` (`LogEntry`): its own calls, the frames on its utterance's first body; else its speaker's last call since anyone's goodbye; else, with two speakers, the other one (decision D16 of `solver-coverage.md`). A reading with only a call claims nothing |
-| edge | `interjection` | frame:attitude | `speech-moves.md#interjections-reactions` | A reaction |
-| edge | `polar` | link | `questions.md#polar-particle` | Replies to the yes / no question before it; a body after it is the answer |
-| edge | `force` | frame:force | `speech-moves.md#speech-act-statement-question-command` | On the turn's left edge, outside the body; firm / soft / for-now ending is a `value` (`firm-soft.md#firm-or-soft-act`); a stack's first word is the act (`more-turn-words.md#stacked-acts`) |
-| edge | `hook` | link | `hooks.md#discourse-hooks` | The left-edge hook; read as `hookJob:discourse`. A hook right after the act word is one too (`yal al …` = `al yal …`), and each opening hook gives its own link in text order, the first covering the second and the rest (`er al …`, `discourse-hooks.md#discourse-placements`) |
-| edge | `tone` | frame:attitude | `tone-marks.md#showing-your-tone` | Voice only, never the act. Reach by `tone.scope.*` (the resolve stage's `ToneRecord`): a word or span tone is a frame on that word's term, detail or frame (its `inner`); an island tone, on the island's reading; a free-standing tone at the start of its sentence (`ToneRecord.initial`), a whole-clause frame of the clause its first colored body word sits in, placed just before that word; a free-standing tone later in the sentence, a frame on each word it colors (up to the period or the next free-standing mark), with no clause reach. No word carries a tone: its frame's `words` is empty, and `values` hold `mark`, `names` and `scope` |
-| body | `sentence` | structure | `clause.md#who-acts-and-the-action` | A body and its punctuation |
-| body | `fragment` | structure | `spans.md#asides-th` | A body with no clause |
-| body | `topicMarker` | link | `topic.md#topic` | Sets the topic later pronouns follow; the `topic` link carries the marker's `root` (`ego`), `ending` and `gloss` (`glegol` MENTION, `glegon` NAME.MENTION; `spans-as-words.md#mention`) |
-| reading | `existence` | structure | `predication.md#existence` | A clause whose verb is `vuzuvem` |
-| reading | `shortReply` | structure | `fill-ask-jobs.md#short-replies` | A verbless body that is not a claim: it reaches back to the sentence before |
-| reading | `blankAnswer` | structure | `questions.md#fill-ask` | A verbless reply that fills the blank of the question before |
-| reading | `kind` | structure | `universals-domains.md#kind-reference` | A named `thing` term on the kind word naming the kind itself (`values.reading: "kind"`); no binder |
-| reading | `amountScale` | detail:degree | `vague-amounts.md` | frame-or-detail unclear; see report |
-| reading | `frequencyScale` | detail:degree | `comparative-arity.md#frequency-scale` | The scale a rank join ranks by, *how often*: a shared detail on the list term, never a restrictor on the clause |
-| reading | `covarying` | link | `comparative-arity.md#covarying` | Two clauses joined on `xoel` or `xuol`, each with exactly one digitless `gral`, `hral` or `bral` of its own: each number is its clause's scale (its `values.scale`: `amount`, `frequency`, `time`), and the `covarying` link on the reading around the join says the two scales move together (`direction` `same`, on `oe`) or apart (`opposite`, on `uo`), with `scales` in clause order. No claim of cause. A number with digits is an ordinary amount; a clause with two digitless numbers, or a third clause, gets no covarying reading |
-| reading | `bareQuestion` | frame:force | `questions.md#question` | No body: asks about what was just said |
-| reading | `greeting` | frame:force | `word-endings.md#greeting` | The named citation alone, in a turn with nothing on its left edge; a one-name reply after a statement word (`yal`, `yam`, `yar`), or one that answers a `zar` or `dar` blank or a range blank on `/z/` or `/d/` ends, is an answer (`questions.md#fill-ask`, `ranges.md#ranges`). The frame keeps the name and hosts the role's term. A bid on the citation (`alahexon.`, no `/y/`; `conversation-length.md#conversation-length`) sits on the left edge and is this frame too, hosting the name it greets with (the microphone named as the speaker term, the headphones as the listener term), as a plain greeting hosts its role's term; under `/y/` it is a call. Never pairs: a greeting turn holds no other frame |
-| reading | `verbFirstItem` | structure | `verb-and-stance-joins.md#vp-clause-forms` |  |
-| reading | `verbSharedNoun` | link | `verb-and-stance-joins.md#vp-clause-forms` | An argument or adverb shared by joined verbs |
-| reading | `fromTo` | detail:range | `ranges.md#ranges` |  |
-| reading | `feelingLandmark` | structure | `feelings.md#feeling-whose-stake` | The `bl-` is the urge's landmark, the `hosted` term of the feeling word's sake frame (`lexReading:sake`), not its `party` (`thewathumum blalazun.`, how-you-feel.md#urge-landmark) |
-| reading | `feelingStake` | structure | `feelings.md#feeling-whose-stake` | No frame of its own: the `bl-` is the `party` of the feeling word's sake frame (`lexReading:sake`), "the need is theirs, and the feeling is yours" |
-| word | `plural` | label | `plurality.md#associative` | On a verb it is collective (`collectives.md#verbs-v`) |
-| word | `hookedJoin` | detail:bound | `hooked-joins.md#hooked-joins` | "the hook now says which members count: the ones that stand in that relation to the landmark": the list term's `bound`, or the blank's detail |
-| word | `rangeMember` | detail:range | `ranges.md#ranges` | |
+A key's class, anchor and note are stated by a grammar row. A construction row's `reads.classKey` names the key, with its class in `reads.class`, its anchor in `classAnchor` where that is not the row's first cite, and its note in `classNote`; a frame key is a form of its family row (`forms`: key, reach, anchor and note). `CLASSES` ([`classes.ts`](../../src/interpret/classes.ts)) and `FRAME_KEYS` ([`scope.ts`](../../src/parse/scope.ts)) are filled from those rows, and a key no row states is an error at load. `npm run class-row -- KEY` prints a key's row with its grammar file and line; a type or a partial key (`joinSeries`, `overlay:clause_hinge`) lists every row under it.
 
 ## Links
 
@@ -746,7 +556,7 @@ An aside is self-contained: it inherits nothing from the outer sentence, and not
 5. **Pointers, not copies.** Every frame, detail, and term keeps its `LexWord`s, so a consumer can show the text, the gloss, and the position. Two frames have no word. A tone mark sits on the place it colors, and `ResolveInfo.tones` keeps its words. The denial `xun` puts on its next clause (rule 1) is that `xun` read again, and the clause list's join keeps the word.
 6. **Pronouns keep both ends.** A pronoun term holds the resolver's `AnaphorBind` and, when bound, its antecedent's term. The reader never binds one itself.
 7. **Numbers stay stems** in the reading; phase 2 adds their values for comparison.
-8. **No row is an unknown frame.** A construction the reader meets with no row in the [classification table](#classification-table) becomes an `unknown` frame and an `unread` entry.
+8. **No row is an unknown frame.** A construction the reader meets with no key in `CLASSES` (no grammar row states one; see [classification table](#classification-table)) becomes an `unknown` frame and an `unread` entry.
 9. **A short reply rebuilds the clause before** (`reading.shortReply`, `fill-ask-jobs.md#short-replies`; `read-reply.ts`). A verbless body the parser reads as a short reply, or a lone verb that fills a `var` blank, gets the clause of its [`sentenceBefore`](#discourse-slots) with its own words put in. **Carries:** the verb (a denial `vul` with it, so `yel zahelan vowurol vul.` then `har.` is *sometimes (she doesn't)*), the nouns, the claim's details and the frames of words inside the clause. **Does not carry:** `edge:` frames, any frame of a word on the earlier turn's edge (its act word, calls, polar words), and `/th/` words, except the one a lone `/w/` reply grades (below). **Replaces:** a verb, a noun in a filled role, a `/ɡ/` predicate, a restrictor (with its occasions), a blank's frame or detail (its filler takes its place, inside a dependent or a clause-join member too), and the binder of a replaced noun. With no blank, the reply applies to the last main clause of a join; a lone `/w/` reply whose host word sits in an earlier member applies to that member (`zazozon vowurol hadurom xam zalazun veruvol. welazem.` is *Azozon walks very hastily*). **A citation** tied to a `zar` or `dar` blank (`questions.md#fill-ask`), or to a range blank whose ends are `/z/` or `/d/` (`ranges.md#ranges`), is rebuilt the same way: its noun fills the blank's role, a range blank's being its ends' role (the span detail's `values.part`), never `z` by default, and a bare name keeps no greeting frame (`yel zazozon dar vayebel. ogozel.` fills `d` and carries `vayebel`; `yel zazozon aor zahelan varuyol. yal alazun.` fills `z` and carries `varuyol`). A fill-ask's asked restrictor (`yel har zahelan vowurol.`, `yel war guzemel zazozon.`) is its blank: besides the act word's force frame, the restrictor frame carries `values.ask` (the question type, `fillAsk`), which a restrictor *sometimes* (`zahelan vowurol har.`, a reply's `har`) never has. **A lone `vul`:** a body that is `vul` alone after a sentence with a verb is a short reply too: the rebuilt clause's verb becomes a `vul` list of it, with the reply's join and frames (`zazozon vowurol. vul.` is *Azozon doesn't*). A verb the clause already denies keeps its members and takes the reply's `vul` in place of its own (agreement, never a double denial: `zazozon vowurol vul. vul.`). After a verbless claim it denies the claim's one `/ɡ/` predicate the same way (`zodozer gelazem. vul.` is `zodozer gelazem gul.`; a carried `gul` takes the reply's `vul`). A joined verb or predicate is denied whole, as written with the denial after its join: the reply's `vul` closes the carried list as one more part (`zahelan vowurol veruvol val. vul.` is `zahelan vowurol veruvol val vul.`). With nothing before, it keeps its own reading, `vul()`. **Added** frames go first and cover every carried frame (`kind: "rule"` pairs). A lone `/w/` reply goes on the host `wReplyHost` (`enforce-structure.ts`) finds, as `/w/` words said before it: the blank it answers, the predicate adjective of a verbless claim, or the one `/ɡ/`, `/h/` or `/th/` word; after a chain of replies, it counts these in the clause the chain rebuilt from the sentence it starts at, each reply's part replacing or adding as above, in a clause join in its last member while the earlier members' words still count (`zazozon vowurol hadurom. zodozel. welazem.` grades `hadurom`, and `zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem.` grades `hadurom`). A `/th/` host's frame, with what it hosts, comes into the reply from the sentence that said it, and the `/w/` words go on that frame as on a call's (details, and frames as `inner`): `zazozon vowurol thebam. welazem.` grades `thebam`, while `yel zodozel gelazem thomam. welazem.` grades `gelazem` and `thomam` does not carry. Its degree word replaces the host's degree word (`very-and-slightly.md`) and a restrictor the host's restrictor; with no such word in the rebuilt clause, it covers the clause. Carried parts are the earlier reading's own objects; a nested reading or detail the reply changes is copied along the path to it, so the earlier reading stays as said. `Reading.people` keeps, for each person term, the reading it was said in. A kept body (a lone feeling or sake word, a citation that answers no `zar`, `dar` or noun range blank, a command with no command before it, a bare *can't* with nothing before, a lone clause join, a lone topic word, a reaction's hook and `/b/`) and a verbless claim are read as they stand.
 
 ## The log
@@ -883,7 +693,7 @@ The probe is the last describe block of `src/interpret/run.test.ts`. It builds a
 5. **Give a `verdict`** only to count framed matches (a host's own precedence). It never picks an order for an unsettled pair.
 6. **Give `accepts`** to refuse parts the host cannot act on yet; it never makes a command run that the loop holds `beyond`.
 7. **Set `window`** when the transcript grows long, and `switches` when a match may widen or infer.
-8. **Never walk the parse tree** for meaning. If a reading lacks what the host needs, the fix is a row in the [classification table](#classification-table), not a local walker; the same holds for every tool ([parse or reading](#parse-or-reading)). Replies are morph-gloss drafts that `reply.ts` spells and parses.
+8. **Never walk the parse tree** for meaning. If a reading lacks what the host needs, the fix is a classification row on a grammar row ([classification table](#classification-table)), not a local walker; the same holds for every tool ([parse or reading](#parse-or-reading)). Replies are morph-gloss drafts that `reply.ts` spells and parses.
 
 The wizard's engine is a host: `createGameHost` in `src/game/host.ts`. A call sets the addressee and wakes them, and a call that finds no one is refused, with or without a body. A command to someone other than the one called is refused (*A command goes to the one you called.*). A statement whose subject is the speaker runs that verb's handler.
 
@@ -891,7 +701,7 @@ The wizard's engine is a host: `createGameHost` in `src/game/host.ts`. A call se
 
 A tool that needs what a sentence says reads readings; a tool that needs how it is written reads the parse. Word order, spelling, brackets, construction ids and morph glosses are form. Roles, frames, what covers what, and what a pronoun or carried frame points to are meaning.
 
-**No tool walks the parse tree or the resolve records for meaning.** The [host](#writing-a-host) rule holds for every tool: when a reading lacks something a tool needs, the fix is a row in the [classification table](#classification-table) or a change to the reader, never a local walker.
+**No tool walks the parse tree or the resolve records for meaning.** The [host](#writing-a-host) rule holds for every tool: when a reading lacks something a tool needs, the fix is a classification row on a grammar row ([classification table](#classification-table)) or a change to the reader, never a local walker.
 
 | Tool | Reads |
 |------|-------|
@@ -1135,173 +945,6 @@ Decided 2026-11-13, on the grammar pages since unit S1 of `ageben-interpreter.md
 
 ## Construction ids
 
-Every id in `constructionRegistry()` maps to one key of the [classification table](#classification-table). Overlay ids (`overlay.<form>.<pos>`) map to `overlay:<kind>:<pos>`, or to the gloss override when one exists.
+Every id in `constructionRegistry()` maps to one key of the [classification table](#classification-table), stated on the id's grammar row: its `reads.classKey`, else its `idKey` (on a set row a template with `{member}`, filled for each member row). `constructionKey` ([`classes.ts`](../../src/interpret/classes.ts)) reads it through `rowIdKeys` ([`read-rows.ts`](../../src/interpret/read-rows.ts)). An overlay id (`overlay.<form>.<pos>`) takes its key from its inventory row: `overlay:<kind>:<pos>`, or the gloss override `overlay:<kind>:*:<gloss>` when `CLASSES` holds one. `classes.test.ts` checks that every registry id has a key `CLASSES` holds. `npm run class-row -- --ids KEY` prints a key's row with its ids under it.
 
-| Key | Construction ids |
-|-----|------------------|
-| `anaphor:content` | `resolve.content.bound`, `resolve.content.unbound` |
-| `anaphor:landmark` | `resolve.landmark.bound` |
-| `anaphor:number` | `resolve.number.bound` |
-| `anaphor:pointer` | `resolve.pointer.bound` |
-| `anaphor:role` | `resolve.role.bound`, `resolve.role.unbound` |
-| `anaphor:tag` | `resolve.tag.bound`, `resolve.tag.each` |
-| `anaphor:topic` | `resolve.topic.bound` |
-| `body:fragment` | `sentence.sentence.fragment` |
-| `body:sentence` | `sentence.document.sentence`, `sentence.document.Period`, `sentence.document.EOF`, `sentence.sentence.leftEdge`, `sentence.sentence.edgeBody`, `sentence.sentence.bodyClause`, `sentence.bodyClause.clause`, `sentence.clause.clauseItem`, `sentence.unit.unit`, `sentence.clauseItem.unit` |
-| `body:topicMarker` | `sentence.bodyClause.topicMarker` |
-| `edge:force` | `sentence.leftEdge.ForceEcho`, `sentence.leftEdge.ForceAnswer`, `sentence.leftEdge.ForceQuiz`, `sentence.leftEdge.ForceStack`, `sentence.leftEdge.Force`, `token.force`, `force.a`, `force.o`, `force.e`, `force.u`, `force.soft` |
-| `edge:hook` | `sentence.leftEdge.W`, `sentence.leftEdge.Hook`, `hook.ar`, `hook.er`, `hook.or`, `hook.ur`, `hook.al`, `hook.am`, `hook.el`, `hook.em`, `hook.ol`, `hook.om`, `hook.ul`, `hook.um`, `hook.aol`, `hook.aom`, `hook.ael`, `hook.aem` |
-| `edge:interjection` | `sentence.turnWord.Interjection`, `token.yInterjection` |
-| `edge:polar` | `sentence.leftEdge.Polar`, `token.polar`, `polar.starter`, `polar.fuller` |
-| `edge:tone` | `tone.mark.strong`, `tone.mark.strong2`, `tone.mark.unsure`, `tone.mark.unsure2`, `tone.mark.joking`, `tone.mark.joking2`, `tone.mark.contrast`, `tone.mark.contrast2`, `tone.mark.warm`, `tone.mark.warm2`, `tone.mark.stack`, `tone.scope.word`, `tone.scope.island`, `tone.scope.span`, `tone.scope.rest` |
-| `edge:vocative` | `sentence.leftEdge.turnWord`, `sentence.turnWord.Vocative`, `sentence.turnWord.gPackage`, `sentence.turnWord.glAdj`, `sentence.turnWord.W`, `token.yVocative` |
-| `ending:l` | `word.ending.l` |
-| `ending:ln` | `word.ending.ln` |
-| `ending:m` | `word.ending.m` |
-| `ending:n` | `sentence.npPackage.Citation`, `word.ending.n` |
-| `ending:r` | `word.ending.r` |
-| `ending:rl` | `word.ending.rl` |
-| `ending:rm` | `word.ending.rm` |
-| `ending:rn` | `word.ending.rn` |
-| `ending:rth` | `word.ending.rth` |
-| `hookJob:discourse` | `sentence.hookUnit.Hook` |
-| `hookJob:zone` | `sentence.hUnitRule.Held`, `sentence.hookUnit.zone` |
-| `joinSeries:a` | `join.a` |
-| `joinSeries:ae` | `join.ae` |
-| `joinSeries:ao` | `join.ao` |
-| `joinSeries:e` | `join.e` |
-| `joinSeries:o` | `join.o` |
-| `joinSeries:oe` | `join.oe` |
-| `joinSeries:u` | `join.u` |
-| `joinSeries:ua` | `join.ua` |
-| `joinSeries:ue` | `join.ue` |
-| `joinSeries:uo` | `join.uo` |
-| `lexReading:ability` | `word.reading.ability` |
-| `lexReading:greeting` | `token.greeting`, `word.reading.greeting` |
-| `lexReading:join` | `word.reading.join` |
-| `lexReading:joinRelation` | `token.joinRelationG`, `token.joinRelationH` |
-| `lexReading:listVerb` | `token.listVerb` |
-| `lexReading:number` | `word.reading.number` |
-| `lexReading:ordinary` | `token.content`, `token.citationFallback`, `word.reading.ordinary` |
-| `lexReading:restrictor` | `word.reading.restrictor`, `restrictor.onlyWhen`, `restrictor.always`, `restrictor.sometimes`, `restrictor.set`, `restrictor.ranked` |
-| `lexReading:sake` | `word.reading.sake`, `sake.stance.a`, `sake.stance.u`, `sake.stance.e`, `sake.stance.o`, `sake.ending.a.l`, `sake.ending.a.m`, `sake.ending.a.r`, `sake.ending.u.l`, `sake.ending.u.m`, `sake.ending.u.r`, `sake.ending.e.l`, `sake.ending.e.m`, `sake.ending.e.r`, `sake.ending.o.l`, `sake.ending.o.m`, `sake.ending.o.r`, `sake.emotion` |
-| `lexReading:sameRole` | `sentence.unit.sameRolePair`, `sentence.sameRolePair.Hook`, `sentence.sameRolePair.Blank`, `token.sameRole` |
-| `lexReading:standIn` | `token.standIn`, `word.reading.standIn`, `standIn.a`, `standIn.o`, `standIn.e`, `standIn.u` |
-| `lexReading:standInBack` | `word.reading.standInBack`, `standInBack.a`, `standInBack.o`, `standInBack.e`, `standInBack.u` |
-| `lexReading:standInNamed` | `word.reading.standInNamed` |
-| `lexReading:unknown` | `word.reading.unknown` |
-| `overlay:ability:h` | `token.clauseAdverb`, `overlay.odam.h` |
-| `overlay:ability:w` | `overlay.odam.w` |
-| `overlay:attempt:h` | `overlay.owal.h`, `overlay.owam.h`, `overlay.owar.h` |
-| `overlay:cause:th` | `overlay.ewom.th` |
-| `overlay:cause:w` | `overlay.ewom.w` |
-| `overlay:clause_hinge:*:after` | `overlay.alam.h`, `overlay.alam.g`, `overlay.alam.cite`, `overlay.alal.cite` |
-| `overlay:clause_hinge:*:as-of.bookmark` | `overlay.unom.h`, `overlay.unom.g`, `overlay.unom.w`, `overlay.unom.th`, `overlay.unor.h`, `overlay.unor.g`, `overlay.unor.w`, `overlay.unor.th` |
-| `overlay:clause_hinge:*:as-of.ledger` | `overlay.enam.h`, `overlay.enam.g`, `overlay.enam.w`, `overlay.enam.th`, `overlay.enar.h`, `overlay.enar.g`, `overlay.enar.w`, `overlay.enar.th` |
-| `overlay:clause_hinge:*:before` | `overlay.abam.h`, `overlay.abam.g`, `overlay.abam.cite`, `overlay.abal.cite` |
-| `overlay:clause_hinge:*:by` | `overlay.uvahum.h`, `overlay.uvahum.g` |
-| `overlay:clause_hinge:*:until` | `overlay.arum.h`, `overlay.arum.g` |
-| `overlay:clause_hinge:*:while` | `overlay.erom.h`, `overlay.erom.g`, `overlay.erom.cite`, `overlay.erol.cite` |
-| `overlay:clause_hinge:*:while.only` | `overlay.erol.h`, `overlay.erol.g` |
-| `overlay:clause_hinge:g` | `overlay.ohem.g`, `overlay.ohel.g`, `overlay.ewum.g`, `overlay.ahum.g`, `overlay.ebem.g`, `overlay.ebel.g`, `overlay.ezem.g`, `overlay.ovam.g`, `overlay.oval.g` |
-| `overlay:clause_hinge:h` | `overlay.ezem.h`, `overlay.ahom.h` |
-| `overlay:clause_hinge:th` | `overlay.ohem.th`, `overlay.ohel.th`, `overlay.ewum.th`, `overlay.ahum.th`, `overlay.ahul.th`, `overlay.ahur.th`, `overlay.ebem.th`, `overlay.ebel.th`, `overlay.ezem.th`, `overlay.ovam.th`, `overlay.oval.th` |
-| `overlay:decision:th` | `overlay.ogel.th`, `overlay.ogem.th`, `overlay.oger.th` |
-| `overlay:evidential:th` | `overlay.evum.th`, `overlay.evul.th`, `overlay.evur.th`, `overlay.ugem.th`, `overlay.ugel.th`, `overlay.uger.th`, `overlay.ubom.th`, `overlay.ubol.th`, `overlay.ubor.th`, `overlay.eyom.th`, `overlay.eyol.th`, `overlay.eyor.th`, `overlay.anam.th`, `overlay.anal.th`, `overlay.anar.th`, `overlay.ebam.th`, `overlay.ebal.th`, `overlay.ebar.th`, `overlay.abem.th`, `overlay.abel.th`, `overlay.aber.th` |
-| `overlay:evidential:w` | `overlay.evum.w`, `overlay.evul.w`, `overlay.evur.w`, `overlay.ugem.w`, `overlay.ugel.w`, `overlay.uger.w`, `overlay.ubom.w`, `overlay.ubol.w`, `overlay.ubor.w`, `overlay.eyom.w`, `overlay.eyol.w`, `overlay.eyor.w`, `overlay.anam.w`, `overlay.anal.w`, `overlay.anar.w`, `overlay.ebam.w`, `overlay.ebal.w`, `overlay.ebar.w`, `overlay.abem.w`, `overlay.abel.w`, `overlay.aber.w` |
-| `overlay:exchange:g` | `overlay.eham.g` |
-| `overlay:exchange:h` | `overlay.eham.h` |
-| `overlay:former_climate:h` | `overlay.elam.h` |
-| `overlay:former_climate:w` | `overlay.elam.w` |
-| `overlay:identity:g` | `overlay.orel.g` |
-| `overlay:join_relation:g` | `overlay.an.g`, `overlay.on.g`, `overlay.aon.g`, `overlay.un.g`, `overlay.uan.g`, `overlay.uon.g`, `overlay.en.g`, `overlay.aen.g`, `overlay.oen.g`, `overlay.uen.g` |
-| `overlay:join_relation:h` | `overlay.an.h`, `overlay.on.h`, `overlay.aon.h`, `overlay.un.h`, `overlay.uan.h`, `overlay.uon.h`, `overlay.en.h`, `overlay.aen.h`, `overlay.oen.h`, `overlay.uen.h` |
-| `overlay:likeness:cite` | `overlay.ewem.cite`, `overlay.ewel.cite` |
-| `overlay:likeness:g` | `overlay.ewem.g`, `overlay.ewel.g` |
-| `overlay:likeness:h` | `overlay.ewem.h`, `overlay.ewel.h` |
-| `overlay:likeness:w` | `overlay.ewem.w`, `overlay.ewel.w` |
-| `overlay:list_verb:v` | `overlay.an.v`, `overlay.on.v`, `overlay.aon.v`, `overlay.un.v`, `overlay.uan.v`, `overlay.uon.v`, `overlay.en.v`, `overlay.aen.v`, `overlay.oen.v`, `overlay.uen.v` |
-| `overlay:locative:g` | `overlay.edam.g`, `overlay.ohom.g`, `overlay.evam.g`, `overlay.egalom.g`, `overlay.erahom.g`, `overlay.avunam.g`, `overlay.uzurum.g` |
-| `overlay:locative:h` | `overlay.edam.h`, `overlay.ohom.h`, `overlay.evam.h`, `overlay.egalom.h`, `overlay.erahom.h`, `overlay.avunam.h`, `overlay.uzurum.h` |
-| `overlay:may:th` | `overlay.omam.th`, `overlay.omal.th`, `overlay.omar.th` |
-| `overlay:may:w` | `overlay.omam.w`, `overlay.omal.w`, `overlay.omar.w` |
-| `overlay:mention:g` | `overlay.egol.g`, `overlay.egon.g` |
-| `overlay:mirative:th` | `overlay.emem.th`, `overlay.emel.th`, `overlay.emer.th` |
-| `overlay:notional:th` | `overlay.eyum.th`, `overlay.eyur.th`, `overlay.eyul.th` |
-| `overlay:notional:w` | `overlay.eyum.w`, `overlay.eyur.w`, `overlay.eyul.w` |
-| `overlay:of_relation:g` | `overlay.obom.g`, `overlay.adam.g`, `overlay.ulom.g`, `overlay.aham.g`, `overlay.uvam.g`, `overlay.ehugom.g` |
-| `overlay:of_relation:h` | `overlay.obom.h`, `overlay.adam.h`, `overlay.ulom.h`, `overlay.aham.h`, `overlay.uvam.h`, `overlay.ehugom.h` |
-| `overlay:pairing:w` | `overlay.ubam.w` |
-| `overlay:phasal:h` | `overlay.avel.h`, `overlay.avem.h`, `overlay.aver.h`, `overlay.awul.h`, `overlay.awum.h`, `overlay.awur.h`, `overlay.uvul.h`, `overlay.uvum.h`, `overlay.uvur.h` |
-| `overlay:phasal:th` | `overlay.elol.th`, `overlay.elom.th`, `overlay.elor.th` |
-| `overlay:phasal:w` | `overlay.avel.w`, `overlay.avem.w`, `overlay.aver.w`, `overlay.awul.w`, `overlay.awum.w`, `overlay.awur.w`, `overlay.elol.w`, `overlay.elom.w`, `overlay.elor.w`, `overlay.uvul.w`, `overlay.uvum.w`, `overlay.uvur.w` |
-| `overlay:plan:th` | `overlay.agor.th`, `overlay.agom.th`, `overlay.agol.th` |
-| `overlay:proxy:g` | `overlay.anem.g` |
-| `overlay:proxy:h` | `overlay.anem.h` |
-| `overlay:residue:h` | `overlay.aram.h` |
-| `overlay:residue:w` | `overlay.aram.w` |
-| `overlay:sake:th` | `overlay.unam.th`, `overlay.uwam.th`, `overlay.urom.th`, `overlay.awem.th`, `overlay.ewam.th`, `overlay.odem.th`, `overlay.obam.th`, `overlay.owem.th`, `overlay.udam.th` |
-| `overlay:sake:w` | `overlay.unam.w`, `overlay.uwam.w`, `overlay.urom.w`, `overlay.awem.w`, `overlay.ewam.w`, `overlay.odem.w`, `overlay.obam.w`, `overlay.owem.w`, `overlay.udam.w` |
-| `overlay:stimulus:g` | `overlay.oyom.g` |
-| `overlay:unpicked:g` | `overlay.ohevem.g` |
-| `overlay:unpicked:w` | `overlay.ohevem.w` |
-| `overlay:want:th` | `overlay.alol.th`, `overlay.alom.th`, `overlay.alor.th` |
-| `reading:amountScale` | `reading.amountScale` |
-| `reading:bareQuestion` | `reading.bareQuestion` |
-| `reading:blankAnswer` | `reading.blankAnswer` |
-| `reading:covarying` | `reading.covarying` |
-| `reading:existence` | `reading.existence` |
-| `reading:feelingLandmark` | `reading.feelingLandmark` |
-| `reading:feelingStake` | `reading.feelingStake` |
-| `reading:frequencyScale` | `reading.frequencyScale` |
-| `reading:fromTo` | `reading.fromTo` |
-| `reading:greeting` | `reading.greeting` |
-| `reading:kind` | `reading.kind` |
-| `reading:shortReply` | `reading.shortReply` |
-| `reading:verbFirstItem` | `reading.verbFirstItem` |
-| `reading:verbSharedNoun` | `reading.verbSharedNoun` |
-| `shared:ordinary` | `sentence.npJoinClose.sharedAfterJoin` |
-| `shared:scale` | `sentence.npJoinClose.factor`, `sentence.sharedAfterJoin.scale` |
-| `slot:adj` | `sentence.hUnitRule.gPackage`, `sentence.npPackage.gPackage`, `sentence.gPackage.gPackage`, `sentence.sharedAfterJoin.gPackage` |
-| `slot:asOf` | `sentence.asOfWPair.W`, `sentence.asOfWPair.B`, `sentence.gPackage.asOfWPair` |
-| `slot:likeness` | `sentence.likenessWPair.W`, `sentence.likenessWPair.B`, `sentence.gPackage.likenessWPair` |
-| `slot:bar` | `sentence.zCoordPart.bar`, `sentence.dCoordPart.bar`, `sentence.bCoordPart.bar` |
-| `slot:boundJoin` | `sentence.hUnitRule.boundJoinTail`, `sentence.gPackage.boundJoinTail`, `sentence.boundJoinTail.B`, `sentence.boundJoinTail.JoinB` |
-| `slot:dependent` | `sentence.hUnitRule.Odo`, `sentence.npPackage.Odo` |
-| `slot:gl` | `word.gl` |
-| `slot:hosted` | `sentence.hUnitRule.B`, `sentence.hUnitRule.G`, `sentence.gPackage.G`, `sentence.gPackage.B`, `word.bl` |
-| `slot:tag` | `sentence.npCoordPart.groupTag`, `sentence.npPackage.tag` |
-| `slot:w` | `sentence.hUnitRule.W`, `sentence.gPackage.W` |
-| `unit:clauseCoord` | `sentence.clause.midJoin`, `sentence.clauseItem.standIn`, `sentence.bodyClause.crossJoin` |
-| `unit:gCoord` | `sentence.unit.gCoord`, `sentence.gCoord.gCoordPart`, `sentence.gCoordPart.gPackage` |
-| `unit:h` | `sentence.unit.hCoord`, `sentence.hCoord.hCoordPart`, `sentence.hCoordPart.hUnitRule`, `sentence.hCoordPart.lateBound`, `sentence.hUnitRule.H`, `sentence.sharedAfterJoin.hUnitRule` |
-| `unit:hook` | `sentence.unit.hookUnit`, `sentence.hookUnit.W`, `sentence.npCoordPart.itemHook`, `sentence.npCoordPart.itemHookBound` |
-| `unit:island` | `sentence.unit.islandUnit`, `sentence.islandUnit.IslandOpen`, `sentence.islandUnit.IslandClose`, `sentence.islandUnit.unit` |
-| `unit:linker` | `sentence.bodyClause.Linker`, `token.linker` |
-| `unit:np` | `sentence.unit.zCoord`, `sentence.unit.dCoord`, `sentence.unit.bCoord`, `sentence.zCoord.zCoordPart`, `sentence.dCoord.dCoordPart`, `sentence.bCoord.bCoordPart`, `sentence.zCoordPart.npConjunct`, `sentence.dCoordPart.npConjunct`, `sentence.bCoordPart.npConjunct`, `sentence.npPackage.Z`, `sentence.npPackage.D`, `sentence.npPackage.B` |
-| `unit:vp` | `sentence.unit.vpCoord`, `sentence.vpCoord.vpCoordPart`, `sentence.vpCoordPart.V`, `sentence.vpCoordPart.B`, `sentence.vpCoordPart.vpItemUnit`, `sentence.vpItemUnit.dCoord`, `sentence.vpItemUnit.bCoord`, `sentence.vpItemUnit.hCoord`, `sentence.vpItemUnit.hookUnit`, `sentence.vJoinClose.sharedAfterJoin` |
-| `word:hookedJoin` | `sentence.npJoinClose.joinLandmark`, `word.hookedJoin` |
-| `word:plural` | `word.plural.z`, `word.plural.d`, `word.plural.b`, `word.plural.y`, `word.plural.v`, `word.plural.g` |
-| `word:rangeMember` | `rangeMember.oer`, `rangeMember.uer`, `rangeMember.uar`, `rangeMember.uor`, `rangeMember.aor` |
-| `wordFamily:content` | `word.family.content` |
-| `wordFamily:foreign` | `word.family.foreign` |
-| `wordFamily:hook` | `token.hook`, `word.family.hook`, `hook.aor`, `hook.aer`, `hook.uer`, `hook.oel`, `hook.oem`, `hook.ual`, `hook.uam`, `hook.uol`, `hook.uom`, `hook.uel`, `hook.uem` |
-| `wordFamily:hookCompound` | `word.family.hookCompound` |
-| `wordFamily:joinMarker` | `sentence.zCoordPart.npJoinClose`, `sentence.zCoordPart.standaloneJoin`, `sentence.dCoordPart.npJoinClose`, `sentence.dCoordPart.standaloneJoin`, `sentence.bCoordPart.npJoinClose`, `sentence.bCoordPart.standaloneJoin`, `sentence.npJoinClose.JoinZ`, `sentence.npJoinClose.JoinD`, `sentence.npJoinClose.JoinB`, `sentence.npJoinClose.W`, `sentence.vpCoordPart.vJoinClose`, `sentence.vpCoordPart.standaloneJoin`, `sentence.vJoinClose.W`, `sentence.vJoinClose.JoinV`, `sentence.gCoordPart.gJoinClose`, `sentence.gCoordPart.standaloneJoin`, `sentence.gJoinClose.W`, `sentence.gJoinClose.JoinG`, `sentence.hCoordPart.hJoinClose`, `sentence.hCoordPart.standaloneJoin`, `sentence.hJoinClose.JoinH`, `token.join`, `word.family.joinMarker`, `join.plural` |
-| `wordFamily:number` | `word.family.number`, `number.marker.scalarPos`, `number.marker.scalarNeg`, `number.marker.ordinalFwd`, `number.marker.ordinalEnd`, `number.marker.label`, `number.marker.negativeLabel`, `number.marker.errorBound`, `number.digitless`, `number.exponent`, `number.exp.landmark`, `number.exp.bareOom`, `number.exp.zero`, `number.exp.hyperbole`, `number.exp.shortfall`, `number.percent`, `number.decimal`, `number.groups`, `number.code`, `number.calendar`, `number.writingMark.~`, `number.writingMark.@`, `number.writingMark.=`, `number.pos.v`, `number.pos.h`, `number.pos.th`, `number.pos.y`, `number.pos.x` |
-| `wordFamily:say` | `word.family.say` |
-| `wordFamily:tag` | `token.tagAssign`, `word.family.tag` |
-| `wordFamily:writingSpan` | `sentence.npPackage.WritingSpan`, `token.writingSpanSlot`, `token.writingSpan`, `word.family.writingSpan`, `span.mark.^@`, `span.mark.@`, `span.mark.~` |
-| `wordFamily:x` | `word.family.x` |
-| `xFamily:ability` | `word.xFamily.ability`, `role.ability` |
-| `xFamily:compound` | `word.xFamily.compound` |
-| `xFamily:holder` | `word.xFamily.holder` |
-| `xFamily:hookPrefix` | `word.xFamily.hookPrefix` |
-| `xFamily:lateral` | `word.xFamily.lateral` |
-| `xFamily:numeric` | `word.xFamily.numeric` |
-| `xFamily:pointer` | `word.xFamily.pointer`, `pointer.scope.u`, `pointer.part.z`, `pointer.part.d`, `pointer.part.b`, `pointer.part.h`, `pointer.part.g`, `pointer.part.th`, `pointer.part.w`, `pointer.part.y`, `pointer.part.x`, `pointer.part.v`, `pointer.vowel.e`, `pointer.vowel.a`, `pointer.vowel.o`, `pointer.vowel.u`, `pointer.new`, `pointer.share` |
-| `xFamily:role` | `word.xFamily.role`, `role.part.z`, `role.part.d`, `role.part.b`, `role.part.h`, `role.part.g`, `role.part.th`, `role.part.w`, `role.part.y`, `role.part.x`, `role.scope.a`, `role.scope.e`, `role.scope.o`, `role.scope.u`, `role.scope.ae`, `role.scope.ao`, `role.scope.oe`, `role.scope.ua`, `role.scope.ue`, `role.scope.uo`, `role.instance`, `role.actingAs` |
-| `xFamily:sake` | `word.xFamily.sake` |
-| `xFamily:scope` | `word.xFamily.scope`, `scope.vowel.a`, `scope.vowel.e`, `scope.vowel.o`, `scope.vowel.u`, `scope.vowel.ae`, `scope.vowel.ao`, `scope.vowel.oe`, `scope.vowel.ua`, `scope.vowel.ue`, `scope.vowel.uo` |
-
-Keys with no construction id (the reader still switches on them): `unit:predicate`, `unit:writingSpan`, the `hookJob` keys, `lexReading:overlay`, `lexReading:mention`, the `ask`, `answer`, and most `shared` keys, `slot:grounds`, `slot:listener`, `slot:addressees`.
+Some keys have no construction id, and the reader still switches on them. `npm run class-row -- --ids TYPE` (such as `unit` or `slot`) lists every key of a type with its ids, and prints `ids: (none)` under a key with none.

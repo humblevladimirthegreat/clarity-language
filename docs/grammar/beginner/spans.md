@@ -7,11 +7,11 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #spans: 2 grammar row cites (src/grammar/)
-- #writing: 4 construction homes, 2 interpreter rows, 2 interpreter classes, 1 frame key, 8 grammar row cites (src/grammar/)
+- #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 11 grammar row cites (src/grammar/)
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 9 grammar row cites (src/grammar/)
-- #loans: 1 construction home, 1 interpreter row, 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #loans: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
 - #y-spans: 1 rejection, 1 grammar row cite (src/grammar/)
-- #asides-th: 1 construction home, 1 interpreter row, 1 interpreter class, 7 boundary cells, 7 discourse slot cells, 6 grammar row cites (src/grammar/)
+- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 7 discourse slot cells, 6 grammar row cites (src/grammar/)
 - #pos: 1 rejection, 5 canonical choices, 7 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
@@ -25,7 +25,13 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." Cue: `[…]` like quote marks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 7 (src/grammar/spans/core.ts)
+rows: 9 (src/grammar/spans/core.ts)
+family quote | seat body | order text | forms unit:writingSpan/nested
+  in a short reply: carried
+  boundary: outerFrames
+family unknown | seat body | order text | forms lexReading:unknown/nested
+  in a short reply: carried
+  boundary: outerFrames
 row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan

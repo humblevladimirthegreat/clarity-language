@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { grammar as discourseHooks } from "./hooks/discourse.js";
-import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, rowSite, sideRefs, sideSeam, sideString } from "./expand.js";
+import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, firstSolve, rowSite, sideRefs, sideSeam, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
@@ -88,6 +88,14 @@ describe("set rows", () => {
     assert.ok(rows.every((r) => r.memberId === undefined && !r.id.startsWith("hook")));
   });
 
+  it("fills a set row's idKey for each member row, as its memberId is", () => {
+    const reads = { class: "link", edge: "edge:hook", job: "fromMember" as const };
+    const rows = expandRows([{ ...setRow, reads, idKey: "hookJob:{member}" }]);
+    assert.equal(rows.find((r) => r.id === "hook.al")?.idKey, "hookJob:al");
+    assert.ok(rows.every((r) => r.idKey === `hookJob:${r.id.slice("hook.".length)}`));
+    assert.equal(expandRows([{ ...setRow, eachMember: undefined, idKey: "unit:hook" }])[0]!.idKey, "unit:hook");
+  });
+
   it("fails on a set row with no set to expand", () => {
     assert.throws(() => expandRows([{ ...setRow, slots: [{ set: "closed.discourseHook", root: "al" }] }]), /no slot names a set/);
     assert.throws(() => expandRows([{ ...setRow, slots: undefined }]), /no slot names a set/);
@@ -133,6 +141,17 @@ describe("row shapes", () => {
     assert.deepEqual(citesOf(undefined), []);
     assert.deepEqual(citesOf(cite), [cite]);
     assert.deepEqual(citesOf([cite, { anchor: "fixture.md#other" }]), [cite, { anchor: "fixture.md#other" }]);
+  });
+
+  it("reads a solve field or a list of them as a list, and the solver reads the first", () => {
+    const kept = { takes: ["x"], rules: [], noRule: true as const };
+    const fn = { fn: "excepted", takes: ["x"] };
+    assert.deepEqual(solvesOf({}), []);
+    assert.deepEqual(solvesOf({ solve: kept }), [kept]);
+    assert.deepEqual(solvesOf({ solve: [fn, kept] }), [fn, kept]);
+    assert.equal(firstSolve({ solve: [fn, kept] }), fn);
+    assert.equal(firstSolve({ solve: kept }), kept);
+    assert.equal(firstSolve({}), undefined);
   });
 
   it("places a row at its first cite, else at its decision", () => {

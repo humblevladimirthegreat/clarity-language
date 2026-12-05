@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
-- #notional-as-if-framing: 1 overlay row, 1 interpreter row, 1 interpreter class, 1 frame key, 4 discourse slot cells, 1 canonical choice, 10 grammar row cites (src/grammar/)
+- #notional-as-if-framing: 1 overlay row, 1 interpreter class, 1 frame key, 4 discourse slot cells, 1 canonical choice, 10 grammar row cites (src/grammar/)
 - #follow-up-endings-notional: 2 overlay rows, 1 pair-table rule, 2 discourse slot cells, 1 canonical choice, 6 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
@@ -77,6 +77,7 @@ form theyul = NOTIONAL-rehearse | no job | set overlay.notional
 row overlay.notional.th | word | allowed | each member of overlay.notional
   slot: th {overlay.notional}
   reads: frame:notional | family notional | reach clause | key overlay:notional:th
+  solve: fn wrapOf
   also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one
   accept: zahelan th{member} vozuyel.
   reject: zazozon vowurol uom th{member}. (zoneKind)

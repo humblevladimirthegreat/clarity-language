@@ -16,12 +16,12 @@ export const grammar = {
       members: [{ id: "feeling", feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" }],
       // The six forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
-        { key: "lexReading:sake", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped" },
+        { key: "lexReading:sake", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped", note: "Met, unmet, motive, prescription. On `/th/` it is about the whole claim (`for-a-sake.md#whose-stake`); on `/ɡ/` it nests under its noun. A `bl-` is whose stake (`party`). Feeling words read here too (`how-you-feel.md#feeling-word`); after one whose urge moves you relative to someone (`e`, `o`, `u`), the `bl-` is the urge's landmark (`hosted`, `reading:feelingLandmark`)" },
         { key: "lexReading:sake:g", reach: "noun", anchor: "for-a-sake.md#whose-stake" },
-        { key: "xFamily:sake", reach: "clause", anchor: "sakes.md#word-shape" },
+        { key: "xFamily:sake", reach: "clause", anchor: "sakes.md#word-shape", note: "The sake seam; read as `lexReading:sake`" },
         { key: "overlay:sake:th", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped" },
-        { key: "overlay:sake:w", reach: "adjective", anchor: "sakes.md#personal-possession" },
-        { key: "overlay:stimulus:g", reach: "noun", anchor: "sakes.md#personal-possession" },
+        { key: "overlay:sake:w", reach: "adjective", anchor: "sakes.md#personal-possession", note: "adjective reach" },
+        { key: "overlay:stimulus:g", reach: "noun", anchor: "sakes.md#personal-possession", note: "a sake about a noun you do not possess; nests under its noun" },
       ],
       boundaryColumn: "outerFrames",
       // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`).
@@ -103,6 +103,16 @@ export const grammar = {
       taughtAt: "sakes.md#met",
       slots: [{ letters: ["th"], set: "overlay.sake" }],
       reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
+      solve: {
+        fn: "motiveRow",
+        table: {
+          row: 58,
+          title: "A motive word on a clause, alone or under a holder",
+          keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, `a` or `u`",
+          anchors: "`for-a-sake.md#sake-preference`, `for-a-sake.md#whose-stake`, `holder.md#holder-plans-and-motives`",
+          program: "Alone: row 1 and `holds(sake(T, Who, S, V, E)) :- on(Id).`, `T` the claim's term, the root, stance vowel and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethom.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,\"o\",m)`). Under a holder's plain view, stated with a seam channel or carried: *Holders* row 1 and `holds(view(H, sake(T, Who, S, V, E))) :- on(Id).`, `Who` the party, else `H`, never `holds(T)`; the seam channel stays `via` data. Prescription (`the`), `hual` after the motive word, a sake word in a list or with details, MAY or a hinge beside it, MAY as the seam word, a say word, your own channel, a list claim, and a motive word with no claim (`thawethum blawan.`) stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "sakes.md#word-shape", quote: "The same word goes in two places." },
@@ -118,9 +128,20 @@ export const grammar = {
     // also write the `e` and `o` stances (the stances file's) and `emotion` (how-you-feel.md) ----
     {
       id: "sake.stance.a",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "met tha",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.a" }],
+      solve: {
+        fn: "sakeRow",
+        table: {
+          row: 48,
+          title: "A sake word on a noun: how that belonging stands toward a sake, and whose stake it is",
+          keys: "`lexReading:sake:g` (a sake word on `/ɡ/` as the only predicate)",
+          anchors: "`sakes.md#met`, `for-a-sake.md#whose-stake`",
+          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, a, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
+        },
+      },
       status: "allowed",
       cite: { anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." },
       accept: ["zohahal guwatham.", "zazozon vezuyol thuwatham."],
@@ -129,6 +150,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.a.m",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -m",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.m" }],
@@ -143,6 +165,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.a.l",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -l",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.l" }],
@@ -154,6 +177,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.a.r",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.r" }],
@@ -165,6 +189,7 @@ export const grammar = {
     },
     {
       id: "sake.stance.u",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet thu",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.u" }],
@@ -175,6 +200,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.u.l",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -l",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.l" }],
@@ -189,6 +215,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.u.m",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -m",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.m" }],
@@ -203,6 +230,7 @@ export const grammar = {
     },
     {
       id: "sake.ending.u.r",
+      idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -r",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.r" }],

@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #naming-with-a-tag: 5 construction homes, 6 rejections, 3 interpreter rows, 3 interpreter classes, 32 grammar row cites (src/grammar/)
+- #naming-with-a-tag: 5 construction homes, 6 rejections, 3 interpreter classes, 32 grammar row cites (src/grammar/)
 - #tag-pairs: 2 rejections, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tag-pronouns.md
 -->
@@ -39,6 +39,7 @@ row token.tagAssign | placement | allowed
 row sentence.npPackage.tag | placement | allowed
   template: [clause] phrase:z|d|b tag:z|d|b
   reads: link | key slot:tag
+  solve: takes slot:tag | no rule of its own
   also cites: tag-pronouns.md#naming-with-a-tag
   accept: zodozel zwal vowurol.
 row sentence.npCoordPart.groupTag | placement | allowed
@@ -94,7 +95,6 @@ row reserved.tagEnding | word | open | rejects tagEnding
   reject: zwal vowurol. zwarl veruvol.
 row tagPlural | word | open | rejects tagPlural
   slot: -l|m
-  predicate: enforceTag (kept as code)
   note: A share is a part, not a group; a group is tagged through its plural phrase.
   advice: Tag the plural phrase (`zodozelx zwal`).
   also cites: tag-pronouns.md#naming-with-a-tag

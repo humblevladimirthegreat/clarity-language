@@ -9,7 +9,7 @@ Sections named by data:
 - #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
 - #continue-x: 1 canonical choice
 - #past-a-period: 6 discourse slot cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter row, 1 interpreter class, 3 discourse slot cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -161,6 +161,7 @@ row sentence.bodyClause.Linker | placement | allowed
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
+  solve: fn talkRules
   also cites: speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
 -->

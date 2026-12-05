@@ -15,7 +15,7 @@ export const grammar = {
       shape: "word",
       summary: "-x on /z/",
       slots: [{ letters: ["z"] }],
-      reads: { class: "label", classKey: "word:plural" },
+      reads: { class: "label", classKey: "word:plural", classNote: "On a verb it is collective (`collectives.md#verbs-v`)" },
       status: "allowed",
       cite: [
         { anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." },
@@ -109,7 +109,21 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } },
       at: ["afterListJoin"],
       predicate: "classifySharedRole",
-      reads: { class: "link", classKey: "shared:collective" },
+      reads: {
+        class: "link",
+        classKey: "shared:collective",
+        classNote: "The list acts as one. On a `/ɡ/` adjective, the list as one, `isa(ls(..), K)`; no member facts",
+      },
+      solve: {
+        fn: "Translator.asOne",
+        table: {
+          row: 29,
+          title: "Collective SHARED adjective (R4c-7)",
+          keys: "`shared:collective` (link)",
+          anchors: "`collectives.md#adjectives-g`",
+          program: "`holds(isa(ls(Id, z), K)) :- on(Id).` (`zobonol zadorol zal garolemx.`): the list as one unit, with no `member` facts and no `isa` per member, as row 11 for a collective verb",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "collectives.md#verbs-v", quote: "Noun `-x` says who is in the group, and verb `-x` says they did it as one act." },
@@ -127,7 +141,11 @@ export const grammar = {
       shape: "predicate",
       slots: [{ set: "closed.pronoun", root: "awan" }],
       predicate: "buildHeadTerm",
-      reads: { class: "link", classKey: "slot:addressees" },
+      reads: {
+        class: "link",
+        classKey: "slot:addressees",
+        classNote: "Plural *you* (`zawanx`, `awanx` in any role) to each call that names someone it covers (see [links](#links))",
+      },
       status: "allowed",
       cite: [
         { anchor: "collectives.md#addressing-several-people", quote: "Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses." },
@@ -187,12 +205,13 @@ export const grammar = {
       reject: ["zazozon thomamx vowurol."],
     },
     {
-      // The code tests the token branch (`yInterjection`, classifyTokenBranch), not the ending; no field names a branch.
+      // `-x` on a `/y/` interjection (`-l` / `-m`); the site (`enforceWord`) runs this row after `joinPlural` and
+      // `numberPlural`, which raise first on a plural `/y/` join or number word; a `/y/` writing span takes no `-x`.
       id: "pluralInterjection",
       shape: "word",
       rejection: "pluralInterjection",
-      predicate: "enforceWord",
-      slots: [{ letters: ["y"], endings: ["l", "m"] }],
+      slots: [{ letters: ["y"], endings: ["l", "m"], plural: true }],
+      slotsList: "rejected",
       status: "open",
       note: "An interjection addresses no one.",
       advice: "Turn the kind into a title in `-n` and call it (`yogozenx`).",

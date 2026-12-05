@@ -22,11 +22,11 @@ export const grammar = {
         { id: "although", anchor: "dependents.md#hinges" },
       ],
       forms: [
-        { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if" },
-        { key: "overlay:clause_hinge:g", reach: "noun", anchor: "causation.md#if" },
-        { key: "overlay:clause_hinge:h", reach: "clause", anchor: "dependents.md#hinges" },
-        { key: "overlay:cause:th", reach: "clause", anchor: "cause.md#mechanism" },
-        { key: "overlay:cause:w", reach: "adjective", anchor: "cause.md#mechanism" },
+        { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if", note: "Stacked hinge: a `/th/` hinge-family word (`clause_hinge:th`, `cause:th`) with no `/b/`, right before a `/th/` hinge that has one, shares that `/b/`: the same `hosted` term, and its own `grounds` link when the `/b/` is the next sentence. The pages state *only because* `thebem thahum` (`because-and-iff.md#choosing-a-hinge`), *even if* `thezem thohem` (`because-and-iff.md#unless-and-even-if`), and CAUSE `thewom` before a hinge (`cause.md#mechanism`)" },
+        { key: "overlay:clause_hinge:g", reach: "noun", anchor: "causation.md#if", note: "on a noun; frame by default. Stacks the same way among one noun's details, *depends on* `gebem gahum` (`because-and-iff.md#choosing-a-hinge`): a hinge detail with no `/b/`, right before one that has one, shares its `hosted` term (`/ɡ/` takes no `blarl`)" },
+        { key: "overlay:clause_hinge:h", reach: "clause", anchor: "dependents.md#hinges", note: "whereas, so … that; frame by default" },
+        { key: "overlay:cause:th", reach: "clause", anchor: "cause.md#mechanism", note: "Right before a hinge with a `/b/`, shares it (the stacked hinge, the `clause_hinge:th` row)" },
+        { key: "overlay:cause:w", reach: "adjective", anchor: "cause.md#mechanism", note: "adjective reach; frame by default" },
       ],
       boundaryColumn: "outerFrames",
       // The `/th/` hinges drop from a short reply (read-reply.ts `carries`); the `/h/` and `/ɡ/` forms would carry.

@@ -70,7 +70,7 @@ export const grammar = {
       id: "overlay.enam.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "enam" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
         { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },
@@ -175,7 +175,7 @@ export const grammar = {
       id: "overlay.unom.h",
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "unom" }],
-      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
+      reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "Use **`hunom`** when the moment is only a placeholder you are not claiming." },
       accept: ["zazozon hunom bl_#22,7 vehohel al bohahal."],
@@ -271,16 +271,16 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- the as-of rejections (no hand entry; each test stays code under its predicate, run-state R5, Fields) ----
-    // `enforceAsOfWord` (enforce-binding.ts), called for an `hUnit`, a `gPackage` word and the `/w/` pair
-    // (enforce-structure.ts): an as-of word ending `-m` needs its hosted or paired `/b/`. The slot is the hinge set
-    // with `-m`; `isAsOfOverlay` (classify.ts, gloss `as-of.*`) picks out the as-of words.
+    // ---- the as-of rejections (no hand entry) ----
+    // An as-of word (`ena` or `uno` on a clause hinge) ending `-m` needs its hosted or paired `/b/` right after it.
+    // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, a `gPackage` word and the
+    // `/w/` pair.
     {
       id: "asOfIntroduceBound",
-      shape: "predicate",
+      shape: "partner",
       rejection: "asOfIntroduceBound",
-      predicate: "enforceAsOfWord",
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", endings: ["m"] }],
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["m"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["m"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       message: "an as-of word introduces its bound with a /b/ word",
       cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
@@ -293,14 +293,14 @@ export const grammar = {
         { text: "zazozon thenam thomam vudurul.", rejection: "asOfIntroduceBound" },
       ],
     },
-    // The same function: an as-of word ending `-r` takes no `/b/`. Whether an earlier clause set the snapshot is not
+    // An as-of word ending `-r` takes no `/b/`. Whether an earlier clause set the snapshot is not
     // checked (run-state R5, Differences D4).
     {
       id: "asOfResumeBound",
-      shape: "predicate",
+      shape: "partner",
       rejection: "asOfResumeBound",
-      predicate: "enforceAsOfWord",
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", endings: ["r"] }],
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["r"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["r"] }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: {} },
       status: "allowed",
       message: "an as-of resume (-r) takes no /b/",
       cite: [

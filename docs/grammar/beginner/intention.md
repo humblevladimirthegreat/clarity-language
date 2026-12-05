@@ -4,7 +4,7 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #plan: 1 rejection, 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 1 pair-table rule, 6 grammar row cites (src/grammar/)
+- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 6 grammar row cites (src/grammar/)
 - #plan-predict: 1 canonical choice
 - #endings-how-much-of-the-plan-is-worked-out: 3 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
@@ -29,6 +29,7 @@ family intention | seat body | order text | forms overlay:plan:th/clause, overla
 row overlay.plan.th | word | allowed | each member of overlay.plan
   slot: th {overlay.plan}
   reads: frame:intention | family intention | reach clause | key overlay:plan:th
+  solve: fn wrapOf
   also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes
   accept: zuwen th{member} vowurol.
 row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot

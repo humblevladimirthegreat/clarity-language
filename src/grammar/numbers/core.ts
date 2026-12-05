@@ -12,7 +12,21 @@ export const grammar = {
       shape: "word",
       summary: "number word",
       slots: [{}],
-      reads: { class: "structure", classKey: "wordFamily:number" },
+      reads: {
+        class: "structure",
+        classKey: "wordFamily:number",
+        classNote: "Read by `lexReading:number`; markers and endings are the term's `values`: a `number` term keeps its marker and digits in `stem` and its ending in `values.ending` (`-l` exact, `-m` about, `-n` named; `number-markers.md#number-endings`), the written mark `~` / `@` being that ending; a number detail keeps both in `values` (`number`, `ending`)",
+      },
+      solve: {
+        fn: "Translator.finish",
+        table: {
+          row: 13,
+          title: "Numbers",
+          keys: "`wordFamily:number`, `lexReading:number`",
+          anchors: "`numbers.md#counts`",
+          program: "`count(nm(Id, P), V)`; `less(V1, V2)` or `same(V1, V2)` from `compareValues` for each pair of values; `within(V, R)` for each value and each stated range or ray (`ranges.md#ranges`, `open-ranges.md#rays`). A number word with no value gets no facts",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
@@ -27,6 +41,7 @@ export const grammar = {
     // field the parser reads; the slot names the parser set's member.
     {
       id: "number.marker.scalarPos",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "+ count",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
@@ -37,6 +52,7 @@ export const grammar = {
     },
     {
       id: "number.marker.ordinalFwd",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "# ordinal",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalFwd" }],
@@ -47,6 +63,7 @@ export const grammar = {
     },
     {
       id: "number.digitless",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number with no digits",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "digitless" }],
@@ -57,6 +74,7 @@ export const grammar = {
     },
     {
       id: "number.marker.label",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "_ label / digit string",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.label" }],
@@ -70,6 +88,7 @@ export const grammar = {
     },
     {
       id: "number.groups",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "more than one digit group",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "groups" }],
@@ -80,6 +99,7 @@ export const grammar = {
     },
     {
       id: "number.calendar",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "calendar ordinal (date)",
       reader: "A date: `_22,7` is day 22 of month 7 (22 July); a third field is the year (`_22,7,2026`).",
@@ -91,6 +111,7 @@ export const grammar = {
     },
     {
       id: "number.pos.h",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as adverb",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.h" }],
@@ -119,6 +140,7 @@ export const grammar = {
     // `reading:fromTo` is stated by `hookJob.fromTo` (hooks/in-clause.ts); this row carries no `reads.classKey`.
     {
       id: "reading.fromTo",
+      idKey: "reading:fromTo",
       shape: "word",
       summary: "ul + /b/ + oel + /b/: one from … to unit",
       slots: [{ kind: "hook", job: ["extraNoun"] }],

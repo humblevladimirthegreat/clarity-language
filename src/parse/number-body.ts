@@ -1,0 +1,90 @@
+// A number word's body as a slot's `body` (NumberBody, src/grammar/types.ts) picks it out: its marker, digits, tail,
+// groups and value, read off the stem the word grammar gives (`family.stem`, written forms).
+import type { NumberBody } from "../grammar/types.js";
+import { NUMBER_SYLLABLES } from "../tts/numbers.js";
+import type { LexWord, NumberStem } from "./types.js";
+
+/** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
+export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special"]);
+
+/** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
+const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
+
+/** A word's number marker, spelled, when it is a number with one. */
+export function bodyMarker(word: LexWord): string | undefined {
+  if (word.family.kind !== "number") return undefined;
+  const marker = word.family.stem.marker;
+  return SPOKEN_MARKER[marker] ?? marker;
+}
+
+/** The one plain-digit group of a stem (`#2`), else undefined: no exponent, decimal, percent or digitless exponent. */
+export function plainDigits(stem: NumberStem): number | undefined {
+  const only = stem.groups[0];
+  if (stem.groups.length !== 1 || stem.digitlessExp || !only || only.exponentDigits || only.exponentSign || only.decimal || only.percent) {
+    return undefined;
+  }
+  return /^\d+$/.test(only.mantissa ?? "") ? Number(only.mantissa) : undefined;
+}
+
+/**
+ * A digit group the parser folded into a hyperbole's digitless exponent (`-3e`, `+1.1e`), as the groups it was before;
+ * a `0` or `1` mantissa (`-1e`, `+0e`) is a special value of its own (word.peggy `foldDigitlessTail`).
+ */
+export function foldedDigits(stem: NumberStem): boolean {
+  const mantissa = (stem.digitlessExp ?? "").match(/^(\d*(?:\.\d+)?)e-?$/)?.[1];
+  return !!mantissa && mantissa !== "0" && mantissa !== "1";
+}
+
+/**
+ * How many digits a body spells: those of its groups' mantissas (the point not counted), and those folded into a
+ * hyperbole's tail (`3e` is 1, `1.1e` is 2). Exponent digits, a code's characters and the special values `0e` and
+ * `1e` count none.
+ */
+export function bodyDigits(stem: NumberStem): number {
+  const groups = stem.groups.reduce((sum, group) => sum + (group.mantissa?.replace(/\D/g, "").length ?? 0), 0);
+  const folded = foldedDigits(stem) ? (stem.digitlessExp ?? "").replace(/e.*$/, "").replace(/\D/g, "").length : 0;
+  return groups + folded;
+}
+
+/**
+ * A body's digitless tail spelled as speech (`e` is `wa`, `e-` `wu`, `0e` `mowa`, `1e-` `bawu`, `e3` `wage`), or
+ * undefined when it has none. Digits folded into the tail are the body's digits (`bodyDigits`), so `3e` is `wa`.
+ */
+export function bodyTail(stem: NumberStem): string | undefined {
+  const exp = stem.digitlessExp;
+  if (!exp) return undefined;
+  const match = exp.match(/^(\d*(?:\.\d+)?)e(-?)(\d*)$/);
+  if (!match) return exp;
+  const [, mantissa, minus, digits] = match;
+  const value = mantissa === "0" || mantissa === "1" ? NUMBER_SYLLABLES.digits[mantissa]! : "";
+  return value + (minus ? NUMBER_SYLLABLES.minus : NUMBER_SYLLABLES.plus) + [...digits!].map((digit) => NUMBER_SYLLABLES.digits[digit]!).join("");
+}
+
+/** Whether a word is a number whose body a slot's `body` picks out: every field given holds, and `{}` is any number. */
+export function bodyMatches(body: NumberBody, word: LexWord): boolean {
+  if (word.family.kind !== "number") return false;
+  const stem = word.family.stem;
+  if (body.markers && !body.markers.includes(bodyMarker(word) ?? "")) return false;
+  if (body.digits) {
+    const count = bodyDigits(stem);
+    if (count < body.digits.min || (body.digits.max !== undefined && count > body.digits.max)) return false;
+  }
+  const tail = bodyTail(stem);
+  // `tails: []` is no tail.
+  if (body.tails && !(body.tails.length === 0 ? tail === undefined : body.tails.includes(tail ?? ""))) return false;
+  if (body.notTails && tail !== undefined && body.notTails.includes(tail)) return false;
+  // In a slot the parser reads, `groups`, `decimal`, `percent` and `percentPoints` say the body has one.
+  if (body.groups && stem.groups.length < 2) return false;
+  if (body.decimal && !stem.groups.some((group) => group.decimal)) return false;
+  if (body.percent && !stem.groups.some((group) => group.percent === "yo")) return false;
+  if (body.percentPoints && !stem.groups.some((group) => group.percent === "yu")) return false;
+  const plain = plainDigits(stem);
+  if (body.plain !== undefined && body.plain !== (plain !== undefined)) return false;
+  if (body.value) {
+    if (plain === undefined) return false;
+    if ((body.value.min !== undefined && plain < body.value.min) || (body.value.max !== undefined && plain > body.value.max)) return false;
+  }
+  // A special value: no digit group, and a digitless tail (special-values.md#special-values).
+  if (body.special !== undefined && body.special !== (stem.groups.length === 0 && !!stem.digitlessExp)) return false;
+  return true;
+}

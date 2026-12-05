@@ -11,7 +11,7 @@ Sections named by data:
 - #hand-depth: 2 rejections, 5 grammar row cites (src/grammar/)
 - #source: 1 canonical choice
 - #forecast: 1 canonical choice, 6 grammar row cites (src/grammar/)
-- #evidence-clause: 1 interpreter row, 1 interpreter class, 3 pair-table rules, 1 canonical choice, 10 grammar row cites (src/grammar/)
+- #evidence-clause: 1 interpreter class, 3 pair-table rules, 1 canonical choice, 10 grammar row cites (src/grammar/)
 - #carry-forward: 1 rejection, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 2 canonical choices, 17 grammar row cites (src/grammar/)
 - #deduction: 7 grammar row cites (src/grammar/)
 - #deduced: 1 canonical choice
@@ -54,6 +54,9 @@ form thaber = INTUITION.weak | no job | set overlay.evidential
 row overlay.evidential.th | word | allowed | each member of overlay.evidential
   slot: th {overlay.evidential}
   reads: frame:stance | family stance | reach clause | key overlay:evidential:th
+  solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
+  solve: fn groundsOf
+  solve: takes overlay:evidential:th | no rule of its own
   also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one
   accept: zazozon th{member} vowurol.
 row retiredChannelRoot | word | closed | rejects retiredChannelRoot
@@ -236,30 +239,28 @@ form evur = (no English: a parser set member) | no job | set parser.MEMORY_CHANN
 form ugel = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
 form ugem = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
 form uger = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-row handDepth | predicate | closed | rejects handDepth
-  slot: th
-  predicate: enforceStanceNumber (kept as code)
+row handDepth | word | closed | rejects handDepth
+  slot: th ; th
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
   accept: zazozon thebam throdol vowurol.
   reject: zazozon throbal vowurol.
-row handDepth.digitless | predicate | open | rejects handDepth
-  slot: th !-r
-  predicate: enforceStanceNumber (kept as code)
+row handDepth.digitless | word | open | rejects handDepth
+  slot: th !-r ; th -r
   note: Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
   accept: zazozon thror vowurol.
   reject: zazozon throl vowurol.
-row handDepthChannel | predicate | closed | rejects handDepthChannel
+row handDepthChannel | partner | closed | rejects handDepthChannel
   slot: th {parser.MEMORY_CHANNELS}
-  predicate: enforceHandDepthChannel (kept as code)
+  partner: both th [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).
   accept: zazozon thevum vowurol.
   reject: zazozon thevum throdol vowurol.
-row handDepthChannel.live | predicate | closed | rejects handDepthChannel
+row handDepthChannel.live | partner | closed | rejects handDepthChannel
   slot: th {parser.LIVE_CHANNELS}
-  predicate: enforceHandDepthChannel (kept as code)
+  partner: both th [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).
   accept: zazozon thugem vowurol.

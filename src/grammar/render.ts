@@ -13,7 +13,7 @@
 //   form FORM = ENGLISH | job JOB | set SET           one per inventory member a row's slot names
 //   row ID | SHAPE | STATUS[ | rejects REJECTION][ | each member of SET]   then its facts, indented two spaces:
 //     slot: …  partner: …  template: …  at: …  not at: …  count: …  reach: …  reads: …  compare: …  prefer: …
-//     same-as: …  predicate: …  solve: …  note: …  decision: …  advice: …  no spelling: …  also cites: …
+//     same-as: …  predicate: …  solve: … (one per entry)  note: …  decision: …  advice: …  no spelling: …  also cites: …
 //     accept: …  reject: …
 //   family F | seat S | order O | forms KEY/REACH, …  then: covers, composes with, carries, short reply, asks,
 //                                                     boundary (with its cells: `member blocks, grounds passes (link)`)
@@ -26,7 +26,7 @@
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
-import { citesOf, compareList, rowSite, sideString } from "./expand.js";
+import { citesOf, compareList, rowSite, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import type {
   AtPosition,
@@ -166,10 +166,12 @@ function preferString(p: Preference): string {
   return parts.join(" | ");
 }
 
-const ruleString = (r: SolverRule): string => `${r.body.length ? `${r.head} :- ${r.body.join(", ")}.` : `${r.head}.`}${r.trace ? ` % trace ${r.trace}` : ""}`;
+/** A rule template as one line: `head :- body.`, or `head.` with no body; `% trace ID` after a rule with a trace id. */
+export const ruleString = (r: SolverRule): string => `${r.body.length ? `${r.head} :- ${r.body.join(", ")}.` : `${r.head}.`}${r.trace ? ` % trace ${r.trace}` : ""}`;
 
-function solveString(s: SolverField): string {
-  if ("fn" in s) return `fn ${s.fn}`;
+/** One solver field as one line: its function, or what it takes, whether it writes a rule, its rules and what it withdraws. */
+export function solveString(s: SolverField): string {
+  if ("fn" in s) return s.takes ? `fn ${s.fn} | takes ${s.takes.join(", ")}` : `fn ${s.fn}`;
   const parts = [`takes ${s.takes.join(", ")}`];
   if (s.noRule) parts.push("no rule of its own");
   if (s.rules.length) parts.push(s.rules.map(ruleString).join(" "));
@@ -243,7 +245,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("prefer", row.prefer && preferString(row.prefer));
   for (const r of row.readsAs ?? []) fact("same-as", `${r.left} = ${r.right}`);
   fact("predicate", row.predicate && `${row.predicate} (kept as code)`);
-  fact("solve", row.solve && solveString(row.solve));
+  for (const s of solvesOf(row)) fact("solve", solveString(s));
   fact("note", row.note);
   fact("decision", row.decision);
   fact("advice", row.advice);

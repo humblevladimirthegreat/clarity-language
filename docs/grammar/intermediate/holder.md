@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
-- #naming-a-holder: 1 construction home, 2 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 1 discourse slot cell, 1 canonical choice, 15 grammar row cites (src/grammar/)
+- #naming-a-holder: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 1 discourse slot cell, 1 canonical choice, 15 grammar row cites (src/grammar/)
 - #holder-plans-and-motives: 1 grammar row cite (src/grammar/)
 - #what-the-holder-covers: 2 rejections, 40 pair-table rules, 4 boundary cells, 2 canonical choices, 37 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
@@ -37,6 +37,7 @@ row word.xFamily.holder | word | allowed
   prefer: slot afterRoles | implied when absent: carried
   predicate: orderPair (kept as code)
   solve: takes xFamily:holder, carry:holder | holds(view(H, T)) :- on(Id). % trace Id
+  solve: fn wrapOf
   also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   reject: theyomeyenx zalazun vudurul.

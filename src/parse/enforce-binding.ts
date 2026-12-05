@@ -1,5 +1,5 @@
-/** Binding checks on what resolve bound: tags, pointers and resumes, an as-of word's bound noun, and a likeness pair's model. */
-import { type ClassifyTables, isAsOfOverlay } from "./classify.js";
+/** Binding checks on what resolve bound: tags, pointers and resumes. */
+import type { ClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
@@ -37,7 +37,8 @@ function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
   // The letters a pointer fills: the row `pointerSlot` (pronouns/pointers.ts).
   enforceWordRow("pointerSlot", word, tables);
   if (word.ending === "m" && bind.pointerVowel === "o") throw new ConstructionError("pointerShareSelf", word.raw);
-  if (word.ending === "m" && word.plural) throw new ConstructionError("pointerSharePlural", word.raw);
+  // `-x` on a share `-m`: the row `reserved.pointerSharePlural`, its pointer chosen here.
+  enforceWordRow("reserved.pointerSharePlural", word, tables);
   if (word.ending === "l" && bind.pointerVowel === "u") throw new ConstructionError("pointerNewUnsaid", word.raw);
   if (bind.ownSlot) throw new ConstructionError("pointerOwnSlot", word.raw);
   if (bind.pointerVowel === "a" && bind.part === "g") throw new ConstructionError("pointerOtherState", word.raw);
@@ -62,16 +63,4 @@ function isLexiconStemResume(word: LexWord, tables: ClassifyTables): boolean {
     const parts = parseHookCompoundCite(stem + ending);
     return Boolean(parts && tables.published.has(parts.leftRoot) && parts.stem === stem + ending);
   });
-}
-
-export function enforceAsOfWord(word: LexWord, bound: LexWord | undefined): void {
-  if (word.family.kind === "x" && word.family.landmark && !bound) throw new ConstructionError("landmarkLateralBound", word.raw);
-  if (!isAsOfOverlay(word)) return;
-  if (word.ending === "r" && bound) throw new ConstructionError("asOfResumeBound", `${word.raw} ${bound.raw}`);
-  if (word.ending !== "r" && !bound) throw new ConstructionError("asOfIntroduceBound", word.raw);
-}
-
-/** A likeness `/w/` pair grades its adjective against the model in its `/b/`, so it needs one (relations.md#likeness). */
-export function enforceLikenessPair(word: LexWord, model: LexWord | undefined): void {
-  if (!model) throw new ConstructionError("likenessIntroduceModel", word.raw);
 }

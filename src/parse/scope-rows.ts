@@ -44,15 +44,28 @@ export function collect<V>(map: Map<string, V[]>, key: string, value: V): void {
   map.set(key, [...(map.get(key) ?? []), value]);
 }
 
-// The files as every loader reads them, a set row as its member rows (expand.ts); a family row names no set.
-const FAMILY_ROWS: { row: FamilyRow; file: GrammarFile }[] = expandFiles(GRAMMAR_FILES).flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
+/** A family row with the grammar file it sits in. */
+export type FamilyRowIn = { row: FamilyRow; file: GrammarFile };
 
-/** The frame-key rows each family row's `forms` state, by key. */
-export function frameKeyRows(): Map<string, FrameKeyRow[]> {
+// The files as every loader reads them, a set row as its member rows (expand.ts); a family row names no set.
+const FAMILY_ROWS: FamilyRowIn[] = expandFiles(GRAMMAR_FILES).flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
+
+/**
+ * The frame-key rows each family row's `forms` state, by key. A form's empty anchor stays empty: the one key whose page
+ * has no section for it (`lexReading:unknown`).
+ */
+export function frameKeyRows(families: readonly FamilyRowIn[] = FAMILY_ROWS): Map<string, FrameKeyRow[]> {
   const out = new Map<string, FrameKeyRow[]>();
-  for (const { row, file } of FAMILY_ROWS) {
-    for (const form of row.forms) collect(out, form.key, { family: row.family, reach: form.reach, anchor: rowAnchor(form.anchor, file) });
+  for (const { row, file } of families) {
+    for (const form of row.forms) collect(out, form.key, { family: row.family, reach: form.reach, anchor: form.anchor === "" ? "" : rowAnchor(form.anchor, file) });
   }
+  return out;
+}
+
+/** The classification note each family row's form gives its key, by key (read with the construction rows' notes, `classNotes`). */
+export function frameKeyNotes(families: readonly FamilyRowIn[] = FAMILY_ROWS): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const { row } of families) for (const form of row.forms) if (form.note !== undefined) collect(out, form.key, form.note);
   return out;
 }
 

@@ -58,7 +58,6 @@ import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
-import { fullKey, parseClassTable } from "./lib/class-row.ts";
 
 const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
@@ -138,19 +137,15 @@ function runCheck(names: string[]): boolean {
 
 /**
  * The registries coverage reads: the row registry's construction and rejection ids (by code point, so `--page` lists
- * its ids no row names in an order that does not move with the rows), the classification table (classes.ts and
- * interpreter.md), the pair table.
+ * its ids no row names in an order that does not move with the rows), the classification keys (`CLASSES`), the pair
+ * table.
  */
 function registries(): CoverageRegistries {
   const constructions = constructionRegistry(loadDefaultTables().overlays.values());
-  const classTable = parseClassTable(readFileSync(join(REPO_ROOT, "docs/meta/interpreter.md"), "utf8"));
   return {
     construction: [...constructions].sort(([a], [b]) => byCodePoint(a, b)).map(([id, e]) => ({ id, anchors: [e.anchor] })),
     rejection: REJECTION_IDS.map((id) => ({ id, anchors: [REJECTIONS[id]!.anchor] })),
-    class: [
-      ...Object.entries(CLASSES).map(([id, row]) => ({ id, anchors: [row.anchor] })),
-      ...classTable.map((row) => ({ id: fullKey(row), anchors: [row.anchor] })),
-    ],
+    class: Object.entries(CLASSES).map(([id, row]) => ({ id, anchors: [row.anchor] })),
     pair: PAIR_ROWS.map((row) => ({ id: pairId(row.pair[0], row.pair[1]), anchors: row.cases.flatMap((c) => c.anchors) })),
   };
 }

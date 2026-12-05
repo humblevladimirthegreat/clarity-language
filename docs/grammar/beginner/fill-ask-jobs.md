@@ -10,7 +10,7 @@ Sections named by data:
 - #when: 1 canonical choice
 - #where: 1 grammar row cite (src/grammar/)
 - #why: 1 grammar row cite (src/grammar/)
-- #short-replies: 1 construction home, 3 rejections, 1 interpreter row, 1 interpreter class, 4 canonical choices, 17 grammar row cites (src/grammar/)
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 4 canonical choices, 17 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 2 grammar row cites (src/grammar/)

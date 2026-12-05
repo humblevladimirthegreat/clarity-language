@@ -11,7 +11,7 @@ export const grammar = {
       shape: "word",
       summary: "label reach",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
-      reads: { class: "label", classKey: "xFamily:scope" },
+      reads: { class: "label", classKey: "xFamily:scope", classNote: "How far a label reaches" },
       status: "allowed",
       cite: [
         { anchor: "label-seams.md#reach-vowels", quote: "The reach vowel says how much of a person's scenes a label such as *angry* covers, where a scene is one situation the person is in." },
@@ -27,6 +27,7 @@ export const grammar = {
     // these are plain rows, one per vowel, rather than a set row.
     {
       id: "scope.vowel.a",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "type across scenes tha",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -42,6 +43,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.e",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "this pair the",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -58,6 +60,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.o",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "practiced role tho",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -73,6 +76,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.u",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "this episode thu",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -89,6 +93,7 @@ export const grammar = {
     // ---- stacked reach: two reach vowels in a pair (trace only, as above) ----
     {
       id: "scope.vowel.ae",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "the situation thae",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -104,6 +109,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.ao",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "using the role thao",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -115,6 +121,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.oe",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "toward the role thoe",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -126,6 +133,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.ua",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "type except this episode thua",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -137,6 +145,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.ue",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "type except this pair thue",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -151,6 +160,7 @@ export const grammar = {
     },
     {
       id: "scope.vowel.uo",
+      idKey: "xFamily:scope",
       shape: "word",
       summary: "not in that role thuo",
       reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
@@ -165,6 +175,7 @@ export const grammar = {
     // `role.scope.o` and `role.scope.u` are anchored on roles.md: not this file's.
     {
       id: "role.scope.a",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "type across scenes a",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -178,6 +189,7 @@ export const grammar = {
     },
     {
       id: "role.scope.e",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "this pair e",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -191,6 +203,7 @@ export const grammar = {
     },
     {
       id: "role.scope.ae",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "the situation ae",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -201,6 +214,7 @@ export const grammar = {
     },
     {
       id: "role.scope.ao",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "using the role ao",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -211,6 +225,7 @@ export const grammar = {
     },
     {
       id: "role.scope.oe",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "toward the role oe",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -221,6 +236,7 @@ export const grammar = {
     },
     {
       id: "role.scope.ua",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "type except this episode ua",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -231,6 +247,7 @@ export const grammar = {
     },
     {
       id: "role.scope.ue",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "type except this pair ue",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -241,6 +258,7 @@ export const grammar = {
     },
     {
       id: "role.scope.uo",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "not in that role uo",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -253,6 +271,7 @@ export const grammar = {
     // ---- the pair reach's party: a hosted `/b/` after a verb with a pair reach ----
     {
       id: "sentence.vpCoordPart.B",
+      idKey: "unit:vp",
       shape: "placement",
       summary: "hosted /b/ after a pair-reach verb",
       at: ["hosted"],

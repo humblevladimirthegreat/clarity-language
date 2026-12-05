@@ -9,6 +9,7 @@ export const grammar = {
     // since the members' homes span six files; what each body holds has no field (the run-state file's Fields) ----
     {
       id: "number.exponent",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "digitful exponent",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exponent" }],
@@ -24,6 +25,7 @@ export const grammar = {
     },
     {
       id: "number.decimal",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "decimal point",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "decimal" }],
@@ -34,6 +36,7 @@ export const grammar = {
     },
     {
       id: "number.exp.bareOom",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "bare OoM band e0 / e3",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.bareOom" }],

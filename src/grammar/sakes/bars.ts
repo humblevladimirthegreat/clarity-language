@@ -203,7 +203,7 @@ export const grammar = {
       // Never in a pair (interpreter.md); `NEVER_PAIRS` (scope.ts, equal.ts) is still a literal that reads no row
       // (run-state R3, Fields).
       never: true,
-      forms: [{ key: "slot:bar", reach: "nested", anchor: "bars.md#bars" }],
+      forms: [{ key: "slot:bar", reach: "nested", anchor: "bars.md#bars", note: "Inside the rank fence: covers only the ranking, so it nests (rule 2) and is never in a pair. A holder word right before a PLAN or WANT bar (`theyomalazun thalom`) is a holder frame in the bar frame's `inner`, with its host stance nested in it as after `uom`; no holder frame reaches the clause" }],
       boundaryColumn: "outerFrames",
       // A `/th/` word drops from a short reply (read-reply.ts `carries`; read from the code, not probed).
       inShortReply: "dropped",

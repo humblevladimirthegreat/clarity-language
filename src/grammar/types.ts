@@ -152,20 +152,39 @@ export type Slot = {
   job?: HookJob[];
   /** The word is never a hosted `bl-` word. */
   notBl?: true;
+  /** The word is a lateral with a landmark (a viewpoint lateral, `DIR th e`: `gewuhothel`); a lateral with an anchor root has none. */
+  landmark?: true;
+  /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */
+  plural?: boolean;
 };
 
 /**
  * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
- * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold.
+ * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold, and
+ * each fails on a word that is no number, so `body: {}` is any number.
  */
 export type NumberBody = {
   /** The marker syllables, spelled (`ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for `_`). */
   markers?: string[];
-  /** How many digit syllables: `min` to `max` (omit `max` for no bound). */
+  /**
+   * How many digit syllables: `min` to `max` (omit `max` for no bound). The groups' digits, the point not counted,
+   * and those folded into a hyperbole's tail (`th#3e` has 1); exponent digits and `mowa`, `bawa` count none.
+   */
   digits?: { min: number; max?: number };
   /** The digitless tails, spelled (`wa`, `wu`, `mowa`, …); `[]` for none. */
   tails?: string[];
-  /** Decimal, percent or digit groups allowed. */
+  /** The tail is none of these (`tails`' twin): `["wu"]` is any body but one ending in `wu`, or with no tail. */
+  notTails?: string[];
+  /** The value of a plain body (`plain`): `min` to `max`. A body that is not plain never matches. */
+  value?: { min?: number; max?: number };
+  /** The body is (`true`) or is not (`false`) one group of digits alone: no exponent, point, percent or tail. */
+  plain?: boolean;
+  /** The body is (`true`) or is not (`false`) a special value: no digit group, and a digitless tail (special-values.md). */
+  special?: boolean;
+  /**
+   * Decimal, percent or digit groups (two or more). A numeric-prefix template reads them as allowed; in a rejection
+   * row's slot the parser reads them as had (enforce-rows.ts).
+   */
   decimal?: true;
   percent?: true;
   /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */
@@ -302,6 +321,13 @@ export type Reads = {
   job?: "fromMember" | JobId;
   /** Today's classification-table key. */
   classKey?: string;
+  /**
+   * The class row's anchor where it is not the row's first cite (with `classKey` only), taken as written: `page.md#id`,
+   * or a page alone (`page.md`).
+   */
+  classAnchor?: string;
+  /** The class row's note (with `classKey` only), on one row per key: no two rows or forms give one key a note. */
+  classNote?: string;
   reach?: FrameReach;
   /** Where a `g` / `h` detail attaches: the noun it describes, the verb, the whole clause, or the one word next to it. */
   attaches?: DetailAttach;
@@ -395,6 +421,11 @@ export type ConstructionRow = {
   eachMember?: true;
   /** A member row's id where it is not `<id>.<member>`: a template with `{member}` (`overlay.{member}.g`). */
   memberId?: string;
+  /**
+   * The classification key the row's id maps to, on a row that states no `reads.classKey` (which names the key itself).
+   * On a set row a template with `{member}`, filled for each member row as `memberId` is.
+   */
+  idKey?: string;
   partner?: Partner;
   placement?: SlotTemplate;
   /** The positions the rule runs at ({@link POSITIONS}), on a row of shape `placement` or `partner`; omit for `anywhere`. */
@@ -415,7 +446,8 @@ export type ConstructionRow = {
   keepEnding?: true;
   readsAs?: ReadsAs[];
   prefer?: Preference;
-  solve?: SolverField;
+  /** What the solver writes for the row: one field, or a list when several rows of the translation table sit on it. */
+  solve?: SolverField | SolverField[];
   /** `allowed` or `unruled` on a row for something accepted; `open` or `closed` on a rejection row ({@link RowStatus}). */
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
@@ -463,6 +495,23 @@ export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact"
  */
 export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string };
 
+/**
+ * One row of the translation table (`solver.md#translation-table`): its number and its four other cells, each as the
+ * page has it, character for character, links and backticks included.
+ */
+export type TranslationRow = {
+  /** The `#` cell. */
+  row: number;
+  /** The *Row* cell. */
+  title: string;
+  /** The *Classification row* cell. */
+  keys: string;
+  /** The *Grammar anchor* cell. */
+  anchors: string;
+  /** The *Program* cell. */
+  program: string;
+};
+
 /** What the solver writes for a row: a pattern over reading parts and rule templates, or a kept function. */
 export type SolverField =
   | {
@@ -473,8 +522,16 @@ export type SolverField =
       noRule?: true;
       /** Earlier claims the row withdraws (a retraction). */
       withdraws?: string[];
+      /** The row of the translation table this entry is. */
+      table?: TranslationRow;
     }
-  | { fn: FnName };
+  | {
+      fn: FnName;
+      /** The reading parts the function takes. */
+      takes?: string[];
+      /** The row of the translation table this entry is. */
+      table?: TranslationRow;
+    };
 
 export type WrapKind = "view" | "say" | "mayChoice" | "mayGate" | "mayTerm" | "deny" | "marker" | "bind" | "members" | "mark";
 
@@ -515,7 +572,13 @@ export type PairException = {
 export type FrameRefRow = { family: FrameFamily; member?: FrameMember; seam?: true; ref: FrameRef };
 
 /** A rule of every solver program, belonging to no construction. */
-export type EveryProgramRule = { id: string; rule: SolverRule; cite: AnchorCites };
+export type EveryProgramRule = {
+  id: string;
+  rule: SolverRule;
+  cite: AnchorCites;
+  /** The row of the translation table the rule is; two every-program rules may give one row (row 3, the clashes). */
+  table?: TranslationRow;
+};
 
 /** One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). */
 export type BoundaryCellRow =
@@ -559,8 +622,11 @@ export type FamilyRow = {
   textCites?: { cites: AnchorCite[]; with?: FrameFamily[]; except?: FrameFamily[] }[];
   members?: MemberRow[];
   never?: true;
-  /** The forms that are this family (today's `FRAME_KEYS` rows). */
-  forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped" }[];
+  /**
+   * The forms that are this family (today's `FRAME_KEYS` rows). An empty `anchor` is the one key whose page has no
+   * section for it (`lexReading:unknown`); `note` is the key's classification note.
+   */
+  forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped"; note?: string }[];
   boundaryColumn: Extract<BoundaryColumn, "outerFrames" | "holder" | "binder" | "tone">;
   /** The cells of `boundaryColumn` that this family's page states, one per nested kind. */
   boundaryCells?: BoundaryCellRow[];

@@ -13,7 +13,7 @@ export const grammar = {
       id: "word.family.tag",
       shape: "word",
       summary: "tag pronoun (role letter + w + tag vowel)",
-      reads: { class: "link", classKey: "wordFamily:tag" },
+      reads: { class: "link", classKey: "wordFamily:tag", classNote: "Assigns a tag, or recalls one through `anaphor:tag`" },
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Write the role letter, `w`, a tag vowel, and an ending." },
@@ -52,7 +52,19 @@ export const grammar = {
           { name: "tag", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "link", classKey: "slot:tag" },
+      reads: { class: "link", classKey: "slot:tag", classNote: "After a `zual` / `zuam` / `zul` fence it binds (`universals-domains.md#bound-tags`)" },
+      solve: {
+        takes: ["slot:tag"],
+        rules: [],
+        noRule: true,
+        table: {
+          row: 36,
+          title: "Tags (R4d-4)",
+          keys: "`slot:tag` (link)",
+          anchors: "`tag-pronouns.md#naming-with-a-tag`, `universals-domains.md#bound-tags`",
+          program: "The tagged phrase takes its own row (a name, a first mention, a list term, row 8's template); a recall binds through its anaphor link. The tag goes to the notes once the reading is written",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
@@ -217,13 +229,13 @@ export const grammar = {
       accept: ["zwal vowurol. zwar veruvol."],
       reject: ["zwal vowurol. zwarl veruvol.", "zwal vowurol. zwarm veruvol."],
     },
-    // `-x` on a tag `-l` or `-m` (`enforceTag`): no slot field says plural, so the predicate names the code.
+    // `-x` on a tag `-l` or `-m`; the site (`enforceTag`, a tag family) chooses the word and runs this row.
     {
       id: "tagPlural",
       shape: "word",
       rejection: "tagPlural",
-      slots: [{ endings: ["l", "m"] }],
-      predicate: "enforceTag",
+      slots: [{ endings: ["l", "m"], plural: true }],
+      slotsList: "rejected",
       status: "open",
       note: "A share is a part, not a group; a group is tagged through its plural phrase.",
       advice: "Tag the plural phrase (`zodozelx zwal`).",

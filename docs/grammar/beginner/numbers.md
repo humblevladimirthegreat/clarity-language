@@ -4,7 +4,7 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter row, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #ordinals: 1 construction home, 2 grammar row cites (src/grammar/)
 - #more-than-one: 1 construction home, 2 grammar row cites (src/grammar/)
 - #beginner-practice: 10 sound-name rows
@@ -25,6 +25,7 @@ form marker.scalarPos = (no English: a parser set member) | no job | set parser.
 row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
+  solve: fn Translator.finish
   also cites: numbers.md#counts, numbers.md#ordinals
   accept: zalazun dragel vayebel.
 row number.marker.scalarPos | word | allowed

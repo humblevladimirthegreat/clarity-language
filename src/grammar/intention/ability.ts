@@ -16,9 +16,9 @@ export const grammar = {
       // The four forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
         { key: "lexReading:ability", reach: "clause", anchor: "can-and-cant.md#ability" },
-        { key: "xFamily:ability", reach: "word", anchor: "can-and-cant.md#ability" },
+        { key: "xFamily:ability", reach: "word", anchor: "can-and-cant.md#ability", note: "Inside the verb or adjective word; reaches that word's claim" },
         { key: "overlay:ability:h", reach: "clause", anchor: "can-and-cant.md#ability-fallback" },
-        { key: "overlay:ability:w", reach: "adjective", anchor: "can-and-cant.md#ability-fallback" },
+        { key: "overlay:ability:w", reach: "adjective", anchor: "can-and-cant.md#ability-fallback", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
       // No form is on `/th/`, so every one carries into a short reply (read-reply.ts `carries`).

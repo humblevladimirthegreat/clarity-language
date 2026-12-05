@@ -7,18 +7,18 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
-- #and-lists-a: 13 construction homes, 1 interpreter row, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 21 grammar row cites (src/grammar/)
-- #choice-e: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
+- #and-lists-a: 13 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #right-close: 9 construction homes, 2 rejections, 3 interpreter classes, 21 grammar row cites (src/grammar/)
+- #choice-e: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 5 grammar row cites (src/grammar/)
-- #negation-u: 4 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
-- #everything-ua: 1 construction home, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
+- #negation-u: 4 construction homes, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
+- #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 1 canonical choice, 11 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
-- #rank-o: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
+- #rank-o: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #set-joins-and-rank-joins: 1 canonical choice
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 1 canonical choice, 7 grammar row cites (src/grammar/)
-- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 2 boundary cells, 16 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter class, 2 boundary cells, 16 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -73,6 +73,8 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.a | word | allowed
   slot: root a {parser.JOIN_SERIES}
   reads: structure | key joinSeries:a
+  solve: fn Translator.members
+  solve: fn Translator.verbJoin
   also cites: joins.md#and-lists-a, joins.md#standalone-phrase
   accept: zodozel zogozel zal vowurol.
 row sentence.zCoord.zCoordPart | placement | allowed
@@ -437,6 +439,11 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.u | word | allowed
   slot: root u {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:u
+  solve: fn Translator.body
+  solve: fn Translator.body
+  solve: takes joinSeries:u:standalone | no rule of its own
+  solve: fn hinge
+  solve: fn Translator.body
   also cites: joins.md#negation-u, joins.md#negation-u
   accept: zazozon gamahum gul.
 row sentence.gJoinClose.JoinG | word | allowed
@@ -507,11 +514,14 @@ form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
+  solve: fn Translator.firstMention
   also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes
   accept: zalazun dogozel vayebel.
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
+  solve: fn Translator.body
+  solve: fn Translator.body
   accept: zual
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -614,6 +624,7 @@ form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.o | word | allowed
   slot: root o {parser.JOIN_SERIES}
   reads: structure | key joinSeries:o
+  solve: fn Translator.ranked
   accept: zedudal zogudal zol
 -->
 
@@ -670,8 +681,7 @@ row join.plural | word | allowed
   also cites: joins.md#unspecified-member-r-phrase
   accept: zarx vowurol.
 row joinPlural | word | open | rejects joinPlural
-  slot: {parser.JOIN_SERIES}
-  predicate: enforceJoinPlural (kept as code)
+  slot: z|d|b {parser.JOIN_SERIES} !-r ; g|h|w|th|x|y {parser.JOIN_SERIES}
   note: On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.
   accept: zarx vowurol.
   reject: zalx vowurol.
@@ -838,6 +848,7 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
   reads: structure | key unit:clauseCoord
+  solve: fn clauseSequence
   also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xam zalazun veruvol.
 row sentence.clauseItem.standIn | placement | allowed

@@ -1,0 +1,51 @@
+// The solver's named functions: each `fn` a grammar row's `solve` names (src/grammar/), held to the code that writes
+// that row. A row's `fn` is a name; this table is what ties the name to a function, so renaming or removing one fails
+// `tsc` here, and solve-fns.test.ts checks every `fn` the rows name is a key. Nothing reads the table to call a
+// function: the translator calls its code directly, and the table only holds the names to it.
+import { fill, hits } from "./solve.js";
+import { Translator } from "./translate.js";
+import { although } from "./translate-although.js";
+import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
+import { clauseSequence, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
+import { prefixedKind } from "./translate-numeric.js";
+import { motiveRow, sakeRow } from "./translate-sake.js";
+import { groundsOf, reportedQuestion, wrapOf } from "./translate-say.js";
+
+/** Any function, whatever it takes. */
+type SolveFn = (...args: never[]) => unknown;
+
+const methods = Translator.prototype;
+
+/**
+ * Each `fn` name a row's `solve` gives, against the function itself: a module's function by import, a `Translator`
+ * method as `Translator.prototype[...]`. `excepted` is the function that carries out the `ul` / `um` exception
+ * (translate-links.ts); translate-rows.ts sorts the hooks by that name.
+ */
+export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
+  "Translator.asOne": methods["asOne"],
+  "Translator.body": methods["body"],
+  "Translator.finish": methods["finish"],
+  "Translator.firstMention": methods["firstMention"],
+  "Translator.members": methods["members"],
+  "Translator.ranked": methods["ranked"],
+  "Translator.sharedDetails": methods["sharedDetails"],
+  "Translator.term": methods["term"],
+  "Translator.verbJoin": methods["verbJoin"],
+  although,
+  clauseSequence,
+  duringRules,
+  excepted,
+  fill,
+  groundsOf,
+  hinge,
+  hits,
+  motiveRow,
+  nounCondition,
+  nounHinge,
+  prefixedKind,
+  reportedQuestion,
+  resumedDetails,
+  sakeRow,
+  talkRules,
+  wrapOf,
+};

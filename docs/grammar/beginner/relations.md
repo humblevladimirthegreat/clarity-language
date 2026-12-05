@@ -6,9 +6,9 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
-- #exchange: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
-- #proxy: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
+- #exchange: 2 overlay rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
+- #proxy: 2 overlay rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- relations.md
 -->
@@ -24,7 +24,7 @@ You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/relations/core.ts)
 form gewem / wewem = like | no job | set overlay.likeness
-form gewel / wewel = exactly-like | no job | set overlay.likeness
+form wewel / gewel = exactly-like | no job | set overlay.likeness
 row overlay.ewem.g | word | allowed
   slot: g root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
@@ -49,12 +49,14 @@ row sentence.likenessWPair.B | placement | allowed
   also cites: relations.md#likeness, exactly-like.md#exactly-like
   accept: zodozel wewem bohahal gelazem vowurol.
   reject: zodozel wewem blohahal gelazem vowurol. (blNoHost)
-row likenessIntroduceModel | predicate | allowed | rejects likenessIntroduceModel
-  predicate: enforceLikenessPair (kept as code)
+row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
+  slot: w {overlay.likeness}
+  partner: after * [required, adjacent]
   accept: zodozel wewem bohahal gelazem vowurol.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
-row reserved.likenessIntroduceModel | predicate | open | rejects likenessIntroduceModel
-  predicate: enforceLikenessPair (kept as code)
+row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduceModel
+  slot: w {overlay.likeness}
+  partner: after * [required, adjacent]
   note: With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.
   advice: Put the model as a plain `/b/` word right after `wewem`.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)

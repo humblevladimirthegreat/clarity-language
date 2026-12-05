@@ -16,6 +16,42 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:th", reach: "clause" },
+      solve: [
+        {
+          takes: ["overlay:evidential:th", "lexReading:number:th", "carry:channel"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 30,
+            title: "A channel on your own claim (R4c-8, D8)",
+            keys: "`overlay:evidential:th` (frame:stance), `lexReading:number:th`; the `carriedFrame` link `carry:channel`",
+            anchors: "`evidentiality.md#evidentiality`, `evidentiality.md#carry-forward`",
+            program: "Row 1, with the channel, its `bl-` source and any stance number (`th_N`, `th#N`, `th@+95`, `th-e-`) in `Translation.notes`, when they are the reading's only frames (`zalazun thebam throgel vudurul.`). A later bare sentence the channel carries to is row 1 too, its link used. Not row 19's likelihood: these name sources",
+          },
+        },
+        {
+          fn: "groundsOf",
+          table: {
+            row: 31,
+            title: "Evidence clause: the grounds after `blarl` (R4c decision 6)",
+            keys: "`overlay:evidential:th` with a hosted clause, `lexReading:standIn`",
+            anchors: "`evidentiality.md#evidence-clause`",
+            program: "Row 30 on the claim, row 1 on the grounds, and the data `holds(grounds(E, C)) :- on(Id).` (`zalazun vabuvul theyom blarl zazozon vozumul.`: `grounds(ozumu(z(azozo)), abuvu(z(alazu)))`), kept apart from `cause`. Grounds with a frame, a list or a clause join, a list in the claim, and a channel with no claim stay left",
+          },
+        },
+        {
+          takes: ["overlay:evidential:th"],
+          rules: [],
+          noRule: true,
+          table: {
+            row: 53,
+            title: "Another channel inside a holder's view",
+            keys: "`overlay:evidential:th` (frame:stance) that is not the seam word, under `xFamily:holder` whose seam word is a channel",
+            anchors: "`holder.md#what-the-holder-covers`",
+            program: "*Holders* row 1, `holds(view(H, T)) :- on(Id).` with the seam word's `via(Id, Channel)`; the other channel, with its `bl-` source, goes to `Translation.notes`, as row 30's does (`zalazun theyomazozon thugem vudurul.`). The holder's `composesWith` lists `stance.channel` and the seam channel over it is data (`src/grammar/holder.ts`; the slot is `translate-holder.ts`'s). MAY as the seam word, a stance number, grounds after the other channel's `blarl`, and a second such channel stay left",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." },
@@ -46,45 +82,51 @@ export const grammar = {
 
     // ---- hand depth (evidentiality.md#hand-depth) ----
     {
-      // `th#1` as *first-hand*. The depth test is code (enforceStanceNumber, enforce-word.ts): `NumberBody.digits`
-      // counts digit syllables, not the value, so no field says *a depth below 2*.
+      // `th#1` as *first-hand*, and a `th#` with digits that is no plain count (`th#2,3`, `th#2e3`, `th#3e`). The
+      // `/th/` number site (enforce-word.ts) runs this row.
       id: "handDepth",
-      shape: "predicate",
+      shape: "word",
       rejection: "handDepth",
-      slots: [{ letters: ["th"], body: { markers: ["ro"], digits: { min: 1, max: 1 } } }],
-      predicate: "enforceStanceNumber",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["th"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+      ],
       status: "closed",
       decision: "D-38",
       advice: "First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).",
       message: "th#N counts the hands between the event and you, from 2 (th#2 second-hand, a secondary source); first-hand is a channel word",
       cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
       accept: ["zazozon thebam throdol vowurol.", "zazozon throdol vowurol."],
-      reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol."],
+      reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol.", "zazozon th#2,3 vowurol."],
     },
     {
-      // Digitless non-blank `th#` (`throl`, `throm`); the blank `thror` stays. The same code; the digitless tails
-      // that pass have no field apart from the blank either.
+      // Digitless non-blank `th#` (`throl`, `throm`), and a special value on `th#` as a blank (`throwar`); the plain
+      // blank `thror` stays. The same code as the row above.
       id: "handDepth.digitless",
-      shape: "predicate",
+      shape: "word",
       rejection: "handDepth",
-      slots: [{ letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } }],
-      predicate: "enforceStanceNumber",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
+        { letters: ["th"], endings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
+      ],
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
       advice: "Give the count (`throdol`), or ask it with the blank `thror` under a question.",
       cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
       accept: ["zazozon thror vowurol.", "zazozon thebam throdol vowurol."],
-      reject: ["zazozon throl vowurol."],
+      reject: ["zazozon throl vowurol.", "zazozon throwar vowurol."],
     },
     {
-      // `th#N` in a clause with MEMORY (enforceHandDepthChannel, enforce-structure.ts, per clause body). A partner
-      // with `scope: "clause"` would run in enforce-rows.ts beside the code, so the row names the code. Two rows, one
-      // per set: a slot names one set.
+      // `th#N` in the body's main clause (never a clause-join member or a dependent sentence) with MEMORY: the
+      // partner reads the `mainClause` scope, which `enforceMainClause` (enforce-rows.ts) runs per clause body
+      // (enforce.ts). Two rows, one per set: a slot names one set.
       id: "handDepthChannel",
-      shape: "predicate",
+      shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      predicate: "enforceHandDepthChannel",
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
@@ -98,10 +140,10 @@ export const grammar = {
     },
     {
       id: "handDepthChannel.live",
-      shape: "predicate",
+      shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      predicate: "enforceHandDepthChannel",
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",
@@ -123,7 +165,7 @@ export const grammar = {
       shape: "predicate",
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
       predicate: "hostedTerm",
-      reads: { class: "link", classKey: "slot:grounds" },
+      reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
       status: "allowed",
       cite: [
         { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds" },

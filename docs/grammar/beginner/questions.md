@@ -7,11 +7,11 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
-- #question: 2 construction homes, 1 closed word, 3 interpreter rows, 3 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
-- #fill-ask: 1 construction home, 3 rejections, 3 interpreter rows, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 6 canonical choices, 19 grammar row cites (src/grammar/)
+- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 6 canonical choices, 19 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
 - #fill-all: 4 grammar row cites (src/grammar/)
-- #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter row, 1 interpreter class, 1 discourse slot cell, 1 canonical choice, 12 grammar row cites (src/grammar/)
+- #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 1 canonical choice, 12 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -36,6 +36,7 @@ row ask.none | predicate | allowed
 row force.soft | word | allowed
   slot: y act -m
   reads: frame:force | key edge:force
+  solve: fn hits
   accept: yem zazozon vowurol.
 row reading.bareQuestion | placement | allowed
   template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m) body:…{0,0}
@@ -113,6 +114,7 @@ row reading.blankAnswer | placement | allowed
   template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
   at: turn
   reads: structure | key reading:blankAnswer
+  solve: fn fill
   also cites: questions.md#fill-ask, questions.md#fill-all
   accept: yel zar dar vayebel. zazozon dodozel.
 row citationInClause | predicate | closed | rejects citationInClause
@@ -350,6 +352,8 @@ row sentence.leftEdge.Polar | placement | allowed
 row token.polar | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   reads: link | key edge:polar
+  solve: fn talkRules
+  solve: takes edge:polar | no rule of its own
   also cites: questions.md#polar-particle
   accept: yaol.
 row polar.starter | word | allowed

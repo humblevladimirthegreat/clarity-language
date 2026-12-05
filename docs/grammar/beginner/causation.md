@@ -5,8 +5,8 @@ band: beginner
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
-- #if: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 2 canonical choices, 15 grammar row cites (src/grammar/)
-- #only-if: 3 overlay rows, 11 grammar row cites (src/grammar/)
+- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 2 canonical choices, 15 grammar row cites (src/grammar/)
+- #only-if: 3 overlay rows, 1 pair-table rule, 11 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
 - #beginner-fix-it: 4 grammar row cites (src/grammar/)
@@ -34,11 +34,14 @@ form thohem / gohem = if | no job | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
   slot: th root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn hinge
+  solve: fn hinge
   also cites: causation.md#if, causation.md#if
   accept: zazozon vowurol thohem blerulal.
 row overlay.ohem.g | word | allowed
   slot: g root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  solve: fn nounHinge
   accept: zerulal gohem blugalal.
 -->
 
@@ -131,6 +134,7 @@ form thewum = iff | no job | set overlay.clauseHinge
 row overlay.ebem.th | word | allowed
   slot: th root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn hinge
   accept: zazozon vowurol thebem blerulal.
 row overlay.ebem.g | word | allowed
   slot: g root ebem {overlay.clauseHinge}
@@ -140,6 +144,7 @@ row overlay.ebem.g | word | allowed
 row overlay.ewum.th | word | allowed
   slot: th root ewum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  solve: fn hinge
   accept: zazozon vowurol thewum blerulal.
 -->
 

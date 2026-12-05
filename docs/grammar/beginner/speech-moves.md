@@ -7,9 +7,9 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #turn-y: 1 rejection, 4 grammar row cites (src/grammar/)
-- #vocative: 5 construction homes, 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 1 canonical choice, 20 grammar row cites (src/grammar/)
-- #interjections-reactions: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
-- #speech-act-statement-question-command: 8 construction homes, 4 closed words, 1 interpreter row, 1 interpreter class, 1 frame key, 8 pair-table rules, 12 grammar row cites (src/grammar/)
+- #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 1 canonical choice, 20 grammar row cites (src/grammar/)
+- #interjections-reactions: 2 construction homes, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
+- #speech-act-statement-question-command: 8 construction homes, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 12 grammar row cites (src/grammar/)
 - #speech-act-beginner: 1 canonical choice
 - #act-word-order: 1 canonical choice, 3 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 3 grammar row cites (src/grammar/)
@@ -209,6 +209,7 @@ row token.force | word | allowed
 row force.a | word | allowed
   slot: root a {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
+  solve: takes edge:force | no rule of its own
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yal zodozel vowurol.
 row force.e | word | allowed

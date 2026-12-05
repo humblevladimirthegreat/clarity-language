@@ -3,33 +3,84 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { GRAMMAR_FILES } from "../../src/grammar/index.js";
+import type { GrammarFile } from "../../src/grammar/types.js";
+import { CLASSES } from "../../src/interpret/classes.js";
+import { classNotes } from "../../src/interpret/read-rows.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { formatRow, parseClassTable, rowsFor } from "./class-row.ts";
+import { BY_HAND, classRows, formatRow, idsByKey, keySources, rowsFor, statedAt } from "./class-row.ts";
 
-const TABLE = `intro
-
-## Classification table
-
-Key types: text.
-
-| Key type | Key | Class | Anchor | Note |
-|----------|-----|-------|--------|------|
-| unit | \`np\` | structure | \`clause.md#who-acts\` | A role phrase |
-| joinSeries | \`ue\` | frame:polarity | \`joins.md#negation-u\` |  |
-| joinSeries | \`u:kind\` | frame:binder | \`joins.md#kind\` | No K |
-| overlay | \`clause_hinge:th\` | frame:hinge | \`causation.md#if\` | a hinge |
-
-## Links
+// Fixture rows: a family form states a frame key, a construction row a structure key and a frame key (the form wins).
+const TEXT = `export const file: GrammarFile = {
+  file: "src/grammar/fix.ts",
+  constructions: [
+    {
+      id: "fix.np",
+      reads: { class: "structure", classKey: "unit:np", classNote: "A role phrase" },
+    },
+    {
+      id: "fix.ue",
+      reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:ue", reach: "list" },
+    },
+  ],
+  families: [
+    {
+      family: "polarity",
+      forms: [
+        { key: "joinSeries:ue", reach: "list", anchor: "joins.md#negation-u" },
+        { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if", note: "a hinge" },
+      ],
+    },
+  ],
+};
 `;
+const FILE = {
+  file: "src/grammar/fix.ts",
+  constructions: [
+    { id: "fix.np", reads: { class: "structure", classKey: "unit:np", classNote: "A role phrase" } },
+    { id: "fix.ue", reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:ue", reach: "list" } },
+  ],
+  families: [
+    {
+      family: "polarity",
+      forms: [
+        { key: "joinSeries:ue", reach: "list", anchor: "joins.md#negation-u" },
+        { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if", note: "a hinge" },
+      ],
+    },
+  ],
+} as unknown as GrammarFile;
+const CLASS_TABLE = {
+  "unit:np": { cls: "structure", anchor: "clause.md#who-acts" },
+  "joinSeries:ue": { cls: "frame:polarity", anchor: "joins.md#negation-u" },
+  "joinSeries:u:kind": { cls: "frame:binder", anchor: "joins.md#kind" },
+  "overlay:clause_hinge:th": { cls: "frame:hinge", anchor: "causation.md#if" },
+};
+const NOTES = new Map([
+  ["unit:np", "A role phrase"],
+  ["joinSeries:u:kind", "No K"],
+  ["overlay:clause_hinge:th", "a hinge"],
+]);
 
 describe("class-row", () => {
-  const rows = parseClassTable(TABLE);
+  const sources = keySources([FILE], () => TEXT);
+  const rows = classRows(CLASS_TABLE, sources, NOTES);
 
-  it("reads each row with its line, class, anchor and note", () => {
+  it("finds the line of a form's key and of a row's classKey", () => {
+    assert.equal(statedAt(TEXT, "joinSeries:ue", true), 17);
+    assert.equal(statedAt(TEXT, "joinSeries:ue", false), 10);
+    assert.equal(statedAt(TEXT, "unit:np", true), undefined);
+    assert.deepEqual(sources.get("unit:np"), { file: "src/grammar/fix.ts", line: 6 });
+    assert.deepEqual(sources.get("joinSeries:ue"), { file: "src/grammar/fix.ts", line: 17 }, "a frame key comes from its form");
+    assert.throws(() => keySources([FILE], () => "nothing"), /no line holds it/);
+  });
+
+  it("reads each key with its source, class, anchor and note", () => {
     assert.equal(rows.length, 4);
-    assert.deepEqual(rows[1], { line: 10, keyType: "joinSeries", key: "ue", cls: "frame:polarity", anchor: "joins.md#negation-u", note: "" });
-    assert.equal(formatRow(rows[1]!, "i.md"), "i.md:10  joinSeries:ue  frame:polarity  joins.md#negation-u  (no note)");
-    assert.equal(formatRow(rows[0]!, "i.md"), "i.md:9  unit:np  structure  clause.md#who-acts  A role phrase");
+    assert.deepEqual(rows[1], { file: "src/grammar/fix.ts", line: 17, key: "joinSeries:ue", cls: "frame:polarity", anchor: "joins.md#negation-u", note: "" });
+    assert.equal(formatRow(rows[1]!), "src/grammar/fix.ts:17  joinSeries:ue  frame:polarity  joins.md#negation-u  (no note)");
+    assert.equal(formatRow(rows[0]!), "src/grammar/fix.ts:6  unit:np  structure  clause.md#who-acts  A role phrase");
+    assert.equal(formatRow(rows[2]!), `${BY_HAND}  joinSeries:u:kind  frame:binder  joins.md#kind  No K`, "a key by hand");
   });
 
   it("finds an exact key, else every row under a type or partial key", () => {
@@ -39,9 +90,14 @@ describe("class-row", () => {
     assert.deepEqual(rowsFor(rows, "edge:force"), []);
   });
 
-  it("parses the real table", () => {
-    const real = parseClassTable(readFileSync(join(REPO_ROOT, "docs", "meta", "interpreter.md"), "utf8"));
-    assert.ok(real.length > 170, `parsed ${real.length} rows`);
+  it("lists the construction ids of each key", () => {
+    const keyOf = (id: string): string | undefined => ({ "join.ue": "joinSeries:ue", "force.a": "edge:force", "force.e": "edge:force" })[id];
+    assert.deepEqual([...idsByKey(["force.a", "join.ue", "x.y", "force.e"], keyOf)], [["edge:force", ["force.a", "force.e"]], ["joinSeries:ue", ["join.ue"]]]);
+  });
+
+  it("reads the real rows", () => {
+    const real = classRows(CLASSES, keySources(GRAMMAR_FILES, (file) => readFileSync(join(REPO_ROOT, file), "utf8")), classNotes());
+    assert.ok(real.length > 170, `read ${real.length} keys`);
     assert.ok(rowsFor(real, "joinSeries:ue").length === 1);
   });
 });

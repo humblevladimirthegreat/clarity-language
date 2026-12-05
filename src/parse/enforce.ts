@@ -71,10 +71,10 @@ import {
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
-import { enforceSidesRow, type Sides } from "./enforce-rows.js";
+import { enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
 import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACTS, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 export class ConstructionError extends SentenceParseError {
   readonly rejection: RejectionId;
@@ -171,7 +171,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       const citable = series === "a" || series === "e" || series === "u";
       if (body.fragment && act && !citable) throw new ConstructionError("citationTurn", act.raw);
       enforceOffsets(body.clause.units, directive, tables);
-      enforceHandDepthChannel(body.clause.units);
+      enforceMainClause(body.clause.units, tables);
     }
     enforceForcePair(left);
     enforceTurnWordMods(left, tables);

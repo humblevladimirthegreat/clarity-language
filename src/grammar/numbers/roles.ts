@@ -14,7 +14,11 @@ export const grammar = {
       summary: "number",
       taughtAt: "numbers.md#counts",
       slots: [{}],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: {
+        class: "structure",
+        classKey: "lexReading:number",
+        classNote: "Read by PoS: on `/th/` frame:stance (`number-roles.md#number-as-stance-by-marker`, whole clause); on `/h/` detail:adverb; on `/w/` detail:degree; on a noun a `number` term (rule 7)",
+      },
       status: "allowed",
       cite: [
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
@@ -27,6 +31,7 @@ export const grammar = {
     // ---- the roles (their registry entries, src/grammar/registry.ts) ----
     {
       id: "number.pos.v",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as verb",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.v" }],
@@ -42,6 +47,7 @@ export const grammar = {
     },
     {
       id: "number.pos.y",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as interjection",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.y" }],
@@ -55,6 +61,7 @@ export const grammar = {
     },
     {
       id: "number.pos.x",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as discourse marker",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.x" }],
@@ -69,6 +76,7 @@ export const grammar = {
     },
     {
       id: "number.pos.th",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "number as stance",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.th" }],
@@ -89,6 +97,7 @@ export const grammar = {
     // ---- the stacked markers (stacked-markers.md) ----
     {
       id: "number.marker.ordinalEnd",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "#- ordinal from the end",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.ordinalEnd" }],
@@ -109,6 +118,7 @@ export const grammar = {
     },
     {
       id: "number.marker.negativeLabel",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "#_ negative label",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.negativeLabel" }],
@@ -123,6 +133,7 @@ export const grammar = {
     },
     {
       id: "number.marker.errorBound",
+      idKey: "wordFamily:number",
       shape: "word",
       summary: "+- error bound",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.errorBound" }],
@@ -138,8 +149,10 @@ export const grammar = {
 
     // ---- the reservations of unassigned-reserved.md § Number markers on `/w/`, `/th/`, and stacks ----
     {
-      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts): a `/w/` number passes as the blank, the `e-` tail or
-      // a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive (run-state R2, Fields).
+      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts, its count half): a `/w/` number passes as the blank,
+      // the `e-` tail or a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive
+      // (run-state R2, Fields).
+      // A label with a code and the blank's `-r` (`wrewar`) has no field apart from the blank `wrer` (run-state R5, Fields).
       id: "number.reserved.degreeCount",
       shape: "predicate",
       rejection: "degreeNumber",
@@ -159,17 +172,25 @@ export const grammar = {
       accept: ["zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem."],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
-        "zanal wragel gelazem vuzuvem.",
+        "zanal wragel gelazem vuzuvem.", "zazozon zol wruel gelazem.", "zazozon zol wruawal gelazem.",
+        "zazozon zol wrewar gelazem.",
       ],
     },
     {
-      // The rank half of the same code: `w#1` and `w#-N`. `w#N` outside a single-name `zol` / `zuol` frame is
-      // `degreePlaceShape` (enforce.ts), the comparatives batch's, and stays in the hand entry.
+      // The rank half, which the `/w/` number site (enforce-word.ts) runs as this row: `w#1`, a `w#` with digits
+      // that is no plain count, and `w#-N`. `w#N` outside a single-name `zol` / `zuol` frame is `degreePlaceShape`
+      // (enforce.ts), the comparatives batch's, and stays in the hand entry.
       id: "number.reserved.degreeRank",
-      shape: "predicate",
+      shape: "word",
       rejection: "degreeNumber",
-      slots: [{ letters: ["w"], body: { markers: ["ro", "ruo"] } }],
-      predicate: "enforceDegreeNumber",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["w"], body: { markers: ["ro"], value: { max: 1 } } },
+        { letters: ["w"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+        { letters: ["w"], body: { markers: ["ruo"], digits: { min: 1 } } },
+        { letters: ["w"], notEndings: ["r"], body: { markers: ["ro", "ruo"], digits: { min: 0, max: 0 }, special: false } },
+        { letters: ["w"], body: { markers: ["ro", "ruo"], special: true } },
+      ],
       status: "open",
       note: "No learner reaches for these: English never says *the first biggest* or counts a scale from the end.",
       advice: "First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.",
@@ -178,16 +199,19 @@ export const grammar = {
         quote: "The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number.",
       },
       accept: ["zazozon zol wrodol gelazem.", "zazozon zol gelazem."],
-      reject: ["zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem."],
+      reject: [
+        "zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem.", "zazozon zol w#2,3 gelazem.", "zazozon zol wrol gelazem.",
+        "zazozon zol wrowar gelazem.",
+      ],
     },
     {
-      // `stanceNumber` (enforceStanceNumber, enforce-word.ts), the minus half: a minus marker with digits. *Digits
-      // present* has no field the parser reads, so the slot is descriptive (run-state R2, Fields).
+      // `stanceNumber`, the minus half: a minus marker with digits. The `/th/` number site (enforce-word.ts) runs
+      // this row.
       id: "number.reserved.stanceMinus",
-      shape: "predicate",
+      shape: "word",
       rejection: "stanceNumber",
-      slots: [{ letters: ["th"], body: { markers: ["ru"] } }],
-      predicate: "enforceStanceNumber",
+      slotsList: "rejected",
+      slots: [{ letters: ["th"], body: { markers: ["ru"], digits: { min: 1 } } }],
       status: "open",
       note: "A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.",
       advice: "Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.",
@@ -198,7 +222,7 @@ export const grammar = {
     },
     {
       // The `th#-` half of `stanceNumber`: any `ruo` number on `/th/`, with digits or without. The slot states it in
-      // full; the parser does not read this row yet (enforceStanceNumber raises it).
+      // full; the `/th/` number site (enforce-word.ts) runs this row.
       id: "number.reserved.stanceFromEnd",
       shape: "word",
       rejection: "stanceNumber",

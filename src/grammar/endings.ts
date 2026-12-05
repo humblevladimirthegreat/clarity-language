@@ -39,6 +39,7 @@ export const grammar = {
       summary: "content word",
       taughtAt: "phonology.md#word-edges",
       slots: [{}],
+      reads: { class: "structure", classKey: "wordFamily:content", classAnchor: "phonology.md#word-edges", classNote: "Read by its `lexReading`" },
       status: "allowed",
       cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
       accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
@@ -46,6 +47,7 @@ export const grammar = {
     },
     {
       id: "word.reading.ordinary",
+      idKey: "lexReading:ordinary",
       shape: "word",
       summary: "ordinary content reading",
       taughtAt: "phonology.md#word-edges",
@@ -55,6 +57,18 @@ export const grammar = {
       accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
       reject: [],
     },
+    {
+      // The reading of an overlay word (read-context.ts `wordKey`): no construction id maps to it, so the row has no
+      // `summary`, and no page of the endings family says it.
+      id: "word.reading.overlay",
+      shape: "word",
+      slots: [{}],
+      reads: { class: "structure", classKey: "lexReading:overlay", classNote: "Read by its `overlay` row" },
+      status: "allowed",
+      cite: { anchor: "parser-pipeline.md#overlay-kinds", quote: "`classify` maps `kind` → `LexReading`; morph gloss uses `gloss`." },
+      accept: ["zalazun haram vudurul."],
+      reject: [],
+    },
     // ---- word-endings.md#concrete-l ----
     {
       id: "word.ending.l",
@@ -62,6 +76,7 @@ export const grammar = {
       summary: "-l concrete / literal",
       taughtAt: "phonology.md#word-edges",
       slots: [{ endings: ["l"] }],
+      reads: { class: "label", classKey: "ending:l", classAnchor: "phonology.md#word-edges" },
       status: "allowed",
       cite: { anchor: "word-endings.md#concrete-l", quote: "To mention that kind of thing for the first time, end the citation with `-l`." },
       accept: ["azozol", "anal", "zalazun danal vayebel."],
@@ -82,6 +97,7 @@ export const grammar = {
     // ---- word-endings.md#named-n-beginner ----
     {
       id: "word.ending.n",
+      idKey: "ending:n",
       shape: "word",
       summary: "-n proper name",
       taughtAt: "phonology.md#word-edges",
@@ -94,6 +110,7 @@ export const grammar = {
     // ---- word-endings.md#greeting: the skeleton of a text ----
     {
       id: "sentence.document.sentence",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "a text is one or more sentences",
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
@@ -105,6 +122,7 @@ export const grammar = {
     {
       // The period between sentences: no slot field names a punctuation token.
       id: "sentence.document.Period",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "sentence end",
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
@@ -116,6 +134,7 @@ export const grammar = {
     {
       // The end of the text: no slot field names it.
       id: "sentence.document.EOF",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "end of text",
       placement: { scope: "sentence", positions: [{ name: "sentence", rest: true, min: 1 }] },
@@ -126,6 +145,7 @@ export const grammar = {
     },
     {
       id: "sentence.sentence.bodyClause",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "body with no turn cluster (implied yal, or the turn's earlier act)",
       placement: { scope: "sentence", positions: [{ name: "body", rest: true, min: 1 }] },
@@ -143,6 +163,7 @@ export const grammar = {
         scope: "sentence",
         positions: [{ choice: [{ name: "citation", min: 1, max: 1 }, { name: "details", slot: { letters: ["w"] }, min: 1 }] }],
       },
+      reads: { class: "structure", classKey: "body:fragment", classAnchor: "spans.md#asides-th", classNote: "A body with no clause" },
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -153,6 +174,7 @@ export const grammar = {
     },
     {
       id: "sentence.bodyClause.clause",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "clause body",
       placement: { scope: "clause", positions: [{ name: "clause", rest: true, min: 1 }] },
@@ -164,6 +186,7 @@ export const grammar = {
     {
       // A clause, or a stand-in clause join (the stand-in itself is `sentence.clauseItem.standIn`, joins/clauses.ts).
       id: "sentence.clause.clauseItem",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "clause, or a stand-in clause join",
       placement: { scope: "clause", positions: [{ name: "item", rest: true, min: 1 }] },
@@ -174,6 +197,7 @@ export const grammar = {
     },
     {
       id: "sentence.clauseItem.unit",
+      idKey: "body:sentence",
       shape: "placement",
       summary: "role-lettered unit in a clause",
       placement: { scope: "clause", positions: [{ name: "unit", rest: true, min: 1 }] },
@@ -184,6 +208,7 @@ export const grammar = {
     },
     {
       id: "sentence.unit.zCoord",
+      idKey: "unit:np",
       shape: "placement",
       summary: "/z/ subject phrase",
       slots: [{ letters: ["z"] }],
@@ -207,7 +232,7 @@ export const grammar = {
           { name: "describer", slot: { letters: ["g"] }, min: 0 },
         ],
       },
-      reads: { class: "label", classKey: "ending:n" },
+      reads: { class: "label", classKey: "ending:n", classNote: "Named reference; the term's `named`" },
       status: "allowed",
       cite: [
         { anchor: "proper-names.md#name-instance--ln", quote: "With `-n`, Alazun sees the named one:" },
@@ -256,6 +281,7 @@ export const grammar = {
     {
       // A word with no role letter: no slot field states the absence of one, so the slot is `{}`, as `token.content`'s is.
       id: "token.citationFallback",
+      idKey: "lexReading:ordinary",
       shape: "word",
       summary: "word with no role letter: names, filling no slot",
       taughtAt: "phonology.md#word-edges",
@@ -271,7 +297,11 @@ export const grammar = {
       shape: "word",
       summary: "-ln one thing the name applies to",
       slots: [{ endings: ["ln"], letters: ["z", "d", "b", "x", "y"] }],
-      reads: { class: "label", classKey: "ending:ln" },
+      reads: {
+        class: "label",
+        classKey: "ending:ln",
+        classNote: "One thing the name applies to. On `/x/` a topic word (`unit:linker`), introduced and resumed as an `-l` topic (`topic.md#topic`); on `/y/` a call (`edge:vocative`) to one bearer of the name (`speech-moves.md#vocative`)",
+      },
       status: "allowed",
       cite: [
         { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },

@@ -73,7 +73,7 @@ export const grammar = {
       slots: [{ letters: ["g"], body: { markers: ["ra"], digits: { min: 0, max: 0 } } }],
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.RANK_SERIES" } },
       at: ["afterListJoin"],
-      reads: { class: "detail:degree", classKey: "reading:amountScale" },
+      reads: { class: "detail:degree", classKey: "reading:amountScale", classAnchor: "vague-amounts.md", classNote: "frame-or-detail unclear; see report" },
       status: "allowed",
       cite: [
         { anchor: "vague-amounts.md#vague-amounts", quote: "After the join comes the scale you already know" },
@@ -92,7 +92,11 @@ export const grammar = {
       slots: [{ letters: ["h"], body: { markers: ["ra"], digits: { min: 0, max: 0 } } }],
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.RANK_SERIES" } },
       at: ["afterListJoin"],
-      reads: { class: "detail:degree", classKey: "reading:frequencyScale" },
+      reads: {
+        class: "detail:degree",
+        classKey: "reading:frequencyScale",
+        classNote: "The scale a rank join ranks by, *how often*: a shared detail on the list term, never a restrictor on the clause",
+      },
       status: "allowed",
       cite: { anchor: "comparative-arity.md#frequency-scale", quote: "Only digitless `hral` sets this scale; other number words do not rank how often." },
       accept: ["zazozon zalazun zol hral vowurol.", "zazozon zalazun zuol hral vowurol."],
@@ -122,7 +126,11 @@ export const grammar = {
       shape: "predicate",
       summary: "digitless gral, hral or bral in each of two clauses joined with xoel or xuol: the two scales move together or apart",
       predicate: "covaryingScales",
-      reads: { class: "link", classKey: "reading:covarying" },
+      reads: {
+        class: "link",
+        classKey: "reading:covarying",
+        classNote: "Two clauses joined on `xoel` or `xuol`, each with exactly one digitless `gral`, `hral` or `bral` of its own: each number is its clause's scale (its `values.scale`: `amount`, `frequency`, `time`), and the `covarying` link on the reading around the join says the two scales move together (`direction` `same`, on `oe`) or apart (`opposite`, on `uo`), with `scales` in clause order. No claim of cause. A number with digits is an ordinary amount; a clause with two digitless numbers, or a third clause, gets no covarying reading",
+      },
       status: "allowed",
       cite: { anchor: "comparative-arity.md#covarying", quote: "Only a digitless number is a scale here; a number with digits is an ordinary amount." },
       accept: [

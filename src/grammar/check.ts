@@ -7,7 +7,9 @@
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
  * of its page; no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
- * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}).
+ * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
+ * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
+ * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
@@ -21,7 +23,7 @@ import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
-import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString } from "./expand.js";
+import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf } from "./expand.js";
 import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
@@ -35,11 +37,13 @@ import {
   type FamilyRow,
   type GrammarFile,
   type PairException,
+  type NumberBody,
   type Partner,
   type Reject,
   type RuleException,
   type Slot,
   type SolverRule,
+  type TranslationRow,
   type WordRule,
 } from "./types.js";
 
@@ -75,7 +79,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     const rowsOf: [string, unknown][] = [
       ...(file.wordRules ?? []).map((r): [string, unknown] => [r.id, r]),
       ...constructions.map((r): [string, unknown] => [r.id, r]),
-      ...(file.families ?? []).map((r): [string, unknown] => [`family ${r.family}`, r]),
+      // A form's empty `anchor` is the key whose page has no section for it (`FamilyRow.forms`), not a cite.
+      ...(file.families ?? []).map((r): [string, unknown] => [`family ${r.family}`, { ...r, forms: r.forms.filter((f) => f.anchor !== "") }]),
       ...(file.everyProgram ?? []).map((r): [string, unknown] => [r.id, r]),
       ...(file.pairExceptions ?? []).map((r): [string, unknown] => [pairName(r), r]),
     ];
@@ -102,7 +107,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
-      if (r.solve && "rules" in r.solve) for (const rule of r.solve.rules) checkRule(r.id, rule, add);
+      for (const solve of solvesOf(r)) if ("rules" in solve) for (const rule of solve.rules) checkRule(r.id, rule, add);
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
     for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
@@ -120,6 +125,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   }
   findings.push(...checkWordRuleKeys(files));
   findings.push(...checkRegistryFields(files, sectionsOf));
+  findings.push(...checkClassFields(files, sectionsOf));
+  findings.push(...checkTableRows(files));
   return { rows, findings };
 }
 
@@ -202,6 +209,69 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
     }
   }
   return findings;
+}
+
+/**
+ * The class fields of the rows, on the rows as written (a set row once, not as its members): an `idKey` goes on a row
+ * that states no `reads.classKey`, and has `{member}` only on a set row; a `classAnchor` or a `classNote` goes with a
+ * `reads.classKey`; a `classAnchor` names a page (`page.md`) or a section of one (`page.md#id`); and no two rows or
+ * family forms give one key a note.
+ */
+function checkClassFields(files: readonly GrammarFile[], sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): Finding[] {
+  const findings: Finding[] = [];
+  const notes = new Map<string, string>();
+  const note = (file: string, row: string, key: string) => {
+    const earlier = notes.get(key);
+    if (earlier === undefined) notes.set(key, `${file} ${row}`);
+    else findings.push({ file, row, kind: "field", message: `the note of class key ${key} is given twice: ${earlier} gives it first` });
+  };
+  for (const file of files) {
+    const add = (row: string, message: string) => findings.push({ file: file.file, row, kind: "field", message });
+    for (const row of file.constructions ?? []) {
+      const key = row.reads?.classKey;
+      if (row.idKey !== undefined && key !== undefined) add(row.id, "idKey goes on a row that states no reads.classKey, which names the key itself");
+      if (row.idKey?.includes(MEMBER) && !row.eachMember) add(row.id, `idKey has ${MEMBER}, but the row is no set row (eachMember)`);
+      if (row.reads?.classAnchor !== undefined && key === undefined) add(row.id, "classAnchor goes with a reads.classKey");
+      if (row.reads?.classNote !== undefined && key === undefined) add(row.id, "classNote goes with a reads.classKey");
+      if (row.reads?.classAnchor !== undefined) {
+        const problem = classAnchorProblem(row.reads.classAnchor, sectionsOf);
+        if (problem) add(row.id, `classAnchor ${problem}`);
+      }
+      if (row.reads?.classNote !== undefined && key !== undefined) note(file.file, row.id, key);
+    }
+    for (const f of file.families ?? []) for (const form of f.forms) if (form.note !== undefined) note(file.file, `family ${f.family}`, form.key);
+  }
+  return findings;
+}
+
+/**
+ * The translation table's rows, on the rows as written (a set row once, not as its members): a row number is a whole
+ * number from 1, and no two entries give one number, but every-program rules, which may share one when they give it
+ * the same cells (row 3, the two clash rules).
+ */
+export function checkTableRows(files: readonly GrammarFile[]): Finding[] {
+  const findings: Finding[] = [];
+  const given = new Map<number, { file: string; row: string; everyProgram: boolean; table: TranslationRow }>();
+  const give = (file: string, row: string, everyProgram: boolean, table: TranslationRow) => {
+    const add = (message: string) => findings.push({ file, row, kind: "field", message });
+    if (!Number.isInteger(table.row) || table.row < 1) return add(`table row ${table.row} is not a whole number from 1`);
+    const earlier = given.get(table.row);
+    if (!earlier) return void given.set(table.row, { file, row, everyProgram, table });
+    if (!earlier.everyProgram || !everyProgram) return add(`table row ${table.row} is given twice: ${earlier.file} ${earlier.row} gives it first`);
+    const cells = (["title", "keys", "anchors", "program"] as const).filter((cell) => earlier.table[cell] !== table[cell]);
+    if (cells.length) add(`table row ${table.row}: ${cells.join(", ")} differ from ${earlier.file} ${earlier.row}, which gives the row too`);
+  };
+  for (const file of files) {
+    for (const row of file.constructions ?? []) for (const solve of solvesOf(row)) if (solve.table) give(file.file, row.id, false, solve.table);
+    for (const rule of file.everyProgram ?? []) if (rule.table) give(file.file, rule.id, true, rule.table);
+  }
+  return findings;
+}
+
+/** What is wrong with a class anchor: a page alone (`page.md`) must exist, and `page.md#id` must name a section of it. */
+function classAnchorProblem(anchor: string, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
+  if (anchor.includes("#") || !anchor.endsWith(".md")) return citeProblem({ anchor }, sectionsOf);
+  return sectionsOf(anchor) ? undefined : `${anchor}: no page ${anchor}`;
 }
 
 /** Every rejection id the row registry gives (ids.generated.ts). */
@@ -326,6 +396,22 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   for (const kind of slot.notKind ?? []) inList(WORD_KINDS, "WORD_KINDS", `${what} notKind`, kind);
   if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
+  if (slot.body) checkBody(slot.body, `${what} body`, field);
+}
+
+/**
+ * A slot's number body against itself: each bound gives a `min` no higher than its `max` (and `value` one of them),
+ * `notTails` names a tail and none `tails` names, and `value` (read on a plain body only) is not under `plain: false`.
+ */
+function checkBody(body: NumberBody, what: string, field: (message: string) => void): void {
+  for (const [name, bound] of [["digits", body.digits], ["value", body.value]] as const) {
+    if (!bound) continue;
+    if (bound.min === undefined && bound.max === undefined) field(`${what} ${name} bounds nothing: give it a min, a max or both`);
+    if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} ${name} min ${bound.min} is above its max ${bound.max}`);
+  }
+  if (body.notTails?.length === 0) field(`${what} notTails names no tail; omit it`);
+  for (const tail of body.notTails ?? []) if (body.tails?.includes(tail)) field(`${what} tail ${tail} is in both tails and notTails`);
+  if (body.value && body.plain === false) field(`${what} value reads a plain body only, so it never holds with plain: false`);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {

@@ -2,9 +2,8 @@
 import { CLOSED } from "../closed-roots.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
-import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAfterRow, enforceAt, enforceCount, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
+import { enforceAfterRow, type Placed, enforceAt, enforceCount, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
@@ -21,6 +20,14 @@ import { hingeSense } from "./scope.js";
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
   const hook = joinHook(join);
   if (hook && !hook.endsWith("r") && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
+}
+
+/**
+ * A hosted word and its bound `/b/`: a landmark lateral and an as-of word that introduces need it, an as-of word that
+ * resumes takes none (rows `landmarkLateralBound`, `asOfResumeBound`, `asOfIntroduceBound`; viewpoint.md, as-of.md).
+ */
+function enforceBoundRows(placed: Placed, tables: ClassifyTables): void {
+  for (const id of ["landmarkLateralBound", "asOfResumeBound", "asOfIntroduceBound"]) enforceAfterRow(id, placed, tables);
 }
 
 export function series(word: LexWord | undefined): string | undefined {
@@ -179,24 +186,6 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"]): void {
     (word.overlay.kind === "evidential" && base === "LIVE") ||
     (word.overlay.kind === "plan" && sign !== "+");
   if (wrong) throw new ConstructionError("channelOffsetSign", `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`);
-}
-
-/** A first-hand channel: LIVE or MEMORY, which no hand count can follow (evidentiality.md#hand-depth). */
-function isFirstHandChannel(word: LexWord): boolean {
-  if (word.pos !== "th" || word.overlay?.kind !== "evidential") return false;
-  const base = word.overlay.gloss.split(".")[0];
-  return base === "LIVE" || base === "MEMORY";
-}
-
-/** `th#N` counts hands between the event and you, so a first-hand channel in the same clause contradicts it. */
-export function enforceHandDepthChannel(units: Unit[]): void {
-  const depth = units.find(
-    (unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "number" && isRankMarker(unit.unit.word.family.stem.marker),
-  );
-  const first = units.find((unit) => unit.kind === "h" && isFirstHandChannel(unit.unit.word));
-  if (depth?.kind === "h" && first?.kind === "h") {
-    throw new ConstructionError("handDepthChannel", `${first.unit.word.raw} ${depth.unit.word.raw}`);
-  }
 }
 
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */
@@ -508,18 +497,18 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
           return;
         case "gPackage":
-          enforceAsOfWord(node.pkg.word, node.pkg.hosted?.bound);
+          enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
           if (node.pkg.asOf) {
-            enforceAsOfWord(node.pkg.asOf.word, node.pkg.asOf.bound);
+            enforceBoundRows({ word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
             if (offsetSign(node.pkg.asOf.bound)) throw new ConstructionError("asOfOffset", `${node.pkg.asOf.word.raw} ${node.pkg.asOf.bound!.raw}`);
           }
-          if (node.pkg.likeness) enforceLikenessPair(node.pkg.likeness.word, node.pkg.likeness.bound);
+          if (node.pkg.likeness) enforceAfterRow("likenessIntroduceModel", { word: node.pkg.likeness.word, after: node.pkg.likeness.bound }, tables);
           return;
         case "hUnit":
           enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
           enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
-          enforceAsOfWord(node.unit.word, node.unit.hosted?.bound);
+          enforceBoundRows({ word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceIntentionHost(node.unit);
           enforceRetiredHUnit(node.unit);
           return;

@@ -23,10 +23,22 @@ export const grammar = {
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
       // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
       prefer: { preferSlot: "afterRoles", implied: "carried" },
-      solve: {
-        takes: ["xFamily:holder", "carry:holder"],
-        rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      },
+      solve: [
+        {
+          takes: ["xFamily:holder", "carry:holder"],
+          rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+        },
+        {
+          fn: "wrapOf",
+          table: {
+            row: 57,
+            title: "A holder's intention",
+            keys: "an intention frame (row 56) under `xFamily:holder` whose seam word is a channel",
+            anchors: "`holder.md#holder-plans-and-motives`, `want-and-decide.md#whose-intention`",
+            program: "`holds(W(H, T)) :- on(Id).` with the seam word's `via(Id, Channel)`; no `W(T)` of yours and no `holds(T)` (`zazozon thebamazozon thagom vowurol.`: `plan(azozo,owuro(z(azozo)))`). The holder over intention pair is the rule and the seam channel over it data (`src/grammar/holder.ts`). MAY as the seam word, a carried holder, a second intention, any other frame, and a list claim stay left",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         {
@@ -228,7 +240,7 @@ export const grammar = {
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
       },
       underForce: { anchor: "holder.md#what-the-holder-covers", quote: "the sentence is still your turn" },
-      forms: [{ key: "xFamily:holder", reach: "clause", anchor: "holder.md#naming-a-holder" }],
+      forms: [{ key: "xFamily:holder", reach: "clause", anchor: "holder.md#naming-a-holder", note: "Fixed by word shape: the seam sits on its stance; `party` is the holder, marked `named` on `-n` / `-ln` as the same name in a role is, and on `-r` (\"someone already named\", read as the name it resumes). The topic pronoun is a pronoun with the topic it is bound to as its antecedent (`topic.md#topic-pronoun`); the listener is the listener term, as `zawan` is in a role" }],
       boundaryColumn: "holder",
       boundaryCells: [
         { nested: "member", verdict: "blocks", cite: { anchor: "joins.md#clause-joins" } },

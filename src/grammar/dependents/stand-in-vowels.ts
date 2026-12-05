@@ -133,7 +133,12 @@ export const grammar = {
       shape: "word",
       reader: "`g-UNPICKED` right after a stand-in on `-rm` (or `gl-UNPICKED` right before it) leaves the stand-in's ending choice open: `z-X | v-tell | b-Y | [d-to-clause.open | g-UNPICKED] | v-sit` = X tells Y to sit, with no claim whether that is the whole instruction or only its gist. It never adds a meaning of its own; drop it and the stand-in reads as its usual `-rm`.",
       slots: [{ letters: ["g"], set: "overlay.unpicked" }],
-      reads: { class: "detail:unpicked", classKey: "overlay:unpicked:g", attaches: "word" },
+      reads: {
+        class: "detail:unpicked",
+        classKey: "overlay:unpicked:g",
+        attaches: "word",
+        classNote: "Beside a stand-in on `-rm` (`gohevem` right after it, `glohevem` right before it): a detail of the stand-in's `standIn` link (`details`), not one of its adjectives; the link's `values.ending` moves to `values.unpicked`",
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "To leave even that unclaimed, mark the `-rm` stand-in with the unpicked marker." },
@@ -169,7 +174,21 @@ export const grammar = {
       shape: "word",
       summary: "backward stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
-      reads: { class: "link", classKey: "lexReading:standInBack" },
+      reads: {
+        class: "link",
+        classKey: "lexReading:standInBack",
+        classNote: "`-rth`: points back to the most recent content of its kind (see [links](#links))",
+      },
+      solve: {
+        fn: "Translator.term",
+        table: {
+          row: 40,
+          title: "A stand-in pointing back holds that content (R4d-8)",
+          keys: "`lexReading:standInBack` (link) in `/z/`, `/d/`, `/b/` (`darth`, `durth`, `zarth`)",
+          anchors: "`stand-in-vowels.md#stand-in-back`",
+          program: "The reader's `to` is the most recent content of the vowel's kind (`a` a statement, `e` a question, `o` an instruction, `u` *not* / *lest*): an earlier sentence by its act word, or a dependent a stand-in of that vowel fills. The role's term is that reading's claim as a nested clause, `cl(T)`, not asserted, as a forward stand-in's dependent is written; nothing is claimed again (`zalazun vehohel. zazozon vezuyol darth.`: `ezuyo(z(azozo), d(cl(ehohe(z(alazu)))))`)",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },

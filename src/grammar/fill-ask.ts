@@ -34,7 +34,7 @@ export const grammar = {
       summary: "a verbless body that is not a claim: a short reply that reaches back to the sentence before",
       reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed.",
       predicate: "verblessKind",
-      reads: { class: "structure", classKey: "reading:shortReply" },
+      reads: { class: "structure", classKey: "reading:shortReply", classNote: "A verbless body that is not a claim: it reaches back to the sentence before" },
       status: "allowed",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question." },
@@ -134,6 +134,16 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
+      solve: {
+        fn: "reportedQuestion",
+        table: {
+          row: 49,
+          title: "A reported question: a blank under `derl` stays open in the content",
+          keys: "`lexReading:standIn` (series `e`) naming a clause with a blank",
+          anchors: "`fill-ask-roles.md#blank-in-dependent`",
+          program: "Row 1 with the content clause's blank as the constant `blank` (`zazozon vanam derl zar vowurol.`: `ana(z(azozo), d(cl(owuro(z(blank)))))`); a blank under `darl` keeps its other reading",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "For English *whether*, change the stand-in's vowel to `e`: **`derl`**." },

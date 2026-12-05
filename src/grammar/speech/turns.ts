@@ -166,7 +166,11 @@ export const grammar = {
       shape: "predicate",
       slots: [{ set: "closed.pronoun", root: "awan" }],
       predicate: "buildHeadTerm",
-      reads: { class: "link", classKey: "slot:listener" },
+      reads: {
+        class: "link",
+        classKey: "slot:listener",
+        classNote: "Singular *you* (`zawan`, `awa` on `-n` in any role) to the call that settles who it is (see [links](#links))",
+      },
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "After a call, `zawan` (*you*) is the one you called, until you call someone else or someone says goodbye." },
@@ -257,6 +261,18 @@ export const grammar = {
       summary: "yal statement",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "a" }],
       reads: { class: "frame:force", classKey: "edge:force" },
+      solve: {
+        takes: ["edge:force"],
+        rules: [],
+        noRule: true,
+        table: {
+          row: 52,
+          title: "A written statement act word: `yal`, `yam`, `yar`",
+          keys: "`edge:force` (series `a`, ending `l`, `m` or `r`)",
+          anchors: "`speech-moves.md#speech-act-beginner`",
+          program: "The row the body takes, with the same lines as with no act word (`yal zazozon vowurol.`: `holds(owuro(z(azozo))) :- on(\"t:0.0\").`); the act word goes to `Translation.notes`, as row 16 keeps `thul`. On a clause list (row 50) the outer word and its copy on each member are used. `yel`, `yem`, `yol` and `yul` in a log stay left",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "The statement word is `yal`, but a period already marks a statement, so you usually leave `yal` out." },
@@ -362,7 +378,11 @@ export const grammar = {
           { name: "body", rest: true, min: 1 },
         ],
       },
-      reads: { class: "link", classKey: "unit:linker" },
+      reads: {
+        class: "link",
+        classKey: "unit:linker",
+        classNote: "Points back to the one sentence before the period. A sentence-initial `xan` or `xun` sits here too and reads as `xevewom`, clearing the topic; `xun` also wraps its clause's verb in the denial `vul` gives, as in a clause join (`read-clauses.ts`, `sentence-linkers.md#continue-x`). On any other `/x/` word, a topic word or agenda number (`topic.md#topic`): links nothing to the claim",
+      },
       status: "allowed",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },
@@ -379,6 +399,16 @@ export const grammar = {
       taughtAt: "speech-moves.md#continue-x",
       slots: [{ kind: "linker" }],
       reads: { class: "link", classKey: "unit:linker" },
+      solve: {
+        fn: "talkRules",
+        table: {
+          row: 33,
+          title: "`/x/` continue words: sentence linkers, topic words, agenda numbers (R4d-1, R4d decision O-1)",
+          keys: "`unit:linker`, `body:topicMarker` (link)",
+          anchors: "`sentence-linkers.md#sentence-linkers`, `topic.md#topic`, `evidentiality.md#deduction`",
+          program: "The body takes its own rows; the link goes to `Translation.notes` (a linker's note is `linker(Word, To)`, its words and `to`). A topic word alone (`xazozon.`) writes only `on(Id)` and is not left. `xahom` (*therefore*, its link's `gloss`) between two plain claims (row 1, no frame, no list) adds row 10's `holds(cause(Prior, Next)) :- on(Id).` (`zazozon vowurol. xahom zalazun veruvol.`: `cause(owuro(z(azozo)), eruvo(z(alazu)))`), which row 11 can deny; every other linker is a note only. A topic pronoun's binding stays `anaphor:topic`, a carried frame the carry rows'",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner." },

@@ -58,7 +58,11 @@ export const grammar = {
           { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "detail:degree", classKey: "slot:w" },
+      reads: {
+        class: "detail:degree",
+        classKey: "slot:w",
+        classNote: "A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending",
+      },
       status: "allowed",
       cite: [
         { anchor: "clause.md#adjective-detail-w", quote: "put a word marked with `/w/` immediately before the adjective." },

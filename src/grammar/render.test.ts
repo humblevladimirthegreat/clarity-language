@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, stripBlocks, templateString, type Inventory } from "./render.js";
+import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
 import type { GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -82,6 +82,26 @@ describe("grammar block render", () => {
       "  accept: zazozon han blalazun bal vowurol.",
       BLOCK_END,
     ]);
+  });
+
+  it("writes a solve list one line per entry, a function with what it takes, and no table cell", () => {
+    const table = { row: 7, title: "A row", keys: "`unit:vp`", anchors: "`fixture.md#ends`", program: "Row 1" };
+    const listed: GrammarFile = {
+      file: "src/grammar/fixture.ts",
+      constructions: [
+        {
+          id: "list.fixture",
+          shape: "word",
+          solve: [{ takes: ["x"], rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds" }], table }, { fn: "excepted", takes: ["x", "y"], table: { ...table, row: 8 } }, { fn: "hinge" }],
+          status: "allowed",
+          cite: { anchor: "fixture.md#ends", quote: "q" },
+          accept: [],
+          reject: [],
+        },
+      ],
+    };
+    assert.deepEqual(renderBlocks(listed, inventory)[0]!.lines.slice(3, -1), ["  solve: takes x | holds(T) :- on(Id).", "  solve: fn excepted | takes x, y", "  solve: fn hinge"]);
+    assert.equal(solveString({ takes: [], rules: [], noRule: true, withdraws: ["c"] }), "takes  | no rule of its own | withdraws c");
   });
 
   it("writes a slot and a template as one string each", () => {

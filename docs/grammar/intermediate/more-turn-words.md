@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
 - #stacked-acts: 1 construction home, 1 pair-table rule, 7 grammar row cites (src/grammar/)
-- #rhetorical: 1 construction home, 1 interpreter row, 1 interpreter class, 1 frame key, 7 grammar row cites (src/grammar/)
+- #rhetorical: 1 construction home, 1 interpreter class, 1 frame key, 7 grammar row cites (src/grammar/)
 - #quiz: 1 construction home, 2 grammar row cites (src/grammar/)
 - #stacked-questions: 3 grammar row cites (src/grammar/)
 - #command-property: 2 grammar row cites (src/grammar/)

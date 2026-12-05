@@ -26,6 +26,7 @@ export const grammar = {
     // `role.scope.a`, `.e` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
     {
       id: "role.part.z",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "agent z",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -36,6 +37,7 @@ export const grammar = {
     },
     {
       id: "role.part.d",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "patient d",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -46,6 +48,7 @@ export const grammar = {
     },
     {
       id: "role.part.b",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "recipient b",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -60,6 +63,7 @@ export const grammar = {
     },
     {
       id: "role.scope.u",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "this episode u",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -74,6 +78,7 @@ export const grammar = {
     },
     {
       id: "role.scope.o",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "practiced role o",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
@@ -87,6 +92,7 @@ export const grammar = {
     // The bound reading, `resolve.role.bound` (class `anaphor:role`), is pronouns/resume.ts's row.
     {
       id: "role.instance",
+      idKey: "xFamily:role",
       shape: "word",
       summary: "-r this instance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["r"] }],
@@ -218,7 +224,7 @@ export const grammar = {
       reject: [{ text: "zanal gurothazozon.", rejection: "sakeEnding" }],
     },
 
-    // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, `enforceAsOfWord`) ----
+    // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, and the row below) ----
     // The arrow roots (`arrowRoots()`, classify.ts) have no parser set, so the root test stays code.
     {
       id: "labelReachArrow",
@@ -238,13 +244,14 @@ export const grammar = {
         "gewuhothul",
       ],
     },
-    // The landmark flag (`DIR th e`, `family.landmark`) and the missing bound `/b/` have no field: `enforceAsOfWord`.
+    // A landmark lateral (`DIR th e`) needs its bound `/b/` right after it (the bound-word sites of
+    // enforce-structure.ts run this row).
     {
       id: "landmarkLateralBound",
-      shape: "predicate",
+      shape: "partner",
       rejection: "landmarkLateralBound",
-      predicate: "enforceAsOfWord",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
+      slots: [{ landmark: true }],
+      partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       message: "a landmark lateral (DIR th e) needs its landmark in hosted /b/",
       cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`, then `e`) always takes a `/b/` landmark, because the landmark is where the facing comes from." },

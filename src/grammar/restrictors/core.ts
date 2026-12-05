@@ -15,7 +15,7 @@ export const grammar = {
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "intention", "ability"] }],
       // The two forms of `FRAME_KEY_TABLE` (scope.ts): the `/h/` restrictor reaches the clause, the `/w/` one its adjective.
       forms: [
-        { key: "lexReading:restrictor", reach: "clause", anchor: "restrictors.md#only-when-never-hal" },
+        { key: "lexReading:restrictor", reach: "clause", anchor: "restrictors.md#only-when-never-hal", note: "`/h/` limits the whole clause; `/w/` limits one adjective (`restrictors.md#on-the-following-adjective-w`). An `/h/` restrictor's frame holds its occasions in text order (`occasions`): the unbroken run of `/h/` words right before it, which the resolve stage marks (`ScopeFrame.occasions`). An earlier restrictor ends the run, since an occasion is one simple content word (`restrictors.md#listed-occasions-open`) or an `/h/` word with its `/b/` (`zahelan vozuyel halam blozulul hal.`, `more-occasions.md#occasions-vs-a-dependent-when`), and never a restrictor with its own list. Each occasion stays a `unit:h` detail of the claim; the frame points at it, and it is no frame of its own" },
         { key: "lexReading:restrictor:w", reach: "adjective", anchor: "restrictors.md#on-the-following-adjective-w" },
       ],
       boundaryColumn: "outerFrames",
@@ -32,6 +32,28 @@ export const grammar = {
       shape: "word",
       summary: "restrictor",
       reads: { class: "frame:occasion", family: "occasion", classKey: "lexReading:restrictor", reach: "clause" },
+      solve: [
+        {
+          fn: "Translator.body",
+          table: {
+            row: 15,
+            title: "Bare *always* / *never*",
+            keys: "`lexReading:restrictor` (`hual`, `hal`, `huam`)",
+            anchors: "`restrictors.md#always-hual`, `restrictors.md#only-when-never-hal`",
+            program: "Bare `hual` + P: row 1 plus the marker `always(P)`; bare `hal`: row 2 plus `never(P)`; open `huam`: row 10's choice rule. With listed exceptions or occasions, only the marker: `zazozon vowurol herulal hual.` claims nothing about the rainy times, so walking in the rain is neither entailed nor denied",
+          },
+        },
+        {
+          fn: "Translator.body",
+          table: {
+            row: 38,
+            title: "A restrictor's occasion clause (R4d-6)",
+            keys: "`lexReading:standIn` (link) on a restrictor's `blarl` (`huxal blarl …`)",
+            anchors: "`restrictors.md#only-when-never-hal`",
+            program: "Row 15 with listed occasions: only the marker, `never(P)` / `always(P)`, with the occasion's nested reading in the marker's data (`zawan vebal huxal blarl zayan vavobol al bohahal.`). The stand-in is used",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "restrictors.md#only-when-never-hal", quote: "In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**." },
@@ -48,6 +70,7 @@ export const grammar = {
     // `restrictor.ranked` is more-occasions.md's (restrictors/occasions.ts). ----
     {
       id: "restrictor.onlyWhen",
+      idKey: "lexReading:restrictor",
       shape: "word",
       summary: "hal only when / never",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "onlyWhen" }],
@@ -78,6 +101,7 @@ export const grammar = {
     },
     {
       id: "restrictor.always",
+      idKey: "lexReading:restrictor",
       shape: "word",
       summary: "hual always",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "always" }],
@@ -101,6 +125,7 @@ export const grammar = {
     {
       // `hur` *some other time*; `hul` / `hum` (more-occasions.md) trace it too.
       id: "restrictor.sometimes",
+      idKey: "lexReading:restrictor",
       shape: "word",
       summary: "sometimes / anytime / some other time",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "sometimes" }],
@@ -117,6 +142,7 @@ export const grammar = {
     {
       // `her` *anytime*; the set words of more-occasions.md (`hel`, `hael`, `huel`) trace it too.
       id: "restrictor.set",
+      idKey: "lexReading:restrictor",
       shape: "word",
       summary: "set / invert / inclusive restrictor",
       slots: [{ set: "parser.RESTRICTOR_CONSTRUCTIONS", root: "set" }],

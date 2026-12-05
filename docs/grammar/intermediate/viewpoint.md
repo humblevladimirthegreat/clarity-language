@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
-- #a-side-of-a-facing-person: 1 construction home, 1 interpreter row, 1 interpreter class, 3 grammar row cites (src/grammar/)
+- #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #gravity: 4 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 4 grammar row cites (src/grammar/)
 - #landmark-facing: 2 rejections, 2 grammar row cites (src/grammar/)
@@ -283,15 +283,14 @@ The table sets the patterns side by side. Its third row, with `e` after `th`, is
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/roles/core.ts)
 form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
-form lateral = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row labelReachArrow | predicate | allowed | rejects labelReachArrow
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   predicate: enforceWord (kept as code)
   accept: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
-row landmarkLateralBound | predicate | allowed | rejects landmarkLateralBound
-  slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  predicate: enforceAsOfWord (kept as code)
+row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
+  slot: *
+  partner: after * [required, adjacent]
   accept: zazozon vowurol honuhothel blohel.
   reject: zodozel vehohel gewuhothel.
 -->

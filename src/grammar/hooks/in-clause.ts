@@ -8,6 +8,7 @@ export const grammar = {
     // each hook.
     {
       id: "sentence.leftEdge.W",
+      idKey: "edge:hook",
       shape: "placement",
       summary: "/w/ on a left-edge hook",
       slots: [{ letters: ["w"] }],
@@ -27,6 +28,7 @@ export const grammar = {
     // A `/w/` detail on a hook inside a clause: the `/w/` words right before the hook describe the hook, whatever its job.
     {
       id: "sentence.hookUnit.W",
+      idKey: "unit:hook",
       shape: "placement",
       summary: "/w/ on an in-clause hook",
       slots: [{ letters: ["w"] }],
@@ -57,7 +59,7 @@ export const grammar = {
       id: "hookJob.clause",
       shape: "word",
       slots: [{ kind: "hook", job: ["clause"] }],
-      reads: { class: "detail:hook", classKey: "hookJob:clause" },
+      reads: { class: "detail:hook", classKey: "hookJob:clause", classNote: "Including, rather, instead, except on a phrase of the clause" },
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#in-clause", quote: "The ending of the hook says whether B is complete: with closed `-l`, B is the whole of it, and with open `-m` there may be more than B." },
@@ -75,7 +77,17 @@ export const grammar = {
       id: "hookJob.resume",
       shape: "word",
       slots: [{ set: "parser.POINT_BACK_HOOKS", job: ["resume"] }],
-      reads: { class: "link", edge: "hookJob:resume", classKey: "hookJob:resume" },
+      reads: { class: "link", edge: "hookJob:resume", classKey: "hookJob:resume", classNote: "`-r` hook: points back to a landmark (see [links](#links))" },
+      solve: {
+        fn: "resumedDetails",
+        table: {
+          row: 39,
+          title: "A point-back hook takes the landmark it points to (R4d-7)",
+          keys: "`hookJob:resume` (link) on `er`, `ur`, `ar`, `aor`, `aer`, `uer` after the verb",
+          anchors: "`in-clause-hooks.md#hook-resume`",
+          program: "The reader's `to` is the sentence of the latest extra-noun hook in an earlier sentence (stacked vowels: the latest with the same vowels), `Link.resumed` that hook's detail. The clause gains `dt(\"hookJob:extraNoun\", V, L, w)`, V this hook's vowels with the resumed hook's ending and L the resumed landmark's own term (its constant, `nm(R, b)` for a first mention), so *there* is the same house. Under a denial the detail stays inside the denied term. With no hook before it, the reading stays `unused`",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "after the verb, the hook points back to a landmark already named" },
@@ -95,6 +107,7 @@ export const grammar = {
     // become the id's table key (classes.ts), and today these ids keep `wordFamily:hook`.
     {
       id: "hook.aer",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "aer resume hook (on it)",
       slots: [{ root: "ae", endings: ["r"], job: ["resume"] }],
@@ -105,6 +118,7 @@ export const grammar = {
     },
     {
       id: "hook.aor",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "aor resume hook (with it)",
       slots: [{ root: "ao", endings: ["r"], job: ["resume"] }],
@@ -115,6 +129,7 @@ export const grammar = {
     },
     {
       id: "hook.uer",
+      idKey: "wordFamily:hook",
       shape: "word",
       summary: "uer resume hook (through there)",
       slots: [{ root: "ue", endings: ["r"], job: ["resume"] }],
@@ -165,7 +180,11 @@ export const grammar = {
       id: "hookJob.span",
       shape: "word",
       slots: [{ kind: "hook", vowels: ["oe", "ue", "ua", "uo", "ao"], job: ["span"] }],
-      reads: { class: "detail:range", classKey: "hookJob:span" },
+      reads: {
+        class: "detail:range",
+        classKey: "hookJob:span",
+        classNote: "A hook between two endpoints of one kind: the first end fills the role and the detail hosts the second (`zragel oel zrazal`). On a counted noun (`ranges.md#number-ranges`, `open-ranges.md#rays`: \"put the endpoints on the counted noun\"), a span between the noun's number and a second number (`zodozel gragel oel grazal`, `dodozel grawal uel gragel`) is a detail of that number detail, with both ends there: the first end is that detail's own word, and the range hosts the second as a `number` term. A landmark a hook holds takes the same span on its own number (`al burahal g_3 oel g_5`, `al burahal gragel oel grazal`): the `/ɡ/` after the hook is the second end, not an extra noun, since only a `/b/` there is one. No second number is read as the clause's predicate",
+      },
       status: "allowed",
       cite: [
         { anchor: "ranges.md#ranges", quote: "To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`." },

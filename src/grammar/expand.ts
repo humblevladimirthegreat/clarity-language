@@ -3,7 +3,7 @@
 // the parser's and the reader's loaders are in the browser bundle. A member's job comes in as an argument, since the
 // job tables are the reader's (`MEMBER_JOBS`, src/interpret/read-rows.ts) and the parser does not read them.
 import { GRAMMAR_SETS } from "./sets.generated.js";
-import type { AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName } from "./types.js";
+import type { AnchorCite, AnchorCites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, PairSide, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -20,7 +20,7 @@ const memberRowId = (row: ConstructionRow, member: string): string => (row.membe
 
 /**
  * One member's row of a set row: the id `<id>.<member>` (or its `memberId`), the member as the slot's root, its job, its
- * `to` (`reads.toByMember`), its witnesses. A pair that names `{other}` is written once per member after this one in
+ * `to` (`reads.toByMember`), its `idKey` and its witnesses, each with `{member}` filled in. A pair that names `{other}` is written once per member after this one in
  * `members`, so the member rows together hold each two members once.
  */
 function memberRow(row: ConstructionRow, at: number, member: string, job: string | undefined, members: readonly string[]): ConstructionRow {
@@ -40,6 +40,7 @@ function memberRow(row: ConstructionRow, at: number, member: string, job: string
   };
   delete out.eachMember;
   delete out.memberId;
+  if (row.idKey) out.idKey = fill(row.idKey);
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
   if (row.reads?.toByMember) {
     const { toByMember, ...reads } = out.reads!;
@@ -79,6 +80,17 @@ export function expandFiles(files: readonly GrammarFile[], jobs: MemberJobs = {}
 export function citesOf(cite: AnchorCites | undefined): AnchorCite[] {
   if (!cite) return [];
   return Array.isArray(cite) ? cite : [cite];
+}
+
+/** A row's solver fields as a list: none, one or several (one per row of the translation table it carries). */
+export function solvesOf(row: { solve?: SolverField | SolverField[] }): SolverField[] {
+  if (!row.solve) return [];
+  return Array.isArray(row.solve) ? row.solve : [row.solve];
+}
+
+/** The solver field the solver reads for a row: its first entry with rules or a function, as when `solve` was one field. */
+export function firstSolve(row: { solve?: SolverField | SolverField[] }): SolverField | undefined {
+  return solvesOf(row).find((s) => "fn" in s || "rules" in s);
 }
 
 /** The anchor of a `decision`, on `design-decisions.md` unless it names its page: `design-decisions.md#id`, `#id` or `id`. */

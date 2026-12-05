@@ -4,10 +4,12 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { grammar as holder } from "../grammar/knowing/holder.js";
+import type { FamilyRow } from "../grammar/types.js";
 import { CLASSES } from "../interpret/classes.js";
 import { FRAME_KEYS, type FrameFamily } from "./scope.js";
 import { PROFILES } from "./scope-profiles.js";
-import { fillFromRows, fillProfiles, FROM_ROWS, rowAnchor } from "./scope-rows.js";
+import { fillFromRows, fillProfiles, frameKeyNotes, frameKeyRows, FROM_ROWS, rowAnchor } from "./scope-rows.js";
 
 describe("scope-rows", () => {
   it("fills a place in the table's order", () => {
@@ -64,5 +66,16 @@ describe("scope-rows", () => {
     assert.deepEqual(FRAME_KEYS["ask:rhetorical"], { family: "force", reach: "clause", anchor: "more-turn-words.md#rhetorical" });
     assert.deepEqual(FRAME_KEYS["edge:vocative"], { family: "call", reach: "clause", anchor: "speech-moves.md#vocative" });
     assert.deepEqual(FRAME_KEYS["overlay:clause_hinge:g"], { family: "hinge", reach: "noun", anchor: "causation.md#if" });
+  });
+
+  it("keeps a form's empty anchor as it is, still refuses one that names no page, and gives the forms' notes by key", () => {
+    const family = holder.families.find((f) => f.family === "holder")!;
+    const file = { file: "src/grammar/fixture.ts" };
+    const withForms = (forms: FamilyRow["forms"]) => [{ row: { ...family, forms }, file }];
+    const empty = withForms([{ key: "lexReading:fixture", reach: "nested", anchor: "", note: "A form's note" }, { key: "edge:fixture", reach: "clause", anchor: "fixture.md#ends" }]);
+    assert.deepEqual(frameKeyRows(empty).get("lexReading:fixture"), [{ family: "holder", reach: "nested", anchor: "" }]);
+    assert.deepEqual(frameKeyRows(empty).get("edge:fixture"), [{ family: "holder", reach: "clause", anchor: "fixture.md#ends" }]);
+    assert.throws(() => frameKeyRows(withForms([{ key: "edge:fixture", reach: "clause", anchor: "ends" }])), /names no page/);
+    assert.deepEqual([...frameKeyNotes(empty)], [["lexReading:fixture", ["A form's note"]]]);
   });
 });

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
-import { badPlaceholders, checkGrammarFiles, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
+import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
 import { grammar as holder } from "./knowing/holder.js";
-import type { ConstructionRow, FamilyRow, GrammarFile } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, TranslationRow } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -81,6 +81,12 @@ describe("grammar row check", () => {
     const solve = { takes: ["edge:hook"], rules: [{ head: "holds(c(Id), T[X])", body: ["fits(o(Id,Y), T@to)", "q(P1, …k)", "r(T[q])"], kind: "holds" as const }] };
     const { findings } = check({ ...base, solve });
     assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["o(Id,Y)", "T[q]"]);
+  });
+
+  it("checks every entry of a solve list", () => {
+    const rules = (head: string) => ({ takes: ["edge:hook"], rules: [{ head, body: ["on(Id)"], kind: "holds" as const }] });
+    const { findings } = check({ ...base, solve: [rules("holds(T)"), { fn: "excepted", takes: ["edge:hook"] }, rules("holds(T[q])")] });
+    assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["T[q]"]);
   });
 
   it("leaves logic variables and the listed placeholders alone", () => {
@@ -214,6 +220,84 @@ describe("grammar row statuses", () => {
   });
 });
 
+describe("grammar row class fields", () => {
+  const reads = { class: "structure", classKey: "unit:fixture" };
+  const family = holder.families.find((f) => f.family === "holder")!;
+  const withNote = (key: string): FamilyRow => ({ ...family, forms: [{ ...family.forms[0]!, key, note: "A form's note" }] });
+  const run = (rows: ConstructionRow[], families: FamilyRow[] = []) =>
+    checkGrammarFiles([{ ...fileWith(...rows), families }], { tables, readPage }).findings.filter((f) => f.kind === "field").map((f) => `${f.row}: ${f.message}`);
+
+  it("passes an idKey, a set row's idKey template, a class anchor to a section or a page, and one note per key", () => {
+    const set: ConstructionRow = { ...base, id: "turn", slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [], idKey: "turn:{member}" };
+    const rows: ConstructionRow[] = [
+      { ...base, idKey: "unit:fixture" },
+      set,
+      { ...base, id: "a", reads: { ...reads, classAnchor: "fixture.md#ends", classNote: "The row's note" } },
+      { ...base, id: "b", reads: { ...reads, classKey: "unit:paged", classAnchor: "fixture.md" } },
+    ];
+    assert.deepEqual(run(rows, [withNote("unit:formed")]), []);
+  });
+
+  it("reports an idKey beside a classKey, and a {member} idKey on a row that is no set row", () => {
+    assert.deepEqual(run([{ ...base, reads, idKey: "unit:fixture" }]), ["sentenceEndMark: idKey goes on a row that states no reads.classKey, which names the key itself"]);
+    assert.deepEqual(run([{ ...base, idKey: "turn:{member}" }]), ["sentenceEndMark: idKey has {member}, but the row is no set row (eachMember)"]);
+  });
+
+  it("reports a classAnchor or a classNote with no classKey", () => {
+    const bare = { class: "structure" };
+    assert.deepEqual(run([{ ...base, reads: { ...bare, classAnchor: "fixture.md#ends" } }]), ["sentenceEndMark: classAnchor goes with a reads.classKey"]);
+    assert.deepEqual(run([{ ...base, reads: { ...bare, classNote: "A note" } }]), ["sentenceEndMark: classNote goes with a reads.classKey"]);
+  });
+
+  it("reports a classAnchor that names no page, no such page, or no such section", () => {
+    const at = (classAnchor: string) => run([{ ...base, reads: { ...reads, classAnchor } }]);
+    assert.deepEqual(at("ends"), ["sentenceEndMark: classAnchor ends: names no page; write page.md#ends"]);
+    assert.deepEqual(at("gone.md"), ["sentenceEndMark: classAnchor gone.md: no page gone.md"]);
+    assert.deepEqual(at("fixture.md#gone"), ["sentenceEndMark: classAnchor fixture.md#gone: no such anchor on fixture.md"]);
+  });
+
+  it("reads a family form's empty anchor as no cite, and its other anchors as cites", () => {
+    const cites = (anchor: string) =>
+      checkGrammarFiles([{ ...fileWith(), families: [{ ...family, forms: [{ ...family.forms[0]!, anchor }] }] }], { tables, readPage }).findings.filter((f) => f.kind === "cite" && f.message.startsWith(`${anchor}: `)).map((f) => `${f.row}: ${f.message}`);
+    assert.deepEqual(cites(""), []);
+    assert.deepEqual(cites("ends"), ["family holder: ends: names no page; write page.md#ends"]);
+  });
+
+  it("reports two notes for one key, from two rows or from a row and a form", () => {
+    const noted = (id: string): ConstructionRow => ({ ...base, id, reads: { ...reads, classNote: `${id}'s note` } });
+    assert.deepEqual(run([noted("a"), noted("b")]), ["b: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);
+    assert.deepEqual(run([noted("a")], [withNote("unit:fixture")]), ["family holder: the note of class key unit:fixture is given twice: src/grammar/fixture.ts a gives it first"]);
+  });
+});
+
+describe("grammar row translation table", () => {
+  const table = (row: number, title = `Row ${row}`): TranslationRow => ({ row, title, keys: "`unit:vp`", anchors: "`clause.md#who-acts`", program: "`holds(T) :- on(Id).`" });
+  const solved = (id: string, ...rows: TranslationRow[]): ConstructionRow => ({ ...base, id, solve: rows.map((t) => ({ takes: ["unit:vp"], rules: [], noRule: true as const, table: t })) });
+  const rule = (id: string, t?: TranslationRow): EveryProgramRule => ({ id, rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))"], kind: "clash" }, cite: { anchor: "fixture.md#ends" }, ...(t ? { table: t } : {}) });
+  const run = (constructions: ConstructionRow[], everyProgram: EveryProgramRule[] = []) =>
+    checkTableRows([{ file: "src/grammar/fixture.ts", constructions, everyProgram }]).map((f) => `${f.row}: ${f.message}`);
+
+  it("passes one number per entry, a row with several, and two every-program rules that give one row alike", () => {
+    assert.deepEqual(run([solved("a", table(1), table(2)), { ...base, id: "b", solve: { fn: "excepted", table: table(4) } }], [rule("clash", table(3)), rule("clash.fits", table(3)), rule("widen")]), []);
+  });
+
+  it("reports a number two entries give, on one row, on two rows, or on a row and an every-program rule", () => {
+    assert.deepEqual(run([solved("a", table(1), table(1))]), ["a: table row 1 is given twice: src/grammar/fixture.ts a gives it first"]);
+    assert.deepEqual(run([solved("a", table(1)), solved("b", table(1))]), ["b: table row 1 is given twice: src/grammar/fixture.ts a gives it first"]);
+    assert.deepEqual(run([solved("a", table(3))], [rule("clash", table(3))]), ["clash: table row 3 is given twice: src/grammar/fixture.ts a gives it first"]);
+  });
+
+  it("reports two every-program rules that give one row different cells, and a number that is no whole number from 1", () => {
+    assert.deepEqual(run([], [rule("clash", table(3)), rule("clash.fits", table(3, "A clash"))]), ["clash.fits: table row 3: title differ from src/grammar/fixture.ts clash, which gives the row too"]);
+    assert.deepEqual(run([solved("a", table(0), table(2.5))]), ["a: table row 0 is not a whole number from 1", "a: table row 2.5 is not a whole number from 1"]);
+  });
+
+  it("reads a set row once, as written", () => {
+    const set: ConstructionRow = { ...solved("turn", table(5)), slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
+    assert.deepEqual(run([set]), []);
+  });
+});
+
 describe("grammar row fields", () => {
   const partner: ConstructionRow = {
     ...base,
@@ -265,6 +349,17 @@ describe("grammar row fields", () => {
     assert.deepEqual(slotted({ notKind: ["particle"] }), ["partner slot notKind particle is not in WORD_KINDS"]);
     assert.deepEqual(slotted({ notKind: [] }), ["partner slot notKind names no kind; omit it"]);
     assert.deepEqual(slotted({ kind: "hook", notKind: ["hook"] }), ["partner slot kind hook is also in its notKind"]);
+  });
+
+  it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
+    const bodied = (body: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot: { body } } } as ConstructionRow);
+    assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 1 }, plain: false, value: { max: 1 } }), ["partner slot body value reads a plain body only, so it never holds with plain: false"]);
+    assert.deepEqual(bodied({ markers: ["ro"], digits: { min: 0, max: 0 }, special: true, notTails: ["wu"], value: { min: 2 } }), []);
+    assert.deepEqual(bodied({ digits: { min: 2, max: 1 } }), ["partner slot body digits min 2 is above its max 1"]);
+    assert.deepEqual(bodied({ value: {} }), ["partner slot body value bounds nothing: give it a min, a max or both"]);
+    assert.deepEqual(bodied({ value: { min: 3, max: 2 } }), ["partner slot body value min 3 is above its max 2"]);
+    assert.deepEqual(bodied({ notTails: [] }), ["partner slot body notTails names no tail; omit it"]);
+    assert.deepEqual(bodied({ tails: ["wa", "wu"], notTails: ["wu"] }), ["partner slot body tail wu is in both tails and notTails"]);
   });
 
   it("keeps at on a placement or partner row, notAt on a row that runs anywhere, and atOnly to the row's positions", () => {

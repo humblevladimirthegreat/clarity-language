@@ -222,12 +222,14 @@ function orList(items: string[]): string {
 
 type RuleRow = { word: string; rule: string; anchors: string[] };
 
-/** A member's own rules: what it claims, what it stays outside of, and its cases against other families. */
+/**
+ * A member's own rules: what it claims, what it stays outside of, and its cases against other families. A member with no
+ * rule of its own (one only a pair exception tells apart) needs no learner name.
+ */
 function memberRules(m: MemberProfile): RuleRow[] {
-  const word = cap(memberName(m));
-  const rows: RuleRow[] = [];
-  if (m.claims === false) rows.push({ word, rule: "Claims nothing: it takes no carried frame and ends none", anchors: [m.anchor] });
-  if (m.escapes?.includes("carried")) rows.push({ word, rule: "Stays yours, outside a carried frame", anchors: [m.anchor] });
+  const rows: Omit<RuleRow, "word">[] = [];
+  if (m.claims === false) rows.push({ rule: "Claims nothing: it takes no carried frame and ends none", anchors: [m.anchor] });
+  if (m.escapes?.includes("carried")) rows.push({ rule: "Stays yours, outside a carried frame", anchors: [m.anchor] });
   const groups: { order: "commutes" | "over"; anchors: string[]; with: FrameFamily[] }[] = [];
   for (const c of m.cases ?? []) {
     const same = groups.find((g) => g.order === c.order && g.anchors.join() === c.anchors.join());
@@ -237,9 +239,9 @@ function memberRules(m: MemberProfile): RuleRow[] {
   for (const g of groups) {
     const others = orList(g.with.map(familyName));
     const rule = g.order === "commutes" ? `Its order with ${others} changes nothing` : `Covers ${others}, wherever it sits`;
-    rows.push({ word, rule, anchors: g.anchors });
+    rows.push({ rule, anchors: g.anchors });
   }
-  return rows;
+  return rows.map((row) => ({ word: cap(memberName(m)), ...row }));
 }
 
 function familyRules(p: FamilyProfile): RuleRow[] {

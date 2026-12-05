@@ -13,11 +13,25 @@ export const grammar = {
       id: "clash",
       rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))"], kind: "clash" },
       cite: { anchor: "solver.md#encoding", quote: "clash(P) :- holds(P), holds(neg(P))." },
+      table: {
+        row: 3,
+        title: "A clash: a claim and its denial",
+        keys: "(generic, over rows 1 and 2)",
+        anchors: "`joins.md#negation-u`",
+        program: "`clash(P) :- holds(P), holds(neg(P)).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).`",
+      },
     },
     {
       id: "clash.fits",
       rule: { head: "clash(Q)", body: ["holds(neg(Q))", "holds(P)", "fits(Q, P)"], kind: "clash" },
       cite: { anchor: "solver.md#encoding", quote: "clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P)." },
+      table: {
+        row: 3,
+        title: "A clash: a claim and its denial",
+        keys: "(generic, over rows 1 and 2)",
+        anchors: "`joins.md#negation-u`",
+        program: "`clash(P) :- holds(P), holds(neg(P)).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).`",
+      },
     },
     {
       id: "widen",

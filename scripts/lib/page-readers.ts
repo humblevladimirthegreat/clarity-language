@@ -7,7 +7,7 @@
  *   Page shape read by code:
  *   - …
  *   Sections named by data:
- *   - #id: 4 construction homes, 12 interpreter rows
+ *   - #id: 4 construction homes, 12 interpreter classes
  *   Named by data: 3 cues (claritish-triggers.csv), 2 flows (claritish-flows.json).
  *   Inbound links: npm run page-refs -- clause.md
  *   -->
@@ -60,7 +60,7 @@ export function invertRegistries(registries: readonly Registry[], refs: readonly
   return out;
 }
 
-/** `4 construction homes, 12 interpreter rows`, registries in their fixed order, zero counts left out. */
+/** `4 construction homes, 12 interpreter classes`, registries in their fixed order, zero counts left out. */
 export function countText(registries: readonly Registry[], counts: ReadonlyMap<string, number>): string {
   return registries
     .filter((r) => counts.get(r.name))

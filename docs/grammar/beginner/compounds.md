@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
-- #two-roots-one-word: 1 construction home, 2 interpreter rows, 2 interpreter classes, 5 grammar row cites (src/grammar/)
+- #two-roots-one-word: 1 construction home, 2 interpreter classes, 5 grammar row cites (src/grammar/)
 - #words-you-look-up-not-build: 2 grammar row cites (src/grammar/)
 - #one-thing-or-two: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -32,6 +32,7 @@ row word.family.x | word | allowed
 row word.xFamily.compound | word | allowed
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x? ROOT:* x:* ROOT:* ((x:* ROOT:*))* ending:* plural:*?
   reads: label | key xFamily:compound
+  solve: fn Translator.finish
   also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word
   accept: zazozon dodozexohahal vayebel.
   reject: zuwedalxubudal

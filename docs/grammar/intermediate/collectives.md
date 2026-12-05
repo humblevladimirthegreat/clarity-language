@@ -8,10 +8,10 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 grammar row cite (src/grammar/)
-- #verbs-v: 1 construction home, 1 interpreter row, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #reciprocal: 4 grammar row cites (src/grammar/)
 - #adjectives-g: 1 construction home, 1 canonical choice, 4 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 interpreter row, 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 interpreter class, 9 discourse slot cells, 2 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 3 grammar row cites (src/grammar/)
 - #where-x-sits: 3 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
@@ -115,6 +115,7 @@ row shared.collective | partner | allowed
   at: afterListJoin
   reads: link | key shared:collective
   predicate: classifySharedRole (kept as code)
+  solve: fn Translator.asOne
   also cites: collectives.md#adjectives-g, collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
 -->
@@ -352,7 +353,6 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m
-  predicate: enforceWord (kept as code)
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
   accept: yogozenx.

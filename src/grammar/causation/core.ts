@@ -15,6 +15,28 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ohem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      solve: [
+        {
+          fn: "hinge",
+          table: {
+            row: 5,
+            title: "If: the outcome holds whenever the condition does; the condition is not claimed. The conditional is a claim term (R4e-1)",
+            keys: "`overlay:clause_hinge:th`, `overlay:clause_hinge:g` (frame:hinge)",
+            anchors: "`causation.md#if`",
+            program: "`holds(if(c(Id), o(Id))) :- on(Id).` (`neg(o(Id))` for a denied outcome), then `holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id).` and back, `holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).` Each rule's twins add `used(Id, Out, if(c(Id), o(Id)))`, so *why* walks through the conditional",
+          },
+        },
+        {
+          fn: "hinge",
+          table: {
+            row: 22,
+            title: "A hinge on a closed universal: each stated member's conditional (R4b-16, R4b-17, R4e decision 2)",
+            keys: "`binder` × `hinge` pair row",
+            anchors: "`usually-vs-must.md#how-things-work`",
+            program: "The template term `holds(if(c(Id), o(Id))) :- on(Id).`, a member term `holds(if(c(Id, X), o(Id, X))) :- holds(if(c(Id), o(Id))), holds(isa(X, K)), on(Id).`, and rows 5 to 7 per member, each body with the member term and `holds(isa(X, K))` over the slots `c(Id, X)` / `o(Id, X)`: `holds(T[X]) :- holds(if(c(Id, X), o(Id, X))), holds(isa(X, K)), fits(c(Id, X), P), holds(P), on(Id).` and back, `holds(neg(C[X])) :- …, fits(P, o(Id, X)), holds(neg(P)), on(Id).` A `-r` pronoun in the condition that resumes the kind (`zual gogozel vezuvel thohem blarl zogozer guzemel.`) is `X`, and its anaphor link is used. The slots' `fits` facts, and each member conditional (for R4e-2's pairs), are built for each member M the log states of the kind, `isa(M, K)`. *Iff* (`thewum`, a definition, `zual geyel gwozeduyol thewum blarl zeyer veduyol.`) gives all four rules each way. A question about one member's conditional (`zazozon vezuvel thohem blarl zazozon guzemel.`) meets the member term",
+          },
+        },
+      ],
       status: "allowed",
       cite: [
         { anchor: "causation.md#if", quote: "Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**." },
@@ -39,6 +61,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "ohem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      solve: {
+        fn: "nounHinge",
+        table: {
+          row: 20,
+          title: "A noun outcome under a `/ɡ/` hinge: *there is X if there is Y*",
+          keys: "`overlay:clause_hinge:g` (frame:hinge, on a noun)",
+          anchors: "`causation.md#if`",
+          program: "The outcome is the existence claim `isa(nm(Id, z), K)`, the condition `isa(nm(Id, bl), K2)`, each matched as `zerulal.` is. *If*: row 5's term and forward rule, no back rule (the encoding has no denied existence term); *only if*: the term and the back rule only; *iff*: both. *Because* (`gahum`): row 10 with both `isa` claims and `cause(..)`. A name as the outcome (`zazozon gohem blerulal.`) stays left",
+        },
+      },
       status: "allowed",
       cite: { anchor: "causation.md#if", quote: "When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**." },
       accept: ["zerulal gohem blugalal."],
@@ -51,6 +83,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ebem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      solve: {
+        fn: "hinge",
+        table: {
+          row: 6,
+          title: "Only if: the outcome cannot hold without the condition",
+          keys: "as row 5",
+          anchors: "`causation.md#only-if`",
+          program: "`holds(onlyif(c(Id), o(Id))) :- on(Id).`, then `holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id).` and back, `holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).` A separate name, so a stated *needs* never answers a question about *enough*",
+        },
+      },
       status: "allowed",
       cite: { anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." },
       accept: ["zazozon vowurol thebem blerulal.", "zazozon vowurol thebem blarl zalazun vezuvel."],
@@ -76,6 +118,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ewum" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      solve: {
+        fn: "hinge",
+        table: {
+          row: 7,
+          title: "Iff",
+          keys: "as row 5 (`thewum`)",
+          anchors: "`causation.md#only-if`",
+          program: "`holds(iff(c(Id), o(Id))) :- on(Id).` and the rules of rows 5 and 6 with `holds(iff(c(Id), o(Id)))` in their body",
+        },
+      },
       status: "allowed",
       cite: { anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." },
       accept: ["zazozon vowurol thewum blerulal.", "zazozon vowurol thewum blarl zalazun vezuvel."],
