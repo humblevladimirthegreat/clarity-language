@@ -7,7 +7,7 @@ import { enforceAfterRow, type Placed, enforceAt, enforceCount, enforceScope, en
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
-import { joinHook, KIND_SERIES, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
+import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
@@ -81,20 +81,21 @@ function isRankPlace(word: LexWord): boolean {
   return word.pos === "w" && word.family.kind === "number" && isRankMarker(word.family.stem.marker);
 }
 
-function enforceShared(join: LexWord | undefined, shared: CoordShared[]): void {
+/**
+ * The shared items after a list's join (`afterListJoin`), each in text order: the shared word, with the join before it
+ * (row `pluralKindAfterUniversal`); `rankJoinNumberManner` as code, which no slot states; then a shared `/ɡ/`'s first
+ * modifier, with the join before it (row `tieDegree`: a tie has no gap to size, comparatives.md#equatives).
+ */
+function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables: ClassifyTables): void {
   const s = series(join);
   if (!s) return;
   for (const item of shared) {
-    if (KIND_SERIES.has(s) && isSharedGPackage(item) && item.word.plural) {
-      throw new ConstructionError("pluralKindAfterUniversal", `${join!.raw} ${item.word.raw}`);
-    }
+    enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
     if (RANK_SERIES.has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
-    // A tie (`zoel` / `zoem`) has no gap to size, so no `/w/` word grades its shared adjective (comparatives.md#equatives).
-    if (s === "oe" && isSharedGPackage(item) && item.modifiers.length > 0) {
-      throw new ConstructionError("tieDegree", `${join!.raw} ${item.modifiers[0]!.raw}`);
-    }
+    const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
+    if (degree) enforceAt("afterListJoin", { word: degree, before: join, detail: `${join!.raw} ${degree.raw}` }, tables);
   }
 }
 
@@ -450,8 +451,8 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         enforceHookedJoinLandmark(join, after);
         enforceAfterRow("hookedJoinClause", { word: join, after }, tables);
       }
-      if (site.kind === "np") enforceShared(join, site.coord.parts[site.index]!.shared);
-      if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared);
+      if (site.kind === "np") enforceShared(join, site.coord.parts[site.index]!.shared, tables);
+      if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared, tables);
       if (site.kind === "np") {
         const part = site.coord.parts[site.index]!;
         const lone = part.items.length === 1 && (series(join) === "o" || series(join) === "uo");
@@ -486,15 +487,15 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "np":
           enforceBars(node.coord, tables);
           if (!rankedUniversalFence(node.coord) && !deniedUniversalFence(node.coord)) {
-            enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
+            enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           }
           return;
         case "vp":
           for (const units of vpUnitLists(node.coord)) enforceUnitList(units, tables);
-          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
+          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           return;
         case "g":
-          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
+          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           return;
         case "gPackage":
           enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
@@ -684,11 +685,10 @@ function deniedUniversalFence(coord: NpCoord): boolean {
   );
 }
 
-function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: (part: T) => boolean): void {
+/** The join word of an empty first part of a list of two parts or more, at `listFirst` (row `leftFence`). */
+function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: (part: T) => boolean, tables: ClassifyTables): void {
   const first = parts[0];
-  if (parts.length >= 2 && first && isEmpty(first) && first.join) {
-    throw new ConstructionError("leftFence", first.join.raw);
-  }
+  if (parts.length >= 2 && first && isEmpty(first) && first.join) enforceAt("listFirst", { word: first.join }, tables);
 }
 
 /** A clause's words in text order, each once (a hinge's stand-in is visited as hosted and as the dependent's), for an error's detail. */
