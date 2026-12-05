@@ -108,22 +108,41 @@ export const grammar = {
       accept: ["zazozon vowurol xal zalazun vehohel."],
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
     },
-    // `blurl` after a hinge (`enforceHostedStandIn`, src/parse/enforce-structure.ts): its hosts are hinge senses
-    // (`so-that`, gloss `if`), which no partner field names (run-state R8, Fields).
+    // A `u` stand-in after a hinge: only `blurl` / `blurm`, and only after the so-that hinge (`ovam`, `oval`) or the if
+    // hinge (`ohem`), on any letter. Its site's code (`enforceHostedStandIn`, src/parse/enforce-structure.ts) still runs it.
     {
       id: "standInHostUndo",
-      shape: "predicate",
+      shape: "partner",
       rejection: "standInHostUndo",
-      slots: [{ letters: ["th"] }, { letters: ["b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "u", endings: ["rl", "rm"] }],
-      predicate: "enforceHostedStandIn",
+      slots: [{ set: "overlay.clauseHinge" }],
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: { kind: "standIn", root: "u" },
+        except: [
+          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["m", "l"] }, partner: { letters: ["b"], kind: "standIn", root: "u" } },
+          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["m"] }, partner: { letters: ["b"], kind: "standIn", root: "u" } },
+        ],
+      },
       status: "allowed",
       message: "burl follows only the so-that hinge thovam or the if hinge thohem",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
       ],
-      accept: ["zazozon vowurol thovam blurl zalazun vezuvel.", "zazozon vowurol thohem blurl zalazun vezuvel.", "zuwen vowurol thovam blurl zuwen vehohel."],
-      reject: ["zazozon vowurol thahum blurl zalazun vezuvel.", "zazozon vowurol thahum blurm zalazun vezuvel."],
+      accept: [
+        "zazozon vowurol thovam blurl zalazun vezuvel.",
+        "zazozon vowurol thohem blurl zalazun vezuvel.",
+        "zuwen vowurol thovam blurl zuwen vehohel.",
+        "zazozon vowurol thoval blurl zalazun vezuvel.",
+      ],
+      reject: [
+        "zazozon vowurol thahum blurl zalazun vezuvel.",
+        "zazozon vowurol thahum blurm zalazun vezuvel.",
+        "zazozon vowurol thovam durl zalazun vezuvel.",
+        "zazozon vowurol thohel blurl zalazun vezuvel.",
+      ],
     },
     // ---- the unpicked marker on a stand-in (`enforceUnpicked`, src/parse/enforce-word.ts) ----
     // `gohevem` takes the stand-in before it, `glohevem` the one after it: the side follows the marker's `gl-`, which no
