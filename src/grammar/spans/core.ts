@@ -4,8 +4,8 @@
 // No slot picks a span: `kind` has no `writingSpan`, and no set part holds the word families, so the span tokens,
 // families and marks are `word` rows with no slot (as `tone.mark.*`). `classKeyOf` reads `token.writingSpan`,
 // `token.writingSpanSlot`, `npPackage.WritingSpan` and every `span.*` id as `wordFamily:writingSpan` (classes.ts).
-// `unit:writingSpan` (family `quote`) stays by hand in `FRAME_KEY_TABLE` (scope.ts): a `quote` family row would carry
-// a seat, order, boundary column and short-reply cell that nothing reads (run-state R1, Fields).
+// `unit:writingSpan` (family `quote`) is the form of the family row below, written as `bar`'s row is: its seat, order,
+// boundary column and short-reply cell are read by nothing.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -70,7 +70,9 @@ export const grammar = {
       accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel.", "zazozon vezuvel th(odoze)."],
       reject: [],
     },
-    // Every span word is listed with this reading; `lexReading:unknown` has no classification-table row, so no `reads`.
+    // Every span word is listed with this reading. Its frame row, `lexReading:unknown` (family `unknown`, empty anchor),
+    // stays by hand in `FRAME_KEY_TABLE` (scope.ts): `grammar-rows --check` reads a family form's empty anchor as a cite
+    // that names no page (run-state R1, Fields). It is a frame row, so this row states no `reads`.
     {
       id: "word.reading.unknown",
       shape: "word",
@@ -253,6 +255,21 @@ export const grammar = {
       ],
       accept: ["zazozon d[azozon th(hugowul |] vezuyol.", "zazozon d[abezum#|] vezuyol.", "zazozon d[azozon th(hugowul)] vezuyol."],
       reject: ["zazozon d[azozon th(hugowul |]) vezuyol."],
+    },
+  ],
+  families: [
+    {
+      family: "quote",
+      anchor: "spans.md#writing",
+      // `quote` has no profile (`PROFILE_TABLE`, scope-profiles.ts): `seat` and `order` are required and read by nothing.
+      seat: "body",
+      order: "text",
+      // Never in a pair (interpreter.md, `NEVER_PAIRS` in scope.ts).
+      never: true,
+      forms: [{ key: "unit:writingSpan", reach: "nested", anchor: "spans.md#writing" }],
+      boundaryColumn: "outerFrames",
+      // A span not on `/th/` carries into a short reply (read-reply.ts `carries`; read from the code, not probed).
+      inShortReply: "carried",
     },
   ],
   prose: {

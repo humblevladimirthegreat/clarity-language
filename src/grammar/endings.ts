@@ -39,6 +39,7 @@ export const grammar = {
       summary: "content word",
       taughtAt: "phonology.md#word-edges",
       slots: [{}],
+      reads: { class: "structure", classKey: "wordFamily:content", classAnchor: "phonology.md#word-edges" },
       status: "allowed",
       cite: { anchor: "word-endings.md#word-endings", quote: "A content word’s last letter tells the listener how to take its meaning: a new ordinary kind, the root’s abstract sense, or a name." },
       accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
@@ -55,6 +56,18 @@ export const grammar = {
       accept: ["azozol", "azozom", "azozon", "zalazun danal vayebel."],
       reject: [],
     },
+    {
+      // The reading of an overlay word (read-context.ts `wordKey`): no construction id maps to it, so the row has no
+      // `summary`, and no page of the endings family says it.
+      id: "word.reading.overlay",
+      shape: "word",
+      slots: [{}],
+      reads: { class: "structure", classKey: "lexReading:overlay" },
+      status: "allowed",
+      cite: { anchor: "parser-pipeline.md#overlay-kinds", quote: "`classify` maps `kind` → `LexReading`; morph gloss uses `gloss`." },
+      accept: ["zalazun haram vudurul."],
+      reject: [],
+    },
     // ---- word-endings.md#concrete-l ----
     {
       id: "word.ending.l",
@@ -62,6 +75,7 @@ export const grammar = {
       summary: "-l concrete / literal",
       taughtAt: "phonology.md#word-edges",
       slots: [{ endings: ["l"] }],
+      reads: { class: "label", classKey: "ending:l", classAnchor: "phonology.md#word-edges" },
       status: "allowed",
       cite: { anchor: "word-endings.md#concrete-l", quote: "To mention that kind of thing for the first time, end the citation with `-l`." },
       accept: ["azozol", "anal", "zalazun danal vayebel."],
@@ -143,6 +157,7 @@ export const grammar = {
         scope: "sentence",
         positions: [{ choice: [{ name: "citation", min: 1, max: 1 }, { name: "details", slot: { letters: ["w"] }, min: 1 }] }],
       },
+      reads: { class: "structure", classKey: "body:fragment", classAnchor: "spans.md#asides-th" },
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
