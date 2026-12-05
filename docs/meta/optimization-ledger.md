@@ -50,6 +50,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a survey or read-heavy worker that stops early on the nudge with nothing worth reporting and needs a continuation it would not have needed
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `count-calls-idle` fires; no worker went 20 calls without a write (most was 18, F2), none reached its cap with nothing written
 
 ### OPT-002 Worker reads for one item at a time, not a survey
 
@@ -62,6 +63,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that write an item before reading what it must match and redo it, costing more calls than the survey did
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-first-leftovers 2026-12-04: helped, in 11 rows and field units the first file write came at call 4 to 19 (median 11), with no survey before writing and no unit at its cap with nothing written (KN1 had gone 40 calls before)
 
 ### OPT-003 Brief warns on a rows unit with no engine-site probe
 
@@ -74,6 +76,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** the warning firing on units whose notes are fine, so conductors learn to ignore it
 - **Status:** deferred: a later retro finds another rows unit that spent its cap reading engine code
 - **Runs:**
+  - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -86,3 +89,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a deny on a command that does not wait on itself, such as a one-shot `pgrep -f` next to an unrelated `for` loop, or a write whose text holds the word `for` and `pgrep -f`
 - **Status:** trial
 - **Runs:**
+  - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
