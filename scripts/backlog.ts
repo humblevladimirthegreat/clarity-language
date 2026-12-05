@@ -5,27 +5,45 @@
  *   ready [--epic E]                      the ready stories, in an epic or all
  *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
  *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
- *   new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT]
+ *   new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY]
  *                                         writes a story file; with no `--epic`, a lone story whose body is the part
+ *   turn-down <id> "<reason>" [--reverted]
+ *                                         turns a standing epic's story down, or records a reverted one
  *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
  *
  * Output is a short summary on stdout. The library is `scripts/lib/backlog.ts`; this file only parses flags and prints.
  */
-import { existsSync } from "node:fs";
-import { relative } from "node:path";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { type Backlog, explainNext, loadBacklog, next, readiness, readStoryState, type Story, unblocks, writeStory } from "./lib/backlog.ts";
+import {
+  type Backlog,
+  explainNext,
+  loadBacklog,
+  next,
+  readiness,
+  readStoryState,
+  STORY_AUDITS,
+  type Story,
+  type StoryAudit,
+  storyFront,
+  unblocks,
+  writeStory,
+} from "./lib/backlog.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
-import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
+import { epicKinds, type Kind, REFILL_KIND } from "./lib/backlog-standing.ts";
+import { EPICS_READY_DIR, epicFile, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 
 export const USAGE = `Usage: npm run backlog -- next [--explain]
        npm run backlog -- ready [--epic E]
        npm run backlog -- show <id>
        npm run backlog -- graph [--epic E] [--mermaid]
-       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT]
+       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY]
+       npm run backlog -- turn-down <id> "<reason>" [--reverted]
        npm run backlog -- refine`;
 
 export type BacklogArgs =
@@ -33,7 +51,18 @@ export type BacklogArgs =
   | { command: "ready"; epic: string | null }
   | { command: "show"; id: string }
   | { command: "graph"; epic: string | null; mermaid: boolean }
-  | { command: "new"; id: string; epic: string | null; priority: number | null; after: string[]; part: string }
+  | {
+      command: "new";
+      id: string;
+      epic: string | null;
+      priority: number | null;
+      after: string[];
+      part: string;
+      kind: string | null;
+      audit: StoryAudit | null;
+      opportunity: string | null;
+    }
+  | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "refine" };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -43,7 +72,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
   const [command, ...rest] = argv;
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
-  const valued = new Set(["--epic", "--priority", "--after", "--part"]);
+  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity"]);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith("--")) positional.push(arg);
@@ -81,13 +110,17 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command, epic: epic(), mermaid: flags.has("--mermaid") };
     case "new": {
-      allow("--epic", "--priority", "--after", "--part");
+      allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity");
       positionals(1);
       const p = flags.get("--priority");
       const priority = typeof p === "string" ? Number(p) : null;
       if (priority !== null && (!p || !Number.isFinite(priority))) throw new Error(`\`--priority\` must be a number, not \`${String(p)}\``);
       const after = flags.get("--after");
       const part = flags.get("--part");
+      const kind = flags.get("--kind");
+      const audit = flags.get("--audit");
+      if (typeof audit === "string" && !STORY_AUDITS.includes(audit as StoryAudit)) throw new Error(`\`--audit\` must be one of ${STORY_AUDITS.join(", ")}, not \`${audit}\``);
+      const opportunity = flags.get("--opportunity");
       return {
         command,
         id: positional[0]!,
@@ -95,8 +128,15 @@ export function parseArgs(argv: string[]): BacklogArgs {
         priority,
         after: typeof after === "string" ? after.split(",").map((s) => s.trim()).filter(Boolean) : [],
         part: typeof part === "string" ? part : "",
+        kind: typeof kind === "string" && kind.trim() ? kind.trim() : null,
+        audit: typeof audit === "string" ? (audit as StoryAudit) : null,
+        opportunity: typeof opportunity === "string" ? opportunity : null,
       };
     }
+    case "turn-down":
+      allow("--reverted");
+      if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`turn-down` takes a story id and a reason: turn-down <id> "<reason>"');
+      return { command, id: positional[0]!, reason: positional[1]!.trim(), reverted: flags.has("--reverted") };
     case "refine":
       allow();
       positionals(0);
@@ -114,8 +154,9 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 function nextLines(backlog: Backlog, explain: boolean): string[] {
   const result = next(backlog);
   const open = backlog.stories.some((s) => s.status !== "done");
-  if (!open) return ["no story is open"];
+  if (!open && !result.refill) return ["no story is open"];
   if (explain) return explainNext(result).split("\n");
+  if (result.refill) return [`${result.refill.id} (refill of ${result.refill.epic}, standing)`];
   if (!result.story) return ["no story is ready (`next --explain` says why)"];
   return [`${result.story.id} (${where(result.story)}, ${p(result.story.priority)})`];
 }
@@ -233,6 +274,17 @@ function mermaidLines(backlog: Backlog, items: ReturnType<typeof topLevel>): str
   return out;
 }
 
+/**
+ * A standing epic's story names a kind of its `## Kinds` table, and is labelled `auto` only for a kind whose tier is
+ * `auto` (`standing-epics.md#a-standing-epic`). An epic with no `## Kinds` table takes any kind.
+ */
+function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]): void {
+  if (!kinds.length || args.kind === REFILL_KIND) return;
+  const row = args.kind === null ? undefined : kinds.find((k) => k.kind === args.kind);
+  if (args.kind !== null && !row) throw new Error(`epic \`${args.epic}\` has no kind \`${args.kind}\` (kinds: ${kinds.map((k) => k.kind).join(", ")})`);
+  if (args.audit === "auto" && row?.tier !== "auto") throw new Error(`\`--audit auto\` needs a kind whose tier is \`auto\`${row ? `; \`${row.kind}\` is \`${row.tier}\`` : ""}`);
+}
+
 function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>): string[] {
   if (!PLAN_ID.test(args.id)) throw new Error(`\`${args.id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
   const file = storyFile(root, args.id);
@@ -241,13 +293,85 @@ function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
     const found = epicFile(root, args.epic);
     if (!found) throw new Error(`no epic \`${args.epic}\` in an epic folder`);
     if (relative(root, found).replace(/\\/g, "/") !== `${EPICS_READY_DIR}/${args.epic}`) throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
+    checkKind(args, epicKinds(readFileSync(found, "utf8")));
   }
   const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
   const missing = args.after.filter((id) => !known.has(id));
   if (missing.length) throw new Error(`\`--after\` names no story: ${missing.join(", ")}`);
-  const story: Story = { status: "todo", epic: args.epic, priority: args.priority, after: args.after, related: [], size: null, defer_until: null, id: args.id, body: args.part };
+  const front = { status: "todo", epic: args.epic, priority: args.priority, after: args.after, related: [], size: null, defer_until: null };
+  const extra = { ...(args.kind ? { kind: args.kind } : {}), ...(args.audit ? { audit: args.audit } : {}), ...(args.opportunity ? { opportunity: args.opportunity } : {}) };
+  const story: Story = { ...storyFront({ ...front, ...extra }), id: args.id, body: args.part };
   writeStory(root, story);
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
+  return out;
+}
+
+/** The lines of `text` with section `## title`'s body run through `edit`; throws when the text has no such section. */
+function editSection(text: string, title: string, what: string, edit: (body: string[]) => string[]): string {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((l) => l.trim() === `## ${title}`);
+  if (start < 0) throw new Error(`${what} has no \`## ${title}\` section`);
+  let end = lines.findIndex((l, i) => i > start && /^#{1,2}\s/.test(l));
+  if (end < 0) end = lines.length;
+  return [...lines.slice(0, start + 1), ...edit(lines.slice(start + 1, end)), ...lines.slice(end)].join("\n");
+}
+
+/** Section `## Turned down` with one more line: the placeholder `None yet.` goes, a blank line keeps the list apart from what follows. */
+const addTurnedDown = (line: string) => (body: string[]): string[] => {
+  const kept = body.filter((l) => !/^None( yet)?\.$/.test(l.trim()));
+  while (kept.length && !kept.at(-1)!.trim()) kept.pop();
+  if (kept.length && !kept.at(-1)!.startsWith("- ")) kept.push("");
+  return [...kept, line, ""];
+};
+
+/** Section `## Kinds` with kind `kind`'s tier set to `review`; throws when the table has no such row. */
+const setReviewTier = (kind: string, what: string) => (body: string[]): string[] => {
+  let found = false;
+  const out = body.map((row) => {
+    const m = /^(\s*\|\s*)([^|]*?)(\s*\|\s*)([^|]*?)(\s*\|.*)$/.exec(row);
+    if (!m || m[2]!.replace(/^`(.*)`$/, "$1") !== kind) return row;
+    found = true;
+    return `${m[1]}${m[2]}${m[3]}review${m[5]}`;
+  });
+  if (!found) throw new Error(`${what} has no kind \`${kind}\` in \`## Kinds\``);
+  return out;
+};
+
+/**
+ * Turns story `id` down (`standing-epics.md#turning-down`): deletes a story that has not started, adds its line to its
+ * epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
+ * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
+ * Checks everything before it writes; `ledger` is the ledger page.
+ */
+function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string): string[] {
+  const s = backlog.stories.find((x) => x.id === args.id);
+  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  if (args.reverted) {
+    if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
+    if (!s.kind) throw new Error(`story \`${s.id}\` names no kind, so \`--reverted\` has no tier to set`);
+  } else {
+    if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is turned down${s.status === "done" ? " (a reverted one takes `--reverted`)" : ""}`);
+    const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
+    if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  }
+  if (s.epic === null) throw new Error(`story \`${s.id}\` is a lone story: only a standing epic's story is turned down`);
+  const epic = md(s.epic);
+  const file = epicFile(root, epic);
+  if (!file) throw new Error(`no epic \`${epic}\` in an epic folder`);
+  const what = `epic \`${epic}\``;
+  const line = `- ${backlog.today}, \`${s.id}\`, ${s.kind ? `\`${s.kind}\`` : "no kind"}${args.reverted ? ", reverted" : ""}: ${args.reason}`;
+  let text = editSection(readFileSync(file, "utf8"), "Turned down", what, addTurnedDown(line));
+  if (args.reverted) text = editSection(text, "Kinds", what, setReviewTier(s.kind!, what));
+  if (s.opportunity) setOpportunityStatus(s.opportunity, "dismissed", ledger);
+  writeFileSync(file, text);
+  const out = [`added to ${epic}'s Turned down: ${line.slice(2)}`];
+  if (args.reverted) out.push(`set kind \`${s.kind}\`'s tier to review in ${epic}'s Kinds`);
+  else {
+    rmSync(storyFile(root, s.id));
+    rmSync(storyStateFile(root, s.id), { force: true });
+    out.push(`deleted ${relative(root, storyFile(root, s.id)).replace(/\\/g, "/")}`);
+  }
+  if (s.opportunity) out.push(`set opportunity ${s.opportunity} to dismissed`);
   return out;
 }
 
@@ -272,6 +396,8 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
         return { lines: graphLines(backlog, args.epic, args.mermaid), code: 0 };
       case "new":
         return { lines: newStory(root, backlog, args), code: 0 };
+      case "turn-down":
+        return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
       case "refine":
         return { lines: refineReport(backlog), code: 0 };
     }

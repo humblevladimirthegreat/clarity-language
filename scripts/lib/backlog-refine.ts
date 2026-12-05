@@ -1,7 +1,8 @@
 /**
  * The refinement report, `npm run backlog -- refine` (`docs/meta/procedures/backlog.md#refinement`): what a refinement sitting with
  * the user walks, one section per question. Git dates come from one `git log` call per file set: the stories' and the
- * epics' last edits, and the ideas' first commits (renames followed). Read-only.
+ * epics' last edits, and the ideas' first commits (renames followed); the commits that last set the stories' priorities
+ * from one `git log -G`. Read-only.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
@@ -9,6 +10,7 @@ import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
 import { type Backlog, epicDependencies, epicPriority, readiness, readStoryState, type Story } from "./backlog.ts";
+import { backOffUntil, REFILL_KIND, refillDue, setsPriorityByRule } from "./backlog-standing.ts";
 import { EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -65,6 +67,25 @@ export function firstAdded(root: string, rels: string[]): Map<string, number | n
   return out;
 }
 
+/**
+ * Each of `rels`' (repo-relative paths) last commit that changed its `"priority"` line, its short hash and subject, from
+ * one `git log -G`; a file with no such commit is left out (`standing-epics.md#priority-is-the-word`).
+ */
+export function lastPriorityCommits(root: string, rels: readonly string[]): Map<string, { hash: string; subject: string }> {
+  const out = new Map<string, { hash: string; subject: string }>();
+  if (!rels.length) return out;
+  for (const chunk of git(root, ["log", "--relative", '-G"priority":', "--format=%x00%h %s", "--name-only", "--", ...rels]).split("\0").slice(1)) {
+    const [head, ...files] = chunk.split("\n");
+    const space = head!.indexOf(" ");
+    const commit = { hash: head!.slice(0, space), subject: head!.slice(space + 1) };
+    for (const file of files) if (file && !out.has(file)) out.set(file, commit);
+  }
+  return out;
+}
+
+/** Whether a commit subject is an AI commit, one that ends `[skip-cd]`. */
+const aiCommit = (subject: string): boolean => subject.trimEnd().endsWith("[skip-cd]");
+
 const mdFiles = (root: string, dir: string): string[] => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith(".md")).sort() : []);
 
 const rejected = (root: string, epic: string): boolean => existsSync(join(root, REJECTED_DIR, md(epic)));
@@ -116,6 +137,46 @@ function spent(backlog: Backlog, s: Story): string {
 }
 
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
+
+/** Each standing epic's refill state (`standing-epics.md#the-trigger`): ready stories, due, or the condition that holds it; then its back-off. */
+function standingLines(backlog: Backlog): string[] {
+  const out: string[] = [];
+  for (const [name, info] of [...backlog.epics].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!info.standing) continue;
+    const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name && s.status !== "done");
+    const ready = stories.filter((s) => readiness(backlog, s).ready).length;
+    const due = refillDue(backlog, name, info.standing);
+    const state = ready ? `${ready} ready, no refill needed` : due.due ? "due a refill" : `not due: ${due.reason}`;
+    const wait = backOffUntil(backlog, name, info.standing);
+    const backOff = wait ? `back-off until ${wait.until} after ${wait.empty} empty refill${wait.empty === 1 ? "" : "s"}` : "no back-off";
+    const never = info.priority === null ? ", never next until it has one" : "";
+    out.push(`${name} (${p(info.priority)}${never}): ${state}, ${due.awaiting} awaiting review; back-off ${info.standing.backOff} days, ${backOff}`);
+  }
+  return out;
+}
+
+/** The standing epics' stories not done with no priority, with their kind and `audit` label (`standing-epics.md#priority-is-the-word`). */
+function awaitingLines(backlog: Backlog, open: Story[]): string[] {
+  const standing = (s: Story) => s.epic !== null && !!backlog.epics.get(md(s.epic))?.standing;
+  return open
+    .filter((s) => standing(s) && s.priority === null && s.kind !== REFILL_KIND)
+    .sort((a, b) => md(a.epic!).localeCompare(md(b.epic!)) || a.id.localeCompare(b.id))
+    .map((s) => `${s.id.padEnd(32)} ${md(s.epic!)}, kind ${s.kind ?? "none"}, ${s.audit ?? "no audit label"}`);
+}
+
+/**
+ * The stories not done whose priority an AI commit set last: a commit ending `[skip-cd]` that is not the runner's
+ * carryover or refill commit nor an auditor's (`standing-epics.md#priority-is-the-word`).
+ */
+function agentSetLines(backlog: Backlog, open: Story[]): string[] {
+  const rel = (s: Story) => `${STORIES_DIR}/${s.id}.md`;
+  const withPriority = open.filter((s) => s.priority !== null).sort((a, b) => a.id.localeCompare(b.id));
+  const commits = lastPriorityCommits(backlog.root, withPriority.map(rel));
+  return withPriority.flatMap((s) => {
+    const c = commits.get(rel(s));
+    return c && aiCommit(c.subject) && !setsPriorityByRule(c.subject) ? [`${s.id} (${p(s.priority)}): ${c.hash} ${c.subject}`] : [];
+  });
+}
 
 /** The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default). */
 export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
@@ -183,6 +244,9 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...section("stories blocked on what will never land:", never),
     ...section("epics whose open stories are all blocked:", allBlocked),
     ...section("size against spent:", sizes),
+    ...section("standing epics:", standingLines(backlog)),
+    ...section("awaiting review, a priority or a turn-down:", awaitingLines(backlog, open)),
+    ...section("agent-set priorities:", agentSetLines(backlog, open)),
     ...opportunitySummary(ledgerFile),
   ];
 }

@@ -162,3 +162,71 @@ describe("backlog-refine: the report", () => {
     assert.equal(lines.at(-1), "opportunities: none");
   });
 });
+
+const STANDING = (priority: string) => `# s\n\n${priority}**Standing:** stories 5, auto 3, review 2, back-off 7\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
+
+/** Commits everything with message `subject`. */
+function commitAs(subject: string): void {
+  git("add", "-A");
+  git("commit", "-q", "-m", subject);
+}
+
+describe("backlog-refine: standing epics and priorities", () => {
+  afterEach(cleanup);
+
+  it("gives each standing epic's refill state and back-off", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/s.md`, STANDING("**Priority:** 9\n"));
+    write(`${EPICS_READY_DIR}/t.md`, STANDING("**Priority:** 8\n"));
+    write(`${EPICS_READY_DIR}/u.md`, STANDING(""));
+    write(`${EPICS_READY_DIR}/v.md`, STANDING("**Priority:** 7\n"));
+    writeStory(root, story("r", { epic: "t.md", kind: "refill", priority: 0, status: "done" }));
+    writeStoryState(root, "r", { refill: { at: "2026-12-01", written: 0, auto: 0 } });
+    writeStory(root, story("w", { epic: "v.md" }));
+    for (const id of ["x", "y"]) writeStory(root, story(id, { epic: "u.md", priority: null }));
+    assert.deepEqual(sectionOf(report(), "standing epics"), [
+      "s.md (p9): due a refill, 0 awaiting review; back-off 7 days, no back-off",
+      "t.md (p8): not due: back-off until 2026-12-08 (1 empty refill), 0 awaiting review; back-off 7 days, back-off until 2026-12-08 after 1 empty refill",
+      "u.md (no priority, never next until it has one): not due: review pile full (2 awaiting review, cap 2), 2 awaiting review; back-off 7 days, no back-off",
+      "v.md (p7): 1 ready, no refill needed, 0 awaiting review; back-off 7 days, no back-off",
+    ]);
+  });
+
+  it("lists a standing epic's stories with no priority, with kind and audit label", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/s.md`, STANDING("**Priority:** 9\n"));
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    writeStory(root, story("b", { epic: "s.md", priority: null, kind: "move", audit: "auto" }));
+    writeStory(root, story("a", { epic: "s.md", priority: null }));
+    writeStory(root, story("c", { epic: "s.md", priority: null, status: "done" }));
+    writeStory(root, story("d", { epic: "s.md", priority: 2 }));
+    writeStory(root, story("n", { priority: null }));
+    const lines = sectionOf(report(), "awaiting review").map((l) => l.replace(/\s+/g, " "));
+    assert.deepEqual(lines, ["a s.md, kind none, no audit label", "b s.md, kind move, auto"]);
+  });
+
+  it("lists each open story whose priority an AI commit set last, other than the runner's and the auditor's", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    const ids = ["user", "agent", "refill", "audit", "carry", "body", "done", "none"];
+    for (const id of ids) writeStory(root, story(id, { priority: null, status: id === "done" ? "done" : "todo" }));
+    commitAs("add stories");
+    const set = (id: string, subject: string, priority = 2) => {
+      writeStory(root, story(id, { priority, status: id === "done" ? "done" : "todo" }));
+      commitAs(subject);
+    };
+    set("user", "the user's priorities");
+    set("agent", "refine: a suggestion [skip-cd]");
+    set("refill", "refill refill: written for e.md [skip-cd]", 0);
+    set("audit", "audit audit: passes [skip-cd]");
+    set("carry", "parent: planned: P1, carryover story written as carry [skip-cd]");
+    set("body", "planner: priorities [skip-cd]");
+    writeStory(root, story("body", { priority: 2, body: "A new part.\n" }));
+    commitAs("the user edits a part");
+    set("done", "a slip on a done story [skip-cd]");
+    const lines = sectionOf(report(), "agent-set priorities");
+    assert.equal(lines.length, 2, lines.join("\n"));
+    assert.match(lines[0]!, /^agent \(p2\): [0-9a-f]+ refine: a suggestion \[skip-cd\]$/);
+    assert.match(lines[1]!, /^body \(p2\): [0-9a-f]+ planner: priorities \[skip-cd\]$/);
+  });
+});
