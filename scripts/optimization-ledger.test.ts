@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -191,10 +191,10 @@ describe("main", () => {
     return { code, out };
   };
 
-  it("passes --check on the live empty ledger", () => {
-    const { code, out } = run(["--check"], LEDGER_PATH);
+  it("passes --check on the live ledger against real git", () => {
+    const out: string[] = [];
+    const code = main(["--check"], { file: LEDGER_PATH, print: (line) => out.push(line) });
     assert.equal(code, 0, out.join("\n"));
-    assert.equal(parseLedger(readFileSync(LEDGER_PATH, "utf8")).entries.length, 0);
   });
 
   it("exits 1 with one line per problem", () => {
