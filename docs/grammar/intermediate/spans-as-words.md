@@ -37,6 +37,30 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 
 ### Mention {#mention}
 <!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span; anywhere else the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.`). No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/spans/words.ts)
+form gegol = MENTION | no job | set overlay.mention
+form gegon = NAME.MENTION | no job | set overlay.mention
+row overlay.egol.g | word | allowed
+  slot: g root egol {overlay.mention}
+  reads: structure | edge lexReading:mention | key overlay:mention:g
+  predicate: markMentions (kept as code)
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  accept: glegol z[odoze] gamezem.
+  reject: wegol z[odoze] gamezem.
+row overlay.egon.g | word | allowed
+  slot: g root egon {overlay.mention}
+  reads: structure | edge lexReading:mention | key overlay:mention:g
+  predicate: markMentions (kept as code)
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention
+  accept: zazozon glegon d[onuren] vegugum.
+row word.reading.mention | word | allowed
+  slot: g {overlay.mention}
+  reads: structure | key lexReading:mention
+  predicate: markMentions (kept as code)
+  also cites: spans-as-words.md#mention
+  accept: glegol z[odoze] gamezem.
+-->
 
 To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-` word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.
 
@@ -159,6 +183,12 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 
 ### One of a title (`^@`) {#one-of-a-title}
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln` ending; like `-ln` it brings a new thing into the conversation. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it (`zahelan d^@[onuren alazun] vayebel.` = Ahelan sees a copy of Onuren Alazun); `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/spans/words.ts)
+row span.mark.^@ | word | allowed
+  also cites: spans-as-words.md#one-of-a-title
+  accept: zalazun d^@<iPhone> vayebel.
+-->
 
 A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln` it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
 

@@ -22,6 +22,36 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 ### Cite (`[…]`) {#writing}
 <a id="writing-vs-speech"></a>
 <!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." Cue: `[…]` like quote marks. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 7 (src/grammar/spans/core.ts)
+row sentence.npPackage.WritingSpan | placement | allowed
+  template: [clause] span:*
+  reads: structure | key wordFamily:writingSpan
+  also cites: spans.md#writing
+  accept: zazozon d[azozon] vezuyol.
+row token.writingSpan | word | allowed
+  reads: structure | key wordFamily:writingSpan
+  also cites: spans.md#loans
+  accept: zazozon d[azozon] vezuyol.
+row token.writingSpanSlot | word | allowed
+  reads: structure | key wordFamily:writingSpan
+  also cites: spans.md#asides-th
+  accept: zazozon vezuvel th(odoze).
+row word.family.writingSpan | word | allowed
+  reads: structure | key wordFamily:writingSpan
+  also cites: spans.md#spans
+  accept: zazozon d[azozon] vezuyol.
+row word.reading.unknown | word | allowed
+  accept: zazozon d[azozon] vezuyol.
+row span.mark.~ | word | allowed
+  reads: structure | key wordFamily:writingSpan
+  also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans
+  accept: zalazun d~[zazozon vozuyel] varuyol.
+row span.mark.@ | word | allowed
+  reads: structure | key wordFamily:writingSpan
+  also cites: spans.md#exact-approximate-proper, spans.md#loans
+  accept: zahelan d@[onuren alazun] vozuyel.
+-->
 
 To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words. That span is a **cite**, and the whole of it fills one role: *said “…”* is built like *said something*, with the quote where the object goes. (cue: `[…]` like quote marks)
 
@@ -106,6 +136,12 @@ A work or a person with a one-word name needs no span. The name is an ordinary `
 
 ### Opaque and loan words {#loans}
 <!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside stay lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. Convention: a person or place you talk about → respell the name in Ageben (lexicon, follows the English sound); keep the span when the original spelling matters; the span stays allowed elsewhere, only less usual. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/spans/core.ts)
+row word.family.foreign | word | allowed
+  reads: label | key wordFamily:foreign
+  accept: zazozon d<kimchi> vayebel.
+-->
 
 To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`.
 
@@ -133,6 +169,16 @@ When you talk about a person or a place, the usual choice is to respell the name
 
 ### Calls and reactions (`/y/`) {#y-spans}
 <!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/spans/core.ts)
+row ySpanType | predicate | open | rejects ySpanType
+  predicate: enforceWord (kept as code)
+  note: A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
+  advice: Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).
+  also cites: spans.md#asides-th
+  accept: y<Wow>.
+  reject: y(odoze).
+-->
 
 To call someone by a name of several words, or a foreign one (*Sam!*), or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
 
@@ -261,6 +307,34 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/spans/core.ts)
+row spanSlot.aside | word | allowed | rejects spanSlot
+  slot: th|g|w|h
+  also cites: spans.md#pos, spans.md#asides-th
+  accept: zazozon vowurol th(zemem gelazem).
+  reject: zazozon d(zalazun vezuvel) vayebel.
+row spanSlot.cite | word | allowed | rejects spanSlot
+  slot: z|d|b|v|g|h|w|x
+  also cites: spans.md#pos, spans.md#pos, span-nesting.md#nesting
+  accept: zazozon d[azozon] vezuyol.
+  reject: zazozon vezuvel th[odoze].
+row reserved.spanSlot | word | open | rejects spanSlot
+  predicate: enforceSpanSlot (kept as code)
+  note: An aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`), or a cite, opaque or mention under `/th/` (`th[…]`): an aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word.
+  advice: Put an aside under `/th/`, `/ɡ/`, `/w/` or `/h/`, and a quoted or foreign phrase in a role slot, an aside or a `/y/` interjection.
+  reject: zazozon d(zalazun vezuvel) vayebel.
+row reserved.spanSlotTopicAside | word | open | rejects spanSlot
+  predicate: enforceSpanSlot (kept as code)
+  note: An aside under `/x/` (`x(…)`): an aside comments and sets no topic.
+  advice: Set a topic with a cite or opaque span (`x[odoze]`), not an aside.
+  accept: x[odoze] zalen gamezem.
+  reject: x(odoze) zazozon vezuvel.
+row reserved.spanResume | word | open
+  note: A span resume (`d[=]`): the shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`).
+  advice: Resume a span with a role pointer, as any noun (`dwuder`).
+  reject: zazozon d[=] vayebel.
+-->
 
 A span can fill any role a word can, not only the object. The letter before the bracket is the role of the whole span in the outer sentence, so ask what that chunk does there: the object of *said*, the subject of *is small*, and so on. Give a foreign name the `z` and that person does the talking, or give it the `b` and that person is the one talked to:
 

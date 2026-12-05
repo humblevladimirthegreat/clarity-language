@@ -18,6 +18,15 @@ English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon�
 
 ### Topic {#topic}
 <!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`); noun keeps its ending; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om bazozon`); may stand alone (`xazozon.`). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/spans/words.ts)
+row sentence.bodyClause.topicMarker | placement | allowed
+  template: [sentence] topicMarker:(g {overlay.mention})? linker:linker body:…*
+  at: sentenceStart
+  reads: link | key body:topicMarker
+  also cites: spans-as-words.md#mention
+  accept: glegol x[odoze] zalen gamezem.
+-->
 
 A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not set one, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
 

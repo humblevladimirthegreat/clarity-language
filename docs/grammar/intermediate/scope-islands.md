@@ -12,6 +12,52 @@ Inbound links: npm run page-refs -- scope-islands.md
 
 ### Scope islands {#scope-islands}
 <!-- Agent summary: braces `{ … }` group a chunk so the binder inside reaches only what the braces hold; braces have no other use; no spoken word for the edges (a break before, one tight phrase, a break after). Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder. `zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, applies to the verb / clause). Join inside joins only the items inside (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it. `/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`). After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase. It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.` = red and not small), and has closed by the end of the phrase; without the braces `gul` closes every adjective before it and denies each one (`zodozel gerulol gamezem gul vowurol.` = a dog that is neither red nor small walks). No role letter on the edges. A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning). One island per clause, no nesting; empty braces have no reading. Prefer the scope-taking word first in the island, and spaces inside the braces. A tone mark right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`). Quoting, asides, mentions and opaque text use spans, not islands. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 10 (src/grammar/spans/islands.ts)
+row sentence.unit.islandUnit | placement | allowed
+  reads: structure | key unit:island
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  accept: zazozon { hogugem zodozel gerulol } vayebel.
+row sentence.islandUnit.IslandOpen | placement | allowed
+  reads: structure | key unit:island
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  accept: zazozon { hogugem dodozel } vayebel.
+row sentence.islandUnit.IslandClose | placement | allowed
+  reads: structure | key unit:island
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  accept: zazozon { hogugem dodozel } vayebel.
+row sentence.islandUnit.unit | placement | allowed
+  reads: structure | key unit:island
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  accept: zodozel gerulol { gamezem gul } gal vowurol.
+row emptyIsland | placement | allowed | rejects emptyIsland
+  count: 1 or more of * in island
+  accept: zazozon { hogugem dodozel } vayebel.
+  reject: zazozon { } vayebel.
+row islandBinder | predicate | allowed | rejects islandBinder
+  predicate: islandHasBinder (kept as code)
+  also cites: scope-islands.md#scope-islands
+  accept: zazozon { hogugem dodozel } vayebel.
+  reject: zazozon { dodozel } vayebel.
+row islandSlotRole | placement | allowed | rejects islandSlotRole
+  count: 1 or more of * distinctRoles in island
+  also cites: scope-islands.md#scope-islands
+  accept: zazozon { hogugem dodozel } vayebel.
+  reject: zazozon { hogugem } vayebel.
+row islandOneSlot | placement | allowed | rejects islandOneSlot
+  count: 0 to 1 of * distinctRoles in island
+  accept: zazozon { hogugem balazun } vezuyol.
+  reject: zazozon { hogugem dodozel vayebel }.
+row islandUnclosed | predicate | allowed | rejects islandUnclosed
+  predicate: diagnoseParseError (kept as code)
+  accept: zazozon { hogugem dodozel } vayebel.
+  reject: zazozon { hogugem dodozel vayebel.
+row islandStrayClose | predicate | open | rejects islandStrayClose
+  predicate: diagnoseParseError (kept as code)
+  note: A `}` with no `{` before it: the page teaches braces only as a pair.
+  advice: Put a `{` before the chunk the `}` closes, or drop the `}`.
+  reject: zazozon hogugem zodozel } vayebel.
+-->
 
 Sometimes a word like *possibly*, or a join, should apply to only part of the sentence instead of the whole clause. Put that part in braces **`{ … }`**, with the word that applies to it inside. The braced part is called an **island**, and that word is its **binder**: it reaches only what the braces hold. Braces have no other use. Speech has no word for the edges: you hear a pause, then one tight phrase.
 
