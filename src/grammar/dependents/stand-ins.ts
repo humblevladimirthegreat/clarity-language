@@ -158,7 +158,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["nested-dependents.md"],
+    judged: ["dependents.md", "nested-dependents.md"],
     noise: [
       { anchor: "dependents.md#which-noun", quote: "Ageben has no such word.", why: "says English *who / that / which* has no one-word match; no form is ruled out" },
       { anchor: "dependents.md#which-noun", quote: "You need the second sentence only when the description is a clause.", why: "advice on translating an English description; a one-word one is an adjective (clause.md)" },
