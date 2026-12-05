@@ -6,7 +6,9 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 1 slot rule
+- #comparatives: 1 grammar row cite (src/grammar/)
+- #superlatives-zol-one-name: 2 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 1 slot rule, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
