@@ -4,4 +4,256 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/roles/core.ts",
+  constructions: [
+    // ---- the role compound (`classify.ts` reads it `xFamily:role`): letter + `w` + reach vowel + part consonant + stem + ending ----
+    {
+      id: "word.xFamily.role",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      reads: { class: "label", classKey: "xFamily:role" },
+      status: "allowed",
+      cite: [
+        { anchor: "roles.md#role-compounds", quote: "Ageben builds that name as one content word, a **role compound**, which you can use as a participant." },
+        { anchor: "roles.md#role-compounds", quote: "Write a person or thing letter (`/z/`, `/d/` or `/b/`), then `w`, the reach vowel `u`, the part consonant `z`, the event root, and an ordinary [word ending](word-endings.md)." },
+      ],
+      accept: ["zwuzeduyol veruvol.", "zazozon dwuzeduyol vayebel.", "zwuzonumul vezuvel."],
+      reject: [],
+    },
+
+    // ---- the part consonant and the reach vowel (trace only: `role.part.${part}`, `role.scope.${reachVowel}`) ----
+    // `role.scope.a`, `.e` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
+    {
+      id: "role.part.z",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: { anchor: "roles.md#role-compounds", quote: "After `w` comes `u`, which says one act is enough, and then a second `z`, which says the person is the doer of the event." },
+      accept: ["zwuzeduyol veruvol."],
+      reject: [],
+    },
+    {
+      id: "role.part.d",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: { anchor: "roles.md#the-undergoer-d", quote: "In the event's own sentence that person sat in `/d/`, the direct object's letter, so write `d` as the part consonant." },
+      accept: ["zazozon dogozel vayebel. zwudayeber veruvol."],
+      reject: [],
+    },
+    {
+      id: "role.part.b",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "roles.md#the-extra-b-party-b", quote: "To name them from the verb stem, write `b` as the part consonant." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "In the event's own sentence, that person is the recipient: a `/b/` word with no relation word before it, the [extra noun](clause.md#extra-nouns) that receives what the verb passes on." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "You can name that party with no prior telling: `zwubezuyol` is someone told something (the `-l` sense of *speech*), and `zwobezuyol` is *a confidant*, someone regularly told things." },
+      ],
+      accept: ["zazozon vezuyol. zwubezuyor veruvol.", "zwubezuyol veruvol.", "zwobezuyol veruvol."],
+      reject: [],
+    },
+    {
+      id: "role.scope.u",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: [
+        { anchor: "roles.md#role-compounds", quote: "After `w` comes `u`, which says one act is enough, and then a second `z`, which says the person is the doer of the event." },
+        { anchor: "roles.md#one-time-or-a-practice", quote: "With `u`, the word never claims a practice, so one fight is enough for the first sentence below." },
+        { anchor: "roles.md#saying-someone-does-it", quote: "With `u`, the word says only that they do it, with no claim about how often." },
+      ],
+      accept: ["zwuzuvuvul vezuvel.", "zazozon gwuzeduyol."],
+      reject: [],
+    },
+    {
+      id: "role.scope.o",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      status: "allowed",
+      cite: { anchor: "roles.md#one-time-or-a-practice", quote: "To say that, write `o` as the reach vowel instead of `u`." },
+      accept: ["zwozeduyol veruvol."],
+      reject: [],
+    },
+
+    // ---- this instance (`-r`): `role.instance` traces on `-r` only; with no earlier stem, the one you both know ----
+    // The bound reading, `resolve.role.bound` (class `anaphor:role`), is pronouns/resume.ts's row.
+    {
+      id: "role.instance",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["r"] }],
+      status: "allowed",
+      cite: { anchor: "roles.md#this-instance-r", quote: "For that, put the ending `-r` on the role compound." },
+      accept: ["zazozon veduyol. zwuzeduyor vezuvel."],
+      reject: [],
+    },
+    {
+      id: "resolve.role.unbound",
+      shape: "reach",
+      reach: "none",
+      slots: [{ endings: ["r"] }],
+      reads: { class: "link", classKey: "anaphor:role" },
+      status: "allowed",
+      // The class key's hand anchor first (`anaphor:role`, as on `resolve.role.bound`).
+      cite: [
+        { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
+        { anchor: "roles.md#this-instance-r", quote: "When no earlier sentence has that stem, `-r` still points at a particular event: one the listener already knows, the way a [resume](pronouns.md#resume-r) with nothing earlier to match means the one you both know." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "`-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows." },
+        { anchor: "roles.md#beginner-english-to-ageben", quote: "With no earlier building in the conversation, **`-r`** points at the building you both already know." },
+      ],
+      accept: ["zwuzeduyor vezuvel.", "zwuzoguyor vezuvel."],
+      reject: [],
+    },
+
+    // ---- the slots a role compound fills (`enforceWord`, enforce-word.ts, on a role compound with no overlay) ----
+    // The `/h/` slot takes a role compound only with a slot part `z`, `d` or `b` (`SLOT_PARTS`): no slot field names
+    // a part consonant, so that condition stays code, and the `/h/` rejection is witnessed on
+    // `reserved.contentPartCompound` (run-state R1, Fields).
+    {
+      id: "roleCompoundSlot",
+      shape: "word",
+      rejection: "roleCompoundSlot",
+      slots: [{ letters: ["z", "d", "b", "g", "x"] }, { letters: ["y"], endings: ["n", "r"] }, { letters: ["h"] }],
+      slotsList: "allowed",
+      status: "allowed",
+      cite: [
+        { anchor: "roles.md#saying-someone-does-it", quote: "So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`." },
+        { anchor: "roles.md#saying-someone-does-it", quote: "Under `/y/` with `-n` or `-r` it calls someone (`ywozebebun` calls the doctor)." },
+        { anchor: "roles.md#saying-someone-does-it", quote: "To say someone *is one who teaches*, put the same role compound on `/ɡ/`, right after the noun and with no word for *is*." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "A role compound fills `/z/`, `/d/` or `/b/`." },
+      ],
+      accept: ["zazozon gwozeduyol.", "zazozon daral varal bwozeduyol.", "ywozebebun.", "ywozebebur.", "xwozeduyol vezuvel.", "zazozon vowurol hwozeduyol."],
+      reject: ["ywozebebul.", "ywozebebum."],
+    },
+    // The § Role compounds hand entry: a role compound on `/v/`, `/w/` or `/th/`.
+    {
+      id: "reserved.roleCompoundSlot",
+      shape: "word",
+      rejection: "roleCompoundSlot",
+      slots: [{ letters: ["v", "w", "th"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "A role compound names a participant or a quality of an event, and these slots take none.",
+      advice: "Put a role compound on `/z/`, `/d/`, `/b/` or `/ɡ/`, or use the verb itself on `/v/`.",
+      cite: { anchor: "roles.md#saying-someone-does-it", quote: "So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`." },
+      accept: [],
+      reject: ["zazozon vwuzeduyol.", "zazozon vowurol wwuzeduyol.", "zazozon vowurol thwuzeduyol.", "vwuzeduyol"],
+    },
+    // The § Role compounds hand entry: a content-part compound on `/h/`. The code rejects a role compound on `/h/`
+    // whose part consonant is no slot part (`SLOT_PARTS`, enforce-word.ts); no slot field names the part consonant.
+    {
+      id: "reserved.contentPartCompound",
+      shape: "predicate",
+      rejection: "roleCompoundSlot",
+      predicate: "enforceWord",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", letters: ["h"] }],
+      status: "open",
+      note: "The manner of an event as an adverb is the ordinary `/h/` word, and a person-as-adverb on `/h/` is acting as, which needs a slot part.",
+      advice: "Use the ordinary `/h/` word (`howurol`).",
+      site: "roles.md#saying-someone-does-it",
+      accept: ["zazozon vowurol hwozeduyol."],
+      reject: ["zazozon vowurol hwuhowurol.", "hwuhowurol"],
+    },
+    // The § Role compounds hand entry: a `th` reach after the stem; the word grammar gives no word.
+    {
+      id: "reserved.roleReachAfterStem",
+      shape: "word",
+      status: "closed",
+      decision: "design-decisions.md#role-reach-at-the-front",
+      noWord: true,
+      advice: "Write the reach once, right after `w` (`zwuzeduyol`).",
+      site: "roles.md#role-compounds",
+      accept: [],
+      reject: ["zwazuduyethel vezuvel.", "zwuzuduyethel vezuvel."],
+    },
+    // The § Role compounds hand entry: a special pronoun (root + `-n`) as the stem. The code tests the stem against
+    // the special pronouns (`rolePronounRoots()`, resolve.ts), which no parser set holds.
+    {
+      id: "roleCompoundStem",
+      shape: "predicate",
+      rejection: "roleCompoundStem",
+      predicate: "enforceWord",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["n"] }],
+      status: "open",
+      note: "It is neither an event nor a label.",
+      advice: "Use the root on `-l` as the stem (`zwuzuwel`).",
+      cite: [
+        { anchor: "roles.md#the-extra-b-party-b", quote: "A [special pronoun](pronouns.md#special-pronouns) such as `uwen` (*the speaker*) names a person, not an event, so `zwuzuwen` is not a word." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "The same root on `-l` is an ordinary content word with a verb sense (*perform*), so it can be a stem: `zwuzuwel` is *someone who performs*." },
+      ],
+      accept: ["zwuzuwel vezuvel."],
+      reject: ["zwuzuwen vezuvel.", "zwuzuwen"],
+    },
+
+    // ---- the viewpoint lateral (`classify.ts` reads it `xFamily:lateral`): arrow root + mid-word `th` + anchor + ending ----
+    {
+      id: "word.xFamily.lateral",
+      shape: "word",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
+      reads: { class: "label", classKey: "xFamily:lateral" },
+      status: "allowed",
+      cite: [
+        { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "For a side of someone, write the same arrow root, then mid-word **`th`**, then the person or thing whose facing counts as north, then an ordinary [word ending](/word-endings)." },
+        { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "A compound built this way is called a viewpoint lateral." },
+        { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th` starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose))." },
+      ],
+      accept: ["yol vowurol hewuhothazozon.", "zanal gewuhothazozon.", "zodozel vehohel gazuhothel blohahal."],
+      // A sake root before `th` starts a sake word, which takes no `-n`: no lateral is read.
+      reject: [{ text: "zanal gurothazozon.", rejection: "sakeEnding" }],
+    },
+
+    // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, `enforceAsOfWord`) ----
+    // The arrow roots (`arrowRoots()`, classify.ts) have no parser set, so the root test stays code.
+    {
+      id: "labelReachArrow",
+      shape: "predicate",
+      rejection: "labelReachArrow",
+      predicate: "enforceWord",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
+      status: "allowed",
+      cite: { anchor: "viewpoint.md#landmark-facing", quote: "Arrow roots take no other reach vowel." },
+      accept: ["zodozel vehohel gewuhothel blohahal."],
+      reject: [
+        "zodozel vehohel gewuhothul blohahal.",
+        "zodozel vehohel gewuhothal blohahal.",
+        "zodozel vehohel gewuhothol blohahal.",
+        "zodozel vehohel gewuhothuol blohahal.",
+        "gewuhothul",
+      ],
+    },
+    // The landmark flag (`DIR th e`, `family.landmark`) and the missing bound `/b/` have no field: `enforceAsOfWord`.
+    {
+      id: "landmarkLateralBound",
+      shape: "predicate",
+      rejection: "landmarkLateralBound",
+      predicate: "enforceAsOfWord",
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
+      status: "allowed",
+      cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`, then `e`) always takes a `/b/` landmark, because the landmark is where the facing comes from." },
+      accept: ["zazozon vowurol honuhothel blohel.", "zodozel vehohel gewuhothel blohahal."],
+      reject: ["zodozel vehohel gewuhothel.", "zazozon vowurol honuhothel.", "zodozel vehohel gewuhothel dohahal."],
+    },
+  ],
+  prose: {
+    judged: ["roles.md", "viewpoint.md"],
+    noise: [
+      { anchor: "roles.md#one-time-or-a-practice", quote: "The second claims that fighting is this person's practiced role, so after only one fight it's the wrong word.", why: "says when `o` fits; no form is ruled out" },
+      { anchor: "roles.md#the-event-itself", quote: "You don't need a role compound for that: put the event root on a thing letter with no `w` and no part consonant, so `duvuvul` is *a fight*.", why: "points to the plain event noun; no form is ruled out" },
+      { anchor: "roles.md#the-event-itself", quote: "Use `wuz`, `wud`, or `wub` only when you mean who fights, who is fought, or the extra `/b/` party.", why: "usage advice on when to write a role compound; no form is ruled out" },
+      { anchor: "roles.md#saying-someone-does-it", quote: "The role compound in the example before this one says only that the guard is one who fights.", why: "glosses one example; no form is ruled out" },
+      { anchor: "viewpoint.md#left-right-and-facing", quote: "Gravity *up* / *down* needs no facing person, since everyone shares it.", why: "the page's preamble on meaning; no form is ruled out" },
+      { anchor: "viewpoint.md#gravity", quote: "Up and down are the same for everyone, whichever way they face, so there is usually no facing person to name.", why: "says what gravity words mean; no form is ruled out" },
+      { anchor: "viewpoint.md#gravity", quote: "Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th` after it.", why: "advice for the shared up and down; the section goes on to name a person after `th`" },
+      { anchor: "viewpoint.md#gravity", quote: "That is the shared *up* only while the person is upright, so name the person when they are lying down and you mean their own *up*:", why: "says when to name the person; no form is ruled out" },
+      { anchor: "viewpoint.md#gravity", quote: "The third root in the table, `evuho`, is the up–down axis only: it names the vertical line and leaves out which way along it.", why: "glosses a root's meaning; no form is ruled out" },
+      { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Azozon's facing only settles which side of the tree counts as left.", why: "glosses an example's reading; no form is ruled out" },
+      { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "With no `/b/` word, the place is measured from the facing person: `zanal gewuhothazozon.` is *The book is on Azozon's left*.", why: "glosses the reading with no landmark; no form is ruled out" },
+      { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Use [*along*](locative-relations.md#path-and-far-side), the path word `herahom`, with the hill as its landmark, then a bare gravity word with no `/b/`:", why: "advice on saying *up the hill*; no form is ruled out" },
+      { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "They give no compass heading.", why: "contrasts the locative relations' meaning; no form is ruled out" },
+      { anchor: "viewpoint.md#endings-and-resume", quote: "A bare direction word has no anchor, so it still takes its ending on the direction itself: `gewuhol` *west*, `gabuhol` *up*.", why: "says what the ending reads on a bare direction word; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "roles.md#role-compounds", quote: "It is never one piece of another compound.", why: "the engine reads an inner `w` + vowel + part as part of the stem (`zodozwuzeduyol vezuvel.` is accepted); the hand entry is open" },
+    ],
+  },
 } satisfies GrammarFile;
