@@ -239,6 +239,10 @@ Source: [label-seams.md](/label-seams#reach-vowels)
 
 Source: [roles.md](/roles), [compounds.md](/compounds)
 
+<!-- generated:unassigned-rows compounds -->
+- **open:** A bid is said to someone when arriving or leaving; inside a clause it has no job. Say the bid as a turn of its own, your name alone (`alazuxen.`) or a call under `/y/` (`yalazuxon.`), and give the name in the clause plain `-n` (`zalazun dazozon vayebel.`). Spellings: `zalazun zazozoxon veruvol.`, `zalazun dazozoxon vayebel.`, `dazozoxan`; parser: `abilitySlot`. Row `compounds.bidInClause`.
+<!-- /generated -->
+
 - **open:** a role compound on `/v/` / `/w/` / `/th/`. A role compound names a participant or a quality of an event, and these slots take none: it fills `/z/` `/d/` `/b/` `/ɡ/`, sets a topic under `/x/`, calls under `/y/`, and on `/h/` takes a slot part for [acting as](/role-parts#acting-as). Parser: `roleCompoundSlot`.
 - **open:** a content-part compound on `/h/` (`hwuhowurol`). The manner of an event as an adverb is the ordinary `/h/` word (`howurol`); a person-as-adverb on `/h/` is acting as, which needs a slot part. Parser: `roleCompoundSlot`.
 - **closed:** **`v`** in a role compound (`zwavowurel`). The event noun is the stem itself (`dowurol`). Parser: no word.
@@ -258,6 +262,15 @@ Source: [pronouns.md](/pronouns#role-pointers)
 - **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`hewuhothazozor`). Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.holderSeamPointer.lateral`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows pronouns -->
+- **open:** A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**. For *does so* or *such*, resume the whole stem with **-r**. Spellings: `zazozon vowurol. vwuzer.`, `zazozon vowurol. zalazun vwuzer.`, `zazozon vowurol. zalazun gwuzer vehohel.`, `zazozon vowurol. zalazun thwuzer vehohel.`, `zazozon vowurol. zalazun wwuzer gerulol vehohel.`; parser: `pointerSlot`. Row `reserved.pointerSlot`.
+- **closed ([D-24](design-decisions.md)):** Name the stem in a call or a topic return (`yazozor`, `xazozor`). Spellings: `zazozon vowurol. ywuzer zalazun vehohel.`, `zazozon vowurol. xwuzer.`; parser: `pointerSlot`. Row `reserved.pointerSlot.turn`.
+- **open:** A new-one pointer copies a kind, and an unsaid filler has none. Write the noun out (`dugedel`). Spellings: `dugedel vayebel. zwuzul veruvol.`, `zazozon vowurol. zwuzul veruvol.`; parser: `pointerNewUnsaid`. Row `reserved.pointerNewUnsaid`.
+- **open:** A new-one pointer copies a kind, and a conversation role or the generic pronoun has none. Write the noun out (`dugedel`). Spellings: `zuwen vowurol. zwuzel veruvol.`, `zeyen vowurol. zwuzel veruvol.`; parser: `pointerNewSpecial`. Row `reserved.pointerNewSpecial`.
+- **open:** A share is a part of an event, so it cannot be the very event it describes. Use pointer vowel `e`, `a` or `u` (`zwuzem`). Spellings: `zazozon dalazun vabuvul. zahelan dwuzom vayebel.`; parser: `pointerShareSelf`. Row `reserved.pointerShareSelf`.
+- **open:** A share is a part of an event, so it names no group. For the group, use **-r** (`zwuzerx`). Spellings: `zazozon dalazun vabuvul. zahelan dwuzemx vayebel.`; parser: `pointerSharePlural`. Row `reserved.pointerSharePlural`.
+<!-- /generated -->
+
 - **open:** a role pointer on `/v/` / `/ɡ/` / `/w/` / `/th/` (`vwuzer`, `thwuzer`). A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**. Parser: `pointerSlot`. On `/h/` the pointer shape is a [say word](/permission-consent#say-words) (`hwuzam`).
 - **closed (D-24):** a role pointer on `/y/` / `/x/`.
 - **open:** a new-one pointer (**-l**) with pointer vowel `u`, or after a special, topic or generic pronoun (`zwuzul`). A new-one pointer copies a kind, and an unsaid filler or a conversation role has none. Parser: `pointerNewUnsaid`, `pointerNewSpecial`.
@@ -270,6 +283,18 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
+<!-- /generated -->
+
+<!-- generated:unassigned-rows pronouns -->
+- **closed ([D-70](design-decisions.md)):** Assign with a phrase (`zeyel zwan`), or recall with `-r`. Spellings: `zodozel zwal vowurol. zwan vayebel.`, `zodozel zwal vowurol. zwaon vayebel.`, `zodozel zwal vowurol. zwanx veruvol.`; parser: `tagNameHeld`. Row `tagNameHeld`.
+- **closed ([D-24](design-decisions.md)):** To call someone, use their name (`yalazun`). Spellings: `ywar vowurol.`, `xwar.`; parser: `tagSlot`. Row `reserved.tagSlot.yx`.
+- **open:** A tag names a participant, and these slots take none. Put the tag on `/z/`, `/d/` or `/b/`. Spellings: `zwal vowurol. vwar.`, `zwal vowurol. gwar.`, `zwal vowurol. hwar.`, `zwal vowurol. wwar.`, `zwal vowurol. thwar.`, `zwal vowurol. glwar.`; parser: `tagSlot`. Row `reserved.tagSlot.other`.
+- **open:** No job yet. Use `-l`, `-r`, `-m` or `-n`. Spellings: `zwal vowurol. zwarl veruvol.`, `zwal vowurol. zwarm veruvol.`; parser: `tagEnding`. Row `tagEnding`.
+- **open:** A share is a part, not a group; a group is tagged through its plural phrase. Tag the plural phrase (`zodozelx zwal`). Spellings: `zwalx vowurol.`, `zazozon zwal vowurol. zahelan dwamx vayebel.`; parser: `tagPlural`. Row `tagPlural`.
+- **open:** As on any share: a share is a part of an event, not a group. Write the pair's share with no `-x` (`zwaom`). Spellings: `zodozel zwal zogozel zwol zam vowurol. zwaemx veruvol.`; parser: `tagPlural`. Row `reserved.tagPairPlural`.
+- **open:** It already has one short form, and a second label for the same pronoun would only rename it. Leave the pronoun untagged; a resume or a role pointer takes a tag. Spellings: `zuwen zwal vowurol.`, `zalen zwal vowurol.`, `zwal vowurol. zwar zwel vowurol.`; parser: `tagPronoun`. Row `tagPronoun`.
+- **open:** After a two-item list it could tag the items in order or the group as one, so neither reading is guessable. Assign each tag on its own (`zodozel zwal zogozel zwol zam`). Spellings: `zodozel zogozel zam zwael vowurol.`; parser: `tagPairAssign`. Row `tagPairAssign`.
+- **closed ([D-74](design-decisions.md)):** Recall the one and tag the other (`zwan zeyel zwon zam`). Spellings: `zeyel zwan vowurol. zwaon veruvol.`, `zwan vowurol. zwaon veruvol.`; parser: `tagPairMixed`. Row `tagPairMixed`.
 <!-- /generated -->
 
 - **closed (D-24):** a tag on `/y/` / `/x/` (`ywar`, `xwar`).
