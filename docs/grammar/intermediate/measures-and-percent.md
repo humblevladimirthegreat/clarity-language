@@ -6,8 +6,10 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #measure-phrases: 1 construction home, 1 rejection
-- #percent-and-percentage-points: 1 construction home
+- #measure-phrases: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
+- #stock-units: 1 grammar row cite (src/grammar/)
+- #percent-and-percentage-points: 1 construction home, 2 grammar row cites (src/grammar/)
+- #fractions: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- measures-and-percent.md
 -->
 

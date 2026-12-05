@@ -9,7 +9,7 @@ Sections named by data:
 - #number-as-interjection-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 1 grammar row cite (src/grammar/)
 - #number-as-degree: 1 rejection, 3 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 5 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->

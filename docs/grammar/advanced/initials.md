@@ -3,6 +3,10 @@ band: advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #initials: 2 grammar row cites (src/grammar/)
+- #advanced-pick-one: 1 grammar row cite (src/grammar/)
+- #advanced-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- initials.md
 -->
 

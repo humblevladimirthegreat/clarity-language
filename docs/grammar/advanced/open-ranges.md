@@ -5,6 +5,10 @@ band: advanced
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+Sections named by data:
+- #open-and-named-ranges: 1 grammar row cite (src/grammar/)
+- #rays: 8 grammar row cites (src/grammar/)
+- #named-ranges: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- open-ranges.md
 -->
 

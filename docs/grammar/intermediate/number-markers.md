@@ -6,10 +6,19 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (6): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #marker-vowel-referential-identity: 1 construction home
-- #number-endings: 4 construction homes, 1 rejection, 1 grammar row cite (src/grammar/)
+- #word-shape: 7 grammar row cites (src/grammar/)
+- #parts-of-speech-on-numbers: 1 grammar row cite (src/grammar/)
+- #marker-vowel-referential-identity: 1 construction home, 2 grammar row cites (src/grammar/)
+- #sign: 1 grammar row cite (src/grammar/)
+- #number-endings: 4 construction homes, 1 rejection, 7 grammar row cites (src/grammar/)
+- #writing-preferred-shorthand: 1 grammar row cite (src/grammar/)
+- #ending-marks-second-slot-after-pos: 3 grammar row cites (src/grammar/)
+- #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)
+- #body: 1 grammar row cite (src/grammar/)
+- #starter-examples: 1 grammar row cite (src/grammar/)
+- #writing-style: 1 grammar row cite (src/grammar/)
 - #writing-style-numeric-vs-spelled: 1 canonical choice
-- #letter-codes: 1 construction home
+- #letter-codes: 1 construction home, 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- number-markers.md
 -->
 
