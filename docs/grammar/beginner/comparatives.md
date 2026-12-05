@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #comparatives: 1 grammar row cite (src/grammar/)
 - #superlatives-zol-one-name: 2 grammar row cites (src/grammar/)
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 1 slot rule, 4 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
