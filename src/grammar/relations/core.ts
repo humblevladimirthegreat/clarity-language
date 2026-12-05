@@ -4,4 +4,339 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/relations/core.ts",
+  constructions: [
+    // ---- likeness (`lexicon-overlays.csv`, kind `likeness`: `ewem`, `ewel`); `overlay.ewem.h` is a row of clause/core.ts ----
+    // An overlay word reads `overlay:<kind>:<pos>` (classes.ts); `ewel` has kind `likeness`, so its rows carry the likeness keys.
+    {
+      id: "overlay.ewem.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.likeness", root: "ewem" }],
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
+        { anchor: "relations.md#likeness", quote: "The event or thing itself is real, and the `bl-` word only names what you compare it to." },
+        { anchor: "relations.md#likeness", quote: "With `gewem` and no verb, the sentence says what Azozon is like" },
+        { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
+        { anchor: "relations.md#likeness", quote: "With `gewem` in the same place, the dog resembles a house and no quality is named:" },
+      ],
+      accept: ["zohahal gewem blazozon", "zazozon gewem bladozal.", "zodozel gewem blohahal vowurol.", "zazozon zalazun zal gewem."],
+      reject: [],
+    },
+    // On `/w/` the word reads this key; inside a likeness pair the reader gives the pair's `slot:likeness` instead.
+    {
+      id: "overlay.ewem.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.likeness", root: "ewem" }],
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:w" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
+      ],
+      accept: ["zodozel wewem bohahal gelazem vowurol."],
+      reject: [],
+    },
+    // The likeness pair (`gPackage` with a `/w/` likeness word): `/w/` + plain `/b/` model + `/ɡ/` adjective. All three
+    // ids read `slot:likeness` (classes.ts, the likeness-pair regex).
+    {
+      id: "sentence.gPackage.likenessWPair",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
+          { name: "model", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 },
+          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:likeness", classKey: "slot:likeness" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "After `wewem`, the adjective names the scale and claims only the match, as a tie does." },
+        { anchor: "relations.md#likeness", quote: "The sentence doesn't say the dog is big, only that its size is about a house's." },
+        { anchor: "relations.md#likeness", quote: "The difference shows before a verb: in `zodozel wewem bohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk." },
+      ],
+      accept: ["zodozel wewem bohahal gelazem vowurol.", "zodozel wewem bohahal gelazem.", "zodozel wewel badozal gelazem vowurol."],
+      reject: [],
+      differ: [
+        ["zodozel wewem bohahal gelazem vowurol.", "zodozel zohahal zoem gelazem vowurol."],
+        ["zodozel wewem bohahal gelazem vowurol.", "zodozel gelazem vowurol."],
+      ],
+    },
+    {
+      id: "sentence.likenessWPair.W",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [{ name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 }],
+      },
+      reads: { class: "detail:likeness", classKey: "slot:likeness" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
+      ],
+      accept: ["zodozel wewem bohahal gelazem vowurol."],
+      reject: [],
+    },
+    {
+      id: "sentence.likenessWPair.B",
+      shape: "placement",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
+          { name: "model", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:likeness", classKey: "slot:likeness" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "This `/b/` word has no `l`." },
+        { anchor: "relations.md#likeness", quote: "It's the model all the same, because `wewem` comes right before it, so don't read it as a recipient." },
+        { anchor: "exactly-like.md#exactly-like", quote: "The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`." },
+      ],
+      accept: ["zodozel wewem bohahal gelazem vowurol.", "zodozel wewel badozal gelazem vowurol."],
+      reject: [
+        { text: "zodozel wewem blohahal gelazem vowurol.", rejection: "blNoHost" },
+        { text: "zodozel wewel bladozal gelazem vowurol.", rejection: "blNoHost" },
+      ],
+    },
+    // A `gPackage` with a likeness `/w/` word and no bound `/b/` model (`enforceLikenessPair`, enforce-binding.ts): the
+    // test reads a package's bound model, not one word's slots.
+    {
+      id: "likenessIntroduceModel",
+      shape: "predicate",
+      rejection: "likenessIntroduceModel",
+      predicate: "enforceLikenessPair",
+      status: "allowed",
+      cite: [{ anchor: "relations.md#likeness", quote: "Leave the `/b/` model out and what's left is not a sentence." }],
+      accept: ["zodozel wewem bohahal gelazem vowurol."],
+      reject: [
+        { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
+        { text: "zodozel wewel gelazem vowurol.", rejection: "likenessIntroduceModel" },
+      ],
+    },
+    {
+      id: "reserved.likenessIntroduceModel",
+      shape: "predicate",
+      rejection: "likenessIntroduceModel",
+      predicate: "enforceLikenessPair",
+      status: "open",
+      note: "With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.",
+      advice: "Put the model as a plain `/b/` word right after `wewem`.",
+      site: "relations.md#likeness",
+      accept: [],
+      reject: [
+        { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
+        { text: "wewem gelazem", rejection: "likenessIntroduceModel" },
+        { text: "zodozel wewem gelazem.", rejection: "likenessIntroduceModel" },
+      ],
+    },
+
+    // ---- exchange (`eham`) and proxy (`anem`): one-member overlay sets, plain rows ----
+    {
+      id: "overlay.eham.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.exchange", root: "eham" }],
+      reads: { class: "detail:relation", classKey: "overlay:exchange:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
+      ],
+      accept: ["zazozon danal heham blohowel veham.", "zazozon daral heham blanal varal balazun."],
+      reject: [],
+    },
+    {
+      id: "overlay.eham.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.exchange", root: "eham" }],
+      reads: { class: "detail:relation", classKey: "overlay:exchange:g" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#exchange", quote: "On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a hammer*)." },
+        { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
+      ],
+      accept: ["danal geham blohowel", "zazozon zalazun zal geham."],
+      reject: [],
+    },
+    {
+      id: "overlay.anem.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.proxy", root: "anem" }],
+      reads: { class: "detail:relation", classKey: "overlay:proxy:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#proxy", quote: "The subject still does the act." },
+        { anchor: "relations.md#proxy", quote: "A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*)." },
+      ],
+      accept: ["zazozon hanem blalazun vezuyol.", "zazozon hanem blalazun vezuyol bahelan."],
+      reject: [],
+    },
+    {
+      id: "overlay.anem.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.proxy", root: "anem" }],
+      reads: { class: "detail:relation", classKey: "overlay:proxy:g" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#proxy", quote: "On a noun, the same root is **`ganem`** (`danal ganem blalazun` *a book on behalf of Alazun*)." },
+      ],
+      accept: ["danal ganem blalazun"],
+      reject: [],
+    },
+
+    // ---- exactly like (`ewel`, the likeness set's `-l` member): the same keys as `ewem`'s rows ----
+    {
+      id: "overlay.ewel.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewel" }],
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
+        { anchor: "exactly-like.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
+      ],
+      accept: ["zazozon hewel bladozal vowurol."],
+      reject: [],
+    },
+    {
+      id: "overlay.ewel.g",
+      shape: "word",
+      slots: [{ letters: ["g"], set: "overlay.likeness", root: "ewel" }],
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
+        { anchor: "exactly-like.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun." },
+      ],
+      accept: ["zohahal gewel blazozon", "zazozon gewel bladozal."],
+      reject: [],
+    },
+    {
+      id: "overlay.ewel.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.likeness", root: "ewel" }],
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:w" },
+      status: "allowed",
+      cite: [
+        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
+        { anchor: "exactly-like.md#exactly-like", quote: "**`wewel`** in the same place says *exactly as … as*." },
+      ],
+      accept: ["zodozel wewel badozal gelazem vowurol."],
+      reject: [],
+    },
+
+    // ---- whose (`om` + `/b/`, social-ties.md) ----
+    // The job `genitive` (hook-jobs.ts `genitiveHost`): `om` + `/b/` right after a host (a noun phrase not in `/b/`, a
+    // `/b/` ending in a landmark, a hosted `/h/`, a predicate, a `/ɡ/` list, a writing span or an island). The reader
+    // takes the key from the unit's job (read.ts).
+    {
+      id: "hookJob.genitive",
+      shape: "word",
+      slots: [{ kind: "hook", job: ["genitive"] }],
+      reads: { class: "detail:relation", classKey: "hookJob:genitive" },
+      status: "allowed",
+      cite: [
+        { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `/b/` word (call that person B)." },
+        { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
+      ],
+      accept: ["zodozel om bazozon veruvol.", "zodozel gelazem om buwen vezuvel.", "zodozel gelazem om buwen."],
+      reject: [],
+    },
+    // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
+    // (enforce-structure.ts) raises on it. The host test stays code under the job (run-state R3, Fields).
+    {
+      id: "genitiveHost",
+      shape: "predicate",
+      rejection: "genitiveHost",
+      predicate: "enforceUnitList",
+      slots: [{ kind: "hook", job: ["stray"] }],
+      reads: { class: "structure", classKey: "hookJob:stray" },
+      status: "allowed",
+      cite: [
+        { anchor: "social-ties.md#genitive", quote: "`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words)." },
+        { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all." },
+        { anchor: "social-ties.md#genitive", quote: "In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence." },
+      ],
+      accept: ["zodozel om bazozon veruvol."],
+      reject: [
+        { text: "zodozel veruvol om bazozon.", rejection: "genitiveHost" },
+        { text: "om bazozon zodozel veruvol.", rejection: "genitiveHost" },
+        { text: "zazozon vowurol om balazun.", rejection: "genitiveHost" },
+        { text: "om bazozon veruvol.", rejection: "genitiveHost" },
+      ],
+    },
+  ],
+  prose: {
+    judged: ["relations.md", "exactly-like.md", "social-ties.md"],
+    noise: [
+      {
+        anchor: "relations.md#likeness",
+        quote: "A plain `/b/` word with no relation word before it is still the recipient, the person who receives what the verb passes on.",
+        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
+      },
+      {
+        anchor: "relations.md#likeness",
+        quote: "Use `wewem` with a `/b/` word when the sentence is about one thing and the other is only what you measure it against.",
+        why: "It is advice on choosing between two forms; it states no rule on forms.",
+      },
+      {
+        anchor: "relations.md#exchange",
+        quote: "That person is the recipient, a plain `/b/` word with no relation word before it.",
+        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
+      },
+      {
+        anchor: "relations.md#proxy",
+        quote: "The person who hears it is the recipient, a plain `/b/` word with no relation word before it:",
+        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
+      },
+      {
+        anchor: "relations.md#beginner-ageben-to-english",
+        quote: "On the noun, **`ganem`** makes the guard Ahelan's stand-in; `hanem` before the verb would put only the finding on Ahelan's behalf.",
+        why: "It explains one practice answer; the proxy rows state the rule.",
+      },
+      {
+        anchor: "social-ties.md#social-relations",
+        quote: "Here is `gohuyam` with a joined subject and no `bl-` word:",
+        why: "It introduces an example; it states no rule.",
+      },
+      {
+        anchor: "social-ties.md#beginner-pick-one",
+        quote: "With no `bl-` word, the tie points at the other members of the join; **`gamayam blahelan`** would say only Alazun is Ahelan's friend.",
+        why: "It explains one practice answer; it states no rule of its own.",
+      },
+    ],
+    pending: [
+      {
+        anchor: "relations.md#likeness",
+        quote: "You aren't claiming that the model event happened; you only compare the walk to it.",
+        why: "The sentence is about `hewem` + `blarl`, whose row `overlay.ewem.h` is in clause/core.ts, which this batch does not edit; a cite there would back it.",
+      },
+      {
+        anchor: "social-ties.md#genitive",
+        quote: "`om` never takes a person on the left: a person is not something someone uses.",
+        why: "The engine accepts `om` after a person (`zazozon om balazun vowurol.`), and no slot field names a person class of the host noun.",
+      },
+      {
+        anchor: "social-ties.md#genitive",
+        quote: "`gegunum` never does either, because no one owns a person.",
+        why: "The engine accepts `gegunum` after a person (`zazozon gegunum blalazun vowurol.`), and no slot field names a person class of the host noun.",
+      },
+      {
+        anchor: "social-ties.md#genitive",
+        quote: "`om` never names a feeling or trait either: a feeling or trait is something B has, not something B uses.",
+        why: "No slot field names a semantic class (feeling or trait) of the host noun.",
+      },
+      {
+        anchor: "social-ties.md#social-relations",
+        quote: "English *'s* also names a social tie (*Azozon's friend*, *Azozon's boss*), and there you can't use `om`, which never takes a person on its left.",
+        why: "The engine accepts `om` after a person (`zazozon om balazun vowurol.`), and no slot field names a person class of the host noun.",
+      },
+      {
+        anchor: "social-ties.md#social-relations",
+        quote: "With no `bl-` word after a joined subject, the tie points at the other members, as with `gewem` ([likeness](relations.md#likeness)), where the same shape means *alike*.",
+        why: "The reading distributes, but the tie words are plain lexicon words with no row in this family, and the row that states a joined subject's distribute is not this file's.",
+      },
+    ],
+  },
 } satisfies GrammarFile;
