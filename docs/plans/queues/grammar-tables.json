@@ -5,7 +5,7 @@
       "text": "Plan and run every ticket. Each plan is a migration batch of grammar-tables-later-batches.md, an audited run that follows the batch template in docs/meta/grammar-tables.md#batch-template: no output changes, and each batch logs its differences into a rulings idea of its own and settles none."
     },
     "planner": {
-      "model": "fable",
+      "model": "opus",
       "effort": "high"
     },
     "checker": {
@@ -56,6 +56,15 @@
           "judge": "opus",
           "date": "2026-12-05",
           "reason": "Both plans parse with no warnings and name only files, symbols and anchors that exist, but B misstates two facts its units rely on (it counts 24 `number.*` ids where `NUMBER_FEATURE_CONSTRUCTIONS` holds 27, and names the resume row `number.bound` where it is `resolve.number.bound`), while A's findings checked out and its six row files keep every row unit near one unit's usual load of absolutes."
+        },
+        {
+          "ticket": "grammar-tables-comparatives-relations",
+          "a": "opus",
+          "b": "fable",
+          "winner": "opus",
+          "judge": "opus",
+          "date": "2026-12-05",
+          "reason": "Both plans parse with no warnings and every path, symbol, line and anchor they name exists, but B's E2 lists single parser files where the only parser unit of its phase must name `src/parse/` and its tests, and B's surveys leave out the open closed-root -l bullets on the exchange, proxy, of-relation, locative and as-of words without saying they stay by hand; A's only slips are small (it counts 51 overlay ids where there are 58, and calls the edited table `CLASSES`, which is filled from `OTHER_TABLE`), so A runs."
         }
       ]
     }
@@ -653,7 +662,12 @@
       "id": "grammar-tables-comparatives-relations",
       "proposal": "grammar-tables-later-batches.md",
       "part": "The comparatives and relations families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: comparatives, comparative-arity, vague-amounts, stance-bars, relations, social-ties, of-relations, exactly-like, locative-relations, as-of, same-role-words.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "49af9d4e-74de-4da8-8423-91290b1acbb0",
+        "e374d5f9-18ef-4285-a1fb-2979a0c3f56b",
+        "e67bec25-eb16-4d3b-b359-3aa6eaa68823"
+      ]
     },
     {
       "id": "grammar-tables-roles-intention",
