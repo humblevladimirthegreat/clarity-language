@@ -44,6 +44,7 @@ export const grammar = {
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:th", reach: "clause" },
       solve: {
         fn: "wrapOf",
+        rules: [{ head: "holds(W(T))", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 56,
           title: "Your intention: PLAN, WANT or DECISION",

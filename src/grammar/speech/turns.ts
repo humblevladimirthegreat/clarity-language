@@ -401,6 +401,7 @@ export const grammar = {
       reads: { class: "link", classKey: "unit:linker" },
       solve: {
         fn: "talkRules",
+        rules: [{ head: "holds(cause(Prior, Next))", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 33,
           title: "`/x/` continue words: sentence linkers, topic words, agenda numbers (R4d-1, R4d decision O-1)",

@@ -39,6 +39,10 @@ export const grammar = {
       solve: [
         {
           fn: "talkRules",
+          rules: [
+            { head: "holds(T)", body: ["on(Id)"], kind: "holds", when: "positive" },
+            { head: "holds(neg(T))", body: ["on(Id)"], kind: "holds", when: "negative" },
+          ],
           table: {
             row: 34,
             title: "A yes / no verdict takes the claim it answers (R4d-2, R4d decision O-4)",
