@@ -401,6 +401,14 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 
 ### Every word that takes `-x` {#where-x-sits}
 <!-- Agent summary: all `-x` hosts. Makes the word a group: nouns `/z/` `/d/` `/b/` (associative group on a name / resume; indefinite group on kind `-lx` / `-mx`, `zodozelx` = some dogs), vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/plurality.ts)
+row pluralOnPos | word | allowed | rejects pluralOnPos
+  slot: z|d|b|v|g|y
+  also cites: collectives.md#where-x-sits
+  accept: zazozonx vowurol.
+  reject: zazozon vowurol hurolx.
+-->
 
 Beginner already used `-x` on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The table adds the rest of the words that take it:
 

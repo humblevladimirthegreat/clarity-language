@@ -26,7 +26,7 @@ row resolve.tag.each | reach | allowed
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 13 (src/grammar/pronouns/tags.ts)
+rows: 15 (src/grammar/pronouns/tags.ts)
 row word.family.tag | word | allowed
   reads: link | key wordFamily:tag
   also cites: tag-pronouns.md#naming-with-a-tag
@@ -65,6 +65,15 @@ row tagNameHeld | reach | closed | rejects tagNameHeld
   also cites: tag-pronouns.md#tag-pairs
   accept: zodozel zwal vowurol. zeyel zwan vayebel.
   reject: zodozel zwal vowurol. zwan vayebel.
+row tagSlot | word | allowed | rejects tagSlot
+  slot: z|d|b
+  accept: zwal vowurol. dwar vayebel.
+  reject: zwal vowurol. vwar.
+row tagEnding | word | allowed | rejects tagEnding
+  slot: -l|r|m|n
+  also cites: tag-pronouns.md#naming-with-a-tag
+  accept: zwal vowurol. zwar veruvol.
+  reject: zwal vowurol. zwarl veruvol.
 row reserved.tagSlot.yx | word | closed | rejects tagSlot
   slot: y|x
   decision: D-24
@@ -77,7 +86,7 @@ row reserved.tagSlot.other | word | open | rejects tagSlot
   advice: Put the tag on `/z/`, `/d/` or `/b/`.
   accept: zwal vowurol. dwar vayebel.
   reject: zwal vowurol. vwar.
-row tagEnding | word | open | rejects tagEnding
+row reserved.tagEnding | word | open | rejects tagEnding
   slot: -rl|rm
   note: No job yet.
   advice: Use `-l`, `-r`, `-m` or `-n`.
