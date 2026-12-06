@@ -30,7 +30,7 @@ When a plan lands, its last phase adds its clause to the epic's Status line. An 
 ## What a plan holds
 <a id="what-a-plan-holds"></a>
 
-A **plan** builds one story: a part of a ready epic, or a lone story. It breaks that work into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it after the plan checker reads it, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
+A **plan** builds one story: a part of a ready epic, or a lone story. It breaks that work into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it when the runner's plan check finds an issue, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
 
 **Header lines**, in this order:
 
@@ -85,7 +85,7 @@ A **plan** is written only from a ready story, once the user wants it built. It 
 
 The agent writes the plan and sets its Status to `READY` with the date; in a queue, the [plan check](queues.md#the-plan-check) passes it.
 
-The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A story's priority there is the user's word that it is to be built. A story in an epic names the epic and, optionally, the `part` to plan. The planner writes the story's plan straight to `docs/plans/ready/` once the plan checker passes it; a standing epic's refill story is the one exception, its plan written by the runner from the epic's `## Refill` section ([standing epics](backlog.md#standing-epics)). What does not fit in the plan comes back as a **carryover story** with a `part` naming what is left, in the same epic, or a lone story when its parent was one.
+The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A story's priority there is the user's word that it is to be built. A story in an epic names the epic and, optionally, the `part` to plan. The planner writes the story's plan straight to `docs/plans/ready/`, and the runner's plan check passes it; a standing epic's refill story is the one exception, its plan written by the runner from the epic's `## Refill` section ([standing epics](backlog.md#standing-epics)). What does not fit in the plan comes back as a **carryover story** with a `part` naming what is left, in the same epic, or a lone story when its parent was one. A story whose whole part is one phase of units with no order between them is a small story, and its one-phase plan runs at once ([small stories](queues.md#small-stories)).
 
 A planner that meets a decision the user must settle writes it into the epic's **Open decisions**, and the runner moves the epic to `refining/` on `main`. For a lone story, the decision goes into the story's body, and the story is not ready until the user settles it.
 

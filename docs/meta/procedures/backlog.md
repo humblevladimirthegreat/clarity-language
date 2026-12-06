@@ -53,7 +53,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 ### Story state files
 <a id="story-state-files"></a>
 
-What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, trims, each step's cost in `spent`, the session ids, a `stop` with its reason, and a planner trial's result. It stays in git after the merge, so refinement can set `size` beside what the story spent.
+What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent`, the session ids, and a `stop` with its reason. It stays in git after the merge, so refinement can set `size` beside what the story spent.
 
 The script commits a story's file and its state file alone, one story per commit. Every other story, every epic and `queue.json` stay yours to edit while the runner runs.
 
@@ -169,7 +169,7 @@ When `next` reaches a standing epic with a priority and none of its stories is r
 
 Otherwise it passes the epic over as any item, and `--explain` names the condition that held it ([ready and next](#ready-and-next)). **Back-off:** after a refill that wrote no story, the next waits the back-off in days from that refill's end; after each further empty refill in a row, twice as long. A refill that wrote any story sets no wait: its stories hold the epic until they are done or await review.
 
-The runner writes the refill story, `<epic stem>-refill-<date>` (a `-2` suffix when the id is taken), in the standing epic, with `kind: "refill"` and priority `0`, so it ranks first among the epic's stories. It writes the story's plan from the epic's `## Refill` section, with the plan header lines and `{story}` filled in, and runs it with no planner and no plan checker ([the loop](queues.md#the-loop)): the template was checked when the epic was written, so a refill's cost is known.
+The runner writes the refill story, `<epic stem>-refill-<date>` (a `-2` suffix when the id is taken), in the standing epic, with `kind: "refill"` and priority `0`, so it ranks first among the epic's stories. It writes the story's plan from the epic's `## Refill` section, with the plan header lines and `{story}` filled in, and runs it with no planner and no plan check ([the loop](queues.md#the-loop)): the template was checked when the epic was written, so a refill's cost is known.
 
 The refill's plan finds the work and writes it down. In `optimization.md` it is one phase: read-only scouts in parallel, one per lens, each writing its candidates (evidence, kind, proof commands) to the run-state folder and skipping anything on `## Turned down` or already an open story of the epic; then a synthesizer, the phase's tail, that writes at most `stories` story files with `npm run backlog -- new`, each with its whole spec, evidence, kind, `audit` label and proof commands, all with `priority: null`. It labels a story `auto` only for a kind whose tier is `auto`, and at most `auto` of them. A story for a ledger opportunity names it in `opportunity`, and the synthesizer sets the opportunity to `queued: <story id>`.
 
