@@ -1,0 +1,129 @@
+// retie: skip
+// The fixture rows test word shapes, not roots: no grammar row has a shape yet, so the rows are given whole.
+
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { GRAMMAR_FILES } from "../grammar/index.js";
+import type { GrammarFile, SlotTemplate } from "../grammar/types.js";
+import { loadDefaultTables } from "./index.js";
+import { parseWithTables } from "./parse-core.js";
+import { SentenceParseError } from "./sentence-shapes.js";
+import { unknownWordsWith } from "./unknown-words.js";
+import { WordParseError } from "./word.js";
+import { type WordShapeRow, wordShapeHit, wordShapeRowsOf, withWordShapeRows } from "./word-shape-rows.js";
+
+const tables = loadDefaultTables();
+
+/** A hook prefix with two hook vowels (`geaxavuvul`). */
+const TWO_HOOK_VOWELS: SlotTemplate = {
+  scope: "word",
+  positions: [
+    { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
+    { name: "HOOK", spell: ["a", "e", "o", "u"], min: 2, max: 2 },
+    { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+    { name: "ROOT", root: true, min: 1, max: 1 },
+    { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+  ],
+};
+
+/** A hook compound over a three-letter root (`vanalul`). */
+const THREE_LETTER_ROOT: SlotTemplate = {
+  scope: "word",
+  positions: [
+    { name: "PoS", slot: { letters: ["v"] }, min: 1, max: 1 },
+    { name: "ROOT", spell: ["ana"], min: 1, max: 1 },
+    { name: "rest", rest: true, min: 1, max: 1 },
+  ],
+};
+
+/** `w` + vowel + `n` (`wan`). */
+const W_JOIN: SlotTemplate = {
+  scope: "word",
+  positions: [
+    { name: "w", spell: ["w"], min: 1, max: 1 },
+    { name: "vowel", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
+    { name: "n", spell: ["n"], min: 1, max: 1 },
+  ],
+};
+
+const ROWS: WordShapeRow[] = [
+  { id: "fixture.twoHookVowels", status: "open", note: "No reading yet.", wordShape: TWO_HOOK_VOWELS },
+  { id: "fixture.threeLetterRoot", status: "closed", decision: "D-1", advice: "Write a longer root.", wordShape: THREE_LETTER_ROOT },
+  { id: "fixture.wJoin", status: "closed", decision: "D-2", wordShape: W_JOIN },
+];
+
+/** The error `run` throws. */
+function thrown(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  assert.fail("expected a throw");
+}
+
+describe("wordShapeRowsOf", () => {
+  it("takes the rows with a shape, in file order, with their hit fields", () => {
+    const file = {
+      wordRules: [{ id: "w.one", feature: "f", accept: [], reject: [], status: "open", note: "n", wordShape: W_JOIN }],
+      constructions: [
+        { id: "c.none", status: "closed", decision: "D-3" },
+        { id: "c.two", status: "closed", decision: "D-4", advice: "a", wordShape: TWO_HOOK_VOWELS },
+      ],
+    } as unknown as GrammarFile;
+    assert.deepEqual(
+      wordShapeRowsOf([file]).map(({ wordShape: _, ...hit }) => hit),
+      [
+        { id: "w.one", status: "open", note: "n" },
+        { id: "c.two", status: "closed", decision: "D-4", advice: "a" },
+      ],
+    );
+  });
+  it("loads the grammar's rows without a throw", () => {
+    assert.ok(Array.isArray(wordShapeRowsOf(GRAMMAR_FILES)));
+  });
+});
+
+describe("wordShapeHit", () => {
+  it("reports the first matching row, without its shape", () => {
+    withWordShapeRows(ROWS, () => {
+      assert.deepEqual(wordShapeHit("geaxavuvul"), { id: "fixture.twoHookVowels", status: "open", note: "No reading yet." });
+      assert.deepEqual(wordShapeHit("vanalul"), { id: "fixture.threeLetterRoot", status: "closed", decision: "D-1", advice: "Write a longer root." });
+      assert.equal(wordShapeHit("wan")?.id, "fixture.wJoin");
+      assert.equal(wordShapeHit("zazozon"), undefined);
+    });
+    const both: WordShapeRow[] = [{ id: "fixture.any", wordShape: { scope: "word", positions: [{ name: "all", rest: true, min: 1, max: 1 }] } }, ...ROWS];
+    withWordShapeRows(both, () => assert.equal(wordShapeHit("wan")?.id, "fixture.any"));
+  });
+});
+
+describe("attaching the hit where a word fails", () => {
+  it("a WordParseError keeps its message and gains the row", () => {
+    const bare = thrown(() => withWordShapeRows([], () => parseWithTables("geaxavuvul.", tables)));
+    assert.ok(bare instanceof WordParseError);
+    assert.equal(bare.shape, undefined);
+    const error = thrown(() => withWordShapeRows(ROWS, () => parseWithTables("geaxavuvul.", tables)));
+    assert.ok(error instanceof WordParseError);
+    assert.equal(error.message, bare.message);
+    assert.equal(error.shape?.id, "fixture.twoHookVowels");
+  });
+  it("an UnknownWord gains the row on a lexicon miss", () => {
+    const result = parseWithTables("vanalul.", tables);
+    const plain = withWordShapeRows([], () => unknownWordsWith(result, tables));
+    assert.deepEqual(plain.map((word) => word.raw), ["vanalul"]);
+    assert.equal("shape" in plain[0]!, false);
+    const found = withWordShapeRows(ROWS, () => unknownWordsWith(result, tables));
+    assert.equal(found[0]?.shape?.id, "fixture.threeLetterRoot");
+    assert.equal(found[0]?.shape?.advice, "Write a longer root.");
+  });
+  it("a SentenceParseError with no rejection id gains the row of its first shaped word", () => {
+    const bare = thrown(() => withWordShapeRows([], () => parseWithTables("zazozon wan vowurol.", tables)));
+    assert.ok(bare instanceof SentenceParseError);
+    assert.equal(bare.shape, undefined);
+    const error = thrown(() => withWordShapeRows(ROWS, () => parseWithTables("zazozon wan vowurol.", tables)));
+    assert.ok(error instanceof SentenceParseError);
+    assert.equal(error.message, bare.message);
+    assert.equal(error.shape?.id, "fixture.wJoin");
+  });
+});

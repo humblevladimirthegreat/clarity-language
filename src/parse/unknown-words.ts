@@ -1,11 +1,14 @@
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
+import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 
 /** Words in a parse result that the lexicon does not know, with the compound reading the parser would offer. */
 export type UnknownWord = {
   raw: string;
   /** `left+join+right` readings over published roots (display only); empty when the word splits nowhere. */
   maybeCompound: string[];
+  /** The reservation row whose shape the word has (after-the-tables.md#words), when one does. */
+  shape?: WordShapeHit;
 };
 
 /**
@@ -44,9 +47,11 @@ export function unknownWordsWith(result: unknown, tables: ClassifyTables): Unkno
     }
     if (typeof word.raw === "string" && word.reading === "unknown" && !seen.has(word.raw)) {
       seen.add(word.raw);
+      const shape = wordShapeHit(word.raw);
       found.push({
         raw: word.raw,
         maybeCompound: (word.potentialCompounds ?? []).map((c) => `${c.left}+${c.join}+${c.right}`),
+        ...(shape && { shape }),
       });
     }
     for (const value of Object.values(node)) visit(value);

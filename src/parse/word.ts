@@ -2,11 +2,14 @@ import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generat
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import type { MorphWord, NumberStem } from "./types.js";
+import type { WordShapeHit } from "./word-shape-rows.js";
 
 export class WordParseError extends Error {
   readonly peggyError: PeggySyntaxError;
   /** The surface word that failed, when known. */
   readonly word: string | undefined;
+  /** The reservation row whose shape the word has, set where a parse lets the error through (parse-core.ts). */
+  shape?: WordShapeHit;
 
   constructor(peggyError: PeggySyntaxError, word?: string) {
     super(peggyError.message);
