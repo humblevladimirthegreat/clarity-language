@@ -12,7 +12,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../grammar/types.js";
 import { classify, createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceMainClause, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
@@ -33,7 +33,9 @@ const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
-const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan"];
+const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "intentionHost", "asOfOffset", "standInHostUndo"];
+/** The placement rows with no position, run by id where their site raised them (`enforcePlacementRow`). */
+const SITE_ROWS = ["genitiveHost"];
 /** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
 const PREDICATE_ROWS = ["sentence.hookUnit.zone"];
 /** The island rows, run in one site (`enforceIsland`): the binder by its units predicate (`enforceUnitsRow`), then the counts (`enforceCount`). */
@@ -51,7 +53,7 @@ function rejectionOf(text: string): string | undefined {
 }
 
 describe("enforce-rows: the rows' witnesses", () => {
-  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS, ...ISLAND_ROWS]) {
+  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS, ...SITE_ROWS, ...ISLAND_ROWS]) {
     const row = rows.find((r) => r.id === id);
     // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
     it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id.split(".")[0]));
@@ -135,6 +137,13 @@ describe("enforce-rows: the dispatcher", () => {
     }
     assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("an"), job: "discourse" }, tables)), undefined);
     assert.equal(raised(() => enforceAt("listLast", { word: hook("al"), job: "clause" }, tables)), undefined);
+  });
+
+  it("runs a placement row with no position by its id, on the word and job its site hands over", () => {
+    assert.equal(raised(() => enforcePlacementRow("genitiveHost", { word: hook("om"), job: "stray" }, tables)), "genitiveHost");
+    assert.equal(raised(() => enforcePlacementRow("genitiveHost", { word: hook("om"), job: "genitive" }, tables)), undefined);
+    // A row with a position runs where its `at` says: by id it is a build error.
+    assert.throws(() => enforcePlacementRow("hookBeforeJoin", { word: hook("al") }, tables), /has no at/);
   });
 
   it("a position is a site only: the slot's job picks the hook", () => {

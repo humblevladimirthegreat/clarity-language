@@ -442,6 +442,25 @@ export function readPlacedRow(row: ConstructionRow, position: Position, placed: 
   if (SITED_POSITIONS.includes(position) && row.at?.includes(position)) runAt(entry, position, placed, tables);
 }
 
+const siteRows = new Map<string, PlacedRow>();
+
+/**
+ * Runs a placement row (by id) with no `at` on the word its site found, where the site raised it before the row:
+ * the row rejects the word when a slot picks it out (`genitiveHost` on a stray `om`). A position, a count or a
+ * partner is a build error that names the row: such a row runs where its fields say.
+ */
+export function enforcePlacementRow(id: string, placed: Placed, tables: ClassifyTables): void {
+  let entry = siteRows.get(id);
+  if (!entry) {
+    const row = rejectionRow(id, "placement");
+    if (row.at || row.notAt || row.atOnly || row.count || row.partner) throw new Error(`grammar row ${id}: a placement row its site runs has no at, notAt, atOnly, count or partner`);
+    if (row.predicate && !PREDICATES[row.predicate]) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate}`);
+    entry = { row, predicate: row.predicate ? PREDICATES[row.predicate] : undefined };
+    siteRows.set(id, entry);
+  }
+  if (picks(entry, placed.word, placed.job, tables)) throw new ConstructionError(entry.row.rejection, placed.detail ?? placed.word.raw);
+}
+
 /** Whether a partner test on the word before holds: the word is there and the slot picks it (`required`), or not (`forbidden`). */
 function beforeHolds(partner: Partner, before: LexWord | undefined): boolean {
   const found = before !== undefined && slotMatches(partner.slot, before);
