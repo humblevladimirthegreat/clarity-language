@@ -132,6 +132,12 @@ Two rejection ids have no status: `pointerOtherState` and `pointerOtherExtent`, 
 
 A row with status `open` or `closed` is a **reservation row**. It needs a rejected witness, or `noSpelling` when the rule rejects a shape and has no form to write down. `noWord` stands in place of `rejection` when the word grammar gives no word for the spelling and so raises no rejection id. `advice` is one sentence on what to write instead, and `site` (`page.md#id`) places a row that has a note and no cite.
 
+A `noWord` row states the shape of the words it rejects in `wordShape`, a template of scope `word`. Its positions read one part each: `spell`, one of its spellings; `root`, a `V(CV)+` root; `body`, a number stem that meets the [number body](#number-body); a slot, one of its `letters`; or `rest`, any letters.
+
+Since such a row raises no rejection id, a second pass finds it. After a word fails the word grammar, passes it and misses the lexicon, or stands in a sentence whose error has no rejection id, `wordShapeHit` (`src/parse/word-shape-rows.ts`) lays each row's shape over the word and reports the first row that matches: its id, status, note or decision, and advice. The error keeps its class and message and gains the hit as its `shape`. The pass runs only after a failure, so a word that parses pays nothing.
+
+`grammar-rows -- --check` holds each shape to its row: some word of each plain-string reject matches the row's own shape, and none matches another row's. `src/grammar/word-shapes.test.ts` holds that no shape matches a word on the grammar pages that parses. `checkWitnesses` still fails a `noWord` row whose reject parses.
+
 The reservation rows are the generated entries of [unassigned and reserved forms](unassigned-reserved.md): each family's rows render as a block under the page's section that `PLACEMENT` (`src/grammar/render-reserved.ts`) names for the family and the row's first cite. A row no key places fails the tool, so a new reservation row on a new cite needs its `PLACEMENT` key.
 
 ## Cites and verdicts
@@ -199,8 +205,10 @@ A slot's `body` is read by `bodyMatches` (`src/parse/number-body.ts`), which `sl
 | `plain` | The body is (or is not) one group of digits alone |
 | `special` | The body is (or is not) a special value: no digit group, and a digitless tail |
 | `sign` | The body is signed with one of these (`+`, `-`) and is not zero, as `offsetSign` reads it (`bodySign`) |
+| `exponent` | The body has an exponent with its own digits, a group's (`+1e3`) or a digitless tail's (`+e-1`, `+0e-1`), and some exponent meets every field given (`{}` is any): `sign`, the exponent's own (`+` for `wa`, `-` for `wu`); `value`, its digits' value without the sign (`e-10` is 10); `digits`, how many digit syllables it has. A bare `wa` or `wu` has none |
+| `digit` | The value of the body's one group of whole digits, before or after an exponent (`3` in `+3e0`, `0` in `+0e-1`, `12` in `#12e`), within `min` to `max`. Where `value` reads plain bodies only, it reads a body with an exponent too; a body with no digits, a point, a percent, a code or two or more groups never matches |
 
-A numeric-prefix template reads `groups`, `decimal`, `percent` and `percentPoints` as allowed, where a rejection row's slot reads them as had; nothing reads them in a slot today.
+A numeric-prefix template reads `groups`, `decimal`, `percent` and `percentPoints` as allowed, where a rejection row's slot and a `wordShape`'s `body` read them as had: `numeric.reserved.rankDecimalPercent`'s shape names `decimal` and `percent` to match a body that has a point or a percent.
 
 ## Tools
 <a id="tools"></a>
@@ -220,7 +228,7 @@ A numeric-prefix template reads `groups`, `decimal`, `percent` and `percentPoint
 | `npm run class-row -- KEY… [--ids]` | Each classification key's line, `src/grammar/FILE:LINE  key  class  anchor  note`: the file and line are the row's `classKey:` or the family form's `key:` that states it, and `classes.ts` for a key by hand. A type or a partial key (`joinSeries`, `overlay:clause_hinge`) lists every key under it. `--ids` follows each key with the construction ids `constructionKey` maps to it, or `ids: (none)` |
 | `npm run solve-rows [-- N…]` | The [translation table](solver.md#translation-table) from the rows' `table` lines: with no number, one line per row in number order (`number \| title \| owner (file) \| solve`); with numbers, those rows whole, the program cell included |
 | `npm run engine-diff -- --save`, `--save --reuse`, `--diff [--save] [--only parse,sub,read,solve] [--jobs N]` | Records what the parser, reader and solver give for the doc examples and their substituted sentences, then compares a later run; `--diff` exits 1 on any difference. `--jobs N` splits the substitutions and the solver over N processes (6 by default, 2 while a phase's units run); `--save --reuse` keeps a record made on HEAD with a clean tree when the tree is still clean; `--diff --save` saves the run after a zero diff. Inside a unit worktree `--diff` refuses a record not made on the worktree's fork commit; elsewhere it ends with a line naming the record's commit and how far behind HEAD it is |
-| `npm run -s rejection-of -- '<sentence>' …` | One line per sentence: the value `engine-diff` records for it (`reject <id>`, an error's class name, or `accept <gloss>`), a tab, then the sentence. `node scripts/parse.mjs` prints a failed parse's message, not its rejection id; this prints the id. Give a whole batch in one call |
+| `npm run -s rejection-of -- '<sentence>' …` | One line per sentence: the value `engine-diff` records for it (`reject <id>`, an error's class name, or `accept <gloss>`), a tab, then the sentence. For a failed word that a reservation row's `wordShape` matches ([statuses](#statuses)), the class name is followed by the row's id, as `WordParseError numeric.reserved.onesBand`; `engine-diff` still records the class name alone. `node scripts/parse.mjs` prints a failed parse's message, with the row a shape matches after it, but not its rejection id; this prints the id. Give a whole batch in one call |
 
 The build's `grammar rows` job runs `--rulings --check --render --prose`, so a judged page's sentence with no verdict fails the build, and its `unassigned rows` job runs `--check`. The scoped `npm run verify -- --changed` runs the same three, and counts a stale block as expected when the change touches `src/grammar/` or an inventory CSV and not the page.
 
@@ -248,7 +256,7 @@ A **batch** moves one or two families onto rows, and its engines onto reading th
 - **Design authority *none*.** No form is newly accepted or rejected, no reading changes, and no sentence on a grammar page is edited. Every phase ends with `npm run engine-diff -- --diff` at 0 and `npm run sweep -- --diff` unchanged. Pages gain only generated row blocks, and `unassigned-reserved.md` gains generated entries in place of hand-written ones.
 - **Audited.** The plan's **Decisions:** line is *audited* ([audited runs](procedures/conducting.md#audited-runs)). The one ruling a batch makes is a status for a rejection id or an unassigned spelling with no hand entry: `open`, or `closed` only where a [design decision](design-decisions.md) already closes it, with its line in `src/grammar/agent-rulings.tsv`.
 - **Differences are logged, never settled.** Every difference between a page and an engine goes in a run-state file with its reproduction line. At the end, the batch writes them into an idea of their own, `<batch>-rulings.md`, which a later plan rules on, as `knowing-frames-rulings.md` does for the first batch.
-- **Out of a batch:** the word grammar (`word.peggy`; rejection ids for words are part 1 of the epic `after-the-tables.md`), the realizer's rows (its part 3), and any rule a batch's rows find wrong.
+- **Out of a batch:** the word grammar (`word.peggy`; a word it rejects already finds its reservation row by the row's `wordShape`, [statuses](#statuses)), the realizer's rows (part 3 of the epic `after-the-tables.md`), and any rule a batch's rows find wrong.
 
 ### Phases
 <a id="batch-phases"></a>
