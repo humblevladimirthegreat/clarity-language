@@ -3,10 +3,12 @@
  * a one-line error, then any unknown words), instead of the parse tree. `--json` prints the tree.
  */
 import type { ClassifyTables } from "./classify.js";
+import { errorShape } from "./inspect.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { parseWithTables } from "./parse-core.js";
 import { unknownWordsWith, type UnknownWord } from "./unknown-words.js";
 import { WordParseError } from "./word.js";
+import { withShape } from "./word-shape-rows.js";
 
 export type ReportOptions = {
   checkAmbiguity: boolean;
@@ -23,14 +25,14 @@ export type InputReport = {
 
 export function describeUnknown(word: UnknownWord): string {
   const hint = word.maybeCompound.length > 0 ? ` (unlisted compound? ${word.maybeCompound.join(" / ")})` : "";
-  return `not in the lexicon: ${word.raw}${hint}`;
+  return withShape(`not in the lexicon: ${word.raw}${hint}`, word.shape);
 }
 
-/** One line for a parse failure: which word, then the parser's message, with no stack. */
+/** One line for a parse failure: which word, then the parser's message, with no stack, then the row a failed word's shape matches. */
 export function describeError(error: unknown): string {
-  if (error instanceof WordParseError && error.word) return `ERROR word "${error.word}": ${error.message}`;
+  if (error instanceof WordParseError && error.word) return withShape(`ERROR word "${error.word}": ${error.message}`, errorShape(error));
   const message = error instanceof Error ? error.message : String(error);
-  return `ERROR ${message.split("\n")[0]}`;
+  return withShape(`ERROR ${message.split("\n")[0]}`, errorShape(error));
 }
 
 export function reportInput(input: string, tables: ClassifyTables, options: ReportOptions): InputReport {

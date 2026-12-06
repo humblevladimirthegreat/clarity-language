@@ -2,13 +2,21 @@
 // lexicon, is laid over the reservation rows' `wordShape`s, and the first row that matches is reported with its id,
 // status, note or decision, and advice. It runs only after a word fails, so a word that parses pays nothing. The rows
 // load on the first failure, from module imports only (the browser bundle reaches this file through parse-core.ts).
-import { expandFiles } from "../grammar/expand.js";
+import { citesOf, decisionAnchor, expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, RowStatus, SlotTemplate } from "../grammar/types.js";
 import { wordShapeMatches } from "./word-shape.js";
 
 /** The reservation row a failed word's shape matches: what a reader is told in place of *not a word*. */
-export type WordShapeHit = { id: string; status?: RowStatus; note?: string; decision?: string; advice?: string };
+export type WordShapeHit = {
+  id: string;
+  status?: RowStatus;
+  note?: string;
+  decision?: string;
+  advice?: string;
+  /** The grammar page anchor the row is taught at: its first cite's anchor, else its `site` (the game's error card links it). */
+  site?: string;
+};
 
 /** A row with a shape: its hit fields and the `word` template. */
 export type WordShapeRow = WordShapeHit & { wordShape: SlotTemplate };
@@ -20,7 +28,8 @@ export function wordShapeRowsOf(files: readonly GrammarFile[]): WordShapeRow[] {
     for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
       if (!row.wordShape) continue;
       const { id, status, note, decision, advice, wordShape } = row;
-      rows.push({ id, wordShape, ...(status && { status }), ...(note && { note }), ...(decision && { decision }), ...(advice && { advice }) });
+      const site = citesOf(row.cite)[0]?.anchor ?? row.site;
+      rows.push({ id, wordShape, ...hitFields({ status, note, decision, advice, site }) });
     }
   }
   return rows;
@@ -49,6 +58,29 @@ export function withWordShapeRows<T>(rows: readonly WordShapeRow[], run: () => T
 export function wordShapeHit(text: string): WordShapeHit | undefined {
   const row = shapeRows().find((candidate) => wordShapeMatches(text, [candidate]).length > 0);
   if (!row) return undefined;
-  const { id, status, note, decision, advice } = row;
-  return { id, ...(status && { status }), ...(note && { note }), ...(decision && { decision }), ...(advice && { advice }) };
+  const { id, status, note, decision, advice, site } = row;
+  return { id, ...hitFields({ status, note, decision, advice, site }) };
+}
+
+/** The hit's optional fields, each key absent when the row has no value. */
+function hitFields(fields: Omit<WordShapeHit, "id">): Omit<WordShapeHit, "id"> {
+  const { status, note, decision, advice, site } = fields;
+  return { ...(status && { status }), ...(note && { note }), ...(decision && { decision }), ...(advice && { advice }), ...(site && { site }) };
+}
+
+/**
+ * The row a failed word's shape matches, as the one text every surface shows after its own message: the id and
+ * status, the note (else the decision's anchor), and `Instead:` with the advice where the row has one, as
+ * `reserved shape numeric.reserved.onesBand (open): no reading yet. Instead: Write …`.
+ */
+export function describeShape(hit: WordShapeHit): string {
+  const why = hit.note ?? (hit.decision ? decisionAnchor(hit.decision) : undefined);
+  const head = `reserved shape ${hit.id}${hit.status ? ` (${hit.status})` : ""}${why ? `: ${why}` : ""}`;
+  if (!hit.advice) return head;
+  return `${/[.!?]$/.test(head) ? head : `${head}.`} Instead: ${hit.advice}`;
+}
+
+/** `text`, then ` — ` and the shape's text when there is a hit; `text` alone when there is none. */
+export function withShape(text: string, hit: WordShapeHit | undefined): string {
+  return hit ? `${text} — ${describeShape(hit)}` : text;
 }

@@ -17,6 +17,7 @@ import type {
 } from "./types.js";
 import { scanChunks } from "./span-scan.js";
 import { parseWord, WordParseError } from "./word.js";
+import { withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
 
 export type InspectError = {
   message: string;
@@ -178,6 +179,15 @@ function formatExpectation(item: { type: string; text?: string; description?: st
   return item.type;
 }
 
+/**
+ * The row a failed parse's word shape matches (after-the-tables.md#words): a word or sentence error's `shape`. A word
+ * error from `parseWord` called on its own (as inspectText does) has none set, so the pass runs here.
+ */
+export function errorShape(error: unknown): WordShapeHit | undefined {
+  if (error instanceof WordParseError) return error.shape ?? (error.word ? wordShapeHit(error.word) : undefined);
+  return error instanceof SentenceParseError ? error.shape : undefined;
+}
+
 export function inspectErrorFrom(error: unknown): InspectError {
   if (error instanceof WordParseError) {
     const expected = error.peggyError.expected
@@ -186,20 +196,22 @@ export function inspectErrorFrom(error: unknown): InspectError {
       .filter(Boolean);
     const unique = [...new Set(expected)];
     return {
-      message: error.message,
+      message: withShape(error.message, errorShape(error)),
       expected: unique.length > 0 ? unique.join(", ") : undefined,
     };
   }
+  if (error instanceof SentenceParseError) return { message: withShape(error.message, error.shape) };
   if (error instanceof Error) return { message: error.message };
   return { message: String(error) };
 }
 
 export function glossFor(word: LexWord, tables?: ClassifyTables): string {
   if (word.reading === "unknown" && !word.overlay) {
+    const shape = wordShapeHit(word.raw);
     if (word.potentialCompounds?.length) {
-      return `unknown root (maybe ${word.potentialCompounds.map((c) => c.gloss).join(" / ")})`;
+      return withShape(`unknown root (maybe ${word.potentialCompounds.map((c) => c.gloss).join(" / ")})`, shape);
     }
-    return "unknown root";
+    return withShape("unknown root", shape);
   }
   if (!tables) {
     return senseLabelFallback(word);

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { type WordShapeRow, withWordShapeRows } from "../parse/word-shape-rows.js";
 import { buildGameData, fullGlossIndex } from "./build.js";
 import { createEngine, type Engine } from "./engine.js";
 import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts, whichDrafts } from "./generate.js";
@@ -60,6 +61,27 @@ describe("the three failures", () => {
     const result = fresh().turn("qqq zzz.");
     assert.equal(result.outcome, "parse");
     assert.ok(kinds(result).includes("confused"));
+  });
+
+  it("a word whose shape a reservation row states names the row, and links its page", () => {
+    // A fixture row (no grammar row has a shape yet): any word with PoS `h`.
+    const row: WordShapeRow = {
+      id: "fixture.h",
+      status: "open",
+      note: "no reading yet",
+      site: "hooks.md#fixture",
+      wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: ["h"] }, min: 1, max: 1 }, { name: "rest", rest: true, min: 1, max: 1 }] },
+    };
+    const card = (rows: WordShapeRow[]) => {
+      const line = withWordShapeRows(rows, () => fresh().turn("zahelan howr voguvol.")).lines.find((each) => each.kind === "confused");
+      return line?.kind === "confused" ? line.card : undefined;
+    };
+    const hit = card([row]);
+    assert.match(hit?.message ?? "", / — reserved shape fixture\.h \(open\): no reading yet$/);
+    assert.equal(hit?.anchor, "hooks.md#fixture");
+    const none = card([]);
+    assert.doesNotMatch(none?.message ?? "", /reserved shape/);
+    assert.equal(none?.anchor, undefined);
   });
 
   it("a verb with no handler is beyond the game, not wrong", () => {

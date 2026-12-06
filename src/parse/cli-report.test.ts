@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { reportInput } from "./cli-report.js";
+import type { Letter, SlotTemplate } from "../grammar/types.js";
+import { describeError, reportInput } from "./cli-report.js";
 import { loadDefaultTables } from "./index.js";
+import { SentenceParseError } from "./sentence-shapes.js";
+import { describeShape, type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
 
 const plain = { checkAmbiguity: false, constructions: false, checkLexicon: false };
 
@@ -32,5 +35,47 @@ describe("reportInput", () => {
   it("adds a constructions line when asked", () => {
     const report = reportInput("zahelan howar voguvol.", tables, { ...plain, constructions: true });
     assert.match(report.lines.at(-1)!, /^ {2}constructions: .*overlay\.owar\.h/);
+  });
+});
+
+/** Any word with PoS `letter` (fixture rows: no grammar row has a shape yet). */
+function anyWord(letter: Letter): SlotTemplate {
+  return {
+    scope: "word",
+    positions: [
+      { name: "PoS", slot: { letters: [letter] }, min: 1, max: 1 },
+      { name: "rest", rest: true, min: 1, max: 1 },
+    ],
+  };
+}
+
+const ROWS: WordShapeRow[] = [
+  { id: "fixture.h", status: "open", note: "no reading yet", advice: "Write the hook in full.", wordShape: anyWord("h") },
+  { id: "fixture.d", status: "closed", decision: "D-1", wordShape: anyWord("d") },
+];
+
+describe("a failed word's reservation row", () => {
+  const tables = loadDefaultTables();
+
+  it("gives the id and status, the note or the decision's anchor, and the advice", () => {
+    assert.equal(describeShape(ROWS[0]!), "reserved shape fixture.h (open): no reading yet. Instead: Write the hook in full.");
+    assert.equal(describeShape(ROWS[1]!), "reserved shape fixture.d (closed): design-decisions.md#D-1");
+    assert.equal(describeShape({ id: "fixture.bare", note: "No reading yet.", advice: "Say it another way." }), "reserved shape fixture.bare: No reading yet. Instead: Say it another way.");
+  });
+
+  it("follows a word error, a lexicon miss and a sentence error, and says nothing with no hit", () => {
+    withWordShapeRows(ROWS, () => {
+      const word = reportInput("zahelan howr voguvol.", tables, plain);
+      assert.match(word.lines[1]!, /^ {2}ERROR word "howr": .* — reserved shape fixture\.h \(open\): no reading yet\. Instead: Write the hook in full\.$/);
+      const unknown = reportInput("zahelan vayebel dugugul.", tables, plain);
+      assert.deepEqual(unknown.lines.slice(1), ["  not in the lexicon: dugugul — reserved shape fixture.d (closed): design-decisions.md#D-1"]);
+      const sentence = new SentenceParseError("found `wan` after `zazozon` in document; expected EOF");
+      sentence.shape = ROWS[1]!;
+      assert.equal(describeError(sentence), "ERROR found `wan` after `zazozon` in document; expected EOF — reserved shape fixture.d (closed): design-decisions.md#D-1");
+    });
+    withWordShapeRows([], () => {
+      assert.doesNotMatch(reportInput("zahelan howr voguvol.", tables, plain).lines[1]!, /reserved shape/);
+      assert.deepEqual(reportInput("zahelan vayebel dugugul.", tables, plain).lines.slice(1), ["  not in the lexicon: dugugul"]);
+    });
   });
 });
