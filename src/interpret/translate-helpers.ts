@@ -4,6 +4,7 @@ import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { compareValues, detailNumber, numberValue, wordStem, wordValue, type NumberValue } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Why, type Wrap } from "./translate-types.js";
+import { wrapHolder } from "./translate-rows.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
 
@@ -20,10 +21,11 @@ export const RESERVED = new Set([
 
 /**
  * Decision 4 (solver-followups N1, notional.md#notional-as-if-framing): one holder per supposition, the stated
- * NOTIONAL reading's id, `view(notional(Id), T)`. `id` is the reading's quoted id, as `Ctx.id` has it.
+ * NOTIONAL reading's id, `view(notional(Id), T)`, from the notional family's wrap (row 45). `id` is the reading's quoted
+ * id, as `Ctx.id` has it.
  */
 export const NOTIONAL = "notional";
-export const notionalHolder = (id: string): string => `${NOTIONAL}(${id})`;
+export const notionalHolder = (id: string): string => wrapHolder(NOTIONAL, { Id: id });
 export const isNotionalHolder = (holder: string): boolean => holder.startsWith(`${NOTIONAL}(`);
 
 /** R4b decision 3: the intention adverbs after `uom` and their zone terms (contrary-to.md#contrary-to-stance). */
