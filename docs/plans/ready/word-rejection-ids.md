@@ -1,6 +1,6 @@
 # Rejection ids for words
 
-**Status:** READY, 2026-12-06; planned by the run queue. **P1 The fields and the matcher** done 2026-12-06 (F1, M1): `wordShape` on `RejectionStatus`, the body fields `exponent` and `digit`, `src/grammar/check-word-shape.ts` (`checkWordShape`, `checkBody`), the `word` template render, the start rule `probe_numberStem` with `parseNumberStem`, and `src/parse/word-shape.ts` (`matchWordTemplate`, `wordShapeMatches`); see the run-state files `F1.md` and `M1.md`. Open decisions 1 and 5 carried out as recommended (autonomous). **P2 The pass and the check** done 2026-12-06 (E1, C1): `src/parse/word-shape-rows.ts` (`wordShapeHit`, `WordShapeHit`, `withWordShapeRows`) and the optional `shape` on `WordParseError`, `UnknownWord` and an id-less `SentenceParseError`; the witness check in `check-word-shape.ts` from `checkWitnesses`, `wordShapeCoverage` (not called yet), and `src/grammar/word-shapes.test.ts` (4,497 span words, 3,836 that parse); see `E1.md` and `C1.md`. Point reached: P3 next.
+**Status:** READY, 2026-12-06; planned by the run queue. **P1 The fields and the matcher** done 2026-12-06 (F1, M1): `wordShape` on `RejectionStatus`, the body fields `exponent` and `digit`, `src/grammar/check-word-shape.ts` (`checkWordShape`, `checkBody`), the `word` template render, the start rule `probe_numberStem` with `parseNumberStem`, and `src/parse/word-shape.ts` (`matchWordTemplate`, `wordShapeMatches`); see the run-state files `F1.md` and `M1.md`. Open decisions 1 and 5 carried out as recommended (autonomous). **P2 The pass and the check** done 2026-12-06 (E1, C1): `src/parse/word-shape-rows.ts` (`wordShapeHit`, `WordShapeHit`, `withWordShapeRows`) and the optional `shape` on `WordParseError`, `UnknownWord` and an id-less `SentenceParseError`; the witness check in `check-word-shape.ts` from `checkWitnesses`, `wordShapeCoverage` (not called yet), and `src/grammar/word-shapes.test.ts` (4,497 span words, 3,836 that parse); see `E1.md` and `C1.md`. **P3 The shapes on the rows, the surfaces, the notes** units done 2026-12-06 (R1 to R5, E2, N1, and the conductor's X1): every `noWord` row with a plain-string reject has a `wordShape` but `numeric.stem`; `describeShape` and `withShape` in `word-shape-rows.ts` reach the CLI, `--llm-prompt`, the site's cards, the game card and `rejection-of`; the notes in `grammar-tables.md` and `parser-pipeline.md`; X1 added the optional `wordShapeMiss` (a shape laid only over a lexicon miss) for `reserved.hookCompound.threeLetterRoot`, and the witness check lays such a shape over another row's reject word only when that word misses the lexicon (autonomous: how the new field is checked; rows without it are checked as before). Open decisions 1 to 5 carried out as recommended (autonomous). `reserved.roleNonPart`'s shape also takes a part consonant before two vowels, to cover its reject `zweyual` (autonomous; a follow-up rewords its note). **Stopped 2026-12-06 before the coverage rule** on a blocking decision, the epic's Open decision 1 (`numeric.stem`, whose one reject word `numeric.oneVowelStem` shares, so neither a shape nor no shape passes the checks); the epic is back in `refining/`. Point reached: P3's coverage rule and the landing, once the user settles that decision.
 **Epic:** `after-the-tables.md`, part 1, rejection ids for words (`after-the-tables.md#words`), all of it: a `word` template on each reservation row, the matcher that lays it over a rejected word and reports the row, the fields a shape needs, and the check. Nothing is handed back.
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([statuses](../../meta/grammar-tables.md#statuses), [number bodies](../../meta/grammar-tables.md#number-body), [tools](../../meta/grammar-tables.md#tools)), [parser-pipeline.md](../../meta/parser-pipeline.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [code layout](../../meta/code-layout.md).
 **Depends on:** none.
@@ -22,114 +22,16 @@ Each unit writes what later units need to `docs/plans/run-state/word-rejection-i
 
 ### Findings
 
-Measured on this worktree's fork of `main`, 2026-12-06, by seven read-only research units.
-
-| What | Count, place |
-|---|---|
-| Rows with `noWord` | 56 in 17 grammar files. 18 are `wordRules` (9 in `hooks/joined.ts`, 9 in `numeric-prefixes.ts`) and 38 are `constructions`. 32 have `advice`. 50 have a plain-string reject (104 rejects in all). The 6 with none are `actFillAsk` (`speech/turns.ts`), `reserved.newToneMark` (`speech/tone.ts`), `reserved.identityEnding`, `reserved.identityPlural` and `reserved.identityLabelLetter` (`predication/core.ts`), and `reserved.topicOnlyQuestion` (`questions/polar.ts`). Status `allowed`: `number.writingMarkOne`, `number.resumeMarkAlone`, `number.labelUnsigned`. No status: `numeric.spelledBody`, `numeric.ending`, `numeric.stem`. |
-| Rows by file | `numeric-prefixes.ts` 22; `hooks/joined.ts` 9; `numbers/markers.ts` 6; `predication/core.ts` 3; `speech/tone.ts`, `numbers/roles.ts`, `numbers/exponents.ts` 2 each; `joins/relations.ts`, `knowing/holder.ts`, `knowing/say.ts`, `clause/core.ts`, `speech/turns.ts`, `questions/polar.ts`, `spans/core.ts`, `roles/core.ts`, `roles/parts.ts`, `intention/ability.ts` 1 each (all under `src/grammar/`) |
-| How the 104 plain rejects fail | 101 with `WordParseError`: 72 on plain syntax, 27 by the `numericBodyOk` predicate (`src/parse/word.peggy` 840), 1 by `ClusterRoot` (1039, `numeric.rootFirst`), and 1 by the writing-span guard (328, `reserved.spanResume`). 1 is a lexicon miss: `vanalul`, `reserved.hookCompound.threeLetterRoot`. 2 are a `SentenceParseError` with no rejection id at the word `wan`, `reserved.wJoinRelation`: `wan` parses as a word, so that row is neither a word failure nor a lexicon miss (Open decision 2). None is accepted. |
-| The row types | `RejectionStatus` (`src/grammar/types.ts` 46 to 74; `noWord` 58, `advice` 60) is mixed into `WordRule` (294 to 308) and `ConstructionRow` (560; its `placement?: SlotTemplate` at 598 is read by `src/parse/enforce-rows.ts` for rows of shape `placement`). `TemplateScope` is at 441 and already has `word`. `TemplatePosition` (444 to 459) has the word parts `spell`, `root` and `body`. `TemplateItem` is at 470 to 476 and `SlotTemplate` at 479. `NumberBody` (251 to 285) has `markers`, `digits`, `tails`, `notTails`, `value`, `plain`, `special`, `decimal`, `percent`, `percentPoints`, `groups`, `groupCount` and `sign`. It has no `digit` field and no exponent field: `digits` counts no exponent digits, and `value` reads plain bodies only. The `numeric-prefixes.ts` 263 comment notes that no field can place exponent digits after a tail. |
-| The 9 `word` templates | `hooks/joined.ts` 127, 156, 208; `numeric-prefixes.ts` 123; `compounds.ts` 54; `dependents/stand-ins.ts` 115; `clause/core.ts` 166; `numbers/measures.ts` 19; `pronouns/pointers.ts` 16. Only `render.ts` reads them: `itemString` (151 to 160) prints a `spell`, `root` or `body` part as `name:*`. `check.ts` checks no template part. No matcher exists for any template scope. |
-| Number bodies | `bodyMatches(body, word)` and `bodyStem(word)` (`src/parse/number-body.ts` 85, 15; `BODY_FIELDS` 9, which refuses any other field) read only `word.family` (`kind: "number"`, `stem`). No test file names `bodyMatches`. In TypeScript, nothing reads a spoken body (`zrawamo…`) back into a `NumberStem`. The grammar reads it in `PoslessNumberStem` (`word.peggy` 600) and `SpeechNumberStem` (501), which `numericBodyOk` does not gate. The start rules are listed in `package.json` 7 (`generate:word`), and `tryStartRule` is at `src/parse/word.ts` 62. |
-| The word grammar | `WordParseError` (`src/parse/word.ts` 6 to 17: `peggyError`, `word`) is thrown only at 36 (`parseWord`), through `parseWordStream` (`src/parse/tokenize.ts` 88) and `parseWithTables` (`src/parse/parse-core.ts` 15). `SentenceParseError` is at `src/parse/sentence-shapes.ts` 42. `ConstructionError` (`src/parse/enforce.ts` 76) carries `rejection`. The lexicon miss is `reading: "unknown"` (`src/parse/classify.ts` 730 to 769), collected by `unknownWordsWith` (`src/parse/unknown-words.ts` 19 to 56, `UnknownWord` 5 to 9). |
-| Where the messages show | `describeError` / `describeUnknown` (`src/parse/cli-report.ts` 30, 24; `scripts/parse.mjs`; `src/parse/cli.ts` 64, 109, 113); `inspectErrorFrom` (`src/parse/inspect.ts` 181) and `glossFor` (197), on the site; `src/game/engine.ts` 63 to 76; `lintAgebenToken` (`src/lint/ageben-docs.ts` 133 to 183); `scripts/rejection-of.ts`. Tests: `src/parse/cli-report.test.ts`, `src/parse/inspect.test.ts`, `src/game/engine.test.ts`, `src/parse/word.test.ts`. |
-| The checks today | `checkWitnesses` (`src/grammar/check.ts` 600 to 622; `acceptedWith` 584). A `noWord` row's reject fails the check if it is accepted, or if it fails with a `ConstructionError`. Any other failure passes. `src/parse/numeric-rows.test.ts` (44 lines) holds each `numeric-prefixes.ts` reject to `WordParseError`. `npm run grammar-rows -- --check` (`scripts/grammar-rows.ts` 129) runs the check on the real rows. |
-| The corpus | No word list exists. `walkAgebenSpans` (`src/lint/ageben-docs.ts` 494, exported) and the private `spanWords` (319) give a page's code-span words, `listMarkdown` (`src/markdown-files.ts` 10) gives the pages, and `parseWord` (`src/parse/word.ts` 31) gives the words that parse. `rootsInUse` (`src/retie/drift.ts` 26) is the nearest loop. |
-| File sizes | `types.ts` 877, `check.ts` 797, `render.ts` 455, `word.ts` 109, `inspect.ts` 758, `ageben-docs.ts` 665. The soft target is 800 and the ceiling 1500 ([code layout](../../meta/code-layout.md)). |
-| Notes to update | `docs/meta/grammar-tables.md`: [statuses](../../meta/grammar-tables.md#statuses) (line 133, `noWord`), [number bodies](../../meta/grammar-tables.md#number-body) (184 to 204), [tools](../../meta/grammar-tables.md#tools), and line 251 of *What a batch changes*. `docs/meta/parser-pipeline.md`: *Stage 1 — Peggy* (79 to 94), [word slots](../../meta/parser-pipeline.md#word-slots) (254 to 260), and the repo layout (291 to 333). |
+- The rows with no shape: `numeric.stem` (the epic's Open decision 1) and the six `noWord` rows with no plain reject (`actFillAsk`, `reserved.newToneMark`, `reserved.identityEnding`, `reserved.identityPlural`, `reserved.identityLabelLetter`, `reserved.topicOnlyQuestion`; each has its reason under **Fields** in its unit's run-state file), which the coverage rule does not reach.
+- `wordShapeCoverage` (`src/grammar/check-word-shape.ts`) is not called yet; `checkWitnesses` (`src/grammar/check.ts`) is where it goes. `docs/meta/grammar-tables.md` *Statuses* does not describe the coverage rule yet.
 
 ### Phases
 
-- **P3 The shapes on the rows, the surfaces, the notes.** Units: R1, R2, R3, R4, R5, E2, N1. R1 to R5 split the 17 grammar files, with no file in two lists. E2 edits the places that print a failure. N1 edits two meta notes. No file is shared. Each unit reads only P1's and P2's run-state files. *After the merge*, the conductor:
-  1. turns on the coverage rule ([the checks](#checks));
-  2. tightens any shape the merged check finds matching another row's reject;
-  3. regenerates;
-  4. runs the phase checks.
-
-  This is the last phase.
+- **P3 The coverage rule and the landing (rest).** No units: the conductor's own steps, after the user settles the epic's Open decision 1. It carries out that decision (for (a), `wordShapeCoverage` counts a row as covered when another row's shape matches each failing word of its plain rejects), turns on the coverage rule ([the checks](#checks)), adds a sentence on it to *Statuses* in `docs/meta/grammar-tables.md`, regenerates, runs the phase checks, and lands the plan. This is the last phase.
 
 ### Units
 
-**R1 Shapes: `numeric-prefixes.ts`.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [number bodies](../../meta/grammar-tables.md#number-body). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md` and `C1.md` in the notes.
-(1) [A shape item](#shape-item) for the 22 `noWord` rows of `src/grammar/numeric-prefixes.ts`. These are the 9 `wordRules` (15 to 108) and the 13 constructions: `numeric.body.*` 437 to 457, and `numeric.reserved.*` 546 to 655. The ten `numeric.reserved.*` rows take the body fields `F1.md` gives, and their accepted twins (`+0e-1` beside `wipeAtScale`) match no shape. `npm test -- src/parse/numeric-rows.test.ts` still passes.
-**May edit:** `src/grammar/numeric-prefixes.ts`, `docs/plans/run-state/word-rejection-ids/R1.md`.
-
-**R2 Shapes: `hooks/joined.ts`.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md` and `C1.md` in the notes.
-(1) [A shape item](#shape-item) for the 9 `noWord` rows of `src/grammar/hooks/joined.ts`: `reserved.hookCompound.threeLetterRoot` (16, the lexicon miss `vanalul`), `reserved.hookPrefix.*` (37 to 79) and `reserved.hookedJoin.*` (90 to 113). The file's three `word` templates (127, 156, 208) state what is allowed, so read them before you write a shape.
-**May edit:** `src/grammar/hooks/joined.ts`, `docs/plans/run-state/word-rejection-ids/R2.md`.
-
-**R3 Shapes: the number files.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [number bodies](../../meta/grammar-tables.md#number-body). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md` and `C1.md` in the notes.
-(1) [A shape item](#shape-item) for the 10 `noWord` rows of these files, all under `src/grammar/`:
-- `numbers/markers.ts`: `number.writingMarkOne` 108, `resumeMarkAlone` 121, `labelUnsigned` 131 (these three are status `allowed`), and `number.reserved.codeX` 148, `codeExponent` 165, `letterMarker` 181;
-- `numbers/roles.ts`: `number.reserved.stackRao` 255, `stackRae` 273;
-- `numbers/exponents.ts`: `number.reserved.wo` 61, `we` 73.
-Many rejects are written forms (`d@~+3`, `g_1xzy`): spell them with `spell` parts.
-**May edit:** `src/grammar/numbers/markers.ts`, `src/grammar/numbers/roles.ts`, `src/grammar/numbers/exponents.ts`, `docs/plans/run-state/word-rejection-ids/R3.md`.
-
-**R4 Shapes: seven files of one row each.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md`, `C1.md` and `E1.md` in the notes.
-(1) [A shape item](#shape-item) for the `noWord` rows of these files, all under `src/grammar/`:
-- `joins/relations.ts`: `reserved.wJoinRelation` 242. Its word `wan` parses, and a sentence that holds it fails with no id, so its shape is found through E1's sentence attachment (Open decision 2). Check that no word of the corpus test matches it.
-- `knowing/holder.ts`: `reserved.holderSeamPointer.lateral` 200.
-- `knowing/say.ts`: `reserved.sayN` 143.
-- `clause/core.ts`: `reserved.leanL` 269.
-- `speech/tone.ts`: `reserved.toneTilde` 213, and `reserved.newToneMark` 225, which has no reject (Open decision 4).
-- `speech/turns.ts`: `actFillAsk` 357, which has no reject (Open decision 4).
-- `spans/core.ts`: `reserved.spanResume` 218.
-End with `npm run round-trip -- --check`: the realizer reads `joins/`, and a `wordShape` changes nothing it is handed, so the ratchet stays where it is.
-**May edit:** `src/grammar/joins/relations.ts`, `src/grammar/knowing/holder.ts`, `src/grammar/knowing/say.ts`, `src/grammar/clause/core.ts`, `src/grammar/speech/tone.ts`, `src/grammar/speech/turns.ts`, `src/grammar/spans/core.ts`, `docs/plans/run-state/word-rejection-ids/R4.md`.
-
-**R5 Shapes: the role, ability, identity and question rows.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md` and `C1.md` in the notes.
-(1) [A shape item](#shape-item) for the `noWord` rows of these files, all under `src/grammar/`:
-- `roles/core.ts`: `reserved.roleReachAfterStem` 181.
-- `roles/parts.ts`: `reserved.roleNonPart` 212.
-- `intention/ability.ts`: `reserved.abilityStackedVowel` 182.
-- `predication/core.ts`: `reserved.identityEnding` 173, `reserved.identityPlural` 187 and `reserved.identityLabelLetter` 201, none with a plain reject (Open decision 4).
-- `questions/polar.ts`: `reserved.topicOnlyQuestion` 138, with no reject (Open decision 4).
-**May edit:** `src/grammar/roles/core.ts`, `src/grammar/roles/parts.ts`, `src/grammar/intention/ability.ts`, `src/grammar/predication/core.ts`, `src/grammar/questions/polar.ts`, `docs/plans/run-state/word-rejection-ids/R5.md`.
-
-**E2 The surfaces: the row reaches whoever sees the failure.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [reading Ageben](../../meta/procedures/read-ageben.md). Design: `after-the-tables.md#words`, `after-the-tables.md#problem-words`. Read `E1.md` in the notes.
-(1) The text. Write one function, `describeShape(hit)`, in `src/parse/word-shape-rows.ts`. It gives the row's id and status, its note or its decision (`design-decisions.md#…`), and `Instead:` with its advice where it has one. Use it in:
-- `describeError` and `describeUnknown` (`src/parse/cli-report.ts` 30, 24), after the present text, as in `` ERROR word "zrawamoxolamal": … — reserved shape numeric.reserved.onesBand (open): <note> ``, and the same for a sentence error with a `shape`;
-- the `--llm-prompt` failure line (`src/parse/cli.ts` 64);
-- `inspectErrorFrom` and `glossFor` (`src/parse/inspect.ts` 181, 197), which feed the site's cards;
-- the game's error card (`src/game/engine.ts` 63 to 76), as its `anchor` where the row has a site or cite, else in its message;
-- `scripts/rejection-of.ts`, which prints `WordParseError <row id>` in its value cell. The value `scripts/lib/engine-diff-shard.ts` records stays as it is (Open decision 3).
-Update the expected text in `src/parse/cli-report.test.ts`, `src/parse/inspect.test.ts` and `src/game/engine.test.ts`, and add one case each with a fixture hit. The text says nothing when there is no hit. Check with `node scripts/parse.mjs` on `zrawamoxolamal geaxavuvul vanalul` that the output names the rows. This can only work once R1 to R5 have merged, so the conductor runs it after the merge; in the worktree, the fixture tests stand for it.
-**May edit:** `src/parse/word-shape-rows.ts`, `src/parse/cli-report.ts`, `src/parse/cli-report.test.ts`, `src/parse/cli.ts`, `src/parse/inspect.ts`, `src/parse/inspect.test.ts`, `src/game/engine.ts`, `src/game/engine.test.ts`, `scripts/rejection-of.ts`, `docs/plans/run-state/word-rejection-ids/E2.md`.
-
-**N1 The notes.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure; [doc-style.md](../../meta/doc-style.md). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md`, `E1.md` and `C1.md` in the notes.
-(1) In `docs/meta/grammar-tables.md`:
-- [statuses](../../meta/grammar-tables.md#statuses), line 133: a `noWord` row states its shape in `wordShape`, the pass reports it, and the check holds it;
-- [number bodies](../../meta/grammar-tables.md#number-body): rows for `exponent` and `digit`, and the had reading in a `wordShape`;
-- [tools](../../meta/grammar-tables.md#tools): what `rejection-of` prints for a word;
-- line 251, *What a batch changes*: rejection ids for words have landed.
-(2) In `docs/meta/parser-pipeline.md`:
-- *Stage 1 — Peggy* (79 to 94): the `probe_numberStem` start rule, and the pass after a failed word, a lexicon miss or an id-less sentence error;
-- [word slots](../../meta/parser-pipeline.md#word-slots): a word's rejection is a row's shape, not a rejection id raised;
-- the repo layout (291 to 333): `word-shape.ts` and `word-shape-rows.ts`.
-Cite no backlog file.
-**May edit:** `docs/meta/grammar-tables.md`, `docs/meta/parser-pipeline.md`, `docs/plans/run-state/word-rejection-ids/N1.md`.
-
-### A shape item
-<a id="shape-item"></a>
-
-For each `noWord` row the unit names, add a `wordShape` (scope `word`) that states the shape its note, decision or cite gives, using only the parts and fields `F1.md` and `M1.md` list. Write the shape the row states, not the reject letter by letter: a shape that matches only its own spelled rejects and nothing near them is too narrow. The rule `reserved.leanL` states, for example, is a role or PoS letter before `l`, not the six rejects.
-
-A row with no plain reject (Open decision 4) gets a shape when its note, decision or cites state a word shape. Otherwise it gets none, and goes under **Fields** in your run-state file with the reason. The row's status, note, decision, advice, cites and witnesses do not change.
-
-A shape that needs a field nobody has added also goes under **Fields**, with the field it would need, and the row has no shape. Never narrow a shape to a list of the rejects to get around a missing field.
-
-Check, per file: `npm run grammar-rows -- --check FILE` and `--lint FILE` at 0, then `npm test -- src/grammar/word-shapes.test.ts`, which must pass: no shape of yours matches a word on the grammar pages that parses. A shape that does match one is too wide, so narrow it. If it cannot be narrowed without dropping a reject, report it.
-
-In your run-state file, list each row with its shape's rendered text (`npm run grammar-rows -- --render` output for the row, or `templateString`).
+None left: P3's rest is the conductor's.
 
 ### Rule digest
 
@@ -171,8 +73,4 @@ In your run-state file, list each row with its shape's rendered text (`npm run g
 
 ## Open decisions
 
-1. **Where a row's shape lives.** *Recommendation:* a new optional field, `wordShape?: SlotTemplate` (scope `word`), on `RejectionStatus`, so word rules and constructions both take it. Not `placement`: `enforce-rows.ts` reads `placement` on rows of shape `placement`. Code shape: autonomous; adding an optional field is autonomous under [audited epics](../../meta/procedures/conducting.md#audited-runs).
-2. **`wan`.** The epic says the rejects of `reserved.wJoinRelation` pass the word grammar, so they would meet the pass after a lexicon miss (`after-the-tables.md#words`). In fact `wan` parses as a word, and the sentence fails with a `SentenceParseError` that carries no id. *Recommendation:* the pass also runs over the words of an id-less sentence error, and the error takes the first hit. This carries out the epic's own example, and an error with a rejection id is never touched. Following the design: autonomous.
-3. **What `rejection-of` and `engine-diff` print.** *Recommendation:* `engine-diff`'s value stays the error's class name, so its record and the story's proof are unchanged. `scripts/rejection-of.ts` alone adds the row id, as `WordParseError <row id>`. Code shape: autonomous.
-4. **The six `noWord` rows with no plain reject** (in Findings). *Recommendation:* a row gets a shape when its note, decision or cites state a word shape, and is logged under **Fields** otherwise. The coverage rule reaches only rows with a plain reject, so these six never fail it. No status or witness changes. Following the design: autonomous.
-5. **How a raw string's body is read.** *Recommendation:* a new start rule over the grammar's own `PoslessNumberStem`, not a second speech reader in TypeScript, so the digits, exponent and marker are folded once. This is one rule added to `word.peggy`, not the generated grammar that decision 1 of `after-the-tables.md#words-decisions` puts off. Code shape: autonomous.
+None in the plan: 1 to 5 are carried out (Status line). The open one is the epic's Open decision 1.
