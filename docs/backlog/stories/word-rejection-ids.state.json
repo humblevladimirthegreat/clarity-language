@@ -1,11 +1,30 @@
 {
   "sessions": [
-    "e3f931d6-7601-48d2-a820-ec3fe3d47cb4"
+    "e3f931d6-7601-48d2-a820-ec3fe3d47cb4",
+    "43dd3e4b-ca8b-4ddd-b9dd-e8e9efafded9",
+    "51a90a0e-db3e-4741-830d-aa42a14a4b20",
+    "f5515205-26fb-4151-8e86-6236008e1848"
   ],
   "spent": [
     {
       "step": "planning",
       "points": 0
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0
+    },
+    {
+      "step": "phase P1",
+      "points": 0
+    },
+    {
+      "step": "phase P2",
+      "points": 0
+    },
+    {
+      "step": "phase P3",
+      "points": 1
     }
   ],
   "phases": [
@@ -13,6 +32,27 @@
     "P2",
     "P3"
   ],
-  "phase": "P1",
-  "rest": false
+  "phase": "P3",
+  "rest": true,
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 2,
+      "delta": 0
+    },
+    {
+      "phase": "P2",
+      "units": 2,
+      "delta": 0
+    },
+    {
+      "phase": "P3",
+      "units": 7,
+      "delta": 1
+    }
+  ],
+  "stop": {
+    "reason": "phase P3 BLOCKED; read its report in docs/plans/run-state/word-rejection-ids/",
+    "at": "2026-12-06T13:55:38.599Z"
+  }
 }
