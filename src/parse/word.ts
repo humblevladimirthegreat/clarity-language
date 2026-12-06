@@ -1,7 +1,7 @@
 import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
-import type { MorphWord } from "./types.js";
+import type { MorphWord, NumberStem } from "./types.js";
 
 export class WordParseError extends Error {
   readonly peggyError: PeggySyntaxError;
@@ -62,6 +62,18 @@ const BODY_PROBES = ["probe_prefixedX", "probe_prefixedPlain", "probe_prefixedJo
 function tryStartRule(input: string, startRule: string): MorphWord | undefined {
   try {
     return peggyParse(input, { startRule: startRule as "start" }) as MorphWord;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A PoS-less number stem read alone from a raw string (`rawamo`), with none of the tests a numeric prefix adds
+ * (`numericBodyOk`): the word-shape matcher reads a rejected body with it (word-shape.ts). Undefined when it is no stem.
+ */
+export function parseNumberStem(text: string): NumberStem | undefined {
+  try {
+    return peggyParse(text, { startRule: "probe_numberStem" }) as NumberStem;
   } catch {
     return undefined;
   }

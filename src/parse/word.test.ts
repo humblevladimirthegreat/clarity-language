@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseWord, parseWords, WordParseError } from "./word.js";
+import { parseNumberStem, parseWord, parseWords, WordParseError } from "./word.js";
 import type { MorphWord } from "./types.js";
 
 function parseOk(input: string): MorphWord {
@@ -677,5 +677,24 @@ describe("parseWord — illegal shapes", () => {
   });
   it("rejects a reversed stack (design-decisions.md#stacked-vowels)", () => {
     for (const raw of ["zoal", "yoal", "oal", "doaxeguyel", "wuwathuroar", "zeol", "yeal"]) assert.throws(() => parseWord(raw), WordParseError, raw);
+  });
+});
+
+describe("parseNumberStem — a number stem read alone", () => {
+  it("reads a body the numeric prefix refuses (zrawamoxolamal)", () => {
+    assert.throws(() => parseWord("zrawamoxolamal"), WordParseError);
+    assert.deepEqual(parseNumberStem("rawamo"), { marker: "+", groups: [], digitlessExp: "e0" });
+  });
+  it("reads the stem a numeric prefix carries", () => {
+    const word = parseWord("zradoxolamal");
+    assert.equal(word.family.kind, "x");
+    assert.deepEqual(parseNumberStem("rado"), { marker: "+", groups: [{ mantissa: "2" }] });
+    assert.deepEqual(parseNumberStem("rado"), word.family.kind === "x" ? word.family.numberStem : undefined);
+  });
+  it("reads the whole string or nothing", () => {
+    assert.equal(parseNumberStem("radox"), undefined);
+    assert.equal(parseNumberStem("radobe"), undefined);
+    assert.equal(parseNumberStem("olama"), undefined);
+    assert.equal(parseNumberStem(""), undefined);
   });
 });
