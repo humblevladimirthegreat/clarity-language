@@ -6,7 +6,7 @@
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
- * of its page; no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
+ * of its page; a `wordShape` is a `word` template whose slots name letters only (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
  * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
  * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}).
@@ -44,7 +44,6 @@ import {
   type FamilyRow,
   type GrammarFile,
   type PairException,
-  type NumberBody,
   type Partner,
   type Reject,
   type RuleException,
@@ -54,6 +53,7 @@ import {
   type TranslationRow,
   type WordRule,
 } from "./types.js";
+import { checkBody, checkWordShape } from "./check-word-shape.js";
 
 export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
@@ -106,12 +106,14 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkWitnesses(r, r.rejection, deps.tables, accepted, add);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
+      if (r.wordShape) checkWordShape(r.wordShape, (message) => add(r.id, "field", message));
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
       checkWitnesses(r, constructionRejection(r), deps.tables, accepted, add);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
+      if (r.wordShape) checkWordShape(r.wordShape, (message) => add(r.id, "field", message));
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
@@ -511,23 +513,6 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   }
   for (const kind of [...(slot.overlayKind ?? []), ...(slot.holderKind ?? [])]) inList(OVERLAY_KINDS, "OVERLAY_KINDS", `${what} overlay kind`, kind);
   if (slot.notSet !== undefined && slot.notSet === slot.set) field(`${what} names ${slot.set} in both set and notSet; no word is both`);
-}
-
-/**
- * A slot's number body against itself: each bound gives a `min` no higher than its `max` (and `value` one of them),
- * `notTails` names a tail and none `tails` names, and `value` (read on a plain body only) is not under `plain: false`.
- */
-function checkBody(body: NumberBody, what: string, field: (message: string) => void): void {
-  for (const [name, bound] of [["digits", body.digits], ["value", body.value], ["groupCount", body.groupCount]] as const) {
-    if (!bound) continue;
-    if (bound.min === undefined && bound.max === undefined) field(`${what} ${name} bounds nothing: give it a min, a max or both`);
-    if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} ${name} min ${bound.min} is above its max ${bound.max}`);
-  }
-  if (body.notTails?.length === 0) field(`${what} notTails names no tail; omit it`);
-  for (const tail of body.notTails ?? []) if (body.tails?.includes(tail)) field(`${what} tail ${tail} is in both tails and notTails`);
-  if (body.value && body.plain === false) field(`${what} value reads a plain body only, so it never holds with plain: false`);
-  if (body.sign?.length === 0) field(`${what} sign names no sign; omit it`);
-  for (const sign of body.sign ?? []) if (sign !== "+" && sign !== "-") field(`${what} sign ${sign} is not + or -`);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {

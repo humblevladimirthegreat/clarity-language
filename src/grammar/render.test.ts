@@ -168,6 +168,25 @@ describe("grammar block render", () => {
     );
   });
 
+  it("writes a word template's spellings, roots and bodies, with a body's digit and exponent", () => {
+    const positions = [
+      { name: "PoS", slot: { letters: ["z" as const, "g" as const] }, min: 0, max: 1 },
+      { choice: [
+        { name: "NUM", body: { markers: ["ra"], digit: { max: 0 }, exponent: { sign: "+" as const, value: { max: 0 } } }, min: 1, max: 1 },
+        { name: "NUM", body: { markers: ["ro"], groupCount: { max: 0 }, exponent: {} }, min: 1, max: 1 },
+        { name: "NUM", body: { exponent: { sign: "-" as const, value: { min: 3 }, digits: { min: 1, max: 2 } } }, min: 1, max: 1 },
+      ] },
+      { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+      { repeat: { group: [{ name: "ROOT", root: true as const, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
+      { name: "ROOT", root: true as const, min: 1, max: 1 },
+      { name: "ending", spell: ["l"], min: 1, max: 1 },
+    ];
+    assert.equal(
+      templateString({ scope: "word", positions }),
+      "[word] PoS:z|g? (NUM:body(markers ra, digit ..0, exponent sign + value ..0) | NUM:body(markers ro, groups ..0, exponent) | NUM:body(exponent sign - value 3.. digits 1..2)) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l",
+    );
+  });
+
   it("writes a status row, a compare list, more than one cite, a trace id, a pair's or list and a parser set's English", () => {
     const shapes: GrammarFile = {
       file: "src/grammar/fixture.ts",
@@ -186,7 +205,17 @@ describe("grammar block render", () => {
           reject: [],
         },
         { id: "closed.fixture", shape: "word", rejection: "blNoHost", status: "closed", decision: "ruled-out", accept: [], reject: ["zugedal gal bluwedal."] },
-        { id: "open.fixture", shape: "word", rejection: "blNoHost", status: "open", note: "no reading yet", noSpelling: true, accept: [], reject: [] },
+        {
+          id: "open.fixture",
+          shape: "word",
+          rejection: "blNoHost",
+          status: "open",
+          note: "no reading yet",
+          noSpelling: true,
+          wordShape: { scope: "word", positions: [{ name: "NUM", body: { markers: ["ru"], groupCount: { max: 0 }, exponent: { sign: "-", value: { min: 3 } } }, min: 1, max: 1 }, { name: "seam", spell: ["x"], min: 1, max: 1 }] },
+          accept: [],
+          reject: [],
+        },
       ],
       pairExceptions: [{ over: { anyOf: ["stance.may", "stance.channel"], seam: true }, under: "holder", rules: "data", cite: [{ anchor: "fixture.md#ends" }] }],
       memberEnglish: [{ set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" }],
@@ -214,6 +243,7 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks[1]!.lines.slice(2, -1), ["row closed.fixture | word | closed | rejects blNoHost", "  decision: ruled-out", "  reject: zugedal gal bluwedal."]);
     assert.deepEqual(blocks[2]!.lines.slice(2, -1), [
       "row open.fixture | word | open | rejects blNoHost",
+      "  shape: [word] NUM:body(markers ru, groups ..0, exponent sign - value 3..) seam:x",
       "  note: no reading yet",
       "  no spelling: the rule rejects a shape, so the row has no witness",
     ]);

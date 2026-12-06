@@ -12,7 +12,7 @@
 //   rows: N (src/grammar/FILE.ts)                    the heading's row count from one file
 //   form FORM = ENGLISH | job JOB | set SET           one per inventory member a row's slot names
 //   row ID | SHAPE | STATUS[ | rejects REJECTION][ | each member of SET]   then its facts, indented two spaces:
-//     slot: …  partner: …  template: …  at: …  not at: …  count: …  reach: …  reads: …  compare: …  prefer: …
+//     slot: …  partner: …  template: …  shape: …  at: …  not at: …  count: …  reach: …  reads: …  compare: …  prefer: …
 //     same-as: …  predicate: …  solve: … (one per entry)  note: …  decision: …  advice: …  no spelling: …  also cites: …
 //     accept: …  reject: …
 //   family F | seat S | order O | forms KEY/REACH, …  then: covers, composes with, carries, short reply, asks,
@@ -21,7 +21,8 @@
 //   -->
 // A slot: `LETTERS KIND root R vowels V {SET} -ENDINGS !-NOT +SEAM job J !bl`, `*` for any word. A partner or a
 // count ends `in SCOPE`. `at`: the positions, each with what holds there only (`afterJoin (run max 1)`). A template position: `name:slot` with
-// `?` `*` `+` `{min,max}`, parentheses round a slot of several parts, `…` for the rest of the clause. A combinator:
+// `?` `*` `+` `{min,max}`, parentheses round a slot of several parts, `…` for the rest of the clause; in a `word` template
+// (a `template` or a `shape`) a part is its spellings `x|mx`, `root`, or a body `body(…)`. A combinator:
 // `(a | b)` a choice, `(a b)` a group, `(a)?` optional, `(a)+` or `(a){min,max}` repeated, `(a - slot)` an exclusion.
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
@@ -130,6 +131,15 @@ export function bodyString(body: NumberBody): string {
   if (body.groups) parts.push("groups");
   if (body.groupCount) parts.push(`groups ${boundString(body.groupCount)}`);
   if (body.sign?.length) parts.push(`sign ${body.sign.join("|")}`);
+  if (body.digit) parts.push(`digit ${boundString(body.digit)}`);
+  if (body.exponent) {
+    const e = body.exponent;
+    const exponent = ["exponent"];
+    if (e.sign) exponent.push(`sign ${e.sign}`);
+    if (e.value) exponent.push(`value ${boundString(e.value)}`);
+    if (e.digits) exponent.push(`digits ${boundString(e.digits)}`);
+    parts.push(exponent.join(" "));
+  }
   return parts.length ? `body(${parts.join(", ")})` : "body";
 }
 
@@ -147,14 +157,18 @@ export function templateString(t: SlotTemplate): string {
   return `[${t.scope}] ${t.positions.map(itemString).join(" ")}`;
 }
 
-/** One template item: a position (`name:slot?`), or a combinator in parentheses. */
+/**
+ * One template item: a position (`name:slot?`), or a combinator in parentheses. A `word` template's part is its
+ * spellings (`seam:x|mx`), `root`, or its body (`NUM:body(markers ra)`).
+ */
 function itemString(item: TemplateItem): string {
   if ("choice" in item) return `(${item.choice.map(itemString).join(" | ")})`;
   if ("group" in item) return `(${item.group.map(itemString).join(" ")})`;
   if ("optional" in item) return `(${itemString(item.optional)})?`;
   if ("repeat" in item) return `(${itemString(item.repeat)})${count({ min: item.min ?? 1, max: item.max }) || "{1,1}"}`;
   if ("item" in item) return `(${itemString(item.item)} - ${item.except.map(slotString).join(" - ")})`;
-  const what = item.rest ? "…" : item.slot ? slotString(item.slot) : "*";
+  if (item.body) return `${item.name}:${bodyString(item.body)}${count(item)}`;
+  const what = item.rest ? "…" : item.slot ? slotString(item.slot) : item.spell ? item.spell.join("|") : item.root ? "root" : "*";
   return `${item.name}:${what.includes(" ") ? `(${what})` : what}${count(item)}`;
 }
 
@@ -318,6 +332,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("slot", row.slots?.map(slotString).join(" ; "));
   fact("partner", row.partner && partnerString(row.partner));
   fact("template", row.placement && templateString(row.placement));
+  fact("shape", row.wordShape && templateString(row.wordShape));
   fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));

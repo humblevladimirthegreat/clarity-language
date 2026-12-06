@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
 import { grammar as holder } from "./knowing/holder.js";
-import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, TranslationRow } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, SlotTemplate, TranslationRow } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -199,6 +199,49 @@ describe("grammar row statuses", () => {
     assert.deepEqual(check({ ...base, reject: [{ text: "zalazun theguyomazozon vudurul.", rejection: "holderHost" }] }).findings, []);
     const noWord = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun theguyomazozon vudurul."] };
     assert.deepEqual(checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [noWord] }], { tables, readPage }).findings, []);
+  });
+
+  it("holds a wordShape to a word template of spellings, roots, bodies and letters", () => {
+    const shape: SlotTemplate = {
+      scope: "word",
+      positions: [
+        { name: "PoS", slot: { letters: ["z", "g"] }, min: 1, max: 1 },
+        { choice: [
+          { name: "NUM", body: { markers: ["ra"], digit: { max: 0 }, exponent: { sign: "+", value: { max: 0 } } }, min: 1, max: 1 },
+          { name: "NUM", body: { markers: ["ro"], groupCount: { max: 0 }, exponent: {} }, min: 1, max: 1 },
+        ] },
+        { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+        { repeat: { group: [{ name: "ROOT", root: true, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
+        { name: "ROOT", root: true, min: 1, max: 1 },
+        { name: "ending", spell: ["l"], min: 1, max: 1 },
+      ],
+    };
+    const bad: SlotTemplate = {
+      scope: "clause",
+      positions: [
+        { name: "PoS", slot: { letters: ["z"], kind: "hook" }, min: 1, max: 1 },
+        { optional: { name: "NUM", body: { digit: { min: 2, max: 1 }, plain: true, value: { max: 3 }, exponent: { sign: "*" as "+", value: {}, digits: { min: 3, max: 2 } } }, min: 1, max: 1 } },
+        { name: "seam", spell: [], min: 1, max: 1 },
+      ],
+    };
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zragelxezuyel vudurul."] };
+    const run = (wordShape: SlotTemplate) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
+    assert.deepEqual(run(shape), []);
+    assert.deepEqual(run(bad), [
+      "field: wordShape scope is clause; a wordShape's scope is word",
+      "field: wordShape PoS slot names kind; a wordShape slot names letters only",
+      "field: wordShape NUM body digit min 2 is above its max 1",
+      "field: wordShape NUM body exponent sign * is not + or -",
+      "field: wordShape NUM body exponent value bounds nothing: give it a min, a max or both",
+      "field: wordShape NUM body exponent digits min 3 is above its max 2",
+      "field: wordShape NUM body exponent never holds with plain: true, since a plain body has no exponent",
+      "field: wordShape NUM body value reads a plain body only, so it never holds with an exponent; use digit",
+      "field: wordShape seam spell names no spelling",
+    ]);
+    assert.deepEqual(check({ ...base, wordShape: shape }).findings, []);
+    assert.deepEqual(check({ ...base, wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: [] }, min: 1, max: 1 }] } }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`), [
+      "sentenceEndMark field: wordShape PoS slot letters names no letter; omit the slot",
+    ]);
   });
 
   it("lists each rejection id with the status a row gives it", () => {
