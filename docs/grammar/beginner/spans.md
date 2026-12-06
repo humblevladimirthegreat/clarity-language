@@ -339,6 +339,7 @@ row reserved.spanSlotTopicAside | word | open | rejects spanSlot
   accept: x[odoze] zalen gamezem.
   reject: x(odoze) zazozon vezuvel.
 row reserved.spanResume | word | open
+  shape: [word] PoS:z|d|b|v|g|h|w|x|th|y span:[=]|(=)
   note: A span resume (`d[=]`): the shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`).
   advice: Resume a span with a role pointer, as any noun (`dwuder`).
   reject: zazozon d[=] vayebel.

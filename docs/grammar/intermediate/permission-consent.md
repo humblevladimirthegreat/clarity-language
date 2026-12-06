@@ -40,6 +40,7 @@ row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
   reject: zazozon tholom vowurol.
 row reserved.sayN | word | open
   slot: h -n
+  shape: [word] PoS:h say:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:z|d|b|v answer:a|e|o|u ending:n
   note: `-n` on a say word has no reading yet, as on other closed families.
   reject: zazozon vowurol hwuvan.
 -->

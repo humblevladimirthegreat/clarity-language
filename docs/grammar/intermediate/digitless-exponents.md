@@ -185,12 +185,14 @@ row number.decimal | word | allowed
   accept: zogozelx g+1.5 vuzuvem.
 row number.reserved.wo | word | closed
   slot: body
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:ra|ru|ro|rua|ruo|rue digits:ba|do|ge|hu|za|vo|re|lu|na|mo|ya|ye|the* exponent:wo rest:…+
   decision: D-52
   advice: Open an exponent with `wa` or `wu` (`grawagel`).
   accept: zazozon grawagel vayebel.
   reject: zazozon grawogel vayebel.
 row number.reserved.we | word | closed
   slot: body
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marker:ra|ru|ro|rua|ruo|rue digits:ba|do|ge|hu|za|vo|re|lu|na|mo|ya|ye|the* exponent:we rest:…+
   decision: D-52
   advice: Open an exponent with `wa` or `wu` (`grawagel`).
   accept: zazozon grawagel vayebel.
