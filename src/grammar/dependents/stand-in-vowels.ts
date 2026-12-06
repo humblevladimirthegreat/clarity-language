@@ -109,7 +109,7 @@ export const grammar = {
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
     },
     // A `u` stand-in after a hinge: only `blurl` / `blurm`, and only after the so-that hinge (`ovam`, `oval`) or the if
-    // hinge (`ohem`), on any letter. Its site's code (`enforceHostedStandIn`, src/parse/enforce-structure.ts) still runs it.
+    // hinge (`ohem`), on any letter. Its site (`enforceHostedStandIn`, src/parse/enforce-structure.ts) runs this row.
     {
       id: "standInHostUndo",
       shape: "partner",

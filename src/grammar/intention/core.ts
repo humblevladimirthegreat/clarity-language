@@ -115,7 +115,7 @@ export const grammar = {
     // ---- reservation (§ Role-letter structure) ----
     {
       // WANT, PLAN or DECISION hosting a `/b/`, but a number offset on WANT or PLAN: the hosted `/b/`, or the amount after
-      // a `/b/` that is no number. Its site's code, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), still runs it.
+      // a `/b/` that is no number. Its site, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), runs this row.
       id: "intentionHost",
       shape: "partner",
       rejection: "intentionHost",

@@ -65,8 +65,8 @@ export const grammar = {
       reject: ["zahelan wohevem thomal vagamul.", "zahelan wohevem thomar vagamul."],
     },
     {
-      // The next word's reading is *ordinary* (a content word, not an overlay or a closed member). Its site's code,
-      // `enforceUnpicked` (src/parse/enforce-word.ts), still runs it, after the join route and `unpickedEnding`.
+      // The next word's reading is *ordinary* (a content word, not an overlay or a closed member). Its site,
+      // `enforceUnpicked` (src/parse/enforce-word.ts), runs this row after the join route and `unpickedEnding`.
       id: "unpickedContent",
       shape: "partner",
       rejection: "unpickedContent",
@@ -86,7 +86,7 @@ export const grammar = {
     // ---- offsets from now (dated-channel.md#counting-from-now, #now) ----
     {
       // MEMORY takes no `+` offset: the offset is the hosted `/b/`, or the amount after a `/b/` that is no number
-      // (`amount`); a zero body is unsigned (`sign`). Its site's code, `enforceChannelSign` (src/parse/enforce-structure.ts), still runs it.
+      // (`amount`); a zero body is unsigned (`sign`). Its site, `enforceChannelSign` (src/parse/enforce-structure.ts), runs this row.
       id: "channelOffsetSign",
       shape: "partner",
       rejection: "channelOffsetSign",
