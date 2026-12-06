@@ -1,14 +1,18 @@
 // No reservation row's `wordShape` matches a word that parses (after-the-tables.md#words): the failed-word pass lays
 // the shapes over a word only after the word grammar or the lexicon rejects it, so a shape that matches a valid word
 // would name a row for a word the grammar pages use. The words are the distinct words of the grammar pages' code
-// spans that the word grammar reads.
+// spans that the word grammar reads. A row with `wordShapeMiss` is laid only over a word that also misses the lexicon
+// (its reading is `unknown`, as `unknownWordsWith` reads it), so its shape may match a lexicon word.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { describe, it } from "node:test";
 
+import { withLexiconClosedRoots } from "../closed-roots.js";
 import { spanWords, walkAgebenSpans } from "../lint/ageben-docs.js";
 import { listMarkdown } from "../markdown-files.js";
+import { classify } from "../parse/classify.js";
+import { loadDefaultTables } from "../parse/index.js";
 import { parseWord } from "../parse/word.js";
 import { wordShapeMatches } from "../parse/word-shape.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
@@ -17,7 +21,14 @@ import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { GrammarFile, SlotTemplate } from "./types.js";
 
-type ShapeRow = { id: string; wordShape?: SlotTemplate };
+type ShapeRow = { id: string; wordShape?: SlotTemplate; wordShapeMiss?: true };
+
+const tables = loadDefaultTables();
+
+/** Whether a word that parses misses the lexicon: its classified reading is `unknown`, as the parse path reads it. */
+function missesLexicon(word: string): boolean {
+  return withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown");
+}
 
 /** Each distinct word of the pages' code spans, with the first page it is on. */
 function spanWordPages(pages: { page: string; markdown: string }[]): Map<string, string> {
@@ -45,11 +56,19 @@ function pageWords(pages: { page: string; markdown: string }[]): Map<string, str
   return words;
 }
 
-/** One line per word a row's shape matches: the word, its page and the row. */
+/**
+ * One line per word a row's shape matches: the word, its page and the row. A `wordShapeMiss` row's shape is laid
+ * only over a word that misses the lexicon.
+ */
 function shapeHits(words: Map<string, string>, rows: readonly ShapeRow[]): string[] {
-  const shaped = rows.filter((row) => row.wordShape);
+  const shaped = rows.filter((row) => row.wordShape && !row.wordShapeMiss);
+  const missOnly = rows.filter((row) => row.wordShape && row.wordShapeMiss);
   const hits: string[] = [];
-  for (const [word, page] of words) for (const id of wordShapeMatches(word, shaped)) hits.push(`\`${word}\` (${page}) parses, and the wordShape of ${id} matches it`);
+  for (const [word, page] of words) {
+    for (const id of wordShapeMatches(word, shaped)) hits.push(`\`${word}\` (${page}) parses, and the wordShape of ${id} matches it`);
+    const ids = wordShapeMatches(word, missOnly);
+    if (ids.length > 0 && missesLexicon(word)) for (const id of ids) hits.push(`\`${word}\` (${page}) parses and misses the lexicon, and the wordShape of ${id} matches it`);
+  }
   return hits;
 }
 
@@ -77,5 +96,23 @@ describe("word shapes against the grammar pages", () => {
       { name: "ending", spell: ["n"], min: 1, max: 1 },
     ] } satisfies SlotTemplate };
     assert.deepEqual(shapeHits(fixture, [row, { id: "fixture.none" }]), ["`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.shape matches it"]);
+  });
+
+  it("lays a wordShapeMiss row's shape only over a word that misses the lexicon", () => {
+    const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vanalul.`." }]);
+    assert.deepEqual([...fixture.keys()], ["zalazun", "vanalul"]);
+    // The shape matches both words; `zalazun` is a lexicon word, `vanalul` misses the lexicon.
+    const wordShape = { scope: "word", positions: [
+      { name: "PoS", slot: { letters: ["z", "v"] }, min: 1, max: 1 },
+      { name: "ROOT", root: true, min: 1, max: 1 },
+      { name: "ending", spell: ["n", "l"], min: 1, max: 1 },
+    ] } satisfies SlotTemplate;
+    assert.deepEqual(shapeHits(fixture, [{ id: "fixture.plain", wordShape }]), [
+      "`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it",
+      "`vanalul` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it",
+    ]);
+    assert.deepEqual(shapeHits(fixture, [{ id: "fixture.miss", wordShape, wordShapeMiss: true }]), [
+      "`vanalul` (docs/grammar/fixture.md) parses and misses the lexicon, and the wordShape of fixture.miss matches it",
+    ]);
   });
 });

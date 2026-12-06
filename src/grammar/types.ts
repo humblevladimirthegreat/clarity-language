@@ -77,6 +77,12 @@ export type RejectionStatus = {
    * rejection row's slot.
    */
   wordShape?: SlotTemplate;
+  /**
+   * The `wordShape` is laid only over a word that parses and misses the lexicon, never over a word the word grammar
+   * rejects or the words of a sentence error: the shape is also the letters of words that parse with another reading
+   * (a three-letter root's hook compound spells a five-letter root). Only with `wordShape`.
+   */
+  wordShapeMiss?: true;
 };
 
 // ---- word and construction rows (parser) ----

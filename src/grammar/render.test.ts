@@ -216,6 +216,18 @@ describe("grammar block render", () => {
           accept: [],
           reject: [],
         },
+        {
+          id: "miss.fixture",
+          shape: "word",
+          rejection: "blNoHost",
+          status: "open",
+          note: "no reading yet",
+          noSpelling: true,
+          wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: ["v"] }, min: 1, max: 1 }, { name: "ending", spell: ["l", "m"], min: 1, max: 1 }] },
+          wordShapeMiss: true,
+          accept: [],
+          reject: [],
+        },
       ],
       pairExceptions: [{ over: { anyOf: ["stance.may", "stance.channel"], seam: true }, under: "holder", rules: "data", cite: [{ anchor: "fixture.md#ends" }] }],
       memberEnglish: [{ set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" }],
@@ -224,7 +236,7 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks.map((b) => [b.anchor, b.rows]), [
       ["fixture.md#ends", 2],
       ["design-decisions.md#ruled-out", 1],
-      [NO_CITE, 1],
+      [NO_CITE, 2],
     ]);
     assert.deepEqual(blocks[0]!.lines, [
       BLOCK_START,
@@ -244,6 +256,10 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks[2]!.lines.slice(2, -1), [
       "row open.fixture | word | open | rejects blNoHost",
       "  shape: [word] NUM:body(markers ru, groups ..0, exponent sign - value 3..) seam:x",
+      "  note: no reading yet",
+      "  no spelling: the rule rejects a shape, so the row has no witness",
+      "row miss.fixture | word | open | rejects blNoHost",
+      "  shape: [word, lexicon miss] PoS:v ending:l|m",
       "  note: no reading yet",
       "  no spelling: the rule rejects a shape, so the row has no witness",
     ]);

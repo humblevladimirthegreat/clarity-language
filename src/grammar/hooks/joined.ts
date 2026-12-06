@@ -24,6 +24,26 @@ export const grammar = {
         { anchor: "hook-compounds.md#hook-compounds", quote: "`anal` *book* has a three-letter root, so *from a book* is always the two words, `ul banal`." },
       ],
       advice: "A three-letter root takes the free hook as its own word (`ul banal`).",
+      // The letters also spell a five-letter root and its ending (`vanalul` is v + analu + l), so the shape is laid
+      // only over a word that misses the lexicon.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "x", "th", "y"] }, min: 1, max: 1 },
+          { name: "V", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "onset", spell: ["h", "w", "d", "y", "b", "g", "z", "m", "n", "v", "l", "r"], min: 1, max: 1 },
+          { name: "V", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "ending", spell: ["l", "m"], min: 1, max: 1 },
+          {
+            name: "HOOK",
+            spell: ["ael", "aem", "aol", "aom", "oel", "oem", "ual", "uam", "uel", "uem", "uol", "uom", "al", "am", "el", "em", "ol", "om", "ul", "um"],
+            min: 1,
+            max: 1,
+          },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
+      wordShapeMiss: true,
       noWord: true,
       accept: ["zazozon dezahol vowurolul."],
       reject: ["zazozon vanalul."],

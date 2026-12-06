@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
 import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
-import { wordShapeCoverage } from "./check-word-shape.js";
+import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { grammar as holder } from "./knowing/holder.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, SlotTemplate, TranslationRow } from "./types.js";
 
@@ -245,6 +245,25 @@ describe("grammar row statuses", () => {
     assert.deepEqual(check({ ...base, wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: [] }, min: 1, max: 1 }] } }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`), [
       "sentenceEndMark field: wordShape PoS slot letters names no letter; omit the slot",
     ]);
+    // wordShapeMiss says where a wordShape is laid, so it comes with one.
+    const miss = (fields: { wordShape?: SlotTemplate; wordShapeMiss: true }) =>
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, ...fields }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
+    assert.deepEqual(miss({ wordShape: shape, wordShapeMiss: true }), []);
+    assert.deepEqual(miss({ wordShapeMiss: true }), ["field: wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one"]);
+  });
+
+  it("lays another row's wordShapeMiss shape only over a word that misses the lexicon", () => {
+    const zWord: SlotTemplate = { scope: "word", positions: [{ name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, { name: "rest", rest: true, min: 1, max: 1 }] };
+    const own = { id: "own", wordShape: zWord, reject: ["zazozon zelezel."] };
+    const missRow = { id: "miss", wordShape: zWord, wordShapeMiss: true as const, reject: [] };
+    const run = (missesLexicon?: (word: string) => boolean): string[] => {
+      const found: string[] = [];
+      checkShapeWitnesses(own, [own, missRow], (message) => found.push(message), missesLexicon);
+      return found;
+    };
+    assert.equal(run().length, 2);
+    assert.deepEqual(run(() => false), []);
+    assert.deepEqual(run((word) => word === "zelezel"), ["`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss"]);
   });
 
   it("holds each plain reject of a shaped row to its own shape and to no other row's", () => {

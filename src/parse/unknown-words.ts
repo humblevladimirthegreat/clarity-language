@@ -47,7 +47,7 @@ export function unknownWordsWith(result: unknown, tables: ClassifyTables): Unkno
     }
     if (typeof word.raw === "string" && word.reading === "unknown" && !seen.has(word.raw)) {
       seen.add(word.raw);
-      const shape = wordShapeHit(word.raw);
+      const shape = wordShapeHit(word.raw, { miss: true });
       found.push({
         raw: word.raw,
         maybeCompound: (word.potentialCompounds ?? []).map((c) => `${c.left}+${c.join}+${c.right}`),

@@ -18,8 +18,8 @@ export type WordShapeHit = {
   site?: string;
 };
 
-/** A row with a shape: its hit fields and the `word` template. */
-export type WordShapeRow = WordShapeHit & { wordShape: SlotTemplate };
+/** A row with a shape: its hit fields, the `word` template, and `wordShapeMiss` when it is laid over a lexicon miss only. */
+export type WordShapeRow = WordShapeHit & { wordShape: SlotTemplate; wordShapeMiss?: true };
 
 /** The rows with a `wordShape`, in file order: each file's word rules, then its construction rows (expanded). */
 export function wordShapeRowsOf(files: readonly GrammarFile[]): WordShapeRow[] {
@@ -27,9 +27,9 @@ export function wordShapeRowsOf(files: readonly GrammarFile[]): WordShapeRow[] {
   for (const file of expandFiles(files)) {
     for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
       if (!row.wordShape) continue;
-      const { id, status, note, decision, advice, wordShape } = row;
+      const { id, status, note, decision, advice, wordShape, wordShapeMiss } = row;
       const site = citesOf(row.cite)[0]?.anchor ?? row.site;
-      rows.push({ id, wordShape, ...hitFields({ status, note, decision, advice, site }) });
+      rows.push({ id, wordShape, ...(wordShapeMiss && { wordShapeMiss }), ...hitFields({ status, note, decision, advice, site }) });
     }
   }
   return rows;
@@ -54,9 +54,13 @@ export function withWordShapeRows<T>(rows: readonly WordShapeRow[], run: () => T
   }
 }
 
-/** The first row, in file order, whose shape lays over `text`; undefined when none does. */
-export function wordShapeHit(text: string): WordShapeHit | undefined {
-  const row = shapeRows().find((candidate) => wordShapeMatches(text, [candidate]).length > 0);
+/**
+ * The first row, in file order, whose shape lays over `text`; undefined when none does. A row with `wordShapeMiss`
+ * is laid only when the caller says the word parses and misses the lexicon (`{ miss: true }`); a word error or a
+ * sentence error's words never see it.
+ */
+export function wordShapeHit(text: string, options: { miss?: boolean } = {}): WordShapeHit | undefined {
+  const row = shapeRows().find((candidate) => (options.miss || !candidate.wordShapeMiss) && wordShapeMatches(text, [candidate]).length > 0);
   if (!row) return undefined;
   const { id, status, note, decision, advice, site } = row;
   return { id, ...hitFields({ status, note, decision, advice, site }) };

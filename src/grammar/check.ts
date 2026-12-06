@@ -15,7 +15,9 @@
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
  */
-import type { ClassifyTables } from "../parse/classify.js";
+import { type ClassifyTables, classify } from "../parse/classify.js";
+import { withLexiconClosedRoots } from "../closed-roots.js";
+import { parseWord } from "../parse/word.js";
 import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { allTokens } from "../parse/tokens.js";
@@ -54,7 +56,7 @@ import {
   type TranslationRow,
   type WordRule,
 } from "./types.js";
-import { checkBody, checkShapeWitnesses, checkWordShape, wordShapeOk } from "./check-word-shape.js";
+import { checkBody, checkShapeFields, checkShapeWitnesses, wordShapeOk } from "./check-word-shape.js";
 
 export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
@@ -110,14 +112,14 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkWitnesses(r, r.rejection, deps.tables, accepted, shaped, add);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
-      if (r.wordShape) checkWordShape(r.wordShape, (message) => add(r.id, "field", message));
+      checkShapeFields(r, (message) => add(r.id, "field", message));
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
       checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
-      if (r.wordShape) checkWordShape(r.wordShape, (message) => add(r.id, "field", message));
+      checkShapeFields(r, (message) => add(r.id, "field", message));
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
@@ -610,7 +612,16 @@ function checkWitnesses(
       add(row.id, "reject", `\`${text}\` fails with ${got}, not ${expected}: ${firstLine(error)}`);
     }
   }
-  if (shaped.includes(row)) checkShapeWitnesses(row, shaped, (message) => add(row.id, "reject", message));
+  if (shaped.includes(row)) checkShapeWitnesses(row, shaped, (message) => add(row.id, "reject", message), (word) => missesLexicon(word, tables));
+}
+
+/** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. */
+function missesLexicon(word: string, tables: ClassifyTables): boolean {
+  try {
+    return withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown");
+  } catch {
+    return false;
+  }
 }
 
 function rejectOf(reject: Reject, rejection: string | undefined): { text: string; expected: string | undefined } {

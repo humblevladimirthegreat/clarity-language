@@ -332,7 +332,8 @@ function rowLines(row: ConstructionRow): string[] {
   fact("slot", row.slots?.map(slotString).join(" ; "));
   fact("partner", row.partner && partnerString(row.partner));
   fact("template", row.placement && templateString(row.placement));
-  fact("shape", row.wordShape && templateString(row.wordShape));
+  // A shape laid only over a lexicon miss says so after its scope: `[word, lexicon miss]`.
+  fact("shape", row.wordShape && (row.wordShapeMiss ? templateString(row.wordShape).replace(/^\[word\]/, "[word, lexicon miss]") : templateString(row.wordShape)));
   fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));

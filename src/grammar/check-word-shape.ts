@@ -73,8 +73,14 @@ export function checkWordShape(shape: SlotTemplate, field: (message: string) => 
   for (const item of shape.positions) walkItem(item, "wordShape", field);
 }
 
+/** A row's shape fields: its `wordShape` passes {@link checkWordShape}, and `wordShapeMiss` comes only with a `wordShape`. */
+export function checkShapeFields(row: { wordShape?: SlotTemplate; wordShapeMiss?: true }, field: (message: string) => void): void {
+  if (row.wordShape) checkWordShape(row.wordShape, field);
+  else if (row.wordShapeMiss) field("wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one");
+}
+
 /** A row as the witness check reads it: its id, its shape, its rejects, and whether it gives no word. */
-export type ShapedRow = { id: string; wordShape?: SlotTemplate; reject: readonly Reject[]; noWord?: true };
+export type ShapedRow = { id: string; wordShape?: SlotTemplate; wordShapeMiss?: true; reject: readonly Reject[]; noWord?: true };
 
 /** The words of a reject, each peeled of its punctuation ({@link peelWordChunk}). */
 export function rejectWords(text: string): string[] {
@@ -86,18 +92,29 @@ export function rejectWords(text: string): string[] {
  * and no word of it matches the shape of another row of `shaped` (the rows the check was given that have a
  * `wordShape`, each passing {@link checkWordShape}). Only shapes are compared, never rejects: a word two rows both
  * reject fails here only when both rows' shapes match it, since the failed-word pass would then report both rows.
+ * Another row's `wordShapeMiss` shape is laid only over a word that `missesLexicon` says parses and misses the lexicon,
+ * as the pass lays it (with no `missesLexicon`, over every word).
  */
-export function checkShapeWitnesses(row: ShapedRow, shaped: readonly ShapedRow[], add: (message: string) => void): void {
+export function checkShapeWitnesses(
+  row: ShapedRow,
+  shaped: readonly ShapedRow[],
+  add: (message: string) => void,
+  missesLexicon?: (word: string) => boolean,
+): void {
   const shape = row.wordShape;
   if (!shape) return;
-  const others = shaped.filter((other) => other !== row);
+  const others = shaped.filter((other) => other !== row && !(missesLexicon && other.wordShapeMiss));
+  const missOthers = missesLexicon ? shaped.filter((other) => other !== row && other.wordShapeMiss) : [];
   for (const reject of row.reject) {
     if (typeof reject !== "string") continue;
     const words = rejectWords(reject);
     try {
       if (!words.some((word) => matchWordTemplate(shape, word))) add(`\`${reject}\`: no word of it matches the row's own wordShape`);
       for (const word of words) {
-        for (const id of wordShapeMatches(word, others)) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
+        const ids = wordShapeMatches(word, others);
+        const missIds = wordShapeMatches(word, missOthers);
+        if (missIds.length > 0 && missesLexicon?.(word)) ids.push(...missIds);
+        for (const id of ids) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
       }
     } catch (error) {
       // A shape `checkWordShape` passes and the matcher cannot read (a position with two parts, an `except`).

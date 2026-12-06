@@ -207,7 +207,7 @@ export function inspectErrorFrom(error: unknown): InspectError {
 
 export function glossFor(word: LexWord, tables?: ClassifyTables): string {
   if (word.reading === "unknown" && !word.overlay) {
-    const shape = wordShapeHit(word.raw);
+    const shape = wordShapeHit(word.raw, { miss: true });
     if (word.potentialCompounds?.length) {
       return withShape(`unknown root (maybe ${word.potentialCompounds.map((c) => c.gloss).join(" / ")})`, shape);
     }

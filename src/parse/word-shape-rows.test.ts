@@ -117,6 +117,20 @@ describe("attaching the hit where a word fails", () => {
     assert.equal(found[0]?.shape?.id, "fixture.threeLetterRoot");
     assert.equal(found[0]?.shape?.advice, "Write a longer root.");
   });
+  it("a wordShapeMiss row is laid over a lexicon miss only", () => {
+    const flagged: WordShapeRow[] = [{ id: "fixture.missOnly", status: "closed", decision: "D-1", wordShape: THREE_LETTER_ROOT, wordShapeMiss: true }];
+    const result = parseWithTables("vanalul.", tables);
+    const found = withWordShapeRows(flagged, () => unknownWordsWith(result, tables));
+    assert.equal(found[0]?.shape?.id, "fixture.missOnly");
+    assert.equal("wordShapeMiss" in found[0]!.shape!, false);
+    withWordShapeRows(flagged, () => {
+      assert.equal(wordShapeHit("vanalul", { miss: true })?.id, "fixture.missOnly");
+      assert.equal(wordShapeHit("vanalul"), undefined);
+    });
+    const error = thrown(() => withWordShapeRows(flagged, () => parseWithTables("vanaaal.", tables)));
+    assert.ok(error instanceof WordParseError);
+    assert.equal(error.shape, undefined);
+  });
   it("a SentenceParseError with no rejection id gains the row of its first shaped word", () => {
     const bare = thrown(() => withWordShapeRows([], () => parseWithTables("zazozon wan vowurol.", tables)));
     assert.ok(bare instanceof SentenceParseError);
