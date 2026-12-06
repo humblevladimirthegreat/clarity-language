@@ -15,7 +15,7 @@ import { throughAntecedent, type ListTerm } from "./steps.js";
 import { readingParts, type Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { answerable, claimTerms, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
-import { hookJobs } from "./translate-rows.js";
+import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
@@ -176,7 +176,8 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
     const had = tr.witnesses.get(to.id);
     const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0, out };
     const { text: t, claim } = negative ? tr.substituted(to.claim, negative, negative.members[0]!, ctx) : { text: tr.claim(to.claim, ctx), claim: to.claim };
-    tr.rule(ctx, sign > 0 ? t : `neg(${t})`, []);
+    // Row 34's rule for the verdict's sign.
+    for (const r of filledRules(34, { when: sign > 0 ? "positive" : "negative", values: { T: t } })) tr.rule(ctx, r.head, r.body, r.kind);
     poolClaim(tr, reading, t, claim, sign);
     const lines = tr.witnesses.get(to.id);
     if (!had && lines) {
@@ -186,7 +187,9 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
   }
   const prior = talk.therefore ? tr.plainTerms.get(talk.therefore) : undefined;
   const next = tr.plainTerms.get(reading.id);
-  if (prior && next) tr.rule({ reading, id: str(reading.id), subst: new Map(), asserted: true, out }, `cause(${prior},${next})`, []);
+  if (!prior || !next) return;
+  const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: true, out };
+  for (const r of filledRules(33, { values: { Prior: prior, Next: next } })) tr.rule(ctx, r.head, r.body, r.kind);
 }
 
 /**
@@ -295,5 +298,8 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
  */
 export function thenRules(tr: Translator, members: readonly Reading[], ctx: Ctx, gone: ReadonlySet<ReadingId> = new Set()): void {
   const terms = members.map((m) => (gone.has(m.id) ? undefined : tr.claim(m.claim, { ...ctx, reading: m })));
-  for (let i = 1; i < terms.length; i++) if (terms[i - 1] && terms[i]) tr.rule(ctx, `then(${terms[i - 1]},${terms[i]})`, []);
+  for (let i = 1; i < terms.length; i++) {
+    const [e1, e2] = [terms[i - 1], terms[i]];
+    if (e1 && e2) for (const r of filledRules(50, { values: { E1: e1, E2: e2 } })) tr.rule(ctx, r.head, r.body, r.kind);
+  }
 }
