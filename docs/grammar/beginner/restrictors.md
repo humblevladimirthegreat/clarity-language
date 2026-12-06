@@ -37,8 +37,8 @@ family occasion | seat body | order text | forms lexReading:restrictor/clause, l
   boundary: outerFrames
 row word.reading.restrictor | word | allowed
   reads: frame:occasion | family occasion | reach clause | key lexReading:restrictor
-  solve: fn Translator.body
-  solve: fn Translator.body
+  solve: fn Translator.body | [hual] holds(T) :- on(Id). [hualMark] always(T) :- on(Id). [hal] holds(neg(T)) :- on(Id). [halMark] never(T) :- on(Id). [huam] { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). [huam] holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id). [hualMay] { holds(T) } :- on(Id). [hualMay] holds(may(T)) :- on(Id). [hualMay] always(may(T)) :- on(Id). [hualMay] clash(always(may(T))) :- never(T), on(Id). [hualMay] clash(always(may(T))) :- never(P), fits(P, T), on(Id).
+  solve: fn Translator.body | [hualMark] always(T) :- on(Id). [halMark] never(T) :- on(Id).
   also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w
   accept: zazozon vowurol herulal hal.
 row restrictor.onlyWhen | word | allowed

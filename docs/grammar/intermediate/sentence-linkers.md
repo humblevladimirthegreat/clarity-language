@@ -172,7 +172,7 @@ row sentence.bodyClause.Linker | placement | allowed
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
-  solve: fn talkRules
+  solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
   also cites: speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
 -->

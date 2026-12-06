@@ -34,8 +34,8 @@ form thohem / gohem = if | no job | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
   slot: th root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
-  solve: fn hinge
-  solve: fn hinge
+  solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
+  solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
   also cites: causation.md#if, causation.md#if
   accept: zazozon vowurol thohem blerulal.
 row overlay.ohem.g | word | allowed
@@ -134,7 +134,7 @@ form thewum = iff | no job | set overlay.clauseHinge
 row overlay.ebem.th | word | allowed
   slot: th root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
-  solve: fn hinge
+  solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   accept: zazozon vowurol thebem blerulal.
 row overlay.ebem.g | word | allowed
   slot: g root ebem {overlay.clauseHinge}
@@ -144,7 +144,7 @@ row overlay.ebem.g | word | allowed
 row overlay.ewum.th | word | allowed
   slot: th root ewum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
-  solve: fn hinge
+  solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   accept: zazozon vowurol thewum blerulal.
 -->
 

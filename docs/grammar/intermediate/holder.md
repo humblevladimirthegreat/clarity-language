@@ -37,7 +37,7 @@ row word.xFamily.holder | word | allowed
   prefer: slot afterRoles | implied when absent: carried
   predicate: orderPair (kept as code)
   solve: takes xFamily:holder, carry:holder | holds(view(H, T)) :- on(Id). % trace Id
-  solve: fn wrapOf
+  solve: fn wrapOf | via(Id, Channel) :- on(Id).
   also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   reject: theyomeyenx zalazun vudurul.
