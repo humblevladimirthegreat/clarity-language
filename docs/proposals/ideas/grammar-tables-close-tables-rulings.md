@@ -1,7 +1,7 @@
 # Rulings for the close, the tables
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-close-tables.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-close-rulings.md` does for the part before it. None is settled.
-**Related:** the plan's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-close-tables/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-close-tables`; the **Differences** of `D1.md`, `F3.md` and `R5.md`), `grammar-tables-later-batches.md` (*Left by the close, part two*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), [interpreter](../../meta/interpreter.md), `src/grammar/numbers/roles.ts`, `src/grammar/knowing/channels.ts`, `src/grammar/numeric-prefixes.ts`.
+**Related:** the plan's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-close-tables/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-close-tables`; the **Differences** of `D1.md`, `F3.md` and `R5.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), [interpreter](../../meta/interpreter.md), `src/grammar/numbers/roles.ts`, `src/grammar/knowing/channels.ts`, `src/grammar/numeric-prefixes.ts`.
 
 ## Problem
 

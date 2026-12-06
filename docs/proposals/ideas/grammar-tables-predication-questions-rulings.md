@@ -1,7 +1,7 @@
 # Rulings for predication, questions and fill-ask
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-predication-questions.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-compounds-pronouns-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-predication-questions/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-predication-questions`; the **Differences** of `S1.md` to `S3.md`, `R1.md` to `R5.md`, `E1.md`, `E2.md` and `E4.md`), `grammar-tables-later-batches.md` (*Left by the predication, questions and fill-ask batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/predication/`, `src/grammar/questions/`, `src/grammar/fill-ask.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-predication-questions/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-predication-questions`; the **Differences** of `S1.md` to `S3.md`, `R1.md` to `R5.md`, `E1.md`, `E2.md` and `E4.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/predication/`, `src/grammar/questions/`, `src/grammar/fill-ask.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
 

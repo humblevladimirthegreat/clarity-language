@@ -1,7 +1,7 @@
 # Rulings for the word endings and the clause
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-clause.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-first-leftovers-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-clause/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-clause`; the **Differences** of `S1.md`, `S2.md`, `S3.md`, `R1.md`, `R2.md`, `R3.md`), `grammar-tables-later-batches.md` (*Left by the word endings and clause batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/endings.ts`, `src/grammar/clause/core.ts`, `src/grammar/clause/modifiers.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-clause/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-clause`; the **Differences** of `S1.md`, `S2.md`, `S3.md`, `R1.md`, `R2.md`, `R3.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/endings.ts`, `src/grammar/clause/core.ts`, `src/grammar/clause/modifiers.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
 

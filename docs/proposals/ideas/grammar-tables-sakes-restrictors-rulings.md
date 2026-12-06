@@ -1,7 +1,7 @@
 # Rulings for sakes and restrictors
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-sakes-restrictors.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-spans-causation-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-sakes-restrictors/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-sakes-restrictors`; the **Differences** of `S1.md` to `S3.md`, `R1.md` to `R5.md`, `E1.md`, `E2.md`), `grammar-tables-later-batches.md` (*Left by the sakes and restrictors batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/sakes/`, `src/grammar/restrictors/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-sakes-restrictors/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-sakes-restrictors`; the **Differences** of `S1.md` to `S3.md`, `R1.md` to `R5.md`, `E1.md`, `E2.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/sakes/`, `src/grammar/restrictors/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
 

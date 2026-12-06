@@ -1,7 +1,7 @@
 # Rulings for the comparatives and relations
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-comparatives-relations.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-numbers-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-comparatives-relations/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-comparatives-relations`; the **Differences** of `S2.md`, `S3.md` and `S4.md`, which `R3.md`, `R5.md` and `R6.md` carry), `grammar-tables-later-batches.md` (*Left by the comparatives and relations batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/comparatives/`, `src/grammar/relations/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-comparatives-relations/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-comparatives-relations`; the **Differences** of `S2.md`, `S3.md` and `S4.md`, which `R3.md`, `R5.md` and `R6.md` carry), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/comparatives/`, `src/grammar/relations/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
 

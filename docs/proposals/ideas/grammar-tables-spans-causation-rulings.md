@@ -1,7 +1,7 @@
 # Rulings for spans and causation
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-spans-causation.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-predication-questions-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-spans-causation/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-spans-causation`; the **Differences** of `S1.md` to `S3.md`, `R1.md` to `R5.md`, `F1.md`, `E1.md` to `E4.md`), `grammar-tables-later-batches.md` (*Left by the spans and causation batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/spans/`, `src/grammar/causation/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-spans-causation/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-spans-causation`; the **Differences** of `S1.md` to `S3.md`, `R1.md` to `R5.md`, `F1.md`, `E1.md` to `E4.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/spans/`, `src/grammar/causation/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
 

@@ -1,7 +1,7 @@
 # Rulings for the roles and intention
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-roles-intention.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-comparatives-relations-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-roles-intention/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-roles-intention`; the **Differences** of `S1.md` to `S4.md`, which `R1.md` to `R4.md` carry), `grammar-tables-later-batches.md` (*Left by the roles and intention batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/roles/`, `src/grammar/intention/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design decisions](../../meta/design-decisions.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-roles-intention/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-roles-intention`; the **Differences** of `S1.md` to `S4.md`, which `R1.md` to `R4.md` carry), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/roles/`, `src/grammar/intention/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design decisions](../../meta/design-decisions.md).
 
 ## Problem
 
