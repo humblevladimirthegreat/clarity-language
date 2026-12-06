@@ -550,7 +550,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("refuses a body field the parser cannot read", () => {
-    assert.throws(() => readAfterRow(slotRow({ body: { exponent: "-" } as never }), { word: parseWord("throl") as never }, tables), /cannot read number body field exponent/);
+    assert.throws(() => readAfterRow(slotRow({ body: { mantissa: 2 } as never }), { word: parseWord("throl") as never }, tables), /cannot read number body field mantissa/);
   });
 
   it("reads the plural -x (Slot.plural), each way", () => {
