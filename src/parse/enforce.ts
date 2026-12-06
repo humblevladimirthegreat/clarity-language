@@ -206,7 +206,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
  * the hook takes none: after a point-back `-r` or a discourse hook it is the clause's own (`zazozon vowurol er veruvol.`).
  */
-function enforceOnePerRole(units: Unit[]): void {
+export function enforceOnePerRole(units: Unit[]): void {
   const filled = new Map<string, Unit>();
   units.forEach((unit, i) => {
     const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
@@ -344,7 +344,7 @@ function raiseFailure(ids: readonly string[], tokens: IToken[], at: number): voi
  * A word with no role letter fills no slot, so it stands only as a whole sentence of one phrase: the citation and what
  * describes it (questions.md#fill-ask). More than one bare phrase, or a bare word among lettered ones, has no reading.
  */
-function enforceCitationSentences(tokens: IToken[]): void {
+export function enforceCitationSentences(tokens: IToken[]): void {
   const describing = [G, W, HostedB, Tone];
   let start = 0;
   for (let end = 0; end <= tokens.length; end += 1) {

@@ -202,7 +202,7 @@ const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.
 
 const TONE = "tone-marks.md#showing-your-tone";
 
-function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
+export function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
   // A holder and the stance, NOTIONAL or intention its seam sits on: fixed by word shape.
   if (a.word === b.word && !a.tone && !b.tone && (a.holderHost || b.holderHost)) {
     const [holder, host] = a.family === "holder" ? [a, b] : [b, a];

@@ -303,7 +303,7 @@ describe("enforce-rows: the unit positions", () => {
     slots: [{ unit: ["linker"] }],
     atOnly: { sentenceStart: { when: { side: "after", need: "forbidden", adjacent: false, slot: {} } } },
   } as unknown as ConstructionRow;
-  // `choiceJoinOpens` as R7 restates it: `xen` / `xaen` opening a sentence (`isChoiceSequenceJoin`).
+  // `choiceJoinOpens` as R7 restates it: `xen` / `xaen` opening a sentence: a join's series `e` or `ae` with ending `-n`.
   const choiceJoinOpens = {
     ...base,
     id: "choiceJoinOpens",

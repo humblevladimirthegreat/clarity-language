@@ -33,7 +33,7 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
  * Role pointers (pronouns.md#role-pointers): nouns only, never their own slot, never unbound; the new-one and share
  * endings have their own limits.
  */
-function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
+export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
   const word = bind.pronoun;
   // The letters a pointer fills: the row `pointerSlot` (pronouns/pointers.ts).
   enforceWordRow("pointerSlot", word, tables, bind);

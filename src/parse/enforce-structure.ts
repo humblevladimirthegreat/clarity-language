@@ -52,7 +52,7 @@ function isRespectively(word: LexWord): boolean {
 }
 
 /** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
-function enforceRespectively(units: Unit[]): void {
+export function enforceRespectively(units: Unit[]): void {
   const lists: { length: number; marker?: string; raw: string }[] = [];
   for (const part of joinParts(units)) {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
@@ -87,7 +87,7 @@ function isRankPlace(word: LexWord): boolean {
  * (row `pluralKindAfterUniversal`); `rankJoinNumberManner` as code, which no slot states; then a shared `/ɡ/`'s first
  * modifier, with the join before it (row `tieDegree`: a tie has no gap to size, comparatives.md#equatives).
  */
-function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables: ClassifyTables): void {
+export function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables: ClassifyTables): void {
   const s = series(join);
   if (!s) return;
   for (const item of shared) {
@@ -104,7 +104,7 @@ function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables:
  * The kind itself (`zuan` + the kind on shared `/ɡ/`) is one individual, so in a clause it is the subject of, its verb
  * and its adjectives (the predicate `/ɡ/` words) take no collective `-x` (universals-domains.md#kind-reference).
  */
-function enforceKindSingular(clause: Clause): void {
+export function enforceKindSingular(clause: Clause): void {
   const subject = clause.units.find((unit) => unit.kind === "np" && unit.coord.level === "z");
   if (subject?.kind !== "np" || subject.coord.parts.length !== 1 || !isKindReference(subject.coord.parts[0]!)) return;
   const kind = `${subject.coord.parts[0]!.join!.raw} ${subject.coord.parts[0]!.shared[0]!.word.raw}`;
@@ -115,7 +115,7 @@ function enforceKindSingular(clause: Clause): void {
   }
 }
 
-function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables: ClassifyTables): void {
+export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables: ClassifyTables): void {
   const hosted = unit.hosted!;
   const host = unit.word;
   const bound = hosted.grounds ?? hosted.bound;
@@ -221,7 +221,7 @@ export function enforceOffsets(units: Unit[], directive: boolean, tables: Classi
 }
 
 /** A rank fence's bar: one value-setting stance, ranked against one item (bars.md#bars). */
-function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
+export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
   for (const part of coord.parts) {
     const bars = part.items.flatMap((item) => (item.kind === "bar" ? [item.bar] : []));
     if (bars.length === 0) continue;
@@ -243,7 +243,7 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
 }
 
 /** Whose say: a `bl-` word names someone over the act (`v`), or, under pair reach, the one party a participant's say is toward (permission-consent.md#say-words). */
-function enforceSayHost(unit: HUnit): void {
+export function enforceSayHost(unit: HUnit): void {
   const family = unit.word.family;
   if (family.kind !== "say") return;
   const bound = unit.hosted?.bound;
@@ -366,7 +366,7 @@ function bPhraseHead(next: Unit | undefined): LexWord | undefined {
  * The sentence after a stand-in names an event or a thing: stance words alone fill no slot, except a lone
  * sake word, which is a whole sentence about the speaker (dependents.md#dependent-clauses, how-you-feel.md#feeling-no-object).
  */
-function enforceDependentContent(clause: Clause): void {
+export function enforceDependentContent(clause: Clause): void {
   const dependent = clause.dependent;
   if (!dependent) return;
   // A noun stand-in (`zarl`) runs on into same-role nouns after it, which belong to the next sentence.
@@ -395,7 +395,7 @@ function beforeVerb(units: Unit[], at: number): boolean {
   return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
 }
 
-function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
+export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
   enforceRespectively(units);

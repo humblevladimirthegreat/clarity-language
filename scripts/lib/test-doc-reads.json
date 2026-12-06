@@ -1367,6 +1367,10 @@
     "hash": "961d185ef30c",
     "reads": []
   },
+  "src/interpret/predicate-fns.test.ts": {
+    "hash": "d2754948c59a",
+    "reads": []
+  },
   "src/interpret/read-carried.test.ts": {
     "hash": "5951739a52c7",
     "reads": [

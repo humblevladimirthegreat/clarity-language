@@ -40,11 +40,6 @@ export function isSequenceLinker(word: LexWord): boolean {
   return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === "n" && (word.family.series === "a" || word.family.series === "u");
 }
 
-/** A sequence join that offers a choice (`xen`, `xaen`), which cannot open a sentence (sentence-linkers.md#continue-x). */
-export function isChoiceSequenceJoin(word: LexWord): boolean {
-  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === "n" && (word.family.series === "e" || word.family.series === "ae");
-}
-
 /** What a `/x/` content word does to the topic (topic.md#topic); `none` for the other published linkers. */
 export type TopicEffect = "introduce" | "return" | "clear" | "none";
 

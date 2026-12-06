@@ -377,7 +377,7 @@ function isExistenceVerb(word: LexWord): boolean {
 const STAKE_URGES = new Set(["a", "ae", "ue"]);
 
 /** A `bl-` after a feeling word: the urge's landmark, or whose stake when the urge has no landmark. */
-function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<string>): void {
+export function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<string>): void {
   if (!hosted) return;
   for (const { family } of words) {
     if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) continue;

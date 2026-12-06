@@ -367,7 +367,7 @@ const isCountMarker = (m: NumberMarker) => m === "+" || m === "ra" || isMinus(m)
  * such groups each one after the first has three digits; `g+1,5` reads as a decimal comma (*1.5* is `g+1.5`).
  * A rank's comma (a place within a place) and a code's fields are not counts (digitless-exponents.md#group-separator).
  */
-function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
+export function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
   if (!isCountMarker(stem.marker)) return;
   stem.groups.forEach((group, i) => {
     const prev = stem.groups[i - 1];

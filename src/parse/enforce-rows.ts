@@ -19,7 +19,7 @@ import { checkSlot, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
 
 /** The named predicates, by the id a row's `predicate` gives. */
-const PREDICATES: Record<string, WordPredicate> = {
+export const PREDICATES: Record<string, WordPredicate> = {
   // Host + seam + `w`: where the seam sits depends on a lexicon lookup of each cut of the root (holder.md#naming-a-holder).
   isHolderSeamW,
   // A seam on a `/th/` overlay that is no holder host: the same lookup, on the hosts the classifier did not take.
@@ -696,7 +696,7 @@ const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boo
 };
 
 /** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */
-const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
+export const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
   // An in-clause hook after a stand-in clause (`xual ul …`) hooks the clause after it (joins.md#clause-joins).
   enforceSameRole: (sides) => !sides.afterClauseJoin,
 };
@@ -774,7 +774,7 @@ type UnitsPredicate = (units: readonly Unit[]) => boolean;
  * Some unit, at any depth, is a binder: an `/h/` word or a join (a clause join, a `/ɡ/` join, a joined `/v/` or noun
  * part, or an island inside a noun part that has one). No field says *at any depth* or names a binder.
  */
-function islandHasBinder(units: readonly Unit[]): boolean {
+export function islandHasBinder(units: readonly Unit[]): boolean {
   return units.some((unit) => {
     if (unit.kind === "h" || unit.kind === "clauseCoord") return true;
     if (unit.kind === "island") return islandHasBinder(unit.island.units);

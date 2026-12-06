@@ -143,7 +143,7 @@ export function headTerm(word: LexWord, here: Here, clause: Clause): Term {
   return term;
 }
 
-function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
+export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   const family = word.family;
   const ctx = here.ctx;
   if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word) };
