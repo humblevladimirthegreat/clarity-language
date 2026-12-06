@@ -18,7 +18,7 @@ const PAGE = "thanks-and-sorry.md";
 const ON_PAGE = join(REPO_ROOT, "docs", "grammar", "beginner", PAGE);
 const OTHER = join(REPO_ROOT, "docs", "grammar", "beginner", "feelings.md");
 const CODE = join(REPO_ROOT, "src", "game", "x.ts");
-const PROPOSAL = join(REPO_ROOT, IDEAS_DIR, "x.md");
+const IDEA = join(REPO_ROOT, IDEAS_DIR, "x.md");
 const PLANS = [join(REPO_ROOT, PLANS_ACTIVE_DIR, "x.md"), join(REPO_ROOT, PLANS_ROOT, "active", "x.md")];
 
 const OTHER_TEXT = [
@@ -46,10 +46,10 @@ describe("findReferences", () => {
     assert.equal(findReferences(text, OTHER, PAGE, "thanks-sorry").length, 0);
   });
 
-  it("finds bare page.md#id refs in code, but not in proposals or plans", () => {
+  it("finds bare page.md#id refs in code, but not in backlog files or plans", () => {
     const text = 'source: "thanks-and-sorry.md#thanks-sorry",';
     assert.equal(findReferences(text, CODE, PAGE, "thanks-sorry")[0]!.linkTexts.length, 0);
-    assert.equal(findReferences(text, PROPOSAL, PAGE, "thanks-sorry").length, 0);
+    assert.equal(findReferences(text, IDEA, PAGE, "thanks-sorry").length, 0);
     for (const plan of PLANS) assert.equal(findReferences(text, plan, PAGE, "thanks-sorry").length, 0);
   });
 });
@@ -225,9 +225,9 @@ describe("findPageReferences", () => {
     );
   });
 
-  it("skips bare refs in proposals and longer names", () => {
-    assert.equal(findPageReferences("feelings.md#urge", PROPOSAL, "feelings.md").length, 0);
+  it("skips bare refs in backlog files and longer names", () => {
+    assert.equal(findPageReferences("feelings.md#urge", IDEA, "feelings.md").length, 0);
     assert.equal(findPageReferences("how-you-feelings.md#urge", CODE, "feelings.md").length, 0);
-    assert.equal(findPageReferences("[x](../grammar/feelings.md)", PROPOSAL, "feelings.md").length, 1);
+    assert.equal(findPageReferences("[x](../grammar/feelings.md)", IDEA, "feelings.md").length, 1);
   });
 });

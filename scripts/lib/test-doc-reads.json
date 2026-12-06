@@ -33,8 +33,19 @@
     "hash": "13cb8c7af1fd",
     "reads": []
   },
+  "scripts/backlog-data.test.ts": {
+    "hash": "9b9ebd6a69ea",
+    "reads": [
+      "docs/backlog/queue.json",
+      "docs/backlog/stories"
+    ]
+  },
+  "scripts/backlog.test.ts": {
+    "hash": "b7d1df150b5d",
+    "reads": []
+  },
   "scripts/brief.test.ts": {
-    "hash": "5ffd26f718b4",
+    "hash": "a8ecdf01f98d",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -63,6 +74,10 @@
   },
   "scripts/hooks/deny-prettier.test.ts": {
     "hash": "082c39bf4ced",
+    "reads": []
+  },
+  "scripts/hooks/deny-run-queue.test.ts": {
+    "hash": "d839a94ea13e",
     "reads": []
   },
   "scripts/hooks/fire-log.test.ts": {
@@ -106,6 +121,18 @@
       "docs/grammar/"
     ]
   },
+  "scripts/lib/backlog-refine.test.ts": {
+    "hash": "8b22d0e53ccc",
+    "reads": []
+  },
+  "scripts/lib/backlog-standing.test.ts": {
+    "hash": "8d80c19194c4",
+    "reads": []
+  },
+  "scripts/lib/backlog.test.ts": {
+    "hash": "67a5c9f2872b",
+    "reads": []
+  },
   "scripts/lib/build-output.test.ts": {
     "hash": "1161561cd081",
     "reads": []
@@ -123,7 +150,7 @@
     "reads": []
   },
   "scripts/lib/doc-reads.test.ts": {
-    "hash": "f78c7e3b0143",
+    "hash": "00dd33ede1b2",
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
@@ -570,8 +597,16 @@
     "hash": "109de19e1cb0",
     "reads": []
   },
+  "scripts/lib/plan-paths.test.ts": {
+    "hash": "c03fd7b14310",
+    "reads": []
+  },
   "scripts/lib/retarget-id.test.ts": {
-    "hash": "150a33fb5884",
+    "hash": "6c11e92d4cd8",
+    "reads": []
+  },
+  "scripts/lib/run-queue-standing.test.ts": {
+    "hash": "03dfe6c95623",
     "reads": []
   },
   "scripts/lib/site-redirects.test.ts": {
@@ -591,7 +626,7 @@
     "reads": []
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "9335e9ca464f",
+    "hash": "4f78a901cc78",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -738,13 +773,13 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "653fb76e08b5",
+    "hash": "de13dd8da8b5",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
   },
   "scripts/optimize.test.ts": {
-    "hash": "4f4e10757597",
+    "hash": "77f4a1c13ebc",
     "reads": []
   },
   "scripts/outline.test.ts": {
@@ -752,7 +787,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "0193c0ff3a54",
+    "hash": "be63f0563ccd",
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
@@ -1570,7 +1605,7 @@
     "reads": []
   },
   "src/lint/hints.test.ts": {
-    "hash": "d58ee7e5ce4e",
+    "hash": "9272da74d25f",
     "reads": [
       "docs/meta/glosses.md",
       "docs/meta/grammar-docs.md",

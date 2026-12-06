@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-02. Decided 2026-12-02 (user, recommendations applied): (1) the view gives `told` access from narration for the closed list of shapes the build's research finds, each with the channel its row names, counted only when the telling's reading is plain; (2) a said entry is a claim, never a belief; (3) a match bound through a pronoun into a turn outside the view is kept and marked `unseen`. When carried out, the rules live in a *Knowledge views* section of `docs/meta/interpreter.md` and this proposal is deleted.
 
-**Related:** the log and matcher ([interpreter.md](../../meta/interpreter.md): [the log](../../meta/interpreter.md#the-log), [matching](../../meta/interpreter.md#matching), [the host](../../meta/interpreter.md#the-host), [the default verdict](../../meta/interpreter.md#the-default-verdict)); code [log.ts](../../../src/interpret/log.ts), [ask.ts](../../../src/interpret/ask.ts), [match.ts](../../../src/interpret/match.ts), [cli.ts](../../../src/interpret/cli.ts), the realizer's [meaning view](../../meta/realizer.md#meaning-view); grammar [vocative](/speech-moves#vocative), [past a period](/sentence-linkers#past-a-period), [evidentiality](/evidentiality#evidentiality), [second-hand and further](/evidentiality#hand-depth), [source](/evidentiality#source), [carrying a channel forward](/evidentiality#carry-forward), [holder](/holder#what-the-holder-covers). Consumers: `wizard-adventure.md` (witnesses, mysteries, `Entity.knows`), `knowledge-store.md`, `argument-map.md`, `ageben-agent.md`, `structural-search.md`.
+**Related:** the log and matcher ([interpreter.md](../../../meta/interpreter.md): [the log](../../../meta/interpreter.md#the-log), [matching](../../../meta/interpreter.md#matching), [the host](../../../meta/interpreter.md#the-host), [the default verdict](../../../meta/interpreter.md#the-default-verdict)); code [log.ts](../../../../src/interpret/log.ts), [ask.ts](../../../../src/interpret/ask.ts), [match.ts](../../../../src/interpret/match.ts), [cli.ts](../../../../src/interpret/cli.ts), the realizer's [meaning view](../../../meta/realizer.md#meaning-view); grammar [vocative](/speech-moves#vocative), [past a period](/sentence-linkers#past-a-period), [evidentiality](/evidentiality#evidentiality), [second-hand and further](/evidentiality#hand-depth), [source](/evidentiality#source), [carrying a channel forward](/evidentiality#carry-forward), [holder](/holder#what-the-holder-covers). Consumers: `wizard-adventure.md` (witnesses, mysteries, `Entity.knows`), `knowledge-store.md`, `argument-map.md`, `ageben-agent.md`, `structural-search.md`.
 
 **Depends on:** nothing unlanded. **Order:** spelling back a hand number (`th#N`) realizes only once `reading-realizer.md` lands its number unit (`lexReading:number:th` is a `noRule` gap today); until then [spell-back](#spell-back) declines with that gap.
 
@@ -21,7 +21,7 @@ The matcher answers what a text says: `ask(question, log)` finds the claims that
 
 ## Non-goals
 
-- **Presence from what the text says** (*Alazun left the hall*). Following locative claims to decide who was in the room needs inference over world state, which is the [solver](../../meta/solver.md)'s; a host's witnesses cover the game meanwhile.
+- **Presence from what the text says** (*Alazun left the hall*). Following locative claims to decide who was in the room needs inference over world state, which is the [solver](../../../meta/solver.md)'s; a host's witnesses cover the game meanwhile.
 - **Belief.** The view says who had access to a claim, never that they believe it ([decision 2](#decisions)).
 - Truth maintenance or retraction: the knowledge store and the solver own those.
 - Reading a turn as the party would parse it alone. The log's one parse is the text's; a party's view selects from it.
@@ -64,7 +64,7 @@ A channel under a holder seam is the holder's, not the speaker's ([holder](/hold
 
 ### Asking a view
 
-`askView(question, view, host, options)` runs `ask` over the whole log and keeps the matches whose top reading's turn the party has access to, each with its access and evidence. The question is read against the whole log (`readQuestion`), because it is the asker's question about the party, not the party's own. The verdict does not change: a consumer hands the view's matches to the [default verdict](../../meta/interpreter.md#the-default-verdict) or its own.
+`askView(question, view, host, options)` runs `ask` over the whole log and keeps the matches whose top reading's turn the party has access to, each with its access and evidence. The question is read against the whole log (`readQuestion`), because it is the asker's question about the party, not the party's own. The verdict does not change: a consumer hands the view's matches to the [default verdict](../../../meta/interpreter.md#the-default-verdict) or its own.
 
 - **Frames are never stripped.** A claim Azozon passed on from Ahelan stays under its REPORTED frame with Ahelan as source in Alazun's view, one remove deeper by the evidence table. This settles the idea's third question.
 - **Stated belief stays apart.** What the text says someone believes ([holder](/holder)) is a claim in the log like any other; `ask` with a holder filter finds it. A holder claim that differs from what that holder's view answers is the false-belief case. The view supplies both sides and decides nothing.
@@ -79,7 +79,7 @@ Worked case, in English, house cast:
 
 ### Spell-back
 
-`spellView(match)` builds the match reading's [meaning view](../../meta/realizer.md#meaning-view) (`project`), replaces the speaker's channel, source and hand members with the party's evidence, and realizes it. *The book is in the box* in Alazun's view spells as the claim under `thebam blazozon` (*according to Azozon*). It declines, with a reason, when the reading is nested (not a top reading), is not a statement (an ask force or a command), has a holder seam, or the realizer files a gap (the hand number, until `reading-realizer.md`'s number unit lands). Checked 2026-12-02: `zazozon thebam blazozon vudurul.` round-trips; `zazozon thebam blazozon throdol vudurul.` files `gap:noRule lexReading:number:th`.
+`spellView(match)` builds the match reading's [meaning view](../../../meta/realizer.md#meaning-view) (`project`), replaces the speaker's channel, source and hand members with the party's evidence, and realizes it. *The book is in the box* in Alazun's view spells as the claim under `thebam blazozon` (*according to Azozon*). It declines, with a reason, when the reading is nested (not a top reading), is not a statement (an ask force or a command), has a holder seam, or the realizer files a gap (the hand number, until `reading-realizer.md`'s number unit lands). Checked 2026-12-02: `zazozon thebam blazozon vudurul.` round-trips; `zazozon thebam blazozon throdol vudurul.` files `gap:noRule lexReading:number:th`.
 
 ### Where it lives
 

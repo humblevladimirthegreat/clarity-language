@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Diff guard for the free English page review ([llm-gloss-prompt.md § diff guard](../docs/proposals/llm-gloss-prompt.md#diff-guard)).
+ * Diff guard for the free English page review (`llm-gloss-prompt.md`, § diff guard).
  * Compares top-level grammar pages against a base revision (default `HEAD`) and fails when a
  * changed line is out of scope: a heading, a table row other than a word bank row, or an Ageben
  * code span whose rewrite changes the construction IDs (roots may differ). Free English lines

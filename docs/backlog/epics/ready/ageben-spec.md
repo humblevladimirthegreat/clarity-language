@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-11-11. Decided 2026-11-11 (user): requirements may be say words or stacked acts, and the IR normalizes both; software vocabulary is added per concept from the pilot's counts; conventions stay in a meta note, not a published page; tooling lives in `src/spec/`, with spec files named `*.spec.ab`. Decided 2026-11-13 (user): the IR is a view over the shared interpreter's readings, and the contradiction check and read-back use its log and matcher; `src/spec/` never walks the parse tree itself. Deferred to the pilot: the form for SHOULD. When carried out, the conventions live in `docs/meta/ageben-spec.md` and this proposal is deleted.
 
-**Related:** [parse.mjs](../../../scripts/parse.mjs) (`--json`, `--llm-prompt`, `--check-ambiguity`, `--check-lexicon`), [interpreter.md](../../meta/interpreter.md) ([frame families](../../meta/interpreter.md#frame-families), [the log](../../meta/interpreter.md#the-log), [matching](../../meta/interpreter.md#matching), [parse or reading](../../meta/interpreter.md#parse-or-reading)), [solver.md](../../meta/solver.md) ([jobs](../../meta/solver.md#jobs), [holders and say words](../../meta/solver.md#holders-and-say-words), [CLI](../../meta/solver.md#cli)), [realizer.md](../../meta/realizer.md) ([meaning view](../../meta/realizer.md#meaning-view), [round trip](../../meta/realizer.md#round-trip)), [probe.ts](../../../src/interpret/probe.ts) (`parseProbe`), [meaning.ts](../../../src/realize/meaning.ts) (`project`), [round-trip.ts](../../../src/round-trip/round-trip.ts) (`tripEntry`), [solve.ts](../../../src/interpret/solve.ts), [match.ts](../../../src/interpret/match.ts), the agent parser bundle [ageben.ts](../../../src/agent/ageben.ts), [read-ageben.md](../../meta/procedures/read-ageben.md), [lexicon.md](../../meta/procedures/lexicon.md), [feature-criteria.md](../../meta/feature-criteria.md). Neighbouring ideas: `syntax-highlighting.md` (fence underlines matter most in a spec), `speed-reading-view.md`.
+**Related:** [parse.mjs](../../../../scripts/parse.mjs) (`--json`, `--llm-prompt`, `--check-ambiguity`, `--check-lexicon`), [interpreter.md](../../../meta/interpreter.md) ([frame families](../../../meta/interpreter.md#frame-families), [the log](../../../meta/interpreter.md#the-log), [matching](../../../meta/interpreter.md#matching), [parse or reading](../../../meta/interpreter.md#parse-or-reading)), [solver.md](../../../meta/solver.md) ([jobs](../../../meta/solver.md#jobs), [holders and say words](../../../meta/solver.md#holders-and-say-words), [CLI](../../../meta/solver.md#cli)), [realizer.md](../../../meta/realizer.md) ([meaning view](../../../meta/realizer.md#meaning-view), [round trip](../../../meta/realizer.md#round-trip)), [probe.ts](../../../../src/interpret/probe.ts) (`parseProbe`), [meaning.ts](../../../../src/realize/meaning.ts) (`project`), [round-trip.ts](../../../../src/round-trip/round-trip.ts) (`tripEntry`), [solve.ts](../../../../src/interpret/solve.ts), [match.ts](../../../../src/interpret/match.ts), the agent parser bundle [ageben.ts](../../../../src/agent/ageben.ts), [read-ageben.md](../../../meta/procedures/read-ageben.md), [lexicon.md](../../../meta/procedures/lexicon.md), [feature-criteria.md](../../../meta/feature-criteria.md). Neighbouring ideas: `syntax-highlighting.md` (fence underlines matter most in a spec), `speed-reading-view.md`.
 
 **Depends on:** `reading-realizer.md` (in progress). The meaning view and the round trip already exist, but the reader fields its later phases add are what make a passing trip mean the IR is complete. The interpreter (log, matcher) and the solver (`clashes`, `follows`) have landed.
 
@@ -35,10 +35,10 @@ Ageben already has grammar for each of these, and its parser gives one reading p
 ## Non-goals
 
 - **No programming language.** Ageben Spec says *what* and *why*; the AI writes the *how* in an ordinary language. No control flow, no types, no execution.
-- **No grammar added for software's sake.** Any gap the pilot finds goes to Open decisions and must pass [feature-criteria.md](../../meta/feature-criteria.md) as a general feature of the language, or be resolved by a convention.
+- **No grammar added for software's sake.** Any gap the pilot finds goes to Open decisions and must pass [feature-criteria.md](../../../meta/feature-criteria.md) as a general feature of the language, or be resolved by a convention.
 - **No learner-facing pages.** Spec conventions live in the meta note `docs/meta/ageben-spec.md`. A published page teaches no new form, so it can be added later if the genre proves out.
 - **No English-host hybrid.** This is full Ageben, not Claritish.
-- **No solver rows.** A sentence the solver leaves (`left`) is reported as *cannot tell* by the contradiction check. A new row is its own change, confirmed by the user per [adding a row](../../meta/solver.md#adding-a-row).
+- **No solver rows.** A sentence the solver leaves (`left`) is reported as *cannot tell* by the contradiction check. A new row is its own change, confirmed by the user per [adding a row](../../../meta/solver.md#adding-a-row).
 
 ## Why Ageben fits
 
@@ -46,7 +46,7 @@ Three properties do the work:
 
 - **One parse.** Fences close lists explicitly ([joins](/joins#join-type-vowel-series)). [SHARED](/list-structure#a-word-for-the-whole-list) says when an adjective covers every item. [Scope islands](/scope-islands#scope-islands) limit a binder. The parser reports any reading no rule picks between (`--check-ambiguity`).
 - **Ending and vowel scales carry meaning a spec needs.** On a list, a restrictor, or a universal fence, closed **-l** vs open **-m** is exhaustive vs non-exhaustive. On a say word it is the source: **-l** a rule, **-m** a person, **-r** nobody, i.e. custom. On a stance it is how settled the thing is.
-- **The tools that read meaning already exist.** The interpreter gives one reading per clause (the bare claim and the frames around it) and a log with a matcher. The solver finds clashes over a log, including a universal ban against one stated instance. The realizer's meaning view strips the form from a reading, and its round trip shows whether a reading holds the sentence's whole meaning. [ageben.ts](../../../src/agent/ageben.ts) bundles the parser for an agent with no repo.
+- **The tools that read meaning already exist.** The interpreter gives one reading per clause (the bare claim and the frames around it) and a log with a matcher. The solver finds clashes over a log, including a universal ban against one stated instance. The realizer's meaning view strips the form from a reading, and its round trip shows whether a reading holds the sentence's whole meaning. [ageben.ts](../../../../src/agent/ageben.ts) bundles the parser for an agent with no repo.
 
 ## Design
 
@@ -139,7 +139,7 @@ The interpreter reads each clause into a **reading**: a claim (verb, roles, pred
 | `meaning` | the realizer's meaning view of each reading (`project` in `src/realize/meaning.ts`): the reading with every parsed word, construction id and position taken out |
 | `trip` | the round-trip verdict of the sentence (`tripEntry` in `src/round-trip/round-trip.ts`) |
 
-The readings themselves stay inside `src/spec/` for the checks; the prompt and the JSON output carry only the meaning view. What a spec needs is found by frame family ([frame families](../../meta/interpreter.md#frame-families) is the authority):
+The readings themselves stay inside `src/spec/` for the checks; the prompt and the JSON output carry only the meaning view. What a spec needs is found by frame family ([frame families](../../../meta/interpreter.md#frame-families) is the authority):
 
 | Spec needs | In the reading |
 |------------|----------------|
@@ -159,7 +159,7 @@ The readings themselves stay inside `src/spec/` for the checks; the prompt and t
 | bar stance, numeric value | `bar` frame; number terms |
 | opaque spans, names, numerals | `literal`, named `thing`, and `number` terms |
 
-The IR never re-derives a reading, and `src/spec/` never walks the parse tree ([parse or reading](../../meta/interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a [stop-and-alert](../../meta/procedures/proposals.md#stop-and-alert) finding for the interpreter's classification table, so the fix reaches every tool at once.
+The IR never re-derives a reading, and `src/spec/` never walks the parse tree ([parse or reading](../../../meta/interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a [stop-and-alert](../../../meta/procedures/proposals.md#stop-and-alert) finding for the interpreter's classification table, so the fix reaches every tool at once.
 
 ### Checks
 
@@ -169,7 +169,7 @@ The IR never re-derives a reading, and `src/spec/` never walks the parse tree ([
 | Round trip `different` or `gap:missingValue`: the reading may not hold the sentence's whole meaning, so the IR may miss a distinction | warn; other gap kinds are a note |
 | Open fill-ask or `thomal` | fail for *ready to implement*; listed as questions |
 | A clash: the solver's `clashes` over the spec's log, such as a requirement and a ban from the same source on matching acts, or a universal ban against one stated instance | fail, every id in the clash; `giveUp`'s smallest set as a note |
-| A tension: two say words from different sources (a rule and a stakeholder, or two stakeholders) with opposite answers on claims the matcher pairs. The solver never counts these as a clash ([which say words clash](../../meta/solver.md#holders-and-say-words)), but the implementer must know which one wins | warn, both ids |
+| A tension: two say words from different sources (a rule and a stakeholder, or two stakeholders) with opposite answers on claims the matcher pairs. The solver never counts these as a clash ([which say words clash](../../../meta/solver.md#holders-and-say-words)), but the implementer must know which one wins | warn, both ids |
 | A reading the solver leaves (`left`) | note: *cannot tell*; the contradiction check did not cover it |
 | Closed universal or `hual` backed by only a weak channel | warn: no exceptions claimed on thin evidence ([usually vs must](/usually-vs-must#general-claims)) |
 | Open list (**-m**) on occasions or a fence | note to the implementer: cases are not exhaustive; handle the rest |
@@ -192,7 +192,7 @@ Every check is a query over the spec's log of readings, or a solver job on it. A
 
 Specs need words like *request*, *account*, *error*, and *retry*. The lexicon already has concrete roots for several nearby things (laptop, keyboard, folder, envelope, email, inbox, key, receipt, ledger, calendar, clock, link, ID, wastebasket, credit card, cloud). Three layers, in order of preference:
 
-1. **Lexicon roots and compounds** where the gloss matches ([lexicon.md](../../meta/procedures/lexicon.md)).
+1. **Lexicon roots and compounds** where the gloss matches ([lexicon.md](../../../meta/procedures/lexicon.md)).
 2. **Project -n names** defined in the glossary, for entities specific to one system.
 3. **Opaque spans** for code identifiers that must be copied exactly.
 

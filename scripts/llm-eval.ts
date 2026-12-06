@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Phase 3 of the translation prompt ([llm-gloss-prompt.md](../docs/proposals/llm-gloss-prompt.md#evaluation)):
+ * Phase 3 of the translation prompt (`llm-gloss-prompt.md`):
  * sample doc pairs (example blocks, table rows, checkpoint answers), build the real prompt for each
  * with its own gloss held out of the example pool, translate with an isolated small model, judge
  * the reply against the doc English with a stronger model, and report the miss rate per

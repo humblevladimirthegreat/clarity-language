@@ -2,22 +2,24 @@
  * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/queues.md). Each names the
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  */
-import { PLANS_READY_DIR, PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR } from "./plan-paths.ts";
-import { proposalName, type QueueSettings, type Ticket } from "./run-queue-state.ts";
+import type { QueueSettings, Story } from "./backlog.ts";
+import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { UNIT_CAP_ENV } from "./unit-cap.ts";
 
 export type PlanAsk =
   | { mode: "plan"; maxPhases: number; fresh: boolean }
-  /** `resumed`: the launch goes on with the session that wrote the plan, which already holds the ticket and its rules. */
+  /** `resumed`: the launch goes on with the session that wrote the plan, which already holds the story and its rules. */
   | { mode: "revise"; maxPhases: number; fresh: boolean; issues: string[]; resumed?: boolean }
   | { mode: "trim"; maxPhases: number; fresh: false; issues: string[] };
 
+/** What a prompt needs of a story: its id and its epic (null for a lone story). */
+export type PromptStory = Pick<Story, "id" | "epic">;
+
 export type PlannerPromptArgs = {
-  queueFile: string;
-  ticket: Pick<Ticket, "id" | "proposal" | "part">;
-  /** The ticket planned before this one, whose reports and costs the planner learns from. */
+  story: PromptStory;
+  /** The story run before this one, whose reports and costs the planner learns from. */
   previous: string | null;
-  settings: Pick<QueueSettings, "standingRequest" | "phasePrice"> & { ceiling: number };
+  settings: Pick<QueueSettings, "phasePrice"> & { ceiling: number };
   /** This machine's unit cap (scripts/lib/unit-cap.ts). */
   unitCap: number;
   ask: PlanAsk;
@@ -25,10 +27,23 @@ export type PlannerPromptArgs = {
   result: string;
 };
 
-/** The ticket in one line: its proposal file and the part to plan. */
-function ticketLine(t: Pick<Ticket, "proposal" | "part">): string {
-  const file = `${PROPOSALS_ACCEPTED_DIR}/${proposalName(t.proposal)}`;
-  return t.part ? `Proposal \`${file}\`, the part to plan: ${t.part}` : `Proposal \`${file}\`, the whole of it.`;
+const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
+
+/** The story file of `id`, repo-relative. */
+const storyPath = (id: string): string => `${STORIES_DIR}/${id}.md`;
+
+/** The story in one line: its file, and its epic's or that its body is the whole spec. */
+function storyLine(s: PromptStory): string {
+  return s.epic === null
+    ? `Story \`${storyPath(s.id)}\`, a lone story: its body is the whole spec.`
+    : `Story \`${storyPath(s.id)}\`, of the epic \`${EPICS_READY_DIR}/${md(s.epic)}\`: the story's body is the part to plan, the epic its design.`;
+}
+
+/** Where a decision the user must settle goes, and what the runner then does with it. */
+function blockedLine(s: PromptStory): string {
+  return s.epic === null
+    ? `A decision the user must settle: write it into the story's body under **Open decisions** in \`${storyPath(s.id)}\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The runner commits it on \`main\`, which keeps the story from being ready until the user settles it.`
+    : `A decision the user must settle: write it into the epic's **Open decisions** in \`${EPICS_READY_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The runner moves the epic to \`${EPICS_REFINING_DIR}/\` on \`main\`.`;
 }
 
 /** The unit cap in one line, for the planner: it bounds a phase's wave and the research units of one round. */
@@ -42,8 +57,7 @@ function issueList(issues: string[]): string {
 }
 
 export function plannerPrompt(a: PlannerPromptArgs): string {
-  const plan = `${PLANS_READY_DIR}/${a.ticket.id}.md`;
-  const proposal = proposalName(a.ticket.proposal);
+  const plan = `${PLANS_READY_DIR}/${a.story.id}.md`;
   // The session that wrote the plan has read the rest already; it needs the issues and the new result file.
   if (a.ask.mode === "revise" && a.ask.resumed)
     return [
@@ -51,25 +65,24 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
       `Write your result to \`${a.result}\` as your last act, a new file: \`{ "outcome": "planned", "carryover": …, "small": … }\` (both as they now stand) or the \`blocked\` result.`,
     ].join("\n\n");
   const budget = a.ask.fresh
-    ? `The window has less than one phase of room now, so plan for a fresh window: at most ${a.ask.maxPhases} phases. The queue will stop before running it.`
+    ? `The window has less than one phase of room now, so plan for a fresh window: at most ${a.ask.maxPhases} phases. The runner will stop before running it.`
     : `Budget: at most ${a.ask.maxPhases} phases (each forecast at ${a.settings.phasePrice} points of the 7-day window, filling it to the ${a.settings.ceiling}% ceiling).`;
   const task =
     a.ask.mode === "plan"
-      ? `Plan ticket \`${a.ticket.id}\` as the queue's planner: read the proposal and the part below, write \`${plan}\` and commit it alone.`
+      ? `Plan story \`${a.story.id}\` as the runner's planner: read the story and its spec below, write \`${plan}\` and commit it alone.`
       : a.ask.mode === "revise"
-        ? `Revise your plan \`${plan}\` for ticket \`${a.ticket.id}\`, which the queue's plan check, a script (\`npm run -s plan-check -- ${plan}\`), found issues in, and commit the change alone. The issues:\n${issueList(a.ask.issues)}`
-        : `Trim your plan \`${plan}\` for ticket \`${a.ticket.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover ticket. Commit the change alone. Why:\n${issueList(a.ask.issues)}`;
+        ? `Revise your plan \`${plan}\` for story \`${a.story.id}\`, which the queue's plan check, a script (\`npm run -s plan-check -- ${plan}\`), found issues in, and commit the change alone. The issues:\n${issueList(a.ask.issues)}`
+        : `Trim your plan \`${plan}\` for story \`${a.story.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover story. Commit the change alone. Why:\n${issueList(a.ask.issues)}`;
   return [
     task,
-    `Your worktree is \`${a.cwd}\` (branch \`run/${a.ticket.id}\`); the queue file is \`${a.queueFile}\`.`,
-    `Ticket: ${ticketLine(a.ticket)}`,
-    `Standing request (${a.settings.standingRequest.date}): ${a.settings.standingRequest.text}`,
+    `Your worktree is \`${a.cwd}\` (branch \`run/${a.story.id}\`); the queue's settings are \`${BACKLOG_QUEUE_FILE}\`.`,
+    storyLine(a.story),
     budget,
     unitCapLine(a.unitCap),
-    `What does not fit the budget comes back as a carryover ticket for the same proposal: \`"carryover": { "id": "<next plan file name>", "part": "<the part of \`${proposal}\` left to plan>" }\`, or \`null\` when the plan covers the whole ticket.`,
-    `A decision the user must settle: write it into the proposal's **Open decisions** in \`${PROPOSALS_ACCEPTED_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The queue moves the proposal to \`${PROPOSALS_DRAFT_DIR}/\` on \`main\`.`,
-    a.previous ? `The ticket before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No ticket ran before this one.",
-    `A small ticket, one whose whole part is a single phase of units with no order between them, gets a one-phase plan and \`"small": true\` in the result: the queue then starts that phase at once, with no plan budget check.`,
+    `What does not fit the budget comes back as a carryover story: \`"carryover": { "id": "<the new story's id, a plan file name>", "part": "<what is left of story \`${a.story.id}\`>" }\`, which the runner writes as a story file; \`null\` when the plan covers the whole story.`,
+    blockedLine(a.story),
+    a.previous ? `The story before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No story ran before this one.",
+    `A small story, one whose whole spec is a single phase of units with no order between them, gets a one-phase plan and \`"small": true\` in the result: the runner then starts that phase at once, with no plan budget check.`,
     `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": …, "small": true | false }\` or the \`blocked\` result above.`,
   ].join("\n\n");
 }
@@ -81,12 +94,20 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
-/** `spent`: the ticket's usage line (`ticketSpentLine`), each step's share of the window, planning's included. */
+/** `spent`: the story's usage line (`storySpentLine`), each step's share of the window, planning's included. */
 export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session, planning included.`,
     `Session ids (planners, conductors, merger): ${sessions.join(", ")}`,
     `Each step's share of the 7-day window: ${spent}`,
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
+  ].join("\n\n");
+}
+
+/** The auditor's prompt: the standing epic, the refill story, and the ids of the stories the refill added (`backlog.md#auditor`). */
+export function auditorPrompt(epic: string, refill: string, added: string[], cwd: string): string {
+  return [
+    `Audit the stories that the refill \`${refill}\` of the standing epic \`${epic}\` added, as \`npm run run-queue\`'s auditor, in the run worktree \`${cwd}\`.`,
+    `The stories, under \`${STORIES_DIR}/\`: ${added.map((id) => `\`${id}\``).join(", ")}`,
   ].join("\n\n");
 }

@@ -7,17 +7,17 @@ import { dirname, join } from "node:path";
 
 import { parsePlan } from "./brief-plan.ts";
 import { missingPaths, planIssues } from "./plan-check.ts";
-import { PLANS_READY_DIR, PROPOSALS_ACCEPTED_DIR } from "./plan-paths.ts";
+import { EPICS_READY_DIR, PLANS_READY_DIR } from "./plan-paths.ts";
 
-/** A one-phase plan of the units given, each a paragraph, with a **Proposal:** line. */
+/** A one-phase plan of the units given, each a paragraph, with an **Epic:** line. */
 function planOf(units: string[], wave = "A1, A2"): string {
-  return ["# Plan", "", "**Status:** READY", "**Proposal:** `thing.md`, all of it.", "", "## Implementation plan", "", "### Phases", "", `- **P1, the work (wave: ${wave}).** Text.`, "", "### Units", "", units.join("\n\n"), ""].join("\n");
+  return ["# Plan", "", "**Status:** READY", "**Epic:** `thing.md`, all of it.", "", "## Implementation plan", "", "### Phases", "", `- **P1, the work (wave: ${wave}).** Text.`, "", "### Units", "", units.join("\n\n"), ""].join("\n");
 }
 
 const unit = (id: string, body: string, mayEdit: string | null = "`src/a.ts`", agent = "Agent `worker`, `model: opus`, effort `high`.") =>
   `**${id} a unit.**\n${agent}\n(1) ${body}${mayEdit === null ? "" : `\n**May edit:** ${mayEdit}.`}`;
 
-/** A temp checkout holding the files given, the proposal `thing.md` with one section, and the plan. */
+/** A temp checkout holding the files given, the epic `thing.md` with one section, and the plan. */
 function checkout(plan: string, files: string[] = ["src/a.ts", "src/b.ts"]): { root: string; plan: string } {
   const root = mkdtempSync(join(tmpdir(), "plan-check-"));
   const write = (rel: string, text: string) => {
@@ -25,7 +25,7 @@ function checkout(plan: string, files: string[] = ["src/a.ts", "src/b.ts"]): { r
     writeFileSync(join(root, rel), text);
   };
   for (const f of files) write(f, "x\n");
-  write(`${PROPOSALS_ACCEPTED_DIR}/thing.md`, "# Thing\n\n## Design\n\n<a id=\"rows\"></a>\n\nRows.\n");
+  write(`${EPICS_READY_DIR}/thing.md`, "# Thing\n\n## Design\n\n<a id=\"rows\"></a>\n\nRows.\n");
   write(`${PLANS_READY_DIR}/p.md`, plan);
   return { root, plan: join(root, PLANS_READY_DIR, "p.md") };
 }
@@ -50,7 +50,7 @@ describe("plan check", () => {
     assert.deepEqual(planIssues(folder.root, folder.plan).issues, []);
   });
 
-  it("names a same-page link and a proposal cite that resolve to nothing", () => {
+  it("names a same-page link and an epic cite that resolve to nothing", () => {
     const c = checkout(planOf([unit("A1", "See [the digest](#digest) and `thing.md#gone`."), unit("A2", "Edit.", "`src/b.ts`")]));
     assert.deepEqual(planIssues(c.root, c.plan).issues, ["unit A1 (phase 1): the same-page link `#digest` resolves to no section of the plan", "unit A1 (phase 1): cite thing.md#gone: no such section"]);
   });

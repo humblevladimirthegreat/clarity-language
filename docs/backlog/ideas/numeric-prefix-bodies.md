@@ -16,7 +16,7 @@ Phase 2 gave a digit before a digitless exponent a label of its own (`g+3e` → 
 
 - 1 and 2: give `+-` and `#_` the hyperbole label the other markers now have (`plus-minus-…-gazillion`?), with its inverse, and check the round trip.
 - 3: decide whether a counted hyperbole on `#-` is a special value like `#-1e`; then either fold it on `#-` and let the check reject it, or allow both and teach it.
-- 4: see `word-grammar-from-rows.md`.
+- 4: see `after-the-tables.md#words` (the rows gain `NumberBody.digit` and an exponent part for the word shapes).
 
 ## Open questions
 

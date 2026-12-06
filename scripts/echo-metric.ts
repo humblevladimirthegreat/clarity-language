@@ -1,5 +1,5 @@
 /**
- * Echo metric, Step 3 (docs/proposals/echo-metric.md): how well a root echoes the pronunciation
+ * Echo metric, Step 3 (`echo-metric.md`): how well a root echoes the pronunciation
  * of its concrete English label, 0–1.
  *
  *   node scripts/echo-metric.ts            score every published root → tmp/out/echo-pron/metric.csv + metric.md

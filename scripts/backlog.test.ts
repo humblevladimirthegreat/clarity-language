@@ -1,0 +1,350 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { afterEach, describe, it } from "node:test";
+
+import { REPO_ROOT } from "../src/repo-paths.ts";
+import { parseArgs, run } from "./backlog.ts";
+import { readStory, type Story, writeStory, writeStoryState } from "./lib/backlog.ts";
+import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./lib/plan-paths.ts";
+import { LEDGER_PATH } from "./optimization-ledger.ts";
+
+let root = "";
+
+const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH);
+
+type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
+
+/** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
+function story(id: string, spec: StorySpec = {}): Story {
+  const { body, ...front } = spec;
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+}
+
+const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
+
+/** A checkout with epics `e.md` (p1) and `f.md` (p2) in ready/, `r.md` in refining/, the stories, and a `queue.json` of the runner's settings. */
+function checkout(stories: Story[]): string {
+  root = mkdtempSync(join(tmpdir(), "backlog-cli-"));
+  const epics: [string, string][] = [
+    [`${EPICS_READY_DIR}/e.md`, "**Priority:** 1\n"],
+    [`${EPICS_READY_DIR}/f.md`, "**Priority:** 2\n"],
+    [`${EPICS_REFINING_DIR}/r.md`, "**Priority:** 3\n"],
+  ];
+  for (const [rel, header] of epics) {
+    mkdirSync(join(root, rel, ".."), { recursive: true });
+    writeFileSync(join(root, rel), `# ${rel}\n\n${header}\n## Problem\n`);
+  }
+  for (const s of stories) writeStory(root, s);
+  mkdirSync(join(root, BACKLOG_QUEUE_FILE, ".."), { recursive: true });
+  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify({ phasePrice: 1 }));
+  return root;
+}
+
+const cli = (...argv: string[]) => run(argv, root);
+
+function cleanup(): void {
+  if (root) rmSync(root, { recursive: true, force: true });
+  root = "";
+}
+
+describe("backlog: parseArgs", () => {
+  it("reads each command's flags", () => {
+    assert.deepEqual(parseArgs(["next", "--explain"]), { command: "next", explain: true });
+    assert.deepEqual(parseArgs(["ready", "--epic", "e"]), { command: "ready", epic: "e.md" });
+    assert.deepEqual(parseArgs(["graph", "--mermaid"]), { command: "graph", epic: null, mermaid: true });
+    assert.deepEqual(parseArgs(["new", "s", "--priority", "1.5", "--after", "a, b", "--part", "The part."]), {
+      command: "new",
+      id: "s",
+      epic: null,
+      priority: 1.5,
+      after: ["a", "b"],
+      part: "The part.",
+      kind: null,
+      audit: null,
+      opportunity: null,
+    });
+    assert.deepEqual(parseArgs(["new", "s", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
+      command: "new",
+      id: "s",
+      epic: null,
+      priority: null,
+      after: [],
+      part: "",
+      kind: "move",
+      audit: "review",
+      opportunity: "k",
+    });
+  });
+
+  it("refuses an unknown command, a stray flag, a missing value and a bad priority", () => {
+    assert.throws(() => parseArgs(["bogus"]), /no command `bogus`/);
+    assert.throws(() => parseArgs([]), /no command/);
+    assert.throws(() => parseArgs(["next", "--epic", "e"]), /takes no `--epic`/);
+    assert.throws(() => parseArgs(["show"]), /takes one story id/);
+    assert.throws(() => parseArgs(["new", "s", "--part"]), /`--part` needs a value/);
+    assert.throws(() => parseArgs(["new", "s", "--priority", "high"]), /must be a number/);
+  });
+
+  it("exits 2 with the usage on a bad command line", () => {
+    const { lines, code } = run(["bogus"], "/nonexistent");
+    assert.equal(code, 2);
+    assert.match(lines.join("\n"), /Usage: npm run backlog -- next/);
+  });
+});
+
+describe("backlog: next, ready, show", () => {
+  afterEach(cleanup);
+
+  it("names the next story, or why there is none", () => {
+    checkout([story("a", { priority: 2 }), story("b", { after: ["a"] }), lone("c", { priority: 5 })]);
+    assert.deepEqual(cli("next"), { lines: ["a (e.md, p2)"], code: 0 });
+    const explained = cli("next", "--explain").lines.join("\n");
+    assert.match(explained, /a +ready +p2 +unblocks 1 +<- next/);
+    assert.match(explained, /b +blocked after a \(todo\)/);
+    cleanup();
+    checkout([story("a", { priority: null })]);
+    assert.deepEqual(cli("next").lines, ["no story is ready (`next --explain` says why)"]);
+    cleanup();
+    checkout([]);
+    assert.deepEqual(cli("next").lines, ["no story is open"]);
+    assert.deepEqual(cli("next", "--explain"), { lines: ["no story is open"], code: 0 });
+  });
+
+  it("lists the ready stories, all or in one epic", () => {
+    checkout([story("a"), story("b", { after: ["a"] }), story("g", { epic: "f.md" }), lone("c")]);
+    assert.deepEqual(cli("ready").lines.map((l) => l.split(/\s+/)[0]), ["a", "g", "c"]);
+    assert.deepEqual(cli("ready", "--epic", "f").lines.map((l) => l.split(/\s+/)[0]), ["g"]);
+    assert.deepEqual(cli("ready", "--epic", "r").lines, ["no story of r.md is ready"]);
+  });
+
+  it("shows one story's fields, blocks, unblocks and state", () => {
+    checkout([story("a"), story("b", { after: ["a"], size: 3 })]);
+    writeStoryState(root, "b", { phase: "P2", rest: true, phases: ["P1", "P2"], costs: [{ phase: "P1", units: 2, delta: 3 }], stop: { reason: "window", at: "2026-12-05" } });
+    const out = cli("show", "b").lines.join("\n");
+    assert.match(out, /^b: todo, e\.md, p1, size 3/);
+    assert.match(out, /part +The part\./);
+    assert.match(out, /blocked +after a \(todo\)/);
+    assert.match(out, /phase +P2 \(rest\) of P1, P2/);
+    assert.match(out, /stopped +window/);
+    assert.match(cli("show", "a").lines.join("\n"), /unblocks b/);
+    assert.deepEqual(cli("show", "zz"), { lines: ["backlog: no story `zz`"], code: 2 });
+  });
+});
+
+describe("backlog: graph", () => {
+  afterEach(cleanup);
+
+  it("draws the top level by priority, each epic's stories nested", () => {
+    checkout([story("g", { epic: "f.md" }), story("a"), story("b", { after: ["a"], status: "done" }), lone("c", { priority: 1.5 }), lone("d", { priority: null })]);
+    const lines = cli("graph").lines;
+    assert.deepEqual(
+      lines.map((l) => l.trim().split(" ").slice(0, 2).join(" ")),
+      ["epic e.md", "├─ a", "└─ b", "story c", "epic f.md", "└─ g", "story d"],
+    );
+    assert.match(lines[0]!, /\(p1, ready\/\)/);
+    assert.match(lines[2]!, /done .*after a/);
+    assert.deepEqual(cli("graph", "--epic", "f").lines.length, 2);
+  });
+
+  it("writes a Mermaid block with an edge for each after link", () => {
+    checkout([story("a"), story("b", { after: ["a"] })]);
+    const lines = cli("graph", "--mermaid").lines;
+    assert.equal(lines[0], "```mermaid");
+    assert.equal(lines.at(-1), "```");
+    assert.ok(lines.includes("  s_a --> s_b"));
+    assert.ok(lines.some((l) => l.includes('subgraph e0["e.md (p1)"]')));
+  });
+});
+
+describe("backlog: new", () => {
+  afterEach(cleanup);
+
+  it("writes a story in an epic, in the canonical shape", () => {
+    checkout([story("a")]);
+    const { lines, code } = cli("new", "b", "--epic", "e", "--priority", "1.5", "--after", "a", "--part", "The second part.");
+    assert.equal(code, 0);
+    assert.match(lines[0]!, /wrote .*b\.md \(e\.md, p1\.5\)/);
+    assert.equal(lines.length, 1);
+    const s = readStory(root, "b");
+    assert.deepEqual({ ...s }, { status: "todo", epic: "e.md", priority: 1.5, after: ["a"], related: [], size: null, defer_until: null, id: "b", body: "The second part.\n" });
+  });
+
+  it("writes a lone story whose body is the part, with no priority", () => {
+    checkout([]);
+    assert.equal(cli("new", "c", "--part", "The whole spec.").code, 0);
+    const text = readFileSync(storyFile(root, "c"), "utf8");
+    assert.match(text, /"epic": null,\n  "priority": null,/);
+    assert.ok(text.endsWith("---\nThe whole spec.\n"));
+  });
+
+  it("refuses a taken or bad id, an epic not ready, and an unknown after", () => {
+    checkout([story("a")]);
+    assert.match(cli("new", "a").lines[0]!, /story `a` exists/);
+    assert.match(cli("new", "Bad").lines[0]!, /not a story id/);
+    assert.match(cli("new", "b", "--epic", "zz").lines[0]!, /no epic `zz\.md`/);
+    assert.match(cli("new", "b", "--epic", "r").lines[0]!, /epic `r\.md` is not ready/);
+    assert.match(cli("new", "b", "--after", "x").lines[0]!, /names no story: x/);
+    assert.equal(existsSync(storyFile(root, "b")), false);
+  });
+
+  it("writes a story for an epic with no priority", () => {
+    checkout([]);
+    writeFileSync(join(root, EPICS_READY_DIR, "n.md"), "# n\n\n## Problem\n");
+    assert.equal(cli("new", "b", "--epic", "n.md").code, 0);
+    assert.match(cli("next", "--explain").lines.join("\n"), /epic n\.md \(no priority\): 1 open, not ready yet/);
+  });
+});
+
+const STANDING_EPIC = [
+  "# s.md",
+  "",
+  "**Priority:** 4",
+  "**Standing:** stories 5, auto 3, review 4, back-off 7",
+  "",
+  "## Kinds",
+  "",
+  "| Kind | Tier | Rules |",
+  "|------|------|-------|",
+  "| `move` | auto | moves only |",
+  "| `algorithm` | review | same output |",
+  "",
+  "## Turned down",
+  "<a id=\"turned-down\"></a>",
+  "",
+  "None yet.",
+  "",
+  "## Refill",
+  "",
+  "### Phases",
+  "",
+].join("\n");
+
+const LEDGER = ["# Optimization ledger", "", "## Opportunities", "", "### slow-scan", "", "- **Cause:** a scan", "- **Status:** queued: t", "", "## Entries", ""].join("\n");
+
+/** The checkout of `checkout(stories)` with standing epic `s.md` and a ledger page with opportunity `slow-scan`. */
+function standingCheckout(stories: Story[]): string {
+  checkout(stories);
+  writeFileSync(join(root, EPICS_READY_DIR, "s.md"), STANDING_EPIC);
+  mkdirSync(join(root, LEDGER_REL, ".."), { recursive: true });
+  writeFileSync(join(root, LEDGER_REL), LEDGER);
+  return root;
+}
+
+const epicText = () => readFileSync(join(root, EPICS_READY_DIR, "s.md"), "utf8");
+const ledgerText = () => readFileSync(join(root, LEDGER_REL), "utf8");
+
+describe("backlog: standing epics", () => {
+  afterEach(cleanup);
+
+  it("names a standing epic's refill as next", () => {
+    standingCheckout([]);
+    rmSync(join(root, EPICS_READY_DIR, "e.md"));
+    assert.match(cli("next").lines[0]!, /^s-refill-\d{4}-\d\d-\d\d \(refill of s\.md, standing\)$/);
+    const explained = cli("next", "--explain").lines.join("\n");
+    assert.match(explained, /epic s\.md \(p4, standing\): 0 ready, 0 awaiting review/);
+    assert.match(explained, /s-refill-\S+ +refill +<- next/);
+  });
+
+  it("lists a standing epic with no priority under --explain when no story is open", () => {
+    standingCheckout([]);
+    rmSync(join(root, EPICS_READY_DIR, "e.md"));
+    writeFileSync(join(root, EPICS_READY_DIR, "s.md"), STANDING_EPIC.replace("**Priority:** 4\n", ""));
+    assert.deepEqual(cli("next").lines, ["no story is open"]);
+    const explained = cli("next", "--explain");
+    assert.equal(explained.code, 0);
+    assert.equal(explained.lines[0], "no story is open");
+    assert.match(explained.lines.join("\n"), /epic s\.md \(no priority, standing\)/);
+  });
+
+  it("writes a story's kind, audit label and opportunity", () => {
+    standingCheckout([]);
+    assert.equal(cli("new", "m", "--epic", "s", "--kind", "move", "--audit", "auto", "--opportunity", "slow-scan").code, 0);
+    const s = readStory(root, "m");
+    assert.deepEqual([s.kind, s.audit, s.opportunity, s.priority], ["move", "auto", "slow-scan", null]);
+    assert.match(readFileSync(storyFile(root, "m"), "utf8"), /"defer_until": null,\n  "kind": "move",\n  "audit": "auto",\n  "opportunity": "slow-scan"\n\}\n---/);
+  });
+
+  it("refuses a kind the epic lacks, auto for a review kind, a bad audit label and a bad key", () => {
+    standingCheckout([]);
+    assert.match(cli("new", "m", "--epic", "s", "--kind", "zz").lines[0]!, /has no kind `zz` \(kinds: move, algorithm\)/);
+    assert.match(cli("new", "m", "--epic", "s", "--kind", "algorithm", "--audit", "auto").lines[0]!, /`algorithm` is `review`/);
+    assert.match(cli("new", "m", "--epic", "s", "--audit", "auto").lines[0]!, /needs a kind whose tier is `auto`/);
+    assert.match(cli("new", "m", "--audit", "maybe").lines[0]!, /`--audit` must be one of auto, review/);
+    assert.match(cli("new", "m", "--opportunity", "Bad Key").lines[0]!, /ledger cause key/);
+    assert.equal(existsSync(storyFile(root, "m")), false);
+  });
+});
+
+describe("backlog: turn-down", () => {
+  afterEach(cleanup);
+
+  const standing = (id: string, spec: StorySpec = {}) => story(id, { epic: "s.md", priority: null, kind: "move", audit: "auto", ...spec });
+
+  it("reads its arguments", () => {
+    assert.deepEqual(parseArgs(["turn-down", "a", "too big", "--reverted"]), { command: "turn-down", id: "a", reason: "too big", reverted: true });
+    assert.throws(() => parseArgs(["turn-down", "a"]), /takes a story id and a reason/);
+    assert.throws(() => parseArgs(["turn-down", "a", "r", "--epic", "e"]), /takes no `--epic`/);
+  });
+
+  it("deletes a story not started, records it, and dismisses its opportunity", () => {
+    standingCheckout([standing("t", { opportunity: "slow-scan" }), standing("u")]);
+    writeStoryState(root, "t", { phase: "P1" });
+    const { lines, code } = cli("turn-down", "t", "not worth it");
+    assert.equal(code, 0, lines.join("\n"));
+    assert.equal(existsSync(storyFile(root, "t")), false);
+    assert.equal(existsSync(storyFile(root, "t").replace(/\.md$/, ".state.json")), false);
+    const text = epicText();
+    assert.match(text, /## Turned down\n<a id="turned-down"><\/a>\n\n- \d{4}-\d\d-\d\d, `t`, `move`: not worth it\n\n## Refill/);
+    assert.doesNotMatch(text, /None yet/);
+    assert.match(ledgerText(), /- \*\*Status:\*\* dismissed/);
+    assert.ok(lines.some((l) => l === "set opportunity slow-scan to dismissed"));
+    assert.equal(cli("turn-down", "u", "also no").code, 0);
+    assert.match(epicText(), /`t`, `move`: not worth it\n- \S+, `u`, `move`: also no\n\n## Refill/);
+  });
+
+  it("refuses a story started, one named in after, a lone story, and an unknown id, and writes nothing", () => {
+    const stories = [standing("p", { status: "planned" }), standing("r", { status: "running" }), standing("g", { status: "merging" }), standing("d", { status: "done" })];
+    standingCheckout([...stories, standing("a"), standing("b", { after: ["a"] }), standing("c", { after: ["a"] }), lone("l")]);
+    const before = [epicText(), ledgerText()];
+    for (const [id, status] of [["p", "planned"], ["r", "running"], ["g", "merging"]] as const)
+      assert.deepEqual(cli("turn-down", id, "no"), { lines: [`backlog: story \`${id}\` is ${status}: only a story that has not started is turned down`], code: 2 });
+    assert.match(cli("turn-down", "d", "no").lines[0]!, /is done: .*takes `--reverted`/);
+    assert.deepEqual(cli("turn-down", "a", "no").lines, ["backlog: story `a` is named in `after` by b, c"]);
+    assert.match(cli("turn-down", "l", "no").lines[0]!, /is a lone story/);
+    assert.match(cli("turn-down", "zz", "no").lines[0]!, /no story `zz`/);
+    for (const id of ["p", "r", "g", "d", "a", "l"]) assert.ok(existsSync(storyFile(root, id)), id);
+    assert.deepEqual([epicText(), ledgerText()], before);
+  });
+
+  it("refuses an epic with no Turned down section and an opportunity the ledger lacks, and writes nothing", () => {
+    standingCheckout([story("a"), standing("o", { opportunity: "no-such-key" })]);
+    assert.match(cli("turn-down", "a", "no").lines[0]!, /epic `e\.md` has no `## Turned down` section/);
+    const before = epicText();
+    assert.match(cli("turn-down", "o", "no").lines[0]!, /no opportunity no-such-key/);
+    assert.equal(epicText(), before);
+    assert.ok(existsSync(storyFile(root, "a")) && existsSync(storyFile(root, "o")));
+  });
+
+  it("with --reverted, keeps a done auto story, records it and sets its kind's tier to review", () => {
+    standingCheckout([standing("d", { status: "done", opportunity: "slow-scan" })]);
+    const { lines, code } = cli("turn-down", "d", "broke the build", "--reverted");
+    assert.equal(code, 0, lines.join("\n"));
+    assert.ok(existsSync(storyFile(root, "d")));
+    const text = epicText();
+    assert.match(text, /- \S+, `d`, `move`, reverted: broke the build\n/);
+    assert.match(text, /\| `move` \| review \| moves only \|/);
+    assert.match(text, /\| `algorithm` \| review \| same output \|/);
+    assert.match(ledgerText(), /- \*\*Status:\*\* dismissed/);
+  });
+
+  it("with --reverted, refuses a story not done, one labelled review, and one with no kind", () => {
+    standingCheckout([standing("t"), standing("v", { status: "done", audit: "review" }), standing("k", { status: "done", kind: undefined })]);
+    const before = epicText();
+    assert.match(cli("turn-down", "t", "no", "--reverted").lines[0]!, /is todo, `auto`: `--reverted` records a done `auto` story/);
+    assert.match(cli("turn-down", "v", "no", "--reverted").lines[0]!, /is done, `review`: `--reverted`/);
+    assert.match(cli("turn-down", "k", "no", "--reverted").lines[0]!, /names no kind/);
+    assert.equal(epicText(), before);
+  });
+});

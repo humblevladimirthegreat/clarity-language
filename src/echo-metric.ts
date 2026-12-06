@@ -1,5 +1,5 @@
 /**
- * Pronunciation echo metric (docs/proposals/echo-metric.md): how well a root echoes a label, 0–1.
+ * Pronunciation echo metric (`echo-metric.md`): how well a root echoes a label, 0–1.
  * The CLI lives in scripts/echo-metric.ts.
  */
 import { existsSync, readFileSync } from "node:fs";

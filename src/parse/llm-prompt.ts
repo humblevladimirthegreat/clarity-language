@@ -1,5 +1,5 @@
 /**
- * Translation prompt for an LLM that has never seen Ageben (docs/proposals/llm-gloss-prompt.md):
+ * Translation prompt for an LLM that has never seen Ageben (`llm-gloss-prompt.md`):
  * a fixed core that teaches the morph-gloss notation, a legend trimmed to what the input uses,
  * doc examples picked by shared constructions, and the task. Pure: the example index and the
  * label glosses come in from llm-examples.ts.

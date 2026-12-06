@@ -1,5 +1,5 @@
 /**
- * Rejection tests (docs/proposals/parser-strictness.md § Negative tests).
+ * Rejection tests (`parser-strictness.md` § Negative tests).
  *
  * Each row: an input the parser must refuse, the rule that refuses it, and a
  * valid neighbor that must still parse. Rows with `rejection: undefined` are

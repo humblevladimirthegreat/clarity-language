@@ -60,7 +60,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { PLANS_ROOT, PROPOSALS_ROOT } from "./lib/plan-paths.ts";
+import { BACKLOG_ROOT, PLANS_ROOT } from "./lib/plan-paths.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -197,11 +197,11 @@ const ONE_OFF = new RegExp(String.raw`\b(npx( --no-install)? )?tsx \S*${SCRATCH}
 const PROBE = /scripts\/reading\.mjs (probe|solve)\b/;
 // The carry table keeps the older, coarser kinds so earlier reports stay comparable.
 const coarse = (kind) => ({ "scripted edit": "edit", probe: "bash other", "one-off tool": "bash other" })[kind] ?? kind;
-// A read of a plan or a proposal: the folder prefix, escaped for a RegExp.
+// A read of a plan or a backlog file: the folder prefix, escaped for a RegExp.
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const NOTE_READS = [
   [new RegExp(escapeRe(PLANS_ROOT)), "plan read"],
-  [new RegExp(escapeRe(PROPOSALS_ROOT)), "proposal read"],
+  [new RegExp(escapeRe(BACKLOG_ROOT)), "backlog read"],
 ];
 const noteRead = (text, tail = "") => NOTE_READS.find(([re]) => new RegExp(re.source + tail).test(text))?.[1];
 const FAIL = /build FAILED|^✗ |✖ failing|^Failing tests|ℹ fail [1-9]|^Exit code [1-9]|verify: FAIL/m;

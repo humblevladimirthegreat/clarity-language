@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, PROPOSALS_DRAFT_DIR, proposalFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir } from "./plan-paths.ts";
+import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -31,25 +31,34 @@ describe("plan-paths", () => {
     assert.equal(newPlanFile(r, "c"), join(r, PLANS_READY_DIR, "c.md"));
   });
 
-  it("finds a proposal in ready or draft", () => {
-    const r = checkout([`${PROPOSALS_DRAFT_DIR}/p.md`]);
-    assert.equal(proposalFile(r, "p"), join(r, PROPOSALS_DRAFT_DIR, "p.md"));
-    assert.equal(proposalFile(r, "q"), null);
+  it("finds an epic in ready before refining, with or without .md", () => {
+    const r = checkout([`${EPICS_READY_DIR}/e.md`, `${EPICS_REFINING_DIR}/e.md`, `${EPICS_REFINING_DIR}/f.md`]);
+    assert.deepEqual([...EPIC_DIRS], [EPICS_READY_DIR, EPICS_REFINING_DIR]);
+    assert.equal(epicFile(r, "e"), join(r, EPICS_READY_DIR, "e.md"));
+    assert.equal(epicFile(r, "f.md"), join(r, EPICS_REFINING_DIR, "f.md"));
+    assert.equal(epicFile(r, "g"), null);
   });
 
-  it("names run state and queue files", () => {
+  it("names story, story state and backlog queue files", () => {
+    assert.equal(storyFile("/r", "s"), join("/r", STORIES_DIR, "s.md"));
+    assert.equal(storyStateFile("/r", "s"), join("/r", STORIES_DIR, "s.state.json"));
+    assert.equal(STORIES_DIR, "docs/backlog/stories");
+    assert.equal(BACKLOG_QUEUE_FILE, "docs/backlog/queue.json");
+  });
+
+  it("names run state", () => {
     assert.equal(runStateDir("/r", "x.md"), join("/r", RUN_STATE_DIR, "x"));
-    assert.equal(queueFile("/r", "q"), join("/r", QUEUES_DIR, "q.json"));
-    assert.equal(queueFile("/r", "q.json"), join("/r", QUEUES_DIR, "q.json"));
   });
 
   it("classifies editor notes and no-link paths", () => {
     assert.equal(isEditorNote("docs/meta/x.md"), true);
-    assert.equal(isEditorNote("docs/proposals/accepted/x.md"), true);
+    assert.equal(isEditorNote("docs/backlog/epics/ready/x.md"), true);
+    assert.equal(isEditorNote("docs/proposals/accepted/x.md"), false);
     assert.equal(isEditorNote("docs/plans/active/x.md"), true);
     assert.equal(isEditorNote("docs/grammar/x.md"), false);
     assert.equal(isNoLinkPath("docs/plans"), true);
-    assert.equal(isNoLinkPath("docs/proposals/ideas/x.md"), true);
+    assert.equal(isNoLinkPath("docs/backlog/ideas/x.md"), true);
+    assert.equal(isNoLinkPath("docs/backlog"), true);
     assert.equal(isNoLinkPath("docs/meta/x.md"), false);
   });
 });

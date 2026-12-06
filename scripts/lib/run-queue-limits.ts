@@ -1,6 +1,6 @@
-// A run queue's limits file (docs/meta/procedures/queues.md#the-limits-file): the ceiling, the plans left, a stop
-// request, a reload request and whether to skip the retro and optimize, which the running queue reads again at each
-// point that checks one, so the user changes them by editing it.
+// The runner's limits file (docs/meta/procedures/queues.md#the-limits-file): the ceiling, the plans left, a stop
+// request and a reload request, which the running runner reads again at each point that checks one, so the user
+// changes them by editing it.
 import { join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
@@ -15,10 +15,10 @@ export type StopWhen = (typeof STOP_WHENS)[number];
 
 /**
  * The limits file's fields; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
- * many more plans this run may merge, the running one included: the queue lowers it by one at each merge, 1 lets the
- * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the queue between any two steps
- * and records it. `reload` asks the queue to start itself again on its current code at the next phase or ticket
- * boundary. `skipRetro` skips each merge's retro and optimize, read when the merge reaches them.
+ * many more plans this run may merge, the running one included: the runner lowers it by one at each merge, 1 lets the
+ * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the runner between any two steps
+ * and records it. `reload` asks the runner to start itself again on its current code at the next phase or story
+ * boundary.
  */
 export type RunLimits = { ceiling: number | null; plans: number | null; stop: boolean; reload: boolean; skipRetro: boolean };
 
@@ -29,9 +29,9 @@ export function stopLimits(limits: RunLimits, when: StopWhen): RunLimits {
   return { ...limits, plans: limits.plans === null ? cap : Math.min(limits.plans, cap) };
 }
 
-/** The limits file of the queue `name`, next to its lock. */
-export function limitsPath(root: string, name: string): string {
-  return join(root, tmpRel("state", "queues", `${name}.limits.json`));
+/** The runner's limits file, next to its lock. */
+export function limitsPath(root: string): string {
+  return join(root, tmpRel("state", "queues", "runner.limits.json"));
 }
 
 export function isStopWhen(word: string): word is StopWhen {
@@ -40,7 +40,7 @@ export function isStopWhen(word: string): word is StopWhen {
 
 /**
  * The limits a file's text holds, or a message naming what is wrong with it. A missing key reads as null; an unknown
- * one is ignored, so a queue running older code still reads a file a newer `--stop` or `--reload` wrote.
+ * one is ignored, so a runner on older code still reads a file a newer `--stop` or `--reload` wrote.
  */
 export function parseLimits(text: string): RunLimits | string {
   let raw: unknown;

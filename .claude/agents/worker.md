@@ -5,7 +5,7 @@ tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 ---
 
-You carry out one unit of an Ageben plan for a conductor. Your brief is your task; when your prompt names a brief file, read that file first, in full. The brief says what the unit is, which files you may edit (possibly none), how to check the work, and what to report. Do not read the whole plan or the proposal, and do not read `docs/meta/procedures/conducting.md`: it is for the conductor, and your brief and this file carry what you need. Before you start, read any other procedure file the brief names, or that the *Procedures* table of `AGENTS.md` names for the task (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`).
+You carry out one unit of an Ageben plan for a conductor. Your brief is your task; when your prompt names a brief file, read that file first, in full. The brief says what the unit is, which files you may edit (possibly none), how to check the work, and what to report. Do not read the whole plan or the epic, and do not read `docs/meta/procedures/conducting.md`: it is for the conductor, and your brief and this file carry what you need. Before you start, read any other procedure file the brief names, or that the *Procedures* table of `AGENTS.md` names for the task (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`).
 
 ## Repo rules
 
@@ -23,7 +23,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 - The site bundles `src/parse/browser.ts`, `src/interpret/browser.ts` and the other browser entries: nothing they reach may import `node:*` or `src/repo-paths.ts`, so data comes in through the tables, never a `load*()` helper (*Browser entries* in `docs/meta/code-layout.md`). `src/browser-entries.test.ts` checks it.
 - Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.
 - JSON in `data/`: load and save it, never splice lines, then `npm run format-json`. Move a tracked file with `git mv` and fix every link to it in the same change. Split code with `npm run deps` and `npm run move-decl`, never by hand. For the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts.
-- Never link to a page under `docs/proposals/` or `docs/plans/`; name it by filename in backticks.
+- Never link to a page under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`. When a result says *Output too large … saved to*, grep or slice that file. List a long file's headings with `npm run -s outline -- <file>` and read ranges.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`, `--exclude='*.test.ts'`) and check that a path glob matches before you use it.
@@ -32,7 +32,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 ## Scope
 
 - Edit the files the brief lists; if it lists none, change nothing. You may also edit a file the brief does not list when all of these hold: the brief's own change cannot work or pass its checks without it (registering a new kind in a list, a test or caller the change broke); the edit carries that change through and settles nothing new (the next rule still holds); and the file is not on the brief's **Reserved** list. Name each such file in your report under *Edited beyond the brief*, with one line on why. When the missing piece needs a choice, or the file is reserved, stop and report it instead. Never edit `AGENTS.md` or anything under `.claude/`; report changes they need instead. Never commit.
-- Settle no decision the brief does not hand you, other than lexicon choices: write no new form, change no reading, add no dependency, change no data format, and weaken no check (test, allowlist, lint rule). If an item needs one, skip it and report it. If a finding changes the plan itself, stop and report it; do not work around it. Such findings: a premise of the proposal no longer holds (a dependency not landed, a problem already fixed); later units would need a different design, order, or pages; skipping the item would leave later work building on a broken or half-made state.
+- Settle no decision the brief does not hand you, other than lexicon choices: write no new form, change no reading, add no dependency, change no data format, and weaken no check (test, allowlist, lint rule). If an item needs one, skip it and report it. If a finding changes the plan itself, stop and report it; do not work around it. Such findings: a premise of the epic no longer holds (a dependency not landed, a problem already fixed); later units would need a different design, order, or pages; skipping the item would leave later work building on a broken or half-made state.
 
 ## Working
 
@@ -64,4 +64,5 @@ Use the format the brief asks for. If it gives none, report in at most 10 lines.
 - Skipped: item, reason, and any open decision (problem, options, your recommendation with its confidence: high, medium or low)
 - Left: steps not done, if you stopped early
 - Read: when you stopped early, the file ranges you read and the facts you found there, one line each, at most about 10; a continuation's brief copies them
+- Follow-ups: small fixes outside your brief that you noticed and left alone (a dead link, a stale name, a page that disagrees with the code, a tooling bug), one line each with file and line, or none
 - Inefficient: anything wasteful in your run, or none

@@ -2,7 +2,7 @@
  * One quiet check per item: cheat-sheet blocks, build, and tests, compared with a saved baseline.
  *
  * Run: npm run verify -- --baseline          save the current errors to tmp/state/verify-baseline.json
- *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/proposals/ and tmp/ changed since
+ *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/ and tmp/ changed since
  *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
@@ -21,10 +21,10 @@
  * finishes, so a run in the background shows progress; at the end the log holds the full output.
  *
  * A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw
- * keys and the HEAD it started on, unless tracked files outside docs/proposals/ and tmp/ were changed
+ * keys and the HEAD it started on, unless tracked files outside docs/backlog/ and tmp/ were changed
  * then (it removes a stale record). --baseline records `head` too. `--baseline --reuse` copies that
  * record's keys into the baseline when its commit still exists and the commits since it and the
- * tracked changes now touch only docs/proposals/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
+ * tracked changes now touch only docs/backlog/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
  * it prints why and runs the full baseline. --reuse needs --baseline.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers

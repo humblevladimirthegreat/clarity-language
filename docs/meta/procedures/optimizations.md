@@ -1,6 +1,6 @@
 # Applying retro optimizations (editors)
 
-How the fixes a retro proposes get applied without the user, and how [the optimization ledger](../optimization-ledger.md) records and watches them. A retro writes a tips file in `docs/proposals/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier reads this page in full before it starts. Read it before editing the ledger, a tips file's tier labels, or the launcher.
+How the fixes a retro proposes get applied without the user, and how [the optimization ledger](../optimization-ledger.md) records and watches them. A retro writes a tips file in `docs/backlog/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier reads this page in full before it starts. Read it before editing the ledger, a tips file's tier labels, or the launcher.
 
 ## Flow
 <a id="flow"></a>
@@ -16,7 +16,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
 Where the launcher starts:
 
 - **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#after-each-phase)).
-- **In a queue**, the queue starts it detached after a retro that exits 0, and goes on to the next ticket without waiting ([queues.md](queues.md)). Its fixes reach the run after next.
+- **In a queue**, the queue starts it detached after a retro that exits 0, and goes on to the next story without waiting ([queues.md](queues.md)). Its fixes reach the run after next.
 
 Fixes never land in the middle of a run. A run worktree keeps the tooling it was cut with, so the next run is each fix's first trial.
 
@@ -99,7 +99,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 ## The ledger
 <a id="ledger"></a>
 
-[`optimization-ledger.md`](../optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it. The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order below.
+[`optimization-ledger.md`](../optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog also sets (below). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order below.
 
 ### Opportunities
 <a id="ledger-opportunities"></a>
@@ -113,7 +113,9 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Fix size:** | Small, medium or large, and what the fix touches |
 | **Source:** | The tips files that found it, as backtick filenames |
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
-| **Status:** | `open`, `queued`, `dismissed` or `done`. Only the user sets `queued` or `dismissed` |
+| **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
+
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` in the commit that marks the story done. Code sets the line with `npm run -s optimization-ledger -- --set <key> <status>`, or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
 
 ### Entries
 <a id="ledger-entries"></a>
@@ -152,7 +154,8 @@ The user may add `user-applied` entries for fixes they make by hand, so retros w
 
 - `--open` prints one clipped line per entry in `trial`, `deferred` or `regressed`, and per `open` opportunity. Retros watch these.
 - `--opportunities` prints one line per `open` opportunity.
-- `--check` checks the format: unique ids and keys, every field present, a known tier and status, and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
+- `--check` checks the format: unique ids and keys, every field present, a known tier and status (`queued: <story id>` included), and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
+- `--set <key> <status>` sets that opportunity's **Status:** and touches no other line; the words after the key are the status. It refuses an unknown key or status.
 
 ## Opportunities
 <a id="opportunities"></a>
@@ -165,7 +168,7 @@ An opportunity passes the bar when either holds:
 The applier marks an opportunity to notify when it first passes the bar. It marks it again only when the total has doubled since the total on its **Notified:** line, and never when it is `dismissed`, `queued` or `done`. A notice never blocks anything. It reaches the user through:
 
 - the launcher's `optimize: opportunity` lines, which the runner relays in its message
-- `npm run run-queue -- <queue> --status`, and the summary the queue prints when it exits
+- `npm run run-queue -- --status`, and the summary the runner prints when it exits
 - the ledger's `## Opportunities` section
 
 ## The launcher
@@ -174,7 +177,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 `npm run optimize -- <name | tips path>` (`scripts/optimize.ts`):
 
 1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout. A second launcher waits for it, and prints `optimize: waiting for the lock, held by pid <pid>` once. A lock whose process is gone is taken.
-2. **Tips file.** The argument is a path when it has a `/`, and a tips file's own name when it has that shape (`tips-from_<name>.md`, `tips-from_<name>-2.md`); the launcher takes that file. Otherwise it is a name, bare or as the plan's filename (`<name>` or `<name>.md`), and the launcher finds `tips-from_<name>.md` in `docs/proposals/ideas/optimization/` with the highest `-N` suffix (no suffix counts as 1). A name with no tips file is a run whose retro found nothing: it prints `optimize: nothing to apply (no <the file it looked for>)` and exits 0. A file the argument names that does not exist is a mistake: it prints `optimize: FAIL no file at <path>` and exits 2.
+2. **Tips file.** The argument is a path when it has a `/`, and a tips file's own name when it has that shape (`tips-from_<name>.md`, `tips-from_<name>-2.md`); the launcher takes that file. Otherwise it is a name, bare or as the plan's filename (`<name>` or `<name>.md`), and the launcher finds `tips-from_<name>.md` in `docs/backlog/ideas/optimization/` with the highest `-N` suffix (no suffix counts as 1). A name with no tips file is a run whose retro found nothing: it prints `optimize: nothing to apply (no <the file it looked for>)` and exits 0. A file the argument names that does not exist is a mistake: it prints `optimize: FAIL no file at <path>` and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
 4. **Applier.** Runs the `optimization-applier` agent there (`opus`, effort `high`, `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Up to five tries of:

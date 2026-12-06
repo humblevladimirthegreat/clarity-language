@@ -1,5 +1,5 @@
 /**
- * Shared types of the wizard sandbox engine (docs/proposals: `wizard-adventure.md`, milestone 1).
+ * Shared types of the wizard sandbox engine (`wizard-adventure.md`, milestone 1).
  * World state is plain JSON so a turn log, a walkthrough, or a reset can copy it.
  */
 export type EntityId = string;

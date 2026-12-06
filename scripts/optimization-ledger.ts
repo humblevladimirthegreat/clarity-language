@@ -6,6 +6,7 @@
  *   npm run -s optimization-ledger -- --open           one line per entry in trial, deferred or regressed, and per open opportunity
  *   npm run -s optimization-ledger -- --opportunities  one line per open opportunity
  *   npm run -s optimization-ledger -- --check          the format: unique ids, every field, a known status, known commits
+ *   npm run -s optimization-ledger -- --set <key> <status>  rewrites that opportunity's Status line
  *
  * `--check` prints one line per problem and exits 1 when there is any. The page has an
  * `## Opportunities` and an `## Entries` section; each item is an H3 with one `- **Field:** value`
@@ -13,7 +14,7 @@
  * comments (the format templates) are skipped.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -65,6 +66,10 @@ export interface Opportunity {
   /** The Status keyword; `null` when the field is missing or unknown. */
   status: OpportunityStatus | null;
   statusText: string;
+  /** The story id of `queued: <story id>`; `null` for any other status, and for a bare `queued`. */
+  story: string | null;
+  /** The Status line's number, or the heading's when the field is missing. */
+  statusLine: number;
 }
 
 export interface Entry {
@@ -241,6 +246,22 @@ function parseEntryStatus(text: string, where: string, problems: string[]): Entr
   }
 }
 
+const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/;
+
+/**
+ * An opportunity's status: `open`, `queued`, `queued: <story id>`, `dismissed` or `done`
+ * (`optimizations.md#ledger-opportunities`), or the problem with it.
+ */
+export function parseOpportunityStatus(text: string): { status: OpportunityStatus; story: string | null } | { problem: string } {
+  const { word, detail } = splitStatus(text);
+  if (!(OPPORTUNITY_STATUSES as readonly string[]).includes(word)) {
+    return { problem: `unknown status \`${word || text}\` (known: ${OPPORTUNITY_STATUSES.join(", ")})` };
+  }
+  if (word !== "queued" || !detail) return { status: word as OpportunityStatus, story: null };
+  if (!STORY_ID.test(detail)) return { problem: `queued names a story as \`queued: <story id>\`, not \`${detail}\`` };
+  return { status: "queued", story: detail };
+}
+
 function parseOpportunity(item: RawItem, problems: string[]): Opportunity {
   const f = fieldTexts(item, OPPORTUNITY_FIELDS, problems);
   const where = (name: string) => `line ${item.fields.get(name)?.line ?? item.line}: ${item.heading}`;
@@ -253,10 +274,11 @@ function parseOpportunity(item: RawItem, problems: string[]): Opportunity {
     else problems.push(`${where("Notified")}: **Notified:** is \`none\` or \`<YYYY-MM-DD>, <total>\``);
   }
   let status: OpportunityStatus | null = null;
+  let story: string | null = null;
   if (f.Status) {
-    const { word } = splitStatus(f.Status);
-    if ((OPPORTUNITY_STATUSES as readonly string[]).includes(word)) status = word as OpportunityStatus;
-    else problems.push(`${where("Status")}: unknown status \`${word || f.Status}\` (known: ${OPPORTUNITY_STATUSES.join(", ")})`);
+    const parsed = parseOpportunityStatus(f.Status);
+    if ("problem" in parsed) problems.push(`${where("Status")}: ${parsed.problem}`);
+    else ({ status, story } = parsed);
   }
   return {
     key: item.heading,
@@ -269,6 +291,8 @@ function parseOpportunity(item: RawItem, problems: string[]): Opportunity {
     notified,
     status,
     statusText: f.Status!,
+    story,
+    statusLine: item.fields.get("Status")?.line ?? item.line,
   };
 }
 
@@ -382,7 +406,30 @@ export function openLines(ledger: Ledger): string[] {
   return [...entries, ...opportunities];
 }
 
-const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check";
+/**
+ * Sets one opportunity's **Status:** on the ledger page, rewriting only that line (and any
+ * continuation lines it wraps onto). Throws on an unknown or repeated key, a missing Status
+ * field, or a status `parseOpportunityStatus` refuses. Who may set what: `optimizations.md#ledger-opportunities`.
+ */
+export function setOpportunityStatus(key: string, status: string, page: string = LEDGER_PATH): void {
+  const parsed = parseOpportunityStatus(status);
+  if ("problem" in parsed) throw new Error(`${key}: ${parsed.problem}`);
+  const text = readFileSync(page, "utf8");
+  const matches = parseLedger(text).opportunities.filter((o) => o.key === key);
+  const label = relative(REPO_ROOT, page) || page;
+  if (!matches.length) throw new Error(`${label}: no opportunity ${key}`);
+  if (matches.length > 1) throw new Error(`${label}: opportunity ${key} appears ${matches.length} times`);
+  const lines = text.split("\n");
+  const at = matches[0]!.statusLine - 1;
+  const head = /^(- \*\*Status:\*\*)/.exec(lines[at] ?? "");
+  if (!head) throw new Error(`${label}: opportunity ${key} has no **Status:** field`);
+  let end = at + 1;
+  while (end < lines.length && CONTINUATION.test(lines[end]!) && !SUB_ITEM.test(lines[end]!)) end++;
+  lines.splice(at, end - at, `${head[1]} ${status.trim()}`);
+  writeFileSync(page, lines.join("\n"));
+}
+
+const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --set <key> <status>";
 
 export interface MainOptions {
   file?: string;
@@ -390,10 +437,28 @@ export interface MainOptions {
   commitExists?: (sha: string) => boolean;
 }
 
-/** Runs the CLI: prints each flag's lines, and returns 1 when `--check` finds a problem, 2 on bad usage. */
+/**
+ * Runs the CLI: prints each flag's lines, and returns 1 when `--check` finds a problem, 2 on bad usage.
+ * `--set <key> <status>` stands alone; the words after the key are the status, so `queued: <id>` needs no quotes.
+ */
 export function main(argv: string[], options: MainOptions = {}): number {
   const file = options.file ?? LEDGER_PATH;
   const print = options.print ?? ((line: string) => console.log(line));
+  if (argv[0] === "--set") {
+    const [, key, ...rest] = argv;
+    if (!key || !rest.length) {
+      print(USAGE);
+      return 2;
+    }
+    try {
+      setOpportunityStatus(key, rest.join(" "), file);
+    } catch (error) {
+      print((error as Error).message);
+      return 1;
+    }
+    print(`${key}: ${rest.join(" ")}`);
+    return 0;
+  }
   const flags = new Set(argv);
   const known = ["--open", "--opportunities", "--check"];
   const unknown = argv.filter((a) => !known.includes(a));

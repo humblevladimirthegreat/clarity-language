@@ -1,5 +1,5 @@
 /**
- * Rejections the grammar docs decide (docs/proposals/parser-strictness.md, phase 2).
+ * Rejections the grammar docs decide (`parser-strictness.md`, phase 2).
  *
  * The grammar productions already refuse shapes no rule licenses; these checks
  * narrow the productions that do license a shape, where the condition depends on

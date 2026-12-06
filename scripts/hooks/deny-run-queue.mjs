@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook on Bash: deny starting, resuming, stopping or reloading a run queue (`scripts/run-queue.ts`). A queue runs for
+ * PreToolUse hook on Bash: deny starting, resuming, stopping or reloading the runner (`scripts/run-queue.ts`). The runner runs for
  * days and starts its own `claude -p` planners and conductors, so the user starts it from a terminal: a session's
- * Bash call is killed after two hours and would take the queue with it. Wired in .claude/settings.json; the rule is
+ * Bash call is killed after two hours and would take the runner with it. Wired in .claude/settings.json; the rule is
  * in docs/meta/procedures/queues.md (starting, stopping, resuming).
  *
  * Denied: `run-queue` as the script of a package manager's `run` (`npm run run-queue`, `npm run -s run-queue`,
  * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
- * runner. Passes: `--status` (it only reads the queue file and the lock), and any mention as an argument
+ * runner. Passes: `--status` (it only reads the backlog, the state files and the lock), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *
- * Also denied, since the running queue reads its limits, stop and reload from it: a write to a queue's limits file
- * (`tmp/state/queues/<queue>.limits.json`), by Edit, Write or MultiEdit, or by a Bash command that names the file
+ * Also denied, since the running runner reads its limits, stop and reload from it: a write to the runner's limits file
+ * (`tmp/state/queues/runner.limits.json`), by Edit, Write or MultiEdit, or by a Bash command that names the file
  * and is not a plain read (`cat`, `head`, `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>`
  * redirect). Wired on Bash and on Edit|Write|MultiEdit.
  *
@@ -95,14 +95,14 @@ export function writesLimits(command) {
 }
 
 export const REASON =
-  "Starting, resuming, stopping or reloading a run queue is the user's to do, in their own terminal: a queue runs for days and " +
-  "starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
-  "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead. `npm run run-queue -- <queue> " +
-  "--status` is allowed.";
+  "Starting, resuming, stopping or reloading the runner is the user's to do, in their own terminal: the runner runs for days " +
+  "and starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
+  "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead. `npm run run-queue -- --status` " +
+  "is allowed.";
 
 export const LIMITS_REASON =
-  "A queue's limits file (tmp/state/queues/<queue>.limits.json) steers a running queue: its ceiling, plans left, stop, " +
-  "reload and skipRetro are the user's to set. Give the user the edit, or the `npm run run-queue -- <queue> --stop` or `--reload` " +
+  "The runner's limits file (tmp/state/queues/runner.limits.json) steers the running runner: its ceiling, plans left, stop, " +
+  "reload and skipRetro are the user's to set. Give the user the edit, or the `npm run run-queue -- --stop` or `--reload` " +
   "command, from " +
   "docs/meta/procedures/queues.md#the-limits-file instead. Reading it (Read, cat, jq) is allowed.";
 

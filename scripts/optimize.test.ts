@@ -14,9 +14,9 @@ const RESULT: ApplierResult = {
   reverted: ["OPT-001"],
   needsUser: 2,
   opportunities: [
-    { key: "cold-build-cache", line: "900k/run docs/proposals/ideas/cold-build-cache.md", notify: true },
-    { key: "slow-sweep", line: "300k/run docs/proposals/ideas/slow-sweep.md", notify: false },
-    { key: "long-briefs", line: "2.4M total docs/proposals/ideas/long-briefs.md", notify: true },
+    { key: "cold-build-cache", line: "900k/run docs/backlog/ideas/cold-build-cache.md", notify: true },
+    { key: "slow-sweep", line: "300k/run docs/backlog/ideas/slow-sweep.md", notify: false },
+    { key: "long-briefs", line: "2.4M total docs/backlog/ideas/long-briefs.md", notify: true },
   ],
 };
 
@@ -246,8 +246,8 @@ describe("optimize", () => {
     assert.equal(await optimize("alpha", fake.deps()), 0);
     assert.deepEqual(fake.lines, [
       `optimize: ${TIPS_DIR}/tips-from_alpha-2.md applied 2, reverted 1, needs-user 2, session ${SESSION}`,
-      "optimize: opportunity cold-build-cache 900k/run docs/proposals/ideas/cold-build-cache.md",
-      "optimize: opportunity long-briefs 2.4M total docs/proposals/ideas/long-briefs.md",
+      "optimize: opportunity cold-build-cache 900k/run docs/backlog/ideas/cold-build-cache.md",
+      "optimize: opportunity long-briefs 2.4M total docs/backlog/ideas/long-briefs.md",
     ]);
   });
 

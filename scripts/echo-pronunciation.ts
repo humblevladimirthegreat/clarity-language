@@ -1,5 +1,5 @@
 /**
- * Echo metric, Step 2 (docs/proposals/echo-metric.md): pronunciation data.
+ * Echo metric, Step 2 (`echo-metric.md`): pronunciation data.
  * The work is in src/echo-pronunciation.ts; convert-word --lexicon also rebuilds it when a label is new.
  *
  * Run: npx tsx scripts/echo-pronunciation.ts [--write]

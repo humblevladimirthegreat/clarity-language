@@ -1,6 +1,6 @@
 ---
 name: optimization-applier
-description: Applies the unattended fixes of one retro's tips file (docs/proposals/ideas/optimization/tips-from_*.md) in a worktree of its own, acts on the tips file's ledger watch lines and opportunities in docs/meta/optimization-ledger.md, and writes a result file. Started only by `npm run optimize` (docs/meta/procedures/optimizations.md); not for other work.
+description: Applies the unattended fixes of one retro's tips file (docs/backlog/ideas/optimization/tips-from_*.md) in a worktree of its own, acts on the tips file's ledger watch lines and opportunities in docs/meta/optimization-ledger.md, and writes a result file. Started only by `npm run optimize` (docs/meta/procedures/optimizations.md); not for other work.
 tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 model: opus
@@ -39,7 +39,7 @@ Before you start, read `docs/meta/procedures/optimizations.md` in full: it owns 
 
 You start without `AGENTS.md`; these are the parts of it an applier uses.
 
-- Never link to a file under `docs/proposals/` or `docs/plans/`; name it by filename in backticks.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
 - Scratch scripts go in `tmp/scratch/`. List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file it lists declarations) and read ranges. Grep with `-l` or `-c` first.
 - Tests: `npm test -- FILE`, never a bare `tsx --test` or `npx vitest`. `npm test` ends with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.
 - Checks: `npm run verify -- --changed`, never the full `npm run verify`, `npm run build` or a bare `npm test`. `npm run verify -- --last` prints the last run's new errors again without a rerun.

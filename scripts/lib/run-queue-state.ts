@@ -1,71 +1,49 @@
 /**
- * The queue file of `npm run run-queue` and the pure decisions the loop makes on it: which ticket is next, how
- * large a plan may be, whether a plan or a phase fits under the ceiling (the plan and phase budget checks), a
- * plan's phase names, a phase report's outcome, and which dirty paths a run may keep going past
+ * What `npm run run-queue` keeps per story and the pure decisions the loop makes: a story's run (its story file and
+ * its state file), a carryover story, how large a plan may be, whether a plan or a phase fits
+ * under the ceiling (the plan and phase budget checks), a plan's phase names, a phase report's outcome,
+ * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { existsSync } from "node:fs";
+import { relative } from "node:path";
 
+import { readStoryState, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { isEditorNote } from "./plan-paths.ts";
+import { isEditorNote, storyFile } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
-
-export type QueueSettings = {
-  /** The user's standing request to plan and run every ticket: its date and wording. */
-  standingRequest: { date: string; text: string };
-  /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
-  planner: AgentSetting;
-  /** The model and effort of the run merger and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` when the file leaves it out. */
-  checker: AgentSetting;
-  /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
-  phasePrice: number;
-};
-
-export type TicketStatus = "todo" | "planned" | "running" | "merging" | "done";
 
 /** One finished phase's cost, for the per-phase forecast. */
 export type PhaseCost = { phase: string; units: number; delta: number };
 
 /**
- * What one step of a ticket used of the 7-day window (planning, a plan check's revision, a trim, a phase, a rebase, the retro),
+ * What one step of a story used of the 7-day window (planning, a plan check's revision, a trim, a phase, a rebase, the retro),
  * in points; null when a reading failed or the window reset between the two readings, so the step went unmeasured.
  */
 export type StepCost = { step: string; points: number | null };
 
-export type Ticket = {
-  /** The plan's file name without `.md`, the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`. */
-  id: string;
-  /** The ready proposal to plan from, by file name (`name.md`). */
-  proposal: string;
-  /** The part of the proposal to plan; the whole proposal when absent. */
-  part?: string;
-  status: TicketStatus;
-  /** Phase names as the plan gives them, set when the plan passes the plan check. */
-  phases?: string[];
-  /** The next phase to run, and whether it was started before (`--rest`). */
-  phase?: string;
-  rest?: boolean;
-  /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
-  trimmed?: boolean;
-  /** Set when the planner called the ticket small and its plan is one phase with no carryover: it runs with no plan budget check. */
-  small?: boolean;
-  costs?: PhaseCost[];
-  /** Every step's usage, in the order the steps ran, for the per-plan and per-queue totals. */
-  spent?: StepCost[];
-  /** Every claude session the ticket started (planners, conductors, merger, retro), for the token report. */
-  sessions?: string[];
-  /** Why the queue stopped on this ticket; cleared by `--resume`. */
-  stop?: { reason: string; at: string };
-};
+/**
+ * A story the runner works on: its id, its story file as last read (`spec`) and the fields of its state file
+ * (`<id>.state.json`), which the loop changes in place and writes back. A status change goes to the story file.
+ */
+export type StoryRun = StoryState & { id: string; spec: Story };
 
-/** What a planner hands back when it cannot fit the whole of its ticket: the rest of the same proposal. */
+/** Story `spec`'s run, with the state file the checkout at `root` holds for it. */
+export function storyRun(root: string, spec: Story): StoryRun {
+  return { ...readStoryState(root, spec.id), id: spec.id, spec };
+}
+
+/** The state file's part of a story's run. */
+export function runState(run: StoryRun): StoryState {
+  const { id: _id, spec: _spec, ...state } = run;
+  return state;
+}
+
+/** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
 export type Carryover = { id: string; part: string };
 
-export type Queue = { settings: QueueSettings; tickets: Ticket[] };
-
-/** The planner and checker a queue file that names neither gets: Opus plans, Fable merges and writes the retro. */
+/** The planner and checker `queue.json` gets when it names neither: Opus plans, Fable merges and writes the retro. */
 export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "fable", effort: "high" };
 
@@ -83,71 +61,22 @@ export function validCeiling(n: number): boolean {
   return Number.isFinite(n) && n > 0 && n <= 100;
 }
 
-const STATUSES: readonly TicketStatus[] = ["todo", "planned", "running", "merging", "done"];
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
-/** A proposal's file name, with or without `.md`. */
-const PROPOSAL_NAME = /^[a-z0-9][a-z0-9_-]*(\.md)?$/;
 
-/** A proposal's file name with `.md`. */
-export function proposalName(proposal: string): string {
-  return proposal.endsWith(".md") ? proposal : `${proposal}.md`;
-}
-
-/** Checks a parsed queue file and fills a left-out planner or checker with its default; throws an Error naming the first problem. */
-export function validateQueue(value: unknown): Queue {
-  const q = value as Queue;
-  const fail = (what: string) => {
-    throw new Error(`queue file: ${what}`);
-  };
-  if (!q || typeof q !== "object" || !q.settings || !Array.isArray(q.tickets)) fail("needs `settings` and `tickets`");
-  const s = q.settings;
-  if (!s.standingRequest?.date || !s.standingRequest?.text) fail("settings.standingRequest needs `date` and `text`");
-  s.planner ??= { ...DEFAULT_PLANNER };
-  s.checker ??= { ...DEFAULT_CHECKER };
-  for (const key of ["planner", "checker"] as const) if (!s[key].model || !s[key].effort) fail(`settings.${key} needs \`model\` and \`effort\``);
-  if (!(s.phasePrice > 0)) fail("settings.phasePrice must be a positive number");
-  // The ceiling is the run's (`--ceiling`), never the queue file's, so one run's window limit cannot outlive it.
-  if ("ceiling" in s) fail("settings.ceiling is not read: give the run `--ceiling PERCENT` or `--plans N` instead");
-  // A queue file written while the queue held planner trials: the setting is dropped, and the next save leaves it out.
-  delete (s as { trial?: unknown }).trial;
-  const ids = new Set<string>();
-  for (const t of q.tickets) {
-    if (!PLAN_ID.test(t.id ?? "")) fail(`ticket id \`${t.id}\` is not a plan file name`);
-    if (ids.has(t.id)) fail(`ticket id \`${t.id}\` appears twice`);
-    ids.add(t.id);
-    if (!PROPOSAL_NAME.test(t.proposal ?? "")) fail(`ticket \`${t.id}\` needs \`proposal\`, a proposal's file name`);
-    if (t.part !== undefined && (typeof t.part !== "string" || !t.part.trim())) fail(`ticket \`${t.id}\` has an empty \`part\``);
-    if (!STATUSES.includes(t.status)) fail(`ticket \`${t.id}\` has status \`${t.status}\``);
-  }
-  return q;
-}
-
-export function loadQueue(file: string): Queue {
-  return validateQueue(JSON.parse(readFileSync(file, "utf8")));
-}
-
-export function saveQueue(file: string, queue: Queue): void {
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(queue, null, 2)}\n`);
-}
-
-export function queueExists(file: string): boolean {
-  return existsSync(file);
-}
-
-/** The first ticket not done. */
-export function nextTicket(queue: Queue): Ticket | undefined {
-  return queue.tickets.find((t) => t.status !== "done");
-}
-
-/** Inserts a carryover ticket, for the same proposal, right after the ticket it came from; a taken id gets `-2`, `-3`, … */
-export function insertCarryover(queue: Queue, afterId: string, carryover: Carryover): Ticket {
+/**
+ * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`): the parent's epic (none for a lone
+ * parent) and priority, `from` and `after` naming the parent, and the planner's words as its body, with a lone
+ * parent's **Design authority:** line, which a lone story needs to be ready. A taken id gets `-2`, `-3`, … Returns the story and
+ * the repo-relative files written: its story file alone.
+ */
+export function writeCarryover(root: string, parent: Story, carryover: Carryover): { story: Story; files: string[] } {
   let id = carryover.id;
-  for (let n = 2; queue.tickets.some((t) => t.id === id); n++) id = `${carryover.id}-${n}`;
-  const at = queue.tickets.findIndex((t) => t.id === afterId);
-  const ticket: Ticket = { id, proposal: queue.tickets[at]!.proposal, part: carryover.part, status: "todo" };
-  queue.tickets.splice(at + 1, 0, ticket);
-  return ticket;
+  for (let n = 2; existsSync(storyFile(root, id)); n++) id = `${carryover.id}-${n}`;
+  const authority = parent.epic === null ? parent.body.match(/^\*\*Design authority:\*\*.*$/m)?.[0] : undefined;
+  const body = `${carryover.part.trim()}\n${authority ? `\n${authority}\n` : ""}`;
+  const story: Story = { id, status: "todo", epic: parent.epic, priority: parent.priority, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, body };
+  writeStory(root, story);
+  return { story, files: [relative(root, storyFile(root, id))] };
 }
 
 /** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */
@@ -155,7 +84,7 @@ export type Limits = { phasePrice: number; ceiling: number };
 
 /**
  * How many phases the planner may plan: the room left under the ceiling, in phases. When not even one phase fits,
- * the planner plans for a fresh window (`fresh`), and the plan budget check then stops the queue before the run.
+ * the planner plans for a fresh window (`fresh`), and the plan budget check then stops the runner before the run.
  */
 export function plannerBudget(used: number, settings: Limits): { maxPhases: number; fresh: boolean } {
   const room = Math.floor((settings.ceiling - used) / settings.phasePrice);
@@ -185,7 +114,7 @@ function pooledUnitCost(costs: PhaseCost[]): number {
 /**
  * The phase budget check's forecast for the next phase: its unit count times the pooled cost of a unit, plus a
  * quarter. The 7-day window reads in whole points, so one phase's delta is often 0; pooling evens that out as phases
- * add up. The cost of a unit is this run's, else the queue's earlier tickets' when this run's is still 0; 1 point
+ * add up. The cost of a unit is this run's, else earlier stories' when this run's is still 0; 1 point
  * when both are 0, as with no history.
  */
 export function phaseForecast(units: number, runCosts: PhaseCost[], earlierCosts: PhaseCost[]): number {
@@ -222,31 +151,33 @@ function totalText(steps: StepCost[]): string {
   return `${points(t.points)} points${t.unmeasured ? ` (${t.unmeasured} step(s) unmeasured, so at least that)` : ""}`;
 }
 
-/** One ticket's usage: its total, then each step's points, `?` for an unmeasured one. */
-export function ticketSpentLine(ticket: Ticket): string {
-  const steps = ticket.spent ?? [];
-  if (!steps.length) return `${ticket.id} has no usage measured`;
-  return `${ticket.id} used ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.points === null ? "?" : points(s.points)}`).join(", ")}`;
+/** One story's usage: its total, then each step's points, `?` for an unmeasured one. */
+export function storySpentLine(run: { id: string; spent?: StepCost[] }): string {
+  const steps = run.spent ?? [];
+  if (!steps.length) return `${run.id} has no usage measured`;
+  return `${run.id} used ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.points === null ? "?" : points(s.points)}`).join(", ")}`;
 }
 
-/** The queue's usage over every ticket that has steps recorded, and how many tickets those are. */
-export function queueSpentLine(queue: Queue): string {
-  const tickets = queue.tickets.filter((t) => t.spent?.length);
-  return `${totalText(tickets.flatMap((t) => t.spent!))} over ${tickets.length} ticket(s)`;
+const storiesWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
+
+/** The usage over every story whose state file records steps, and how many stories those are. */
+export function backlogSpentLine(states: { spent?: StepCost[] }[]): string {
+  const used = states.filter((t) => t.spent?.length);
+  return `${totalText(used.flatMap((t) => t.spent!))} over ${storiesWord(used.length)}`;
 }
 
 /**
- * What is left of the queue once a phase of `current` ends: `phasesLeft` phases of its plan, then every ticket after
- * it not yet done, with the phases of those already planned. `limitNote` adds the plans limit when it ends the run sooner.
+ * What is left once a phase of story `current` ends: `phasesLeft` phases of its plan, then the stories in `after`
+ * (the open stories the runner would take next), with the phases of those already planned. `limitNote` adds the plans
+ * limit when it ends the run sooner.
  */
-export function remainingLine(queue: Queue, current: Ticket, phasesLeft: number, limitNote = ""): string {
-  const after = queue.tickets.filter((t) => t !== current && t.status !== "done");
+export function remainingLine(after: { phases?: string[]; phase?: string }[], current: string, phasesLeft: number, limitNote = ""): string {
   const planned = after.filter((t) => t.phases?.length);
   const phases = planned.reduce((n, t) => n + t.phases!.length - Math.max(0, t.phases!.indexOf(t.phase ?? "")), 0);
   const unplanned = after.length - planned.length;
   const parts = [planned.length ? `${planned.length} planned with ${phases} phase(s)` : "", unplanned ? `${unplanned} not planned yet` : ""].filter(Boolean);
-  const rest = after.length ? `${after.length} plan(s) after it (${parts.join(", ")})` : "no plan after it";
-  return `left: ${phasesLeft} phase(s) of ${current.id}; ${rest}${limitNote}`;
+  const rest = after.length ? `${storiesWord(after.length)} after it (${parts.join(", ")})` : "no story after it";
+  return `left: ${phasesLeft} phase(s) of ${current}; ${rest}${limitNote}`;
 }
 
 /**

@@ -2,7 +2,7 @@
 
 **Status:** IN PROGRESS. Phase 1 (units in the sidebar) done 2026-11-11. Not done: `npm run grammar-map -- --write`, because `docs/meta/grammar-map.md` is not in the tree; the generator groups by unit when it is next run.
 
-**Proposal:** `units.md`, phase 1 (units in the sidebar); its later parts (`units.md#later-parts`) are not planned here.
+**Epic:** `units.md`, phase 1 (units in the sidebar); its later parts (`units.md#later-parts`) are not planned here.
 
 **Depends on:** none.
 

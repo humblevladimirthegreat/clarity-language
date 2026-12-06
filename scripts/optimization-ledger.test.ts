@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { checkLedger, gitHasCommit, LEDGER_PATH, main, openLines, opportunityLines, parseLedger } from "./optimization-ledger.ts";
+import {
+  checkLedger,
+  gitHasCommit,
+  LEDGER_PATH,
+  main,
+  openLines,
+  opportunityLines,
+  parseLedger,
+  setOpportunityStatus,
+} from "./optimization-ledger.ts";
 
 const KNOWN = new Set(["abc1234", "def5678", "1234abc"]);
 const known = (sha: string) => KNOWN.has(sha);
@@ -173,6 +182,63 @@ describe("parseLedger", () => {
     const problems = checkLedger(parseLedger(FIXTURE), (sha) => sha !== "def5678");
     assert.equal(problems.length, 1);
     assert.match(problems[0]!, /OPT-002: Applied commit def5678 is not a commit git knows/);
+  });
+});
+
+describe("queued: <story id>", () => {
+  it("reads the story id, and a bare queued has none", () => {
+    const ledger = parseLedger(page([opportunity("a", "queued: refill-optimization-3"), opportunity("b", "`queued`")], []));
+    assert.deepEqual(ledger.problems, []);
+    assert.deepEqual(
+      ledger.opportunities.map((o) => [o.status, o.story]),
+      [
+        ["queued", "refill-optimization-3"],
+        ["queued", null],
+      ],
+    );
+  });
+
+  it("fails a queued status that names no story id", () => {
+    const ledger = parseLedger(page([opportunity("a", "queued: the user asked for it")], []));
+    assert.equal(ledger.problems.length, 1, ledger.problems.join("\n"));
+    assert.match(ledger.problems[0]!, /queued: <story id>/);
+  });
+});
+
+describe("setOpportunityStatus", () => {
+  let dir = "";
+  let file = "";
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "optimization-ledger-set-"));
+    file = join(dir, "ledger.md");
+    writeFileSync(file, FIXTURE);
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("rewrites only that opportunity's Status line", () => {
+    setOpportunityStatus("double-build", "queued: fix-double-build", file);
+    const after = readFileSync(file, "utf8");
+    const before = FIXTURE.split("\n");
+    const changed = after.split("\n").flatMap((line, i) => (line === before[i] ? [] : [[before[i], line]]));
+    assert.deepEqual(changed, [["- **Status:** open", "- **Status:** queued: fix-double-build"]]);
+    const o = parseLedger(after).opportunities.find((x) => x.key === "double-build")!;
+    assert.deepEqual([o.status, o.story], ["queued", "fix-double-build"]);
+    setOpportunityStatus("double-build", "done", file);
+    assert.equal(parseLedger(readFileSync(file, "utf8")).opportunities[0]!.status, "done");
+  });
+
+  it("refuses an unknown key or status and leaves the page alone", () => {
+    assert.throws(() => setOpportunityStatus("no-such-cause", "done", file), /no opportunity no-such-cause/);
+    assert.throws(() => setOpportunityStatus("double-build", "pending", file), /unknown status/);
+    assert.equal(readFileSync(file, "utf8"), FIXTURE);
+  });
+
+  it("is the --set flag, which takes the words after the key as the status", () => {
+    const out: string[] = [];
+    assert.equal(main(["--set", "slow-sweep", "queued:", "speed-up-sweep"], { file, print: (l) => out.push(l) }), 0);
+    assert.equal(parseLedger(readFileSync(file, "utf8")).opportunities[1]!.story, "speed-up-sweep");
+    assert.equal(main(["--set", "nope", "done"], { file, print: (l) => out.push(l) }), 1);
+    assert.equal(main(["--set", "slow-sweep"], { file, print: (l) => out.push(l) }), 2);
   });
 });
 

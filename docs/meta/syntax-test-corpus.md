@@ -1,6 +1,6 @@
 # Syntax test corpus
 
-Editors only — not linked from grammar pages. Working sheet for Phase 2a of the expressiveness review (`docs/proposals/expressiveness-review.md`).
+Editors only — not linked from grammar pages. Working sheet for Phase 2a of the expressiveness review (`expressiveness-review.md`).
 
 Source: *Conlang Syntax Test Cases* (218 sentences culled from *1200 Graded Sentences for Analysis*), originally on fiziwig.com, mirrored at <https://cofl.github.io/conlang/resources/mirror/conlang-syntax-test-cases.html>. Numbering follows the source list; cite rows as `STC-nn`. English is copied verbatim, including the source's typos.
 
