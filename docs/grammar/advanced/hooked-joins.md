@@ -27,7 +27,7 @@ English narrows a word like *everyone* or *someone* by adding a place or a relat
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/hooks/joined.ts)
 row word.hookedJoin | word | allowed
-  template: [word] PoS:z|d|b|h HOOK:* hookEnd:*? seam:* JOIN:{parser.JOIN_SERIES} ending:* plural:*?
+  template: [word] PoS:z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u hookEnd:m|r? seam:x JOIN:{parser.JOIN_SERIES} ending:l|m|r plural:x?
   also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
   accept: zexual blohahal vezuvel.
 row sentence.npJoinClose.joinLandmark | partner | allowed

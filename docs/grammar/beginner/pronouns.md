@@ -141,7 +141,7 @@ That's also what you get when you cut a two-root stem short. `debaher` is *the b
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
-  template: [word] PoS:z|d|b scope:* part:* vowel:* ending:* plural:*?
+  template: [word] PoS:z|d|b scope:wu part:z|d|b|h|g|th|w|y|x|v vowel:e|a|o|u ending:r|l|m plural:x?
   reads: link | key xFamily:pointer
   also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.

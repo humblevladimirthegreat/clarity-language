@@ -35,7 +35,7 @@ The first section gives the word shape. The digitless bodies come next: they say
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
-  template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
+  template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ra|ru|ro|re|rue|ruo, digits 0.., tails mowa|mowu|bawa|bawu|wa|wu, decimal, percent, groups) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   reads: label | key xFamily:numeric
   solve: fn prefixedKind
   accept: zrawaxolamal vayebel.
