@@ -70,6 +70,13 @@ export type RejectionStatus = {
    * block and its `unassigned-reserved.md` group take it in place of a first cite (`rowSite`, expand.ts).
    */
   site?: string;
+  /**
+   * The shape of the word the row rejects, as a `word` template (scope `word`; its slots name `letters` only). A word
+   * that fails the word grammar, or passes it and misses the lexicon, is matched against it, and a match reports the
+   * row. Nothing else reads it. In its `body` parts, `decimal`, `percent` and `percentPoints` read as had, as in a
+   * rejection row's slot.
+   */
+  wordShape?: SlotTemplate;
 };
 
 // ---- word and construction rows (parser) ----
@@ -268,7 +275,7 @@ export type NumberBody = {
   special?: boolean;
   /**
    * Decimal, percent or digit groups (two or more). A numeric-prefix template reads them as allowed; in a rejection
-   * row's slot the parser reads them as had (enforce-rows.ts).
+   * row's slot and in a `wordShape` the parser reads them as had (enforce-rows.ts).
    */
   decimal?: true;
   percent?: true;
@@ -283,6 +290,19 @@ export type NumberBody = {
    * is `-`.
    */
   sign?: ("+" | "-")[];
+  /**
+   * The body has an exponent with its own digits, and that exponent meets every field given (`{}` is any): a group's
+   * (`wageyaba`, `+1e3`) or a digitless tail's (`rawuba`, `+e-1`; `rawubayamo`, `+0e-1`, whose digits follow the
+   * tail). `sign` is the exponent's own (`+` for `wa`, `-` for `wu`), `value` its digits' value without the sign
+   * (`e-10` is 10), and `digits` how many digit syllables it has. A bare `wa` or `wu` (`+e`) has none.
+   */
+  exponent?: { sign?: "+" | "-"; value?: { min?: number; max?: number }; digits?: { min?: number; max?: number } };
+  /**
+   * The value of the body's one group of whole digits, before or after an exponent (`3` in `+3e0`, `0` in `+0e-1`,
+   * `12` in `#12e`), within `min` to `max`. Where `value` reads plain bodies only, it reads a body with an exponent too.
+   * A body with no digits, a point, a percent, a code or two or more groups never matches.
+   */
+  digit?: { min?: number; max?: number };
 };
 
 /** An exception to a word rule, listed by name. */
