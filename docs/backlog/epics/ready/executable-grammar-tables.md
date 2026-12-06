@@ -389,9 +389,9 @@ Split off 2026-12-03 (user), each to an idea under `docs/proposals/ideas/`. This
 | `pilot-ruling-leftovers.md` | **Landed 2026-12-04, deleted.** The rulings that change an output: the two hook rejections and J1, the solver rows the pages promise ([decision 3](#what-the-sitting-decided), *engine work*), the matcher bugs, *engines follow the pages* |
 | `numeric-prefix-bodies.md` | The numeric prefix rulings ([decided after the second sitting](#decided-after-the-second-sitting)), with D7, D8 and D10 |
 | `grammar-tables-later-batches.md` | The families after the first one or two, a proposal per batch, and the closing refactor |
-| `grammar-tables-realizer.md` | The realizer reading the rows |
-| `word-grammar-from-rows.md` | Rejection ids for words, and `word.peggy` generated from the rows |
-| `agent-summaries.md` | Carried from the rejected plan (A1 to A5): the dump, the published agent files, the English helper prompt, retie inside summaries and blocks, telling agents to read them |
+| `grammar-tables-realizer.md` | **Made part 3 of the epic `after-the-tables.md`, 2026-12-06.** The realizer reading the rows |
+| `word-grammar-from-rows.md` | **Step 1 made part 1 of the epic `after-the-tables.md`, 2026-12-06; step 2 is its non-goal.** Rejection ids for words, and `word.peggy` generated from the rows |
+| `agent-summaries.md` | **Made part 2 of the epic `after-the-tables.md`, 2026-12-06.** Carried from the rejected plan (A1 to A5): the dump, the published agent files, the English helper prompt, retie inside summaries and blocks, telling agents to read them |
 | `page-checks.md` | Carried from the rejected plan (C1 to C5): translation index, Fix it sentences, expected failures, page shape, term order |
 
 The suggested order of the rest, and what has landed since, is in `TODO.md`.

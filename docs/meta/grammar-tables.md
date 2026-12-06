@@ -248,7 +248,7 @@ A **batch** moves one or two families onto rows, and its engines onto reading th
 - **Design authority *none*.** No form is newly accepted or rejected, no reading changes, and no sentence on a grammar page is edited. Every phase ends with `npm run engine-diff -- --diff` at 0 and `npm run sweep -- --diff` unchanged. Pages gain only generated row blocks, and `unassigned-reserved.md` gains generated entries in place of hand-written ones.
 - **Audited.** The plan's **Decisions:** line is *audited* ([audited runs](procedures/conducting.md#audited-runs)). The one ruling a batch makes is a status for a rejection id or an unassigned spelling with no hand entry: `open`, or `closed` only where a [design decision](design-decisions.md) already closes it, with its line in `src/grammar/agent-rulings.tsv`.
 - **Differences are logged, never settled.** Every difference between a page and an engine goes in a run-state file with its reproduction line. At the end, the batch writes them into an idea of their own, `<batch>-rulings.md`, which a later plan rules on, as `knowing-frames-rulings.md` does for the first batch.
-- **Out of a batch:** the word grammar (`word.peggy`, idea `word-grammar-from-rows.md`), the realizer's rows (idea `grammar-tables-realizer.md`), and any rule a batch's rows find wrong.
+- **Out of a batch:** the word grammar (`word.peggy`; rejection ids for words are part 1 of the epic `after-the-tables.md`), the realizer's rows (its part 3), and any rule a batch's rows find wrong.
 
 ### Phases
 <a id="batch-phases"></a>

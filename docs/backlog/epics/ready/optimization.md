@@ -12,7 +12,7 @@ Make the repo's code and tooling cheaper to read, change and run, without changi
 
 - **Structure:** refactors, file splits and moves of declarations between files (files past the size targets first), and dead code: exports, functions and files that nothing imports or calls.
 - **Algorithms:** a faster algorithm for the same result, in a hot spot that test, build or script timings show.
-- **Lookup tables:** a table or index built once where code scans the same list or file again and again.
+- **Lookup tables:** a table or index built once where code scans the same list or file again and again. A lookup table is generated, never maintained: code builds it from its source at load, or a generator script writes it and the build fails when the file is stale, as `npm run realizer-tables -- --write` does for the realizer's tables. A table kept by hand beside the data it copies is a candidate too, to be generated in its place.
 - **Script speed:** a script under `scripts/` that runs faster with the same output.
 - **The ledger:** the open opportunities in `docs/meta/optimization-ledger.md` that pass the bar of the optimizations procedure (*Opportunities*).
 
@@ -27,7 +27,7 @@ A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules
 |------|------|-------|
 | `move` | auto | `npm run move-decl` moves or a file split per [code layout](../../../meta/code-layout.md#splitting-a-file); importers change only their import lines |
 | `dead-code` | auto | removes code nothing imports or calls; about 3 files at most |
-| `lookup` | auto | a table or index replaces a repeated scan; about 3 files at most |
+| `lookup` | auto | a table or index replaces a repeated scan, or a generated table replaces one kept by hand; the table is built from its source at load or written by a generator script the build checks, never edited by hand; about 3 files at most |
 | `script-speed` | auto | under `scripts/` only; the script's output on the repo is byte-identical before and after |
 | `refactor` | auto | under `src/` too, but only when the story's Definition of Done runs `engine-diff --diff` (no difference), `round-trip -- --check` (no change) and `npm test`; about 3 files at most |
 | `algorithm` | review | a different algorithm for the same output |
@@ -62,7 +62,7 @@ Agent `worker`, `model: opus`, effort `medium`. No procedure.
 
 **S3 Lookup scout.**
 Agent `worker`, `model: opus`, effort `medium`. No procedure.
-(1) Read-only: change no file but your own. Find candidates of the kind `lookup` in the scope of `optimization.md#charter`: code under `src/` and `scripts/` that scans the same array, map or file again inside a loop or on each call (`.find(`, `.filter(`, `.some(`, `.includes(` on a list built elsewhere, a file read or parsed more than once in one run), where a table or index built once would serve every lookup. Count or time each one, so the evidence says how often the scan runs. Check each candidate against the rules of its kind and the always-review list in `optimization.md#kinds`. Skip anything listed under `optimization.md#turned-down`, and anything an open story of the epic already covers (`npm run -s backlog -- graph --epic optimization.md`, then read those stories). (2) Write `docs/plans/run-state/{story}/S3.md` in the shape of S1's file: at most 5 candidates, best first by expected benefit, each with a proposed story id, its kind, the evidence (the count or timing, with file and line), the change, the files, and the commands that prove output unchanged. Write `None.` when you find nothing worth a story. Commit the file alone.
+(1) Read-only: change no file but your own. Find candidates of the kind `lookup` in the scope of `optimization.md#charter`: code under `src/` and `scripts/` that scans the same array, map or file again inside a loop or on each call (`.find(`, `.filter(`, `.some(`, `.includes(` on a list built elsewhere, a file read or parsed more than once in one run), where a table or index built once would serve every lookup; and tables kept by hand that copy data held elsewhere (a map or list in code, or a table in a doc, that must be edited whenever its source changes). Every table you propose is generated, never maintained: built from its source at load, or written by a generator script with a build check that fails when it is stale; name which, and the source. Count or time each one, so the evidence says how often the scan runs. Check each candidate against the rules of its kind and the always-review list in `optimization.md#kinds`. Skip anything listed under `optimization.md#turned-down`, and anything an open story of the epic already covers (`npm run -s backlog -- graph --epic optimization.md`, then read those stories). (2) Write `docs/plans/run-state/{story}/S3.md` in the shape of S1's file: at most 5 candidates, best first by expected benefit, each with a proposed story id, its kind, the evidence (the count or timing, with file and line), the change, the files, and the commands that prove output unchanged. Write `None.` when you find nothing worth a story. Commit the file alone.
 **May edit:** `docs/plans/run-state/{story}/S3.md`.
 
 **S4 Ledger scout.**
