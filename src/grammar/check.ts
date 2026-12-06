@@ -6,7 +6,8 @@
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
- * of its page; a `wordShape` is a `word` template whose slots name letters only (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
+ * of its page; a `wordShape` is a `word` template whose slots name letters only, and each plain reject of its row has
+ * a word that it matches and that no other row's shape matches (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
  * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
  * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}).
@@ -53,7 +54,7 @@ import {
   type TranslationRow,
   type WordRule,
 } from "./types.js";
-import { checkBody, checkWordShape } from "./check-word-shape.js";
+import { checkBody, checkShapeWitnesses, checkWordShape, wordShapeOk } from "./check-word-shape.js";
 
 export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
@@ -81,9 +82,12 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   let rows = 0;
   const findings: Finding[] = [];
   const accepted = acceptedWith(deps.tables);
-  for (const file of files) {
+  const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
+  // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
+  const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape));
+  for (const [i, file] of files.entries()) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
-    const constructions = expandRows(file.constructions ?? [], MEMBER_JOBS);
+    const constructions = expanded[i]!;
     const rowsOf: [string, unknown][] = [
       ...(file.wordRules ?? []).map((r): [string, unknown] => [r.id, r]),
       ...constructions.map((r): [string, unknown] => [r.id, r]),
@@ -103,14 +107,14 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
     };
     for (const r of file.wordRules ?? []) {
-      checkWitnesses(r, r.rejection, deps.tables, accepted, add);
+      checkWitnesses(r, r.rejection, deps.tables, accepted, shaped, add);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
       if (r.wordShape) checkWordShape(r.wordShape, (message) => add(r.id, "field", message));
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
-      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, add);
+      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
       if (r.wordShape) checkWordShape(r.wordShape, (message) => add(r.id, "field", message));
@@ -587,6 +591,7 @@ function checkWitnesses(
   rejection: string | undefined,
   tables: ClassifyTables,
   accepted: (text: string) => boolean,
+  shaped: readonly (WordRule | ConstructionRow)[],
   add: Add,
 ): void {
   for (const text of row.accept) {
@@ -605,6 +610,7 @@ function checkWitnesses(
       add(row.id, "reject", `\`${text}\` fails with ${got}, not ${expected}: ${firstLine(error)}`);
     }
   }
+  if (shaped.includes(row)) checkShapeWitnesses(row, shaped, (message) => add(row.id, "reject", message));
 }
 
 function rejectOf(reject: Reject, rejection: string | undefined): { text: string; expected: string | undefined } {

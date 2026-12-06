@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
 import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
+import { wordShapeCoverage } from "./check-word-shape.js";
 import { grammar as holder } from "./knowing/holder.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, SlotTemplate, TranslationRow } from "./types.js";
 
@@ -224,7 +225,8 @@ describe("grammar row statuses", () => {
         { name: "seam", spell: [], min: 1, max: 1 },
       ],
     };
-    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zragelxezuyel vudurul."] };
+    // `zrowamoxolamal` has the shape's ro body, so the witness check passes it.
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
     const run = (wordShape: SlotTemplate) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     assert.deepEqual(run(shape), []);
     assert.deepEqual(run(bad), [
@@ -238,10 +240,43 @@ describe("grammar row statuses", () => {
       "field: wordShape NUM body value reads a plain body only, so it never holds with an exponent; use digit",
       "field: wordShape seam spell names no spelling",
     ]);
-    assert.deepEqual(check({ ...base, wordShape: shape }).findings, []);
+    // A reject with its own rejection id is no plain string, so no shape is laid over it.
+    assert.deepEqual(check({ ...base, wordShape: shape, reject: [{ text: "zazozon vowurol?", rejection: "sentenceEndMark" }] }).findings, []);
     assert.deepEqual(check({ ...base, wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: [] }, min: 1, max: 1 }] } }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`), [
       "sentenceEndMark field: wordShape PoS slot letters names no letter; omit the slot",
     ]);
+  });
+
+  it("holds each plain reject of a shaped row to its own shape and to no other row's", () => {
+    // The ones-band shape of numeric.reserved.onesBand: a `ra` body with no group and the exponent e0.
+    const onesBand: SlotTemplate = {
+      scope: "word",
+      positions: [
+        { name: "PoS", slot: { letters: ["z", "g"] }, min: 1, max: 1 },
+        { name: "NUM", body: { markers: ["ra"], groupCount: { max: 0 }, exponent: { sign: "+", value: { max: 0 } } }, min: 1, max: 1 },
+        { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+        { name: "ROOT", root: true, min: 1, max: 1 },
+        { name: "ending", spell: ["l"], min: 1, max: 1 },
+      ],
+    };
+    const rankExponent: SlotTemplate = { ...onesBand, positions: onesBand.positions.map((p) => ("name" in p && p.name === "NUM" ? { ...p, body: { markers: ["ro", "ruo"], groupCount: { max: 0 }, exponent: {} } } : p)) };
+    const rule = { feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [] };
+    const run = (...rules: { id: string; reject: string[]; wordShape?: SlotTemplate }[]) =>
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: rules.map((r, i) => ({ ...rule, ...r, feature: `f${i}` })) }], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`);
+    assert.deepEqual(run({ id: "ones", reject: ["zalazun zrawamoxolamal vudurul."], wordShape: onesBand }, { id: "rank", reject: ["zrowamoxolamal"], wordShape: rankExponent }), []);
+    assert.deepEqual(run({ id: "ones", reject: ["zalazun zragelxezuyel vudurul."], wordShape: onesBand }), [
+      "ones reject: `zalazun zragelxezuyel vudurul.`: no word of it matches the row's own wordShape",
+    ]);
+    assert.deepEqual(run({ id: "ones", reject: ["zrowamoxolamal"], wordShape: onesBand }, { id: "rank", reject: ["zrowamoxolamal"], wordShape: rankExponent }), [
+      "ones reject: `zrowamoxolamal`: no word of it matches the row's own wordShape",
+      "ones reject: `zrowamoxolamal`: its word `zrowamoxolamal` matches the wordShape of rank",
+    ]);
+    // Two rows whose shapes both match a reject: each names the other. A row with no shape that shares the reject is not compared.
+    assert.deepEqual(run({ id: "ones", reject: ["zrawamoxolamal"], wordShape: onesBand }, { id: "twin", reject: ["zrawamoxolamal"], wordShape: onesBand }, { id: "plain", reject: ["zrawamoxolamal"] }), [
+      "ones reject: `zrawamoxolamal`: its word `zrawamoxolamal` matches the wordShape of twin",
+      "twin reject: `zrawamoxolamal`: its word `zrawamoxolamal` matches the wordShape of ones",
+    ]);
+    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: ["zrawamoxolamal"], noWord: true, wordShape: onesBand }, { id: "plain", reject: ["zrawamoxolamal"], noWord: true }, { id: "tagged", reject: [{ text: "x", rejection: "holderHost" }], noWord: true }, { id: "rejection", reject: ["zrawamoxolamal"] }]), ["plain"]);
   });
 
   it("lists each rejection id with the status a row gives it", () => {

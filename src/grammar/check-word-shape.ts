@@ -2,9 +2,13 @@
  * The field checks of a number body and of a rejection row's `wordShape` (check.ts runs them per row). A
  * `wordShape` is the `word` template the failed-word pass lays over a word the word grammar or the lexicon rejects:
  * its scope is `word`, each `spell` part names a spelling, each `body` part passes {@link checkBody}, and its slots
- * name `letters` only, since that matcher reads no other slot field.
+ * name `letters` only, since that matcher reads no other slot field. The witness check ({@link checkShapeWitnesses})
+ * lays the row's own shape and every other row's shape over each of the row's rejects; {@link wordShapeCoverage} lists
+ * the `noWord` rows no shape covers yet.
  */
-import type { NumberBody, Slot, SlotTemplate, TemplateItem } from "./types.js";
+import { peelWordChunk } from "../parse/peel.js";
+import { matchWordTemplate, wordShapeMatches } from "../parse/word-shape.js";
+import type { NumberBody, Reject, Slot, SlotTemplate, TemplateItem } from "./types.js";
 
 type Bound = { min?: number; max?: number };
 
@@ -67,4 +71,50 @@ function walkItem(item: TemplateItem, what: string, field: (message: string) => 
 export function checkWordShape(shape: SlotTemplate, field: (message: string) => void): void {
   if (shape.scope !== "word") field(`wordShape scope is ${shape.scope}; a wordShape's scope is word`);
   for (const item of shape.positions) walkItem(item, "wordShape", field);
+}
+
+/** A row as the witness check reads it: its id, its shape, its rejects, and whether it gives no word. */
+export type ShapedRow = { id: string; wordShape?: SlotTemplate; reject: readonly Reject[]; noWord?: true };
+
+/** The words of a reject, each peeled of its punctuation ({@link peelWordChunk}). */
+export function rejectWords(text: string): string[] {
+  return text.split(/\s+/).map((chunk) => peelWordChunk(chunk).core).filter((word) => word !== "");
+}
+
+/**
+ * A shaped row's plain-string rejects against the shapes: some word of each reject matches the row's own `wordShape`,
+ * and no word of it matches the shape of another row of `shaped` (the rows the check was given that have a
+ * `wordShape`, each passing {@link checkWordShape}). Only shapes are compared, never rejects: a word two rows both
+ * reject fails here only when both rows' shapes match it, since the failed-word pass would then report both rows.
+ */
+export function checkShapeWitnesses(row: ShapedRow, shaped: readonly ShapedRow[], add: (message: string) => void): void {
+  const shape = row.wordShape;
+  if (!shape) return;
+  const others = shaped.filter((other) => other !== row);
+  for (const reject of row.reject) {
+    if (typeof reject !== "string") continue;
+    const words = rejectWords(reject);
+    try {
+      if (!words.some((word) => matchWordTemplate(shape, word))) add(`\`${reject}\`: no word of it matches the row's own wordShape`);
+      for (const word of words) {
+        for (const id of wordShapeMatches(word, others)) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
+      }
+    } catch (error) {
+      // A shape `checkWordShape` passes and the matcher cannot read (a position with two parts, an `except`).
+      add(`\`${reject}\`: the matcher cannot read a wordShape: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+  }
+}
+
+/** The ids of the `noWord` rows with a plain-string reject and no `wordShape`: the rows the failed-word pass cannot report yet. */
+export function wordShapeCoverage(rows: readonly ShapedRow[]): string[] {
+  return rows.filter((row) => row.noWord && !row.wordShape && row.reject.some((reject) => typeof reject === "string")).map((row) => row.id);
+}
+
+/** Whether a `wordShape` passes {@link checkWordShape}, so the matcher can lay it over a word. */
+export function wordShapeOk(shape: SlotTemplate): boolean {
+  let ok = true;
+  checkWordShape(shape, () => (ok = false));
+  return ok;
 }

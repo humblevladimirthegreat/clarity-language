@@ -316,7 +316,7 @@ export const LINT_MARKER_RE = /^lint:\s*(\S+)$/;
 const SPAN_NEUTRAL = new Set(["|"]);
 const PLACEHOLDER_RE = /^[A-Z][A-Z0-9₀-₉]*$/;
 
-function spanWords(text: string): string[] {
+export function spanWords(text: string): string[] {
   return text
     .split(/\s+/)
     // A free-standing tone mark (`%`, `?!`) is prosody, not a word.
