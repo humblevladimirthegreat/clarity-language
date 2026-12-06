@@ -32,7 +32,7 @@ import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resume
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
-import { filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
+import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -1009,9 +1009,11 @@ export class Translator {
     const n = z.members.length;
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));
+    // The head texts of rows 17, 23, 24 and 32, read from the row; which head, and over which members, stays here.
+    const head = (row: number, i: number, values: FillValues): string => filledHeads(row, { values })[i]!.term;
     if (!claim.verb && series === "o" && n === 2 && scale.values.role === "scale") {
       this.use(z, scale);
-      return { heads: [{ text: `more(${this.detail(scale, ctx)},${names(0)},${names(1)})`, claim }] };
+      return { heads: [{ text: head(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
     if (!bareFrames(frames, ctx) || (claim.verb && (scale.kind !== "adverb" || collective(claim)))) return undefined;
     // The claim over two of the members, in that order, as `zol` or `zoel`: what a question about the pair is matched against.
@@ -1026,10 +1028,10 @@ export class Translator {
       const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
       if (place) {
         if (claim.verb) return undefined;
-        heads.push({ text: `place(${this.detail({ ...scale, details: undefined }, ctx)},${names(0)},${this.value(place)})`, claim });
+        heads.push({ text: head(32, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0), N: this.value(place) }), claim });
       } else {
         if (inner.some((d) => detailNumber(d))) return undefined;
-        heads.push({ text: `most(${this.detail({ ...scale, details: undefined }, ctx)},${names(0)})`, claim });
+        heads.push({ text: head(23, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0) }), claim });
         inner.forEach((d) => this.notes.push({ reading: reading.id, frame: d }));
       }
     } else if ((series === "o" || (series === "ao" && !claim.verb)) && scale.values.role === "scale" && n >= 2) {
@@ -1037,7 +1039,7 @@ export class Translator {
       for (let i = 0; i < n; i++)
         for (let j = i + 1; j < n; j++) {
           const [hi, lo] = series === "o" ? [i, j] : [j, i];
-          heads.push({ text: `more(${s},${names(hi)},${names(lo)})`, claim: pair(hi, lo) });
+          heads.push({ text: head(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
         }
     } else if (series === "oe" && scale.values.role === "equative" && n >= 2 && (ending === "l" || ending === "m")) {
       const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
@@ -1048,11 +1050,11 @@ export class Translator {
         const v = this.value(factor);
         if (inverse && !/^v\(-/.test(v)) return undefined;
         const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];
-        heads.push({ text: `ratio(${this.detail({ ...scale, details: undefined }, ctx)},${a},${b},${inverse ? v.replace(/^v\(-/, "v(") : v})`, claim });
+        heads.push({ text: head(24, 1, { S: this.detail({ ...scale, details: undefined }, ctx), A: a, B: b, V: inverse ? v.replace(/^v\(-/, "v(") : v }), claim });
       } else {
         if (inner.length) return undefined;
         const s = this.detail(scale, ctx);
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: `tie(${s},${names(i)},${names(j)},${ending})`, claim: pair(i, j) });
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: head(24, 0, { S: s, A: names(i), B: names(j), E: ending }), claim: pair(i, j) });
       }
     } else return undefined;
     this.use(z, scale);
@@ -1146,7 +1148,8 @@ export class Translator {
       // The pool keeps each verb's claim on its paired member, as row 11's member places.
       if (!skip.includes(enc)) poolClaim(this, reading, this.claim(c, { ...ctx, subst: new Map(ctx.subst).set(l, { text: enc }) }), replaceTerm(c, l, asMember(l.members[k]!, l)), 1);
       const text = this.claim(c, { ...ctx, subst: new Map(ctx.subst).set(l, { text: "X" }) });
-      const body: Literal[] = [{ atom: `member(${ls},X,${k + 1})` }, ...skip.map((m) => ({ atom: `X!=${m}` }))];
+      // Row 44's head body, read from the row; the head text is the claim encoder's, and the skip stays code.
+      const body: Literal[] = [...filledHeads(44, { values: { "ls(Id, P)": ls, k: String(k + 1) } })[0]!.body, ...skip.map((m) => ({ atom: `X!=${m}` }))];
       return { text, claim: c, unasked: true as const, body };
     });
     this.use(v, l, pairing, ...shared, ...links);
@@ -1174,7 +1177,7 @@ export class Translator {
     const heads: { text: string; claim: Claim }[] = [];
     if (d.values.role === "collective" && d.key === "slot:adj") {
       const one: Claim = { ...claim, predicate: [kindOf(d)] };
-      heads.push({ text: `isa(${this.term(z, "z", ctx)},${this.kind(one.predicate[0]!, "g", ctx)})`, claim: one });
+      heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, "z", ctx), K: this.kind(one.predicate[0]!, "g", ctx) } })[0]!.term, claim: one });
     } else if (d.values.role === "distribute" && d.key === "overlay:likeness:g" && z.members.every((m) => m.kind === "thing" && m.named)) {
       z.members.forEach((a, i) =>
         z.members.forEach((b, j) => {
