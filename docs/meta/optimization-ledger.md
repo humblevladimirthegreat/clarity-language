@@ -272,3 +272,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - grammar-tables-close 2026-12-05: helped, after each of the 3 consolidations (`07c98dba`, `3da212b8`, `1686f869`) the Phases list held only the phases still to run, and the runner launched each of P1 to P4 once.
   - grammar-tables-close-tables 2026-12-05: helped, after each of the 6 consolidations (`7a964950` to `9576f48e`) the Phases list held only the phases still to run, and the runner launched each of P1 to P7 once.
+
+### OPT-014 Conductors run the callers check on each code unit's file list
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `fafe6ee1`, `tips-from_grammar-tables-close-refactor.md` #2
+- **Cause:** the P3 and P8 conductors never ran `npm run -s deps -- --importers` on a code unit's files, since `conductor.md` told them to skip step 2's list of brief contents, where the check lives, and `npm run brief` does not run it; two site units (P3 E2, P8 E10) could not switch their site without another unit's file (about 245k weighted tokens, plus a reapply after the merge)
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 245k weighted tokens per run whose phase splits a site from its only caller
+- **Watch:** the conductors' calls before briefing code units: whether they run `deps -- --importers` and `grep -rl` on each unit's files, and any site unit that stops or writes a patch it cannot apply because its caller is in another unit's file
+- **Harm:** a conductor that spends many calls on the check for units whose list was fine, or moves units between phases when the importers it found need no edit
+- **Status:** trial
+- **Runs:**
