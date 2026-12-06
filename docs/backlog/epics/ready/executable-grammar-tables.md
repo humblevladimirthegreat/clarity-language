@@ -381,7 +381,7 @@ Options:
 
 ## Later, not planned
 
-Split off 2026-12-03 (user), each to an idea under `docs/proposals/ideas/`. This file plans none of it.
+Split off 2026-12-03 (user), each to an idea under `docs/backlog/ideas/`. This file plans none of it.
 
 | Idea | Holds |
 |---|---|
