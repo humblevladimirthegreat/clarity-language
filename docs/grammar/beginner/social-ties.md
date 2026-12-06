@@ -25,10 +25,9 @@ row hookJob.genitive | word | allowed
   reads: detail:relation | key hookJob:genitive
   also cites: social-ties.md#genitive
   accept: zodozel om bazozon veruvol.
-row genitiveHost | predicate | allowed | rejects genitiveHost
+row genitiveHost | placement | allowed | rejects genitiveHost
   slot: hook job stray
   reads: structure | key hookJob:stray
-  predicate: enforceUnitList (kept as code)
   also cites: social-ties.md#genitive, social-ties.md#genitive
   accept: zodozel om bazozon veruvol.
   reject: zodozel veruvol om bazozon. (genitiveHost)

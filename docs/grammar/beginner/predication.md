@@ -24,9 +24,10 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 <!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* takes a closing `gal` (joins.md). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
-row predicateAfterVerb | predicate | closed | rejects predicateAfterVerb
-  slot: g
-  predicate: enforceVerbPredicate (kept as code)
+row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
+  slot: unit predicate !hosts
+  partner: after unit np [required, adjacent]
+  at: afterVerb (skip hook job resume)
   decision: D-33
   advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
   accept: zalazun gadamul. zalazur vudurul.

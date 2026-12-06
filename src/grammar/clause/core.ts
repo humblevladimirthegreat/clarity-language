@@ -35,6 +35,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:vp" },
       solve: {
         fn: "Translator.body",
+        rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 1,
           title: "Plain claim",
@@ -177,9 +178,10 @@ export const grammar = {
       accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon thezem blozulul vowurol."],
       reject: [],
     },
-    // A `bl-` word needs its host right before it (`enforceLocks`, enforce-word.ts). The rule stays the predicate: no
-    // slot field says *a `bl-` word* (`notBl` is the only one), and the hosted list's later `bl-` items, closed by a
-    // `/b/` join, need a list scope no partner has. Its rejection `blNoHost` is open (the reservation rows below).
+    // A `bl-` word needs its host right before it (`enforceLocks`, enforce-word.ts). The rule stays the predicate: a
+    // hooked join (`zexual blohahal`) and a reach-seam word (`venumuthel blalazun`) host one too, which one partner
+    // slot beside `/ɡ/` `/h/` `/th/` cannot name, and the hosted list's later `bl-` items, closed by a `/b/` join, need
+    // a list scope no partner has (run-state R4, Fields). Its rejection `blNoHost` is open (the reservation rows below).
     {
       id: "word.bl",
       shape: "partner",
@@ -214,6 +216,7 @@ export const grammar = {
     // ---- reservations: `bl-` with no host, a plain `/b/` in a hosted list, lean `l` ----
     {
       // A `bl-` word after `/z/`, `/d/`, `/v/` or `/w/` (the hand entry's `zazozon varal blazozon.` is one, after `/v/`).
+      // Not a partner row yet: a hooked join or a reach-seam word on those letters hosts one (run-state R4, Fields).
       id: "reserved.blAfterRole",
       shape: "word",
       rejection: "blNoHost",

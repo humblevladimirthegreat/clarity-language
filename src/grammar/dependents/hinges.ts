@@ -304,36 +304,46 @@ export const grammar = {
     },
     // ---- the retired hinge shapes ----
     {
-      // `/h/` on the goal root with `-m`. A slot names one root, so the rule stays the retired-shape code
-      // (`RETIRED.retiredPurposeHinge`, enforce-retired.ts). The hand entry's letterless same-role `ovam` fails with
+      // `/h/` on the goal root (`CLOSED.goal`) with `-m`. The parser runs this row in `enforceWord`
+      // (enforce-word.ts), after `retiredDeonticRoot`. The hand entry's letterless same-role `ovam` fails with
       // another error (a bare word, questions.md#fill-ask), so it is no witness here.
       id: "retiredPurposeHinge",
-      shape: "predicate",
+      shape: "word",
       rejection: "retiredPurposeHinge",
-      slots: [{ letters: ["h"], root: "ovam" }],
-      predicate: "enforceRetiredWord",
+      slots: [{ letters: ["h"], root: "ova", endings: ["m"] }],
+      slotsList: "rejected",
       status: "closed",
       decision: "D-64",
       advice: "Purpose is the `/th/` hinge `thovam` (`zazozon vowurol thovam blarl zalazun vehohel.`).",
       message: "/h/ on the goal root is not the purpose hinge: an aim is in a mind, so so-that is `thovam`, the speaker's aim; someone else's aim goes through a holder",
       cite: { anchor: "dependents.md#so-that", quote: "An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's." },
-      accept: ["zazozon vowurol thovam blarl zalazun vehohel."],
+      accept: ["zazozon vowurol thovam blarl zalazun vehohel.", "zazozon vowurol hovan."],
       reject: ["zazozon vowurol hovam blarl zalazun vehohel.", "zazozon vowurol hovam blozulul."],
     },
     {
-      // `hezem` + a `bl-` noun that is no stand-in, grounds channel or number (`RETIRED.retiredDespiteHinge`, run by
-      // enforceRetiredHUnit in enforce-retired.ts). No slot or partner field says *a hosted noun that is no stand-in*.
+      // `hezem` + a `bl-` noun that is no stand-in or number, with no grounds stand-in after an offset. Its site's code,
+      // `RETIRED.retiredDespiteHinge` (run by enforceRetiredHUnit in enforce-retired.ts), still runs it.
       id: "retiredDespiteHinge",
-      shape: "predicate",
+      shape: "partner",
       rejection: "retiredDespiteHinge",
-      slots: [{ letters: ["h"], root: "ezem" }],
-      predicate: "enforceRetiredHUnit",
+      slots: [{ letters: ["h"], root: "eze", endings: ["m"] }],
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: {},
+        grounds: false,
+        except: [
+          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { kind: "standIn" } },
+          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { body: {} } },
+        ],
+      },
       status: "closed",
       decision: "D-76",
       advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
       message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
       cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." },
-      accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun."],
+      accept: ["zazozon vowurol hezem blarl zalazun veruvol.", "zazozon vowurol thezem blalazun.", "zazozon vowurol hezel blalazun."],
       reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul."],
     },
   ],

@@ -66,12 +66,3 @@ export function classNotes(rows: readonly ConstructionRowIn[] = ROWS, forms: Map
   }
   return out;
 }
-
-/** The table key of each `token.<tail>` construction row, by tail. */
-export function rowTokenKeys(): Map<string, string[]> {
-  const out = new Map<string, string[]>();
-  for (const { row } of ROWS) {
-    if (row.id.startsWith("token.") && row.reads?.classKey) collect(out, row.id.slice("token.".length), row.reads.classKey);
-  }
-  return out;
-}

@@ -157,9 +157,9 @@ row unpickedEnding | partner | closed | rejects unpickedEnding
   decision: D-87
   accept: zahelan wohevem thomam vagamul.
   reject: zahelan wohevem thomal vagamul.
-row unpickedContent | predicate | closed | rejects unpickedContent
+row unpickedContent | partner | closed | rejects unpickedContent
   slot: w {overlay.unpicked}
-  predicate: enforceUnpicked (kept as code)
+  partner: after reading ordinary [forbidden, adjacent]
   decision: D-86
   accept: zahelan wohevem thomam vagamul.
   reject: zalazun wohevem welazem gonumul.

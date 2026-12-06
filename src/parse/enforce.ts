@@ -15,7 +15,7 @@ import { tokenMatcher, type IToken, type TokenType } from "chevrotain";
 import type { ClassifyTables } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { REJECTIONS } from "../grammar/registry.js";
-import { isChoiceSequenceJoin, isSequenceLinker, topicEffect } from "./linkers.js";
+import { isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { segmentUtterance } from "./tokenize.js";
@@ -33,9 +33,6 @@ import {
   Interjection,
   Vocative,
   HostedB,
-  HostedOdo,
-  IslandClose,
-  IslandOpen,
   isLexWordPayload,
   JoinB,
   JoinD,
@@ -61,7 +58,6 @@ import {
   V,
   VPlainEnd,
   W,
-  WBefore,
   WPairing,
   WritingSpanB,
   WritingSpanD,
@@ -71,7 +67,8 @@ import {
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
-import { enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
+import { enforceAt, enforceMainClause, enforceSidesRow, type Sides } from "./enforce-rows.js";
+import { failureRow } from "./enforce-failure.js";
 import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
@@ -161,8 +158,9 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
-      // A finished, asserted sentence can't become one of two options, so `xen` and `xaen` don't open a sentence (sentence-linkers.md#continue-x).
-      if (body.linker && isChoiceSequenceJoin(body.linker)) throw new ConstructionError("choiceJoinOpens", body.linker.raw);
+      // The rows at `sentenceStart` (`choiceJoinOpens`: `xen` and `xaen` don't open a sentence), on the body's linker
+      // with the body's clause units after it.
+      if (body.linker) enforceAt("sentenceStart", { word: body.linker, unit: { kind: "linker", word: body.linker }, later: body.clause.units }, tables);
       // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess
       // or an echo) or a prohibition word (`yul azozon.`, *not Azozon!*); a command needs an action a bare noun does not
       // name (questions.md#fill-ask).
@@ -173,7 +171,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       enforceOffsets(body.clause.units, directive, tables);
       enforceMainClause(body.clause.units, tables);
     }
-    enforceForcePair(left);
+    enforceForcePair(left, tables);
     enforceTurnWordMods(left, tables);
   }
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };
@@ -182,13 +180,13 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     enter(node) {
       enforceTagHost(node);
       enforceFenceTag(node);
-      if (node.kind === "clause") enforceLeadingPredicate(node.clause.units);
+      if (node.kind === "clause") enforceLeadingPredicate(node.clause.units, tables);
     },
   });
   enforceSaySpeaker(result);
   enforceDirectiveRemarks(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
-  for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units);
+  for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
   enforceVerbless(result);
   // Last, so a narrower rule names the sentence first.
@@ -208,7 +206,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
  * the hook takes none: after a point-back `-r` or a discourse hook it is the clause's own (`zazozon vowurol er veruvol.`).
  */
-function enforceOnePerRole(units: Unit[]): void {
+export function enforceOnePerRole(units: Unit[]): void {
   const filled = new Map<string, Unit>();
   units.forEach((unit, i) => {
     const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
@@ -261,30 +259,17 @@ export function diagnoseParseError(input: IToken[], error: unknown): void {
   const failed = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;
   const tokens = markContext(input);
   const at = tokens.findIndex((token) => failed && token.payload === failed.payload);
-  // Braces pair up within one sentence (scope-islands.md#scope-islands).
-  let depth = 0;
-  for (const token of tokens) {
-    if (tokenMatcher(token, IslandOpen)) depth += 1;
-    else if (tokenMatcher(token, IslandClose) && --depth < 0) throw new ConstructionError("islandStrayClose", token.image);
-    else if (isAny(token, [Period, QMark, Bang]) && depth > 0) throw new ConstructionError("islandUnclosed", "{");
-  }
-  if (depth > 0) throw new ConstructionError("islandUnclosed", "{");
+  // Braces pair up within one sentence (scope-islands.md#scope-islands): the first fault in text order.
+  raiseFailure(["islandStrayClose", "islandUnclosed"], tokens, at);
   enforceCitationSentences(tokens);
   // A same-role word opens a body only with the blank it asks for (`yel abam zar …`), so no A comes before it.
   const opening = tokens.findIndex(
     (token, i) => (token.payload as LexWord | undefined)?.reading === "sameRole" && !tokenMatcher(token, SameRolePair) && (i === 0 || isAny(tokens[i - 1]!, [Period, Force, Polar, Vocative, Interjection])),
   );
   if (opening >= 0) throw new ConstructionError("sameRoleSides", tokens.slice(opening, opening + 2).map((token) => token.image).join(" "));
-  // Every other host takes the `/b/` or stand-in right after it, so a failure there is an amount or a factor.
-  if (at > 0 && isAny(tokens[at]!, [HostedB, HostedOdo])) {
-    throw new ConstructionError("slotlessHost", `${tokens[at - 1]!.image} ${tokens[at]!.image}`);
-  }
-  // A check-back (`yel yaol.`) is a turn of its own: nothing follows its polar word (polar-inventory.md#check-backs).
-  let polar = at - 1;
-  while (polar >= 0 && tokenMatcher(tokens[polar]!, Polar)) polar -= 1;
-  if (at > 0 && polar < at - 1 && polar >= 0 && tokenMatcher(tokens[polar]!, Force)) {
-    throw new ConstructionError("checkBackBody", tokens.slice(polar, at).map((token) => token.image).join(" "));
-  }
+  // Every other host takes the `/b/` or stand-in right after it, so a failure there is an amount or a factor; a
+  // check-back (`yel yaol.`) is a turn of its own: nothing follows its polar word (polar-inventory.md#check-backs).
+  raiseFailure(["slotlessHost", "checkBackBody"], tokens, at);
   // *Respectively* (`wubam`) sits only right before a join word (list-structure.md#respectively).
   const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && !isAny(tokens[i + 1] ?? token, PAIRING_JOINS));
   if (pairing >= 0) throw new ConstructionError("joinDetail", tokens[pairing]!.image);
@@ -331,20 +316,35 @@ export function diagnoseParseError(input: IToken[], error: unknown): void {
     throw new ConstructionError("joinlessRun", `${tokens[verb]!.image}${verb === c - 1 ? "" : " …"} ${tokens[c]!.image}`);
   }
   // Last, the broad shapes where the parse stopped; the checks above name the narrower rules first.
-  // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w).
-  if (at >= 0 && tokenMatcher(tokens[at]!, WBefore.Other)) throw new ConstructionError("wNoHost", tokens[at]!.image);
-  // A `/y/` word after a body word starts the next turn, which needs a period first (speech-moves.md#turn-y).
-  const TURN_WORDS = [Force, Polar, Vocative, Interjection];
-  if (at > 0 && isAny(tokens[at]!, TURN_WORDS) && !isAny(tokens[at - 1]!, TURN_WORDS)) {
-    throw new ConstructionError("turnMidSentence", `${tokens[at - 1]!.image} ${tokens[at]!.image}`);
-  }
+  // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w); a `/y/` word after a body word
+  // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them.
+  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "turnMidSentence"], tokens, at);
+}
+
+/** How each rejection a failure row raises words its detail, from the tokens the row matched (the failed token last). */
+const FAILURE_DETAIL: Partial<Record<RejectionId, (matched: IToken[]) => string>> = {
+  islandStrayClose: (matched) => matched[0]!.image,
+  islandUnclosed: () => "{",
+  slotlessHost: (matched) => matched.map((token) => token.image).join(" "),
+  checkBackBody: (matched) => matched.slice(0, -1).map((token) => token.image).join(" "),
+  wNoHost: (matched) => matched[matched.length - 1]!.image,
+  turnMidSentence: (matched) => matched.map((token) => token.image).join(" "),
+};
+
+/** Raise the rejection of the first of the rows `ids` whose `onFailure` matches the failed parse (enforce-failure.ts). */
+function raiseFailure(ids: readonly string[], tokens: IToken[], at: number): void {
+  const match = failureRow(ids, tokens, at);
+  if (!match) return;
+  const detail = FAILURE_DETAIL[match.row.rejection];
+  if (!detail) throw new Error(`grammar row ${match.row.id}: diagnoseParseError words no detail for ${match.row.rejection}`);
+  throw new ConstructionError(match.row.rejection, detail(match.tokens));
 }
 
 /**
  * A word with no role letter fills no slot, so it stands only as a whole sentence of one phrase: the citation and what
  * describes it (questions.md#fill-ask). More than one bare phrase, or a bare word among lettered ones, has no reading.
  */
-function enforceCitationSentences(tokens: IToken[]): void {
+export function enforceCitationSentences(tokens: IToken[]): void {
   const describing = [G, W, HostedB, Tone];
   let start = 0;
   for (let end = 0; end <= tokens.length; end += 1) {

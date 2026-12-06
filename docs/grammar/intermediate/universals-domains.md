@@ -40,10 +40,9 @@ row shared.kind | partner | allowed
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
-  slot: g
+  slot: g plural
   partner: before {parser.KIND_SERIES} [forbidden, adjacent]
   at: afterListJoin
-  predicate: enforceShared (kept as code)
   also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
   reject: zual gogozelx vezuvel.
@@ -51,7 +50,7 @@ row scope.joinSeries.u.kind | partner | allowed
   slot: root u -l
   partner: after g [required, adjacent]
   reads: frame:binder | family binder | reach clause | key joinSeries:u:kind
-  solve: fn Translator.body
+  solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
   accept: zul gogozel vehohel.
 -->
 
@@ -340,7 +339,7 @@ row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   reject: zual gogozel zul zwal vezuvel.
 row tagBoundExpired | reach | closed | rejects tagBoundExpired
   reach: fence
-  predicate: enforceBindings (kept as code)
+  bind: tag expired
   decision: D-72
   advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
   also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
@@ -348,7 +347,7 @@ row tagBoundExpired | reach | closed | rejects tagBoundExpired
   reject: zual gogozel zwal vezuvel. zwar guzemel.
 row tagBoundRebind | reach | closed | rejects tagBoundRebind
   reach: fence
-  predicate: enforceBindings (kept as code)
+  bind: tag rebind
   decision: D-72
   advice: Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).
   accept: zual gogozel zwal dual gogozel dwol vayebel.

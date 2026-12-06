@@ -18,7 +18,7 @@ Inbound links: npm run page-refs -- vague-amounts.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reading.amountScale | partner | allowed
-  slot: g
+  slot: g body(markers ra, digits 0)
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   reads: detail:degree | key reading:amountScale

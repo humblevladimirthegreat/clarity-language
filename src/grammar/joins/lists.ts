@@ -103,6 +103,7 @@ export const grammar = {
       reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:u" },
       solve: [
         { fn: "Translator.body",
+          rules: [{ head: "holds(neg(T[k]))", body: ["on(Id)"], kind: "holds" }],
           table: {
             row: 2,
             title: "Denial on a verb or a term: each item denied, the rest of the clause stands",
@@ -112,6 +113,7 @@ export const grammar = {
           },
         },
         { fn: "Translator.body",
+          rules: [{ head: "clash(notall(Id))", body: ["fits(i(Id, k), Pk)", "holds(Pk)", "…k", "on(Id)"], kind: "clash" }],
           table: {
             row: 4,
             title: "Whole-list denial (*not both*)",
@@ -130,6 +132,7 @@ export const grammar = {
           },
         },
         { fn: "hinge",
+          rules: [{ head: "holds(neg(if(c(Id), o(Id))))", body: ["on(Id)"], kind: "holds" }],
           table: {
             row: 18,
             title: "A denied conditional: the link fails, nothing else is claimed",
@@ -139,6 +142,7 @@ export const grammar = {
           },
         },
         { fn: "Translator.body",
+          rules: [{ head: "holds(neg(T[a][b]))", body: ["on(Id)"], kind: "holds" }],
           table: {
             row: 26,
             title: "Two denial lists in one clause (R4c-4, D9)",
@@ -588,14 +592,14 @@ export const grammar = {
 
     // ---- the list checks ----
     // A join on an empty first part of a list with two or more parts (`enforceLeadingFence`, enforce-structure.ts;
-    // also named by `diagnoseParseError` on a failed parse). No field says *a list of two or more parts*.
+    // also named by `diagnoseParseError` on a failed parse). The `listFirst` site hands over the join word of an empty
+    // first part of a list of two parts or more.
     {
       id: "leftFence",
       shape: "placement",
       rejection: "leftFence",
       at: ["listFirst"],
       slots: [{ set: "parser.JOIN_SERIES" }],
-      predicate: "enforceLeadingFence",
       status: "allowed",
       message: "a join word closes its conjuncts; it never comes before them",
       messageAt: "joins.md#right-close",

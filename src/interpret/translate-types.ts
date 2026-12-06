@@ -1,7 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import { match, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
-import { intentionTerm, viewTerm } from "./translate-rows.js";
+import { fillRule, intentionTerm, rowRules, viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 export type TranslateOptions = {
@@ -69,13 +69,16 @@ export function sayOf(wrap: Wrap | undefined): SayWrap | undefined {
   return wrap?.kind === "say" ? wrap : wrap?.kind === "view" ? wrap.say : undefined;
 }
 
+/** Row 56's rule, your intention over the claim: `holds(W(T)) :- on(Id).` */
+const OWN_INTENTION = rowRules(56)[0]!;
+
 /** A claim term inside its wrap, as the program writes it. */
 export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
   // Holders row 1 and R3-6 (the holder's own MAY, a term inside the view), from the holder's rows.
   if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
   // Rows 56 and 57: your intention, `W(T)`, and a holder's, from the holder over intention pair.
-  if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : `${wrap.name}(${inner})`;
+  if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : fillRule(OWN_INTENTION, { values: { W: wrap.name, T: inner } }).head;
   return `say(${wrap.who},${wrap.part},${wrap.reach},${wrap.answer},${wrap.ending},${inner}${wrap.to ? `,${wrap.to}` : ""})`;
 }
 

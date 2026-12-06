@@ -49,12 +49,13 @@ export const grammar = {
       accept: ["zewal gawethal.", "zazozon vezuyol thuwatham.", "zewal wawethal goyom."],
       reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol.", "zazozon vezuyol blawethal."],
     },
-    // A stance of two vowels after `th`: no slot field holds the stance vowel (`family.stanceVowel`).
+    // A stance of two vowels after `th`. The slot holds on any x family; the site runs it on a sake word only.
     {
       id: "sakeStackedVowel",
-      shape: "predicate",
+      shape: "word",
       rejection: "sakeStackedVowel",
-      predicate: "enforceWord",
+      slots: [{ stanceVowel: 2 }],
+      slotsList: "rejected",
       status: "open",
       note: "A sake stance is one vowel, and two vowels after `th` have no reading as a stance.",
       advice: "Write one stance vowel after `th`: `a` for serves, `u` for detracts from.",

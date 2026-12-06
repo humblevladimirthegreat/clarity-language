@@ -32,7 +32,7 @@ import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resume
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
-import { viewClashes, viewWrap } from "./translate-rows.js";
+import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { although, althoughAlone, expectationHolder } from "./translate-although.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -439,6 +439,11 @@ export class Translator {
     for (const l of body) if (l.premise) ctx.out.push(`used(${ctx.id},${c},${l.premise}) :- ${firedBody}.`);
   }
 
+  /** The rules translation row `row` states (for the key `how.when`), filled as `how` says and written by {@link rule}. */
+  fromRow(ctx: Ctx, row: number, how: RuleFill & { when?: string } = {}): void {
+    for (const r of filledRules(row, how)) this.rule(ctx, r.head, r.body, r.kind);
+  }
+
   /**
    * A first-mention noun's fact as {@link rule} writes it, its lines kept as the reading's witness. Not under MAY's
    * choice: a question there keeps no witness.
@@ -820,7 +825,8 @@ export class Translator {
       if (!claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1) {
         // R4a-3: inside a holder's view, *no K* clashes with the holder's own `isa` views.
         if (!none || frames.hinge || frames.because || (ctx.wrap && !plainView(ctx.wrap))) return { construction: f.construction, key: f.key, reason: "noRow" };
-        this.rule(ctx, this.w(ctx, `none(${ctx.id})`), body, "clash");
+        // Row 9: the `isa` premise and the exceptions are the caller's body.
+        this.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => this.w(ctx, t) });
         return true;
       }
     }
@@ -831,14 +837,11 @@ export class Translator {
       if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap))) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
       if (inner.series === "e" && (inner.ending === "l" || inner.ending === "m")) return notOne(this, reading, claim, denial, ctx, inner.ending === "m");
       if (inner.series === "e" || inner.series === "ae") return noRow("joinSeries:u");
-      const lits: Literal[] = [];
       denial.members.forEach((m, i) => {
         const item = this.substituted(claim, denial, m, { ...ctx, asserted: false });
-        const slot = `i(${ctx.id},${i + 1})`;
-        this.slots.set(slot, { reading: reading.id, claim: item.claim });
-        lits.push({ atom: `fits(${slot},P${i + 1})` }, { atom: `holds(${this.w(ctx, `P${i + 1}`)})`, premise: this.w(ctx, `P${i + 1}`) });
+        this.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim });
       });
-      this.rule(ctx, this.w(ctx, `notall(${ctx.id})`), lits, "clash");
+      this.fromRow(ctx, 4, { values: { Id: ctx.id }, items: denial.members.length, wrap: (t) => this.w(ctx, t) });
       return true;
     }
 
@@ -886,12 +889,7 @@ export class Translator {
         if (!always || listed) return bad;
         this.use(frames.restrictor);
         const t = heads[0]!.text;
-        const marker = `always(may(${t}))`;
-        this.rule({ ...ctx, choice: true }, t, []);
-        this.rule(ctx, `may(${t})`, []);
-        this.rule(ctx, `may(${t})`, [], "always");
-        this.rule(ctx, marker, [{ atom: `never(${t})`, premise: `never(${t})` }], "clash");
-        this.rule(ctx, marker, [{ atom: "never(P)", premise: "never(P)" }, { atom: `fits(P,${t})` }], "clash");
+        this.fromRow(ctx, 15, { when: "hualMay", values: { T: t } });
         poolClaim(this, reading, t, heads[0]!.claim, 1);
         return true;
       }
@@ -901,16 +899,18 @@ export class Translator {
       const h = heads[0]!;
       // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
       if (usually) {
-        this.open(ctx, h.text, []);
+        this.open(ctx, h.text, [], "huam");
       } else {
-        if (!listed) this.rule(ctx, this.w(ctx, always ? h.text : `neg(${h.text})`), []);
+        const wrap = (t: string): string => this.w(ctx, t);
+        if (!listed) this.fromRow(ctx, 15, { when: always ? "hual" : "hal", values: { T: h.text }, wrap });
         const stand = occasion ? reading.links.find((l) => l.kind === "standIn" && l.to === occasion.reading.id) : undefined;
         let marked = h.text;
         if (occasion && stand) {
           const mark: Detail = { kind: "occasion", construction: stand.key, key: stand.key, anchor: stand.anchor, words: stand.words, values: {}, hosted: occasion };
           marked = this.claim({ ...h.claim, details: [...h.claim.details, mark] }, ctx);
         }
-        this.rule(ctx, this.w(ctx, marked), [], always ? "always" : "never");
+        // The marker: row 38's when an occasion clause stands in, else row 15's.
+        this.fromRow(ctx, occasion && stand ? 38 : 15, { when: always ? "hualMark" : "halMark", values: { T: marked }, wrap });
       }
       // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
       if (zone && always) {
@@ -923,9 +923,23 @@ export class Translator {
 
     // R2-7, R2-9: a ban's act is matched against the acts it may meet, as a denied term is.
     const ban = sayOf(ctx.wrap)?.answer === "u";
+    const wrap = (t: string): string => this.w(ctx, t);
+    // The row a head's rule is read from: a closed universal's member (row 8, its `isa` premise and exceptions the
+    // caller's body; denied, a denied item too), each pair of two denial lists (row 26), each denied item of `ue`
+    // (row 25) or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body before it.
+    const headRule = (h: (typeof heads)[number]): { row: number; how: RuleFill } => {
+      const lead = h.body ? [...body, ...h.body] : body;
+      if (frames.universal) return { row: 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
+      if (second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
+      if (denial) return { row: denies(denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
+      return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };
+    };
     for (const h of heads) {
       if (open) this.open(ctx, h.text, body);
-      else this.rule(ctx, this.w(ctx, lit(h)), h.body ? [...body, ...h.body] : body);
+      else {
+        const read = headRule(h);
+        this.fromRow(ctx, read.row, read.how);
+      }
       if (zone) {
         // R2-1 row 9, R2-11: the act is still your claim, marked against its zone; a say-word zone claims its say word.
         // R4b-9: beside MAY the mark needs the act; R4b-12: on a universal, each member's.
@@ -955,11 +969,13 @@ export class Translator {
     return true;
   }
 
-  /** Row 9: an open generalization gives only *could be*; with everyday defaults switched on it holds until denied. */
-  open(ctx: Ctx, head: string, body: Literal[]): void {
-    const exception: Literal = { atom: `not holds(${this.w(ctx, `neg(${head})`)})` };
-    this.rule(ctx, this.w(ctx, head), [...body, exception], "choice");
-    this.rule(ctx, this.w(ctx, head), [...body, exception, { atom: "switch(defaults)" }]);
+  /**
+   * Row 10: an open generalization gives only *could be*; with everyday defaults switched on it holds until denied.
+   * `body` stands for the row's `isa` premise (empty for open `huam`, row 15's key `huam`).
+   */
+  open(ctx: Ctx, head: string, body: Literal[], when?: "huam"): void {
+    const how: RuleFill = { values: { "T[X]": head }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => this.w(ctx, t) };
+    this.fromRow(ctx, when ? 15 : 10, { ...how, when });
   }
 
   /**
@@ -993,9 +1009,11 @@ export class Translator {
     const n = z.members.length;
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));
+    // The head texts of rows 17, 23, 24 and 32, read from the row; which head, and over which members, stays here.
+    const head = (row: number, i: number, values: FillValues): string => filledHeads(row, { values })[i]!.term;
     if (!claim.verb && series === "o" && n === 2 && scale.values.role === "scale") {
       this.use(z, scale);
-      return { heads: [{ text: `more(${this.detail(scale, ctx)},${names(0)},${names(1)})`, claim }] };
+      return { heads: [{ text: head(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
     if (!bareFrames(frames, ctx) || (claim.verb && (scale.kind !== "adverb" || collective(claim)))) return undefined;
     // The claim over two of the members, in that order, as `zol` or `zoel`: what a question about the pair is matched against.
@@ -1010,10 +1028,10 @@ export class Translator {
       const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
       if (place) {
         if (claim.verb) return undefined;
-        heads.push({ text: `place(${this.detail({ ...scale, details: undefined }, ctx)},${names(0)},${this.value(place)})`, claim });
+        heads.push({ text: head(32, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0), N: this.value(place) }), claim });
       } else {
         if (inner.some((d) => detailNumber(d))) return undefined;
-        heads.push({ text: `most(${this.detail({ ...scale, details: undefined }, ctx)},${names(0)})`, claim });
+        heads.push({ text: head(23, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0) }), claim });
         inner.forEach((d) => this.notes.push({ reading: reading.id, frame: d }));
       }
     } else if ((series === "o" || (series === "ao" && !claim.verb)) && scale.values.role === "scale" && n >= 2) {
@@ -1021,7 +1039,7 @@ export class Translator {
       for (let i = 0; i < n; i++)
         for (let j = i + 1; j < n; j++) {
           const [hi, lo] = series === "o" ? [i, j] : [j, i];
-          heads.push({ text: `more(${s},${names(hi)},${names(lo)})`, claim: pair(hi, lo) });
+          heads.push({ text: head(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
         }
     } else if (series === "oe" && scale.values.role === "equative" && n >= 2 && (ending === "l" || ending === "m")) {
       const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
@@ -1032,11 +1050,11 @@ export class Translator {
         const v = this.value(factor);
         if (inverse && !/^v\(-/.test(v)) return undefined;
         const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];
-        heads.push({ text: `ratio(${this.detail({ ...scale, details: undefined }, ctx)},${a},${b},${inverse ? v.replace(/^v\(-/, "v(") : v})`, claim });
+        heads.push({ text: head(24, 1, { S: this.detail({ ...scale, details: undefined }, ctx), A: a, B: b, V: inverse ? v.replace(/^v\(-/, "v(") : v }), claim });
       } else {
         if (inner.length) return undefined;
         const s = this.detail(scale, ctx);
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: `tie(${s},${names(i)},${names(j)},${ending})`, claim: pair(i, j) });
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) heads.push({ text: head(24, 0, { S: s, A: names(i), B: names(j), E: ending }), claim: pair(i, j) });
       }
     } else return undefined;
     this.use(z, scale);
@@ -1130,7 +1148,8 @@ export class Translator {
       // The pool keeps each verb's claim on its paired member, as row 11's member places.
       if (!skip.includes(enc)) poolClaim(this, reading, this.claim(c, { ...ctx, subst: new Map(ctx.subst).set(l, { text: enc }) }), replaceTerm(c, l, asMember(l.members[k]!, l)), 1);
       const text = this.claim(c, { ...ctx, subst: new Map(ctx.subst).set(l, { text: "X" }) });
-      const body: Literal[] = [{ atom: `member(${ls},X,${k + 1})` }, ...skip.map((m) => ({ atom: `X!=${m}` }))];
+      // Row 44's head body, read from the row; the head text is the claim encoder's, and the skip stays code.
+      const body: Literal[] = [...filledHeads(44, { values: { "ls(Id, P)": ls, k: String(k + 1) } })[0]!.body, ...skip.map((m) => ({ atom: `X!=${m}` }))];
       return { text, claim: c, unasked: true as const, body };
     });
     this.use(v, l, pairing, ...shared, ...links);
@@ -1158,7 +1177,7 @@ export class Translator {
     const heads: { text: string; claim: Claim }[] = [];
     if (d.values.role === "collective" && d.key === "slot:adj") {
       const one: Claim = { ...claim, predicate: [kindOf(d)] };
-      heads.push({ text: `isa(${this.term(z, "z", ctx)},${this.kind(one.predicate[0]!, "g", ctx)})`, claim: one });
+      heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, "z", ctx), K: this.kind(one.predicate[0]!, "g", ctx) } })[0]!.term, claim: one });
     } else if (d.values.role === "distribute" && d.key === "overlay:likeness:g" && z.members.every((m) => m.kind === "thing" && m.named)) {
       z.members.forEach((a, i) =>
         z.members.forEach((b, j) => {

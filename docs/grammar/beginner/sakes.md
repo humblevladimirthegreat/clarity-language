@@ -257,8 +257,8 @@ row sakeSlot | word | allowed | rejects sakeSlot
   also cites: sakes.md#personal-possession
   accept: zewal gawethal.
   reject: zuwatham vezuyol.
-row sakeStackedVowel | predicate | open | rejects sakeStackedVowel
-  predicate: enforceWord (kept as code)
+row sakeStackedVowel | word | open | rejects sakeStackedVowel
+  slot: stance 2 letters
   note: A sake stance is one vowel, and two vowels after `th` have no reading as a stance.
   advice: Write one stance vowel after `th`: `a` for serves, `u` for detracts from.
   accept: zazozon guwatham.

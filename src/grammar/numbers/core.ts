@@ -123,17 +123,18 @@ export const grammar = {
       accept: ["h_15,30 zazozon vowurol.", "h_9 zazozon vowurol."],
       reject: [],
     },
-    // Only a label with digits or a code takes plural `-x` (enforce-word.ts, `word.plural && family.kind === "number" &&
-    // !isPluralLabel(word)`): no slot field says *plural* or *has a digit*, so the test stays code.
+    // Only a label with digits or a code takes plural `-x` (enforce-word.ts, `isPluralLabel`): read on a plural number
+    // word, which the site gates on; `groupCount: { min: 1 }` is a group with a mantissa or a code (`z_b12x`).
     {
       id: "numberPlural",
-      shape: "predicate",
+      shape: "word",
       rejection: "numberPlural",
-      predicate: "isPluralLabel",
+      slotsList: "allowed",
+      slots: [{ letters: ["z", "d", "b"], body: { markers: ["re"], groupCount: { min: 1 } } }],
       status: "allowed",
       message: "a number takes -x only as a plural label (z_90x)",
       cite: { anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." },
-      accept: ["zazozon vowurol herom bl_90x.", "zazozon danalx gragel vayebel."],
+      accept: ["zazozon vowurol herom bl_90x.", "zazozon danalx gragel vayebel.", "zazozon vowurol herom bl_b12x."],
       reject: ["zazozon danalx gragelx vayebel.", "zazozon vowurol herom blranamolx.", "zazozon vowurol herom bl_x."],
     },
     // *From X to Y*: an `oel` extra noun right after an `ul` one closes the pair (hook-jobs.ts `closesFromTo`). The key

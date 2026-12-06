@@ -111,7 +111,6 @@ row sentence.vJoinClose.JoinV | word | allowed
 row leftFence | placement | allowed | rejects leftFence
   slot: {parser.JOIN_SERIES}
   at: listFirst
-  predicate: enforceLeadingFence (kept as code)
   accept: zazozon zal zalazun zal vowurol.
   reject: zal zazozon zalazun vowurol. (leftFence)
 -->
@@ -439,11 +438,11 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.u | word | allowed
   slot: root u {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:u
-  solve: fn Translator.body
-  solve: fn Translator.body
+  solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
+  solve: fn Translator.body | clash(notall(Id)) :- fits(i(Id, k), Pk), holds(Pk), …k, on(Id).
   solve: takes joinSeries:u:standalone | no rule of its own
-  solve: fn hinge
-  solve: fn Translator.body
+  solve: fn hinge | holds(neg(if(c(Id), o(Id)))) :- on(Id).
+  solve: fn Translator.body | holds(neg(T[a][b])) :- on(Id).
   also cites: joins.md#negation-u, joins.md#negation-u
   accept: zazozon gamahum gul.
 row sentence.gJoinClose.JoinG | word | allowed
@@ -520,8 +519,8 @@ row slot.newMember | predicate | allowed
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
-  solve: fn Translator.body
-  solve: fn Translator.body
+  solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
+  solve: fn Translator.body | { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id).
   accept: zual
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -624,7 +623,7 @@ form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row joinSeries.o | word | allowed
   slot: root o {parser.JOIN_SERIES}
   reads: structure | key joinSeries:o
-  solve: fn Translator.ranked
+  solve: fn Translator.ranked | heads more(S, A, B) over pair
   accept: zedudal zogudal zol
 -->
 
@@ -681,7 +680,7 @@ row join.plural | word | allowed
   also cites: joins.md#unspecified-member-r-phrase
   accept: zarx vowurol.
 row joinPlural | word | open | rejects joinPlural
-  slot: z|d|b {parser.JOIN_SERIES} !-r ; g|h|w|th|x|y {parser.JOIN_SERIES}
+  slot: z|d|b {parser.JOIN_SERIES} !-r plural ; g|h|w|th|x|y {parser.JOIN_SERIES} plural
   note: On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.
   accept: zarx vowurol.
   reject: zalx vowurol.
@@ -848,7 +847,7 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
   reads: structure | key unit:clauseCoord
-  solve: fn clauseSequence
+  solve: fn clauseSequence | holds(then(E1, E2)) :- on(Id).
   also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xam zalazun veruvol.
 row sentence.clauseItem.standIn | placement | allowed

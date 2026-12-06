@@ -32,9 +32,8 @@ row word.family.say | word | allowed
   reads: frame:say | family say | reach clause | key wordFamily:say
   also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent
   accept: zazozon vowurol hwuvam.
-row retiredDeonticRoot | predicate | closed | rejects retiredDeonticRoot
-  slot: th !-n
-  predicate: enforceRetiredWord (kept as code)
+row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
+  slot: th root olo|egu|ona !-n
   decision: D-46
   advice: Permission, a ban and a requirement are say words on `/h/` (`hwuvam`, `hwuvul`, `hwuvom`).
   accept: zazozon vowurol hwuvam.

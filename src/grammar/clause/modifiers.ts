@@ -94,15 +94,14 @@ export const grammar = {
       differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
     },
     // A `/w/` with no `/ɡ/`, `/h/` or `/th/` after it. Raised only after the parse fails, at the token where it stopped
-    // (`diagnoseParseError`, enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`). A partner row
-    // cannot state it: the partner is past a run of `/w/` and an as-of `/b/`, its slot is token categories
-    // (`W_TARGETS`), and no dispatcher runs on a failed parse. A `/w/` that opens the sentence fails with no id
+    // (`diagnoseParseError`, enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`), which still runs
+    // its code; `onFailure` states it on the failed stream. A `/w/` that opens the sentence fails with no id
     // (`welazem zodozel vowurol.`; run-state R3, Differences).
     {
       id: "wNoHost",
       shape: "predicate",
       rejection: "wNoHost",
-      predicate: "diagnoseParseError",
+      onFailure: { at: ["WBeforeOther"] },
       slots: [{ letters: ["w"] }],
       status: "open",
       note: "`/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.",
@@ -206,21 +205,27 @@ export const grammar = {
       accept: ["glonumul yodozel.", "glonumul yodozel. zazozon vowurol."],
       reject: [],
     },
-    // A plain `/ɡ/` that opens a clause with a verb: a rule on units (the clause's first unit is an unhosted predicate,
-    // and a verb follows somewhere later), which no position or partner field holds (run-state R3, Fields).
+    // A plain `/ɡ/` that opens a clause with a verb: the clause's first predicate, noun or verb unit (past stance words,
+    // hooks, linkers, spans, islands and coordinations) is an unhosted predicate, and a `vp` unit follows somewhere later.
     {
       id: "predicateBeforeNoun",
-      shape: "predicate",
+      shape: "placement",
       rejection: "predicateBeforeNoun",
-      predicate: "enforceLeadingPredicate",
-      slots: [{ letters: ["g"] }],
+      at: ["clauseStart"],
+      slots: [{ unit: ["predicate"], hosts: false }],
+      atOnly: {
+        clauseStart: {
+          skip: [{ unit: ["h", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+          when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
+        },
+      },
       status: "open",
       note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.",
       advice: "To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).",
       message: "a plain /ɡ/ word describes the noun before it, so with no noun before it has no reading; to put the adjective first, use gl- (`glonumul zodozel`)",
       cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.`" },
       accept: ["glonumul zodozel vowurol.", "gonumul zodozel."],
-      reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol."],
+      reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol.", "thomam gonumul zodozel vowurol."],
     },
     // A `gl-` word with no noun after it. Raised after the parse fails (`diagnoseParseError`, enforce.ts): from where it
     // stopped, forward past hosted `bl-`, amounts, joins, `/w/` and plain `/ɡ/` to a head in `LEAN_HEADS`. The parsed

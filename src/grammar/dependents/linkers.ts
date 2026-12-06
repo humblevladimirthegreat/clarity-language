@@ -57,12 +57,14 @@ export const grammar = {
       accept: ["zalazun veruvol. xevewom.", "zalazun veruvol. xavedam.", "zalazun veruvol. xezem zazozon vowurol."],
       reject: ["zalazun veruvol. xezem.", "zalazun veruvol. xrodol."],
     },
-    // `xen` / `xaen` opening a sentence (`isChoiceSequenceJoin`). The clause join between two clauses is joins'.
+    // `xen` / `xaen` opening a sentence: a join's series `e` or `ae` with ending `-n`, so a
+    // content linker never matches. The clause join between two clauses is joins'.
     {
       id: "choiceJoinOpens",
-      shape: "predicate",
+      shape: "placement",
       rejection: "choiceJoinOpens",
-      predicate: "enforceResult",
+      at: ["sentenceStart"],
+      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e", "ae"], endings: ["n"] }],
       status: "closed",
       decision: "D-90",
       advice: "Join the clauses in one sentence: `zazozon vowurol xen zazozor veruvol.`",

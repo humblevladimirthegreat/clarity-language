@@ -50,11 +50,11 @@ row islandOneSlot | placement | allowed | rejects islandOneSlot
   accept: zazozon { hogugem balazun } vezuyol.
   reject: zazozon { hogugem dodozel vayebel }.
 row islandUnclosed | predicate | allowed | rejects islandUnclosed
-  predicate: diagnoseParseError (kept as code)
+  on failure: depth open
   accept: zazozon { hogugem dodozel } vayebel.
   reject: zazozon { hogugem dodozel vayebel.
 row islandStrayClose | predicate | open | rejects islandStrayClose
-  predicate: diagnoseParseError (kept as code)
+  on failure: depth below
   note: A `}` with no `{` before it: the page teaches braces only as a pair.
   advice: Put a `{` before the chunk the `}` closes, or drop the `}`.
   reject: zazozon hogugem zodozel } vayebel.

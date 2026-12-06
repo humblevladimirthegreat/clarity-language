@@ -8,6 +8,7 @@ import { thingKind } from "./translate-numeric.js";
 import { conditionRule } from "./translate-pairs.js";
 import { wrapOf } from "./translate-say.js";
 import { readingParts, type Translator } from "./translate.js";
+import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 
 /**
  * A hinge's condition: its hosted clause, the sentence a backward stand-in (`blarth`, stand-in-vowels.md#stand-in-back)
@@ -229,7 +230,6 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const out = w(h.sign < 0 ? `neg(${h.text})` : h.text);
   const notOut = sayOut && h.sign > 0 ? `neg(${w(h.text)})` : w(h.sign < 0 ? h.text : `neg(${h.text})`);
   const outTrue = (n: string): Literal[] => (h.sign < 0 ? falsity(o, n) : truth(o, n));
-  const outFalse = (n: string): Literal[] => (h.sign < 0 ? truth(o, n) : falsity(o, n));
   if (!universal) {
     tr.slots.set(o, { reading: reading.id, claim: h.claim });
     pool(tr, reading, h.text, h.claim, 1);
@@ -251,17 +251,27 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   if (universal) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every!.list, kind: every!.kind, member, conditional });
   if (denied) {
     // R4e-3 (say-reasons.md#arguments: "only that the link fails"): the link denied, nothing else claimed.
-    tr.rule(ctx, w(`neg(${term})`), []);
+    // Row 18's rule, its conditional term the computed one (its name, MAY and the outcome's sign).
+    for (const r of rowRules(18)) write(tr, ctx, fillRule(r, { values: { Id: ctx.id }, units: { [rowConditional(r.head)]: term }, wrap: w }));
     tr.useDenied(reading, frame);
     return true;
   }
   const gate: Literal[] = termed ? [{ atom: `holds(${w(member)})`, premise: w(member) }] : [];
+  // Rows 5 to 7, by the conditional's name: the claim (the rule with no premise) and the hinge's rules.
+  const hingeRules = rowRules(HINGE_ROWS[termName]!);
+  const claims = hingeRules.filter((r) => r.body.every((l) => l === "on(Id)"));
   if (termed && mayGate) {
     // R4e-6: row 15 on the term, `{ holds(T) }` and `holds(may(T))`.
     tr.rule({ ...ctx, choice: true }, w(term), []);
     tr.rule(ctx, w(`may(${term})`), []);
-  } else if (termed) tr.rule(ctx, w(term), []);
-  if (termed && universal) tr.rule(ctx, w(member), [{ atom: `holds(${w(term)})`, premise: w(term) }, ...body]);
+  } else if (termed) for (const r of claims) write(tr, ctx, fillRule(r, { values: { Id: ctx.id }, units: { [rowConditional(r.head)]: term }, wrap: w }));
+  if (termed && universal) {
+    // Row 22: each member's conditional from the template's; the universal's body stands for its `holds(isa(X, K))`.
+    for (const r of rowRules(22)) {
+      const f = fillRule(r, { values: { Id: ctx.id, T: term, "T[X]": member }, leadFor: ["holds(isa(X, K))"], wrap: w });
+      write(tr, ctx, { ...f, body: [...f.body, ...body] });
+    }
+  }
   if (zone?.first) tr.rule(ctx, `against(${term},${zone.term})`, []);
   const enough = termName === "if" || termName === "iff";
   const needs = termName === "onlyif" || termName === "iff";
@@ -284,20 +294,50 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
     tr.rule({ ...ctx, choice: true }, out, [...gate, ...body, ...truth(c, "P")]);
     if (needs) tr.rule(ctx, notOut, [...gate, ...body, ...falsity(c, "P")]);
   } else {
-    if (enough) {
-      tr.rule(ctx, out, [...gate, ...body, ...truth(c, "P")]);
-      if (zone && !zone.first) tr.rule(ctx, `against(${out},${zone.term})`, [...gate, ...body, ...truth(c, "P")]);
-      // R4b-16: on a universal, back per member; R4b-17: a definition (*iff*) both ways.
-      tr.rule(ctx, wc(`neg(${condText})`), [...gate, ...body, ...outFalse("P")]);
-    }
-    if (needs) {
-      tr.rule(ctx, notOut, [...gate, ...body, ...falsity(c, "P")]);
-      tr.rule(ctx, wc(condText), [...gate, ...body, ...outTrue("P")]);
+    // The hinge's rules: the row's conditional term is the gate (the member's on a universal, its slots `c(Id, X)`,
+    // `o(Id, X)`), the caller's body after it; a denied outcome swaps the outcome's truth pair and signs `Out`.
+    // Each held term is wrapped by its slot: the outcome's by `w` (under a say word its denial outside the say term),
+    // the condition's by `wc`; a head by the slot it names, the claimed outcome by `w`.
+    const held = (t: string, slot?: string): string => {
+      if (slot !== o) return wc(t);
+      const n = sayOut ? /^neg\((.*)\)$/.exec(t) : null;
+      return n ? `neg(${w(n[1]!)})` : w(t);
+    };
+    for (const r of hingeRules.filter((r) => !claims.includes(r))) {
+      const outcome = /\bOut\b/.test(r.head);
+      const head = r.head === "holds(Out)" ? w : (t: string) => held(t, outcome ? o : c);
+      const how: RuleFill = {
+        values: { Id: ctx.id, Out: h.text, Cond: condText },
+        units: { [rowConditional(r.body.join(", "))]: member, "c(Id)": c, "o(Id)": o },
+        lead: [...gate, ...body],
+        leadFor: [`holds(${member})`],
+        ...(outcome ? { sign: h.sign } : {}),
+        ...(h.sign < 0 ? { deny: [o] } : {}),
+        wrap: (t, slot) => (slot === undefined ? head(t) : held(t, slot)),
+      };
+      const f = fillRule(r, how);
+      write(tr, ctx, f);
+      if (zone && !zone.first && r.head === "holds(Out)") tr.rule(ctx, `against(${f.head},${zone.term})`, f.body);
     }
   }
   tr.use(frame, mayCond ? condFrames[0] : undefined);
   for (const l of cond?.links ?? []) if (l.kind === "anaphor" && bound.some((t) => t.kind === "pronoun" && l.words.includes(t.word))) tr.used.add(l);
   return true;
+}
+
+/** The translation row of each conditional's hinge rules: *if*, *only if*, *iff*. */
+const HINGE_ROWS: Readonly<Record<string, number>> = { if: 5, onlyif: 6, iff: 7 };
+
+/** The conditional term a hinge row's template writes over the reading's own slots: `if(c(Id), o(Id))` and the like. */
+function rowConditional(text: string): string {
+  const m = /\b\w+\(c\(Id\), ?o\(Id\)\)/.exec(text);
+  if (!m) throw new Error(`hinge: no conditional term in the row's ${text}`);
+  return m[0];
+}
+
+/** A row's filled rule, written as `Translator.rule` takes it. */
+function write(tr: Translator, ctx: Ctx, r: RowRule): void {
+  tr.rule(ctx, r.head, r.body, r.kind);
 }
 
 /** A pronoun whose antecedent the current reading's universal binds (its kind word). */

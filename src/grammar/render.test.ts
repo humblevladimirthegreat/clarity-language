@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
-import type { GrammarFile } from "./types.js";
+import { atString, BLOCK_END, BLOCK_START, countString, failureString, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
+import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
   "overlay.joinRelation": [
@@ -104,11 +104,52 @@ describe("grammar block render", () => {
     assert.equal(solveString({ takes: [], rules: [], noRule: true, withdraws: ["c"] }), "takes  | no rule of its own | withdraws c");
   });
 
+  it("writes a row's bind as its kind and its state", () => {
+    const row: ConstructionRow = { id: "tagBoundRebind", shape: "reach", rejection: "tagBoundRebind", status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
+    const lines = (bind: BindCondition) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, bind }] }, inventory)[0]!.lines;
+    assert.ok(lines({ kind: "tag", state: "rebind" }).includes("  bind: tag rebind"));
+    assert.ok(lines({ kind: "number" }).includes("  bind: number"));
+  });
+
+  it("writes a row's act-word condition: the act word, the word it is not, the inner one, and agreement", () => {
+    const row: ConstructionRow = { id: "directiveMay", shape: "word", rejection: "directiveMay", slotsList: "rejected", slots: [{ letters: ["th"] }], status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
+    const lines = (whenAct: ConstructionRow["whenAct"]) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, whenAct }] }, inventory)[0]!.lines;
+    const act = { letters: ["y" as const], roots: ["a"] };
+    assert.ok(lines({ act, notAct: { roots: ["e"] }, inner: { roots: ["o"] } }).includes(`  act: when act ${slotString(act)}, unless act ${slotString({ roots: ["e"] })}, inner ${slotString({ roots: ["o"] })}`));
+    assert.ok(lines({ agree: "word" }).includes("  act: agree word"));
+  });
+
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
     assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
+    assert.equal(slotString({ letters: ["z"], roots: ["azo", "ulo"], endings: ["l"], plural: true }), "z root azo|ulo -l plural");
+    assert.equal(slotString({ letters: ["d"], bracket: ["[", "("], plural: false }), "d span [|( !plural");
+    assert.equal(slotString({ letters: ["x"], landmark: true, body: {} }), "x landmark body");
+    assert.equal(slotString({ letters: ["th"], stanceVowel: ["a"], horizon: false }), "th stance a !horizon");
+    assert.equal(slotString({ stanceVowel: 2 }), "stance 2 letters");
+    assert.equal(slotString({ letters: ["th"], seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true }), "th -n plural +x right eye");
+    assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["n"] }), "-n left uwe|awa");
+    assert.equal(slotString({ letters: ["b"], bl: true }), "b bl");
+    assert.equal(slotString({ letters: ["th"], family: ["content"], reading: ["overlay"], overlayKind: ["plan", "want"] }), "th family content reading overlay overlay plan|want");
+    assert.equal(slotString({ letters: ["th"], seam: "x", holderKind: ["evidential"] }), "th holder on evidential +x");
+    assert.equal(slotString({ letters: ["h"], family: ["say"], answer: ["a", "o"] }), "h family say answer a|o");
+    assert.equal(slotString({ letters: ["x"], family: ["content"], notSet: "parser.LINKER_ENGLISH" }), "x !{parser.LINKER_ENGLISH} family content");
+    assert.equal(slotString({ letters: ["w"], endings: ["r"], body: { groupCount: { max: 0 }, tails: [] } }), "w -r body(tails none, groups ..0)");
+    assert.equal(slotString({ endings: ["m"], pointerVowel: ["o"] }), "-m pointer o");
+    assert.equal(slotString({ letters: ["h"], part: ["g", "w"] }), "h part g|w");
+    assert.equal(slotString({ endings: ["l"], tagVowels: 2 }), "-l 2 tags");
+    assert.equal(slotString({ tagVowels: 1 }), "1 tag");
+    assert.equal(slotString({ unit: ["predicate"], hosts: false }), "unit predicate !hosts");
+    assert.equal(slotString({ unit: ["h", "predicate"], hosts: true, letters: ["g"] }), "unit h|predicate hosts g");
+    assert.equal(slotString({ body: { markers: ["ro"], digits: { min: 1 }, tails: [], value: { min: 2, max: 2 }, plain: false } }), "body(markers ro, digits 1.., tails none, value 2, !plain)");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
+  });
+
+  it("writes a position's skip and a when on a later unit", () => {
+    const later = { side: "after" as const, need: "required" as const, adjacent: false, slot: { unit: ["vp" as const] } };
+    assert.equal(atString(["clauseStart"], { clauseStart: { skip: [{ unit: ["h", "hook"] }, { kind: "hook", job: ["resume"] }], when: later } }), "clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook | hook job resume)");
+    assert.equal(atString(["afterVerb", "clauseEnd"], { afterVerb: { skip: [{ unit: ["hook"] }] } }), "afterVerb (skip unit hook), clauseEnd");
   });
 
   it("writes the template combinators densely", () => {
@@ -266,5 +307,23 @@ describe("grammar partner render", () => {
     const except = [{ host: { kind: "hook" as const, root: "u", endings: ["l" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
+  });
+
+  it("writes a hosted partner's amount, its grounds, an except pair's amount, and a body's sign", () => {
+    const signed = { body: { sign: ["+" as const, "-" as const] } };
+    assert.equal(slotString(signed), "body(sign +|-)");
+    const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: signed, amount: signed, grounds: false, except: [{ host: { letters: ["th"] }, partner: { body: {} }, amount: { body: {} } }] });
+    assert.equal(text, `after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-), no grounds, except ${slotString({ letters: ["th"] })} + body or amount body]`);
+  });
+});
+
+describe("grammar count and failure render", () => {
+  it("prints a count's when slot and a failed parse's pattern", () => {
+    assert.equal(
+      countString({ slot: { unit: ["np"] }, max: 1, scope: "clause", when: { unit: ["h"] } }),
+      "0 to 1 of unit np in clause (when unit h)",
+    );
+    assert.equal(failureString({ at: ["Joiner"], before: [{ tokens: ["Np"] }, { tokens: ["Vp"], not: true, many: true }] }), "at Joiner after Np, !Vp…");
+    assert.equal(failureString({ depth: "open" }), "depth open");
   });
 });

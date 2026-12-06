@@ -149,15 +149,18 @@ export const grammar = {
 
     // ---- the reservations of unassigned-reserved.md § Number markers on `/w/`, `/th/`, and stacks ----
     {
-      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts, its count half): a `/w/` number passes as the blank,
-      // the `e-` tail or a rank from 2. The value, the blank and the tail have no field, so the slot is descriptive
-      // (run-state R2, Fields).
-      // A label with a code and the blank's `-r` (`wrewar`) has no field apart from the blank `wrer` (run-state R5, Fields).
+      // `degreeNumber` (enforceDegreeNumber, enforce-word.ts, its count half): a `/w/` number passes as a rank (its
+      // checks are the row `number.reserved.degreeRank`), the blank (`-r`, no digit or code group, no tail: `wrer`,
+      // not the label `wrewar`), or *barely* / *almost* (`+` or `-`, no group, the tail `e-` alone).
       id: "number.reserved.degreeCount",
-      shape: "predicate",
+      shape: "word",
       rejection: "degreeNumber",
-      slots: [{ letters: ["w"], body: { markers: ["ra", "ru", "re"] } }],
-      predicate: "enforceDegreeNumber",
+      slotsList: "allowed",
+      slots: [
+        { letters: ["w"], body: { markers: ["ro", "ruo"] } },
+        { letters: ["w"], endings: ["r"], body: { groupCount: { max: 0 }, tails: [] } },
+        { letters: ["w"], body: { markers: ["ra", "ru"], groupCount: { max: 0 }, digits: { min: 0, max: 0 }, tails: ["wu"] } },
+      ],
       status: "open",
       note: "Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable.",
       advice: "A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative.",
@@ -169,11 +172,14 @@ export const grammar = {
         },
         { anchor: "number-roles.md#number-as-degree", quote: "A count or a fraction on `/w/` (`w+3`) is not used." },
       ],
-      accept: ["zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem."],
+      accept: [
+        "zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrawul gelazem.",
+        "zazozon zol w#_r gelazem.",
+      ],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",
         "zanal wragel gelazem vuzuvem.", "zazozon zol wruel gelazem.", "zazozon zol wruawal gelazem.",
-        "zazozon zol wrewar gelazem.",
+        "zazozon zol wrewar gelazem.", "zazozon zol w+3e-l gelazem.",
       ],
     },
     {

@@ -259,7 +259,7 @@ export type LeftEdge = {
   moreHooks?: LexWord[];
   /** `/w/` immediately before a left-edge hook. */
   hookModifiers?: LexWord[];
-  /** Outer of two stacked act words: the real act, with `force` how the turn sounds, or a repeat for emphasis ([stackKind](./series.ts)). */
+  /** Outer of two stacked act words: the real act, with `force` how the turn sounds, or a repeat for emphasis ([stackKind](./enforce-act.ts)). */
   leadForce?: LexWord;
   force?: LexWord;
   impliedForce?: ImpliedForce;

@@ -2,7 +2,8 @@ import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
 import { POLAR_GROUP, RESTRICTOR_GROUP, type JoinSeries } from "./construction-sets.js";
-import { actWord, isDigitless, isScaleStem, stackKind } from "./series.js";
+import { actWord, isDigitless, isScaleStem } from "./series.js";
+import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";
 import { numberMarkerIdentity, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
@@ -376,7 +377,7 @@ function isExistenceVerb(word: LexWord): boolean {
 const STAKE_URGES = new Set(["a", "ae", "ue"]);
 
 /** A `bl-` after a feeling word: the urge's landmark, or whose stake when the urge has no landmark. */
-function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<string>): void {
+export function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<string>): void {
   if (!hosted) return;
   for (const { family } of words) {
     if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) continue;

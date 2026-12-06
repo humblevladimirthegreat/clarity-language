@@ -42,7 +42,7 @@ row shared.distribute | partner | allowed
   reads: link | key shared:distribute
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.sharedDetails
-  solve: fn Translator.asOne
+  solve: fn Translator.asOne | heads T[a][b] over orderedPair
   also cites: list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel zal gamahum.
 row shared.scale | partner | allowed
@@ -51,8 +51,8 @@ row shared.scale | partner | allowed
   at: afterListJoin
   reads: link | key shared:scale
   predicate: classifySharedRole (kept as code)
-  solve: fn Translator.ranked
-  solve: fn Translator.ranked
+  solve: fn Translator.ranked | heads most(S, A) over one
+  solve: fn Translator.ranked | heads place(S, A, N) over one
   accept: zodozel zogozel zol garolem.
 row shared.equative | partner | allowed
   slot: g|h
@@ -72,13 +72,13 @@ row shared.ordinary | partner | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/comparatives/arity.ts)
 row sentence.sharedAfterJoin.scale | placement | allowed
-  template: [list] shared:b
+  template: [list] shared:(b body(markers ra, digits 0))
   at: afterListJoin
   reads: link | key shared:scale
   also cites: comparative-arity.md#time-scale
   accept: zazozon zalazun zol bral vavurol.
 row sentence.npJoinClose.factor | partner | allowed
-  slot: h
+  slot: h body(markers ra|ru, digits 1..)
   partner: before g [required, adjacent]
   at: afterListJoin
   reads: link | key shared:scale
@@ -197,7 +197,7 @@ form wohevem = UNPICKED | no job | set overlay.unpicked
 row overlay.ubam.w | word | allowed
   slot: w root ubam {overlay.pairing}
   reads: link | key overlay:pairing:w
-  solve: fn Translator.verbJoin
+  solve: fn Translator.verbJoin | heads T[v] over verb :- member(ls(Id, P), X, k)
   also cites: list-structure.md#respectively, list-structure.md#respectively
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
 row sentence.vJoinClose.W | placement | allowed

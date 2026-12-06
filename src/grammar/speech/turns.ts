@@ -53,12 +53,12 @@ export const grammar = {
     },
     // A turn word after a body word. Raised only after the parse fails, at the token where it stopped
     // (`diagnoseParseError`, enforce.ts: a `Force`, `Polar`, `Vocative` or `Interjection` token after a token that is none
-    // of those). No position states *a turn word after a body word* (run-state R1, Fields).
+    // of those), which still runs its code; `onFailure` states it on the failed stream.
     {
       id: "turnMidSentence",
       shape: "predicate",
       rejection: "turnMidSentence",
-      predicate: "diagnoseParseError",
+      onFailure: { at: ["Force", "Polar", "Vocative", "Interjection"], before: [{ tokens: ["Force", "Polar", "Vocative", "Interjection"], not: true }] },
       slots: [{ letters: ["y"] }],
       status: "allowed",
       message: "a /y/ word starts a turn, before its body; end the sentence before it with a period",
@@ -143,14 +143,14 @@ export const grammar = {
       accept: ["yalon golowon.", "yalazun guzemel.", "yemel gelazem."],
       reject: [],
     },
-    // `-n` on an act or polar series word (`enforceForcePair`, enforce-structure.ts): the word reads as family
-    // `joinMarker`, and no slot names *a series vowel on `/y/`* (run-state R1, Fields).
+    // `-n` on an act or polar series word, read on each call of the left edge (`enforceForcePair`,
+    // enforce-structure.ts): a `/y/` join word, whose series `parser.JOIN_SERIES` reads, on `-n`.
     {
       id: "turnSeriesCall",
       shape: "word",
       rejection: "turnSeriesCall",
-      slots: [{ letters: ["y"], endings: ["n"] }],
-      predicate: "enforceForcePair",
+      slots: [{ letters: ["y"], endings: ["n"], set: "parser.JOIN_SERIES" }],
+      slotsList: "rejected",
       status: "closed",
       decision: "design-decisions.md#closed-root-endings",
       advice: "On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.",
@@ -401,6 +401,7 @@ export const grammar = {
       reads: { class: "link", classKey: "unit:linker" },
       solve: {
         fn: "talkRules",
+        rules: [{ head: "holds(cause(Prior, Next))", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 33,
           title: "`/x/` continue words: sentence linkers, topic words, agenda numbers (R4d-1, R4d decision O-1)",

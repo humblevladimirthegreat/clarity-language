@@ -15,7 +15,9 @@
  * file itself: the script reads the pages and the registries and passes them in.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";
+import { allTokens } from "../parse/tokens.js";
 import { PROFILES } from "../parse/scope-profiles.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
@@ -28,10 +30,15 @@ import { REJECTION_IDS } from "./ids.generated.js";
 import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import {
+  ACT_AGREES,
+  BIND_KINDS,
+  BIND_STATES,
   COUNT_KEYS,
+  HEAD_OVER,
   PLACEHOLDERS,
   POSITIONS,
   SCOPES,
+  UNIT_KINDS,
   WORD_KINDS,
   type ConstructionRow,
   type FamilyRow,
@@ -42,6 +49,7 @@ import {
   type Reject,
   type RuleException,
   type Slot,
+  type SolverField,
   type SolverRule,
   type TranslationRow,
   type WordRule,
@@ -107,7 +115,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
-      for (const solve of solvesOf(r)) if ("rules" in solve) for (const rule of solve.rules) checkRule(r.id, rule, add);
+      for (const solve of solvesOf(r)) checkSolve(r.id, solve, add);
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
     for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
@@ -324,10 +332,11 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
 /**
  * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
  * each scope in `SCOPES`, a count's key in `COUNT_KEYS` (and the count gives a `min`, a `max` or both, `min` no
- * higher than `max`), a slot's kind and notKind in `WORD_KINDS`. `at` goes on a `placement` or
+ * higher than `max`, and a `when` slot that names something), a slot's kind and notKind in `WORD_KINDS`, its unit in `UNIT_KINDS`. `at` goes on a `placement` or
  * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`, and its `when` a test on
- * the word or unit next to the row's word (adjacent), required or forbidden, since an optional one always holds (the
- * parser reads it before the word at a sited position, and after an opening hook: enforce-rows.ts). `slotsList` is on
+ * the word or unit next to the row's word (adjacent), or on any later unit (after it, not adjacent), required or
+ * forbidden, since an optional one always holds (the parser reads it before the word at a sited position, after it at a
+ * unit position, and after an opening hook: enforce-rows.ts); its `skip` names a slot or more. `slotsList` is on
  * every `word` row with a rejection, slots and no predicate, and on no other row.
  */
 function checkFields(row: ConstructionRow, add: Add): void {
@@ -349,7 +358,13 @@ function checkFields(row: ConstructionRow, add: Add): void {
     if (!(row.at ?? ["anywhere"]).includes(p as (typeof POSITIONS)[number])) field(`atOnly ${p} is not one of the row's at`);
     if (only?.when) {
       checkPartner(only.when, `atOnly ${p} when`, inList, field);
-      if (!only.when.adjacent || only.when.need === "optional") field(`atOnly ${p} when is an adjacent partner, required or forbidden`);
+      if ((!only.when.adjacent && only.when.side !== "after") || only.when.need === "optional") {
+        field(`atOnly ${p} when is an adjacent partner or one on a later unit, required or forbidden`);
+      }
+    }
+    if (only?.skip) {
+      if (only.skip.length === 0) field(`atOnly ${p} skip names no slot; omit it`);
+      for (const slot of only.skip) checkSlot(slot, `atOnly ${p} skip`, inList, field);
     }
   }
   if (row.partner) checkPartner(row.partner, "partner", inList, field);
@@ -357,17 +372,87 @@ function checkFields(row: ConstructionRow, add: Add): void {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
     checkSlot(row.count.slot, "count slot", inList, field);
+    if (row.count.when !== undefined) {
+      if (!Object.keys(row.count.when).length) field("count when is {}, which every unit picks out: omit it");
+      checkSlot(row.count.when, "count when", inList, field);
+    }
     const { min, max } = row.count;
     if (min === undefined && max === undefined) field("count bounds nothing: give it a min, a max or both");
     if (min !== undefined && max !== undefined && min > max) field(`count min ${min} is above its max ${max}`);
   }
   for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList, field);
+  if (row.bind) checkBind(row, inList, field);
+  if (row.onFailure) checkFailure(row, field);
+  if (row.whenAct) checkAct(row, inList, field);
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
   if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
 }
 
 type InList = (list: readonly string[], name: string, what: string, value: string) => void;
+
+/** The binding states resolve gives one kind only: a bound, held or mixed tag, and a self pointer on its own slot. */
+const BIND_STATE_KIND: Partial<Record<(typeof BIND_STATES)[number], (typeof BIND_KINDS)[number]>> = {
+  rebind: "tag",
+  expired: "tag",
+  nameHeld: "tag",
+  pairMixed: "tag",
+  ownSlot: "pointer",
+};
+
+/**
+ * A row's `bind` against its lists, on a `reach` or `predicate` row (a `word` row's slots read as `slotsList` says),
+ * with a state of the kind resolve gives it on, and no predicate beside it: the reader reads the condition, not code.
+ */
+function checkBind(row: ConstructionRow, inList: InList, field: (message: string) => void): void {
+  const bind = row.bind!;
+  inList(BIND_KINDS, "BIND_KINDS", "bind kind", bind.kind);
+  if (bind.state !== undefined) {
+    inList(BIND_STATES, "BIND_STATES", "bind state", bind.state);
+    const only = BIND_STATE_KIND[bind.state];
+    if (only !== undefined && only !== bind.kind) field(`bind state ${bind.state} is a ${only} binding's, not a ${bind.kind} binding's`);
+  }
+  if (row.shape !== "reach" && row.shape !== "predicate") field(`bind goes on a reach or predicate row, not shape ${row.shape}`);
+  if (row.predicate !== undefined) field("bind goes on a row with no predicate: the reader reads the condition, not the code");
+  if (!row.rejection) field("bind goes on a row with a rejection: the reader raises it");
+}
+
+/**
+ * A row's `whenAct`: it names something, its slots read a word (an act word is no unit), and `agree` is in its list.
+ */
+function checkAct(row: ConstructionRow, inList: InList, field: (message: string) => void): void {
+  const { act, notAct, inner, agree } = row.whenAct!;
+  if (act === undefined && notAct === undefined && inner === undefined && agree === undefined) field("whenAct names no act, notAct, inner or agree");
+  for (const [name, slot] of [["act", act], ["notAct", notAct], ["inner", inner]] as const) {
+    if (!slot) continue;
+    checkSlot(slot, `whenAct ${name}`, inList, field);
+    if (slot.unit !== undefined || slot.hosts !== undefined) field(`whenAct ${name} reads an act word, not a unit: no unit or hosts`);
+  }
+  if (agree !== undefined) inList(ACT_AGREES, "ACT_AGREES", "whenAct agree", agree);
+}
+
+/** The token names a failed parse's pattern may give: every token type of the lexer and the context pass (tokens.ts). */
+const TOKEN_NAMES: readonly string[] = allTokens.map((token) => token.name);
+
+/**
+ * A row's `onFailure` against the token names, on a row with a rejection and no predicate: the pattern names the
+ * failed token, the tokens before it, or the brace depth, and the depth stands alone, since it reads the whole stream.
+ */
+function checkFailure(row: ConstructionRow, field: (message: string) => void): void {
+  const { at, before, depth } = row.onFailure!;
+  const names = (what: string, list: readonly string[] | undefined) => {
+    if (list?.length === 0) field(`onFailure ${what} names no token; omit it`);
+    for (const name of list ?? []) if (!TOKEN_NAMES.includes(name)) field(`onFailure ${what} token ${name} is not a token type (tokens.ts)`);
+  };
+  if (at === undefined && before === undefined && depth === undefined) field("onFailure names no token, run or depth");
+  if (depth !== undefined && (at !== undefined || before !== undefined)) field("onFailure depth reads the whole stream: no at or before beside it");
+  if (depth !== undefined && depth !== "below" && depth !== "open") field(`onFailure depth ${depth} is not below or open`);
+  names("at", at);
+  if (before?.length === 0) field("onFailure before names no token; omit it");
+  (before ?? []).forEach((token, i) => names(`before ${i + 1}`, token.tokens));
+  if (!row.rejection) field("onFailure goes on a row with a rejection: the reader raises it");
+  if (row.predicate !== undefined) field("onFailure goes on a row with no predicate: the reader reads the pattern, not the code");
+}
 
 /**
  * A partner's fields against their lists, and the two the parser reads in one place only, a row's own partner (not an
@@ -387,16 +472,45 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     for (const pair of p.except) {
       checkSlot(pair.host, `${what} except host`, inList, field);
       checkSlot(pair.partner, `${what} except partner`, inList, field);
+      if (pair.amount) checkSlot(pair.amount, `${what} except amount`, inList, field);
     }
   }
+  // The amount after a hosted `/b/` and the stand-in after an offset are read on the word after the host only.
+  for (const name of ["amount", "grounds"] as const) {
+    if (p[name] !== undefined && (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined)) {
+      field(`${what} ${name} goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
+    }
+  }
+  if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
 }
 
 function checkSlot(slot: Slot, what: string, inList: InList, field: (message: string) => void): void {
   if (slot.kind !== undefined) inList(WORD_KINDS, "WORD_KINDS", `${what} kind`, slot.kind);
   for (const kind of slot.notKind ?? []) inList(WORD_KINDS, "WORD_KINDS", `${what} notKind`, kind);
   if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
+  for (const unit of slot.unit ?? []) inList(UNIT_KINDS, "UNIT_KINDS", `${what} unit`, unit);
+  if (slot.unit?.length === 0) field(`${what} unit names no kind; omit it`);
+  if (slot.hosts !== undefined && !slot.unit?.every((unit) => unit === "predicate" || unit === "h")) field(`${what} hosts is read on a predicate or h unit: name it in unit`);
+  if (slot.roots?.length === 0) field(`${what} roots names no root; omit it`);
+  if (slot.roots !== undefined && slot.root !== undefined) field(`${what} names both root and roots; give the one root in roots, or roots alone`);
+  if (slot.bracket?.length === 0) field(`${what} bracket names no bracket; omit it`);
+  if (slot.bl && slot.notBl) field(`${what} names both bl and notBl; no word is both`);
+  if (Array.isArray(slot.stanceVowel) && slot.stanceVowel.length === 0) field(`${what} stanceVowel names no vowel; omit it`);
+  if (typeof slot.stanceVowel === "number" && !(Number.isInteger(slot.stanceVowel) && slot.stanceVowel >= 0 && slot.stanceVowel <= 2)) {
+    field(`${what} stanceVowel count ${slot.stanceVowel} is not 0, 1 or 2`);
+  }
+  if (slot.leftRoots?.length === 0) field(`${what} leftRoots names no root; omit it`);
+  if (slot.rightRoots?.length === 0) field(`${what} rightRoots names no root; omit it`);
+  if (slot.pointerVowel?.length === 0) field(`${what} pointerVowel names no vowel; omit it`);
+  if (slot.part?.length === 0) field(`${what} part names no part; omit it`);
+  if (slot.tagVowels !== undefined && slot.tagVowels !== 1 && slot.tagVowels !== 2) field(`${what} tagVowels ${slot.tagVowels} is not 1 or 2`);
   if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
   if (slot.body) checkBody(slot.body, `${what} body`, field);
+  for (const name of ["reading", "answer", "overlayKind", "holderKind", "family"] as const) {
+    if (slot[name]?.length === 0) field(`${what} ${name} names nothing; omit it`);
+  }
+  for (const kind of [...(slot.overlayKind ?? []), ...(slot.holderKind ?? [])]) inList(OVERLAY_KINDS, "OVERLAY_KINDS", `${what} overlay kind`, kind);
+  if (slot.notSet !== undefined && slot.notSet === slot.set) field(`${what} names ${slot.set} in both set and notSet; no word is both`);
 }
 
 /**
@@ -404,7 +518,7 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
  * `notTails` names a tail and none `tails` names, and `value` (read on a plain body only) is not under `plain: false`.
  */
 function checkBody(body: NumberBody, what: string, field: (message: string) => void): void {
-  for (const [name, bound] of [["digits", body.digits], ["value", body.value]] as const) {
+  for (const [name, bound] of [["digits", body.digits], ["value", body.value], ["groupCount", body.groupCount]] as const) {
     if (!bound) continue;
     if (bound.min === undefined && bound.max === undefined) field(`${what} ${name} bounds nothing: give it a min, a max or both`);
     if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} ${name} min ${bound.min} is above its max ${bound.max}`);
@@ -412,6 +526,8 @@ function checkBody(body: NumberBody, what: string, field: (message: string) => v
   if (body.notTails?.length === 0) field(`${what} notTails names no tail; omit it`);
   for (const tail of body.notTails ?? []) if (body.tails?.includes(tail)) field(`${what} tail ${tail} is in both tails and notTails`);
   if (body.value && body.plain === false) field(`${what} value reads a plain body only, so it never holds with plain: false`);
+  if (body.sign?.length === 0) field(`${what} sign names no sign; omit it`);
+  for (const sign of body.sign ?? []) if (sign !== "+" && sign !== "-") field(`${what} sign ${sign} is not + or -`);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {
@@ -594,8 +710,22 @@ export function badPlaceholders(template: string): string[] {
 }
 
 function checkRule(row: string, rule: SolverRule, add: Add): void {
-  for (const template of [rule.head, ...rule.body]) {
+  checkTemplates(row, [rule.head, ...rule.body], add);
+}
+
+function checkTemplates(row: string, templates: readonly string[], add: Add): void {
+  for (const template of templates) {
     for (const token of badPlaceholders(template)) add(row, "placeholder", `\`${token}\` in \`${template}\` is not a placeholder (PLACEHOLDERS)`);
+  }
+}
+
+/** A row's solver entry: a template's rules, or the rules and heads a kept function writes, each checked as a template. */
+function checkSolve(row: string, solve: SolverField, add: Add): void {
+  for (const rule of solve.rules ?? []) checkRule(row, rule, add);
+  if (!("fn" in solve)) return;
+  for (const head of solve.heads ?? []) {
+    checkTemplates(row, [head.term, ...(head.body ?? [])], add);
+    if (!(HEAD_OVER as readonly string[]).includes(head.over)) add(row, "placeholder", `\`${head.over}\` in the head \`${head.term}\` is not a head count (HEAD_OVER)`);
   }
 }
 

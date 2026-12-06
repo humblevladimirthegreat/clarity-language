@@ -15,7 +15,8 @@ import { fillsStandIn, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { BINDER_SERIES, stackKind } from "./series.js";
+import { BINDER_SERIES } from "./series.js";
+import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance } from "./types.js";
 
@@ -201,7 +202,7 @@ const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.
 
 const TONE = "tone-marks.md#showing-your-tone";
 
-function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
+export function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
   // A holder and the stance, NOTIONAL or intention its seam sits on: fixed by word shape.
   if (a.word === b.word && !a.tone && !b.tone && (a.holderHost || b.holderHost)) {
     const [holder, host] = a.family === "holder" ? [a, b] : [b, a];

@@ -24,13 +24,14 @@ export const grammar = {
       differ: [["thudathumum.", "thudathum."]],
     },
     // ---- the tail's limits (`enforceWord`, enforce-word.ts, after `sakeStackedVowel` and before `prescriptionSlot`
-    // and `sakeEnding`). The guard stays in code: no slot field names an `x` family's horizon (*has an emotion tail*)
-    // or its stance vowel `e`. The last ending `-n` is what a slot could state; the `the` half could not. ----
+    // and `sakeEnding`): a tail after the stance vowel `e`, or a tail with the last ending `-n`. The slots hold on any
+    // x family; the site runs them on a sake word only. ----
     {
       id: "emotionTail",
-      shape: "predicate",
+      shape: "word",
       rejection: "emotionTail",
-      predicate: "enforceWord",
+      slots: [{ horizon: true, stanceVowel: ["e"] }, { horizon: true, endings: ["n"] }],
+      slotsList: "rejected",
       status: "allowed",
       message: "the emotion tail goes on tha / tho / thu and ends in -r / -m / -l",
       messageAt: "how-you-feel.md#feeling-word",

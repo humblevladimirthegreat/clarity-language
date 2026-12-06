@@ -352,7 +352,7 @@ row sentence.leftEdge.Polar | placement | allowed
 row token.polar | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
   reads: link | key edge:polar
-  solve: fn talkRules
+  solve: fn talkRules | [positive] holds(T) :- on(Id). [negative] holds(neg(T)) :- on(Id).
   solve: takes edge:polar | no rule of its own
   also cites: questions.md#polar-particle
   accept: yaol.

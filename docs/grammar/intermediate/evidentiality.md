@@ -240,27 +240,27 @@ form ugel = (no English: a parser set member) | no job | set parser.LIVE_CHANNEL
 form ugem = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
 form uger = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
 row handDepth | word | closed | rejects handDepth
-  slot: th ; th
+  slot: th body(markers ro, value ..1) ; th body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
   accept: zazozon thebam throdol vowurol.
   reject: zazozon throbal vowurol.
 row handDepth.digitless | word | open | rejects handDepth
-  slot: th !-r ; th -r
+  slot: th !-r body(markers ro, digits 0) ; th -r body(markers ro, digits 0, special)
   note: Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.
   advice: Give the count (`throdol`), or ask it with the blank `thror` under a question.
   accept: zazozon thror vowurol.
   reject: zazozon throl vowurol.
 row handDepthChannel | partner | closed | rejects handDepthChannel
   slot: th {parser.MEMORY_CHANNELS}
-  partner: both th [forbidden, not adjacent] in mainClause
+  partner: both th body(markers ro) [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).
   accept: zazozon thevum vowurol.
   reject: zazozon thevum throdol vowurol.
 row handDepthChannel.live | partner | closed | rejects handDepthChannel
   slot: th {parser.LIVE_CHANNELS}
-  partner: both th [forbidden, not adjacent] in mainClause
+  partner: both th body(markers ro) [forbidden, not adjacent] in mainClause
   decision: D-41
   advice: A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).
   accept: zazozon thugem vowurol.

@@ -211,9 +211,8 @@ row role.part.b | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
   accept: zazozon vezuyol. zwubezuyor veruvol.
-row roleCompoundStem | predicate | open | rejects roleCompoundStem
-  slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS} -n
-  predicate: enforceWord (kept as code)
+row roleCompoundStem | word | open | rejects roleCompoundStem
+  slot: -n right uwe|awa|aya
   note: It is neither an event nor a label.
   advice: Use the root on `-l` as the stem (`zwuzuwel`).
   also cites: roles.md#the-extra-b-party-b

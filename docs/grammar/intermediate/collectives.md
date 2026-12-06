@@ -39,7 +39,6 @@ form ugohum = (no English: a parser set member) | no job | set parser.LINKER_ENG
 form ugorom = (no English: a parser set member) | no job | set parser.LINKER_ENGLISH
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
-  predicate: enforceWord (kept as code)
   note: An adverb, a degree word, or a linker names no group.
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
   accept: xazozonx zazozon vowurol.
@@ -115,7 +114,7 @@ row shared.collective | partner | allowed
   at: afterListJoin
   reads: link | key shared:collective
   predicate: classifySharedRole (kept as code)
-  solve: fn Translator.asOne
+  solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
   also cites: collectives.md#adjectives-g, collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
 -->
@@ -352,7 +351,7 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
-  slot: y -l|m
+  slot: y -l|m plural
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
   accept: yogozenx.

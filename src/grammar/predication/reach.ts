@@ -309,8 +309,8 @@ export const grammar = {
       id: "reserved.labelReachSlot",
       shape: "word",
       rejection: "labelReachSlot",
-      predicate: "enforceWord",
-      slots: [{ letters: ["w", "th", "x", "y"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
+      slots: [{ letters: ["w", "th", "x", "y"] }],
+      slotsList: "rejected",
       status: "open",
       note: "Label reach labels a content word, and these slots hold a degree, a stance, a topic or a call; on a sake root the `th` spot is the sake's own stance.",
       advice: "Put the reach on the content word it labels (`gonumuthul`).",
@@ -319,13 +319,14 @@ export const grammar = {
       reject: ["wowurothul", "thowurothul", "zalazun vowurol wowurothul.", "zalazun vowurol thowurothul."],
     },
     {
-      // The code tests the left root against the special pronouns (`rolePronounRoots()`); no slot field names it. The first
-      // cite places the row with the § Role compounds hand entry it replaces half of; the second states the rule.
+      // A special pronoun (`rolePronounRoots()`, resolve.ts, as literals) left of the seam, on `-n`. The slot holds on any
+      // x family; the site runs it on a scope word only. The first cite places the row with the § Role compounds hand
+      // entry it replaces half of; the second states the rule.
       id: "reserved.labelReachStem",
-      shape: "predicate",
+      shape: "word",
       rejection: "labelReachStem",
-      predicate: "enforceWord",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope", endings: ["n"] }],
+      slots: [{ endings: ["n"], leftRoots: ["uwe", "awa", "aya"] }],
+      slotsList: "rejected",
       status: "open",
       note: "A special pronoun is neither an event nor a label.",
       advice: "Put the reach on a content word.",

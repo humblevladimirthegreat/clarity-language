@@ -1,7 +1,7 @@
 # Rulings for the close, part one
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-close.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-feelings-topic-rulings.md` does for the batch before it. None is settled.
-**Related:** the plan's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-close/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-close`; the **Differences** of `R1.md`, from `S1.md`), `grammar-tables-later-batches.md` (*Left by the close, part one*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/word-reach.ts`, `src/grammar/reviews.ts`, [design decisions](../../meta/design-decisions.md).
+**Related:** the plan's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-close/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-close`; the **Differences** of `R1.md`, from `S1.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/word-reach.ts`, `src/grammar/reviews.ts`, [design decisions](../../meta/design-decisions.md).
 
 ## Problem
 

@@ -182,16 +182,18 @@ export function visitUtterance(utterance: Utterance, index: number, v: Visitor):
   v.exit?.(node);
 }
 
+/** A turn word (a call or a reaction) with its modifiers: a `/ɡ/` before it, its `w` words, then its `/ɡ/` words after it. */
+export function turnWord(word: LexWord, mods: TurnWordMods | undefined, slot: WordSlot, v: Visitor): void {
+  if (mods?.glAdj) visitGPackage(mods.glAdj, v);
+  for (const x of mods?.w ?? []) v.word?.(x, "modifier");
+  v.word?.(word, slot);
+  for (const adj of mods?.adjs ?? []) visitGPackage(adj, v);
+}
+
 function visitLeftEdge(left: LeftEdge, v: Visitor): void {
   const w = (words: LexWord[] | LexWord | undefined, slot: WordSlot) => words && [words].flat().forEach((x) => v.word?.(x, slot));
-  const turnWord = (word: LexWord, mods: TurnWordMods | undefined, slot: WordSlot) => {
-    if (mods?.glAdj) visitGPackage(mods.glAdj, v);
-    w(mods?.w, "modifier");
-    v.word?.(word, slot);
-    for (const adj of mods?.adjs ?? []) visitGPackage(adj, v);
-  };
-  left.vocatives.forEach((call, i) => turnWord(call, left.vocativeAdjs?.[i], "vocative"));
-  left.interjections.forEach((reaction, i) => turnWord(reaction, left.interjectionMods?.[i], "interjection"));
+  left.vocatives.forEach((call, i) => turnWord(call, left.vocativeAdjs?.[i], "vocative", v));
+  left.interjections.forEach((reaction, i) => turnWord(reaction, left.interjectionMods?.[i], "interjection", v));
   w(left.polars, "polar");
   w(left.hook, "hook");
   w(left.moreHooks, "hook");

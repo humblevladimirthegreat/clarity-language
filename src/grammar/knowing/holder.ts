@@ -30,6 +30,7 @@ export const grammar = {
         },
         {
           fn: "wrapOf",
+          rules: [{ head: "via(Id, Channel)", body: ["on(Id)"], kind: "via" }],
           table: {
             row: 57,
             title: "A holder's intention",

@@ -8,6 +8,8 @@ import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
+import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePart, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
+import type { OverlayKind } from "../lexicon-search.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -126,6 +128,14 @@ export type Scope = (typeof SCOPES)[number];
 export const WORD_KINDS = ["hook", "act", "standIn", "linker"] as const;
 export type WordKind = (typeof WORD_KINDS)[number];
 
+/**
+ * The kinds of unit a slot may name at a unit position (a closed list, the parser's `Unit` kinds): `np` a noun phrase,
+ * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `h` an `/h/` or `/th/` word, `hook` a hook,
+ * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join.
+ */
+export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
+export type UnitKind = (typeof UNIT_KINDS)[number];
+
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
   letters?: Letter[];
@@ -135,6 +145,10 @@ export type Slot = {
   set?: SetName;
   /** The word's root, or its join series / vowel, where the set is not enough. */
   root?: string;
+  /** The word's root, as `root` reads it, is one of these closed roots (`root` takes one). */
+  roots?: string[];
+  /** The word is a writing span opened by one of these brackets (`[` in `d[azozon`). */
+  bracket?: WritingBracket[];
   /**
    * A seam the word carries (`x` holder seam, `th` reach seam), or a hooked join's seam by its hook's ending (`rx` in
    * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
@@ -152,11 +166,82 @@ export type Slot = {
   job?: HookJob[];
   /** The word is never a hosted `bl-` word. */
   notBl?: true;
+  /** The word is a hosted `bl-` word (`blazozon`; clause.md#extra-nouns): `notBl`'s twin. */
+  bl?: true;
+  /**
+   * An x-family word's stance vowel (`a` in `guwathal`): a count is how many letters it has (`2` is a stacked vowel,
+   * `guwathaol`; `0` is none), a list is the vowels it may be (`["a"]`). A word with no x family never matches.
+   */
+  stanceVowel?: number | ReachVowel[];
+  /** An x-family word has (`true`: `guwathemol`, horizon `m`) or has no (`false`) sake horizon letter moved mid-word. */
+  horizon?: boolean;
+  /**
+   * Some root left of an x-family word's seam (the host: `uwe` in `zuwethan`) is one of these: any of the word's
+   * roots there, not the whole list (`labelReachArrow` reads `some`).
+   */
+  leftRoots?: string[];
+  /**
+   * Some root right of an x-family word's seam (a role compound's stem `uwe` in `zwazuwen`, a holder's `eye` in
+   * `theyomeyenx`) is one of these, as `leftRoots` reads its side. A holder has one right root, so on a holder
+   * (`seam: "x"`) `["eye"]` is that root exactly.
+   */
+  rightRoots?: string[];
   /** The word is a lateral with a landmark (a viewpoint lateral, `DIR th e`: `gewuhothel`); a lateral with an anchor root has none. */
   landmark?: true;
   /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */
   plural?: boolean;
+  /**
+   * A role pointer's event vowel is one of these (`o` in `zwuzor`; pronouns.md#role-pointers): the binding's, where the
+   * site passes one, else the word's own. A word that is no role pointer never matches.
+   */
+  pointerVowel?: PointerVowel[];
+  /**
+   * The part consonant is one of these: a role pointer's (the binding's, where the site passes one), a role compound's
+   * (`h` in `hwuhowurol`), or a say word's (`d` in `hwudum`). A word with no part never matches.
+   */
+  part?: RolePart[];
+  /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
+  tagVowels?: number;
+  /**
+   * The unit is of one of these kinds ({@link UNIT_KINDS}; `unitRole` gives its phrase role), read where the site hands
+   * over a unit: `{ unit: ["predicate"] }` is a `/ɡ/` predicate, not a `/ɡ/` join. A word handed over with no unit never
+   * matches. The slot's word fields read the unit's own word (a predicate's `/ɡ/`, a hook, an `/h/` word, a linker).
+   */
+  unit?: UnitKind[];
+  /** The unit, a `/ɡ/` predicate or an `/h/` word, hosts a `/b/` (`true`: `gegunum blahelan`) or hosts none (`false`); any other unit never matches. */
+  hosts?: boolean;
+  /** The word's lexicon reading is one of these (`sake` in `thobatham`, `ordinary` in `thavurom`; `LexWord.reading`). */
+  reading?: LexReading[];
+  /** A say word's answer is one of these (`a` allow, `u` forbid, `o` require, `e` their call: `u` in `hwudum`). A word that is no say word never matches. */
+  answer?: SayAnswer[];
+  /** The word's closed overlay is of one of these kinds (`plan` in `thagom`; `LexWord.overlay.kind`). A word with no overlay never matches. */
+  overlayKind?: OverlayKind[];
+  /**
+   * A holder's host is a `/th/` overlay of one of these kinds (`evidential` in `thabelazawan`: the overlay row its left
+   * root and grade spell). A word that is no holder, or whose host no overlay row spells, never matches.
+   */
+  holderKind?: OverlayKind[];
+  /** The word's family is of one of these kinds (`content`, `x`, `say`, `number`, …; `MorphWordFamily`'s `kind`). */
+  family?: MorphWordFamily["kind"][];
+  /** The word is no member of this inventory set, read by the word part `set` reads (`set`'s twin); a word the set reads no part of matches. */
+  notSet?: SetName;
 };
+
+/** The kinds of binding a row's `bind` names: resolve's {@link AnaphorKind}s. */
+export const BIND_KINDS = ["content", "number", "role", "pointer", "tag", "topic", "landmark"] as const satisfies readonly AnaphorKind[];
+
+/**
+ * The states of a resolved binding a row's `bind` names: `rebind`, a bound tag assigned again while it is live
+ * (`boundRebind`); `expired`, a tag recalled after its bound reach ended (`boundExpired`); `nameHeld`, a tag **-n**
+ * whose tag an **-l** holds (`placeholderHeld`); `pairMixed`, a pair **-n** with one tag free and one held
+ * (`pairMixed`); `unbound`, no antecedent; `ownSlot`, a self pointer that names its own slot (`ownSlot`). All but
+ * `rebind` are bindings with no antecedent.
+ */
+export const BIND_STATES = ["rebind", "expired", "nameHeld", "pairMixed", "unbound", "ownSlot"] as const;
+export type BindState = (typeof BIND_STATES)[number];
+
+/** A condition on one resolved binding (`AnaphorBind`, src/parse/types.ts): its kind, and the state it is in where one is named. */
+export type BindCondition = { kind: AnaphorKind; state?: BindState };
 
 /**
  * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
@@ -190,6 +275,14 @@ export type NumberBody = {
   /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */
   percentPoints?: true;
   groups?: true;
+  /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrer`). */
+  groupCount?: { min?: number; max?: number };
+  /**
+   * The body is signed with one of these and is not zero (`+` is `ra`, `-` is `ru`; a body whose every group's
+   * mantissa is zero with no exponent digits has no sign), as an offset from now reads it (`offsetSign`): `brul`
+   * is `-`.
+   */
+  sign?: ("+" | "-")[];
 };
 
 /** An exception to a word rule, listed by name. */
@@ -232,10 +325,25 @@ export type Partner = {
   skip?: Letter[];
   /** With `side: "both"` and `skip`: the letters are passed over on this side only (on the other, the partner is the next word). */
   skipSide?: "before" | "after";
-  /** Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner` does (`ul` + `barl`). */
-  except?: { host: Slot; partner: Slot }[];
+  /**
+   * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
+   * does (`ul` + `barl`). A pair's `amount` is read as the partner's: the pair's partner is the hosted `/b/` its
+   * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out.
+   */
+  except?: { host: Slot; partner: Slot; amount?: Slot }[];
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
+  /**
+   * The partner is a hosted `/b/`'s offset: found when the slot picks out the `/b/`, or when the `/b/` is no number
+   * and this slot picks out the number word after it (`Hosted.amount`: `gragel` in `thevum blugorum gragel`). The
+   * offset is the first number of the two, as `offsetSign` reads it; a `/b/` with no amount after it is read alone.
+   */
+  amount?: Slot;
+  /**
+   * The hosted word is (`true`) or is not (`false`) the stand-in after an offset (`Hosted.grounds`: `barl` in
+   * `theyom blugorum gragel barl`); a partner the test fails is not found.
+   */
+  grounds?: boolean;
 };
 
 /** What a rule depends on beyond the word and its neighbor. */
@@ -259,14 +367,74 @@ export type Count = {
   max?: number;
   key?: CountKey;
   scope: Scope;
+  /**
+   * The count applies only when some unit of the scope is one this slot picks out (a kind subject, a time hinge with an
+   * offset): a scope with none passes. Read as a unit slot is (`unitMatches`).
+   */
+  when?: Slot;
+};
+
+/**
+ * One place of a failed parse's token pattern (`FailurePattern.before`): a token of one of these types (the token
+ * names of `src/parse/tokens.ts`, `HostedB`, `Polar`), or with `not` of none of them; with no `tokens`, any token.
+ * With `many`, a run of one or more such tokens, as long as it goes.
+ */
+export type FailureToken = { tokens?: string[]; not?: true; many?: true };
+
+/**
+ * A pattern on the token stream of a parse that failed, as `markContext` retyped it (`ConstructionRow.onFailure`,
+ * enforce-failure.ts): the token the parse stopped on and the tokens before it, or the depth of the island braces.
+ */
+export type FailurePattern = {
+  /** The token the parser's first error sits on is of one of these types (token names, as `FailureToken.tokens`). */
+  at?: string[];
+  /** The tokens right before the failed token, in text order, the last one nearest it. */
+  before?: FailureToken[];
+  /**
+   * The island braces over the whole stream, apart from where the parse stopped, as the first brace fault in text
+   * order: `below`, a `}` with no `{` open; `open`, a sentence end or the text's end with a `{` still open.
+   */
+  depth?: "below" | "open";
+};
+
+/**
+ * How two stacked act words agree (`ActCondition.agree`): `word`, the same act word twice (`yul yul`, `stackKind`'s
+ * emphasis); `series`, the same join series, the endings aside (`yol yom`, `yal yam`).
+ */
+export const ACT_AGREES = ["word", "series"] as const;
+export type ActAgree = (typeof ACT_AGREES)[number];
+
+/**
+ * A condition on a turn's act words (`ConstructionRow.whenAct`, enforce-act.ts), read over the utterance's left edge:
+ * the act word is the outer of two stacked act words or the only one (`actWord`, src/parse/series.ts), and the inner
+ * one is how the turn sounds. Every field given must hold; the slots read the act word as a word (`root` is its join
+ * series: `o` in `yol`).
+ */
+export type ActCondition = {
+  /** The act word is one this slot picks out (`{ set: "parser.DIRECTIVE_ACTS" }`); a turn with no act word never matches. */
+  act?: Slot;
+  /** The act word is none this slot picks out (`{ roots: ["e"], endings: ["l", "m"] }`: `yel`, `yem`); a turn with no act word matches. */
+  notAct?: Slot;
+  /** The inner of two stacked act words is one this slot picks out (`{}`: any); a turn with one act word or none never matches. */
+  inner?: Slot;
+  /** The two stacked act words agree so ({@link ACT_AGREES}); a turn with one act word or none never matches. */
+  agree?: ActAgree;
 };
 
 /** What holds at one of a row's positions only (`ConstructionRow.atOnly`). */
 export type AtPosition = {
   /** The row's word may stand here several times in a row: at most `max` (omit `max` for no bound). Without `run`, once. */
   run?: { max?: number };
-  /** The row runs here only when this partner test holds (after a linker: no `/b/` noun right after the hook). */
+  /**
+   * The row runs here only when this partner test holds: on the word before (after a linker: no `/b/` noun right after
+   * the hook), or with `side: "after"` on the units after the row's unit in its unit list (`adjacent`: the next one).
+   */
   when?: Partner;
+  /**
+   * The row passes over the units these slots pick out from the position on (a resume hook after the verb) and reads
+   * the first unit after them, at a unit position.
+   */
+  skip?: Slot[];
 };
 
 /** Where a template is laid over the text. `word`: the parts of one word, in spelling order (body, seam, stem, ending). */
@@ -437,6 +605,21 @@ export type ConstructionRow = {
   /** A count over a scope, with or without a key. */
   count?: Count;
   reach?: Reach;
+  /**
+   * A condition on the binding resolve gave the row's word (`enforce-bind-rows.ts`): the rule holds on a binding of
+   * this kind in this state, whose pronoun one of the row's slots picks out where it has slots.
+   */
+  bind?: BindCondition;
+  /**
+   * A pattern on the tokens of a parse that failed (enforce-failure.ts): the row's rejection names the failure when it
+   * matches. The caller gives the rows in its order, and the first that matches wins.
+   */
+  onFailure?: FailurePattern;
+  /**
+   * A condition on the utterance's act words (enforce-act.ts): the rule holds, or the reading applies, only in a turn
+   * whose act word is as the condition says (`{ act: { set: "parser.DIRECTIVE_ACTS" } }`: a command, request or prohibition).
+   */
+  whenAct?: ActCondition;
   /** A named test that stays code (shape `predicate`, or a condition no field holds). */
   predicate?: FnName;
   reads?: Reads;
@@ -487,13 +670,30 @@ export const PLACEHOLDERS = [
 ] as const;
 export type Placeholder = (typeof PLACEHOLDERS)[number];
 
-export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact" | "some";
+/** A rule's kind. `always` and `never` are the restrictor markers (`always(T)`, `never(T)`); `via` a channel fact (`via(Id, Channel)`). */
+export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact" | "some" | "always" | "never" | "via";
 
 /**
  * One rule template, in the logic language with placeholders. `trace` is the id of the rule's `fired` / `used`
  * twins (`widen`, `place`), which are built from it and from the head and body, so no template states them.
  */
 export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string };
+
+/**
+ * A rule a kept function writes, as its row states it: a {@link SolverRule}, and `when`, the key the function picks
+ * it by where it writes one of several (a sign, `hual` or `hal`, a branch). Rules with no `when` are written always.
+ */
+export type FnRule = SolverRule & { when?: string };
+
+/** How many heads a function writes from one head template: one, one per pair of members (or ordered pair), per member, per verb. */
+export const HEAD_OVER = ["one", "pair", "orderedPair", "each", "verb"] as const;
+export type HeadOver = (typeof HEAD_OVER)[number];
+
+/**
+ * A head a kept function writes: a bare term (no `holds(..)`), since the function applies the sign, the wrap and
+ * `on(Id)`; `over`, how many it writes; `body`, literals the function adds to the rule's body.
+ */
+export type FnHead = { term: string; over: HeadOver; body?: string[] };
 
 /**
  * One row of the translation table (`solver.md#translation-table`): its number and its four other cells, each as the
@@ -529,6 +729,10 @@ export type SolverField =
       fn: FnName;
       /** The reading parts the function takes. */
       takes?: string[];
+      /** The rules the function writes, read from the row (`translate-rows.ts`, `fnRules`); the function stays the guard. */
+      rules?: FnRule[];
+      /** The heads the function writes, read from the row (`translate-rows.ts`, `fnHeads`). */
+      heads?: FnHead[];
       /** The row of the translation table this entry is. */
       table?: TranslationRow;
     };

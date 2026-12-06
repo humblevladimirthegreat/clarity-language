@@ -29,12 +29,16 @@ import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { citesOf, compareList, rowSite, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import type {
+  ActCondition,
   AtPosition,
   ConstructionRow,
   Count,
+  FailurePattern,
+  FailureToken,
   FamilyRow,
   GrammarFile,
   MemberEnglish,
+  NumberBody,
   PairException,
   Partner,
   Preference,
@@ -66,21 +70,67 @@ export function blockSite(anchor: string): { page: string; id: string } {
 
 // ---------------------------------------------------------------- dense strings
 
-/** A slot as one string: letters, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`). */
+/** A slot as one string: a unit's kind, letters, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {
   const parts: string[] = [];
+  if (slot.unit?.length) parts.push(`unit ${slot.unit.join("|")}`);
+  if (slot.hosts !== undefined) parts.push(slot.hosts ? "hosts" : "!hosts");
   if (slot.letters?.length) parts.push(slot.letters.join("|"));
   if (slot.kind) parts.push(slot.kind);
   if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
   if (slot.root) parts.push(`root ${slot.root}`);
+  if (slot.roots?.length) parts.push(`root ${slot.roots.join("|")}`);
+  if (slot.bracket?.length) parts.push(`span ${slot.bracket.join("|")}`);
   if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
   if (slot.set) parts.push(`{${slot.set}}`);
+  if (slot.notSet) parts.push(`!{${slot.notSet}}`);
+  if (slot.family?.length) parts.push(`family ${slot.family.join("|")}`);
+  if (slot.reading?.length) parts.push(`reading ${slot.reading.join("|")}`);
+  if (slot.overlayKind?.length) parts.push(`overlay ${slot.overlayKind.join("|")}`);
+  if (slot.holderKind?.length) parts.push(`holder on ${slot.holderKind.join("|")}`);
+  if (slot.answer?.length) parts.push(`answer ${slot.answer.join("|")}`);
   if (slot.endings?.length) parts.push(`-${slot.endings.join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${slot.notEndings.join("|")}`);
+  if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
   if (slot.seam) parts.push(`+${slot.seam}`);
+  if (slot.landmark) parts.push("landmark");
+  if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.join("|")}`);
+  if (slot.rightRoots?.length) parts.push(`right ${slot.rightRoots.join("|")}`);
+  if (typeof slot.stanceVowel === "number") parts.push(`stance ${slot.stanceVowel} letters`);
+  else if (slot.stanceVowel?.length) parts.push(`stance ${slot.stanceVowel.join("|")}`);
+  if (slot.horizon !== undefined) parts.push(slot.horizon ? "horizon" : "!horizon");
+  if (slot.pointerVowel?.length) parts.push(`pointer ${slot.pointerVowel.join("|")}`);
+  if (slot.part?.length) parts.push(`part ${slot.part.join("|")}`);
+  if (slot.tagVowels !== undefined) parts.push(`${slot.tagVowels} tag${slot.tagVowels === 1 ? "" : "s"}`);
+  if (slot.body) parts.push(bodyString(slot.body));
   if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
+  if (slot.bl) parts.push("bl");
   if (slot.notBl) parts.push("!bl");
   return parts.length ? parts.join(" ") : "*";
+}
+
+/** A bound as `min..max`, an open side left blank, and one number when both are one (`2`, `1..3`, `2..`). */
+function boundString(bound: { min?: number; max?: number }): string {
+  return bound.min !== undefined && bound.min === bound.max ? `${bound.min}` : `${bound.min ?? ""}..${bound.max ?? ""}`;
+}
+
+/** A number body as one string: `body` alone for any number, else its fields in parentheses (`body(markers ro|ruo, digits 1..)`). */
+export function bodyString(body: NumberBody): string {
+  const parts: string[] = [];
+  if (body.markers) parts.push(`markers ${body.markers.join("|")}`);
+  if (body.digits) parts.push(`digits ${boundString(body.digits)}`);
+  if (body.tails) parts.push(`tails ${body.tails.length ? body.tails.join("|") : "none"}`);
+  if (body.notTails) parts.push(`!tails ${body.notTails.join("|")}`);
+  if (body.value) parts.push(`value ${boundString(body.value)}`);
+  if (body.plain !== undefined) parts.push(body.plain ? "plain" : "!plain");
+  if (body.special !== undefined) parts.push(body.special ? "special" : "!special");
+  if (body.decimal) parts.push("decimal");
+  if (body.percent) parts.push("percent");
+  if (body.percentPoints) parts.push("percentPoints");
+  if (body.groups) parts.push("groups");
+  if (body.groupCount) parts.push(`groups ${boundString(body.groupCount)}`);
+  if (body.sign?.length) parts.push(`sign ${body.sign.join("|")}`);
+  return parts.length ? `body(${parts.join(", ")})` : "body";
 }
 
 function count(p: { min: number; max?: number }): string {
@@ -115,7 +165,9 @@ export function partnerString(p: Partner): string {
   if (p.whenEnding?.length) notes.push(`when -${p.whenEnding.join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${p.unlessEnding.join("|")}`);
   if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
-  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}`);
+  if (p.amount) notes.push(`or amount ${slotString(p.amount)}`);
+  if (p.grounds !== undefined) notes.push(p.grounds ? "grounds" : "no grounds");
+  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}` : ""}`);
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
   return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
 }
@@ -123,10 +175,33 @@ export function partnerString(p: Partner): string {
 /** A count as one string: `0 to 1 of * perRole in unitList`. */
 export function countString(c: Count): string {
   const range = c.max === undefined ? `${c.min ?? 0} or more` : `${c.min ?? 0} to ${c.max}`;
-  return `${range} of ${slotString(c.slot)}${c.key ? ` ${c.key}` : ""} in ${c.scope}`;
+  return `${range} of ${slotString(c.slot)}${c.key ? ` ${c.key}` : ""} in ${c.scope}${c.when ? ` (when ${slotString(c.when)})` : ""}`;
 }
 
-/** A row's positions as one string, each with what holds there only: `afterJoin (run max 1), afterLinker (when after b [forbidden, adjacent])`. */
+/** A failed parse's token pattern as one string: `at Joiner after Np, !Vp…`, `depth open` (`ConstructionRow.onFailure`). */
+export function failureString(f: FailurePattern): string {
+  const token = (t: FailureToken) => `${t.not ? "!" : ""}${t.tokens?.join("|") ?? "any"}${t.many ? "…" : ""}`;
+  const parts: string[] = [];
+  if (f.at) parts.push(`at ${f.at.join("|")}`);
+  if (f.before?.length) parts.push(`after ${f.before.map(token).join(", ")}`);
+  if (f.depth) parts.push(`depth ${f.depth}`);
+  return parts.join(" ");
+}
+
+/** A row's act-word condition as one string: `when act y(o), inner y(a)`, `agree word` (`ConstructionRow.whenAct`). */
+export function actString(a: ActCondition): string {
+  const parts: string[] = [];
+  if (a.act) parts.push(`when act ${slotString(a.act)}`);
+  if (a.notAct) parts.push(`unless act ${slotString(a.notAct)}`);
+  if (a.inner) parts.push(`inner ${slotString(a.inner)}`);
+  if (a.agree) parts.push(`agree ${a.agree}`);
+  return parts.join(", ");
+}
+
+/**
+ * A row's positions as one string, each with what holds there only: `afterJoin (run max 1), afterLinker (when after b
+ * [forbidden, adjacent])`, `afterVerb (skip hook job resume)`, the slots `skip` passes over parted by `|`.
+ */
 export function atString(at: readonly string[], only: Partial<Record<string, AtPosition>> = {}): string {
   return at
     .map((p) => {
@@ -134,6 +209,7 @@ export function atString(at: readonly string[], only: Partial<Record<string, AtP
       const notes: string[] = [];
       if (o?.run) notes.push(o.run.max === undefined ? "run" : `run max ${o.run.max}`);
       if (o?.when) notes.push(`when ${partnerString(o.when)}`);
+      if (o?.skip?.length) notes.push(`skip ${o.skip.map(slotString).join(" | ")}`);
       return notes.length ? `${p} (${notes.join("; ")})` : p;
     })
     .join(", ");
@@ -171,7 +247,13 @@ export const ruleString = (r: SolverRule): string => `${r.body.length ? `${r.hea
 
 /** One solver field as one line: its function, or what it takes, whether it writes a rule, its rules and what it withdraws. */
 export function solveString(s: SolverField): string {
-  if ("fn" in s) return s.takes ? `fn ${s.fn} | takes ${s.takes.join(", ")}` : `fn ${s.fn}`;
+  if ("fn" in s) {
+    const parts = [`fn ${s.fn}`];
+    if (s.takes) parts.push(`takes ${s.takes.join(", ")}`);
+    if (s.rules?.length) parts.push(s.rules.map((r) => (r.when ? `[${r.when}] ${ruleString(r)}` : ruleString(r))).join(" "));
+    if (s.heads?.length) parts.push(`heads ${s.heads.map((h) => `${h.term} over ${h.over}${h.body?.length ? ` :- ${h.body.join(", ")}` : ""}`).join("; ")}`);
+    return parts.join(" | ");
+  }
   const parts = [`takes ${s.takes.join(", ")}`];
   if (s.noRule) parts.push("no rule of its own");
   if (s.rules.length) parts.push(s.rules.map(ruleString).join(" "));
@@ -239,7 +321,10 @@ function rowLines(row: ConstructionRow): string[] {
   fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));
+  fact("on failure", row.onFailure && failureString(row.onFailure));
+  fact("act", row.whenAct && actString(row.whenAct));
   fact("reach", row.reach);
+  fact("bind", row.bind && [row.bind.kind, row.bind.state].filter(Boolean).join(" "));
   fact("reads", row.reads && readsString(row.reads));
   fact("compare", row.compare && `${compareList(row.compare).join(" then ")}${row.keepEnding ? " (keeps the ending)" : ""}`);
   fact("prefer", row.prefer && preferString(row.prefer));

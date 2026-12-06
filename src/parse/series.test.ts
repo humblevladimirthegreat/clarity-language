@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BAR_SERIES, JOIN_SERIES, KIND_SERIES, RANK_SERIES, SCALE_SERIES, stackKind } from "./series.js";
+import { BAR_SERIES, JOIN_SERIES, KIND_SERIES, RANK_SERIES, SCALE_SERIES } from "./series.js";
+import { stackKind } from "./enforce-act.js";
 import { parseWord } from "./word.js";
 import type { LexWord } from "./types.js";
 

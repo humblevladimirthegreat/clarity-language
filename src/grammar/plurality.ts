@@ -116,6 +116,7 @@ export const grammar = {
       },
       solve: {
         fn: "Translator.asOne",
+        heads: [{ term: "isa(ls(Id, z), K)", over: "one" }],
         table: {
           row: 29,
           title: "Collective SHARED adjective (R4c-7)",
@@ -181,7 +182,7 @@ export const grammar = {
       id: "reserved.pluralOnPos",
       shape: "word",
       rejection: "pluralOnPos",
-      predicate: "enforceWord",
+      slotsList: "rejected",
       slots: [{ letters: ["h", "w"] }, { letters: ["x"], set: "parser.LINKER_ENGLISH" }],
       status: "open",
       note: "An adverb, a degree word, or a linker names no group.",

@@ -19,9 +19,9 @@ row word.gl | word | allowed
   reads: detail:adjective | key slot:gl
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul zodozel vowurol.
-row predicateBeforeNoun | predicate | open | rejects predicateBeforeNoun
-  slot: g
-  predicate: enforceLeadingPredicate (kept as code)
+row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
+  slot: unit predicate !hosts
+  at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|gCoord)
   note: A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.
   advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
   accept: glonumul zodozel vowurol.

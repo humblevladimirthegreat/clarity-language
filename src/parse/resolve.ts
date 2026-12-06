@@ -190,7 +190,7 @@ function roleStem(word: LexWord): string | undefined {
   return undefined;
 }
 
-function isQuestionForce(word: LexWord | undefined): boolean {
+export function isQuestionForce(word: LexWord | undefined): boolean {
   if (!word || word.pos !== "y" || word.family.kind !== "joinMarker") return false;
   return word.family.series === "e";
 }
@@ -201,7 +201,7 @@ function isJoinGap(word: LexWord): boolean {
   return word.reading === "join" || word.reading === "restrictor";
 }
 
-function classifySharedRole(join: LexWord, shared: CoordShared): SharedRole {
+export function classifySharedRole(join: LexWord, shared: CoordShared): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : "";
   if (SCALE_SERIES.has(series)) return "scale";
   if (series === "oe") return "equative";
@@ -1034,7 +1034,7 @@ function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
 }
 
 /** Resolve as a handler set over the AST walk ([ast-walk.ts](./ast-walk.ts)). */
-function resolveVisitor(ctx: Ctx): Visitor {
+export function resolveVisitor(ctx: Ctx): Visitor {
   return {
     word(word, slot) {
       if (isAside(word)) noteAside(ctx, word);
@@ -1228,7 +1228,7 @@ function goodbyeSentences(utterances: readonly Utterance[], goodbyes: ReadonlySe
  * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`). A reply with no word of a blank's letter
  * fills nothing.
  */
-function fillAnswers(
+export function fillAnswers(
   utterances: Utterance[],
   asks: AskRecord[],
   rangeBlanks: ReadonlyMap<LexWord, BlankRole | undefined>,

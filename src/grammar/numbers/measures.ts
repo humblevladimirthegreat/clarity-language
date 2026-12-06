@@ -53,13 +53,13 @@ export const grammar = {
     },
     // A `bl-` word after a hosted measure amount. Raised after the parse fails (`diagnoseParseError`, enforce.ts): the
     // parse stopped on a `HostedB` or `HostedOdo`, which mark-context.ts gives a `bl-` word after `Amount`, `Factor`,
-    // `HScale` or `HZone`. No dispatcher runs on a failed parse, so no partner row can state it. The equative's factor
-    // half is the comparatives batch's.
+    // `HScale` or `HZone`. That site still runs its code; `onFailure` states it on the failed stream. The equative's
+    // factor half is the comparatives batch's.
     {
       id: "slotlessHost",
       shape: "predicate",
       rejection: "slotlessHost",
-      predicate: "diagnoseParseError",
+      onFailure: { at: ["HostedB", "HostedOdo"], before: [{}] },
       slots: [{ letters: ["b"] }],
       status: "closed",
       decision: "D-45",

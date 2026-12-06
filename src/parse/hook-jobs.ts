@@ -156,7 +156,7 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
 }
 
 /** `afterTopic`: this clause opens right after a topic word, which is the noun a first hook describes (topic.md#topic). */
-function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
+export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
   const unit = units[index];
   if (unit?.kind !== "hook") return "clause";
   if (unit.zone) return "zone";

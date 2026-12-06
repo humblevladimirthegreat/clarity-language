@@ -1,13 +1,12 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
 import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
-import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
-import { enforceRetiredWord } from "./enforce-retired.js";
+import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
-import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
+import { rolePronounRoots } from "./resolve.js";
 import { joinHook } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
@@ -194,18 +193,6 @@ function tokenWord(token: IToken | undefined): LexWord | undefined {
   return payload && isLexWordPayload(payload) ? payload : undefined;
 }
 
-/**
- * Which slots a span fence fills (spans.md#pos, rows `spanSlot.aside` and `spanSlot.cite`): an aside only under `/th/`, `/ɡ/` (and `gl-`), `/w/`,
- * or `/h/`; a cite, mention or opaque in a content slot or `/w/` (never `/th/`) or as an `/x/` topic word.
- * An aside resume (`dexur`) may recast the aside into another slot.
- */
-function enforceSpanSlot(word: LexWord, tables: ClassifyTables): void {
-  const family = word.family;
-  if (family.kind !== "writingSpan" || word.pos === "y" || !word.pos) return;
-  // No slot field tells an aside from a cite, so the site picks the row by the span's bracket.
-  enforceWordRow(family.bracket === "(" ? "spanSlot.aside" : "spanSlot.cite", word, tables);
-}
-
 /** **-ln** and span `^@` name one thing a name applies to: a noun slot, an `/x/` topic, a `/y/` call, or a citation only (proper-names.md#name-instance--ln). */
 function enforceNameInstance(word: LexWord): void {
   if (word.ending !== "ln") return;
@@ -230,13 +217,10 @@ function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
 
 /**
  * `gorem` (*basically the same as*) needs its `bl-` label right after it: a one-sided loose match has nothing to match
- * (label-reach.md#identity-endings). It is the `-m` of the identity overlay's root, found from that overlay's row.
+ * (label-reach.md#identity-endings). The row `reserved.looseIdentityNoLabel` names the word and its label.
  */
 export function enforceLooseIdentity(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
-  const family = word.family;
-  if (word.pos !== "g" || word.ending !== "m" || family.kind !== "content" || family.roots.length !== 1) return;
-  if (tables.overlays.get(overlayKey("g", `${family.roots[0]}l`))?.kind !== "identity") return;
-  if (!tokenWord(tokens[i + 1])?.bl) throw new ConstructionError("looseIdentityNoLabel", word.raw);
+  enforceAfterRow("reserved.looseIdentityNoLabel", { word, after: tokenWord(tokens[i + 1]), detail: word.raw }, tables);
 }
 
 /**
@@ -255,7 +239,7 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
   if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
   if (!wordRuleAllows("unpickedHost", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
   enforceAfterRow("unpickedEnding", { word, after: next }, tables);
-  if (next.reading === "ordinary") throw new ConstructionError("unpickedContent", `${word.raw} ${next.raw}`);
+  enforceAfterRow("unpickedContent", { word, after: next }, tables);
 }
 
 /** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
@@ -283,9 +267,12 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.
   const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word);
-  // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x.
-  if (word.plural && word.pos && !holder && !topic) enforceWordRow("pluralOnPos", word, tables);
-  const stemRoot = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
+  // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x, and
+  // `reserved.pluralOnPos` the words that take none (`/h/`, `/w/`, a published linker), with the same rejection.
+  if (word.plural && word.pos && !holder && !topic) {
+    enforceWordRow("reserved.pluralOnPos", word, tables);
+    enforceWordRow("pluralOnPos", word, tables);
+  }
   enforceWordRow("topicOfTopic", word, tables);
   if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
@@ -297,12 +284,14 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("retiredChannelRoot", word, tables);
   enforceWordRow("retiredNotYet", word, tables);
   enforceWordRow("retiredIntentionRoot", word, tables);
-  enforceRetiredWord(word, stemRoot);
+  enforceWordRow("retiredDeonticRoot", word, tables);
+  enforceWordRow("retiredPurposeHinge", word, tables);
   // `/th/` + number (number-roles.md#number-as-stance-by-marker): `+` likelihood, `_` source, `#N` Nth-hand from 2.
   if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
   if (word.pos === "w" && word.family.kind === "number") {
     enforceWordRow("number.reserved.degreeRank", word, tables);
-    enforceDegreeNumber(word, word.family.stem);
+    // The rest of `/w/` + number (number-roles.md#number-as-degree): a rank, the *how much?* blank, or *barely* / *almost*.
+    enforceWordRow("number.reserved.degreeCount", word, tables);
   }
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
@@ -312,18 +301,19 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
   // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
   if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
-  if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
-  if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
-    throw new ConstructionError("numberPlural", word.raw);
-  }
+  // The generic pronoun (`zeyen`) takes no -x, as a noun or a holder's right root (pronouns.md#generic-pronoun).
+  enforceWordRow("genericPlural", word, tables);
+  // Only a digit-string label with digits takes -x on a number: `z_90x` *the ’90s* (digit-strings.md#plural-labels).
+  if (word.plural && word.family.kind === "number") enforceWordRow("numberPlural", word, tables);
   // After `joinPlural` and `numberPlural`, which raise first on a plural `/y/` force, polar or number word.
   enforceWordRow("pluralInterjection", word, tables);
   const family = word.family;
   // Under `/y/` only an opaque or cite span calls or reacts (spans.md#y-spans).
-  if (word.pos === "y") {
-    if (family.kind === "writingSpan" && family.bracket === "(") throw new ConstructionError("ySpanType", word.raw);
-  }
-  enforceSpanSlot(word, tables);
+  enforceWordRow("ySpanType", word, tables);
+  // Which slots a span fills (spans.md#pos): an aside not under `/z/ /d/ /b/ /v/` or `/x/`, a cite, mention or
+  // opaque not under `/th/`. The rows' slots name the bracket, so they pick out span words only.
+  enforceWordRow("reserved.spanSlot", word, tables);
+  enforceWordRow("reserved.spanSlotTopicAside", word, tables);
   enforceNameInstance(word);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
   enforceWordRow("stackedJoinResume", word, tables);
@@ -333,11 +323,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   // A sake word (sakes.md#word-shape): its letter, one stance vowel, prescription `the` on `/th/` only, no `-n`.
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos) enforceWordRow("sakeSlot", word, tables);
-    // The stance vowel is no slot field: this test stays code (row `sakeStackedVowel`).
-    if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);
-    if (family.horizon && (family.stanceVowel === "e" || word.ending === "n")) {
-      throw new ConstructionError("emotionTail", word.raw);
-    }
+    enforceWordRow("sakeStackedVowel", word, tables);
+    enforceWordRow("emotionTail", word, tables);
     if (family.stanceVowel === "e" && word.pos) enforceWordRow("prescriptionSlot", word, tables);
     enforceWordRow("sakeEnding", word, tables);
   }
@@ -348,17 +335,15 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (family.kind === "x" && family.xFamily === "scope") {
     // Label reach on /w/ /th/ /x/ /y/ (label-seams.md#reach-vowels).
     if (word.pos) enforceWordRow("labelReachSlot", word, tables);
-    if (family.leftRoots.some((root) => arrowRoots().has(root))) throw new ConstructionError("labelReachArrow", word.raw);
-    if (word.ending === "n" && family.leftRoots.some((root) => rolePronounRoots().has(root))) throw new ConstructionError("labelReachStem", word.raw);
+    enforceWordRow("labelReachArrow", word, tables);
+    enforceWordRow("reserved.labelReachStem", word, tables);
   }
   // A role compound (roles.md#saying-someone-does-it): an overlay word skips the check. The row `roleCompoundSlot` gives
   // its slots; on `/h/` only a slot part `z d b` acts as one, which no slot field holds, so that test stays code.
   if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
     if (word.pos) enforceWordRow("roleCompoundSlot", word, tables);
     if (word.pos === "h" && !(family.part && SLOT_PARTS.has(family.part))) throw new ConstructionError("roleCompoundSlot", word.raw);
-    if (word.ending === "n" && (family.rightRoots ?? []).some((root) => rolePronounRoots().has(root))) {
-      throw new ConstructionError("roleCompoundStem", word.raw);
-    }
+    enforceWordRow("roleCompoundStem", word, tables);
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos) enforceWordRow("hookPrefixSlot", word, tables);
   // An ability word on the row `abilitySlot`'s letters; the hostless ability root goes anywhere (can-and-cant.md#can-xa).
@@ -382,7 +367,7 @@ const isCountMarker = (m: NumberMarker) => m === "+" || m === "ra" || isMinus(m)
  * such groups each one after the first has three digits; `g+1,5` reads as a decimal comma (*1.5* is `g+1.5`).
  * A rank's comma (a place within a place) and a code's fields are not counts (digitless-exponents.md#group-separator).
  */
-function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
+export function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
   if (!isCountMarker(stem.marker)) return;
   stem.groups.forEach((group, i) => {
     const prev = stem.groups[i - 1];
@@ -397,33 +382,12 @@ function enforcePrefixSpecialValueMarker(word: LexWord, stem: NumberStem): void 
 }
 
 /**
- * `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame).
- * The rank half (`#`, `#-`) is the row `number.reserved.degreeRank`, run before this; the count half stays code (row
- * `number.reserved.degreeCount`): no slot field tells a label's blank `wrewar` from the blank `wrer`.
- */
-function enforceDegreeNumber(word: LexWord, stem: NumberStem): void {
-  const { marker, groups } = stem;
-  if (isRankMarker(marker) || marker === "#-" || marker === "ruo") return;
-  const blank = word.ending === "r" && groups.length === 0 && !stem.digitlessExp;
-  const hairs = groups.length === 0 && stem.digitlessExp === "e-" && (marker === "+" || marker === "ra" || isMinus(marker));
-  if (!blank && !hairs) throw new ConstructionError("degreeNumber", word.raw);
-}
-
-/**
  * Tag pronouns (tag-pronouns.md#naming-with-a-tag): `/z/` `/d/` `/b/` only (`/y/` `/x/` closed by D-24, the rest open),
  * gl- never; **-l** / **-r** / **-m** / **-n**; **-x** only on **-r** / **-n** (*A and associates*); a pair (`zwaor`) recalls or shares only.
  */
 function enforceTag(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("tagSlot", word, tables);
   enforceWordRow("tagEnding", word, tables);
-  // No slot field counts the tag vowels, so this one stays code (its row names `enforceTag`).
-  if (word.ending === "l" && word.family.kind === "tag" && word.family.vowels.length > 1) throw new ConstructionError("tagPairAssign", word.raw);
+  enforceWordRow("tagPairAssign", word, tables);
   enforceWordRow("tagPlural", word, tables);
-}
-
-/** A digit-string label with digits takes **-x** for the group English pluralizes: `z_90x` *the ’90s* (digit-strings.md#plural-labels). */
-function isPluralLabel(word: LexWord): boolean {
-  if (word.family.kind !== "number" || !(word.pos === "z" || word.pos === "d" || word.pos === "b")) return false;
-  const stem = word.family.stem;
-  return stem.marker === "_" && stem.groups.some((group) => group.mantissa !== undefined || group.code !== undefined);
 }

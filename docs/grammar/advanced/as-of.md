@@ -152,9 +152,9 @@ row asOfPerHost | predicate | allowed | rejects asOfPerHost
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
   reject: zazozon henam bl_#22,7 hunom bl_#23,7 vehohel. (asOfPerHost)
-row asOfOffset | predicate | allowed | rejects asOfOffset
-  slot: h|w {overlay.clauseHinge}
-  predicate: enforceOffsets (kept as code)
+row asOfOffset | partner | allowed | rejects asOfOffset
+  slot: h|w root ena|uno -m|r
+  partner: after body(sign +|-) [forbidden, adjacent, or amount body(sign +|-)]
   also cites: as-of.md#stance-as-of
   accept: zalazun thenam blazurom grugel thomam vudurul.
   reject: zalazun henam blazurom grugel vudurul. (asOfOffset)

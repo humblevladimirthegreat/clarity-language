@@ -1,7 +1,7 @@
 # Rulings for the speech moves and the dependents
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-speech-dependents.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-clause-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-speech-dependents/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-speech-dependents`; the **Differences** of `S1.md` to `S4.md`, `R1.md` to `R8.md` and `E1.md` to `E4.md`), `grammar-tables-later-batches.md` (*Left by the speech moves and dependents batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/speech/`, `src/grammar/dependents/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-speech-dependents/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-speech-dependents`; the **Differences** of `S1.md` to `S4.md`, `R1.md` to `R8.md` and `E1.md` to `E4.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/speech/`, `src/grammar/dependents/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
 

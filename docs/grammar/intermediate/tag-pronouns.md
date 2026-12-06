@@ -53,14 +53,15 @@ row resolve.tag.bound | reach | allowed
   also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs
   accept: zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.
 row tagUnbound | reach | allowed | rejects tagUnbound
+  slot: !-l
   reach: antecedent
-  predicate: enforceBindings (kept as code)
+  bind: tag unbound
   also cites: tag-pronouns.md#naming-with-a-tag
   accept: zwal vowurol. zwar veruvol.
   reject: zwar vowurol.
 row tagNameHeld | reach | closed | rejects tagNameHeld
   reach: antecedent
-  predicate: enforceBindings (kept as code)
+  bind: tag nameHeld
   decision: D-70
   advice: Assign with a phrase (`zeyel zwan`), or recall with `-r`.
   also cites: tag-pronouns.md#tag-pairs
@@ -94,15 +95,14 @@ row reserved.tagEnding | word | open | rejects tagEnding
   accept: zwal vowurol. zwar veruvol.
   reject: zwal vowurol. zwarl veruvol.
 row tagPlural | word | open | rejects tagPlural
-  slot: -l|m
+  slot: -l|m plural
   note: A share is a part, not a group; a group is tagged through its plural phrase.
   advice: Tag the plural phrase (`zodozelx zwal`).
   also cites: tag-pronouns.md#naming-with-a-tag
   accept: zodozelx zwal vowurol.
   reject: zwalx vowurol.
 row reserved.tagPairPlural | word | open | rejects tagPlural
-  slot: -m
-  predicate: enforceTag (kept as code)
+  slot: -m plural 2 tags
   note: As on any share: a share is a part of an event, not a group.
   advice: Write the pair's share with no `-x` (`zwaom`).
   accept: zodozel zwal zogozel zwol zam vowurol. zazozon dwaom vayebel.
@@ -250,15 +250,14 @@ A tag on a phrase, a list, or nothing lasts until it is assigned again or the co
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/pronouns/tags.ts)
 row tagPairAssign | word | open | rejects tagPairAssign
-  slot: -l
-  predicate: enforceTag (kept as code)
+  slot: -l 2 tags
   note: After a two-item list it could tag the items in order or the group as one, so neither reading is guessable.
   advice: Assign each tag on its own (`zodozel zwal zogozel zwol zam`).
   accept: zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
   reject: zodozel zogozel zam zwael vowurol.
 row tagPairMixed | reach | closed | rejects tagPairMixed
   reach: antecedent
-  predicate: enforceBindings (kept as code)
+  bind: tag pairMixed
   decision: D-74
   advice: Recall the one and tag the other (`zwan zeyel zwon zam`).
   accept: zwan zeyel zwon zam vowurol.

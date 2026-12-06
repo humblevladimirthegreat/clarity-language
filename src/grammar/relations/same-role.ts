@@ -179,19 +179,31 @@ export const grammar = {
         "zazozon vowurol xal abam zahelan vowurol.",
       ],
     },
-    // A same-role word given the hook job `extraNoun`, `genitive` or `stray`, or followed by `/b/` (`enforceSameRoleWord`,
-    // enforce-structure.ts, from `enforceUnitList`): no slot field holds the job the hook-job pass gave the word.
+    // A same-role word given the hook job `extraNoun`, `genitive` or `stray` (this row), or followed by a `/b/` phrase
+    // (`.b`): `enforceSameRoleWord` (enforce-structure.ts, from `enforceUnitList`) raises both, before `sameRoleSides`.
     {
       id: "reserved.sameRoleExtraNoun",
-      shape: "predicate",
+      shape: "placement",
       rejection: "sameRoleExtraNoun",
-      predicate: "enforceSameRoleWord",
+      slots: [{ kind: "hook", reading: ["sameRole"], job: ["extraNoun", "genitive", "stray"] }],
       status: "closed",
       decision: "D-66",
       advice: "A landmark goes on the `/h/` relation (`habam blahelan`).",
       message: "a same-role word takes no /b/ after it: B keeps A's /z/, /d/ or /v/; a landmark goes on the /h/ relation with bl- (`habam blohahal`)",
       site: "same-role-words.md#before-and-after",
-      accept: ["zazozon vowurol habam blahelan."],
+      accept: ["zazozon vowurol habam blahelan.", "zazozon vowurol al bahelan."],
+      reject: ["zazozon vowurol abam bahelan.", "bazozon abam bahelan.", "zazozon vowurol ewem bahelan."],
+    },
+    {
+      id: "reserved.sameRoleExtraNoun.b",
+      shape: "partner",
+      rejection: "sameRoleExtraNoun",
+      slots: [{ kind: "hook", reading: ["sameRole"] }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } },
+      status: "closed",
+      decision: "D-66",
+      site: "same-role-words.md#before-and-after",
+      accept: ["zazozon vowurol habam blahelan.", "zazozon vowurol abam zahelan."],
       reject: ["zazozon vowurol abam bahelan.", "bazozon abam bahelan.", "zazozon vowurol ewem bahelan."],
     },
     // A same-role form of a relation word other than the four: the root's citation in a clause, a questions-family id.

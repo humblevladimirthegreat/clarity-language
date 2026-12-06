@@ -3,15 +3,16 @@ import { CLOSED } from "../closed-roots.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAfterRow, type Placed, enforceAt, enforceCount, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
+import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
-import { joinHook, KIND_SERIES, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
+import { joinHook, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
+import { unitWord } from "./slot-match.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -51,7 +52,7 @@ function isRespectively(word: LexWord): boolean {
 }
 
 /** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
-function enforceRespectively(units: Unit[]): void {
+export function enforceRespectively(units: Unit[]): void {
   const lists: { length: number; marker?: string; raw: string }[] = [];
   for (const part of joinParts(units)) {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
@@ -81,20 +82,21 @@ function isRankPlace(word: LexWord): boolean {
   return word.pos === "w" && word.family.kind === "number" && isRankMarker(word.family.stem.marker);
 }
 
-function enforceShared(join: LexWord | undefined, shared: CoordShared[]): void {
+/**
+ * The shared items after a list's join (`afterListJoin`), each in text order: the shared word, with the join before it
+ * (row `pluralKindAfterUniversal`); `rankJoinNumberManner` as code, which no slot states; then a shared `/ɡ/`'s first
+ * modifier, with the join before it (row `tieDegree`: a tie has no gap to size, comparatives.md#equatives).
+ */
+export function enforceShared(join: LexWord | undefined, shared: CoordShared[], tables: ClassifyTables): void {
   const s = series(join);
   if (!s) return;
   for (const item of shared) {
-    if (KIND_SERIES.has(s) && isSharedGPackage(item) && item.word.plural) {
-      throw new ConstructionError("pluralKindAfterUniversal", `${join!.raw} ${item.word.raw}`);
-    }
+    enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
     if (RANK_SERIES.has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
-    // A tie (`zoel` / `zoem`) has no gap to size, so no `/w/` word grades its shared adjective (comparatives.md#equatives).
-    if (s === "oe" && isSharedGPackage(item) && item.modifiers.length > 0) {
-      throw new ConstructionError("tieDegree", `${join!.raw} ${item.modifiers[0]!.raw}`);
-    }
+    const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
+    if (degree) enforceAt("afterListJoin", { word: degree, before: join, detail: `${join!.raw} ${degree.raw}` }, tables);
   }
 }
 
@@ -102,7 +104,7 @@ function enforceShared(join: LexWord | undefined, shared: CoordShared[]): void {
  * The kind itself (`zuan` + the kind on shared `/ɡ/`) is one individual, so in a clause it is the subject of, its verb
  * and its adjectives (the predicate `/ɡ/` words) take no collective `-x` (universals-domains.md#kind-reference).
  */
-function enforceKindSingular(clause: Clause): void {
+export function enforceKindSingular(clause: Clause): void {
   const subject = clause.units.find((unit) => unit.kind === "np" && unit.coord.level === "z");
   if (subject?.kind !== "np" || subject.coord.parts.length !== 1 || !isKindReference(subject.coord.parts[0]!)) return;
   const kind = `${subject.coord.parts[0]!.join!.raw} ${subject.coord.parts[0]!.shared[0]!.word.raw}`;
@@ -113,7 +115,7 @@ function enforceKindSingular(clause: Clause): void {
   }
 }
 
-function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables: ClassifyTables): void {
+export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables: ClassifyTables): void {
   const hosted = unit.hosted!;
   const host = unit.word;
   const bound = hosted.grounds ?? hosted.bound;
@@ -131,10 +133,9 @@ function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables:
   // `/h/` hooked join bounds (`huxal blarl`, hooked-joins.md#hooked-joins-clause).
   if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === "a") return;
   if (hosted.grounds || !isHinge(host)) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
-  const undoHost = hingeSense(host.overlay!.gloss) === "so-that" || host.overlay!.gloss === "if";
-  if (bound.pos !== "b" || !(s === "a" || (s === "u" && undoHost))) {
-    throw new ConstructionError(s === "u" ? "standInHostUndo" : "standInHost", `${host.raw} ${bound.raw}`);
-  }
+  // A `u` stand-in only on `/b/`, after the so-that or the if hinge (row `standInHostUndo`); any other is `blarl`.
+  enforceAfterRow("standInHostUndo", { word: host, after: bound }, tables);
+  if (s !== "u" && (bound.pos !== "b" || s !== "a")) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
   const prev = units[index - 1];
   if (prev?.kind === "h" && !prev.unit.hosted && isHinge(prev.unit.word)) {
     const stack = `${prev.unit.word.overlay!.gloss} ${host.overlay!.gloss.replace(/^because\..*/, "because")}`;
@@ -176,16 +177,24 @@ export const MEMORY_CHANNELS: ReadonlySet<string> = new Set(["evum", "evul", "ev
 export const LIVE_CHANNELS: ReadonlySet<string> = new Set(["ugem", "ugel", "uger"]);
 export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(["ebam", "ebal", "ebar"]);
 
-/** MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one (dated-channel.md#counting-from-now). */
-function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"]): void {
-  const sign = offsetSign(hosted?.bound, hosted?.amount);
-  if (!sign || word.pos !== "th" || !word.overlay) return;
-  const base = word.overlay.gloss.split(".")[0];
-  const wrong =
-    (word.overlay.kind === "evidential" && base === "MEMORY" && sign !== "-") ||
-    (word.overlay.kind === "evidential" && base === "LIVE") ||
-    (word.overlay.kind === "plan" && sign !== "+");
-  if (wrong) throw new ConstructionError("channelOffsetSign", `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`);
+/** A word and what it hosts, as a partner row reads them: the `/b/` after it, the amount after that, and the grounds stand-in. */
+function hostedPlaced(word: LexWord, hosted: HUnit["hosted"]): Placed {
+  return { word, after: hosted?.bound, amount: hosted?.amount, grounds: hosted?.grounds };
+}
+
+/** An offset's error text: the word, its `/b/` and the amount after it. */
+function offsetDetail(word: LexWord, hosted: NonNullable<HUnit["hosted"]>): string {
+  return `${word.raw} ${hosted.bound.raw}${hosted.amount ? ` ${hosted.amount.raw}` : ""}`;
+}
+
+/**
+ * MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one (dated-channel.md#counting-from-now): one
+ * row per host set (`channelOffsetSign`, `.live`, `.plan`).
+ */
+function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"], tables: ClassifyTables): void {
+  if (!hosted) return;
+  const placed = { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) };
+  for (const id of ["channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan"]) enforceAfterRow(id, placed, tables);
 }
 
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */
@@ -201,9 +210,8 @@ export function enforceOffsets(units: Unit[], directive: boolean, tables: Classi
     enforceAfterRow("channelRankOffset", { word, after: hosted?.bound }, tables);
     enforceAfterRow("channelRankOffset.plan", { word, after: hosted?.bound }, tables);
     if (!sign) continue;
-    const detail = `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`;
-    if (isAsOfOverlay(word) && word.pos !== "th") throw new ConstructionError("asOfOffset", detail);
-    enforceChannelSign(word, hosted);
+    enforceAfterRow("asOfOffset", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted!) }, tables);
+    enforceChannelSign(word, hosted, tables);
     if (isTimeHinge(word)) hinges.push(unit.unit);
   }
   if (!warranted && hinges.length > 0) {
@@ -213,7 +221,7 @@ export function enforceOffsets(units: Unit[], directive: boolean, tables: Classi
 }
 
 /** A rank fence's bar: one value-setting stance, ranked against one item (bars.md#bars). */
-function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
+export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
   for (const part of coord.parts) {
     const bars = part.items.flatMap((item) => (item.kind === "bar" ? [item.bar] : []));
     if (bars.length === 0) continue;
@@ -221,7 +229,7 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     const words = part.items.flatMap((item) => (item.kind === "bar" ? [...(item.holder ? [item.holder.word.raw] : []), item.bar.word.raw] : []));
     for (const bar of bars) {
       if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
-      enforceChannelSign(bar.word, bar.hosted);
+      enforceChannelSign(bar.word, bar.hosted, tables);
       enforceAfterRow("channelRankOffset", { word: bar.word, after: bar.hosted?.bound }, tables);
       enforceAfterRow("channelRankOffset.plan", { word: bar.word, after: bar.hosted?.bound }, tables);
       if (bar.hosted && (isStandIn(bar.hosted.bound) || (bar.hosted.grounds && isStandIn(bar.hosted.grounds)))) {
@@ -235,7 +243,7 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
 }
 
 /** Whose say: a `bl-` word names someone over the act (`v`), or, under pair reach, the one party a participant's say is toward (permission-consent.md#say-words). */
-function enforceSayHost(unit: HUnit): void {
+export function enforceSayHost(unit: HUnit): void {
   const family = unit.word.family;
   if (family.kind !== "say") return;
   const bound = unit.hosted?.bound;
@@ -280,13 +288,8 @@ function isSpeakerParticipant(unit: Unit): boolean {
  * holder seam, so a `/b/` cannot slip in another person's wish, plan or choice with no grounds (want-and-decide.md#whose-intention).
  * WANT and PLAN take a time offset; DECISION carries no time, so it takes no `/b/` at all.
  */
-function enforceIntentionHost(unit: HUnit): void {
-  const bound = unit.hosted?.bound;
-  const kind = unit.word.overlay?.kind;
-  if (unit.word.pos !== "th" || !bound || (kind !== "want" && kind !== "plan" && kind !== "decision")) return;
-  const offset = bound.family.kind === "number" || unit.hosted?.amount?.family.kind === "number";
-  if (kind !== "decision" && offset) return;
-  throw new ConstructionError("intentionHost", `${unit.word.raw} ${bound.raw}`);
+function enforceIntentionHost(unit: HUnit, tables: ClassifyTables): void {
+  enforceAfterRow("intentionHost", hostedPlaced(unit.word, unit.hosted), tables);
 }
 
 /**
@@ -295,7 +298,7 @@ function enforceIntentionHost(unit: HUnit): void {
  */
 function enforceZone(hook: LexWord, zone: HUnit, tables: ClassifyTables): void {
   if (!rowPredicate("sentence.hookUnit.zone")(zone.word, tables)) throw new ConstructionError("zoneKind", `${hook.raw} ${zone.word.raw}`);
-  enforceChannelSign(zone.word, zone.hosted);
+  enforceChannelSign(zone.word, zone.hosted, tables);
   const stand = zone.hosted && (zone.hosted.grounds ?? zone.hosted.bound);
   if (stand && isStandIn(stand)) throw new ConstructionError("standInHost", `${zone.word.raw} ${stand.raw}`);
 }
@@ -339,6 +342,8 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   const next = units[at + 1];
   const role = unitRole(next);
   const run = [unit.word.raw, edgeWord(next, "first")?.raw].filter(Boolean).join(" ");
+  // Code, not the rows `reserved.sameRoleExtraNoun` and its `.b`: their slot kind `hook` does not pick out a same-role
+  // word, whose family is a content word's (run-state E13, Fields).
   if (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "stray" || role === "b") {
     throw new ConstructionError("sameRoleExtraNoun", run);
   }
@@ -361,7 +366,7 @@ function bPhraseHead(next: Unit | undefined): LexWord | undefined {
  * The sentence after a stand-in names an event or a thing: stance words alone fill no slot, except a lone
  * sake word, which is a whole sentence about the speaker (dependents.md#dependent-clauses, how-you-feel.md#feeling-no-object).
  */
-function enforceDependentContent(clause: Clause): void {
+export function enforceDependentContent(clause: Clause): void {
   const dependent = clause.dependent;
   if (!dependent) return;
   // A noun stand-in (`zarl`) runs on into same-role nouns after it, which belong to the next sentence.
@@ -390,7 +395,7 @@ function beforeVerb(units: Unit[], at: number): boolean {
   return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
 }
 
-function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
+export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
   enforceRespectively(units);
@@ -412,7 +417,7 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
       enforceSameRoleWord(units, i, position, tables);
       return;
     }
-    if (unit.kind === "hook" && unit.job === "stray") throw new ConstructionError("genitiveHost", unit.word.raw);
+    if (unit.kind === "hook") enforcePlacementRow("genitiveHost", { word: unit.word, job: unit.job }, tables);
     // A hook on a noun, or an extra-noun hook, ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#a-word-for-the-whole-list).
     if (unit.kind === "hook" && (unit.onLeft || unit.job === "extraNoun") && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
     // A clause hook between two phrases of one role (hooks.md#including-am-al).
@@ -450,8 +455,8 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         enforceHookedJoinLandmark(join, after);
         enforceAfterRow("hookedJoinClause", { word: join, after }, tables);
       }
-      if (site.kind === "np") enforceShared(join, site.coord.parts[site.index]!.shared);
-      if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared);
+      if (site.kind === "np") enforceShared(join, site.coord.parts[site.index]!.shared, tables);
+      if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared, tables);
       if (site.kind === "np") {
         const part = site.coord.parts[site.index]!;
         const lone = part.items.length === 1 && (series(join) === "o" || series(join) === "uo");
@@ -486,21 +491,21 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "np":
           enforceBars(node.coord, tables);
           if (!rankedUniversalFence(node.coord) && !deniedUniversalFence(node.coord)) {
-            enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
+            enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           }
           return;
         case "vp":
           for (const units of vpUnitLists(node.coord)) enforceUnitList(units, tables);
-          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
+          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           return;
         case "g":
-          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0);
+          enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           return;
         case "gPackage":
           enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
           if (node.pkg.asOf) {
             enforceBoundRows({ word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
-            if (offsetSign(node.pkg.asOf.bound)) throw new ConstructionError("asOfOffset", `${node.pkg.asOf.word.raw} ${node.pkg.asOf.bound!.raw}`);
+            enforceAfterRow("asOfOffset", { word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
           }
           if (node.pkg.likeness) enforceAfterRow("likenessIntroduceModel", { word: node.pkg.likeness.word, after: node.pkg.likeness.bound }, tables);
           return;
@@ -509,7 +514,9 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
           enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceBoundRows({ word: node.unit.word, after: node.unit.hosted?.bound }, tables);
-          enforceIntentionHost(node.unit);
+          enforceIntentionHost(node.unit, tables);
+          // Code, not `retiredDespiteHinge`'s row: its partner kind `standIn` is the forward stand-ins only, where the code
+          // also lets a back stand-in (`hezem blarth`) pass (run-state E13, Fields).
           enforceRetiredHUnit(node.unit);
           return;
         case "clauseCoord": {
@@ -528,11 +535,10 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
   };
 }
 
-export function enforceForcePair(left: LeftEdge): void {
+export function enforceForcePair(left: LeftEdge, tables: ClassifyTables): void {
   // A polar word is one answer or one tag: not two in a row, and not before an act word (questions.md § polar particle).
   // An act or polar series with **-n** names no one to call (speech-moves.md#vocative).
-  const seriesCall = left.vocatives.find((call) => call.family.kind === "joinMarker");
-  if (seriesCall) throw new ConstructionError("turnSeriesCall", seriesCall.raw);
+  for (const call of left.vocatives) enforceWordRow("turnSeriesCall", call, tables);
   const act = actWord(left);
   if (left.polars.length > 1 || (act && left.polars.some((polar) => (polar.at ?? 0) < (act.at ?? 0)))) {
     throw new ConstructionError("polarOrder", left.polars.map((polar) => polar.raw).join(" "));
@@ -543,13 +549,11 @@ export function enforceForcePair(left: LeftEdge): void {
  * A bare `/ɡ/` after the verb is not a depictive or resultative (predication.md § Property), nor is one after the verb
  * and a point-back hook; a `/ɡ/` before the object noun or with a hosted `/b/` is a different shape.
  */
-export function enforceVerbPredicate(units: Unit[]): void {
+export function enforceVerbPredicate(units: Unit[], tables: ClassifyTables): void {
   units.forEach((unit, i) => {
-    const prev = units[i - 1];
-    const before = prev?.kind === "hook" && prev.job === "resume" ? units[i - 2] : prev;
-    if (unit.kind !== "predicate" || before?.kind !== "vp" || unit.adj.hosted) return;
-    if (units[i + 1]?.kind === "np") return;
-    throw new ConstructionError("predicateAfterVerb", unit.adj.word.raw);
+    const next = units[i + 1];
+    const word = next && (unitWord(next) ?? unitWords(next)[0]);
+    if (unit.kind === "vp" && word) enforceAt("afterVerb", { word, job: next.kind === "hook" ? next.job : undefined, unit: next, later: units.slice(i + 2) }, tables);
   });
 }
 
@@ -558,12 +562,10 @@ export function enforceVerbPredicate(units: Unit[]): void {
  * (left-bound-adjectives.md#left-bound-adjectives). A verbless clause may lead with its predicate (`yel war guzemel
  * zazozon.`), and a stand-in clause after it is that predicate's subject (`gunugem zarl …`).
  */
-export function enforceLeadingPredicate(units: Unit[]): void {
-  const at = units.findIndex((unit) => unit.kind === "predicate" || unit.kind === "np" || unit.kind === "vp");
-  const unit = units[at];
-  if (unit?.kind !== "predicate" || unit.adj.hosted) return;
-  if (!units.slice(at + 1).some((later) => later.kind === "vp")) return;
-  throw new ConstructionError("predicateBeforeNoun", unit.adj.word.raw);
+export function enforceLeadingPredicate(units: Unit[], tables: ClassifyTables): void {
+  const first = units[0];
+  const word = first && (unitWord(first) ?? unitWords(first)[0]);
+  if (word) enforceAt("clauseStart", { word, job: first.kind === "hook" ? first.job : undefined, unit: first, later: units.slice(1) }, tables);
 }
 
 /**
@@ -684,11 +686,10 @@ function deniedUniversalFence(coord: NpCoord): boolean {
   );
 }
 
-function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: (part: T) => boolean): void {
+/** The join word of an empty first part of a list of two parts or more, at `listFirst` (row `leftFence`). */
+function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: (part: T) => boolean, tables: ClassifyTables): void {
   const first = parts[0];
-  if (parts.length >= 2 && first && isEmpty(first) && first.join) {
-    throw new ConstructionError("leftFence", first.join.raw);
-  }
+  if (parts.length >= 2 && first && isEmpty(first) && first.join) enforceAt("listFirst", { word: first.join }, tables);
 }
 
 /** A clause's words in text order, each once (a hinge's stand-in is visited as hosted and as the dependent's), for an error's detail. */

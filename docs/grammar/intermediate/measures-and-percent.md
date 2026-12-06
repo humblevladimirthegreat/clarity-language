@@ -27,7 +27,7 @@ You already use a number word to count. You can also give an amount of a unit (*
 rows: 1 (src/grammar/numbers/measures.ts)
 row slotlessHost | predicate | closed | rejects slotlessHost
   slot: b
-  predicate: diagnoseParseError (kept as code)
+  on failure: at HostedB|HostedOdo after any
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
   accept: zazozon thevum blugorum grugel vowurol bahelan.

@@ -27,8 +27,8 @@ This page does more with the act words that open a turn. Saying an act word twic
 rows: 1 (src/grammar/speech/more-turns.ts)
 row sentence.leftEdge.ForceEcho | placement | allowed
   template: [sentence] act:y echo:y
+  act: agree word
   reads: frame:force | family force | key edge:force
-  predicate: stackKind (kept as code)
   also cites: more-turn-words.md#doubled-act
   accept: yul yul vozuyul.
 -->
@@ -202,8 +202,8 @@ A stack has two act words at most, with nothing between them. A call, a reaction
 rows: 2 (src/grammar/speech/more-turns.ts)
 row sentence.leftEdge.ForceAnswer | placement | allowed
   template: [sentence] statement:y question:y
+  act: when act root a, inner root e
   reads: frame:force | family force | key edge:force
-  predicate: stackKind (kept as code)
   also cites: more-turn-words.md#rhetorical, more-turn-words.md#rhetorical
   accept: yal yel ?zar vegemal.
 row force.ask.rhetorical | predicate | allowed
@@ -267,8 +267,8 @@ As in any stack, each word's ending describes its own act. The first three rows 
 rows: 1 (src/grammar/speech/more-turns.ts)
 row sentence.leftEdge.ForceQuiz | placement | allowed
   template: [sentence] question:y statement:y
+  act: when act root e, inner root a
   reads: frame:force | family force | key edge:force
-  predicate: stackKind (kept as code)
   also cites: more-turn-words.md#quiz
   accept: yel yal ?zar dubogal vabuvul.
 -->
@@ -392,7 +392,7 @@ row reserved.turnWordModifier.numberOrSpan | word | open | rejects turnWordModif
   reject: yrawagel gelazem.
 row reserved.wOnActOrPolar | predicate | open | rejects turnMidSentence
   slot: w ; y
-  predicate: diagnoseParseError (kept as code)
+  on failure: at Force|Polar after W
   note: Firm and soft already grade the act, and the polar word has its own strengths.
   advice: Grade the act with its ending (`yom`, `yor`), not with `/w/`.
   reject: welazem yel zazozon vowurol.

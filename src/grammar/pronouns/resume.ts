@@ -81,12 +81,13 @@ export const grammar = {
       reject: [],
     },
     // A content resume with no antecedent whose stem is no lexicon stem (a name not yet said): `enforceBindings`
-    // (src/parse/enforce-binding.ts) reads resolve's binding and the lexicon, which no field holds. A taught rule, so ruled.
+    // (src/parse/enforce-binding.ts) keeps the lexicon lookup and runs this row, a content binding with no antecedent, only
+    // when the lookup fails. A taught rule, so ruled.
     {
       id: "resumeUnbound",
       shape: "predicate",
       rejection: "resumeUnbound",
-      predicate: "enforceBindings",
+      bind: { kind: "content", state: "unbound" },
       status: "allowed",
       message: "an -r resume spells an earlier word's whole stem, or a lexicon stem",
       cite: { anchor: "pronouns.md#resume-r", quote: "On a name it doesn't list, `-r` needs the name earlier in the conversation." },
@@ -129,12 +130,16 @@ export const grammar = {
     },
     // ---- pronouns.md#generic-pronoun ----
     // `eye` + `-n` with `-x`, as a noun or a holder's right root (`isGenericPronoun`, src/parse/resolve.ts), in
-    // `enforceWord` (src/parse/enforce-word.ts): no slot field says plural, and `slot.root` misses the holder form.
+    // `enforceWord` (src/parse/enforce-word.ts). A holder has one right root, so `rightRoots` is that root.
     {
       id: "genericPlural",
-      shape: "predicate",
+      shape: "word",
       rejection: "genericPlural",
-      predicate: "enforceWord",
+      slotsList: "rejected",
+      slots: [
+        { letters: ["z", "d", "b"], root: "eye", endings: ["n"], plural: true },
+        { seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true },
+      ],
       status: "allowed",
       message: "the generic pronoun already means people at large, so it takes no -x",
       cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number and no `-x`, because it already means people at large." },

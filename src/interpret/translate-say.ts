@@ -7,6 +7,7 @@ import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolde
 import { condition, nounCondition } from "./translate-conditions.js";
 import { thingKind } from "./translate-numeric.js";
 import { readingParts, type Translator } from "./translate.js";
+import { filledRules } from "./translate-rows.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -137,7 +138,8 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   }
   const gloss = channel?.values.gloss;
   if (gloss) {
-    tr.rule(ctx, `via(${ctx.id},${name(gloss.toLowerCase())})`, [], "via");
+    // Row 57: the channel, `via(Id, Channel) :- on(Id).`
+    for (const r of filledRules(57, { values: { Id: ctx.id, Channel: name(gloss.toLowerCase()) } })) tr.rule(ctx, r.head, r.body, r.kind);
     tr.use(channel);
   }
   if (wish) return inner ? intentionLeft! : { kind: "intention", name: wish, holder };

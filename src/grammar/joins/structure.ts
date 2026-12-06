@@ -18,6 +18,7 @@ export const grammar = {
       reads: { class: "link", classKey: "overlay:pairing:w", classNote: "*Respectively*: pairs two lists' members by position" },
       solve: {
         fn: "Translator.verbJoin",
+        heads: [{ term: "T[v]", over: "verb", body: ["member(ls(Id, P), X, k)"] }],
         table: {
           row: 44,
           title: "*Respectively* pairs a verb list with the subject list (R4d-10)",
@@ -239,6 +240,7 @@ export const grammar = {
         },
         {
           fn: "Translator.asOne",
+          heads: [{ term: "T[a][b]", over: "orderedPair" }],
           table: {
             row: 28,
             title: "Likeness among the members (R4c-6)",
@@ -271,6 +273,7 @@ export const grammar = {
       solve: [
         {
           fn: "Translator.ranked",
+          heads: [{ term: "most(S, A)", over: "one" }],
           table: {
             row: 23,
             title: "Superlative: one name before `zol` (R4c-1)",
@@ -281,6 +284,7 @@ export const grammar = {
         },
         {
           fn: "Translator.ranked",
+          heads: [{ term: "place(S, A, N)", over: "one" }],
           table: {
             row: 32,
             title: "A place on a scale (D22)",
@@ -363,6 +367,7 @@ export const grammar = {
       reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:ue", reach: "list" },
       solve: {
         fn: "Translator.body",
+        rules: [{ head: "holds(neg(T[k]))", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 25,
           title: "`ue` (*anything but*) denies each listed item (R4c-3, D7)",
@@ -405,6 +410,10 @@ export const grammar = {
       },
       solve: {
         fn: "Translator.ranked",
+        heads: [
+          { term: "tie(S, A, B, E)", over: "orderedPair" },
+          { term: "ratio(S, A, B, V)", over: "one" },
+        ],
         table: {
           row: 24,
           title: "Tie: `zoel` / `zoem` (R4c-2, D17)",

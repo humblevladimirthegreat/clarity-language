@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { slotMatches } from "./enforce-rows.js";
+import { slotMatches } from "./slot-match.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");

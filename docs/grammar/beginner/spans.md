@@ -179,8 +179,8 @@ When you talk about a person or a place, the usual choice is to respell the name
 <!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/spans/core.ts)
-row ySpanType | predicate | open | rejects ySpanType
-  predicate: enforceWord (kept as code)
+row ySpanType | word | open | rejects ySpanType
+  slot: y span (
   note: A mention or an aside under `/y/`: a mention talks about a word and an aside comments on the sentence, so neither calls nor reacts.
   advice: Call or react with an opaque span or a cite (`y<Wow>.`, `y[odoze].`).
   also cites: spans.md#asides-th
@@ -328,12 +328,12 @@ row spanSlot.cite | word | allowed | rejects spanSlot
   accept: zazozon d[azozon] vezuyol.
   reject: zazozon vezuvel th[odoze].
 row reserved.spanSlot | word | open | rejects spanSlot
-  predicate: enforceSpanSlot (kept as code)
+  slot: z|d|b|v span ( ; th span [|<
   note: An aside under `/z/` `/d/` `/b/` `/v/` (`d(…)`), or a cite, opaque or mention under `/th/` (`th[…]`): an aside comments and fills no slot of the verb, and no job has asked for a quoted or foreign stance word.
   advice: Put an aside under `/th/`, `/ɡ/`, `/w/` or `/h/`, and a quoted or foreign phrase in a role slot, an aside or a `/y/` interjection.
   reject: zazozon d(zalazun vezuvel) vayebel.
 row reserved.spanSlotTopicAside | word | open | rejects spanSlot
-  predicate: enforceSpanSlot (kept as code)
+  slot: x span (
   note: An aside under `/x/` (`x(…)`): an aside comments and sets no topic.
   advice: Set a topic with a cite or opaque span (`x[odoze]`), not an aside.
   accept: x[odoze] zalen gamezem.

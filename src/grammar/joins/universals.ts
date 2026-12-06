@@ -25,15 +25,14 @@ export const grammar = {
       reject: [],
     },
     // The shared `/ɡ/` word after a join in parser.KIND_SERIES takes no plural `-x` (`enforceShared`,
-    // enforce-structure.ts). No slot field names plural `-x` (the parser reads `word.plural`), and the partner is the
-    // list's join word, so the predicate names the code. `afterListJoin` has no parser site yet: the row is not live.
+    // enforce-structure.ts). The `afterListJoin` site hands over each shared `/ɡ/` with the list's join word `before`
+    // it; that site does not read rows yet, so the code still raises.
     {
       id: "pluralKindAfterUniversal",
       shape: "partner",
       rejection: "pluralKindAfterUniversal",
-      slots: [{ letters: ["g"] }],
+      slots: [{ letters: ["g"], plural: true }],
       at: ["afterListJoin"],
-      predicate: "enforceShared",
       partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
       status: "allowed",
       message: "the kind word after a universal join (`zual` / `zuam` / `zuan`, `zuel` / `zuem`) takes no -x; the less-than join `zuol` and the denial `zul` take it",
@@ -54,6 +53,7 @@ export const grammar = {
       reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:u:kind" },
       solve: {
         fn: "Translator.body",
+        rules: [{ head: "clash(none(Id))", body: ["holds(isa(X, K))", "on(Id)"], kind: "clash" }],
         table: {
           row: 9,
           title: "*No K* with no verb: the kind is denied",
@@ -123,7 +123,7 @@ export const grammar = {
       reject: [],
     },
     // A tag `-n` (a constant) right after a quantifier fence (`enforceFenceTag`, enforce-structure.ts). The fence set
-    // and the partner (the list's join word) have no field, so the predicate names the code; not live.
+    // (`ua` not on `-n`, or `u` on any ending) is no one partner slot, so the predicate names the code; not live.
     {
       id: "tagConstantBound",
       shape: "partner",
@@ -162,13 +162,13 @@ export const grammar = {
       reject: ["zual gogozel zul zwal vezuvel."],
     },
     // A recall of a bound tag after its reach (`enforceBindings`, enforce-binding.ts, on the flag resolve sets): the
-    // reach is the scope `talk`, and *bound and still live* is resolve state, which no field holds.
+    // reach is the scope `talk`; `bind` reads resolve's `expired` state, set only on a binding left with no antecedent.
     {
       id: "tagBoundExpired",
       shape: "reach",
       rejection: "tagBoundExpired",
       reach: "fence",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "expired" },
       status: "closed",
       decision: "D-72",
       advice: "Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).",
@@ -196,13 +196,13 @@ export const grammar = {
       ],
       reject: ["zual gogozel zwal vezuvel. zwar guzemel.", "zual godozel zwal dogozel dwol vayebel. dwor guzemel."],
     },
-    // Assigning a bound tag again while it is live (`enforceBindings`, on resolve's flag); scope `talk`, not live.
+    // Assigning a bound tag again while it is live (`enforceBindings`, on resolve's `rebind` state); scope `talk`, not live.
     {
       id: "tagBoundRebind",
       shape: "reach",
       rejection: "tagBoundRebind",
       reach: "fence",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "rebind" },
       status: "closed",
       decision: "D-72",
       advice: "Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).",

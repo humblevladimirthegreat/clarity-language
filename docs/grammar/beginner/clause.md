@@ -36,7 +36,7 @@ row sentence.unit.unit | placement | allowed
 row sentence.unit.vpCoord | placement | allowed
   template: [clause] verb:v
   reads: structure | key unit:vp
-  solve: fn Translator.body
+  solve: fn Translator.body | holds(T) :- on(Id).
   accept: zodozel vowurol.
 row sentence.vpCoordPart.V | placement | allowed
   template: [clause] verb:v
@@ -205,7 +205,7 @@ row sentence.hUnitRule.W | placement | allowed
   accept: zodozel welazem hadurom vowurol.
 row wNoHost | predicate | open | rejects wNoHost
   slot: w
-  predicate: diagnoseParseError (kept as code)
+  on failure: at WBeforeOther
   note: `/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.
   advice: Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).
   also cites: clause.md#adjective-detail-w, very-and-slightly.md#grading-the-action
@@ -402,7 +402,7 @@ row sentence.gPackage.B | placement | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
-  template: [word] host:h|th hosted:b amount:g
+  template: [word] host:h|th hosted:b amount:(g body(markers ra|ru))
   reads: structure | key slot:hosted
   also cites: measures-and-percent.md#measure-phrases
   accept: zazozon danal heham bluberem grazal veham.

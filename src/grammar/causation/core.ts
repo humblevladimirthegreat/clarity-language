@@ -18,6 +18,11 @@ export const grammar = {
       solve: [
         {
           fn: "hinge",
+          rules: [
+            { head: "holds(if(c(Id), o(Id)))", body: ["on(Id)"], kind: "holds" },
+            { head: "holds(Out)", body: ["holds(if(c(Id), o(Id)))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+            { head: "holds(neg(Cond))", body: ["holds(if(c(Id), o(Id)))", "fits(P, o(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
+          ],
           table: {
             row: 5,
             title: "If: the outcome holds whenever the condition does; the condition is not claimed. The conditional is a claim term (R4e-1)",
@@ -28,6 +33,7 @@ export const grammar = {
         },
         {
           fn: "hinge",
+          rules: [{ head: "holds(T[X])", body: ["holds(T)", "holds(isa(X, K))", "on(Id)"], kind: "holds" }],
           table: {
             row: 22,
             title: "A hinge on a closed universal: each stated member's conditional (R4b-16, R4b-17, R4e decision 2)",
@@ -85,6 +91,11 @@ export const grammar = {
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "hinge",
+        rules: [
+          { head: "holds(onlyif(c(Id), o(Id)))", body: ["on(Id)"], kind: "holds" },
+          { head: "holds(neg(Out))", body: ["holds(onlyif(c(Id), o(Id)))", "fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
+          { head: "holds(Cond)", body: ["holds(onlyif(c(Id), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        ],
         table: {
           row: 6,
           title: "Only if: the outcome cannot hold without the condition",
@@ -120,6 +131,13 @@ export const grammar = {
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "hinge",
+        rules: [
+          { head: "holds(iff(c(Id), o(Id)))", body: ["on(Id)"], kind: "holds" },
+          { head: "holds(Out)", body: ["holds(iff(c(Id), o(Id)))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+          { head: "holds(neg(Cond))", body: ["holds(iff(c(Id), o(Id)))", "fits(P, o(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
+          { head: "holds(neg(Out))", body: ["holds(iff(c(Id), o(Id)))", "fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
+          { head: "holds(Cond)", body: ["holds(iff(c(Id), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        ],
         table: {
           row: 7,
           title: "Iff",

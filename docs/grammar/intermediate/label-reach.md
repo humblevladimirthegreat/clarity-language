@@ -80,9 +80,9 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
 form ore = (no English) | no job | no inventory row
-row reserved.looseIdentityNoLabel | predicate | open | rejects looseIdentityNoLabel
+row reserved.looseIdentityNoLabel | partner | open | rejects looseIdentityNoLabel
   slot: g root ore -m
-  predicate: enforceLooseIdentity (kept as code)
+  partner: after b bl [required, adjacent]
   note: A loose match needs the other side to match; *the same as each other* would have to guess it.
   advice: Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).
   also cites: label-reach.md#identity-endings

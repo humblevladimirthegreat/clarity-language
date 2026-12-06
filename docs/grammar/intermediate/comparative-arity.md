@@ -255,7 +255,7 @@ row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   accept: zazozon zalazun zol hral vowurol.
   reject: zazozon zalazun zol hradol vowurol.
 row reading.frequencyScale | partner | allowed
-  slot: h
+  slot: h body(markers ra, digits 0)
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   reads: detail:degree | key reading:frequencyScale

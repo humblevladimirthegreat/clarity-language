@@ -1,20 +1,27 @@
-// A number word's body as a slot's `body` (NumberBody, src/grammar/types.ts) picks it out: its marker, digits, tail,
-// groups and value, read off the stem the word grammar gives (`family.stem`, written forms).
+// A number body as a slot's `body` (NumberBody, src/grammar/types.ts) picks it out: its marker, digits, tail, groups
+// and value, read off the stem the word grammar gives (a number word's `family.stem`, a numeric prefix's
+// `family.numberStem`; written forms).
 import type { NumberBody } from "../grammar/types.js";
 import { NUMBER_SYLLABLES } from "../tts/numbers.js";
 import type { LexWord, NumberStem } from "./types.js";
 
 /** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
-export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special"]);
+export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign"]);
 
 /** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
 const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
 
-/** A word's number marker, spelled, when it is a number with one. */
+/** The number body a word carries: a number word's stem, or a numeric prefix's body before its `x` (`zruowaxobewom`). */
+export function bodyStem(word: LexWord): NumberStem | undefined {
+  const family = word.family;
+  if (family.kind === "number") return family.stem;
+  return family.kind === "x" && family.xFamily === "numeric" ? family.numberStem : undefined;
+}
+
+/** A word's number marker, spelled, when it carries a number body with one (`bodyStem`). */
 export function bodyMarker(word: LexWord): string | undefined {
-  if (word.family.kind !== "number") return undefined;
-  const marker = word.family.stem.marker;
-  return SPOKEN_MARKER[marker] ?? marker;
+  const marker = bodyStem(word)?.marker;
+  return marker === undefined ? undefined : (SPOKEN_MARKER[marker] ?? marker);
 }
 
 /** The one plain-digit group of a stem (`#2`), else undefined: no exponent, decimal, percent or digitless exponent. */
@@ -60,10 +67,24 @@ export function bodyTail(stem: NumberStem): string | undefined {
   return value + (minus ? NUMBER_SYLLABLES.minus : NUMBER_SYLLABLES.plus) + [...digits!].map((digit) => NUMBER_SYLLABLES.digits[digit]!).join("");
 }
 
-/** Whether a word is a number whose body a slot's `body` picks out: every field given holds, and `{}` is any number. */
+/**
+ * A body's sign as an offset from now reads it (`offsetSign`, enforce-structure.ts): `+` for `ra`, `-` for `ru`,
+ * and none for any other marker or for zero (every group's mantissa zero, with no exponent digits).
+ */
+export function bodySign(stem: NumberStem): "+" | "-" | undefined {
+  if (stem.groups.length > 0 && stem.groups.every((g) => /^(0+|(ma)+)$/.test(g.mantissa ?? "") && !g.exponentDigits)) return undefined;
+  if (stem.marker === "+" || stem.marker === "ra") return "+";
+  if (stem.marker === "-" || stem.marker === "ru") return "-";
+  return undefined;
+}
+
+/**
+ * Whether a word carries a number body (`bodyStem`: a number, or a numeric prefix's body) that a slot's `body` picks
+ * out: every field given holds, and `{}` is any such word.
+ */
 export function bodyMatches(body: NumberBody, word: LexWord): boolean {
-  if (word.family.kind !== "number") return false;
-  const stem = word.family.stem;
+  const stem = bodyStem(word);
+  if (!stem) return false;
   if (body.markers && !body.markers.includes(bodyMarker(word) ?? "")) return false;
   if (body.digits) {
     const count = bodyDigits(stem);
@@ -75,6 +96,9 @@ export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   if (body.notTails && tail !== undefined && body.notTails.includes(tail)) return false;
   // In a slot the parser reads, `groups`, `decimal`, `percent` and `percentPoints` say the body has one.
   if (body.groups && stem.groups.length < 2) return false;
+  // A bound on how many digit groups (`max: 0` is none: the blank `wrer`).
+  const groupCount = body.groupCount;
+  if (groupCount && ((groupCount.min !== undefined && stem.groups.length < groupCount.min) || (groupCount.max !== undefined && stem.groups.length > groupCount.max))) return false;
   if (body.decimal && !stem.groups.some((group) => group.decimal)) return false;
   if (body.percent && !stem.groups.some((group) => group.percent === "yo")) return false;
   if (body.percentPoints && !stem.groups.some((group) => group.percent === "yu")) return false;
@@ -86,5 +110,10 @@ export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   }
   // A special value: no digit group, and a digitless tail (special-values.md#special-values).
   if (body.special !== undefined && body.special !== (stem.groups.length === 0 && !!stem.digitlessExp)) return false;
+  // Signed and not zero, as an offset from now (dated-channel.md#counting-from-now).
+  if (body.sign) {
+    const sign = bodySign(stem);
+    if (sign === undefined || !body.sign.includes(sign)) return false;
+  }
   return true;
 }

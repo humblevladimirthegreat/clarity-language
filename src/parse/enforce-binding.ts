@@ -4,6 +4,7 @@ import { ConstructionError } from "./enforce.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { enforceWordRow } from "./enforce-rows.js";
+import { enforceBindRow } from "./enforce-bind-rows.js";
 import type { AnaphorBind, LexWord } from "./types.js";
 
 /**
@@ -13,18 +14,18 @@ import type { AnaphorBind, LexWord } from "./types.js";
 export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables, cite = false): void {
   for (const bind of anaphors) {
     if (bind.kind === "pointer") enforcePointer(bind, tables);
-    if (bind.kind === "tag" && bind.boundRebind) throw new ConstructionError("tagBoundRebind", bind.pronoun.raw);
+    enforceBindRow("tagBoundRebind", bind);
     if (bind.antecedent) continue;
-    if (bind.kind === "tag" && bind.boundExpired) throw new ConstructionError("tagBoundExpired", bind.pronoun.raw);
-    if (bind.kind === "number") throw new ConstructionError("numberResumeUnbound", bind.pronoun.raw);
-    if (bind.kind === "tag" && bind.placeholderHeld) throw new ConstructionError("tagNameHeld", bind.pronoun.raw);
-    if (bind.kind === "tag" && bind.pairMixed) throw new ConstructionError("tagPairMixed", bind.pronoun.raw);
-    if (bind.kind === "tag" && bind.pronoun.ending !== "l") throw new ConstructionError("tagUnbound", bind.pronoun.raw);
-    if (bind.kind === "topic" && !cite) throw new ConstructionError("topicUnbound", bind.pronoun.raw);
+    enforceBindRow("tagBoundExpired", bind);
+    enforceBindRow("numberResumeUnbound", bind);
+    enforceBindRow("tagNameHeld", bind);
+    enforceBindRow("tagPairMixed", bind);
+    enforceBindRow("tagUnbound", bind);
+    // In a cite an unbound topic pronoun is the quoted speaker's topic: the row runs only outside one.
+    if (!cite) enforceBindRow("topicUnbound", bind);
     if (bind.kind === "landmark") throw new ConstructionError("hookedJoinUnbound", bind.pronoun.raw);
-    if (bind.kind === "content" && !isLexiconStemResume(bind.pronoun, tables)) {
-      throw new ConstructionError("resumeUnbound", bind.pronoun.raw);
-    }
+    // A lexicon stem's -r is the one you both already know: the row runs only on another stem.
+    if (!isLexiconStemResume(bind.pronoun, tables)) enforceBindRow("resumeUnbound", bind);
   }
 }
 
@@ -32,19 +33,19 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
  * Role pointers (pronouns.md#role-pointers): nouns only, never their own slot, never unbound; the new-one and share
  * endings have their own limits.
  */
-function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
+export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
   const word = bind.pronoun;
   // The letters a pointer fills: the row `pointerSlot` (pronouns/pointers.ts).
-  enforceWordRow("pointerSlot", word, tables);
-  if (word.ending === "m" && bind.pointerVowel === "o") throw new ConstructionError("pointerShareSelf", word.raw);
+  enforceWordRow("pointerSlot", word, tables, bind);
+  enforceWordRow("reserved.pointerShareSelf", word, tables, bind);
   // `-x` on a share `-m`: the row `reserved.pointerSharePlural`, its pointer chosen here.
-  enforceWordRow("reserved.pointerSharePlural", word, tables);
-  if (word.ending === "l" && bind.pointerVowel === "u") throw new ConstructionError("pointerNewUnsaid", word.raw);
-  if (bind.ownSlot) throw new ConstructionError("pointerOwnSlot", word.raw);
+  enforceWordRow("reserved.pointerSharePlural", word, tables, bind);
+  enforceWordRow("reserved.pointerNewUnsaid", word, tables, bind);
+  enforceBindRow("pointerOwnSlot", bind);
   if (bind.pointerVowel === "a" && bind.part === "g") throw new ConstructionError("pointerOtherState", word.raw);
   if (bind.pointerVowel === "a" && bind.part === "w") throw new ConstructionError("pointerOtherExtent", word.raw);
-  if (!bind.antecedent) throw new ConstructionError("pointerUnbound", word.raw);
-  if (word.ending === "l" && bind.antecedent.family.kind === "content") {
+  enforceBindRow("pointerUnbound", bind);
+  if (word.ending === "l" && bind.antecedent?.family.kind === "content") {
     const special = bind.antecedent.family.roots.some((root) => rolePronounRoots().has(root)) || isGenericPronoun(bind.antecedent);
     if (special) throw new ConstructionError("pointerNewSpecial", word.raw);
   }

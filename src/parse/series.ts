@@ -68,25 +68,6 @@ export function isScaleStem(stem: NumberStem): boolean {
 /** The kinds of two stacked act words (speech-moves.md § stacked acts, § doubled act). */
 export type StackKind = "emphatic" | "rhetorical" | "quiz" | "stack";
 
-function actSeries(word: LexWord | undefined): string | undefined {
-  return word?.family.kind === "joinMarker" ? word.family.series : undefined;
-}
-
-/**
- * Two opening act words: the same word twice is emphasis; otherwise the outer word is the real act and the inner one how
- * the turn sounds. A statement over a question is the rhetorical question, a question over a statement the quiz
- * (questions.md § rhetorical, § quiz).
- */
-export function stackKind(lead: LexWord | undefined, force: LexWord | undefined): StackKind | undefined {
-  if (!lead || !force) return undefined;
-  if (lead.raw === force.raw) return "emphatic";
-  const outer = actSeries(lead);
-  const inner = actSeries(force);
-  if (outer === "a" && inner === "e") return "rhetorical";
-  if (outer === "e" && inner === "a") return "quiz";
-  return "stack";
-}
-
 /** The act a turn really does: the outer of two stacked act words, or the only one. */
 export function actWord(left: { leadForce?: LexWord; force?: LexWord }): LexWord | undefined {
   return left.leadForce ?? left.force;

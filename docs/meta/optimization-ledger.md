@@ -112,6 +112,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-feelings-topic 2026-12-05: not exercised, the rows units R1 to R4 peaked at 45k to 62k over 16 to 37 calls, and none spent its cap reading engine code
   - grammar-tables-close 2026-12-05: not exercised, no rows unit came near its cap: R1 to R4 ran 10 to 23 calls and peaked at 28k to 50k.
   - grammar-tables-close-tables 2026-12-05: not exercised, trigger not met: the rows units (R1, R4 to R7, Q1 to Q5) first wrote at calls 7 to 22 and peaked at 29k to 85k. None needed a continuation, and R1 (57 tool calls) spent its early calls on row schema and grammar files.
+  - grammar-tables-close-refactor 2026-12-05: not exercised, no rows unit spent its cap on engine code: the 17 rows transcripts made their first grammar edit by calls 11 to 26, with 1 to 19 engine reads each. R15 reached its cap at 68 calls with 10 engine reads, after its first edit at call 20.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -243,6 +244,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-feelings-topic 2026-12-05: not exercised, no Bash call in the four conductors ran to its timeout, and each process exited within 0.4 s of its final report, with no task left in the background
   - grammar-tables-close 2026-12-05: helped, the one call that ran to its timeout (P1 call 54, a `tail -f` wait, not an empty file variable) was moved to the background, and the conductor killed it (call 55) before it went on. P1's process exited 10 s after its report, and the other 3 conductors left no task running.
   - grammar-tables-close-tables 2026-12-05: not exercised, no Bash call in the 7 conductors ran to its timeout, and each process exited within 0.35 s of its transcript's last entry.
+  - grammar-tables-close-refactor 2026-12-05: not exercised, no Bash call in the 11 conductors ran to its timeout, and each process exited within 0.3 s of its transcript's last entry.
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -268,7 +270,20 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 70k weighted tokens and 0.6 critical-path minutes per run whose consolidation would keep a finished phase's bullet
 - **Watch:** the plan's Phases list after each consolidation commit: whether any bullet still names a finished phase, and whether the runner relaunched a finished phase
 - **Harm:** a conductor that deletes the bullet of a phase not yet finished, so the runner skips it
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - grammar-tables-close 2026-12-05: helped, after each of the 3 consolidations (`07c98dba`, `3da212b8`, `1686f869`) the Phases list held only the phases still to run, and the runner launched each of P1 to P4 once.
   - grammar-tables-close-tables 2026-12-05: helped, after each of the 6 consolidations (`7a964950` to `9576f48e`) the Phases list held only the phases still to run, and the runner launched each of P1 to P7 once.
+  - grammar-tables-close-refactor 2026-12-05: helped, after each of the 10 consolidations (`5085e15f` to `f8bd7467`) the Phases list held only the phases still to run, and the runner launched each of P1 to P11 once.
+
+### OPT-014 Conductors run the callers check on each code unit's file list
+
+- **Tier:** unattended
+- **Applied:** 2026-12-05, `fafe6ee1`, `tips-from_grammar-tables-close-refactor.md` #2
+- **Cause:** the P3 and P8 conductors never ran `npm run -s deps -- --importers` on a code unit's files, since `conductor.md` told them to skip step 2's list of brief contents, where the check lives, and `npm run brief` does not run it; two site units (P3 E2, P8 E10) could not switch their site without another unit's file (about 245k weighted tokens, plus a reapply after the merge)
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 245k weighted tokens per run whose phase splits a site from its only caller
+- **Watch:** the conductors' calls before briefing code units: whether they run `deps -- --importers` and `grep -rl` on each unit's files, and any site unit that stops or writes a patch it cannot apply because its caller is in another unit's file
+- **Harm:** a conductor that spends many calls on the check for units whose list was fine, or moves units between phases when the importers it found need no edit
+- **Status:** trial
+- **Runs:**

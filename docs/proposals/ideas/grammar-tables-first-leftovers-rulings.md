@@ -1,7 +1,7 @@
 # Rulings for what the first families left
 
 **Status:** IDEA, 2026-12-04. The differences that `grammar-tables-first-leftovers.md` logged and left alone, gathered for the proposal that rules them, as `knowing-frames-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-first-leftovers/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-first-leftovers`), `grammar-tables-later-batches.md` (*Left by the first families*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-first-leftovers/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-first-leftovers`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md).
 
 ## Problem
 

@@ -39,22 +39,22 @@ export const grammar = {
       differ: [["zodozel gonumul gelazem.", "zodozel gelazem gonumul."]],
     },
     {
-      // A `/ɡ/` word right after the verb. The test is over units: a `predicate` unit (not a hosted adjective) right
-      // after a `vp` unit, or after a `vp` and a point-back hook of job `resume`, unless the next unit is an `np`. No
-      // position the parser sites says *after the verb*, and the hook skip and the next-unit exemption are unit facts
-      // no slot holds, so the rule stays code (run-state R1, Fields).
+      // A `/ɡ/` word right after the verb: a `predicate` unit (not a hosted adjective) right after the `vp`, or after
+      // the `vp` and a point-back hook of job `resume`, with no `np` unit right after it.
       id: "predicateAfterVerb",
-      shape: "predicate",
+      shape: "partner",
       rejection: "predicateAfterVerb",
-      slots: [{ letters: ["g"] }],
-      predicate: "enforceVerbPredicate",
+      at: ["afterVerb"],
+      slots: [{ unit: ["predicate"], hosts: false }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { unit: ["np"] } },
+      atOnly: { afterVerb: { skip: [{ kind: "hook", job: ["resume"] }] } },
       status: "closed",
       decision: "D-33",
       advice: "Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.",
       message: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`",
       cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." },
       accept: ["zalazun gadamul. zalazur vudurul.", "zalazun vudurul gadamul blazozon."],
-      reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul."],
+      reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul."],
     },
 
     // ---- existence: `vuzuvem` (construction-trace.ts) ----
@@ -141,13 +141,13 @@ export const grammar = {
     },
 
     {
-      // `gorem` with no `bl-` word right after it. A partner row would say it, but the partner must be a hosted `bl-`
-      // word and a slot has no positive `bl` field (only `notBl`), so the rule stays code (run-state R1, Fields).
+      // `gorem` with no `bl-` word right after it. Its site (`enforceLooseIdentity`, enforce-word.ts) still runs the
+      // code; it can call `enforceAfterRow` on this row with the next token's word as `after`.
       id: "reserved.looseIdentityNoLabel",
-      shape: "predicate",
+      shape: "partner",
       rejection: "looseIdentityNoLabel",
       slots: [{ letters: ["g"], root: "ore", endings: ["m"] }],
-      predicate: "enforceLooseIdentity",
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"], bl: true } },
       status: "open",
       note: "A loose match needs the other side to match; *the same as each other* would have to guess it.",
       advice: "Put the other label on `bl-` right after `gorem` (`zalazun gorem blazozon.`).",

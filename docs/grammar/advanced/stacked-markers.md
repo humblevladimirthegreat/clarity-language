@@ -96,13 +96,13 @@ row number.marker.errorBound | word | allowed
   also cites: stacked-markers.md#stacked-markers
   accept: zazozon dogozelx grazal gruabal vayebel.
 row number.reserved.stackRao | word | open
-  slot: *
+  slot: body(markers rao)
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
   also cites: stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
-  slot: *
+  slot: body(markers rae)
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
   also cites: stacked-markers.md#stacked-markers

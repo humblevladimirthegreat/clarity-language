@@ -42,12 +42,12 @@ export const grammar = {
       ],
     },
     {
-      // A topic pronoun with no topic set: `enforceBindings` (src/parse/enforce-binding.ts) reads resolve's binding, which no
-      // field holds; in a cite it is the quoted speaker's unshown topic. A taught rule, so allowed.
+      // A topic pronoun with no topic set: a topic binding with no antecedent. `enforceBindings` (src/parse/enforce-binding.ts)
+      // skips the row in a cite, where it is the quoted speaker's unshown topic. A taught rule, so allowed.
       id: "topicUnbound",
       shape: "predicate",
       rejection: "topicUnbound",
-      predicate: "enforceBindings",
+      bind: { kind: "topic", state: "unbound" },
       status: "allowed",
       message: "the topic pronoun needs a topic set by an /x/ word in the current talk",
       cite: [

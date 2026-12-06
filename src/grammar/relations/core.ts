@@ -265,9 +265,8 @@ export const grammar = {
     // (enforce-structure.ts) raises on it. The host test stays code under the job (run-state R3, Fields).
     {
       id: "genitiveHost",
-      shape: "predicate",
+      shape: "placement",
       rejection: "genitiveHost",
-      predicate: "enforceUnitList",
       slots: [{ kind: "hook", job: ["stray"] }],
       reads: { class: "structure", classKey: "hookJob:stray", classNote: "Rejected by enforce; never reaches a reading" },
       status: "allowed",

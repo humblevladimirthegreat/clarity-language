@@ -1,0 +1,323 @@
+/** The slot reader (slot-match.ts): which words a row's slot picks out, field by field, on words given whole. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, it } from "node:test";
+
+import { createClassifyTables, overlayKey } from "./classify.js";
+import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
+import { tokenizeUtterance } from "./tokenize.js";
+import type { LexWord } from "./types.js";
+
+describe("slot-match: slotMatches", () => {
+  it("reads a hook's vowels as its root and its last letter as its ending", () => {
+    const word = { raw: "aor", pos: undefined, ending: "r", family: { kind: "hook", form: "aor" } } as never;
+    assert.equal(slotMatches({ root: "ao", endings: ["r"] }, word), true);
+    assert.equal(slotMatches({ root: "ao", endings: ["l"] }, word), false);
+    assert.equal(slotMatches({ root: "oe" }, word), false);
+    assert.equal(slotMatches({}, word), true);
+  });
+
+  it("reads the hook kind: any hook form, with its ending", () => {
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: form.at(-1), family: { kind: "hook", form } }) as never;
+    const content = { raw: "ban", pos: "b", ending: "n", family: { kind: "content", roots: ["ba"] } } as never;
+    for (const form of ["an", "on", "en", "un", "aon", "aen"]) assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, hook(form)), true, form);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, hook("al")), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, content), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "discourse"), true);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "clause"), false);
+  });
+
+  // A hooked join (`zerxual`): hook `er`, join series `u` with ending `l`.
+  const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
+    ({ raw, pos, ending, bl, family: { kind: "joinMarker", hook, series } }) as never;
+
+  it("reads a hooked join's seam: rx, mx and lx from its hook's ending", () => {
+    assert.equal(slotMatches({ seam: "rx" }, join("zerxual", "z", "er", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "ua", "l")), false);
+    assert.equal(slotMatches({ seam: "mx" }, join("zemxual", "z", "em", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "rx" }, join("zexual", "z", "el", "ua", "l")), false);
+    assert.equal(slotMatches({ seam: "lx" }, join("zexual", "z", "el", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "lx" }, join("zerxual", "z", "er", "ua", "l")), false);
+    // A join with no hook carries no seam.
+    assert.equal(slotMatches({ seam: "lx" }, join("xual", "x", undefined, "ua", "l")), false);
+  });
+
+  it("keeps x the holder seam: a hooked join on an -l hook is no holder, and a holder no lx", () => {
+    const holder = { raw: "theyomazozon", pos: "th", ending: "n", family: { kind: "x", xFamily: "holder" } } as never;
+    assert.equal(slotMatches({ seam: "x" }, holder), true);
+    assert.equal(slotMatches({ seam: "lx" }, holder), false);
+    assert.equal(slotMatches({ seam: "x" }, join("zexual", "z", "el", "ua", "l")), false);
+  });
+
+  it("reads notBl and a set by the word part its members spell", () => {
+    assert.equal(slotMatches({ notBl: true }, join("zexual", "z", "el", "ua", "l")), true);
+    assert.equal(slotMatches({ notBl: true }, join("blexual", "b", "el", "ua", "l", true)), false);
+    // TIME_HOOKS reads the hook part, TIME_JOINS the join part (series and ending): `hoxal` is hook `ol`, join `al`.
+    assert.equal(slotMatches({ set: "parser.TIME_HOOKS" }, join("hoxal", "h", "ol", "a", "l")), false);
+    assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("hoxal", "h", "ol", "a", "l")), true);
+    assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("huxoel", "h", "ul", "oe", "l")), false);
+    assert.equal(slotMatches({ set: "parser.POINT_BACK_HOOKS" }, join("zerxual", "z", "er", "ua", "l")), true);
+  });
+
+  it("reads an overlay set by the overlay's sense form, and a number body by its marker spelled", () => {
+    const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos, ending: senseForm.at(-1), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+    const number = (raw: string, marker: string) => ({ raw, pos: "b", ending: "l", bl: true, family: { kind: "number", stem: { marker, groups: [] } } }) as never;
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential" }, overlay("thevum", "th", "evum")), true);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential" }, overlay("thagom", "th", "agom")), false);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.plan" }, overlay("thagom", "th", "agom")), true);
+    assert.equal(slotMatches({ body: { markers: ["ro", "ruo"] } }, number("bl#1", "#")), true);
+    assert.equal(slotMatches({ body: { markers: ["ro", "ruo"] } }, number("blruol", "ruo")), true);
+    assert.equal(slotMatches({ body: { markers: ["ro", "ruo"] } }, number("blrel", "re")), false);
+    assert.equal(slotMatches({ body: { markers: ["ro"] } }, overlay("thevum", "th", "evum")), false);
+  });
+
+  it("reads the stand-in kind, with its series as the root", () => {
+    const blarl = { raw: "blarl", pos: "b", ending: "rl", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
+    const zexual = join("zexual", "z", "el", "ua", "l");
+    assert.equal(slotMatches({ kind: "standIn" }, blarl), true);
+    assert.equal(slotMatches({ kind: "standIn", root: "a" }, blarl), true);
+    assert.equal(slotMatches({ kind: "standIn", root: "e" }, blarl), false);
+    assert.equal(slotMatches({ kind: "standIn" }, zexual), false);
+  });
+
+  it("reads the linker kind, and notKind: a word of none of the kinds it names", () => {
+    const linker = { raw: "xodol", pos: "x", ending: "l", family: { kind: "content", roots: ["odo"] } } as never;
+    const noun = { raw: "zalazun", pos: "z", ending: "n", family: { kind: "content", roots: ["alazu"] } } as never;
+    const blarl = { raw: "blarl", pos: "b", ending: "rl", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
+    const al = { raw: "al", pos: undefined, ending: "l", family: { kind: "hook", form: "al" } } as never;
+    assert.equal(slotMatches({ kind: "linker" }, linker), true);
+    assert.equal(slotMatches({ kind: "linker" }, noun), false);
+    const neither = { notKind: ["hook" as const, "linker" as const] };
+    assert.equal(slotMatches(neither, noun), true);
+    assert.equal(slotMatches(neither, blarl), true);
+    assert.equal(slotMatches(neither, al), false);
+    assert.equal(slotMatches(neither, linker), false);
+    assert.equal(slotMatches({ notKind: ["standIn"] }, blarl), false);
+    assert.equal(slotMatches({ letters: ["z"], notKind: ["linker"] }, noun), true);
+  });
+});
+
+describe("slot-match: the x-family parts and the bl- word", () => {
+  // Families as the parser gives them (classify): a stacked sake, a feeling with a horizon, a label reach, a holder.
+  const x = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos, ending, family: { kind: "x", ...family } }) as never;
+  const guwathaol = x("guwathaol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "ao" });
+  const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "a" });
+  const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "e", horizon: "m", locus: "o" });
+  const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "a" });
+  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "m" });
+  const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+
+  it("reads the stance vowel as a count of letters or a list of vowels", () => {
+    assert.equal(slotMatches({ stanceVowel: 2 }, guwathaol), true);
+    assert.equal(slotMatches({ stanceVowel: 2 }, guwathal), false);
+    assert.equal(slotMatches({ stanceVowel: 0 }, theyomeyenx), true);
+    assert.equal(slotMatches({ stanceVowel: ["a"] }, guwathal), true);
+    assert.equal(slotMatches({ stanceVowel: ["a"] }, guwathemol), false);
+    assert.equal(slotMatches({ stanceVowel: 0 }, noun), false);
+  });
+
+  it("reads whether the word has a horizon", () => {
+    assert.equal(slotMatches({ horizon: true, stanceVowel: ["e"] }, guwathemol), true);
+    assert.equal(slotMatches({ horizon: true }, guwathal), false);
+    assert.equal(slotMatches({ horizon: false, stanceVowel: ["a"] }, guwathal), true);
+    assert.equal(slotMatches({ horizon: false }, guwathemol), false);
+    assert.equal(slotMatches({ horizon: false }, noun), false);
+  });
+
+  it("reads left and right roots as any root on that side", () => {
+    assert.equal(slotMatches({ leftRoots: ["uwe", "awa"], endings: ["n"] }, zuwethan), true);
+    assert.equal(slotMatches({ leftRoots: ["awa"] }, zuwethan), false);
+    const twoHosts = x("two", "w", "l", { xFamily: "scope", leftRoots: ["azo", "uwe"], stanceVowel: "a" });
+    assert.equal(slotMatches({ leftRoots: ["uwe"] }, twoHosts), true);
+    assert.equal(slotMatches({ seam: "x", rightRoots: ["eye"], endings: ["n"] }, theyomeyenx), true);
+    assert.equal(slotMatches({ rightRoots: ["eyo"] }, theyomeyenx), false);
+    assert.equal(slotMatches({ rightRoots: ["eye"] }, zuwethan), false);
+    assert.equal(slotMatches({ leftRoots: ["azozo"] }, noun), false);
+  });
+
+  it("reads a bl- word, bl's twin of notBl", () => {
+    const blazozon = { raw: "blazozon", pos: "b", ending: "n", bl: true, family: { kind: "content", roots: ["azozo"] } } as never;
+    const bazozon = { raw: "bazozon", pos: "b", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+    assert.equal(slotMatches({ letters: ["b"], bl: true }, blazozon), true);
+    assert.equal(slotMatches({ letters: ["b"], bl: true }, bazozon), false);
+  });
+});
+
+describe("slot-match: a join's series", () => {
+  it("reads a join's series as its root and as its member of parser.JOIN_SERIES", () => {
+    const xon = { raw: "xon", pos: "x", ending: "n", family: { kind: "joinMarker", series: "o" } } as never;
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["n"] }, xon), true);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["n"] }, xon), false);
+    assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "n", family: { kind: "hook", form: "an" } } as never), false);
+  });
+
+  const series = (raw: string, letter: string) => ({ raw, pos: letter, ending: raw.at(-1), family: { kind: "joinMarker", series: raw.slice(1, -1) } }) as never;
+  const hook = { raw: "ual", pos: undefined, ending: "l", family: { kind: "hook", form: "ual" } } as never;
+
+  it("reads a kind join's series as its member of parser.KIND_SERIES", () => {
+    checkSlot("kind", { set: "parser.KIND_SERIES" });
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.KIND_SERIES" }, series("zual", "z")), true);
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.KIND_SERIES" }, series("zuem", "z")), true);
+    assert.equal(slotMatches({ set: "parser.KIND_SERIES" }, series("zal", "z")), false);
+    assert.equal(slotMatches({ set: "parser.KIND_SERIES" }, hook), false);
+  });
+
+  it("reads a rank join's series as its member of parser.RANK_SERIES", () => {
+    checkSlot("rank", { set: "parser.RANK_SERIES" });
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.RANK_SERIES" }, series("zol", "z")), true);
+    assert.equal(slotMatches({ letters: ["z"], set: "parser.RANK_SERIES" }, series("zoel", "z")), true);
+    assert.equal(slotMatches({ set: "parser.RANK_SERIES" }, series("zual", "z")), false);
+    assert.equal(slotMatches({ set: "parser.RANK_SERIES" }, hook), false);
+  });
+});
+
+describe("slot-match: a pointer's event vowel, a part and a tag's count", () => {
+  // A role pointer and a role compound as classify gives them, a say word, and a tag and a tag pair.
+  const zwuzor = { raw: "zwuzor", pos: "z", ending: "r", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
+  const hwuhowurol = { raw: "hwuhowurol", pos: "h", ending: "l", family: { kind: "x", xFamily: "role", leftRoots: [], part: "h" } } as never;
+  const hwudum = { raw: "hwudum", pos: "h", ending: "m", family: { kind: "say", reach: "u", part: "d", answer: "u" } } as never;
+  const zwal = { raw: "zwal", pos: "z", ending: "l", family: { kind: "tag", vowels: ["a"] } } as never;
+  const zwael = { raw: "zwael", pos: "z", ending: "l", family: { kind: "tag", vowels: ["a", "e"] } } as never;
+  const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+
+  it("reads a pointer's event vowel from the binding where the site passes one, else from the word", () => {
+    assert.equal(slotMatches({ pointerVowel: ["o"] }, zwuzor), true);
+    assert.equal(slotMatches({ pointerVowel: ["a", "u"] }, zwuzor), false);
+    assert.equal(slotMatches({ pointerVowel: ["u"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: "z", pointerVowel: "u" }), true);
+    assert.equal(slotMatches({ pointerVowel: ["o"] }, noun), false);
+  });
+
+  it("reads a part from the binding, a role compound or pointer, or a say word; a word with none never matches", () => {
+    assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: "g", pointerVowel: "a" }), true);
+    assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor), false);
+    assert.equal(slotMatches({ letters: ["h"], part: ["h", "g"] }, hwuhowurol), true);
+    assert.equal(slotMatches({ part: ["z", "b"] }, hwudum), false);
+    assert.equal(slotMatches({ part: ["d"] }, hwudum), true);
+    assert.equal(slotMatches({ part: ["z"] }, noun), false);
+  });
+
+  it("counts a tag's vowels: a pair names two, and a word that is no tag none", () => {
+    assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwael), true);
+    assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwal), false);
+    assert.equal(slotMatches({ tagVowels: 1 }, zwal), true);
+    assert.equal(slotMatches({ tagVowels: 1 }, noun), false);
+  });
+});
+
+describe("slot-match: a unit's kind and what it hosts", () => {
+  // `gadamul` as a plain predicate and with a hosted `/b/`, a resume hook, and a noun phrase (no word of its own).
+  const gadamul = { raw: "gadamul", pos: "g", ending: "l", family: { kind: "content", roots: ["adamu"] } } as never;
+  const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as never;
+  const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as never;
+  const resume = { kind: "hook", word: { raw: "or", pos: undefined, ending: "r", family: { kind: "hook", form: "or" } }, modifiers: [], job: "resume" } as never;
+  const np = { kind: "np", coord: { level: "z", parts: [] } } as never;
+
+  it("reads a unit's kind, and the slot's word fields on the unit's own word", () => {
+    assert.equal(unitMatches({ unit: ["predicate"], letters: ["g"] }, plain), true);
+    assert.equal(unitMatches({ unit: ["gCoord", "np"] }, plain), false);
+    assert.equal(unitMatches({ unit: ["np"] }, np), true);
+    assert.equal(unitMatches({ unit: ["np"], letters: ["z"] }, np), false);
+    assert.equal(unitMatches({ kind: "hook", job: ["resume"] }, resume), true);
+    assert.equal(unitMatches({ kind: "hook", job: ["clause"] }, resume), false);
+  });
+
+  it("reads hosts on a predicate or an /h/ word: a hosted /b/ or none, and any other unit never matches", () => {
+    assert.equal(unitMatches({ unit: ["predicate"], hosts: false }, plain), true);
+    assert.equal(unitMatches({ unit: ["predicate"], hosts: false }, hosting), false);
+    assert.equal(unitMatches({ unit: ["predicate"], hosts: true }, hosting), true);
+    assert.equal(unitMatches({ hosts: false }, np), false);
+  });
+
+  it("never picks out a word handed over with no unit by a unit field", () => {
+    assert.equal(slotMatches({ unit: ["predicate"] }, gadamul), false);
+    assert.equal(slotMatches({ hosts: false }, gadamul), false);
+  });
+});
+
+const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const tables = createClassifyTables(
+  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
+);
+
+/** One word as the classifier gives it (no sentence rules run). */
+const lex = (raw: string): LexWord => (tokenizeUtterance(raw, tables)[0]!.payload as LexWord);
+
+describe("slot-match: the reading, a say word's answer, the overlay and holder kinds, the family, notSet", () => {
+  it("reads the lexicon reading and the family kind", () => {
+    assert.equal(slotMatches({ reading: ["sake"] }, lex("thobatham")), true);
+    assert.equal(slotMatches({ reading: ["sake"] }, lex("thavurom")), false);
+    assert.equal(slotMatches({ reading: ["ordinary"], family: ["content"] }, lex("thavurom")), true);
+    assert.equal(slotMatches({ family: ["content"] }, lex("thobatham")), false);
+    assert.equal(slotMatches({ family: ["say"] }, lex("hwudum")), true);
+  });
+
+  it("reads a say word's answer; a word that is no say word never matches", () => {
+    assert.equal(slotMatches({ answer: ["u", "o"] }, lex("hwudum")), true);
+    assert.equal(slotMatches({ answer: ["a", "o"] }, lex("hwudum")), false);
+    assert.equal(slotMatches({ answer: ["a", "e", "o", "u"] }, lex("thagom")), false);
+  });
+
+  it("reads a closed overlay's kind; a word with no overlay never matches", () => {
+    assert.equal(slotMatches({ overlayKind: ["plan", "want"] }, lex("thagom")), true);
+    assert.equal(slotMatches({ overlayKind: ["evidential"] }, lex("thagom")), false);
+    assert.equal(slotMatches({ overlayKind: ["sake"] }, lex("thobatham")), false);
+  });
+
+  // isBarStance and isZoneStance look the row up by the word's letter and sense form; overlayKind reads the kind the
+  // classifier copied from that row. Every /th/ and /h/ overlay row a word spells gives the same kind both ways.
+  it("reads the same overlay kind as the table lookup on every /th/ and /h/ overlay word", () => {
+    let seen = 0;
+    for (const [key, row] of tables.overlays) {
+      if (row.pos !== "th" && row.pos !== "h") continue;
+      const word = lex(`${row.pos}${key.split("\0")[1]}`);
+      if (!word.overlay || !word.pos) continue;
+      seen++;
+      assert.equal(word.overlay.kind, tables.overlays.get(overlayKey(word.pos, word.overlay.senseForm))?.kind, word.raw);
+    }
+    assert.ok(seen > 20, `only ${seen} overlay words read`);
+  });
+
+  it("reads a holder's host's overlay kind from the tables, and refuses a read with none", () => {
+    assert.equal(slotMatches({ holderKind: ["evidential"] }, lex("thabelazawan"), undefined, undefined, tables), true);
+    assert.equal(slotMatches({ holderKind: ["plan"] }, lex("thabelazawan"), undefined, undefined, tables), false);
+    assert.equal(slotMatches({ holderKind: ["evidential"] }, lex("thabem"), undefined, undefined, tables), false);
+    assert.throws(() => slotMatches({ holderKind: ["evidential"] }, lex("thabelazawan")), /holderKind/);
+  });
+
+  it("reads notSet as set's twin: a published linker is in parser.LINKER_ENGLISH, a topic word is not", () => {
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.LINKER_ENGLISH" }, lex("xahom")), true);
+    assert.equal(slotMatches({ letters: ["x"], notSet: "parser.LINKER_ENGLISH" }, lex("xahom")), false);
+    assert.equal(slotMatches({ letters: ["x"], notSet: "parser.LINKER_ENGLISH" }, lex("xazozon")), true);
+    assert.throws(() => checkSlot("testRow", { notSet: "parser.HOLDER_HOST_KINDS" }), /notSet/);
+  });
+});
+
+describe("slot-match: a number body's group count, and a numeric prefix's body", () => {
+  it("bounds how many digit groups a body has", () => {
+    assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("wrer")), true);
+    assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("wrer")), false);
+    assert.equal(slotMatches({ body: { groupCount: { min: 1 } } }, lex("bl_90x")), true);
+    assert.equal(slotMatches({ body: { groupCount: { max: 0 } } }, lex("bl_90x")), false);
+  });
+
+  it("reads a numeric prefix's body before its x", () => {
+    assert.equal(slotMatches({ letters: ["z"], body: { markers: ["ruo"] } }, lex("zruowaxobewom")), true);
+    assert.equal(slotMatches({ letters: ["z"], body: { markers: ["ra"] } }, lex("zruowaxobewom")), false);
+    assert.equal(slotMatches({ body: {} }, lex("thavurom")), false);
+  });
+});
+
+describe("slot-match: a number body's sign, as an offset from now reads it", () => {
+  it("picks out a signed body that is not zero", () => {
+    assert.equal(slotMatches({ body: { sign: ["+"] } }, lex("gragel")), true);
+    assert.equal(slotMatches({ body: { sign: ["-"] } }, lex("gragel")), false);
+    assert.equal(slotMatches({ body: { sign: ["-"] } }, lex("brul")), true);
+    assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("gramol")), false);
+    assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("grumol")), false);
+    assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("thavurom")), false);
+  });
+});

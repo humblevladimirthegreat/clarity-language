@@ -168,7 +168,7 @@ export const grammar = {
       id: "islandUnclosed",
       shape: "predicate",
       rejection: "islandUnclosed",
-      predicate: "diagnoseParseError",
+      onFailure: { depth: "open" },
       status: "allowed",
       message: "a scope island opened with { closes with } in the same sentence",
       cite: [
@@ -181,7 +181,7 @@ export const grammar = {
       id: "islandStrayClose",
       shape: "predicate",
       rejection: "islandStrayClose",
-      predicate: "diagnoseParseError",
+      onFailure: { depth: "below" },
       status: "open",
       note: "A `}` with no `{` before it: the page teaches braces only as a pair.",
       advice: "Put a `{` before the chunk the `}` closes, or drop the `}`.",

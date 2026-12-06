@@ -121,13 +121,14 @@ export const grammar = {
       reject: [],
     },
     // A tag `-r` or `-m` with no assignment earlier in the conversation (`enforceBindings`, enforce-binding.ts, on
-    // resolve's antecedent): the bindings are resolve state, which no field holds.
+    // resolve's antecedent): `bind` reads the binding, and an unbound `-l` assigns.
     {
       id: "tagUnbound",
       shape: "reach",
       rejection: "tagUnbound",
       reach: "antecedent",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "unbound" },
+      slots: [{ notEndings: ["l"] }],
       status: "allowed",
       message: "a tag -r or -m needs that tag assigned earlier in the conversation (`zodozel zwal`, or `zwal` alone); -m also needs an earlier event it took part in (for a pair, one event both took part in)",
       cite: [
@@ -144,7 +145,7 @@ export const grammar = {
       shape: "reach",
       rejection: "tagNameHeld",
       reach: "antecedent",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "nameHeld" },
       status: "closed",
       decision: "D-70",
       advice: "Assign with a phrase (`zeyel zwan`), or recall with `-r`.",
@@ -252,8 +253,8 @@ export const grammar = {
       id: "reserved.tagPairPlural",
       shape: "word",
       rejection: "tagPlural",
-      slots: [{ endings: ["m"] }],
-      predicate: "enforceTag",
+      slots: [{ endings: ["m"], tagVowels: 2, plural: true }],
+      slotsList: "rejected",
       status: "open",
       note: "As on any share: a share is a part of an event, not a group.",
       advice: "Write the pair's share with no `-x` (`zwaom`).",
@@ -279,13 +280,13 @@ export const grammar = {
       reject: ["zuwen zwal vowurol.", "zalen zwal vowurol.", "zwal vowurol. zwar zwel vowurol."],
     },
     // ---- two tags at once (tag-pronouns.md#tag-pairs) ----
-    // A tag pair on `-l` (`enforceTag`): no slot field counts the tag vowels, so the predicate names the code.
+    // A tag pair on `-l` (`enforceTag`): `tagVowels` counts the tag vowels.
     {
       id: "tagPairAssign",
       shape: "word",
       rejection: "tagPairAssign",
-      slots: [{ endings: ["l"] }],
-      predicate: "enforceTag",
+      slots: [{ endings: ["l"], tagVowels: 2 }],
+      slotsList: "rejected",
       status: "open",
       note: "After a two-item list it could tag the items in order or the group as one, so neither reading is guessable.",
       advice: "Assign each tag on its own (`zodozel zwal zogozel zwol zam`).",
@@ -300,7 +301,7 @@ export const grammar = {
       shape: "reach",
       rejection: "tagPairMixed",
       reach: "antecedent",
-      predicate: "enforceBindings",
+      bind: { kind: "tag", state: "pairMixed" },
       status: "closed",
       decision: "D-74",
       advice: "Recall the one and tag the other (`zwan zeyel zwon zam`).",

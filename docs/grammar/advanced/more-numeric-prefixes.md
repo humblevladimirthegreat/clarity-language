@@ -27,20 +27,20 @@ The first three sections are about how many parts a kind has: a count with more 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
-  slot: *
+  slot: body(markers ra, digits 2.., tails none)
   reads: label | key xFamily:numeric
   accept: zragegexezuyol vayebel.
 row numeric.body.decimal | word | allowed
-  slot: *
+  slot: body(markers ra, decimal)
   reads: label | key xFamily:numeric
   accept: zrabayebaxezuyol vayebel.
 row numeric.body.groups | word | allowed
-  slot: *
+  slot: body(groups)
   reads: label | key xFamily:numeric
   accept: zragethemomomoxezuyol vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.privativeLong | word | allowed
-  slot: *
+  slot: body(markers ru, digits 2.., decimal, groups)
   reads: label | key xFamily:numeric
   also cites: more-numeric-prefixes.md#longer-part-count, more-numeric-prefixes.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
@@ -113,7 +113,7 @@ A [label](numeric-derivation.md#label-code-sense) body may have fields, with `th
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
-  slot: *
+  slot: body(markers ra, digits 2.., tails wa|wu)
   reads: label | key xFamily:numeric
   accept: zrawubayazaxaram vayebel.
 -->
@@ -139,7 +139,7 @@ Pick the exponent for a count you would write that way as a free number, such as
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.magnitude | word | allowed
-  slot: *
+  slot: body(markers ra, digits 1.., tails wa)
   reads: label | key xFamily:numeric
   also cites: more-numeric-prefixes.md#thousands-of-a-kind, more-numeric-prefixes.md#thousands-of-a-kind
   accept: zrawagexolamal vayebel.
@@ -180,7 +180,7 @@ Three bodies start `ra` `wa`, and what follows the `wa` tells them apart.
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.percent | word | allowed
-  slot: *
+  slot: body(markers ra, percent)
   reads: label | key xFamily:numeric
   accept: zrageyoxezuyol vayebel.
 -->
@@ -212,7 +212,7 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankFromEnd | word | allowed
-  slot: *
+  slot: body(markers ruo, digits 1.., tails none)
   reads: label | key xFamily:numeric
   accept: zruobaxezuyol vayebel.
 -->
@@ -242,7 +242,7 @@ A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.codeBelowZero | word | allowed
-  slot: *
+  slot: body(markers rue, digits 1.., tails none)
   reads: label | key xFamily:numeric
   accept: zruebaxezuyol vayebel.
 -->

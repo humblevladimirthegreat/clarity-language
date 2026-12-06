@@ -1,7 +1,7 @@
 # Rulings for the feelings and topic
 
 **Status:** IDEA, 2026-12-05. The differences that `grammar-tables-feelings-topic.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-roles-intention-rulings.md` does for the batch before it. None is settled.
-**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-feelings-topic/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-feelings-topic`; the **Differences** of `R3.md` and `R4.md`, from `S3.md` and `S4.md`), `grammar-tables-later-batches.md` (*Left by the feelings and topic batch*, which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/feelings/`, `src/grammar/topic.ts`, `src/grammar/knowing/say.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design decisions](../../meta/design-decisions.md).
+**Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-feelings-topic/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-feelings-topic`; the **Differences** of `R3.md` and `R4.md`, from `S3.md` and `S4.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/feelings/`, `src/grammar/topic.ts`, `src/grammar/knowing/say.ts`, [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design decisions](../../meta/design-decisions.md).
 
 ## Problem
 

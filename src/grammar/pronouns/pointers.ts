@@ -206,13 +206,13 @@ export const grammar = {
       reject: ["zazozon vowurol. vwuzer.", "zazozon vowurol. zalazun gwuzer vehohel.", "zazozon vowurol. ywuzul.", "zazozon vowurol. xwuzul."],
     },
 
-    // ---- rules the page states and the binding enforces (`enforcePointer`, enforce-binding.ts): no field holds them ----
+    // ---- rules the page states and the binding enforces (`enforcePointer`, enforce-binding.ts): `bind` reads resolve's
+    // binding of the pointer ----
     {
       id: "pointerUnbound",
       shape: "predicate",
       rejection: "pointerUnbound",
-      predicate: "enforcePointer",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      bind: { kind: "pointer", state: "unbound" },
       reach: "antecedent",
       status: "allowed",
       message: "a role pointer needs an earlier predicate with that role filled (a: with someone else in it; u: with that role unsaid)",
@@ -227,8 +227,7 @@ export const grammar = {
       id: "pointerOwnSlot",
       shape: "predicate",
       rejection: "pointerOwnSlot",
-      predicate: "enforcePointer",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      bind: { kind: "pointer", state: "ownSlot" },
       reach: "antecedent",
       status: "allowed",
       message: "a self pointer (o) names another slot of its own clause, not the one it fills",
@@ -238,13 +237,14 @@ export const grammar = {
     },
 
     // ---- reservation rows: the hand entries of unassigned-reserved.md § Role pointers ----
+    // The site (`enforcePointer`, a pointer) chooses the word; `pointerSlot`'s row raises the two slot rows' rejection.
     {
       // A pointer picks a participant; `/h/` is no rejection (the shape is a say word there).
       id: "reserved.pointerSlot",
       shape: "word",
       rejection: "pointerSlot",
-      predicate: "enforcePointer",
-      slots: [{ letters: ["v", "g", "w", "th"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      slots: [{ letters: ["v", "g", "w", "th"] }],
+      slotsList: "rejected",
       status: "open",
       note: "A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**.",
       advice: "For *does so* or *such*, resume the whole stem with **-r**.",
@@ -262,8 +262,8 @@ export const grammar = {
       id: "reserved.pointerSlot.turn",
       shape: "word",
       rejection: "pointerSlot",
-      predicate: "enforcePointer",
-      slots: [{ letters: ["y", "x"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      slots: [{ letters: ["y", "x"] }],
+      slotsList: "rejected",
       status: "closed",
       decision: "D-24",
       advice: "Name the stem in a call or a topic return (`yazozor`, `xazozor`).",
@@ -275,8 +275,8 @@ export const grammar = {
       id: "reserved.pointerNewUnsaid",
       shape: "word",
       rejection: "pointerNewUnsaid",
-      predicate: "enforcePointer",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["l"] }],
+      slots: [{ endings: ["l"], pointerVowel: ["u"] }],
+      slotsList: "rejected",
       status: "open",
       note: "A new-one pointer copies a kind, and an unsaid filler has none.",
       advice: "Write the noun out (`dugedel`).",
@@ -305,8 +305,8 @@ export const grammar = {
       id: "reserved.pointerShareSelf",
       shape: "word",
       rejection: "pointerShareSelf",
-      predicate: "enforcePointer",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["m"] }],
+      slots: [{ endings: ["m"], pointerVowel: ["o"] }],
+      slotsList: "rejected",
       status: "open",
       note: "A share is a part of an event, so it cannot be the very event it describes.",
       advice: "Use pointer vowel `e`, `a` or `u` (`zwuzem`).",
