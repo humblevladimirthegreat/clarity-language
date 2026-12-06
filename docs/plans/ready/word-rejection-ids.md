@@ -1,6 +1,6 @@
 # Rejection ids for words
 
-**Status:** READY, 2026-12-06; planned by the run queue. **P1 The fields and the matcher** done 2026-12-06 (F1, M1): `wordShape` on `RejectionStatus`, the body fields `exponent` and `digit`, `src/grammar/check-word-shape.ts` (`checkWordShape`, `checkBody`), the `word` template render, the start rule `probe_numberStem` with `parseNumberStem`, and `src/parse/word-shape.ts` (`matchWordTemplate`, `wordShapeMatches`); see the run-state files `F1.md` and `M1.md`. Open decisions 1 and 5 carried out as recommended (autonomous). Point reached: P2 next.
+**Status:** READY, 2026-12-06; planned by the run queue. **P1 The fields and the matcher** done 2026-12-06 (F1, M1): `wordShape` on `RejectionStatus`, the body fields `exponent` and `digit`, `src/grammar/check-word-shape.ts` (`checkWordShape`, `checkBody`), the `word` template render, the start rule `probe_numberStem` with `parseNumberStem`, and `src/parse/word-shape.ts` (`matchWordTemplate`, `wordShapeMatches`); see the run-state files `F1.md` and `M1.md`. Open decisions 1 and 5 carried out as recommended (autonomous). **P2 The pass and the check** done 2026-12-06 (E1, C1): `src/parse/word-shape-rows.ts` (`wordShapeHit`, `WordShapeHit`, `withWordShapeRows`) and the optional `shape` on `WordParseError`, `UnknownWord` and an id-less `SentenceParseError`; the witness check in `check-word-shape.ts` from `checkWitnesses`, `wordShapeCoverage` (not called yet), and `src/grammar/word-shapes.test.ts` (4,497 span words, 3,836 that parse); see `E1.md` and `C1.md`. Point reached: P3 next.
 **Epic:** `after-the-tables.md`, part 1, rejection ids for words (`after-the-tables.md#words`), all of it: a `word` template on each reservation row, the matcher that lays it over a rejected word and reports the row, the fields a shape needs, and the check. Nothing is handed back.
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([statuses](../../meta/grammar-tables.md#statuses), [number bodies](../../meta/grammar-tables.md#number-body), [tools](../../meta/grammar-tables.md#tools)), [parser-pipeline.md](../../meta/parser-pipeline.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [code layout](../../meta/code-layout.md).
 **Depends on:** none.
@@ -41,7 +41,6 @@ Measured on this worktree's fork of `main`, 2026-12-06, by seven read-only resea
 
 ### Phases
 
-- **P2 The pass and the check.** Units: E1, C1. E1 edits the parser's failure points and adds the row lookup. C1 edits the row check and adds the corpus test. No file is shared. Both read M1's `wordShapeMatches`, and neither reads the other's work. Cut: P3's row units verify their shapes with C1's check, and E2 reads E1's hit fields.
 - **P3 The shapes on the rows, the surfaces, the notes.** Units: R1, R2, R3, R4, R5, E2, N1. R1 to R5 split the 17 grammar files, with no file in two lists. E2 edits the places that print a failure. N1 edits two meta notes. No file is shared. Each unit reads only P1's and P2's run-state files. *After the merge*, the conductor:
   1. turns on the coverage rule ([the checks](#checks));
   2. tightens any shape the merged check finds matching another row's reject;
@@ -51,34 +50,6 @@ Measured on this worktree's fork of `main`, 2026-12-06, by seven read-only resea
   This is the last phase.
 
 ### Units
-
-**E1 The pass: a rejected word finds its row.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [parser-pipeline.md](../../meta/parser-pipeline.md#word-slots). Design: `after-the-tables.md#words` (the shape, lexicon misses, cost). Read `F1.md` and `M1.md` in the notes.
-(1) A new `src/parse/word-shape-rows.ts`:
-- `WordShapeHit = { id; status?; note?; decision?; advice? }`.
-- The rows with a `wordShape`, loaded once from the expanded grammar files as `enforce-rows.ts` loads its rows. Check with `npm run deps` that no import cycle results.
-- `wordShapeHit(text): WordShapeHit | undefined`, the first matching row in file order, through M1's `wordShapeMatches`.
-No row has a shape until P3, so the tests in `src/parse/word-shape-rows.test.ts` give rows whole.
-(2) Attach the hit where a word fails. Each attachment adds an optional field `shape?: WordShapeHit` and runs only after the failure, so a word that parses pays nothing:
-- on `WordParseError` (`src/parse/word.ts` 6 to 17), at its throw (36) or where `parseWithTables` (`src/parse/parse-core.ts` 15) lets it through, whichever needs no import cycle;
-- on `UnknownWord` (`src/parse/unknown-words.ts` 5 to 9) for a lexicon miss (decision 4);
-- on a `SentenceParseError` (`src/parse/sentence-shapes.ts` 42) that carries no rejection id, from the first of its words that a shape matches (Open decision 2).
-The error class, its `message` and every `ConstructionError` stay as they are. `checkWitnesses` and `numeric-rows.test.ts` hold the class, and `engine-diff` records it. Test each attachment in `src/parse/word-shape-rows.test.ts` with a fixture row whose shape matches `geaxavuvul`, `vanalul` and `wan`. In your run-state file, give the three field paths, worked for E2.
-**May edit:** `src/parse/word-shape-rows.ts`, `src/parse/word-shape-rows.test.ts`, `src/parse/word.ts`, `src/parse/parse-core.ts`, `src/parse/unknown-words.ts`, `src/parse/sentence-shapes.ts`, `docs/plans/run-state/word-rejection-ids/E1.md`.
-
-**C1 The check: each reject matches its own row, and no shape matches a word that parses.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [statuses](../../meta/grammar-tables.md#statuses), [read-by blocks](../../meta/grammar-docs.md#read-by-blocks). Design: `after-the-tables.md#words` (the check). Read `F1.md` and `M1.md` in the notes.
-(1) The witness check. In `src/grammar/check-word-shape.ts`, add a check that runs from `checkWitnesses` (`src/grammar/check.ts` 600 to 622) on every row with a `wordShape`. For each of the row's plain-string rejects:
-- some word of the reject (peeled with `peelWordChunk`, `src/parse/peel.ts` 14) matches the row's own shape, through M1's `wordShapeMatches`;
-- no word of it matches another row's shape, among the rows the check was given.
-Each failure names the reject, its word and the other row. The present `noWord` rules of `checkWitnesses` stay. Also write `wordShapeCoverage(rows)`: the `noWord` rows with a plain-string reject and no `wordShape`. It is not called yet, because the conductor turns it on in P3. Add cases to `src/grammar/check.test.ts`: a reject that matches its own row, one that matches no row, and one that matches another row.
-(2) The corpus test, a new `src/grammar/word-shapes.test.ts`:
-- Collect the distinct words of every page under `docs/grammar/` (`listMarkdown`, `src/markdown-files.ts` 10) through `walkAgebenSpans` (`src/lint/ageben-docs.ts` 494) and `spanWords` (319). Export `spanWords`; nothing else in that file changes.
-- Keep the words that `parseWord` (`src/parse/word.ts` 31) reads.
-- Assert that no row of the expanded grammar files has a `wordShape` that matches any of them. A failure names the word, its page and the row.
-Assert the word count is above 4,000 (4,607 on 2026-12-05), so an empty walk fails, and give the count in your run-state file. Record the test's doc reads with `npm run test-doc-reads -- --write src/grammar/word-shapes.test.ts`.
-From P1: `check-word-shape.ts` exists (F1 moved `checkBody` there and added `checkWordShape`); `check.ts` line numbers have shifted. The `allowed` row `numeric.body.magnitude` has `zrawamoxolamal` as a reject, the same word as `numeric.reserved.onesBand`'s reject (`F1.md`, Fields): the "no other row" check must not fail a word that two rows both reject only because the other row has it too; it checks shapes against rows that have a `wordShape`, so it bites only if `numeric.body.magnitude` gets one. Say in `C1.md` how the check treats a reject two rows share.
-**May edit:** `src/grammar/check.ts`, `src/grammar/check-word-shape.ts`, `src/grammar/check.test.ts`, `src/grammar/word-shapes.test.ts`, `src/lint/ageben-docs.ts`, `scripts/lib/test-doc-reads.json`, `docs/plans/run-state/word-rejection-ids/C1.md`.
 
 **R1 Shapes: `numeric-prefixes.ts`.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [number bodies](../../meta/grammar-tables.md#number-body). Design: `after-the-tables.md#words`. Read `F1.md`, `M1.md` and `C1.md` in the notes.
