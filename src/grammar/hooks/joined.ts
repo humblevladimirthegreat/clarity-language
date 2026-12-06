@@ -34,6 +34,20 @@ export const grammar = {
       status: "open",
       note: "No hook to read.",
       site: "hook-compounds.md#hook-prefixes",
+      // word.xFamily.hookPrefix with a vowel pair that HookPrefixVowels does not hold.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "VOWELS", spell: ["aa", "au", "ea", "ee", "eo", "eu", "oa", "oo", "ou", "uu"], min: 1, max: 1 },
+          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
+          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zazozon guoxuvuvul."],
       reject: ["zazozon geaxavuvul.", "zazozon gouxavuvul."],
@@ -44,6 +58,21 @@ export const grammar = {
       status: "open",
       note: "It would need a job of the hook's **-n** inside a word.",
       site: "hook-compounds.md#hook-prefixes",
+      // word.xFamily.hookPrefix with n before the seam; a root after it, so not a hooked join.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "n", spell: ["n"], min: 1, max: 1 },
+          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
+          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zazozon gemxohahal."],
       reject: ["zazozon guenxavuvul."],
@@ -54,6 +83,21 @@ export const grammar = {
       status: "closed",
       decision: "design-decisions.md#hooked-joins",
       site: "hook-compounds.md#hook-prefixes",
+      // word.xFamily.hookPrefix with r before the seam; a root after it, so not a hooked join (which keeps r).
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "r", spell: ["r"], min: 1, max: 1 },
+          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
+          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zazozon gexohahal."],
       reject: ["zazozon gorxawahal."],
@@ -65,6 +109,21 @@ export const grammar = {
       decision: "D-57",
       site: "hook-compounds.md#hook-prefixes",
       advice: "Plain `x` already spells the hook's `-l` reading (`guoxuvuvul`).",
+      // word.xFamily.hookPrefix with l before x; a root after it, so not a hooked join.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "l", spell: ["l"], min: 1, max: 1 },
+          { name: "seam", spell: ["x"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
+          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zazozon guoxuvuvul."],
       reject: ["zazozon guelxavuvul."],
@@ -76,6 +135,52 @@ export const grammar = {
       note: "Not guessable which piece the hook would cover.",
       site: "hook-compounds.md#hook-prefixes",
       advice: "A separate `/ɡ/` word says it.",
+      // The three of the feature: a prefix after a compound's first root; a prefix as a role compound's stem (`w`,
+      // reach, part letter); a prefix with ability (`x` + vowel) after its stem.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["g", "z", "d", "b", "h"] }, min: 1, max: 1 },
+          {
+            choice: [
+              {
+                group: [
+                  { name: "ROOT", root: true, min: 1, max: 1 },
+                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+                  { name: "x", spell: ["x"], min: 1, max: 1 },
+                  { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+                  { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+                  { name: "ROOT", root: true, min: 1, max: 1 },
+                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+                ],
+              },
+              {
+                group: [
+                  { name: "w", spell: ["w"], min: 1, max: 1 },
+                  { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+                  { name: "part", slot: { letters: ["th", "z", "d", "b", "h", "g", "y", "w", "x"] }, min: 1, max: 1 },
+                  { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+                  { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+                  { name: "ROOT", root: true, min: 1, max: 1 },
+                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+                ],
+              },
+              {
+                group: [
+                  { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+                  { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
+                  { name: "ROOT", root: true, min: 1, max: 1 },
+                  { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+                  { name: "x", spell: ["x"], min: 1, max: 1 },
+                  { name: "ability", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
+                ],
+              },
+            ],
+          },
+          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zazozon guoxuvuvul."],
       reject: ["zazozon gaxawahaxal."],
@@ -87,6 +192,35 @@ export const grammar = {
       note: "A named bounded set, or a named hook inside a word, has no job yet.",
       site: "hooked-joins.md#hooked-joins",
       cite: { anchor: "hooked-joins.md#hooked-joins-endings", quote: "so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it" },
+      // word.hookedJoin with -n on the join, n before the seam, or a stand-in coda (`rl`, `rm`, `rn`) after the join.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          {
+            choice: [
+              {
+                group: [
+                  { name: "hookEnd", spell: ["m", "r"], min: 0, max: 1 },
+                  { name: "seam", spell: ["x"], min: 1, max: 1 },
+                  { name: "JOIN", spell: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"], min: 1, max: 1 },
+                  { name: "ending", spell: ["n", "rl", "rm", "rn"], min: 1, max: 1 },
+                ],
+              },
+              {
+                group: [
+                  { name: "n", spell: ["n"], min: 1, max: 1 },
+                  { name: "seam", spell: ["x"], min: 1, max: 1 },
+                  { name: "JOIN", spell: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"], min: 1, max: 1 },
+                  { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+                ],
+              },
+            ],
+          },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zexual blohahal vezuvel."],
       reject: ["zoxuan blohahal vezuvel.", "zonxual blohahal vezuvel.", "zoxarl blohahal vezuvel."],
@@ -98,6 +232,19 @@ export const grammar = {
       decision: "D-57",
       site: "hooked-joins.md#hooked-joins",
       advice: "Plain `x` already spells the hook's `-l` reading (`zoxual`).",
+      // word.hookedJoin with l before the seam.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "l", spell: ["l"], min: 1, max: 1 },
+          { name: "seam", spell: ["x"], min: 1, max: 1 },
+          { name: "JOIN", spell: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"], min: 1, max: 1 },
+          { name: "ending", spell: ["l", "m", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zexual blohahal vezuvel."],
       reject: ["zolxual blohahal vezuvel."],
@@ -110,6 +257,23 @@ export const grammar = {
       decision: "design-decisions.md#hooked-joins",
       site: "hooked-joins.md#hooked-joins",
       advice: "A role compound after a join is a SHARED `/ɡ/` word (`zual gwuzeduyol`).",
+      // A role compound's stem (`w`, reach, part letter, roots), then x and a join. The join is a vowel pair: x and one
+      // vowel after a role compound's stem is ability (`gwezuduyexal`).
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
+          { name: "w", spell: ["w"], min: 1, max: 1 },
+          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "part", slot: { letters: ["th", "z", "d", "b", "h", "g", "y", "w", "x"] }, min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
+          { name: "seam", spell: ["x"], min: 1, max: 1 },
+          { name: "JOIN", spell: ["ae", "ao", "oe", "ua", "ue", "uo"], min: 1, max: 1 },
+          { name: "ending", spell: ["l", "m", "r"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       noWord: true,
       accept: ["zexual blohahal vezuvel."],
       reject: ["zwazuduyexual zalazun vezuvel."],
