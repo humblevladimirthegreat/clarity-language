@@ -1,6 +1,6 @@
 # Rejection ids for words
 
-**Status:** READY, 2026-12-06; planned by the run queue.
+**Status:** READY, 2026-12-06; planned by the run queue. **P1 The fields and the matcher** done 2026-12-06 (F1, M1): `wordShape` on `RejectionStatus`, the body fields `exponent` and `digit`, `src/grammar/check-word-shape.ts` (`checkWordShape`, `checkBody`), the `word` template render, the start rule `probe_numberStem` with `parseNumberStem`, and `src/parse/word-shape.ts` (`matchWordTemplate`, `wordShapeMatches`); see the run-state files `F1.md` and `M1.md`. Open decisions 1 and 5 carried out as recommended (autonomous). Point reached: P2 next.
 **Epic:** `after-the-tables.md`, part 1, rejection ids for words (`after-the-tables.md#words`), all of it: a `word` template on each reservation row, the matcher that lays it over a rejected word and reports the row, the fields a shape needs, and the check. Nothing is handed back.
 **Related:** [grammar tables](../../meta/grammar-tables.md) ([statuses](../../meta/grammar-tables.md#statuses), [number bodies](../../meta/grammar-tables.md#number-body), [tools](../../meta/grammar-tables.md#tools)), [parser-pipeline.md](../../meta/parser-pipeline.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [code layout](../../meta/code-layout.md).
 **Depends on:** none.
@@ -41,7 +41,6 @@ Measured on this worktree's fork of `main`, 2026-12-06, by seven read-only resea
 
 ### Phases
 
-- **P1 The fields and the matcher.** Units: F1, M1. Before the units, the conductor runs `npm run verify -- --baseline` and `npm run engine-diff -- --save` on HEAD. F1 edits the row types, their checks, the render and the number-body reader. M1 edits the word grammar's start rules and adds the matcher. No file is shared. M1 needs none of F1's output: it reads a body through `bodyMatches`, which reads whatever fields F1 adds. *After the merge* the conductor runs `npm run grammar-rows -- --render --write`, because F1's render of `word` parts changes the blocks of the nine `word` templates. Cut: P2 reads both units' exports.
 - **P2 The pass and the check.** Units: E1, C1. E1 edits the parser's failure points and adds the row lookup. C1 edits the row check and adds the corpus test. No file is shared. Both read M1's `wordShapeMatches`, and neither reads the other's work. Cut: P3's row units verify their shapes with C1's check, and E2 reads E1's hit fields.
 - **P3 The shapes on the rows, the surfaces, the notes.** Units: R1, R2, R3, R4, R5, E2, N1. R1 to R5 split the 17 grammar files, with no file in two lists. E2 edits the places that print a failure. N1 edits two meta notes. No file is shared. Each unit reads only P1's and P2's run-state files. *After the merge*, the conductor:
   1. turns on the coverage rule ([the checks](#checks));
@@ -52,36 +51,6 @@ Measured on this worktree's fork of `main`, 2026-12-06, by seven read-only resea
   This is the last phase.
 
 ### Units
-
-**F1 The fields: `wordShape` on a reservation row, the exponent and the digit of a body, and their checks and render.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [number bodies](../../meta/grammar-tables.md#number-body), [code layout](../../meta/code-layout.md). Design: `after-the-tables.md#words`.
-(1) Add these to `src/grammar/types.ts`:
-- `wordShape?: SlotTemplate` on `RejectionStatus` (46 to 74), whose scope must be `word` (Open decision 1). Its doc comment says that it states the shape of the word the row rejects, that a word failing the word grammar or the lexicon is matched against it, and that it is read by nothing else.
-- On `NumberBody` (251 to 285), the fields the `numeric.reserved.*` rows need (`numeric-prefixes.ts` 546 to 655; their rejects are in Findings):
-  - `exponent`, an exponent part with its own digits: present, its `sign` (`+` for `wa`, `-` for `wu`), its `value {min?, max?}` and its `digits {min?, max?}`. It also reads exponent digits that follow a digitless tail (the comment at `numeric-prefixes.ts` 263).
-  - `digit`, the value of the digits before or after an exponent, `{min?, max?}`, read on a body with an exponent too, where `value` reads plain bodies only.
-  In a `wordShape`, `decimal`, `percent` and `percentPoints` read as had, as in a rejection row's slot, not as allowed, as a numeric-prefix template reads them. Read the new fields in `src/parse/number-body.ts` (`bodyMatches` 85, `BODY_FIELDS` 9). Test them in a new `src/parse/number-body.test.ts`, one case that holds and one that fails for each field, on stems from the rejects of `numeric.reserved.onesBand`, `quasiMany`, `rankExponent` and `wipeAtScale` (and its accepted twin `+0e-1`). Give the exact field text for each of the ten `numeric.reserved.*` rows in your run-state file, worked for R1.
-(2) Checks and render. A new file `src/grammar/check-word-shape.ts` (`check.ts` is at 797, so keep the edit there to the call) checks a `wordShape`: its scope is `word`, every `spell` list is non-empty, each `body` goes through `checkBody` (`check.ts` 520) with the new fields, and its slots use `letters` only (M1's matcher reads no other slot field). It runs from `checkGrammarFiles` (`check.ts` 72) for word rules and constructions, with cases in `src/grammar/check.test.ts`. In `src/grammar/render.ts`:
-- `itemString` (151 to 160) renders a `spell` part as its spellings, a `root` part as `root` and a `body` part with `bodyString` (118), which renders the new fields;
-- `rowLines` (309) adds `fact("shape", …)` for a `wordShape`.
-Add cases to `src/grammar/render.test.ts` (146, 166) for a `word` template. Check: `npm test` on the four test files, `npm run grammar-rows -- --check` and `--lint` at 0, then the engine checks of the digest.
-**May edit:** `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/check-word-shape.ts`, `src/grammar/check.test.ts`, `src/grammar/render.ts`, `src/grammar/render.test.ts`, `src/parse/number-body.ts`, `src/parse/number-body.test.ts`, `docs/plans/run-state/word-rejection-ids/F1.md`.
-
-**M1 The matcher: a word template laid over a rejected string.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [parser-pipeline.md](../../meta/parser-pipeline.md). Design: `after-the-tables.md#words`, `after-the-tables.md#words-decisions` (decision 3).
-(1) A body reader for a raw string (Open decision 5). In `src/parse/word.peggy`, add the start rule `probe_numberStem = s:PoslessNumberStem EOF { return s; }` (`PoslessNumberStem` 600). Add it to `--allowed-start-rules` in `package.json` 7 (`generate:word`), and regenerate with `npm run generate:word` (`src/generated/word-parser.js` and `.d.ts`). In `src/parse/word.ts`, export `parseNumberStem(text): NumberStem | undefined` beside `tryStartRule` (62). No other rule of the grammar changes, so every word parses as before. The probe reads the 27 bodies that `numericBodyOk` refuses, such as `rawamo` in `zrawamoxolamal`. Add cases to `src/parse/word.test.ts`.
-(2) The matcher, a new `src/parse/word-shape.ts`:
-- `matchWordTemplate(template: SlotTemplate, text: string): boolean` lays a `word` template over the whole string, backtracking. It reads:
-  - `spell`, one of the listed spellings;
-  - `root`, a content root `V(CV)+`, with `th` as one letter, as `isVcvRoot` reads it (`word.peggy` 179);
-  - `body`, any substring that `parseNumberStem` reads and that `bodyMatches(body, {family: {kind: "number", stem}})` holds;
-  - `slot`, its `letters` only (any other slot field throws);
-  - `rest`, any remaining letters;
-  - `min` and `max`, and the combinators `choice`, `group`, `optional` and `repeat`.
-  `item` with `except` throws in `word` scope.
-- `wordShapeMatches(text, rows: { id: string; wordShape?: SlotTemplate }[]): string[]` returns the ids of every row whose shape matches.
-Test both in `src/parse/word-shape.test.ts` on templates given whole: a hook prefix with two hook vowels (`geaxavuvul`), a `numeric.reserved.onesBand`-like body (`zrawamoxolamal`) with the fields of today, and a near miss for each that does not match. Give the signatures in your run-state file. The digest's engine checks are at 0: the probe adds a start rule and changes no parse.
-**May edit:** `src/parse/word.peggy`, `src/parse/word.ts`, `src/parse/word.test.ts`, `src/generated/word-parser.js`, `src/generated/word-parser.d.ts`, `package.json`, `src/parse/word-shape.ts`, `src/parse/word-shape.test.ts`, `docs/plans/run-state/word-rejection-ids/M1.md`.
 
 **E1 The pass: a rejected word finds its row.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [parser-pipeline.md](../../meta/parser-pipeline.md#word-slots). Design: `after-the-tables.md#words` (the shape, lexicon misses, cost). Read `F1.md` and `M1.md` in the notes.
@@ -108,6 +77,7 @@ Each failure names the reject, its word and the other row. The present `noWord` 
 - Keep the words that `parseWord` (`src/parse/word.ts` 31) reads.
 - Assert that no row of the expanded grammar files has a `wordShape` that matches any of them. A failure names the word, its page and the row.
 Assert the word count is above 4,000 (4,607 on 2026-12-05), so an empty walk fails, and give the count in your run-state file. Record the test's doc reads with `npm run test-doc-reads -- --write src/grammar/word-shapes.test.ts`.
+From P1: `check-word-shape.ts` exists (F1 moved `checkBody` there and added `checkWordShape`); `check.ts` line numbers have shifted. The `allowed` row `numeric.body.magnitude` has `zrawamoxolamal` as a reject, the same word as `numeric.reserved.onesBand`'s reject (`F1.md`, Fields): the "no other row" check must not fail a word that two rows both reject only because the other row has it too; it checks shapes against rows that have a `wordShape`, so it bites only if `numeric.body.magnitude` gets one. Say in `C1.md` how the check treats a reject two rows share.
 **May edit:** `src/grammar/check.ts`, `src/grammar/check-word-shape.ts`, `src/grammar/check.test.ts`, `src/grammar/word-shapes.test.ts`, `src/lint/ageben-docs.ts`, `scripts/lib/test-doc-reads.json`, `docs/plans/run-state/word-rejection-ids/C1.md`.
 
 **R1 Shapes: `numeric-prefixes.ts`.**
