@@ -104,6 +104,16 @@ export const grammar = {
       id: "number.writingMarkOne",
       shape: "word",
       slots: [{ body: {} }],
+      // Shorthand with both `@` and `~` (either order) after the role letter, or first in a citation.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "marks", spell: ["@~", "~@"], min: 1, max: 1 },
+          { name: "marker", spell: ["+", "-", "#", "_", "#_", "+-", "#-", "_#"], min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
       status: "allowed",
       noWord: true,
       cite: {
@@ -117,6 +127,21 @@ export const grammar = {
       id: "number.resumeMarkAlone",
       shape: "word",
       slots: [{ body: {} }],
+      // Shorthand with `=` and another mark (`~` or `@`), in either order.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          {
+            choice: [
+              { group: [{ name: "resume", spell: ["="], min: 1, max: 1 }, { name: "mark", spell: ["~", "@"], min: 1 }] },
+              { group: [{ name: "mark", spell: ["~", "@"], min: 1 }, { name: "resume", spell: ["="], min: 1, max: 1 }] },
+            ],
+          },
+          { name: "marker", spell: ["+", "-", "#", "_", "#_", "+-", "#-", "_#"], min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
       status: "allowed",
       noWord: true,
       cite: { anchor: "number-markers.md#ending-marks-second-slot-after-pos", quote: "`=` is never combined with another mark." },
@@ -127,6 +152,16 @@ export const grammar = {
       id: "number.labelUnsigned",
       shape: "word",
       slots: [{ body: { markers: ["re"] } }],
+      // Shorthand: the label marker `_` with a sign `+` or `-` beside it, in either order.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+          { name: "signed label", spell: ["_-", "-_", "_+", "+_"], min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
       status: "allowed",
       noWord: true,
       cite: [
@@ -142,6 +177,26 @@ export const grammar = {
       id: "number.reserved.codeX",
       shape: "word",
       slots: [{ body: { markers: ["re"] } }],
+      // Shorthand: a `_` code with `x` among its characters, read as one more character.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+          { name: "marker", spell: ["_"], min: 1, max: 1 },
+          {
+            name: "code",
+            spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"],
+            min: 1,
+          },
+          { name: "x", spell: ["x"], min: 1, max: 1 },
+          {
+            name: "code",
+            spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"],
+            min: 1,
+          },
+        ],
+      },
       status: "closed",
       decision: "D-60",
       advice: "Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.",
@@ -159,6 +214,22 @@ export const grammar = {
       id: "number.reserved.codeExponent",
       shape: "word",
       slots: [{ body: { markers: ["re"] } }],
+      // Shorthand: a `_` code, then a signed exponent (`e-`) or a percent (`%`, `%*`).
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+          { name: "marker", spell: ["_"], min: 1, max: 1 },
+          {
+            name: "code",
+            spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", ".", "th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o", "e"],
+            min: 0,
+          },
+          { name: "exponent or percent", spell: ["e-", "%", "%*"], min: 1, max: 1 },
+          { name: "rest", rest: true, min: 0 },
+        ],
+      },
       status: "closed",
       decision: "D-61",
       advice: "A code takes no exponent and no percent: write the amount with `+` (`g+5%`).",
@@ -175,6 +246,45 @@ export const grammar = {
       id: "number.reserved.letterMarker",
       shape: "word",
       slots: [{ body: {} }],
+      // A marker other than `_` (`re`), then a letter: in shorthand a letter among the digits, spoken a letter name.
+      // `wa` and `yu` are left out of the letter names: they are also an exponent and percentage points.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          {
+            choice: [
+              {
+                group: [
+                  { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+                  { name: "marker", spell: ["+", "-", "#", "#_", "+-", "#-", "_#"], min: 1, max: 1 },
+                  { name: "digits", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "."], min: 0 },
+                  { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o"], min: 1, max: 1 },
+                  { name: "rest", rest: true, min: 0 },
+                ],
+              },
+              {
+                group: [
+                  { name: "marker", spell: ["ra", "ru", "ro", "roe", "rue", "ruo", "rua"], min: 1, max: 1 },
+                  {
+                    name: "character",
+                    spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "'u", "'a", "'o", "'e"],
+                    min: 0,
+                  },
+                  { name: "letter", spell: ["bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "'u", "'a", "'o", "'e"], min: 1, max: 1 },
+                  {
+                    name: "character",
+                    spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "the", "ye", "bu", "de", "go", "ha", "zu", "ve", "ro", "la", "nu", "me", "tho", "'u", "'a", "'o", "'e"],
+                    min: 0,
+                  },
+                  { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
+                  { name: "plural", spell: ["x"], min: 0, max: 1 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       status: "closed",
       decision: "D-62",
       advice: "Only `_` takes letters: write the code with `_` (`g_b12`).",

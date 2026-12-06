@@ -54,6 +54,17 @@ export const grammar = {
       id: "number.reserved.wo",
       shape: "word",
       slots: [{ body: {} }],
+      // A spoken number whose exponent opens with `wo`.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "marker", spell: ["ra", "ru", "ro", "rua", "ruo", "rue"], min: 1, max: 1 },
+          { name: "digits", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "ya", "ye", "the"], min: 0 },
+          { name: "exponent", spell: ["wo"], min: 1, max: 1 },
+          { name: "rest", rest: true, min: 1 },
+        ],
+      },
       status: "closed",
       decision: "D-52",
       site: "digitless-exponents.md#exponents",
@@ -66,6 +77,17 @@ export const grammar = {
       id: "number.reserved.we",
       shape: "word",
       slots: [{ body: {} }],
+      // A spoken number whose exponent opens with `we`.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "marker", spell: ["ra", "ru", "ro", "rua", "ruo", "rue"], min: 1, max: 1 },
+          { name: "digits", spell: ["ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na", "mo", "ya", "ye", "the"], min: 0 },
+          { name: "exponent", spell: ["we"], min: 1, max: 1 },
+          { name: "rest", rest: true, min: 1 },
+        ],
+      },
       status: "closed",
       decision: "D-52",
       site: "digitless-exponents.md#exponents",
