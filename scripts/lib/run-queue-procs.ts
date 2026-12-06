@@ -1,5 +1,5 @@
 /**
- * The processes `npm run run-queue` starts: the runner's own `claude -p` agents (planner, plan checker, run merger,
+ * The processes `npm run run-queue` starts: the runner's own `claude -p` agents (planner, run merger,
  * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, the run worktree's setup,
  * and `npm run optimize`, waited for, after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { recordEnd, recordStart } from "../conduct.ts";
 
-export type AgentRole = "planner" | "plan-checker" | "run-merger" | "retro" | "optimization-applier" | "auditor";
+export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
 
 /** The agent file each role runs. */
 export const AGENT_FILE: Record<AgentRole, string> = {
@@ -56,7 +56,7 @@ export type AgentLaunch = {
   role: AgentRole;
   /** The story's plan id; names the log, the result file and the launch-log line. */
   id: string;
-  /** Distinguishes two launches of one role for one story (a trial, a revision). */
+  /** Distinguishes two launches of one role for one story (a revision, a trim). */
   tag?: string;
   model: string;
   effort: string;

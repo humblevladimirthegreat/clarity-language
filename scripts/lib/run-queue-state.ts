@@ -1,50 +1,24 @@
 /**
  * What `npm run run-queue` keeps per story and the pure decisions the loop makes: a story's run (its story file and
- * its state file), a carryover story, the trial in `queue.json`, how large a plan may be, whether a plan or a phase fits
+ * its state file), a carryover story, how large a plan may be, whether a plan or a phase fits
  * under the ceiling (the plan and phase budget checks), a plan's phase names, a phase report's outcome,
  * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync } from "node:fs";
+import { relative } from "node:path";
 
 import { readStoryState, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { BACKLOG_QUEUE_FILE, isEditorNote, storyFile } from "./plan-paths.ts";
+import { isEditorNote, storyFile } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
-
-/**
- * One planner trial's outcome, kept when trials repeat (`every`). `a` and `b` are the planners' models, `checkedBy`
- * the models that checked plans A and B, and `rounds` the check rounds each plan took to pass (null when it did
- * not); `judge` is the model that picked, or `none`.
- */
-export type TrialResult = {
-  story: string;
-  a: string;
-  b: string;
-  checkedBy?: [string, string];
-  rounds?: [number | null, number | null];
-  winner: string;
-  judge: string;
-  date: string;
-  reason: string;
-};
-
-/**
- * Each side of a trial is one model's plan checked by the other model; the judge (else the checker's setting) picks
- * between the plans that passed. A pending trial with `every` stays pending: each story is a trial, the two models
- * swap sides A and B from one trial to the next, and each outcome goes in its story's state file.
- */
-export type Trial =
-  | { status: "pending"; models: [string, string]; every?: boolean; judge?: AgentSetting }
-  | { status: "done"; winner: string; date: string; reason: string };
 
 /** One finished phase's cost, for the per-phase forecast. */
 export type PhaseCost = { phase: string; units: number; delta: number };
 
 /**
- * What one step of a story used of the 7-day window (planning, a plan check, a trim, a phase, a rebase, the retro),
+ * What one step of a story used of the 7-day window (planning, a plan check's revision, a trim, a phase, a rebase, the retro),
  * in points; null when a reading failed or the window reset between the two readings, so the step went unmeasured.
  */
 export type StepCost = { step: string; points: number | null };
@@ -69,7 +43,7 @@ export function runState(run: StoryRun): StoryState {
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
 export type Carryover = { id: string; part: string };
 
-/** The planner and plan checker `queue.json` gets when it names neither: Opus plans, Fable checks. */
+/** The planner and checker `queue.json` gets when it names neither: Opus plans, Fable merges and writes the retro. */
 export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "fable", effort: "high" };
 
@@ -88,25 +62,6 @@ export function validCeiling(n: number): boolean {
 }
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
-
-/**
- * Rewrites `queue.json` in the checkout at `root` through `edit`, which changes the parsed file in place: the rest of
- * the file stays as the user left it, so only the keys `edit` touches change.
- */
-function editQueueJson(root: string, edit: (raw: Record<string, unknown>) => void): void {
-  const file = join(root, BACKLOG_QUEUE_FILE);
-  const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-  edit(raw);
-  writeFileSync(file, `${JSON.stringify(raw, null, 2)}\n`);
-}
-
-/** Sets `queue.json`'s `trial`, and its planner to `planner`, the trial's winning model; nothing else in the file changes. */
-export function writeTrial(root: string, trial: Trial, planner: AgentSetting): void {
-  editQueueJson(root, (raw) => {
-    raw.trial = trial;
-    raw.planner = planner;
-  });
-}
 
 /**
  * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`): the parent's epic (none for a lone

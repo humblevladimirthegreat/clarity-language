@@ -13,7 +13,7 @@ import { dirname, join, relative } from "node:path";
 
 import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
-import { type AgentSetting, DEFAULT_CHECKER, DEFAULT_PLANNER, type PhaseCost, PLAN_ID, type StepCost, type Trial, type TrialResult } from "./run-queue-state.ts";
+import { type AgentSetting, DEFAULT_CHECKER, DEFAULT_PLANNER, type PhaseCost, PLAN_ID, type StepCost } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "merging", "done"];
@@ -55,6 +55,8 @@ export type StoryState = {
   rest?: boolean;
   /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
   trimmed?: boolean;
+  /** Set when the planner called the story small and its plan is one phase with no carryover: it runs with no plan budget check. */
+  small?: boolean;
   costs?: PhaseCost[];
   /** Every step's usage, in the order the steps ran. */
   spent?: StepCost[];
@@ -62,8 +64,6 @@ export type StoryState = {
   sessions?: string[];
   /** Why the runner stopped on this story; cleared by `--resume`. */
   stop?: { reason: string; at: string };
-  /** The planner trial's outcome when the story was planned as one; `queue.json` keeps only the trial's settings. */
-  trial?: TrialResult;
   /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
   refill?: { at: string; written: number; auto: number };
 };
@@ -72,11 +72,10 @@ export type StoryState = {
 export type QueueSettings = {
   /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
   planner: AgentSetting;
-  /** The plan checker's model and effort; `DEFAULT_CHECKER` when the file leaves it out. */
+  /** The model and effort of the run merger and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` when the file leaves it out. */
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost. */
   phasePrice: number;
-  trial?: Trial;
 };
 
 /**
@@ -237,6 +236,8 @@ export function validateQueueSettings(value: unknown): QueueSettings {
   for (const key of ["planner", "checker"] as const) if (!s[key].model || !s[key].effort) fail(`\`${key}\` needs \`model\` and \`effort\``);
   if (!(s.phasePrice > 0)) fail("`phasePrice` must be a positive number");
   if ("ceiling" in s) fail("`ceiling` is not read: give the run `--ceiling PERCENT` or `--plans N` instead");
+  // A file written while the runner held planner trials: the setting is dropped, as the plan checker that judged them is gone.
+  delete (s as { trial?: unknown }).trial;
   return s;
 }
 

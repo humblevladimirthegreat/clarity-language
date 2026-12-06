@@ -71,7 +71,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     a.ask.mode === "plan"
       ? `Plan story \`${a.story.id}\` as the runner's planner: read the story and its spec below, write \`${plan}\` and commit it alone.`
       : a.ask.mode === "revise"
-        ? `Revise your plan \`${plan}\` for story \`${a.story.id}\`, as the plan checker asks, and commit the change alone. The checker's issues:\n${issueList(a.ask.issues)}`
+        ? `Revise your plan \`${plan}\` for story \`${a.story.id}\`, which the queue's plan check, a script (\`npm run -s plan-check -- ${plan}\`), found issues in, and commit the change alone. The issues:\n${issueList(a.ask.issues)}`
         : `Trim your plan \`${plan}\` for story \`${a.story.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover story. Commit the change alone. Why:\n${issueList(a.ask.issues)}`;
   return [
     task,
@@ -82,31 +82,8 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     `What does not fit the budget comes back as a carryover story: \`"carryover": { "id": "<the new story's id, a plan file name>", "part": "<what is left of story \`${a.story.id}\`>" }\`, which the runner writes as a story file; \`null\` when the plan covers the whole story.`,
     blockedLine(a.story),
     a.previous ? `The story before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No story ran before this one.",
-    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": … }\` or the \`blocked\` result above.`,
-  ].join("\n\n");
-}
-
-export type CheckPromptArgs = {
-  story: PromptStory;
-  maxPhases: number;
-  unitCap: number;
-  cwd: string;
-  result: string;
-  /** Two plans to compare (a planner trial), or one to check. */
-  plans: [string] | [string, string];
-};
-
-export function checkPrompt(a: CheckPromptArgs): string {
-  const what =
-    a.plans.length === 2
-      ? `Compare two plans for story \`${a.story.id}\`, written from the same commit by two planners, each already passed by its own plan check: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run.`
-      : `Check the plan \`${a.plans[0]}\` for story \`${a.story.id}\`.`;
-  return [
-    what,
-    `Worktree: \`${a.cwd}\`. ${storyLine(a.story)} What the plan leaves out must be in its carryover story.`,
-    `The plan may have at most ${a.maxPhases} phases.`,
-    unitCapLine(a.unitCap),
-    `Write your result to \`${a.result}\` as your last act.`,
+    `A small story, one whose whole spec is a single phase of units with no order between them, gets a one-phase plan and \`"small": true\` in the result: the runner then starts that phase at once, with no plan budget check.`,
+    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": …, "small": true | false }\` or the \`blocked\` result above.`,
   ].join("\n\n");
 }
 

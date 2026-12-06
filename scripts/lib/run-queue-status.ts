@@ -1,6 +1,6 @@
 // What `npm run run-queue -- --status` prints before the lock's line (docs/meta/procedures/queues.md): the product
 // backlog by top-level item in priority order, each open story's status, phase, stop and blocks, a standing epic's
-// refill state, the planner and trial, and the optimization ledger's open opportunities.
+// refill state, the planner, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
 import { epicPriority, firstCommit, readiness, readStoryState, type Backlog, type Story } from "./backlog.ts";
@@ -74,19 +74,6 @@ function storyLine(backlog: Backlog, story: Story): string {
   return `  ${story.id}: ${story.status}${phase}${stop}; ${r.ready ? "ready" : `blocked ${r.blocks.join("; ")}`}`;
 }
 
-/** The trial's note on the planner line: its winner, the stories tried so far when it runs on every story, or pending. */
-function trialNote(backlog: Backlog): string {
-  const t = backlog.settings?.trial;
-  if (!t) return "";
-  if (t.status === "done") return `, trial won by ${t.winner}`;
-  if (!t.every) return ", trial pending";
-  const tried = backlog.stories.flatMap((s) => {
-    const r = readStoryState(backlog.root, s.id).trial;
-    return r ? [`${s.id}: ${r.winner}`] : [];
-  });
-  return `, trial on every story (${tried.join(", ") || "none yet"})`;
-}
-
 /** What `--status` prints before the lock's line: each top-level item and its open stories, the planner, and the open opportunities. */
 export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
   const out: string[] = [];
@@ -101,6 +88,6 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
     for (const s of item.stories) out.push(storyLine(backlog, s));
   }
   const planner = backlog.settings?.planner;
-  out.push(planner ? `planner ${planner.model}/${planner.effort}${trialNote(backlog)}` : "planner: no queue.json");
+  out.push(planner ? `planner ${planner.model}/${planner.effort}` : "planner: no queue.json");
   return [...out, ...opportunitySummary(ledgerFile)];
 }

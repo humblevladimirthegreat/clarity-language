@@ -2,8 +2,8 @@
  * The scripted plan check of `npm run run-queue` (docs/meta/procedures/queues.md#the-plan-check): what a plan must
  * hold before its first phase starts, checked with no model. Every phase's units have a paragraph, an agent line with
  * `model` and effort and a **May edit** line; no two units of one wave share a file; and each same-page link and
- * each proposal cite resolves. A repo path the plan names that is neither in the worktree nor one a unit may edit
- * is a note, not an issue.
+ * each cite of the plan's epic or story resolves. A repo path the plan names that is neither in the worktree nor one
+ * a unit may edit is a note, not an issue.
  *
  * Usage: npm run -s plan-check -- PLAN   (prints each issue and note, or `ok`; exits 1 on an issue)
  */
@@ -28,7 +28,7 @@ function covers(mayEdit: string, path: string): boolean {
 
 /**
  * The repo paths `text` names in backticks that are not under `root` and that no unit may edit (a file a unit
- * creates is on its **May edit** line). Proposals and plans are left out: they move between folders, and a plan
+ * creates is on its **May edit** line). Backlog files and plans are left out: they move between folders, and a plan
  * names them by file name.
  */
 export function missingPaths(text: string, units: readonly PlanUnit[], root: string): string[] {
