@@ -84,6 +84,8 @@ export type StoryState = {
    * phase (`drift`); `at` is when it was held (an ISO date).
    */
   held?: { by: string; paths: string[]; why: "footprint" | "overlaps" | "drift"; at: string };
+  /** The story's own runner log lines from a cloud run, the last 200, so the landing can show them. */
+  cloudLog?: string[];
 };
 
 /**

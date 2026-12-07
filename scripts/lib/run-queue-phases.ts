@@ -75,6 +75,14 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     tr.deps.log(`run-queue: ${story.id} phase ${phase.name} ${outcome}`);
     driftCheck(tr, story);
     if (outcome === "DONE") addFinished(story, phase.name);
+    // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
+    // loses at most one phase and its successor resumes where this one left off: `save` commits nothing.
+    const pushPhase = async (): Promise<void> => {
+      if (tr.single === null) return;
+      tr.save(story);
+      await tr.commitStory(story, `phase ${phase.name} ${outcome}`);
+      tr.pushRun(story);
+    };
     const now = planText(cwd, story.id);
     const next = now === null ? [] : planPhases(now);
     // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
@@ -85,14 +93,19 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     tr.deps.log(`run-queue: ${remainingLine(tr.after(story), story.id, left, plansLimitNote(tr, story))}`);
     if (outcome === "PARTIAL") {
       partial = true;
+      await pushPhase();
       continue;
     }
     story.rest = false;
-    if (now === null) continue;
+    if (now === null) {
+      await pushPhase();
+      continue;
+    }
     const following = nextPhase(next, finished, phase.name);
     if (!following) return tr.stop(story, `phase ${phase.name} was the last, but the plan was not consolidated away`);
     story.phase = following.name;
     tr.save(story);
+    await pushPhase();
   }
 }
 
@@ -185,6 +198,20 @@ export async function mergePrep(tr: QueueRun, story: StoryRun): Promise<void> {
   if (story.spec.kind === REFILL_KIND) await audit(tr, story, cwd);
   const retroExit = await retro(tr, story, cwd);
   await optimize(tr, story, cwd, retroExit);
+}
+
+/**
+ * The end of a cloud run at `merging` (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
+ * `mergePrep`, whose transcripts are only in the cloud, then the state file committed and the branch pushed, retried.
+ * The rebase, the verify and the merge are the landing's.
+ */
+export async function cloudFinish(tr: QueueRun, story: StoryRun): Promise<void> {
+  await mergePrep(tr, story);
+  // Logged before the save, so the state file's `cloudLog` ends with it.
+  tr.deps.log(`run-queue: ${story.id} reached merging in the cloud; the landing merges it`);
+  tr.save(story);
+  await tr.commitStory(story, "merging: the retro and the optimize are recorded");
+  tr.pushRun(story, true);
 }
 
 /**
@@ -289,9 +316,10 @@ export async function rebaseOntoMain(tr: QueueRun, story: StoryRun, cwd: string,
  * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
  * partial phase's rest, whose unit worktrees may still branch from the old commits. No verify follows: the next
  * conductor's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
+ * A cloud run never rebases here: it never rewrites the branch it pushed, and the landing's rebase takes main in.
  */
 async function rebaseBeforePhase(tr: QueueRun, story: StoryRun, cwd: string, phase: string): Promise<void> {
-  if (story.rest || !mainMoved(tr, story)) return;
+  if (tr.single !== null || story.rest || !mainMoved(tr, story)) return;
   const dirty = tr.deps.git(cwd, "status", "--porcelain", "--untracked-files=no").out.trim();
   if (dirty) {
     tr.deps.log(`run-queue: ${story.id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);

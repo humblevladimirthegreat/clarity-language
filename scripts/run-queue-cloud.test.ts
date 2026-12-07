@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+import { writeStory, writeStoryState } from "./lib/backlog.ts";
+import { newPlanFile } from "./lib/plan-paths.ts";
+import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES, QueueRun } from "./run-queue.ts";
+import { planWith, storyOf, world, type World } from "./lib/run-queue-world.ts";
+
+describe("run-queue single story", () => {
+  /** The main checkout's commits, by message, and its pushes, as `push <branch>`, in order. */
+  const trail = (w: World): string[] => w.mainGit.filter((a) => a[0] === "commit" || a[0] === "push").map((a) => (a[0] === "push" ? `push ${a[2]}` : a[2]!));
+  const pushes = (w: World): string[][] => w.mainGit.filter((a) => a[0] === "push");
+
+  /** Story `id` set at `running`, phase P2 of a two-phase plan whose P1 it finished, with `state` added. */
+  const runningAtP2 = (w: World, id: string, state: Record<string, unknown> = {}): void => {
+    const file = newPlanFile(join(w.root, "wt", id), id);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, planWith(2).replace(/^- \*\*P1,.*\n/m, ""));
+    writeStory(w.root, storyOf(id, { status: "running" }));
+    writeStoryState(w.root, id, { phases: ["P1", "P2"], phase: "P2", rest: false, finished: ["P1"], ...state });
+  };
+
+  it("runs a todo story to merging, pushing after the plan, each phase and the end, with the retro and the optimize and no merge", async () => {
+    const w = world(["alpha"]);
+    const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
+    assert.equal(exit, 0);
+    assert.equal(w.story("alpha").status, "merging");
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.deepEqual(trail(w), [
+      "alpha: planned: 2 phase(s)",
+      "push run/alpha",
+      "alpha: running",
+      "alpha: phase P1 DONE",
+      "push run/alpha",
+      "alpha: phase P2 DONE",
+      "push run/alpha",
+      "alpha: merging",
+      "alpha: merging: the retro and the optimize are recorded",
+      "push run/alpha",
+    ]);
+    assert.ok(w.agents.some((a) => a.role === "retro"));
+    assert.ok(w.detached.some((d) => d.includes("optimize -- --in-place alpha")));
+    assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
+    assert.deepEqual(w.merges, []);
+    assert.ok(w.story("alpha").spent!.some((e) => e.step === "retro"));
+  });
+
+  it("commits and pushes the state file when a stop ends the run after a phase, and exits 3", async () => {
+    const w = world(["alpha"]);
+    w.stopAfterPhase = 1;
+    const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
+    assert.equal(exit, 3);
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "running");
+    assert.match(alpha.stop!.reason, /^stopped on request, before phase P2/);
+    assert.deepEqual(trail(w).slice(-2), ["alpha: stopped: stopped on request, before phase P2", "push run/alpha"]);
+  });
+
+  it("exits 3 when the story parks", async () => {
+    const w = world(["alpha", "beta"]);
+    writeStory(w.root, storyOf("alpha", { after: ["beta"] }));
+    const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
+    assert.equal(exit, 3);
+    assert.equal(w.story("alpha").stop!.parked, true);
+    assert.deepEqual(w.phases, []);
+    assert.equal(trail(w).at(-1), "push run/alpha");
+  });
+
+  it("resumes a story its state file holds running at P2 there, with no plan", async () => {
+    const w = world(["alpha"]);
+    runningAtP2(w, "alpha");
+    const exit = await new QueueRun(w.deps, { resume: true, single: "alpha" }).run();
+    assert.equal(exit, 0);
+    assert.deepEqual(w.phases, ["alpha:P2"]);
+    assert.ok(!w.agents.some((a) => a.role === "planner"));
+    assert.equal(w.story("alpha").status, "merging");
+  });
+
+  it("runs only its story, passing over another ready story", async () => {
+    const w = world(["alpha", "beta"]);
+    const exit = await new QueueRun(w.deps, { resume: false, single: "beta" }).run();
+    assert.equal(exit, 0);
+    assert.deepEqual(w.phases, ["beta:P1", "beta:P2"]);
+    assert.equal(w.story("alpha").status, "todo");
+    assert.ok(pushes(w).every((a) => a[2] === "run/beta"));
+  });
+
+  it("copies the story's log lines into its cloudLog, keeping only the last 200", async () => {
+    const w = world(["alpha"]);
+    const old = Array.from({ length: 300 }, (_, i) => `old ${i}`);
+    runningAtP2(w, "alpha", { cloudLog: old });
+    await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
+    const log = w.story("alpha").cloudLog!;
+    assert.equal(log.length, CLOUD_LOG_LINES);
+    assert.equal(log.at(-1), "run-queue: alpha reached merging in the cloud; the landing merges it");
+    assert.ok(log.includes("run-queue: alpha phase P2 DONE"));
+    // The settings line came before the story was taken up.
+    assert.ok(w.lines[0]!.startsWith("run-queue: limits:"));
+    assert.ok(!log.includes(w.lines[0]!));
+    const kept = log.filter((l) => l.startsWith("old "));
+    assert.equal(kept.at(-1), "old 299");
+    assert.ok(!log.includes("old 0"));
+  });
+
+  it("retries a failed push at the end and exits 1 when it still fails", async () => {
+    const w = world(["alpha"]);
+    w.gitHook = (_cwd, args) => (args[0] === "push" ? { ok: false, out: "fatal: unable to access origin\nmore" } : null);
+    const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
+    assert.equal(exit, 1);
+    assert.equal(w.story("alpha").status, "merging");
+    assert.deepEqual(w.pauses.filter((ms) => ms === PUSH_PAUSE_MS).length, PUSH_RETRIES);
+    assert.ok(w.lines.includes("run-queue: push failed: fatal: unable to access origin"));
+  });
+});
