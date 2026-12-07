@@ -7,18 +7,16 @@
       "step": "planning",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "rebase after the hold",
+      "points": 0
+    },
+    {
+      "step": "plan check",
+      "points": 0
     }
   ],
-  "held": {
-    "by": "ageben-spec",
-    "paths": [
-      "src/parse/",
-      "docs/grammar/",
-      "docs/grammar/intermediate/role-parts.md"
-    ],
-    "why": "overlaps",
-    "at": "2026-12-07"
-  },
   "phases": [
     "P1"
   ],
