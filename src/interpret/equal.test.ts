@@ -337,7 +337,7 @@ describe("diffCanonical: the frames missing, extra and changed", () => {
   });
 
   it("an unsettled pair in two text orders is reported as compareCanonical reports it", () => {
-    const glossIndex = fullGlossIndex(tables);
+    const glossIndex = bareGlossIndex(tables);
     // As in the sameReadings case above: the reader's `order` entry moves to `unordered`.
     const unsettled = (gloss: string): CanonicalReadings => {
       const readings = readText(glossToAgeben(gloss, tables, glossIndex), tables);

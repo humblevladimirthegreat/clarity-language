@@ -4,9 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { createClassifyTables } from "../parse/classify.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
+import { loadDefaultTables } from "../parse/index.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { FRAME_KEYS, type FrameFamily } from "../parse/scope.js";
 import type { Match } from "./ask.js";
@@ -17,12 +16,8 @@ import { commitment, NO_ROW, plain, STANDING, standingOf, standingRow, type Step
 import type { Frame, Reading } from "./types.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
-const index = fullGlossIndex(tables);
+const tables = loadDefaultTables();
+const index = bareGlossIndex(tables);
 
 /** Each reading of one turn with its frame path, outermost reading first. */
 function read(text: string): { reading: Reading; path: FramePath }[] {
