@@ -131,6 +131,9 @@ describe("engine-diff records", () => {
     assert.equal(planOnly([]), true);
     assert.equal(planOnly(["tmp/scratch/a.mjs", "docs/backlog/b.md"]), true);
     assert.equal(planOnly(["docs/plansx/a.md"]), false);
+    assert.equal(planOnly(["TODO.md", ".claude/agents/worker.md", "docs/meta/solver.md"]), true);
+    assert.equal(planOnly(["TODO.md.bak"]), false);
+    assert.equal(planOnly(["docs/grammar/clause.md"]), false);
   });
 
   it("names the tree in a saved record only when every kind it holds ran on it", () => {
@@ -148,14 +151,15 @@ describe("engine-diff records", () => {
   });
 
   it("keys a tree by its entries outside the plan-only folders", () => {
-    const tree = (backlog: string, src: string) => (dir: string): string[] | null =>
+    const tree = (backlog: string, src: string, todo = "o1") => (dir: string): string[] | null =>
       ({
-        "": ["040000 tree d1\tdocs", `040000 tree ${src}\tsrc`, "040000 tree t1\ttmp"],
+        "": ["040000 tree d1\tdocs", `040000 tree ${src}\tsrc`, "040000 tree t1\ttmp", `100644 blob ${todo}\tTODO.md`],
         "docs/": [`040000 tree ${backlog}\tbacklog`, "040000 tree g1\tgrammar", "040000 tree p1\tplans"],
       })[dir] ?? null;
     const key = inputsKey(tree("b1", "s1"));
     assert.match(key ?? "", /^[0-9a-f]{40}$/);
     assert.equal(inputsKey(tree("b2", "s1")), key, "a backlog change keeps the key");
+    assert.equal(inputsKey(tree("b1", "s1", "o2")), key, "a TODO.md change keeps the key");
     assert.notEqual(inputsKey(tree("b1", "s2")), key, "a src change moves it");
     assert.equal(inputsKey(() => null), null);
   });

@@ -32,14 +32,19 @@ export type SavedRecords = {
 export type TreeState = { head: string; clean: boolean; inputs?: string };
 
 /**
- * The paths the engines never read, so a change only there keeps a record valid. An allow-list:
- * a path under any other folder, a new one included, re-records (it fails closed).
+ * The paths the engines never read, so a change only there keeps a record valid: folders end in `/`, a
+ * file is named whole. An allow-list: a path under any other folder, a new one included, re-records (it
+ * fails closed).
  */
-export const PLAN_ONLY_PATHS = ["docs/plans/", "docs/backlog/", "tmp/"] as const;
+export const PLAN_ONLY_PATHS = ["docs/plans/", "docs/backlog/", "docs/meta/", ".claude/", "tmp/", "TODO.md"] as const;
 
-/** Whether every path lies under one of `PLAN_ONLY_PATHS` (an empty list does). */
+/** Whether `path` is one of `PLAN_ONLY_PATHS` or lies under one of its folders. */
+const planOnlyPath = (path: string): boolean =>
+  PLAN_ONLY_PATHS.some((entry) => (entry.endsWith("/") ? path.startsWith(entry) : path === entry));
+
+/** Whether every path is plan-only (`planOnlyPath`); an empty list is. */
 export function planOnly(paths: readonly string[]): boolean {
-  return paths.every((path) => PLAN_ONLY_PATHS.some((prefix) => path.startsWith(prefix)));
+  return paths.every(planOnlyPath);
 }
 
 /**
@@ -57,7 +62,7 @@ export function inputsKey(lsTree: (dir: string) => string[] | null): string | nu
     for (const line of lines) {
       const tab = line.indexOf("\t");
       const path = dir + line.slice(tab + 1);
-      if (skipped.includes(`${path}/`)) continue;
+      if (skipped.includes(`${path}/`) || skipped.includes(path)) continue;
       if (!skipped.some((prefix) => prefix.startsWith(`${path}/`))) entries.push(`${line.slice(0, tab)}\t${path}`);
       else if (!walk(`${path}/`)) return false;
     }

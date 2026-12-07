@@ -27,7 +27,7 @@
  * on any difference.
  *
  * The record names the HEAD it ran on (`head`), whether the tree had no tracked change outside
- * `PLAN_ONLY_PATHS` of engine-diff-record.ts (the plans, the backlog, tmp/), which the engines never read
+ * `PLAN_ONLY_PATHS` of engine-diff-record.ts (the plans, the backlog, docs/meta/, .claude/, tmp/, TODO.md), which the engines never read
  * (`clean`), and HEAD's engine-inputs key (`inputs`, `inputsKey`: a hash of HEAD's tree without those
  * folders). Each save of a clean tree also files a copy under its key in the clone's shared store,
  * `engine-diff/` in the common git directory, which keeps the newest SHARED_KEEP. `--save --reuse` keeps
