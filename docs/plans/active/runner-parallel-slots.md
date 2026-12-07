@@ -1,6 +1,6 @@
 # Parallel story slots
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-07: P1 under way.
 **Story:** `runner-parallel-slots.md`
 **Related:** [queues.md](../../meta/procedures/queues.md), [backlog.md § Story state files](../../meta/procedures/backlog.md#story-state-files), [planning.md § The unit cap](../../meta/procedures/planning.md#the-unit-cap), [code-layout.md § Limits](../../meta/code-layout.md#limits)
 
