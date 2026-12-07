@@ -1524,6 +1524,10 @@
     "hash": "35a3205079ff",
     "reads": []
   },
+  "src/interpret/evaluate.test.ts": {
+    "hash": "7e85a7a6227d",
+    "reads": []
+  },
   "src/interpret/evidence.test.ts": {
     "hash": "924d43ecbef7",
     "reads": []
