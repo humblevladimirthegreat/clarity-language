@@ -1,7 +1,9 @@
 {
   "sessions": [
     "a2c12630-0c09-4e5f-a2e8-ac7f0bfda4fc",
-    "cfdad923-903b-4184-884d-6dc3f9649e25"
+    "cfdad923-903b-4184-884d-6dc3f9649e25",
+    "ea95bc8e-8929-4c53-8a98-739bbad07f5d",
+    "ce4b8109-8778-40f3-8074-2c8b77386871"
   ],
   "spent": [
     {
@@ -19,6 +21,18 @@
     {
       "step": "rebase before phase P2",
       "points": 0
+    },
+    {
+      "step": "phase P2",
+      "points": 0
+    },
+    {
+      "step": "rebase before phase P3",
+      "points": 0
+    },
+    {
+      "step": "phase P3",
+      "points": 0
     }
   ],
   "phases": [
@@ -26,13 +40,23 @@
     "P2",
     "P3"
   ],
-  "phase": "P2",
+  "phase": "P3",
   "rest": false,
   "costs": [
     {
       "phase": "P1",
       "units": 4,
       "delta": 1
+    },
+    {
+      "phase": "P2",
+      "units": 3,
+      "delta": 0
+    },
+    {
+      "phase": "P3",
+      "units": 2,
+      "delta": 0
     }
   ]
 }
