@@ -31,3 +31,5 @@ export { KIND_ROWS, NOT_STATED, notStated, statementKind } from "./kinds.js";
 export type { KindInput, KindRow, NotStatedRow, StatementKind } from "./kinds.js";
 export { WITHDRAWALS, inForce, inForceReport } from "./in-force.js";
 export type { InForceOptions, InForceReport, Withdrawal, WithdrawalForm, WithdrawalRow } from "./in-force.js";
+export { ACTION_PARTS, readActions } from "./actions.js";
+export type { ActionCall, ActionEntry, ActionGap, ActionGive, ActionNeed, ActionPart, ActionPartRow, ActionRecord, ActionRole, ActionTag, ActionYield, RolePlace } from "./actions.js";

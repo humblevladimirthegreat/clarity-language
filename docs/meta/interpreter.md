@@ -656,6 +656,8 @@ A verb handler's behaviour is described in Ageben, so a tool can read what an ac
 
 Talk is described under Ageben's *tell* (`tell.*`), the talk handler's root. A part the grammar cannot say yet is left out, never invented.
 
+The reader is `src/interpret/actions.ts`: `readActions(text, tables)` parses a description file (the tables as `readText` takes them, so the module stays browser-safe) and returns one `ActionRecord` per verb: its `name` (from the label), the call's `verb` root, `roles` (each role's place, its tag, and the kind it takes, from the tag link's `tagged` term or a pronoun's tag), and the `calls`, `needs` (the condition, with `when` for an *if* need), `gives` (the result and the act) and `yields` (the question and its blanks) as readings. A part the convention does not cover comes back in `gaps`, named, never guessed. `ACTION_PARTS` is the convention table, each row with its anchors.
+
 ## The host
 
 The contract is `Host<E>` in `src/interpret/host.ts`; `ask.ts` re-exports it, and no consumer defines a second one. `E` is the host's entity. Every member is optional: a host with none is a pure reader's client.

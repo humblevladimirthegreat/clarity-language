@@ -90,7 +90,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `site-redirects.md` | Public URL remaps. |
 | `agents-md.md` | What belongs in this file. |
 | `wizard-game.md` | Wizard sandbox engine (`src/game/`): what it reads from the docs, writing game content as morph gloss, and its checks. |
-| `interpreter.md` | Interpreter (`src/interpret/`): reading terms, frame families, family profiles, boundaries, discourse slots, classification table, pair table, reader rules, matcher rules, host contract, the loop and its pass-through list, which tools read readings and which the parse. |
+| `interpreter.md` | Interpreter (`src/interpret/`): reading terms, frame families, family profiles, boundaries, discourse slots, classification table, pair table, reader rules, matcher rules, standing, statement kinds, evidence and labels, in force, action descriptions, host contract, the loop and its pass-through list, which tools read readings and which the parse. |
 | `solver.md` | Solver (`src/interpret/solve.ts`, `translate.ts`): encoding, translation table, jobs and options, what stands, CLI. |
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, round trip, all-gaps report, variants, realizer gaps; `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |
 | `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds, the families with rows, statuses, cites and verdicts, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `engine-diff`), and how a change to a family with rows is made. |
