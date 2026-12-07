@@ -16,6 +16,8 @@ export type HelperInput = { english: string; analysis: Analysis };
 export type HelperPromptOptions = {
   /** Doc examples to show (default 6; 0 for none). */
   examples?: number;
+  /** The section-rules section: each linked section's agent summary and form lines (default on; off gives the prompt without it). */
+  summaries?: boolean;
 };
 
 /** Leads are guesses, so a doc example sharing one counts for less. */
@@ -39,6 +41,8 @@ const BLOCK_TAUGHT_WEIGHT = 0.1;
  * rather than characters per self-contained sentence (english-helper.md, decisions).
  */
 export const PARADIGM_CAP = 6000;
+/** Characters of summary and form lines the section-rules section may hold, the sibling of {@link PARADIGM_CAP}. */
+export const SUMMARY_CAP = 6000;
 
 /** Every root stem a suggestion builds on (`root:`), and every grammar-row word it spells (`word:`). */
 function suggestionFeatures(s: Suggestion): [string, number][] {
@@ -168,6 +172,32 @@ function closedForms(inputs: readonly HelperInput[], data: HelperData): { lines:
     .map((b) => ({ ...b, rows: b.rows.filter((r) => !r.band || BANDS.indexOf(r.band) <= max) }))
     .filter((b) => b.rows.length);
   return { lines: paradigmLines(blocks, links, "sheet", "lean", PARADIGM_CAP, "nearest"), blocks };
+}
+
+/**
+ * The section-rules lines: for each section the analysis links that has an agent summary, in
+ * {@link promptLinks} order, its anchor and summary, then its row blocks' `form` and `family` lines
+ * indented. A section reached by two of its ids is shown once; a section that does not fit under
+ * {@link SUMMARY_CAP} is left out and the later ones still tried, as the closed forms do.
+ */
+export function summaryLines(inputs: readonly HelperInput[], data: HelperData): string[] {
+  if (!data.summaries?.size) return [];
+  const canonical = data.canonical ?? new Map<string, string>();
+  const out: string[] = [];
+  const shown = new Set<string>();
+  let used = 0;
+  for (const link of promptLinks(inputs)) {
+    const anchor = canonical.get(link) ?? link;
+    const entry = data.summaries.get(link) ?? data.summaries.get(anchor);
+    if (!entry || shown.has(anchor)) continue;
+    shown.add(anchor);
+    const lines = [`- \`${anchor}\`: ${entry.summary}`, ...entry.forms.map((form) => `  ${form}`)];
+    const size = lines.reduce((n, line) => n + line.length + 1, 0);
+    if (used + size > SUMMARY_CAP) continue;
+    used += size;
+    out.push(...lines);
+  }
+  return out;
 }
 
 type Indexed = { pair: ExamplePair; words: Set<string>; english: string[]; constructions: Set<string> };
@@ -406,6 +436,18 @@ export function buildHelperPrompt(
     );
   }
 
+  const rules = options.summaries === false ? [] : summaryLines(inputs, data);
+  if (rules.length > 0) {
+    out.push(
+      "",
+      "## Section rules",
+      "",
+      "The rules of the grammar sections the analysis points at, one line each: the section, then its summary. Indented under it are the `form` and `family` lines of its grammar rows, where it has them.",
+      "",
+      ...rules,
+    );
+  }
+
   out.push("", "## Analysis", "");
   out.push(
     "Each slot is an English word: its word class, then one line per suggestion. A root line starts with its tier: `root` (a lexicon sense), `compound` (a dictionary compound), `overlay`, or a lead that may not fit: `alias` (a search word, not a sense), `synonym` / `broader` (WordNet: same meaning, or a kind of), `route` (built from a pattern the docs teach), `live` (a compound built on the spot). Lines under `N jobs [pick one]` are alternatives: pick by meaning. A `gap` has no suggestion.",
@@ -452,7 +494,10 @@ export function promptForEnglish(
   context: PromptContext,
   options: HelperPromptOptions & AnalyzeOptions = {},
 ): string {
-  const { examples, ...analyze } = options;
+  const { examples, summaries, ...analyze } = options;
   const inputs = texts.map((english) => ({ english, analysis: analyzeEnglish(data, english, analyze) }));
-  return buildHelperPrompt(inputs, data, context, examples === undefined ? {} : { examples });
+  return buildHelperPrompt(inputs, data, context, {
+    ...(examples === undefined ? {} : { examples }),
+    ...(summaries === undefined ? {} : { summaries }),
+  });
 }

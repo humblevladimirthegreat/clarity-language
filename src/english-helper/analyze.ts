@@ -25,6 +25,8 @@ export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synony
 export type Tier = (typeof TIERS)[number];
 
 export type SectionInfo = { title: string; band?: Band };
+/** A section's agent summary, and the `form` and `family` lines of its row blocks (src/lint/section-rules.ts). */
+export type SectionSummary = { summary: string; forms: readonly string[] };
 
 export type HelperData = {
   lexicon: LexiconIndex;
@@ -45,6 +47,8 @@ export type HelperData = {
   canonical?: ReadonlyMap<string, string>;
   /** Page → its sections as `[slug, first line, end line]` (1-based, end exclusive): which sections enclose a doc example. */
   sectionLines?: ReadonlyMap<string, readonly (readonly [string, number, number])[]>;
+  /** `page.md#id` → its section's summary and form lines, for each id of a heading with a summary: the prompt's section rules. */
+  summaries?: ReadonlyMap<string, SectionSummary>;
 };
 
 export type RootSuggestion = LexiconSuggestion & {

@@ -41,8 +41,9 @@ describe("prompt coverage", () => {
     const abstract = concrete.slice(0, -1) + "m";
     assert.ok(!shows.words.has(abstract));
     assert.equal(coverWord(ordinary(abstract), shows), "pattern");
-    const speaker = `b${CLOSED.microphone}n`;
-    assert.ok(!shows.words.has(speaker));
-    assert.equal(coverWord(ordinary(speaker), shows), "missing");
+    // The listener row, not the speaker's: the section rules show `zuwen` (how-you-feel.md#feeling-label), so the speaker row is shown.
+    const listener = `b${CLOSED.headphones}n`;
+    assert.ok(!shows.words.has(listener) && !shows.roots.has(CLOSED.headphones));
+    assert.equal(coverWord(ordinary(listener), shows), "missing");
   });
 });

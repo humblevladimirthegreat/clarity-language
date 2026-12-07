@@ -8,7 +8,7 @@ import type { EnglishEntry } from "../find/english.js";
 import { parseCompoundCsv, parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { classifyAll, type ClassifyTables } from "../parse/classify.js";
 import { parseWords } from "../parse/word.js";
-import type { HelperData, SectionInfo } from "./analyze.js";
+import type { HelperData, SectionInfo, SectionSummary } from "./analyze.js";
 import type { GrammarJob } from "./cues.js";
 import { buildLexiconIndex } from "./lexicon.js";
 import type { ParadigmBlock } from "./paradigms.js";
@@ -28,6 +28,7 @@ export type {
   RoleSuggestion,
   RootSuggestion,
   SectionInfo,
+  SectionSummary,
   Slot,
   Suggestion,
   Tier,
@@ -49,6 +50,8 @@ export type HelperPayload = {
   canonical: [string, string][];
   /** Each page's sections as `[slug, first line, end line]` (load.ts `loadSectionLines`). */
   sectionLines?: [string, [string, number, number][]][];
+  /** `page.md#id` → its section's summary and form lines (load.ts `loadSectionSummaries`). */
+  summaries?: [string, SectionSummary][];
   wordnet?: WordnetIndex;
 };
 
@@ -75,6 +78,7 @@ export function createHelperData(payload: HelperPayload, csv: LexiconCsvText, ta
     paradigms: payload.paradigms,
     canonical: new Map(payload.canonical),
     ...(payload.sectionLines ? { sectionLines: new Map(payload.sectionLines) } : {}),
+    ...(payload.summaries ? { summaries: new Map(payload.summaries) } : {}),
     ...(payload.wordnet ? { wordnet: payload.wordnet } : {}),
     compoundParts: new Map(compounds.map((r) => [`${r.left}+${r.right}`, r])),
     wordParses: wordParsesWith(tables),

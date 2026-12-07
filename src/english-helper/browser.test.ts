@@ -26,6 +26,13 @@ describe("English helper in the browser", () => {
     for (const text of SENTENCES) assert.deepEqual(analyzeEnglish(page, text), analyzeEnglish(node, text), text);
   });
 
+  it("carries each section's summary and form lines under every id of its heading", () => {
+    assert.deepEqual(page.summaries, node.summaries);
+    const compounds = page.summaries?.get("roles.md#role-compounds");
+    assert.ok(compounds?.summary && compounds.forms.every((line) => /^(?:form|family) /.test(line)));
+    assert.deepEqual(page.summaries?.get("roles.md#agent-place-patient-recipient"), compounds);
+  });
+
   it("gives every chip a known section link, and a form to copy for spelled words", () => {
     for (const text of SENTENCES) {
       for (const slot of analyzeEnglish(page, text).clauses.flatMap((c) => c.slots)) {

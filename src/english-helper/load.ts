@@ -8,11 +8,12 @@ import { join, relative } from "node:path";
 
 import { loadGrammarEntries } from "../find/entries-cache.js";
 import { pageSections } from "../lint/learning-order.js";
+import { sectionRules } from "../lint/section-rules.js";
 import { listMarkdown } from "../markdown-files.js";
 import { loadDefaultTables, parse } from "../parse/index.js";
 import { cheatSheetParadigms, coversPage } from "../page-contracts.js";
 import { dataPath, REPO_ROOT } from "../repo-paths.js";
-import type { HelperData, SectionInfo } from "./analyze.js";
+import type { HelperData, SectionInfo, SectionSummary } from "./analyze.js";
 import { createHelperData, wordParsesWith, type HelperPayload } from "./browser.js";
 import { buildCueIndex, grammarPath, teachingEntry } from "./cues.js";
 import { parseParadigmBlocks, type ParadigmBlock } from "./paradigms.js";
@@ -33,6 +34,23 @@ export function loadSections(): Map<string, SectionInfo> {
     const page = grammarPath(relative(REPO_ROOT, file));
     const { anchors } = pageSections(page, readFileSync(file, "utf8"));
     for (const [id, section] of anchors) out.set(`${page}#${id}`, { title: section.title, ...(section.band ? { band: section.band } : {}) });
+  }
+  return out;
+}
+
+/**
+ * `page.md#id` → the section's agent summary and its row blocks' `form` and `family` lines, for each id of each
+ * heading with a summary on the grammar pages (src/lint/section-rules.ts `sectionRules`). A line two of a section's
+ * blocks share is kept once.
+ */
+export function loadSectionSummaries(): Map<string, SectionSummary> {
+  const out = new Map<string, SectionSummary>();
+  for (const file of grammarFiles()) {
+    const page = grammarPath(relative(REPO_ROOT, file));
+    for (const rule of sectionRules(readFileSync(file, "utf8"))) {
+      const entry: SectionSummary = { summary: rule.summary, forms: [...new Set(rule.blockLines)] };
+      for (const id of rule.ids) out.set(`${page}#${id}`, entry);
+    }
   }
   return out;
 }
@@ -115,6 +133,7 @@ export function helperPayload(): HelperPayload {
     // Only the ids that land in another section's slug; any other link is already canonical.
     canonical: [...canonical].filter(([id, slug]) => id !== slug),
     sectionLines: loadSectionLines(),
+    summaries: [...loadSectionSummaries()],
     ...(wordnet ? { wordnet } : {}),
   };
 }
