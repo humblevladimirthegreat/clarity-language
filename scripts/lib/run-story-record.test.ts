@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import type { Story } from "./backlog.ts";
+import {
+  type CloudRecord,
+  type CloudView,
+  cloudLines,
+  cloudLogPath,
+  cloudRecordPath,
+  cloudRecords,
+  cloudViews,
+  inCloud,
+  readCloudRecord,
+  removeCloudRecord,
+  writeCloudRecord,
+} from "./run-story-record.ts";
+
+const record = (watcher: number | null = null): CloudRecord => ({ session: "s1", url: "https://example.test/s1", fired: "2026-12-07T10:00:00Z", watcher });
+
+const story = (id: string): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "" });
+
+/** A pid no process holds: a child that has already exited. */
+const deadPid = (): number => spawnSync("true").pid!;
+
+describe("run-story-record", () => {
+  let root = "";
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "run-story-record-"));
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("builds its paths under tmp/", () => {
+    assert.ok(cloudRecordPath(root, "a").endsWith(join("state", "queues", "cloud", "a.json")));
+    assert.ok(cloudLogPath(root, "a").endsWith(join("logs", "queue", "a-cloud.log")));
+  });
+
+  it("writes, reads, lists and removes a record", () => {
+    assert.equal(readCloudRecord(root, "b"), null);
+    assert.deepEqual(cloudRecords(root), []);
+    writeCloudRecord(root, "b", record());
+    writeCloudRecord(root, "a", { ...record(7), stop: "verify failed" });
+    assert.deepEqual(readCloudRecord(root, "b"), record());
+    assert.deepEqual(
+      cloudRecords(root).map((r) => r.id),
+      ["a", "b"],
+    );
+    removeCloudRecord(root, "b");
+    assert.equal(existsSync(cloudRecordPath(root, "b")), false);
+    removeCloudRecord(root, "b");
+    assert.deepEqual(
+      cloudRecords(root).map((r) => r.id),
+      ["a"],
+    );
+  });
+
+  it("skips a file that does not parse", () => {
+    writeCloudRecord(root, "good", record());
+    const bad = cloudRecordPath(root, "bad");
+    mkdirSync(dirname(bad), { recursive: true });
+    writeFileSync(bad, "{ not json");
+    writeFileSync(cloudRecordPath(root, "odd"), JSON.stringify({ session: 1 }));
+    assert.equal(readCloudRecord(root, "bad"), null);
+    assert.deepEqual(
+      cloudRecords(root).map((r) => r.id),
+      ["good"],
+    );
+  });
+
+  it("names a story with a record `in cloud`", () => {
+    writeCloudRecord(root, "a", record());
+    const held = inCloud(root);
+    assert.equal(held(story("a")), "in cloud");
+    assert.equal(held(story("b")), null);
+  });
+
+  it("shows a record whose watcher is dead or missing as not watched", () => {
+    writeCloudRecord(root, "dead", record(deadPid()));
+    writeCloudRecord(root, "live", record(process.pid));
+    writeCloudRecord(root, "none", record(null));
+    assert.deepEqual(
+      cloudViews(root).map((v) => [v.id, v.watching]),
+      [
+        ["dead", false],
+        ["live", true],
+        ["none", false],
+      ],
+    );
+    assert.match(cloudLines(cloudViews(root))[0]!, /, watcher not watched, /);
+  });
+
+  it("prints one line per view, with and without what the watcher saw and a stop", () => {
+    assert.deepEqual(cloudLines([]), ["cloud: none"]);
+    const base: CloudView = { ...record(42), id: "a", watching: true };
+    const seen = { tip: "abc", status: "running", phase: "2", stop: null, at: "2026-12-07T11:00:00Z" };
+    assert.deepEqual(cloudLines([base, { ...base, id: "b", watching: false, seen, stop: "rebase stopped" }]), [
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch not seen",
+      "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch running phase 2, stop: rebase stopped",
+    ]);
+    assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "stopped", phase: null, stop: "park" } }]), [
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped phase -, stop: park",
+    ]);
+  });
+});
