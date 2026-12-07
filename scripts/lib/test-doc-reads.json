@@ -1505,11 +1505,19 @@
     "hash": "35a3205079ff",
     "reads": []
   },
+  "src/interpret/evidence.test.ts": {
+    "hash": "924d43ecbef7",
+    "reads": []
+  },
   "src/interpret/inspect-notes.test.ts": {
     "hash": "af3ed2edde39",
     "reads": [
       "docs/grammar/terminology.md"
     ]
+  },
+  "src/interpret/labels.test.ts": {
+    "hash": "5d33c8c4b4dc",
+    "reads": []
   },
   "src/interpret/log.test.ts": {
     "hash": "648cf31ab94f",
