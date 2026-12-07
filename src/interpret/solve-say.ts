@@ -15,7 +15,8 @@ import type { Claim, Reading } from "./types.js";
 export type SayEntry = { reading: string; who: string; part: string; reach: string; answer: "a" | "u" | "o" | "e"; ending: "l" | "m" | "r"; act: string; to?: string };
 
 /**
- * `allowed`, `forbidden`, `required`, `open` (an `e` say, *their call*): what the say words that hold say together;
+ * `allowed`, `forbidden`, `required`, `open` (an `e` say alone, *their call*): what the say words that hold say together
+ * (a grant beside an `e` say is `allowed`);
  * `none`: no say word fits the act, or every one was withdrawn; `unsettled`: the ones that hold disagree and no test
  * orders them (two rules say words of different reach, `e` against a requirement).
  */
@@ -58,8 +59,9 @@ function verdictOf(holds: SayEntry[], cands: number): SayVerdict {
   if (!holds.length) return cands ? "unsettled" : "none";
   const answers = new Set(holds.map((h) => h.answer));
   if (answers.size === 1 && answers.has("u")) return "forbidden";
-  if (answers.size === 1 && answers.has("a")) return "allowed";
   if (answers.size === 1 && answers.has("e")) return "open";
+  // An e say counts as a permission (answer 6), so a grant beside it is still allowed.
+  if (answers.has("a") && [...answers].every((a) => a === "a" || a === "e")) return "allowed";
   if (answers.has("o") && [...answers].every((a) => a === "o" || a === "a")) return "required";
   return "unsettled";
 }

@@ -12,6 +12,8 @@
 % t:0.11 = p12
 % t:0.12 = p13
 % t:0.13 = p14
+% t:0.14 = p15
+% t:0.15 = p16
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -155,3 +157,11 @@ fired("t:0.12",say(ahela,v,u,o,m,owuro(z(azozo)))) :- on("t:0.12").
 on("t:0.13").
 holds(say(unsaid,v,u,a,r,owuro(z(azozo)))) :- on("t:0.13").
 fired("t:0.13",say(unsaid,v,u,a,r,owuro(z(azozo)))) :- on("t:0.13").
+% t:0.14
+on("t:0.14").
+holds(nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.14").
+fired("t:0.14",nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.14").
+% t:0.15
+on("t:0.15").
+holds(nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.15").
+fired("t:0.15",nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.15").

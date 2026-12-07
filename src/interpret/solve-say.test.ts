@@ -50,6 +50,21 @@ describe("sayStands: withdrawal (a later say, the same source)", () => {
   });
 });
 
+describe("sayStands: withdrawal under no longer (the phase over say pair row)", () => {
+  it("the say repeated under huvum or huvul withdraws the grant", async () => {
+    for (const label of ["p15", "p16"]) {
+      assert.deepEqual(await ranked(["p5", label]), { verdict: "none", test: "withdrawn", holds: [], withdrawn: [["t:0.0", "t:0.1"]], fitting: 1, readings: ["t:0.1"] });
+    }
+  });
+  it("say over phase and huvur (paused) have no row and withdraw nothing", async () => {
+    for (const text of ["zazozon vowurol hwuvam huvum.", "zazozon huvur vowurol hwuvam."]) {
+      const log = buildLog([fixture.get("p5")!, text].map((t, at) => ({ speaker: "a", at, text: t })), tables);
+      const s = await sayStands(log, walks, { lexicon: tables });
+      assert.deepEqual([s.verdict, s.withdrawn.length, s.holds.map((h) => h.reading), s.left.map((l) => [l.reading, l.reason])], ["allowed", 0, ["t:0.0"], [["t:0.1", "noRow"]]]);
+    }
+  });
+});
+
 describe("sayStands: tacit after stated", () => {
   it("a tacit ban does not count beside a stated grant", async () => {
     assert.deepEqual(await ranked(["p7", "p3"]), { verdict: "allowed", test: "stated-over-tacit", holds: ["t:0.1"], withdrawn: [], fitting: 2, readings: ["t:0.1"] });
@@ -78,6 +93,10 @@ describe("sayStands: a ban beats a permission", () => {
   it("an e say counts as a permission against a ban", async () => {
     const r = await ranked(["p8", "p4"]);
     assert.deepEqual([r.verdict, r.test, r.holds], ["forbidden", "ban", ["t:0.1"]]);
+  });
+  it("a grant beside an e say is allowed", async () => {
+    const r = await ranked(["p3", "p8"]);
+    assert.deepEqual([r.verdict, r.test, r.holds], ["allowed", undefined, ["t:0.0", "t:0.1"]]);
   });
 });
 

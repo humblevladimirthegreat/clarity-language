@@ -37,7 +37,7 @@ zazozon vowurol hwuvum.
 zazozon vowurol hwuvur.
 = Nobody said Azozon may walk; the answer is no.
 
-# p8 + p4: an e say counts as a permission, so the ban beats it -> forbidden (ban). p8 + p13: unsettled.
+# p8 + p4: an e say counts as a permission, so the ban beats it -> forbidden (ban). p8 + p13: unsettled. p3 + p8: allowed.
 @ p8
 zazozon vowurol hwuvel blalazun.
 = Whether Azozon walks is Alazun's call.
@@ -70,3 +70,15 @@ zazozon vowurol hwuvom blahelan.
 @ p14
 zazozon vowurol hwuvar.
 = Nobody said otherwise; Azozon may walk.
+
+# p5 then p15, or p16: the same say repeated under no longer withdraws it -> none (withdrawn).
+@ p15
+zazozon huvum vowurol hwuvam.
+= I no longer let Azozon walk.
+
+@ p16
+zazozon huvul vowurol hwuvam.
+= I will never again let Azozon walk.
+
+# Say over phase (zazozon vowurol hwuvam huvum.) and paused (zazozon huvur vowurol hwuvam.) have no row and withdraw
+# nothing; every reading here has a row, so they are in solve-say.test.ts.

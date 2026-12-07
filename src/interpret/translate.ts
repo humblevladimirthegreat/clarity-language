@@ -29,7 +29,7 @@ import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } fr
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
-import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
+import { groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type FillValues, type RuleFill } from "./translate-rows.js";
@@ -555,7 +555,8 @@ export class Translator {
     // R4c-8 (D8): a channel on your own claim, with any stance number, is row 1; the frames go to the notes.
     const own = ownChannel(reading);
     const frames = this.readingFrames(reading, own?.frames, true);
-    if (frames.other) return this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
+    // Row 6: *no longer* over a say word (the phase rows' pair exception); any other unrowed frame has no row.
+    if (frames.other) return frames.other.family === "phase" && frames.say ? sayNoLonger(this, reading, frames.other) : this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     // R4c-8: a bare sentence a channel carries to is row 1 too.
     const carriedChannel = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f)) &&!reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
     // R4a-12 (D1): a say word over a hinge, *because*, MAY (the say rows' `data` pairs) or a contrary zone keeps the wrap
