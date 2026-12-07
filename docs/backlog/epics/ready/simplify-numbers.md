@@ -1,10 +1,14 @@
 # Simplify numbers: one grid, one prefix rule, explicit magnitude
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open question 8) and the audit `grammar-simplification/numbers.md`.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open question 8) and the audit `grammar-simplification/numbers.md`. Decided 2026-12-07 (user, recommendations applied except decision 4): (1) grid plus exception table, per-role tables become example blocks; (2) the two prefix pages merge into numeric-derivation with a redirect row, the *kind twin* reservations kept as named gaps; (3) `+N` before `x` reads *N parts*, per-digit senses kept as lexicon idioms; (4) the negative label is written `_-`, spoken `rue`; (5) the conversation-set exponent goes, a bare number is always the ones place; (6) `±0eK` reads as zero measured to the 10^K place; (7) `hrawum` / `hruwum` felt effort kept, listed as an exception; (8) both `g-N` host readings kept, stated as one principle.
+
+**Priority:** 1.25
 
 **Related:** grammar [numbers](../../../grammar/beginner/numbers.md), [digit-strings](../../../grammar/beginner/digit-strings.md), [number-markers](../../../grammar/intermediate/number-markers.md), [number-roles](../../../grammar/intermediate/number-roles.md), [digitless-exponents](../../../grammar/intermediate/digitless-exponents.md), [measures-and-percent](../../../grammar/intermediate/measures-and-percent.md), [stacked-markers](../../../grammar/advanced/stacked-markers.md), [special-values](../../../grammar/advanced/special-values.md), [initials](../../../grammar/advanced/initials.md), [open-ranges](../../../grammar/advanced/open-ranges.md), [generations](../../../grammar/advanced/generations.md), [numeric-derivation](../../../grammar/advanced/numeric-derivation.md), [more-numeric-prefixes](../../../grammar/advanced/more-numeric-prefixes.md), the [numbers cheat sheet](../../../grammar/cheat-sheets/numbers.md); tables [numbers/](../../../../src/grammar/numbers/core.ts) (`core`, `markers`, `roles`, `exponents`, `measures`, `special-values`) and [numeric-prefixes.ts](../../../../src/grammar/numeric-prefixes.ts); the shorthand code [number-body.ts](../../../../src/parse/number-body.ts), [gloss-leaf-number-label.ts](../../../../src/parse/gloss-leaf-number-label.ts), [types.ts](../../../../src/parse/types.ts); meta [unassigned-reserved.md](../../../meta/unassigned-reserved.md), [design-decisions.md](../../../meta/design-decisions.md) (D-20, D-38, D-41, D-91), [site-redirects.md](../../../meta/site-redirects.md), [site-redirects.json](../../../../scripts/site-redirects.json).
 
-**Depends on:** nothing unlanded. This epic runs in wave 1 beside `ending-grades.md`, `vowel-series.md` and `scope-traits.md`, so no story edits `cheat-sheets/consonants.md`, `cheat-sheets/vowels.md` or either `word-reach.md`.
+**Depends on:** nothing unlanded.
+
+**Order:** this epic runs in wave 1 beside `ending-grades.md`, `vowel-series.md` and `scope-traits.md`, so no story edits `cheat-sheets/consonants.md`, `cheat-sheets/vowels.md` or either `word-reach.md`.
 
 **Design authority:** the stories `simplify-numbers-grid`, `simplify-numbers-trait-lines` and `simplify-numbers-prefix-rule` restate current readings with **no reading change**, apart from what decisions 2 and 3 decided. The forms and readings that change, every decision accepted (2026-12-07): the negative-label shorthand `#_` is written `_-` (spoken `rue` unchanged; decision 4); bare numbers always read at the ones place, so the conversation-set exponent goes (decision 5); `g±0eK` and `±0eKxROOT` read as *zero, measured to the 10^K place*, replacing the engineering null `±0e-1` and giving readings to the reserved `±0eK` spellings (decision 6); the per-digit senses of `+4` to `+9` before `x` become plain *N parts*, their coined words kept as lexicon idioms (decision 3); the merged prefix page changes a public URL (decision 2). `hrawum` / `hruwum` *felt effort* and the `g-N` host split stay (decisions 7 and 8).
 
@@ -17,7 +21,7 @@ The numbers cluster is about 44k words, and perhaps a third of it carries its ps
 1. One composition rule, *role frame ∘ marker kind ∘ value class ∘ ending grade*, taught as a grid, with the true exceptions in one table.
 2. Each cross-page rule stated once at its owning anchor (rank from 2, comma by marker, outline depth, `#-` without landmarks), with the other pages linking to it.
 3. One numeric-prefix rule on one page, with tables only for bodies whose sense needs teaching.
-4. Every number reads from its own word, and every marker stack spells its own vowels, if the user accepts decisions 4 to 6.
+4. Every number reads from its own word, and every marker stack spells its own vowels (decisions 4 to 6).
 
 ## Non-goals
 
@@ -52,13 +56,13 @@ Story `simplify-numbers-trait-lines` (audit S3, S5 option B, S6, S7, §2 *fully 
 Story `simplify-numbers-prefix-rule` (audit S10, S9; idea question 8(b)).
 
 - [numeric-derivation](../../../grammar/advanced/numeric-derivation.md#numeric-derivation) states one rule: *any free number body may precede `x`; the word is the kind the root names, at that value of its structure; `-` is privative*. Tables stay only for bodies whose sense does not follow: the limit bodies (essence, grain, void, quasi), the privative `-N`, `#0e` disqualified.
-- If decision 2 accepts the merge, [more-numeric-prefixes](../../../grammar/advanced/more-numeric-prefixes.md) folds in as examples of the rule (longer counts, exponent counts, `+eN`, percent, from-end, negative label), its anchors move onto numeric-derivation, every link retargets, and `scripts/site-redirects.json` gains a `pageMoves` row (`/grammar/more-numeric-prefixes.html` → `/grammar/numeric-derivation.html`) per [site-redirects](../../../meta/site-redirects.md#add-a-remap-page-rename).
+- [more-numeric-prefixes](../../../grammar/advanced/more-numeric-prefixes.md) folds in as examples of the rule (longer counts, exponent counts, `+eN`, percent, from-end, negative label), its anchors move onto numeric-derivation, every link retargets, and `scripts/site-redirects.json` gains a `pageMoves` row (`/grammar/more-numeric-prefixes.html` → `/grammar/numeric-derivation.html`) per [site-redirects](../../../meta/site-redirects.md#add-a-remap-page-rename).
 - The *kind twin of free X* reservations in `numeric-prefixes.ts` and `unassigned-reserved.md` are reworded as gaps the rule names (decision 2), with no new reading.
-- If decision 3 is accepted, [scalar digit morphs](../../../grammar/advanced/numeric-derivation.md#scalar-digit-morphs-n-n) reads `+N` as *has N parts* and `-N` as *lacks that N-part structure*; the per-digit senses move to the coined words' lexicon entries.
+- [scalar digit morphs](../../../grammar/advanced/numeric-derivation.md#scalar-digit-morphs-n-n) reads `+N` as *has N parts* and `-N` as *lacks that N-part structure*; the per-digit senses move to the coined words' lexicon entries.
 
 ### Magnitude and spelling {#magnitude-and-spelling}
 
-Story `simplify-numbers-magnitude-and-spelling` (audit S2, S4, S8, S11; idea questions 8(c), 8(d)). Each item lands only as its decision says.
+Story `simplify-numbers-magnitude-and-spelling` (audit S2, S4, S8, S11; idea questions 8(c), 8(d)).
 
 - **`_-`** (S2): the shorthand tables in `src/parse/` write the negative label `_-` (`_-12`), spoken `rue` as before; [stacked markers](../../../grammar/advanced/stacked-markers.md#stacked-markers) states *a stack writes the symbols of its two vowels, and the vowels are spoken `u` first*, so `_-` joins `+-` and `#-` in writing the base marker first and `-` second, and drops the memory aid; the prefix page's `#_N` section, the cheat sheet, `grammar-tables.md` and `drill-generation.md` follow. No Ageben word changes, so `retie-docs` has nothing to map ([retie](../../../meta/procedures/retie.md#before): closed-grammar respellings make no map); the shorthand pass is a code and doc edit, and the old `#_` gets an `unassigned-reserved.md` line if the parser rejects it with advice.
 - **Conversation exponent** (S8): [the casual section](../../../grammar/intermediate/digitless-exponents.md#exponent-the-conversation-sets) goes; [exponents](../../../grammar/intermediate/digitless-exponents.md#exponents) says a bare number is always the ones place; `Ne0` stays readable as the ones place written out; `exponents.ts`, `terminology.md` and the `ambient-magnitude` alias in `hash-redirect.ts` follow.

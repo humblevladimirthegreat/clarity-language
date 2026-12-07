@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-numbers.md",
-  "priority": null,
+  "priority": 2,
   "after": [
     "simplify-numbers-grid"
   ],
