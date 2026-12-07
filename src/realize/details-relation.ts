@@ -5,7 +5,7 @@
  */
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { detailsAt, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { joinRelationGloss } from "../interpret/read.js";
 
@@ -17,10 +17,12 @@ export const isRelation = (detail: MeaningDetail): boolean =>
 
 /**
  * The `relation` detail realizer (details.ts), and the locative half of the `place` one (details-place.ts): `h-GLOSS`
- * and its landmark, before the verb. A relation on `/g/` or by a hook (`hookJob:genitive`) has no rule here.
+ * and its landmark, where its row places it, before the verb (a join-relation by `token.joinRelationH`, any other by
+ * `sentence.unit.hCoord`). A relation on `/g/` or by a hook (`hookJob:genitive`) has no rule here.
  */
 export function relationDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isRelation(detail)) return false;
+  const place = detailsAt(out, detail.key === "lexReading:joinRelation" ? "token.joinRelationH" : "sentence.unit.hCoord");
   // A join-relation carries its job; its `/h/` word is the gloss its overlay row gives the job on `/h/`.
   const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "h") : detail.values.gloss;
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
@@ -28,10 +30,10 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
   // its `/h/` word alone.
   if (detail.key === "lexReading:joinRelation" && !detail.hosted && !detail.content && !detail.frames?.length) {
-    out.before.push(`h-${gloss}`);
+    place.push(`h-${gloss}`);
     return true;
   }
-  out.before.push(unit([`h-${gloss}`, context.landmark(hostedOf(detail))]));
+  place.push(unit([`h-${gloss}`, context.landmark(hostedOf(detail))]));
   return true;
 }
 

@@ -7,7 +7,7 @@
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { detailsAt, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -42,10 +42,13 @@ function isOwnHinge(frame: NonNullable<MeaningDetail["frames"]>[number], detail:
   return own.length === Object.keys(detail.values).length && own.every(([k, v]) => detail.values[k] === v);
 }
 
-/** The `likeness` detail realizer (details.ts): `h-like` and its landmark, before the verb (relations.md#likeness). */
+/**
+ * The `likeness` detail realizer (details.ts): `h-like` and its landmark, where its row (`overlay.ewel.h`) places it,
+ * before the verb (relations.md#likeness).
+ */
 export function likenessDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "overlay:likeness:h") return false;
-  out.before.push(relationWord(detail, "h", context));
+  detailsAt(out, "overlay.ewel.h").push(relationWord(detail, "h", context));
   return true;
 }
 

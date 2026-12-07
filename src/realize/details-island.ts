@@ -3,7 +3,7 @@
  * reaches, written before the verb as an adverb is, its binder first ("prefer first in the island").
  */
 import type { MeaningDetail, MeaningReading } from "./meaning.js";
-import type { DetailContext, PlacedDetails } from "./details.js";
+import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 import { isPlainAdverb } from "./details-adverb.js";
@@ -36,10 +36,10 @@ export function islandGloss(reading: MeaningReading, context: DetailContext): st
   return `SCOPE[${[...binders, ...phrase].join(" | ")}]`;
 }
 
-/** The `island` detail realizer (details.ts): a scope island, before the verb. */
+/** The `island` detail realizer (details.ts): a scope island, where its row places it, before the verb. */
 export function islandDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "unit:island" || detail.content?.length !== 1 || detail.hosted || detail.details?.length || detail.frames?.length) return false;
-  out.before.push(islandGloss(detail.content[0]!, context));
+  detailsAt(out, "sentence.unit.islandUnit").push(islandGloss(detail.content[0]!, context));
   return true;
 }
 
