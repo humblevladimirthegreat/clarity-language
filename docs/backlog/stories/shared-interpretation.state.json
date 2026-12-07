@@ -26,8 +26,8 @@
     "P2",
     "P3"
   ],
-  "phase": "P1",
-  "rest": true,
+  "phase": "P2",
+  "rest": false,
   "costs": [
     {
       "phase": "P1",
