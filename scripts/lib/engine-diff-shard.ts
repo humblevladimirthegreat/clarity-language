@@ -12,6 +12,7 @@ import { formatProbe, runProbeCase, type ProbeCase } from "../../src/interpret/p
 import { ConstructionError } from "../../src/parse/enforce.js";
 import { loadDefaultTables, parseWithTables } from "../../src/parse/index.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
+import type { ParseResult } from "../../src/parse/types.js";
 import { morphGlossLine } from "../../src/parse/morph-gloss.js";
 import type { MeaningReading } from "../../src/realize/meaning.js";
 import { realize, type Line, type Realized } from "../../src/realize/realize.js";
@@ -27,7 +28,7 @@ export type Parsed = { value: string; result?: unknown };
 
 /** A sentence's parse value, and the parse result when it was accepted. */
 export function parseOne(text: string, tables: ClassifyTables): Parsed {
-  let result: unknown;
+  let result: ParseResult;
   try {
     result = parseWithTables(text, tables);
   } catch (error) {
@@ -35,7 +36,7 @@ export function parseOne(text: string, tables: ClassifyTables): Parsed {
   }
   let gloss: string;
   try {
-    gloss = morphGlossLine(text, tables, { strict: true });
+    gloss = morphGlossLine(text, tables, { strict: true, parsed: result });
   } catch (error) {
     gloss = `gloss error ${rejectionOf(error)}`;
   }

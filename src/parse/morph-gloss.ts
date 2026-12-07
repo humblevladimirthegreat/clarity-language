@@ -65,6 +65,8 @@ export function morphGlossFor(
 export type MorphGlossOptions = {
   /** Throw when the sentence does not parse, instead of glossing word by word (lint uses this). */
   strict?: boolean;
+  /** The parse of `text`, already made (`engine-diff` parses each sentence first): used instead of parsing again. */
+  parsed?: ParseResult;
 };
 
 export function morphGlossLine(text: string, tables: ClassifyTables, options: MorphGlossOptions = {}): string {
@@ -279,7 +281,7 @@ function analyzeLine(
 
   let parsed: ParseResult | undefined;
   try {
-    parsed = parseWithTables(text, tables);
+    parsed = options.parsed ?? parseWithTables(text, tables);
   } catch (error) {
     if (options.strict) throw error;
     parsed = undefined;
