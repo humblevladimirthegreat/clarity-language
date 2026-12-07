@@ -210,6 +210,28 @@ export const grammar = {
       id: "reserved.roleNonPart",
       shape: "word",
       noWord: true,
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "g", "h"] }, min: 1, max: 1 },
+          { name: "w", spell: ["w"], min: 1, max: 1 },
+          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          {
+            choice: [
+              { group: [
+                { name: "nonPart", spell: ["m", "n", "l", "r"], min: 1, max: 1 },
+                { name: "vowel", spell: ["a", "e", "o", "u"], min: 1, max: 2 },
+              ] },
+              { group: [
+                { name: "part", spell: ["th", "z", "d", "b", "h", "g", "y", "w", "x", "v"], min: 1, max: 1 },
+                { name: "vowel", spell: ["a", "e", "o", "u"], min: 2, max: 2 },
+              ] },
+            ],
+          },
+          { name: "ending", spell: ["l", "m", "n", "r", "rl", "rm", "rn"], min: 1, max: 1 },
+          { name: "plural", spell: ["x"], min: 0, max: 1 },
+        ],
+      },
       status: "open",
       note: "Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading.",
       advice: "Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.",

@@ -258,10 +258,12 @@ Read it left to right: the role letter, an ending mark when the ending is not `-
 rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: body
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? marks:@~|~@ marker:+|-|#|_|#_|+-|#-|_# body:…*
   accept: zalazun d@+3 vayebel.
   reject: zalazun d@~+3 vayebel.
 row number.resumeMarkAlone | word | allowed
   slot: body
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((resume:= mark:~|@+) | (mark:~|@+ resume:=)) marker:+|-|#|_|#_|+-|#-|_# body:…*
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
 -->
@@ -307,6 +309,7 @@ The marks sit on a code or a clock time the same way. In Beginner you spelled ou
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
   slot: body(markers re)
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? signed label:_-|-_|_+|+_ body:…*
   also cites: number-markers.md#sign
   accept: zazozon debebul g_3 vozedal.
   reject: zazozon debebul g_-3 vozedal.
@@ -383,12 +386,14 @@ row number.code | word | allowed
   accept: zazozon debebul g_b12 vozedal.
 row number.reserved.codeX | word | closed
   slot: body(markers re)
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+ x:x code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e+
   decision: D-60
   advice: Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix.
   accept: zazozon debebul g_b12 vozedal.
   reject: zazozon debebul g_1xzy vozedal.
 row number.reserved.codeExponent | word | closed
   slot: body(markers re)
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:_ code:0|1|2|3|4|5|6|7|8|9|,|.|th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o|e* exponent or percent:e-|%|%* rest:…*
   decision: D-61
   advice: A code takes no exponent and no percent: write the amount with `+` (`g+5%`).
   also cites: digit-strings.md#digit-strings
@@ -396,6 +401,7 @@ row number.reserved.codeExponent | word | closed
   reject: zazozon debebul g_e- vozedal.
 row number.reserved.letterMarker | word | closed
   slot: body
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? ((mark:~|@|=? marker:+|-|#|#_|+-|#-|_# digits:0|1|2|3|4|5|6|7|8|9|,|.* letter:th|b|d|g|h|z|v|r|l|n|m|w|y|u|a|o rest:…*) | (marker:ra|ru|ro|roe|rue|ruo|rua character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* letter:bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e character:ba|do|ge|hu|za|vo|re|lu|na|mo|the|ye|bu|de|go|ha|zu|ve|ro|la|nu|me|tho|'u|'a|'o|'e* ending:l|m|n|r|rl|rm|rn plural:x?))
   decision: D-62
   advice: Only `_` takes letters: write the code with `_` (`g_b12`).
   accept: zazozon debebul g_b12 vozedal.

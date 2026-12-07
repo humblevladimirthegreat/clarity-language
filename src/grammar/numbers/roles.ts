@@ -249,6 +249,25 @@ export const grammar = {
       id: "number.reserved.stackRao",
       shape: "word",
       slots: [{ body: { markers: ["rao"] } }],
+      // The marker stack `rao`, spoken, or `+` with `#` in either symbol order in shorthand.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          {
+            choice: [
+              { group: [{ name: "marker", spell: ["rao"], min: 1, max: 1 }, { name: "body", rest: true, min: 1 }] },
+              {
+                group: [
+                  { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+                  { name: "marker", spell: ["+#", "#+"], min: 1, max: 1 },
+                  { name: "body", rest: true, min: 0 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       status: "open",
       note: "No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.",
       advice: "Write a count and a rank as two number words.",
@@ -267,6 +286,15 @@ export const grammar = {
       id: "number.reserved.stackRae",
       shape: "word",
       slots: [{ body: { markers: ["rae"] } }],
+      // The marker stack `rae`, spoken. In shorthand it is a signed label (`+_`), number.labelUnsigned's shape.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "marker", spell: ["rae"], min: 1, max: 1 },
+          { name: "body", rest: true, min: 1 },
+        ],
+      },
       status: "open",
       note: "No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.",
       advice: "Write a count and a rank as two number words.",

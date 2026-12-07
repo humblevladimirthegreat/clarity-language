@@ -141,6 +141,18 @@ export const grammar = {
       note: "`-n` on a say word has no reading yet, as on other closed families.",
       site: "permission-consent.md#say-words",
       noWord: true,
+      // The say word's order (`sayWord`, word.peggy): `h`, `w`, reach, whose say, answer, then `-n`.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["h"] }, min: 1, max: 1 },
+          { name: "say", spell: ["w"], min: 1, max: 1 },
+          { name: "reach", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "part", spell: ["z", "d", "b", "v"], min: 1, max: 1 },
+          { name: "answer", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "ending", spell: ["n"], min: 1, max: 1 },
+        ],
+      },
       accept: [],
       reject: ["zazozon vowurol hwuvan."],
     },

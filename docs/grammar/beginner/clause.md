@@ -469,6 +469,7 @@ A `bl-` word needs its host right before it. Anywhere else, the sentence isn't w
 rows: 1 (src/grammar/clause/core.ts)
 row reserved.leanL | word | open
   slot: z|d|v|h|th|w
+  shape: [word] PoS:z|d|v|h|th|w lean:l rest:…
   note: No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host.
   advice: Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain.
   reject: zlodozel vowurol.

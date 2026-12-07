@@ -235,6 +235,8 @@ probe_freeNumber = word:freeNumber EOF { return word; }
 probe_hook = word:hook EOF { return word; }
 probe_prefixedWord = word:prefixedWord EOF { return word; }
 probe_citation = word:citation EOF { return word; }
+// A PoS-less number stem alone, with no numericBodyOk test: the word-shape matcher reads a rejected body with it.
+probe_numberStem = s:PoslessNumberStem EOF { return s; }
 
 probe_prefixedX
   = "g" "l" body:xWord EOF {

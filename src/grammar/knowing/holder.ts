@@ -198,6 +198,18 @@ export const grammar = {
       id: "reserved.holderSeamPointer.lateral",
       shape: "word",
       noWord: true,
+      // A viewpoint lateral (direction root, mid-word `th`, anchor, ending) whose anchor is a pointer stem, opening with `w`.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "y", "x"] }, min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { name: "seam", spell: ["th"], min: 1, max: 1 },
+          { name: "pointer", spell: ["w"], min: 1, max: 1 },
+          { name: "ROOT", root: true, min: 1, max: 1 },
+          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+        ],
+      },
       status: "closed",
       decision: "design-decisions.md#pointers-in-a-seam",
       advice: "Resume the person instead (`hewuhothazozor`).",

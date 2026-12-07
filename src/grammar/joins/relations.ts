@@ -240,6 +240,15 @@ export const grammar = {
       note: "`/w/` is never a phrase-list item, so there is no package to name.",
       advice: "A join-relation goes on `/ɡ/` or `/h/` (`zugedal gan bluwedal.`, `zazozon han blalazun vowurol.`).",
       noWord: true,
+      // A join-relation's form on `/w/`: one of the ten list-verb vowels, then `-n`.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["w"] }, min: 1, max: 1 },
+          { name: "vowel", spell: ["ae", "ao", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
+          { name: "ending", spell: ["n"], min: 1, max: 1 },
+        ],
+      },
       accept: [],
       reject: ["zazozon wan vowurol.", "zugedal wan."],
     },

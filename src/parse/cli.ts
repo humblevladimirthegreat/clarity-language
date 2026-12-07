@@ -7,9 +7,11 @@ import { formatLater, laterConstructions, orderPoint, stageLearningOrder } from 
 import { parseCliArgs } from "./cli-args.js";
 import { describeError, describeUnknown, reportInput } from "./cli-report.js";
 import { loadDefaultTables, parse, parseWithTables } from "./index.js";
+import { errorShape } from "./inspect.js";
 import { unknownWords } from "./lexicon-check.js";
 import { loadPromptContext } from "./llm-examples.js";
 import { promptForPassage } from "./llm-passage.js";
+import { withShape } from "./word-shape-rows.js";
 
 const USAGE = [
   "Usage: node scripts/parse.mjs [--check-ambiguity] [--check-lexicon] [--constructions] [--at <page>[#<id>]] [--json] '<Ageben text>' ['<Ageben text>' ...]",
@@ -61,7 +63,7 @@ if (llmPrompt) {
     const prompt = promptForPassage(inputs, tables, loadPromptContext(tables), { loose, examples });
     process.stdout.write(prompt);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    console.error(withShape(error instanceof Error ? error.message : String(error), errorShape(error)));
     process.exit(1);
   }
 } else if (!json) {

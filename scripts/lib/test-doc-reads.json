@@ -1315,7 +1315,7 @@
     "reads": []
   },
   "src/grammar/check.test.ts": {
-    "hash": "e773830200c1",
+    "hash": "268e7ece65c2",
     "reads": []
   },
   "src/grammar/every-program.test.ts": {
@@ -1333,6 +1333,13 @@
   "src/grammar/render.test.ts": {
     "hash": "bd5df56abd68",
     "reads": []
+  },
+  "src/grammar/word-shapes.test.ts": {
+    "hash": "4505c1e10798",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
   },
   "src/interpret/accounting.test.ts": {
     "hash": "53069227d1d7",

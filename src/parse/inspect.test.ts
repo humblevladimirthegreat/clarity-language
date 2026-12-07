@@ -4,8 +4,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
+import type { Letter, SlotTemplate } from "../grammar/types.js";
 import { createClassifyTables } from "./classify.js";
-import { inspectText } from "./inspect.js";
+import { inspectErrorFrom, inspectText } from "./inspect.js";
+import { SentenceParseError } from "./sentence-shapes.js";
+import { type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -102,6 +105,36 @@ describe("inspectText", () => {
     assert.equal(err.raw, "zolovexrabal");
     assert.ok(err.error.message.length > 0);
     assert.equal(result.sentenceWarning, undefined);
+  });
+
+  it("follows a failed word's error and an unknown root's gloss with the row its shape matches", () => {
+    const anyWord = (letter: Letter): SlotTemplate => ({
+      scope: "word",
+      positions: [
+        { name: "PoS", slot: { letters: [letter] }, min: 1, max: 1 },
+        { name: "rest", rest: true, min: 1, max: 1 },
+      ],
+    });
+    const rows: WordShapeRow[] = [
+      { id: "fixture.h", status: "open", note: "no reading yet", advice: "Write the hook in full.", wordShape: anyWord("h") },
+      { id: "fixture.d", status: "closed", decision: "D-1", wordShape: anyWord("d") },
+    ];
+    const text = "zahelan howr dugugul.";
+    withWordShapeRows(rows, () => {
+      const [, error, unknown] = inspectText(text, tables).tokens;
+      assert.equal(error?.kind, "error");
+      if (error?.kind === "error") assert.match(error.error.message, / — reserved shape fixture\.h \(open\): no reading yet\. Instead: Write the hook in full\.$/);
+      assert.equal(unknown?.kind, "word");
+      if (unknown?.kind === "word") assert.equal(unknown.gloss, "unknown root — reserved shape fixture.d (closed): design-decisions.md#D-1");
+      const sentence = new SentenceParseError("expected EOF");
+      sentence.shape = rows[1]!;
+      assert.equal(inspectErrorFrom(sentence).message, "expected EOF — reserved shape fixture.d (closed): design-decisions.md#D-1");
+    });
+    withWordShapeRows([], () => {
+      const [, error, unknown] = inspectText(text, tables).tokens;
+      if (error?.kind === "error") assert.doesNotMatch(error.error.message, /reserved shape/);
+      if (unknown?.kind === "word") assert.equal(unknown.gloss, "unknown root");
+    });
   });
 
   it("surfaces a sentence warning when words parse but the clause does not", () => {

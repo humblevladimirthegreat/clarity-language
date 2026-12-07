@@ -216,6 +216,14 @@ export const grammar = {
       id: "reserved.spanResume",
       shape: "word",
       noWord: true,
+      // A span letter, then a span whose content is `=` (`<=>` is an opaque payload, and parses).
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "h", "w", "x", "th", "y"] }, min: 1, max: 1 },
+          { name: "span", spell: ["[=]", "(=)"], min: 1, max: 1 },
+        ],
+      },
       status: "open",
       note: "A span resume (`d[=]`): the shape is not guessable, and a span is an ordinary noun for role pointers (`dwuder`).",
       advice: "Resume a span with a role pointer, as any noun (`dwuder`).",

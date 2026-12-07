@@ -38,9 +38,12 @@ import {
   type WTarget,
   Z,
 } from "./tokens.js";
+import type { WordShapeHit } from "./word-shape-rows.js";
 
 export class SentenceParseError extends Error {
   readonly parserErrors: unknown[];
+  /** With no rejection id: the reservation row the first word whose shape a row states matches (parse-core.ts). */
+  shape?: WordShapeHit;
 
   constructor(message: string, parserErrors: unknown[] = []) {
     super(message);

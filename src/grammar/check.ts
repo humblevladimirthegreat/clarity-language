@@ -6,7 +6,8 @@
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
- * of its page; no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
+ * of its page; a `wordShape` is a `word` template whose slots name letters only, and each plain reject of its row has
+ * a word that it matches and that no other row's shape matches, and a `noWord` row with no shape has its failing reject words covered by other rows' shapes (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
  * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
  * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}).
@@ -14,7 +15,9 @@
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
  */
-import type { ClassifyTables } from "../parse/classify.js";
+import { type ClassifyTables, classify } from "../parse/classify.js";
+import { withLexiconClosedRoots } from "../closed-roots.js";
+import { parseWord } from "../parse/word.js";
 import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { allTokens } from "../parse/tokens.js";
@@ -44,7 +47,6 @@ import {
   type FamilyRow,
   type GrammarFile,
   type PairException,
-  type NumberBody,
   type Partner,
   type Reject,
   type RuleException,
@@ -54,6 +56,7 @@ import {
   type TranslationRow,
   type WordRule,
 } from "./types.js";
+import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";
 
 export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
@@ -81,9 +84,13 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   let rows = 0;
   const findings: Finding[] = [];
   const accepted = acceptedWith(deps.tables);
-  for (const file of files) {
+  const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
+  // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
+  const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape));
+  const uncovered = new Set(wordShapeCoverage(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]), (word) => wordFailure(word, deps.tables)));
+  for (const [i, file] of files.entries()) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
-    const constructions = expandRows(file.constructions ?? [], MEMBER_JOBS);
+    const constructions = expanded[i]!;
     const rowsOf: [string, unknown][] = [
       ...(file.wordRules ?? []).map((r): [string, unknown] => [r.id, r]),
       ...constructions.map((r): [string, unknown] => [r.id, r]),
@@ -103,19 +110,25 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
     };
     for (const r of file.wordRules ?? []) {
-      checkWitnesses(r, r.rejection, deps.tables, accepted, add);
+      checkWitnesses(r, r.rejection, deps.tables, accepted, shaped, add);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
+      checkShapeFields(r, (message) => add(r.id, "field", message));
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
-      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, add);
+      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, shaped, add);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
+      checkShapeFields(r, (message) => add(r.id, "field", message));
       checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
       for (const solve of solvesOf(r)) checkSolve(r.id, solve, add);
+    }
+    // The coverage rule: a `noWord` row with a plain reject and no shape of its own is covered by another row's shape.
+    for (const id of uncovered) if (constructions.some((r) => r.id === id) || file.wordRules?.some((r) => r.id === id)) {
+      add(id, "reject", "no row's wordShape matches every word of its plain rejects that fails, so the failed-word pass names no row: give this row a wordShape");
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
     for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
@@ -513,23 +526,6 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.notSet !== undefined && slot.notSet === slot.set) field(`${what} names ${slot.set} in both set and notSet; no word is both`);
 }
 
-/**
- * A slot's number body against itself: each bound gives a `min` no higher than its `max` (and `value` one of them),
- * `notTails` names a tail and none `tails` names, and `value` (read on a plain body only) is not under `plain: false`.
- */
-function checkBody(body: NumberBody, what: string, field: (message: string) => void): void {
-  for (const [name, bound] of [["digits", body.digits], ["value", body.value], ["groupCount", body.groupCount]] as const) {
-    if (!bound) continue;
-    if (bound.min === undefined && bound.max === undefined) field(`${what} ${name} bounds nothing: give it a min, a max or both`);
-    if (bound.min !== undefined && bound.max !== undefined && bound.min > bound.max) field(`${what} ${name} min ${bound.min} is above its max ${bound.max}`);
-  }
-  if (body.notTails?.length === 0) field(`${what} notTails names no tail; omit it`);
-  for (const tail of body.notTails ?? []) if (body.tails?.includes(tail)) field(`${what} tail ${tail} is in both tails and notTails`);
-  if (body.value && body.plain === false) field(`${what} value reads a plain body only, so it never holds with plain: false`);
-  if (body.sign?.length === 0) field(`${what} sign names no sign; omit it`);
-  for (const sign of body.sign ?? []) if (sign !== "+" && sign !== "-") field(`${what} sign ${sign} is not + or -`);
-}
-
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {
   const row = `${rule} exception ${e.id}`;
   if (e.status === "open" && !e.note) add(row, "status", "an open exception needs a note");
@@ -602,6 +598,7 @@ function checkWitnesses(
   rejection: string | undefined,
   tables: ClassifyTables,
   accepted: (text: string) => boolean,
+  shaped: readonly (WordRule | ConstructionRow)[],
   add: Add,
 ): void {
   for (const text of row.accept) {
@@ -619,6 +616,26 @@ function checkWitnesses(
       const got = error instanceof ConstructionError ? error.rejection : "no rejection id";
       add(row.id, "reject", `\`${text}\` fails with ${got}, not ${expected}: ${firstLine(error)}`);
     }
+  }
+  if (shaped.includes(row)) checkShapeWitnesses(row, shaped, (message) => add(row.id, "reject", message), (word) => missesLexicon(word, tables));
+}
+
+/** How a word fails, as the failed-word pass sees it: in the word grammar, by missing the lexicon, or not at all. */
+function wordFailure(word: string, tables: ClassifyTables): WordFailure | undefined {
+  try {
+    parseWord(word);
+  } catch {
+    return "grammar";
+  }
+  return missesLexicon(word, tables) ? "miss" : undefined;
+}
+
+/** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. */
+function missesLexicon(word: string, tables: ClassifyTables): boolean {
+  try {
+    return withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown");
+  } catch {
+    return false;
   }
 }
 

@@ -18,7 +18,7 @@ A hook can join a dictionary word in two ways. A hook compound fuses an extra-no
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/joined.ts)
 row word.family.hookCompound | word | allowed
-  template: [word] ROOT:* ending:* HOOK:{parser.HOOK_EXTRA_NOUN}
+  template: [word] ROOT:root ending:l|m HOOK:{parser.HOOK_EXTRA_NOUN}
   reads: label | key wordFamily:hookCompound
   also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes
   accept: zazozon dezahol vowurolul.
@@ -113,7 +113,7 @@ Other roots fuse with a hook too: `vezuyoluol` *contradict* is *tell* fused with
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/hooks/joined.ts)
 row word.xFamily.hookPrefix | word | allowed
-  template: [word] PoS:g|z|d|b|h HOOK:* seam:* ROOT:* ((x:* ROOT:*))* reach:*? ending:* plural:*?
+  template: [word] PoS:g|z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u seam:x|mx ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo? ending:l|m|n|r plural:x?
   reads: label | key xFamily:hookPrefix
   also cites: hook-compounds.md#hook-prefixes
   accept: zazozon guoxuvuvul.

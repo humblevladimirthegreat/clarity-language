@@ -211,6 +211,14 @@ export const grammar = {
       id: "reserved.toneTilde",
       shape: "word",
       noWord: true,
+      // `~` in a tone mark's place, before the word.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "mark", spell: ["~"], min: 1, max: 1 },
+          { name: "word", rest: true, min: 1, max: 1 },
+        ],
+      },
       status: "closed",
       decision: "D-23",
       advice: "Use one of `! ? % & ;`.",

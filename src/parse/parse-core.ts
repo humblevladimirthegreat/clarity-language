@@ -8,8 +8,11 @@ import type { ClassifyTables } from "./classify.js";
 import { resolve } from "./resolve.js";
 import { addCstConstructions, addReadingConstructions, addResolveConstructions } from "./construction-trace.js";
 import { parseSentenceTokensWithCst } from "./sentence-parser.js";
+import { SentenceParseError } from "./sentence-shapes.js";
 import { tokenizeUtterance } from "./tokenize.js";
 import type { ParseOptions, ParseResult } from "./types.js";
+import { WordParseError } from "./word.js";
+import { wordShapeHit } from "./word-shape-rows.js";
 
 /** End-to-end parse with caller-supplied lexicon tables (browser-safe). Closed roots read as `tables` spell them. */
 export function parseWithTables(
@@ -17,7 +20,18 @@ export function parseWithTables(
   tables: ClassifyTables,
   options: ParseOptions = {},
 ): ParseResult {
-  return withLexiconClosedRoots(tables.published, () => parseIn(text, tables, options));
+  return withLexiconClosedRoots(tables.published, () => {
+    try {
+      return parseIn(text, tables, options);
+    } catch (error) {
+      // A word the word grammar rejects: the reservation row its shape matches (after-the-tables.md#words).
+      if (error instanceof WordParseError && error.word !== undefined && !error.shape) {
+        const shape = wordShapeHit(error.word);
+        if (shape) error.shape = shape;
+      }
+      throw error;
+    }
+  });
 }
 
 function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): ParseResult {
@@ -34,6 +48,16 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
       parsed = parseSentenceTokensWithCst(tokens);
     } catch (error) {
       diagnoseParseError(tokens, error);
+      // No rejection id: the first word whose shape a reservation row states names that row.
+      if (error instanceof SentenceParseError && !error.shape) {
+        for (const token of tokens) {
+          const shape = wordShapeHit(token.image);
+          if (shape) {
+            error.shape = shape;
+            break;
+          }
+        }
+      }
       throw error;
     }
     const { result, cst } = parsed;

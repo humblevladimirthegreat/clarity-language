@@ -40,6 +40,7 @@ row role.scope.u | word | allowed
   also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it
   accept: zwuzuvuvul vezuvel.
 row reserved.roleReachAfterStem | word | closed
+  shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:th|z|d|b|h|g|y|w|x ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
   advice: Write the reach once, right after `w` (`zwuzeduyol`).
   reject: zwazuduyethel vezuvel.

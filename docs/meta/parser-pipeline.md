@@ -92,6 +92,10 @@ Owns every **string-shaped** subsystem:
 
 Semantic actions build a discriminated `MorphWord` only. **No lexicon calls inside Peggy.**
 
+One more start rule, `probe_numberStem`, reads a whole string as a number stem with no PoS (`PoslessNumberStem`), through `parseNumberStem` in `word.ts`; no word parse uses it. The matcher for a reservation row's `wordShape` (`src/parse/word-shape.ts`) calls it to read a `body` part, so the digits, exponent and marker are folded once, by the grammar.
+
+When a word fails here, or passes and then misses the lexicon, or a sentence fails with no rejection id, a second pass lays each reservation row's `wordShape` over the word and attaches the first row that matches as `shape` on the `WordParseError`, the `UnknownWord` or the `SentenceParseError` (the first word a shape matches). The error keeps its class and message. The pass runs only after a failure, so a word that parses pays nothing ([word slots](#word-slots)).
+
 ### Stage 2 — classify (tables → `LexWord`)
 
 [`src/parse/classify.ts`](../../src/parse/classify.ts). Lookup order:
@@ -256,6 +260,8 @@ Recovery is off. Illegal left fences and binderless islands throw `SentenceParse
 
 The letter and ending rules of single words are the `wordRules` rows of the grammar files ([what a row holds](grammar-tables.md#rows)): for each word feature, the PoS letters and endings it is allowed on, the rejection id that closes the rest, and the page sentence that teaches the rule. `enforce` reads a rule's letters through `wordRuleAllows(id, pos)` ([`enforce-rows.ts`](../../src/parse/enforce-rows.ts)) instead of keeping its own letter sets: `enforceNameInstance` reads `nameInstanceSlot` ([`endings.ts`](../../src/grammar/endings.ts)) and `enforceUnpicked` reads `unpickedHost` ([`knowing/core.ts`](../../src/grammar/knowing/core.ts)). Ending rules, and any condition a rule's fields can't hold, stay in code in the `enforce` files.
 
+A spelling the word grammar gives no word for raises no rejection id: its reservation row is marked `noWord`, and its rejection is the row's `wordShape`, a `word` template that states the words the row rejects ([statuses](grammar-tables.md#statuses)). `wordShapeHit` (`src/parse/word-shape-rows.ts`) reads the rows with a shape from the grammar files and returns the first one whose shape `matchWordTemplate` (`src/parse/word-shape.ts`) lays over the whole word. The parse attaches it to the error, and the CLI, the site's cards and the game print the row's id, note or decision, and advice. The same pass names the row for a word that parses but misses the lexicon (`vanalul`), or that makes a sentence fail with no rejection id (`wan`).
+
 The registry of construction and rejection ids is derived from the rows by [`src/grammar/registry.ts`](../../src/grammar/registry.ts): `CONSTRUCTIONS`, `constructionRegistry(overlays)` (which adds the overlay entries) and `REJECTIONS`. A construction id's entry is a row's `summary`, and a rejection id's is the `message` of the one row that owns it. `ConstructionError` ([`enforce.ts`](../../src/parse/enforce.ts)) takes its message and anchor from `REJECTIONS`. The type `RejectionId` and the list `REJECTION_IDS` are in `src/grammar/ids.generated.ts`, written by `npm run grammar-sets -- --write`, and the 15 id inventories that `grammar-sets` reads for the `parser.*` sets are in [`construction-sets.ts`](../../src/parse/construction-sets.ts).
 
 ### Stage 4 — resolve (AST → discourse sidecar)
@@ -296,6 +302,8 @@ src/
   parse/
     word.peggy                   # Peggy — morph + numbers + writing atoms
     word.ts                      # Stage 1 wrapper
+    word-shape.ts                # matchWordTemplate: lays a row's wordShape over a failed word
+    word-shape-rows.ts           # the rows with a wordShape; wordShapeHit, the first row a failed word matches
     classify.ts                  # Stage 2
     tokenize.ts / tokens.ts      # peel .?! { } ; LexWord → IToken
     sentence-parser.ts           # Stage 3 entry: parser instance, parseSentenceTokens

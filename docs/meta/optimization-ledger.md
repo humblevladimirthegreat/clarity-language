@@ -37,6 +37,15 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-05, about 33 critical-path minutes
 - **Status:** done
 
+### plan-outlier-fails-planned-check
+
+- **Cause:** a plan's *Findings* count an outlier (1 of 104 plain rejects, a lexicon miss) that one of the plan's own checks must refuse, but no unit gets the field that resolves it and no open decision names it, so the phase's conductor finds the clash late and adds a unit after the merge (low confidence: one case, seen with hindsight)
+- **Estimate:** about 500k weighted tokens and 7 critical-path minutes per run, 1 retro, about 500k weighted tokens and 7 critical-path minutes in total
+- **Fix size:** small, a sentence in `docs/meta/procedures/planning.md` where it describes *Findings*; it is a rule on what a plan holds, so it is for the user
+- **Source:** `tips-from_word-rejection-ids.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
@@ -114,6 +123,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-close 2026-12-05: not exercised, no rows unit came near its cap: R1 to R4 ran 10 to 23 calls and peaked at 28k to 50k.
   - grammar-tables-close-tables 2026-12-05: not exercised, trigger not met: the rows units (R1, R4 to R7, Q1 to Q5) first wrote at calls 7 to 22 and peaked at 29k to 85k. None needed a continuation, and R1 (57 tool calls) spent its early calls on row schema and grammar files.
   - grammar-tables-close-refactor 2026-12-05: not exercised, no rows unit spent its cap on engine code: the 17 rows transcripts made their first grammar edit by calls 11 to 26, with 1 to 19 engine reads each. R15 reached its cap at 68 calls with 10 engine reads, after its first edit at call 20.
+  - word-rejection-ids 2026-12-06: not exercised, no rows unit spent its cap reading engine code: R1 to R5 shaped all their rows in 29 to 59 calls (R4 first edited at call 12, R3 at call 25), and the P3 notes carried the conductor's probe output
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -246,6 +256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-close 2026-12-05: helped, the one call that ran to its timeout (P1 call 54, a `tail -f` wait, not an empty file variable) was moved to the background, and the conductor killed it (call 55) before it went on. P1's process exited 10 s after its report, and the other 3 conductors left no task running.
   - grammar-tables-close-tables 2026-12-05: not exercised, no Bash call in the 7 conductors ran to its timeout, and each process exited within 0.35 s of its transcript's last entry.
   - grammar-tables-close-refactor 2026-12-05: not exercised, no Bash call in the 11 conductors ran to its timeout, and each process exited within 0.3 s of its transcript's last entry.
+  - word-rejection-ids 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was a full verify, 2.4 minutes), and the 4 conductors exited within about 1 s of their last call
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -286,5 +297,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 245k weighted tokens per run whose phase splits a site from its only caller
 - **Watch:** the conductors' calls before briefing code units: whether they run `deps -- --importers` and `grep -rl` on each unit's files, and any site unit that stops or writes a patch it cannot apply because its caller is in another unit's file
 - **Harm:** a conductor that spends many calls on the check for units whose list was fine, or moves units between phases when the importers it found need no edit
+- **Status:** trial
+- **Runs:**
+  - word-rejection-ids 2026-12-06: helped, the 3 conductors with code units each ran `deps -- --importers` on their units' files in one call (P1 on 4 files, P2 on 6, P3 on 6) before briefing, at 11k to 14k each; none ran `grep -rl`; no unit of the 13 stopped or wrote a patch for a caller in another unit's file
+
+### OPT-015 List the steps by title
+
+- **Tier:** unattended
+- **Applied:** 2026-12-06, `895dd759`, `tips-from_word-rejection-ids.md` #2
+- **Cause:** `conductor.md` told the conductor to find the steps of *Running with workers* with `grep -n '^[0-9]*\. \*\*'`, which prints each step's whole first paragraph (about 4.2k tokens) that every conductor carried to its end, and three of four then read the steps again by range (about 100k weighted tokens over 4 conductors)
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 95k weighted tokens per run of four phases
+- **Watch:** the conductors' first calls: whether they list the steps with `grep -no` (line and title only, about 700 characters), and the carry of that call
+- **Harm:** a conductor that misses a step's content it needed because the listing no longer shows it, and reads `conducting.md` more widely later at a higher cost
 - **Status:** trial
 - **Runs:**

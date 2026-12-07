@@ -267,6 +267,15 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["z", "d", "v", "h", "th", "w"] }],
       noWord: true,
+      // The role letter, lean `l`, then the rest of the word.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { name: "PoS", slot: { letters: ["z", "d", "v", "h", "th", "w"] }, min: 1, max: 1 },
+          { name: "lean", spell: ["l"], min: 1, max: 1 },
+          { name: "rest", rest: true, min: 1, max: 1 },
+        ],
+      },
       status: "open",
       note: "No job: a noun modifying a noun is mid-word `x`, an event root on `/ɡ/` or in `gl-` is already an act in progress, `/h/` and `/th/` already go anywhere, and `/w/` already sits before its host.",
       advice: "Join a noun to a noun with mid-word `x`, and write `/h/`, `/th/` and `/w/` words plain.",

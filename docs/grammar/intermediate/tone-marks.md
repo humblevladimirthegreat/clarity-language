@@ -81,6 +81,7 @@ row toneStack | predicate | closed | rejects toneStack
   accept: zazozon !!vowurol.
   reject: !!! zazozon vowurol.
 row reserved.toneTilde | word | closed
+  shape: [word] mark:~ word:…
   decision: D-23
   advice: Use one of `! ? % & ;`.
   reject: ~zazozon vowurol.

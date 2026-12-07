@@ -130,6 +130,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/intention/ability.ts)
 row reserved.abilityStackedVowel | word | open
+  shape: [word] PoS:v|g|h ((w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u part:th|z|d|b|h|g|y|w|x))? ROOT:root ((x:x ROOT:root))* ability:x vowel:a|e|o|u{2,2} ending:l|m|n|r|rl|rm|rn plural:x?
   note: Two vowels after ability `x` are not guessable (*can again*? *it depends*?): *it depends* is MAY or a sentence, and *can again* is `xa` plus a sentence.
   advice: Write one ability vowel after `x`, and say *again* or *it depends* in a sentence of its own.
   accept: zazozon vozuyexal.

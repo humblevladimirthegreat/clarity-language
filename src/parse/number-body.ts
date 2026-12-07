@@ -6,7 +6,7 @@ import { NUMBER_SYLLABLES } from "../tts/numbers.js";
 import type { LexWord, NumberStem } from "./types.js";
 
 /** The NumberBody fields `slotMatches` reads (`bodyMatches`); a row the parser runs that uses any other is refused. */
-export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign"]);
+export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
 
 /** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
 const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
@@ -78,6 +78,49 @@ export function bodySign(stem: NumberStem): "+" | "-" | undefined {
   return undefined;
 }
 
+/** A body's exponent with its own digits: its sign (`+` for `wa`, `-` for `wu`) and its digits, written. */
+export type BodyExponent = { sign: "+" | "-"; digits: string };
+
+/**
+ * The exponents with digits a body has: each group's (`wageyaba`, `+1e3`), and its digitless tail's, whose digits
+ * follow the tail (`rawuba`, `+e-1`; `rawubayamo`, `+0e-1`). A bare `wa` or `wu` has none.
+ */
+export function bodyExponents(stem: NumberStem): BodyExponent[] {
+  const exponents: BodyExponent[] = [];
+  for (const group of stem.groups) {
+    if (group.exponentSign && group.exponentDigits) exponents.push({ sign: group.exponentSign === "wa" ? "+" : "-", digits: group.exponentDigits });
+  }
+  const tail = (stem.digitlessExp ?? "").match(/e(-?)(\d+)$/);
+  if (tail) exponents.push({ sign: tail[1] ? "-" : "+", digits: tail[2]! });
+  return exponents;
+}
+
+/**
+ * The value of a body's one group of whole digits, before or after an exponent (`3` in `+3e0`, `12` in `#12e`), or of
+ * the whole digits a digitless tail folds in (`0` in `+0e-1`): a plain body's value (`plainDigits`), with an
+ * exponent allowed. Undefined for no digits, a point, a percent, a code, or two or more groups.
+ */
+export function bodyDigitValue(stem: NumberStem): number | undefined {
+  const only = stem.groups.length === 1 ? stem.groups[0]! : undefined;
+  const mantissa = stem.groups.length === 0 ? stem.digitlessExp?.match(/^(\d+)e/)?.[1] : only && !only.percent ? only.mantissa : undefined;
+  return mantissa !== undefined && /^\d+$/.test(mantissa) ? Number(mantissa) : undefined;
+}
+
+/** Whether a number lies within a `{ min?, max? }` bound. */
+function within(n: number, bound: { min?: number; max?: number }): boolean {
+  return (bound.min === undefined || n >= bound.min) && (bound.max === undefined || n <= bound.max);
+}
+
+/** Whether a body's exponent meets a `NumberBody.exponent` (`bodyExponents`): one of them meets every field given. */
+function exponentMatches(want: NonNullable<NumberBody["exponent"]>, stem: NumberStem): boolean {
+  return bodyExponents(stem).some(
+    (exp) =>
+      (want.sign === undefined || exp.sign === want.sign) &&
+      (want.value === undefined || within(Number(exp.digits), want.value)) &&
+      (want.digits === undefined || within(exp.digits.length, want.digits)),
+  );
+}
+
 /**
  * Whether a word carries a number body (`bodyStem`: a number, or a numeric prefix's body) that a slot's `body` picks
  * out: every field given holds, and `{}` is any such word.
@@ -110,6 +153,11 @@ export function bodyMatches(body: NumberBody, word: LexWord): boolean {
   }
   // A special value: no digit group, and a digitless tail (special-values.md#special-values).
   if (body.special !== undefined && body.special !== (stem.groups.length === 0 && !!stem.digitlessExp)) return false;
+  if (body.exponent && !exponentMatches(body.exponent, stem)) return false;
+  if (body.digit) {
+    const digit = bodyDigitValue(stem);
+    if (digit === undefined || !within(digit, body.digit)) return false;
+  }
   // Signed and not zero, as an offset from now (dated-channel.md#counting-from-now).
   if (body.sign) {
     const sign = bodySign(stem);

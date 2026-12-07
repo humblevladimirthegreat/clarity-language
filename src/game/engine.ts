@@ -7,7 +7,7 @@ import { CLOSED } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
-import { inspectErrorFrom } from "../parse/inspect.js";
+import { errorShape, inspectErrorFrom } from "../parse/inspect.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
@@ -69,9 +69,11 @@ function attempt(text: string, tables: ClassifyTables): Attempt {
   } catch (error) {
     const info = inspectErrorFrom(error);
     const kind = error instanceof ConstructionError ? error.rejection : error instanceof WordParseError ? "word" : "sentence";
+    // A failed word's reservation row (after-the-tables.md#words): its text is in the message, and its page is the anchor.
+    const anchor = error instanceof ConstructionError ? error.anchor : errorShape(error)?.site;
     return {
       ok: false,
-      card: { kind, message: info.message, ...(info.expected ? { expected: info.expected } : {}), ...(error instanceof ConstructionError ? { anchor: error.anchor } : {}) },
+      card: { kind, message: info.message, ...(info.expected ? { expected: info.expected } : {}), ...(anchor ? { anchor } : {}) },
     };
   }
 }
