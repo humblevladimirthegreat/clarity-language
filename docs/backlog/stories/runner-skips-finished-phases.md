@@ -1,0 +1,31 @@
+---
+{
+  "status": "todo",
+  "epic": "optimization.md",
+  "priority": null,
+  "after": [],
+  "related": [],
+  "size": 1,
+  "defer_until": null,
+  "kind": "other",
+  "audit": "review"
+}
+---
+Stop the queue runner from relaunching a phase it already finished when the conductor did not fold that phase away. Labeled `review`: kind `other`, and the change is in the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`), on the always-review list.
+
+**The change.**
+
+- Keep the phases this ticket finished on the story's state file, beside `costs`.
+- When the phase just run is missing from the plan's new phase list, take the first phase with `units > 0` that this ticket has not finished. If none is left, stop with a clear line.
+- Add a test in `scripts/run-queue.test.ts` with the P2 plan text from commit `83892153`.
+
+**Evidence.** `tips-from_grammar-tables-feelings-topic.md` (under `docs/backlog/ideas/optimization/`; finding line 12, sketch 1 lines 22-24, open question line 30): the runner relaunched a finished P1 after P2, about **70k** and a lost P1 report. Still open: `runPhases` takes `i < 0 ? next[0] : next[i + 1]` (`scripts/run-queue.ts` line 951) with no `units > 0` filter and no list of the phases this run finished, and `planPhases` (`scripts/lib/run-queue-state.ts` lines 187-193) reports a folded `Done` bullet as a phase with 0 units. The conductor half, OPT-013 (*conductors drop finished phases from the Phases list*), is `kept` and its later run lines say *helped*, so the bug recurs only when a consolidation slips. The benefit is small and rare, but the failure loses a report.
+
+**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`, `scripts/run-queue.test.ts`, `scripts/lib/run-queue-state.test.ts`. `split-run-queue.md` (follow-ups epic) splits `scripts/run-queue.ts`; plan this story after it, or have it touch the split's new file.
+
+**Open decisions:**
+
+1. **The fix:** a ticket list of finished phases, a 0-unit skip, or both. The retro: both, medium.
+2. **Order against `split-run-queue`:** after it (then this story edits the split's new file), or before it. The scout leans to after it, since both edit the same file.
+
+**Definition of Done:** `npm test -- scripts/run-queue.test.ts` and `npm test -- scripts/lib/run-queue-state.test.ts` pass; `npm run verify -- --changed` passes with no new errors.
