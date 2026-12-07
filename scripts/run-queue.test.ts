@@ -110,6 +110,11 @@ describe("run-queue state", () => {
     assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/backlog/stories/q.state.json"]);
   });
 
+  it("reads a first line whose leading space the git dep trimmed", () => {
+    const status = "M docs/backlog/stories/p.state.json\nMM src/a.ts\nR  src/b.ts -> src/c.ts";
+    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["src/a.ts", "src/c.ts"]);
+  });
+
   it("knows which changes reach the build", () => {
     assert.equal(buildReads(["docs/meta/a.md", "README.md", "docs/backlog/x.md"]), false);
     assert.equal(buildReads(["docs/grammar/a.md"]), true);

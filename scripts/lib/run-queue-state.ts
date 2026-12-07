@@ -244,7 +244,8 @@ export function blockingDirtyPaths(status: string, planId: string, planText: str
   return status
     .split("\n")
     .filter((l) => l.trim())
-    .map((l) => l.slice(3).replace(/^.* -> /, "").trim())
+    // The git dep trims its output, so the first line may have lost the leading space of its ` M` code.
+    .map((l) => l.replace(/^\s*\S{1,2}\s+/, "").replace(/^.* -> /, "").trim())
     .filter((path) => {
       if (path === `docs/backlog/stories/${planId}.state.json`) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
