@@ -26,6 +26,7 @@ import {
   writeCarryover,
 } from "./lib/run-queue-state.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
+import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
@@ -247,6 +248,40 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("rebases the merge again while main moves during it, and stops after MERGE_REBASES rounds", async () => {
+    for (const landings of [1, MERGE_REBASES]) {
+      const w = world(["alpha"]);
+      const lines: string[] = [];
+      w.deps.log = (line) => lines.push(line);
+      // After the last phase main is ahead; during each of the first `landings` rebases another commit lands on it.
+      let behind = true;
+      let left = landings;
+      w.gitHook = (_cwd, args) => {
+        if (w.phases.length !== 2) return null;
+        if (args[0] === "rebase") {
+          if (left > 0) left--;
+          else behind = false;
+        }
+        return args[0] === "merge-base" && args[1] === "--is-ancestor" && behind ? { ok: false, out: "" } : null;
+      };
+      w.usage = [10];
+      const code = await new QueueRun(w.deps, { resume: false }).run();
+      const rounds = lines.filter((l) => /alpha rebasing run\/alpha onto main \(rebase\)$/.test(l)).length;
+      if (landings < MERGE_REBASES) {
+        assert.equal(code, 0);
+        assert.equal(rounds, landings + 1);
+        assert.ok(lines.includes("run-queue: alpha main moved during the rebase or the verify; rebasing again (round 2 of 3)"));
+        assert.equal(w.story("alpha").status, "done");
+        assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
+      } else {
+        assert.equal(code, 3);
+        assert.equal(rounds, MERGE_REBASES);
+        assert.match(w.story("alpha").stop!.reason, /main moved past run\/alpha during each of 3 rebases; resume to rebase again/);
+        assert.ok(!w.commits.some((c) => c.startsWith("merge --no-ff")));
+      }
+    }
+  });
+
   it("a conflict between phases goes to the run merger, which settles it or stops the runner", async () => {
     for (const outcome of ["rebased", "stopped"] as const) {
       const w = world(["alpha"]);
@@ -285,8 +320,9 @@ describe("run-queue loop", () => {
     w.usage = [10];
     await new QueueRun(w.deps, { resume: false }).run();
     assert.deepEqual(w.phases.slice(0, 3), ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
-    // Deferred before P1, none before P1's rest, then before P2, and the end-of-run rebase.
-    assert.deepEqual(rebases, [2, 3]);
+    // Deferred before P1, none before P1's rest, then before P2, and the end-of-run rebase, whose rounds main (never
+    // caught up here) uses up.
+    assert.deepEqual(rebases, [2, ...Array<number>(MERGE_REBASES).fill(3)]);
   });
 
   it("writes the planner's carryover story after its story and runs it next", async () => {

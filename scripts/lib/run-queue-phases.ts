@@ -236,7 +236,11 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   // One held section from the rebase to the status commit: no other slot writes anything on main in between, and a
   // write made inside it (a stop, the status) runs as part of it (`onMain`).
   await withMergeLock(root, () => tr.onMain(async () => {
-    if (mainMoved(tr, story)) {
+    // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
+    // rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
+    for (let round = 1; mainMoved(tr, story); round++) {
+      if (round > MERGE_REBASES) await tr.stop(story, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
+      if (round > 1) tr.deps.log(`run-queue: ${story.id} main moved during the rebase or the verify; rebasing again (round ${round} of ${MERGE_REBASES})`);
       await tr.checkStop(story, "the rebase onto main");
       const changed = await rebaseOntoMain(tr, story, cwd, "rebase");
       if (buildReads(changed)) {
@@ -247,9 +251,8 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
       tr.spend(story);
       tr.save(story);
     }
-    // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); main must still be an
+    // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); the loop above left main an
     // ancestor, so the commit adds nothing the verify did not see.
-    if (!tr.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) await tr.stop(story, `main moved past ${branch} after the rebase; resume to rebase again`);
     tr.deps.log(`run-queue: ${story.id} merging ${branch} into main`);
     const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${story.id}: merge ${branch}`, branch);
     if (!merge.ok) await tr.stop(story, `git merge --no-ff ${branch} refused: ${merge.out}`);
@@ -294,6 +297,9 @@ function reloadCheck(tr: QueueRun, story: StoryRun): void {
 }
 
 /** Whether local main has commits the run branch lacks. */
+/** How many times the merge rebases onto main while main keeps moving before it stops for the user. */
+export const MERGE_REBASES = 3;
+
 function mainMoved(tr: QueueRun, story: StoryRun): boolean {
   return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok;
 }
