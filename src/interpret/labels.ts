@@ -1,0 +1,89 @@
+/**
+ * A frame's short English name for a tool (*if*, *reported*, *not*, *open list*), from its family and values. The
+ * learner term for a family stays in {@link FAMILY_TERMS}; a family's own name falls back on it. Reads frame fields only,
+ * never the parse tree. Browser-safe: no Node APIs.
+ */
+import { WRITTEN_SPAN } from "../parse/morph-gloss-labels.js";
+import { ABILITY_STANCE, FORCE_JOB, FORCE_JOB_FOR_NOW, FORCE_JOB_SOFT, JOIN_JOB_STANDALONE, SAKE_STANCE, SAY_ANSWER } from "../parse/morph-gloss-tables.js";
+import { FAMILY_TERMS } from "./inspect-notes.js";
+import type { Frame, FrameFamily } from "./types.js";
+
+/** Lowercase, with a gloss's `-` and `.` joins as spaces: `only-if` → *only if*. */
+const words = (s: string): string => s.toLowerCase().replace(/[-.]+/g, " ").trim();
+/** A gloss's head: the part before its grade (`.weak`) and, for an uppercase label, before its grain (`WANT-lasting`). */
+const head = (gloss: string): string => {
+  const base = gloss.split(".")[0]!;
+  return base === base.toUpperCase() || /^plan-/.test(base) ? base.split("-")[0]! : base;
+};
+const termOf = (family: FrameFamily): string | undefined => FAMILY_TERMS[family]?.term.toLowerCase();
+
+/**
+ * Each family's own name, for a frame whose values name nothing finer. Every {@link FrameFamily} has one; where
+ * `terminology.md` has a term ({@link FAMILY_TERMS}) it is that term, lowercased.
+ */
+export const FAMILY_LABELS: Readonly<Record<FrameFamily, string>> = {
+  force: "speech act",
+  polarity: "not",
+  say: termOf("say")!,
+  stance: termOf("stance")!,
+  holder: termOf("holder")!,
+  hinge: termOf("hinge")!,
+  intention: termOf("intention")!,
+  ability: "ability",
+  phase: "phase",
+  residue: "residue",
+  notional: "notional",
+  mirative: "mirative",
+  contrary: termOf("contrary")!,
+  occasion: termOf("occasion")!,
+  sake: "sake",
+  attitude: termOf("attitude")!,
+  bar: termOf("bar")!,
+  quote: termOf("quote")!,
+  binder: "binder",
+  call: termOf("call")!,
+  unknown: "frame",
+};
+
+/** The finer name a family's values give, or undefined for the family's own name. */
+function fromValues(frame: Frame): string | undefined {
+  const v = frame.values;
+  switch (frame.family) {
+    case "force": {
+      if (frame.key === "reading:greeting") return "greeting";
+      const table = v.ending === "m" ? FORCE_JOB_SOFT : v.ending === "r" ? FORCE_JOB_FOR_NOW : FORCE_JOB;
+      return v.series ? table[v.series] : undefined;
+    }
+    case "say":
+      return v.answer && SAY_ANSWER[v.answer] ? SAY_ANSWER[v.answer] : undefined;
+    case "stance":
+      if (v.gloss) return head(v.gloss);
+      if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v.marker ?? ""] ?? "stance number";
+      return v.series ? JOIN_JOB_STANDALONE[v.series] : undefined;
+    case "ability":
+      return v.stanceVowel ? ABILITY_STANCE[v.stanceVowel]?.split("-")[0] : undefined;
+    case "sake":
+      return v.stanceVowel ? SAKE_STANCE[v.stanceVowel] : undefined;
+    case "quote":
+      return v.bracket ? WRITTEN_SPAN[v.bracket] : undefined;
+    case "attitude":
+      return frame.key === "edge:tone" ? v.names : frame.key === "edge:interjection" ? "interjection" : undefined;
+    case "binder":
+      if (frame.key === "slot:newMember") return "new member";
+      return v.ending === "m" ? "open list" : "list";
+    case "hinge":
+    case "intention":
+    case "phase":
+    case "residue":
+    case "notional":
+    case "mirative":
+      return v.gloss ? head(v.gloss) : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/** A frame's short English name: the one its values give, else its family's (`FAMILY_LABELS`). Lowercase. */
+export function frameLabel(frame: Frame): string {
+  return words(fromValues(frame) ?? FAMILY_LABELS[frame.family]);
+}
