@@ -1,0 +1,396 @@
+/**
+ * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
+ * as `/page.js`). Framework-free, coded against the server's JSON API only (the plan's *The API*):
+ * it polls `/api/status` every 3 s, `/api/backlog` and `/api/logs` every 15 s and the chosen log
+ * every 2 s, and writes through `POST /api/control/*`. The DOM is built with `textContent`, never
+ * `innerHTML` from data. Every write sends JSON and shows the answer's `message`, a refusal in the
+ * runner's own words.
+ */
+export {};
+
+// ---- The API's shapes ----
+
+type Stop = { reason: string; parked: boolean };
+
+type RunnerStatus = {
+  running: boolean;
+  pid: number | null;
+  started: string | null;
+  story: { id: string; epic: string | null; status: string; phase: string | null; rest: boolean; stop: Stop | null } | null;
+  settings: Record<string, unknown> | null;
+  settingsError: string | null;
+  merged: string[];
+  stops: ({ id: string } & Stop)[];
+  canResume: boolean;
+};
+
+type BacklogStoryView = {
+  id: string;
+  status: string;
+  priority: number | null;
+  phase: string | null;
+  rest: boolean;
+  stop: Stop | null;
+  ready: boolean;
+  blocks: string[];
+  spent: { points: number; unmeasured: number };
+};
+
+type BacklogItemView = {
+  kind: "epic" | "story";
+  name: string;
+  priority: number | null;
+  standing: boolean;
+  refill: string | null;
+  notReady: boolean;
+  stories: BacklogStoryView[];
+};
+
+type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
+
+type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor"; label: string; size: number; mtime: string | number };
+
+type LogChunk = { text: string; from: number; size: number };
+
+type Answer = { ok: boolean; message: string };
+
+const STATUS_MS = 3000;
+const BACKLOG_MS = 15000;
+const LOG_MS = 2000;
+/** The most text the tail keeps; older text is dropped from the front. */
+const TAIL_KEEP = 2 * 1024 * 1024;
+
+// ---- DOM helpers ----
+
+function byId<T extends HTMLElement>(id: string): T {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`missing #${id}`);
+  return node as T;
+}
+
+type Child = Node | string | null | undefined | false;
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, ...children: Child[]): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  for (const child of children) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(typeof child === "string" ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
+function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
+  const dl = el("dl", "fields");
+  for (const [name, value] of rows) {
+    const dd = el("dd");
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child === null || child === undefined || child === false) continue;
+      dd.append(typeof child === "string" ? document.createTextNode(child) : child);
+    }
+    dl.append(el("dt", undefined, name), dd);
+  }
+  return dl;
+}
+
+function when(iso: string | number | null): string {
+  if (iso === null) return "none";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? String(iso) : date.toLocaleString();
+}
+
+function bytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MiB`;
+}
+
+function spend(spent: { points: number; unmeasured: number }): string {
+  const points = Number.isInteger(spent.points) ? String(spent.points) : spent.points.toFixed(1);
+  return spent.unmeasured > 0 ? `${points} (+${spent.unmeasured} unmeasured)` : points;
+}
+
+function stopText(stop: Stop): string {
+  return stop.parked ? `${stop.reason} (parked)` : stop.reason;
+}
+
+function phaseText(phase: string | null, rest: boolean): Child[] {
+  return [phase ?? "none yet", rest && el("span", "rest", " (rest)")];
+}
+
+// ---- The server ----
+
+const banner = byId<HTMLDivElement>("banner");
+
+function serverAnswers(ok: boolean): void {
+  banner.hidden = ok;
+}
+
+async function getJson<T>(path: string): Promise<T | null> {
+  try {
+    const response = await fetch(path, { cache: "no-store" });
+    serverAnswers(true);
+    if (!response.ok) return null;
+    return (await response.json()) as T;
+  } catch {
+    serverAnswers(false);
+    return null;
+  }
+}
+
+const answerBox = byId<HTMLDivElement>("answer");
+
+function showAnswer(answer: Answer): void {
+  answerBox.hidden = false;
+  answerBox.className = `answer ${answer.ok ? "ok" : "refused"}`;
+  answerBox.textContent = answer.message;
+}
+
+async function post(path: string, body: unknown): Promise<Answer> {
+  let answer: Answer;
+  try {
+    const response = await fetch(`/api/control/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    serverAnswers(true);
+    const data = (await response.json().catch(() => null)) as Partial<Answer> | null;
+    const message = typeof data?.message === "string" ? data.message : `HTTP ${response.status}`;
+    answer = { ok: response.ok && data?.ok !== false, message };
+  } catch (error) {
+    serverAnswers(false);
+    answer = { ok: false, message: `the server does not answer: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  showAnswer(answer);
+  void pollStatus();
+  return answer;
+}
+
+// ---- Status ----
+
+const statusBox = byId<HTMLDivElement>("status");
+let lastStatus: RunnerStatus | null = null;
+
+function renderStatus(status: RunnerStatus): void {
+  const story = status.story;
+  const settings: Child[] = [];
+  if (status.settings === null) settings.push(el("span", "muted", "no settings file"));
+  else {
+    const entries = Object.entries(status.settings);
+    if (entries.length === 0) settings.push(el("span", "muted", "empty"));
+    for (const [key, value] of entries) settings.push(el("div", undefined, `${key}: ${JSON.stringify(value)}`));
+  }
+  if (status.settingsError !== null) settings.push(el("div", "error", status.settingsError));
+
+  const rows: [string, Child | Child[]][] = [
+    ["runner", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
+    ["pid", status.pid === null ? "none" : String(status.pid)],
+    ["started", when(status.started)],
+  ];
+  if (story === null) rows.push(["story", el("span", "muted", "none")]);
+  else {
+    rows.push(
+      ["story", story.id],
+      ["epic", story.epic ?? el("span", "muted", "lone story")],
+      ["status", story.status],
+      ["phase", phaseText(story.phase, story.rest)],
+    );
+    if (story.stop) rows.push(["stop", el("span", "warn", stopText(story.stop))]);
+  }
+  rows.push(["settings", settings]);
+  rows.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
+  const stops = el("ul");
+  for (const stop of status.stops) stops.append(el("li", undefined, `${stop.id}: `, el("span", "warn", stopText(stop))));
+  rows.push(["stops", status.stops.length === 0 ? el("span", "muted", "none") : stops]);
+  statusBox.replaceChildren(fields(rows));
+}
+
+async function pollStatus(): Promise<void> {
+  const status = await getJson<RunnerStatus>("/api/status");
+  if (!status) return;
+  lastStatus = status;
+  renderStatus(status);
+  renderControls(status);
+}
+
+// ---- Backlog ----
+
+const backlogBox = byId<HTMLDivElement>("backlog");
+
+function renderBacklog(view: BacklogView): void {
+  const parts: Node[] = [];
+  if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
+  for (const item of view.items) {
+    const facts = [item.kind, item.notReady || item.priority === null ? "not ready" : `priority ${item.priority}`];
+    if (item.standing) facts.push("standing");
+    if (item.refill) facts.push(`refill ${item.refill}`);
+    parts.push(el("h3", undefined, item.name, " ", el("span", "muted", `(${facts.join(", ")})`)));
+    const table = el("table");
+    table.append(el("tr", undefined, el("th", undefined, "story"), el("th", undefined, "status"), el("th", undefined, "phase"), el("th", undefined, "spend"), el("th", undefined, "stop")));
+    for (const story of item.stories) {
+      const phase = el("td");
+      phase.append(...(phaseText(story.phase, story.rest).filter(Boolean) as (Node | string)[]));
+      table.append(
+        el(
+          "tr",
+          undefined,
+          el("td", undefined, story.id),
+          el("td", undefined, story.status),
+          phase,
+          el("td", undefined, spend(story.spent)),
+          el("td", "warn", story.stop ? stopText(story.stop) : ""),
+        ),
+      );
+      if (!story.ready && story.blocks.length > 0) {
+        const cell = el("td", "blocks", story.blocks.join("\n"));
+        cell.colSpan = 5;
+        table.append(el("tr", undefined, cell));
+      }
+    }
+    parts.push(table);
+  }
+  parts.push(el("h3", undefined, "Open opportunities"));
+  if (view.opportunities.length === 0) parts.push(el("p", "muted", "none"));
+  else {
+    const list = el("ul");
+    for (const line of view.opportunities) list.append(el("li", undefined, line));
+    parts.push(list);
+  }
+  backlogBox.replaceChildren(...parts);
+}
+
+async function pollBacklog(): Promise<void> {
+  const view = await getJson<BacklogView>("/api/backlog");
+  if (view) renderBacklog(view);
+}
+
+// ---- Logs ----
+
+const picker = byId<HTMLSelectElement>("log-picker");
+const logInfo = byId<HTMLSpanElement>("log-info");
+const tail = byId<HTMLPreElement>("log-tail");
+let logName: string | null = null;
+let logFrom = 0;
+
+function atEnd(): boolean {
+  return tail.scrollTop + tail.clientHeight >= tail.scrollHeight - 4;
+}
+
+function renderLogs(logs: LogEntry[]): void {
+  const keep = logName;
+  const options = logs.map((log) => {
+    const option = el("option", undefined, `${log.label} (${log.kind}, ${bytes(log.size)}, ${when(log.mtime)})`);
+    option.value = log.name;
+    return option;
+  });
+  picker.replaceChildren(...options);
+  const chosen = logs.find((log) => log.name === keep) ?? logs[0];
+  if (chosen) picker.value = chosen.name;
+  if ((chosen?.name ?? null) !== logName) chooseLog(chosen?.name ?? null);
+}
+
+function chooseLog(name: string | null): void {
+  logName = name;
+  logFrom = 0;
+  tail.textContent = "";
+  logInfo.textContent = name === null ? "no log" : "";
+  void pollLog();
+}
+
+async function pollLogs(): Promise<void> {
+  const logs = await getJson<LogEntry[]>("/api/logs");
+  if (logs) renderLogs(logs);
+}
+
+async function pollLog(): Promise<void> {
+  const name = logName;
+  if (name === null) return;
+  const from = logFrom;
+  const chunk = await getJson<LogChunk>(`/api/log?name=${encodeURIComponent(name)}&from=${from}`);
+  if (!chunk || name !== logName || from !== logFrom) return;
+  const follow = atEnd();
+  if (chunk.from !== from) tail.textContent = chunk.text;
+  else if (chunk.text) tail.append(chunk.text);
+  if (chunk.from !== from || chunk.text) {
+    const text = tail.textContent ?? "";
+    if (text.length > TAIL_KEEP) tail.textContent = text.slice(text.length - TAIL_KEEP);
+  }
+  logFrom = chunk.size;
+  logInfo.textContent = `${bytes(chunk.size)}${follow ? "" : ", scrolled up: not following"}`;
+  if (follow) tail.scrollTop = tail.scrollHeight;
+}
+
+picker.addEventListener("change", () => chooseLog(picker.value || null));
+tail.addEventListener("scroll", () => {
+  if (atEnd() && logName !== null) logInfo.textContent = bytes(logFrom);
+});
+
+// ---- Controls ----
+
+const form = byId<HTMLFormElement>("settings-form");
+const ceilingInput = byId<HTMLInputElement>("ceiling");
+const plansInput = byId<HTMLInputElement>("plans");
+const startButton = byId<HTMLButtonElement>("start");
+const resumeButton = byId<HTMLButtonElement>("resume");
+let formDirty = false;
+
+function runKey(value: unknown): string {
+  return typeof value === "number" ? String(value) : "";
+}
+
+function renderControls(status: RunnerStatus): void {
+  startButton.hidden = status.running;
+  resumeButton.hidden = status.running || !status.canResume;
+  if (!formDirty) {
+    ceilingInput.value = runKey(status.settings?.ceiling);
+    plansInput.value = runKey(status.settings?.plans);
+  }
+}
+
+function numberOrNull(input: HTMLInputElement): number | null {
+  const text = input.value.trim();
+  return text === "" ? null : Number(text);
+}
+
+for (const input of [ceilingInput, plansInput]) input.addEventListener("input", () => (formDirty = true));
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void post("settings", { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput) }).then((answer) => {
+    if (answer.ok) formDirty = false;
+  });
+});
+
+for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-stop]")) {
+  button.addEventListener("click", () => void post("stop", { when: button.dataset.stop }));
+}
+
+byId<HTMLButtonElement>("reload").addEventListener("click", () => void post("reload", {}));
+
+startButton.addEventListener("click", () => {
+  if (lastStatus?.running) return;
+  if (confirm("Start the runner?")) void post("start", {});
+});
+
+resumeButton.addEventListener("click", () => {
+  if (lastStatus?.running || !lastStatus?.canResume) return;
+  const ids = lastStatus.stops.map((stop) => stop.id).join(", ");
+  if (confirm(`Resume the runner (stopped: ${ids})?`)) void post("resume", {});
+});
+
+// ---- Polling ----
+
+function every(ms: number, poll: () => Promise<void>): void {
+  const tick = async (): Promise<void> => {
+    await poll();
+    setTimeout(() => void tick(), ms);
+  };
+  void tick();
+}
+
+every(STATUS_MS, pollStatus);
+every(BACKLOG_MS, async () => {
+  await Promise.all([pollBacklog(), pollLogs()]);
+});
+every(LOG_MS, pollLog);
