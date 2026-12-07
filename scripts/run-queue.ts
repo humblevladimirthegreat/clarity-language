@@ -40,8 +40,11 @@
 // there retry while the launcher holds its index.lock. Any stop records its reason in the story's state file, commits
 // it, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (the
 // planner's, or a phase's `BLOCKED`) parks the story instead: the stop is recorded as parked, and the runner goes on
-// with the next story. A story parked before planning comes back through `next` once its decision is settled on main;
-// one parked mid-run, with `--resume` once its run worktree holds the answer. `--status`, and the runner
+// with the next story. A phase's `BLOCKED` first lands on main in one commit: the run state and the report's open
+// decisions in the story's body; the epic stays in ready/. A story parked before planning comes back through `next`
+// once its decision is settled on main; one parked mid-run, with `--resume` once each decision in its story's body on
+// main has a **User decision (date):** line: the runner rebases the run branch onto main, notes the restart on the
+// plan's Status line and reruns the phase with --rest. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
 // Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or `stop` true in the settings file, lets the running phase or agent
@@ -60,9 +63,10 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
-import { decisionSettled, explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, writeStory, writeStoryState, type Backlog, type NextResult, type StoryStatus } from "./lib/backlog.ts";
-import { epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, planFile, RUN_STATE_DIR, runStateDir, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, storyDecisionSettled, writeStory, writeStoryState, type Backlog, type NextResult, type StoryStatus } from "./lib/backlog.ts";
+import { epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { REFILL_KIND } from "./lib/backlog-standing.ts";
+import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { planIssues, type PlanCheck } from "./lib/plan-check.ts";
 import { auditorPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
@@ -351,6 +355,8 @@ export class QueueRun {
         return RELOAD_EXIT;
       }
       let resumed = false;
+      // A story a phase's `BLOCKED` parked: its decision is on main, and the run branch takes it before the phase reruns.
+      const unblocked = story.stop?.parked === true && story.spec.status !== "todo";
       if (story.stop) {
         // A story parked before planning comes back through `next` once its decision is settled, like any ready story.
         if (!this.resume && !(story.stop.parked && story.spec.status === "todo")) {
@@ -363,6 +369,7 @@ export class QueueRun {
         this.save(story);
       }
       try {
+        if (unblocked) await this.carryDecision(story);
         await this.advance(story, resumed);
         this.merged++;
         this.deps.merged(this.merged);
@@ -403,12 +410,33 @@ export class QueueRun {
   }
 
   /**
-   * Whether a parked story's decision is settled: on main for a story parked before planning, in its run worktree
-   * for one a phase's `BLOCKED` parked, where the conductor wrote it.
+   * Whether a parked story's decision is settled, read on main: for a story parked before planning, its readiness; for
+   * one a phase's `BLOCKED` parked, a **User decision (date):** line under each decision in its story's body.
    */
   private settled(r: StoryRun): boolean {
     if (r.spec.status === "todo") return readiness(loadBacklog(this.deps.root), r.spec).ready;
-    return decisionSettled(this.deps.worktree(r.id), r.spec);
+    return storyDecisionSettled(this.deps.root, r.spec);
+  }
+
+  /**
+   * On `--resume` of a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
+   * onto main, where the user's decision is in the story's body (a conflict goes to the run merger), then notes the
+   * restart on the plan's Status line and commits the plan alone in the run worktree
+   * (docs/meta/procedures/runs.md#resuming-a-stopped-run). A rest after `PARTIAL` takes no such rebase.
+   */
+  private async carryDecision(story: StoryRun): Promise<void> {
+    const cwd = this.deps.worktree(story.id);
+    const phase = story.phase;
+    await this.rebaseOntoMain(story, cwd, `rebase before phase ${phase}, the user's decisions`);
+    this.spend();
+    this.save(story);
+    const file = planFile(cwd, story.id);
+    if (file === null) this.stop(story, `the run worktree holds no plan of ${story.id} to note the restart of phase ${phase} in`);
+    const plan = readFileSync(file, "utf8");
+    if (!/^\*\*Status:\*\*/m.test(plan)) this.stop(story, `the plan of ${story.id} has no Status line to note the restart of phase ${phase} in`);
+    writeFileSync(file, settledStatusLine(plan, story.id, phase!, this.deps.now().toISOString().slice(0, 10)));
+    const commit = this.deps.git(cwd, "commit", "-m", `${story.id}.md: the user's decisions are recorded, phase ${phase} restarts [skip-cd]`, "--", relative(cwd, file));
+    if (!commit.ok) this.stop(story, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
   }
 
   /** With no ready story: exits 3 printing each parked story and why each open story waits, or 0 when none is open. */
@@ -420,7 +448,7 @@ export class QueueRun {
     }
     const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => storyRun(this.deps.root, s)).filter((r) => r.stop?.parked);
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.spec.status}): ${r.stop!.reason}`);
-    if (parked.some((r) => r.spec.status !== "todo")) this.deps.log("run-queue: a story parked mid-run goes on with --resume once its answer is recorded (runs.md#resuming-a-stopped-run)");
+    if (parked.some((r) => r.spec.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, then launch with --resume (runs.md#resuming-a-stopped-run)`);
     this.deps.log("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):");
     for (const line of explainNext(next(backlog)).split("\n")) this.deps.log(`run-queue:   ${line}`);
     return 3;
@@ -521,7 +549,7 @@ export class QueueRun {
     }
     this.parkedNow.add(story.id);
     this.deps.log(`run-queue: PARKED ${story.id} (${story.spec.status}): ${reason}`);
-    const back = story.spec.status === "todo" ? "it is taken up again once its decision is settled" : "record the answer, then launch with --resume to take it up again";
+    const back = story.spec.status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${story.id}.md on main, then launch with --resume to take it up again`;
     this.deps.log(`run-queue: going on with the next story; ${back}`);
     throw new Parked(reason);
   }
@@ -546,6 +574,20 @@ export class QueueRun {
       this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id} ${next}`);
       throw new Reload();
     }
+  }
+
+  /**
+   * A phase's `BLOCKED`: the run state moves on the run branch, then one commit on main holds it and the report's
+   * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
+   */
+  private blocked(story: StoryRun, cwd: string, phase: string): never {
+    this.moveRunState(story);
+    try {
+      blockerOnMain({ git: (...a) => this.gitMain(...a), root: this.deps.root, worktree: cwd, id: story.id, phase });
+    } catch (e) {
+      this.stop(story, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    this.stop(story, `phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${story.id}/ and its Open decisions in ${STORIES_DIR}/${story.id}.md`, true);
   }
 
   /** The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch. */
@@ -891,7 +933,7 @@ export class QueueRun {
       if (dirty.length) this.stop(story, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
       const outcome = reportOutcome(run.report);
       if (outcome === null) this.stop(story, `the report of phase ${phase.name} has no Outcome`);
-      if (outcome === "BLOCKED") this.stop(story, `phase ${phase.name} BLOCKED; read its report in ${RUN_STATE_DIR}/${story.id}/ on run/${story.id}`, true);
+      if (outcome === "BLOCKED") this.blocked(story, cwd, phase.name);
       this.deps.log(`run-queue: ${story.id} phase ${phase.name} ${outcome}`);
       const now = planText(cwd, story.id);
       const next = now === null ? [] : planPhases(now);

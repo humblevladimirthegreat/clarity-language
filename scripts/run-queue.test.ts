@@ -203,6 +203,8 @@ type World = {
   mainGit: string[][];
   stopAfterPhase: number | null;
   outcomes: string[];
+  /** Appended to each phase report the fake conductor writes, as its `## Open decisions` section. */
+  reportBody: string;
   /** The logged processes run: `cwd log command args…`. */
   detached: string[];
   pauses: number[];
@@ -251,6 +253,7 @@ function world(ids: string[], opts: WorldOptions = {}): World {
     mainGit: [],
     stopAfterPhase: null,
     outcomes: [],
+    reportBody: "",
     detached: [],
     pauses: [],
     retroExit: 0,
@@ -304,7 +307,7 @@ function world(ids: string[], opts: WorldOptions = {}): World {
       else if (outcome === "DONE") writeFileSync(plan(cwd, id), readFileSync(plan(cwd, id), "utf8").replace(new RegExp(`^- \\*\\*${phase},.*\\n`, "m"), ""));
       const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
-      writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n`);
+      writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n${w.reportBody}`);
       if (w.stopAfterPhase !== null && w.phases.length >= w.stopAfterPhase) stop = true;
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
@@ -738,37 +741,65 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: 3 plan(s) merged, no plan left in the plans limit; gamma is next"));
   });
 
-  it("a BLOCKED phase parks its story and the runner goes on with the next; --resume runs the rest once the answer is in the run worktree", async () => {
+  it("a BLOCKED phase lands its run state and open decisions on main and parks its story; --resume takes it up once the story body on main settles each one", async () => {
     const w = world(["alpha", "beta"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     w.usage = [10];
     w.outcomes = ["BLOCKED"];
-    // Like the conductor: the epic moves to refining/ on the run branch, with the decision.
-    const refining = join(w.deps.worktree("alpha"), EPICS_REFINING_DIR);
+    // Like the conductor: the decisions go in the phase report only.
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n   - **Recommendation:** (a).\n2. **Which page.**\n";
     w.afterPhase = (count) => {
-      if (count !== 1) return;
-      mkdirSync(refining, { recursive: true });
-      writeFileSync(join(refining, "alpha-epic.md"), "# Epic\n\n**Priority:** 1\n\n## Open decisions\n\nwhich spelling\n");
+      if (count === 1) w.reportBody = "";
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
     const alpha = w.story("alpha");
-    assert.match(alpha.stop!.reason, /phase P1 BLOCKED/);
+    assert.equal(alpha.stop!.reason, "phase P1 BLOCKED; read its report in docs/plans/run-state/alpha/ and its Open decisions in docs/backlog/stories/alpha.md");
     assert.equal(alpha.stop!.parked, true);
     assert.equal(alpha.status, "running");
     assert.equal(w.story("beta").status, "done");
+    const blocker = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: phase P1 BLOCKED, its open decisions and run state [skip-cd]");
+    assert.ok(blocker, "one commit on main holds the blocker");
+    assert.deepEqual(blocker!.slice(blocker!.indexOf("--") + 1), [`docs/plans/run-state/alpha/alpha-phase-P1.md`, `${STORIES_DIR}/alpha.md`]);
+    assert.match(alpha.body, /## Open decisions\n\n1\. \*\*Which spelling\.\*\*\n[^]*\*\*Recommendation:\*\* \(a\)\.\n2\. \*\*Which page\.\*\*/);
+    assert.ok(existsSync(join(runStateDir(w.root, "alpha"), "alpha-phase-P1.md")));
+    assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
+    assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
     assert.ok(w.commits.some((c) => /^alpha: parked: phase P1 BLOCKED/.test(c)));
-    assert.ok(lines.includes("run-queue: going on with the next story; record the answer, then launch with --resume to take it up again"));
+    assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, then launch with --resume to take it up again"));
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
-    // With the decision still open in the run worktree, --resume leaves it parked.
+    // With a decision still open in the story's body on main, --resume leaves it parked.
+    const decide = (after: RegExp) => {
+      const story = readStory(w.root, "alpha");
+      assert.match(story.body, after);
+      writeStory(w.root, { ...story, body: story.body.replace(after, "$&\n   **User decision (2026-12-05):** settled.") });
+    };
+    decide(/^2\. \*\*Which page\.\*\*$/m);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    // The answer is recorded: the epic is back in ready/ on the run branch.
-    rmSync(join(refining, "alpha-epic.md"));
+    // Each decision has its line on main.
+    decide(/^ {3}- \*\*Recommendation:\*\* \(a\)\.$/m);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a parked story waits for --resume");
+    const wt = w.deps.worktree("alpha");
+    const inRun: string[] = [];
+    let status = "";
+    w.gitHook = (cwd, args) => {
+      if (cwd !== wt) return null;
+      inRun.push(args.join(" "));
+      if (args[0] === "commit" && args.includes("--")) status = readFileSync(join(wt, args[args.length - 1]!), "utf8");
+      return null;
+    };
+    const start = w.phases.length;
+    w.afterPhase = (count) => {
+      if (count === start + 1) inRun.push("phase");
+    };
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
+    const rebase = inRun.indexOf("rebase main");
+    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts [skip-cd] -- docs/plans/"));
+    assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
+    assert.match(status, /^\*\*Status:\*\* READY; 2026-12-05: the user's decisions are recorded under Open decisions in `alpha\.md` on main, and phase P1 restarts with --rest/m);
     assert.equal(w.story("alpha").status, "done");
   });
 

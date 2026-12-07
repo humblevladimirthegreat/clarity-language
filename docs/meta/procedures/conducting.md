@@ -42,7 +42,7 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
 |-------|----------------|--------|
 | **Autonomous** | the conductor | the item's commit, and the grammar page or `design-decisions.md` entry |
 | **Review later** | the conductor; the user looks it over afterwards | its own commit and a *Decided by agent* entry ([settling a decision](#settling-a-decision)) |
-| **Blocking** | the user only | the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/` |
+| **Blocking** | the user only | the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/`; in a run, under **Open decisions** in the phase report, which the runner copies into the story's body on `main` |
 
 The plan's **Open decisions** hold the first two classes; the epic's hold only blocking ones. The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A plan built from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the conductor.
 
@@ -178,7 +178,7 @@ Workers report such findings to the conductor and stop there; they do not work a
 3. Records the finding and the point reached on the plan's Status line ([resuming](#resuming)).
 4. Tells the user what it found, which phases it affects, and the options it sees, then waits for the user's decision before going on.
 
-A blocking decision found during a run is such a finding. The conductor writes it up under the epic's **Open decisions**, moves the epic to `docs/backlog/epics/refining/` with `git mv` and sets `REFINING`, and stops as above. The plan's cites still resolve, because they name the file and not the folder. When the user settles it, the epic moves back to `epics/ready/` and the run resumes.
+A blocking decision found while a plan is carried out is such a finding. Outside a run, the conductor tells the user as in step 4 and waits. In a run, step 4 is the phase report: the conductor writes the decision up under the report's **Open decisions** (each decision numbered, its options lettered, and a **Recommendation** line) and returns `BLOCKED`. It leaves the epic in `ready/` and edits neither the epic nor the story. The runner records the decision in the story's body on `main`, where the user settles it, and the run resumes with `--resume` ([a parked story](queues.md#a-blocked-epic)).
 
 ## Phases
 
@@ -190,7 +190,7 @@ At the end of each phase the conductor:
 2. [Consolidates the plan](#consolidate), records the finished phase on the plan's Status line, and commits the plan. In the same commit it appends to `docs/backlog/follow-ups.md` each small fix the phase noticed outside the plan and left alone, its own and those under *Follow-ups* in the workers' reports: one item each, as [follow-ups](backlog.md#follow-ups) says. A fix the plan itself still needs is not a follow-up, and neither is a design question or a waste of tokens or time.
 3. Stops. It tells the user what the phase settled, which open decisions wait on them, and the prompt that starts the next phase in a fresh session, such as *Carry out phase 2 of `name.md`*. It does not start the next phase in the same session, even when its context seems to have room.
 
-When a phase runs over its budget and there is more than one unit left to do, the conductor ends it early at the next unit boundary, the same way, and the plan's Status line says where the phase stopped. The next session starts the rest as in [resuming](#resuming). In a run, the [phase report](runs.md#phase-report)'s outcome is then `PARTIAL`, and a [stop-and-alert](#stop-and-alert) finding makes it `BLOCKED`.
+When a phase runs over its budget and there is more than one unit left to do, the conductor ends it early at the next unit boundary, the same way, and the plan's Status line says where the phase stopped. The next session starts the rest as in [resuming](#resuming). In a run, the [phase report](runs.md#phase-report)'s outcome is then `PARTIAL`, and a [stop-and-alert](#stop-and-alert) finding makes it `BLOCKED`, with the finding under the report's **Open decisions**.
 
 When the user asks for a whole plan in one session, a runner starts each phase in a separate conductor instead (a `claude -p` process during the pilot), per [runs.md](runs.md). Nothing on this page changes for a one-phase session.
 
@@ -306,7 +306,7 @@ When a script or tool is about to make a large automated change (`retie-docs --w
 
 ## Resuming
 
-A run resumes from the git log and the plan's Status line, either at the next phase or at the point where a stop left it. After each unit's commit, the conductor records the finished unit IDs on the plan's Status line, and after each phase, the finished phase. The next session reads the consolidated plan, and the epic only through the sections its units cite; it saves a fresh `npm run verify -- --baseline` and starts the next unit with a fresh worker.
+A run resumes from the git log and the plan's Status line, either at the next phase or at the point where a stop left it. After each unit's commit, the conductor records the finished unit IDs on the plan's Status line, and after each phase, the finished phase. The next session reads the consolidated plan, the epic only through the sections its units cite, and a decision settled in a run under **Open decisions** in the story's body (`docs/backlog/stories/<id>.md`), with its **User decision** line; it saves a fresh `npm run verify -- --baseline` and starts the next unit with a fresh worker.
 
 ### Consolidate
 <a id="consolidate"></a>

@@ -292,8 +292,13 @@ export type Readiness = { ready: true } | { ready: false; blocks: string[] };
 /** Whether a body has a **Design authority:** line. */
 const hasDesignAuthority = (body: string): boolean => /^\*\*Design authority:\*\*/m.test(body);
 
-/** Whether a body has an **Open decisions** section (a heading or a bold lead) with anything in it but *none*. */
-function hasOpenDecision(body: string): boolean {
+/**
+ * Whether a body has an open **Open decisions** section (a heading or a bold lead). The section runs to the next heading
+ * or the next `**X:**` line at column 0; an indented bold line (**User decision**, **Recommendation**) stays in it. When
+ * it holds numbered items (`1.`, `2.` … at column 0), it is open while any item has no line under it, before the next
+ * item, that starts `**User decision` after any indent; with no numbered items, it is open when anything but *none* is left.
+ */
+export function hasOpenDecision(body: string): boolean {
   const lines = body.split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
@@ -302,6 +307,15 @@ function hasOpenDecision(body: string): boolean {
     if (!heading && !lead) continue;
     const content: string[] = lead?.[1] ? [lead[1]] : [];
     for (let j = i + 1; j < lines.length && !/^#+\s/.test(lines[j]!) && !/^\*\*[^*]+:?\*\*/.test(lines[j]!); j++) content.push(lines[j]!);
+    const items: boolean[] = [];
+    for (const l of content) {
+      if (/^\d+\.\s/.test(l)) items.push(false);
+      else if (items.length && /^\s*\*\*User decision/.test(l)) items[items.length - 1] = true;
+    }
+    if (items.length) {
+      if (items.includes(false)) return true;
+      continue;
+    }
     const text = content.join(" ").replace(/[*_.]/g, "").trim().toLowerCase();
     if (text && text !== "none") return true;
   }
@@ -309,11 +323,11 @@ function hasOpenDecision(body: string): boolean {
 }
 
 /**
- * Whether the checkout at `root` holds no open user decision for `story`: its epic is not in refining/, or a lone
- * story's body there has no open decision. Read in a run worktree, where a conductor that returned `BLOCKED` wrote it.
+ * Whether the story's body at `root` holds no open user decision: its file is missing, or `hasOpenDecision` finds none.
+ * For a story in an epic and a lone story alike; the epic's folder plays no part. The runner reads it on `main` for a
+ * story a phase's `BLOCKED` parked.
  */
-export function decisionSettled(root: string, story: Story): boolean {
-  if (story.epic !== null) return epicInfo(root, story.epic).folder !== "refining";
+export function storyDecisionSettled(root: string, story: Story): boolean {
   const file = storyFile(root, story.id);
   return !existsSync(file) || !hasOpenDecision(storyFromText(story.id, readFileSync(file, "utf8")).body);
 }

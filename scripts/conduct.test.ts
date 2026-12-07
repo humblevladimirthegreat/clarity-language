@@ -46,6 +46,9 @@ describe("conduct arguments", () => {
       `Carry out phase 2 of \`full-run-costs.md\` as a run's conductor. Your session id is \`${UUID}\`; write your report to \`tmp/state/full-runs/full-run-costs-phase-2.md\`. You started at 2026-11-25T18:03:19.490Z.`,
     );
     assert.match(buildPrompt({ ...args, rest: true }, UUID), /^Carry out the rest of phase 2 of /);
+    const sentence = "A decision the user settled is recorded under Open decisions in the story's body, `docs/backlog/stories/full-run-costs.md`, beside the epic.";
+    assert.ok(buildPrompt({ ...args, rest: true }, UUID).includes(`as a run's conductor. ${sentence} Your session id`));
+    assert.ok(!buildPrompt(args, UUID).includes("A decision the user settled"));
     assert.match(buildPrompt({ ...args, phase: "P5a" }, UUID), /^Carry out phase P5a of .*full-run-costs-phase-P5a\.md/);
     const flags = claudeArgs(args, UUID);
     assert.equal(flags[0], "-p");

@@ -90,7 +90,10 @@ export function reportRel(name: string, phase: string): string {
  */
 export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date()): string {
   const what = args.rest ? `the rest of phase ${args.phase}` : `phase ${args.phase}`;
-  return `Carry out ${what} of \`${args.name}.md\` as a run's conductor. Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.`;
+  const settled = args.rest
+    ? ` A decision the user settled is recorded under Open decisions in the story's body, \`docs/backlog/stories/${args.name}.md\`, beside the epic.`
+    : "";
+  return `Carry out ${what} of \`${args.name}.md\` as a run's conductor.${settled} Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.`;
 }
 
 /** The `claude` arguments for one conductor process. */

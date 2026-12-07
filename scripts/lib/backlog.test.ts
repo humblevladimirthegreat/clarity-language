@@ -18,6 +18,7 @@ import {
   readStoryState,
   setStoryStatus,
   type Story,
+  storyDecisionSettled,
   storyText,
   unblocks,
   validate,
@@ -219,6 +220,24 @@ describe("backlog: readiness", () => {
     assert.deepEqual(blocksOf(b, "noauth"), ["no **Design authority:** line"]);
     assert.deepEqual(blocksOf(b, "decision"), ["user decision open"]);
     assert.deepEqual(blocksOf(b, "settled"), []);
+  });
+
+  it("settles numbered decisions by an indented **User decision** line under each", () => {
+    const decided = "**Design authority:** *none*.\n\n## Open decisions\n\n1. **First?** (part 1)\n   - **(a)** this.\n\n   **User decision (2026-12-06):** (a).\n\n   **Recommendation (medium):** (a).\n\n2. **Second?**\n   **User decision (2026-12-06):** (b).\n";
+    const half = decided.replace("   **User decision (2026-12-06):** (b).\n", "   **Recommendation (high):** (b).\n");
+    const b = checkout([lone("decided", { body: decided }), lone("half", { body: half })]);
+    assert.deepEqual(blocksOf(b, "decided"), []);
+    assert.deepEqual(blocksOf(b, "half"), ["user decision open"]);
+  });
+
+  it("reads a story's own body for a settled decision, whatever its epic's folder", () => {
+    const open = "The part.\n\n## Open decisions\n\n1. **Which?**\n   - **(a)** this.\n\n   **Recommendation (high):** (a).\n";
+    const b = checkout([story("p", { body: open })]);
+    const p = b.stories[0]!;
+    assert.equal(storyDecisionSettled(b.root, p), false);
+    writeStory(b.root, { ...p, body: open + "\n   **User decision (2026-12-06):** (a).\n" });
+    assert.equal(storyDecisionSettled(b.root, p), true);
+    assert.equal(storyDecisionSettled(b.root, story("gone")), true);
   });
 
   it("counts the open stories a story unblocks, directly or through others", () => {
