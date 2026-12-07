@@ -132,6 +132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - split-run-queue 2026-12-07: not exercised, 0 workers and no rows unit; the conductor did the one unit itself
   - runner-parallel-slots 2026-12-07: not exercised, no rows unit: all 13 units edited runner scripts or procedure pages
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, no rows unit: the plan's one unit, W, edits three files under `scripts/`
+  - harness-diff-wait 2026-12-07: not exercised, the run's one unit (W1) is a tooling unit, not a rows unit
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -273,6 +274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - split-run-queue 2026-12-07: not exercised, none of the conductor's 29 Bash calls ran to its timeout (the longest took 96 s), its one background task (the 83 s baseline) had finished, and the process exited 0.3 s after its final report
   - runner-parallel-slots 2026-12-07: not exercised, no Bash call ran to its timeout (the longest was the full verify, 75 s), and the 4 conductors exited within 6 s of their last call
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, conductor transcript absent, so Bash timeouts were not counted; the conductor's process ended 10 s after its consolidate commit (18:49:11 to 18:49:21)
+  - harness-diff-wait 2026-12-07: not exercised, conductor transcript absent, so Bash timeouts were not counted; the conductor's process ended 10 s after its last commit (22:13:46 to 22:13:56), and the one hang the report names is W1's test run
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -348,6 +350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - split-run-queue 2026-12-07: not exercised, no `engine-diff` call and no continuation in either transcript
   - runner-parallel-slots 2026-12-07: not exercised, the one continuation (C1, P3) belongs to a unit that runs no `engine-diff`: 0 `engine-diff` calls in either C1 worker
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, the phase report names 1 unit and no continuation, and the plan's digest forbids W to run `engine-diff`
+  - harness-diff-wait 2026-12-07: not exercised, the phase report names 1 unit and no continuation, and the plan's digest forbids W1 to run `engine-diff` on the corpus
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -363,6 +366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - split-run-queue 2026-12-07: not exercised, 0 workers; the conductor ran the plan's three moves with 0 calls spent correcting a target (the planner had tried each target first)
   - runner-parallel-slots 2026-12-07: not exercised, no phase report names a move target or an anchor that a worker had to correct, and the page units D1 and D2 finished in 23 and 16 calls
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, the plan names no move target and no anchor table, and the phase report's *Inefficient* is *none*
+  - harness-diff-wait 2026-12-07: not exercised, the plan names no move target and no anchor table, and neither *Inefficient* line is a corrected target
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -377,6 +381,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-parallel-slots 2026-12-07: not exercised, the planner wrote only the plan and its state file in 31 calls, and applied nothing under `scripts/`
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, planner transcript absent; planning took 2.6 minutes, its commit holds only the 84-line plan, and the plan gives no count from a trial
+  - harness-diff-wait 2026-12-07: not exercised, planner transcript absent; planning took 3.0 minutes, its commit holds only the 60-line plan, and the plan gives no count from a trial
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -390,3 +395,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, not measurable: W's transcript is absent, so refused Edits were not counted
+  - harness-diff-wait 2026-12-07: not exercised, not measurable: W1's transcript is absent, so refused Edits were not counted

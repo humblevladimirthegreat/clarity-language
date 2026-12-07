@@ -1,5 +1,10 @@
-import { describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
@@ -213,6 +218,107 @@ describe("engine-diff run", () => {
       assert.deepEqual([...run.records.realize!.keys()], [sentenceKey(text)]);
       assert.match(run.records.realize!.get(sentenceKey(text))!, /^realized \S.* = \S/);
       assert.equal(run.texts.get(sentenceKey(text)), text);
+    }
+  });
+});
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+
+/** A child's output so far, stdout and stderr, and its exit, waited on by event, never by a set time. */
+interface Watched {
+  child: ChildProcess;
+  out: () => string;
+  exited: () => boolean;
+  /** Resolves once the output matches `pattern`; rejects when the child exits first. */
+  printed: (pattern: RegExp) => Promise<void>;
+  done: Promise<{ code: number | null; out: string }>;
+}
+
+function watch(child: ChildProcess): Watched {
+  let out = "";
+  let exited = false;
+  const listeners = new Set<() => void>();
+  const seen = (d: Buffer) => {
+    out += d;
+    for (const listener of listeners) listener();
+  };
+  child.stdout?.on("data", seen);
+  child.stderr?.on("data", seen);
+  child.stdin?.on("error", () => {});
+  const done = new Promise<{ code: number | null; out: string }>((resolve) =>
+    child.on("close", (code) => {
+      exited = true;
+      for (const listener of listeners) listener();
+      resolve({ code, out });
+    }),
+  );
+  const printed = (pattern: RegExp) =>
+    new Promise<void>((resolve, reject) => {
+      const check = () => {
+        if (pattern.test(out)) resolve();
+        else if (exited) reject(new Error(`exited before printing ${pattern}: ${out}`));
+        else return;
+        listeners.delete(check);
+      };
+      listeners.add(check);
+      check();
+    });
+  return { child, out: () => out, exited: () => exited, printed, done };
+}
+
+describe("engine-diff --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+  let dir = "";
+  const runFile = () => join(dir, "engine-diff-run.json");
+  const lock = () => join(dir, "engine-diff.lock");
+  const env = () => ({ ...process.env, HARNESS_LOCK_HELD: "", HARNESS_LOCK_DIR: dir, ENGINE_DIFF_RUN_PATH: runFile() });
+  const waitRun = () => watch(spawn("npx", ["--no-install", "tsx", join(HERE, "engine-diff.ts"), "--wait"], { cwd: dirname(HERE), env: env(), stdio: ["ignore", "pipe", "pipe"] }));
+  const ended = { args: ["--diff"], started: "2026-01-01T10:00:00.000Z", ended: "2026-01-01T10:01:00.000Z", code: 1, last: "engine-diff: 3 differences" };
+
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), "engine-diff-wait-"));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("returns at once when no run is recorded", async () => {
+    const { code, out } = await waitRun().done;
+    assert.equal(code, 0);
+    assert.match(out, /^engine-diff: no run recorded$/m);
+  });
+
+  it("prints the recorded run's exit line when no run holds the lock", async () => {
+    writeFileSync(runFile(), JSON.stringify(ended));
+    const { code, out } = await waitRun().done;
+    assert.equal(code, 0);
+    assert.match(out, /^engine-diff exit 1 \(--diff, ended 2026-01-01T10:01:00\.000Z\): engine-diff: 3 differences$/m);
+    rmSync(runFile());
+  });
+
+  it("says when the recorded run started and recorded no exit", async () => {
+    writeFileSync(runFile(), JSON.stringify({ args: ["--save"], started: ended.started }));
+    const { code, out } = await waitRun().done;
+    assert.equal(code, 0);
+    assert.match(out, /^engine-diff: the last run \(--save\) started at 2026-01-01T10:00:00\.000Z and recorded no exit$/m);
+    rmSync(runFile());
+  });
+
+  // The timeout only fails a run that never prints the line it waits for; no step waits on a set time.
+  it("blocks while a run holds the lock, and prints its exit line once it ends", { timeout: 120_000 }, async () => {
+    const holder = watch(spawn("flock", [lock(), "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
+    try {
+      await holder.printed(/^held$/m);
+      const waiting = waitRun();
+      await waiting.printed(/^waiting for a running engine-diff on this lock to finish \(.*engine-diff\.lock\)$/m);
+      assert.equal(waiting.exited(), false, "--wait returned while a run held the lock");
+      writeFileSync(runFile(), JSON.stringify(ended));
+      holder.child.stdin?.end();
+      const { code, out } = await waiting.done;
+      assert.equal(code, 0);
+      assert.match(out, /^engine-diff exit 1 \(--diff, ended 2026-01-01T10:01:00\.000Z\): engine-diff: 3 differences$/m);
+    } finally {
+      holder.child.stdin?.end();
+      await holder.done;
+      rmSync(runFile(), { force: true });
     }
   });
 });

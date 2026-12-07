@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P1 of `harness-diff-wait.md`, the only phase. W1 was merged, the conductor.md edit was applied, and the plan landed: the plan file is deleted and a *landed* clause is on the `optimization.md` epic's Status line.
+- Commits: e1c718e (W1), 0f7e0db (conductor.md), e175759 (plan landed, follow-up)
+- Decided by agent: none. Open decisions 1 (every engine-reaching run holds the lock) and 2 (`--wait` exits 0) were autonomous and settled per their recommendations.
+- Checks: `verify: PASS, 0 new, 0 resolved, 2 baseline still open (baseline only: test; 122s)`. `round-trip --check` gave ok 2340 → 2340. The recall check is paused and did not run.
+- Units: 1 ran (W1)
+- Inefficient:
+  - W1's first test run hung about 3 minutes on a wrong regex.
+  - `unit-worktree add` and `merge` each refused once because the run queue had left another story's `ending-grades-principle.state.json` modified in this checkout. I set that file aside around each call and restored it afterwards; a follow-up is filed.
