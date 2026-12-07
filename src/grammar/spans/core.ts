@@ -28,6 +28,7 @@ export const grammar = {
       ],
       accept: ["zazozon d[azozon] vezuyol.", "zazozon d<kimchi> vayebel.", "zazozon d[zalazun vezuvel] vezuyol."],
       reject: [],
+      prefer: { realize: "quoteRoleWord" },
     },
     // A cite `[…]` or an opaque `<…>` span is one token; an aside `(…)` is `token.writingSpanSlot`.
     {
@@ -145,8 +146,9 @@ export const grammar = {
         { anchor: "spans.md#pos", quote: "So `/th/` is the one letter that takes only an aside." },
         { anchor: "spans.md#asides-th", quote: "An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`." },
       ],
-      accept: ["zazozon vowurol th(zemem gelazem).", "zodozel g(gerulol) vowurol.", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zazozon vowurol h(hugowul)."],
+      accept: ["zazozon vowurol th(zemem gelazem).", "zodozel g(gerulol) vowurol.", "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", "zazozon vowurol h(hugowul).", "zazozon h(hugowul) vowurol."],
       reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
+      prefer: { preferSlot: "detailsAfter", realize: "asideDetail" },
     },
     {
       id: "spanSlot.cite",
@@ -172,8 +174,10 @@ export const grammar = {
         "x[odoze] zalen gamezem.",
         "zazozon d[ z<abc> vezuvel ] vezuyol.",
         "zazozon d~[ d<abc> vayebel ] vezuyol.",
+        "zazozon h<allegro> vowurol.",
       ],
       reject: ["zazozon vezuvel th[odoze].", "zazozon vezuvel th<abc>.", "zazozon vezuvel glegol th[odoze]."],
+      prefer: { preferSlot: "restrictors", realize: "quoteVerbWord" },
     },
     // § Spans: the hand entries' spellings, `open`.
     {

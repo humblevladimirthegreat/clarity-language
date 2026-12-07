@@ -34,8 +34,11 @@ export const grammar = {
         "zazozon { hogugem dodozel } vayebel.",
         "zazozon { zalazun zal } zam vowurol.",
         "{ hogugem zazozon zalazun zam } vowurol.",
+        "zazozon { hogugem balazun } vezuyol.",
+        "zazozon { balazun hogugem } vezuyol.",
       ],
       reject: [],
+      prefer: { preferSlot: "detailsBefore", realize: "islandGloss" },
     },
     // The braces are the island's own tokens (`islandUnit`, `CONSUME(IslandOpen)` and `CONSUME(IslandClose)`).
     {
