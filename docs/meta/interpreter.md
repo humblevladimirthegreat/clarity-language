@@ -762,7 +762,9 @@ A **knowledge view** is what one party of a conversation has access to in the lo
 
 A turn with no addressee belongs only to its speaker, unless the host lists witnesses. D16 counts only the speakers so far. So the log's first turn has no addressee, and the second speaker's first turn, if it has no call, goes to the first speaker. In a log of three speakers with no call, a turn belongs only to its speaker from the third speaker's first turn on.
 
-**Evidence.** `partyEvidence(match, access, from): PartyEvidence` gives the evidence the party would mark, by the [evidentiality](/evidentiality#evidentiality) rules. It is `{ kind: "own" }` for `said`, else `{ kind: "added"; channel: "REPORTED" | "MEMORY"; source?; hand? }`, where `source` is a speaker key and `hand` is the number of `th#N`. It reads the speaker's channel with `evidenceOf` (carried entries included, [carrying a channel forward](/evidentiality#carry-forward)): the last entry whose `whose` is `speaker` and that has a channel. It never reads a channel or number frame itself.
+`view` reads `told` access only when `options.actions` holds action records. With none, it gives no `told` entry. A turn the party has whole keeps its one whole-turn entry. Otherwise each reading the text gives the party is an entry of its own, with `reading` set, keeping the strongest access per reading.
+
+**Evidence.** `partyEvidence(match, access, from, told?): PartyEvidence` gives the evidence the party would mark, by the [evidentiality](/evidentiality#evidentiality) rules. It is `{ kind: "own" }` for `said`, else `{ kind: "added"; channel: "REPORTED" | "MEMORY"; source?; hand? }`, where `source` is a speaker key and `hand` is the number of `th#N`. It reads the speaker's channel with `evidenceOf` (carried entries included, [carrying a channel forward](/evidentiality#carry-forward)): the last entry whose `whose` is `speaker` and that has a channel. It never reads a channel or number frame itself.
 
 | Access | The speaker's channel (`evidenceOf`) | The party's evidence |
 |--------|--------------------------------------|----------------------|
@@ -770,22 +772,29 @@ A turn with no addressee belongs only to its speaker, unless the host lists witn
 | `addressed`, `heard` | LIVE or MEMORY | REPORTED, source the speaker, hand 2 ([second-hand](/evidentiality#hand-depth)) |
 | `addressed`, `heard` | REPORTED with `th#N` | REPORTED, source the speaker, hand N+1 |
 | `addressed`, `heard` | any other channel, or none | REPORTED, source the speaker, no hand |
+| `told` | as for `addressed`, read only inside the content reading | REPORTED, source the teller, hand as for `addressed` |
 | `saw` | (the turn's words report the event) | MEMORY |
 
-A channel under a holder seam belongs to the holder, not the speaker ([holder](/holder#what-the-holder-covers)). So a path with any `whose: "holder"` or `seam` entry takes the *any other channel* row. A hand with no channel (`zalazun throdol vudurul.`) takes the *none* row. A carried REPORTED has no hand on the path, so it gets no hand number.
+A channel under a holder seam belongs to the holder, not the speaker ([holder](/holder#what-the-holder-covers)). So a path with any `whose: "holder"` or `seam` entry takes the *any other channel* row. A hand with no channel (`zalazun throdol vudurul.`) takes the *none* row. A carried REPORTED has no hand on the path, so it gets no hand number. For `told`, the fourth argument is the entry's content reading, and only evidence inside it counts (`Evidence.at.reading`). So the teller's channel counts, and the narrator's channel on the telling does not.
 
-**Asking a view.** `askView(question, view, log, host, options): ViewMatch[]` runs `ask` over the whole log and keeps the matches whose top reading's turn is in the view. Each match has its `turn`, `access`, `from` and `evidence`. For a match's turn, it takes the turn's whole-turn entry first, else an entry whose `reading` is the match's top reading. The question is read against the whole log, because it is the asker's question about the party, not the party's own. The verdict does not change: a consumer hands the view's matches to the [default verdict](#the-default-verdict) or to its own.
+**Asking a view.** `askView(question, view, log, host, options): ViewMatch[]` runs `ask` over the whole log and keeps the matches whose top reading's turn is in the view. Each match has its `turn`, `access`, `from` and `evidence`. For a match's turn, it takes the turn's whole-turn entry first, else the strongest entry whose `reading` is on the match's path (`m.path.readings`). The path, not the top reading, because a `told` content is a nested reading. The question is read against the whole log, because it is the asker's question about the party, not the party's own. The verdict does not change: a consumer hands the view's matches to the [default verdict](#the-default-verdict) or to its own.
 
 - **Frames are never stripped.** A claim Azozon passed on from Ahelan keeps its REPORTED frame, with Ahelan as source, in Alazun's view, one remove deeper by the evidence table.
 - **Stated belief stays apart.** What the text says someone believes ([holder](/holder)) is a claim in the log like any other, and `ask` with a holder filter finds it. When a holder claim differs from what that holder's view answers, that is the false-belief case. The view supplies both sides and decides nothing.
-- **Pronouns keep the log's binding.** A turn the party has may resume a term from a turn they do not have. The match stays, marked `unseen` with the turn the antecedent sits in, so a verdict or a consumer can treat it as unknown.
+- **No belief.** The view says who had access to a claim, never that they believe it. A said entry is a claim, not its speaker's belief. Belief comes only from a holder or a stance, and `commitment` says at most what the text commits the speaker to. Why: what is not stated stays empty, and *Azozon said* stays apart from *Azozon thinks*, the distinction the bias-awareness theme of [purpose](/purpose) rests on. Rejected: a firm plain statement marking belief.
+- **Pronouns keep the log's binding.** A turn the party has may resume a term from a turn they do not have. The match stays, marked `unseen` with the turn the antecedent sits in, so a verdict or a consumer can treat it as unknown. `ViewMatch.unseen?: number[]` holds the antecedent turns of the matched reading that are not among the view's entries, ascending and distinct, and is unset when there are none. A turn the view holds only one `told` reading of counts as seen. The log records where the antecedents sit: `reread` parses the window once, and gives each turn in it `LogEntry.words`, `{ first, count }`, its range of word positions in that parse (`segmentUtterance`; a writing span is one segment), which `LexWord.at` indexes. `antecedentTurns(log, reading)` (`log.ts`) maps each pronoun's `bind.antecedent` to its turn and follows a chain of pronouns through every turn on it. Why: the binding is the text's and the match is real, and the mark keeps it from overstating what the party knows. Rejected: no mark, and dropping the match, which hides what the text says. Worked case (`view.test.ts`): Azozon says `yahelan. zogozel om balazun vuzuvem.`, then `yalazun. zogozer vubulel.` In Alazun's view, `yel zogozel om balazun vubulel.` matches turn 1, `addressed`, with `unseen: [0]`. In Azozon's view, or when Alazun heard turn 0, it has no mark.
 
 Worked case (`view.test.ts`): Azozon says `yalazun. zanal el bubogal.`, then `yahelan. zanal el bedohel.` Asked `yel zanal el bar.`, the whole log answers both turns. Alazun's view answers turn 0, `addressed`, REPORTED from `azozon` with no hand, and Ahelan's view answers turn 1. `yel zanal theyomalazun el bar.` (*where does Alazun think the book is?*) answers nothing in Alazun's view: no holder claim says it, and the view is evidence for a belief, not a reading of one.
 
 ### Narrated shapes
 <a id="narrated-shapes"></a>
 
-`told` access comes from the text only for this closed list of shapes. Each row was probed with the reader and checked against the wizard's action descriptions (`src/interpret/fixtures/actions-wizard.txt`). The view reads its verbs and receiving roles from `ViewOptions.actions`, never from a list of roots. The roots today are `ezuy` (tell) and `ayeb` (see).
+`told` access comes from the text only for this closed list of shapes. Each row was probed with the reader and checked against the wizard's action descriptions (`src/interpret/fixtures/actions-wizard.txt`). The view reads its verbs and receiving roles from `ViewOptions.actions`, never from a list of roots (`src/interpret/view-told.ts`). The roots today are `ezuy` (tell) and `ayeb` (see).
+
+- **A telling verb** is any record whose *gives* has the record's own verb as its act, with the result's `z` in an act role other than the doer and the result's `d` the doer (`tell.gives`: talking to E makes E hear A). That role is the receiver.
+- **A seeing verb** is the record labelled `see`, its seer the call's A role. No record yet says that a verb perceives, so this one shape reads the label. A `see.gives` would let the view read the rule.
+- **The content** is the record's role that its calls fill with a clause or the object O. A telling takes a `darl` clause or a quote there, and a seeing only a clause.
+- **Entries.** Only the receiver's entry is `told`, from the teller. The teller and a REPORTED source get `said`, and the seer gets `saw` from the turn's speaker, so MEMORY. Each entry carries the one content reading. A role's party comes through its antecedent: a `thing` by `calledAs` or `nameKey`, the speaker term as the turn's speaker, and a singular listener as the turn's one addressee.
 
 | Shape | Example | Who gains access | Channel | Grammar | Action entry |
 |-------|---------|------------------|---------|---------|--------------|
@@ -794,9 +803,37 @@ Worked case (`view.test.ts`): Azozon says `yalazun. zanal el bubogal.`, then `ya
 | REPORTED source | `zalazun thebam blazozon vudurul.` | the `bl-` source, who said it | none stated | [source](/evidentiality#source) | none (no verb) |
 | see, `darl` content | `zazozon vayebel darl zalazun vowurol.` | the `z` seer | MEMORY | [dependent clauses](/dependents#dependent-clauses) | `see.call` |
 
-The view reaches a telling's content through the telling, never by `plain` on the content: a `darl` content has no standing step of its own. A telling counts only when `plain(match)` holds for it. So a telling that is denied, under MAY, under a holder, NOTIONAL, in a question or a command, or in a condition gives no access. A REPORTED source counts only when `commitment(standingOf(path), { kind: "told", party })` is `yes` for it, and no `view` step comes before its `told` step. So `zalazun theyomahelan thebam blazozon vudurul.` gives Azozon nothing, because the text states only Ahelan's view. A quote's `told` step names no party, so the parties of a quoted telling come from the telling's `z` and `b` roles.
+The view reaches a telling's content through the telling, never by `plain` on the content: a `darl` content has no standing step of its own. A telling counts only when `plain(match)` holds for it. So a telling that is denied, under MAY, under a holder, NOTIONAL, in a question or a command, or in a condition gives no access. A REPORTED source counts only when `commitment(standingOf(path), { kind: "told", party })` is `yes` for it, and no `view` step comes before its `told` step. So `zalazun theyomahelan thebam blazozon vudurul.` gives Azozon nothing, because the text states only Ahelan's view. A source counts only for a `told` step on the reading itself, so a nested reading does not repeat its parent's entry. A quote's `told` step names no party, so the parties of a quoted telling come from the telling's `z` and `b` roles.
 
 These shapes give no access. Writing (`aruy`), hearing (`eb`) and attesting (`ug`) have no action entry. A telling with no receiver gives only the teller's `said`. The [evidence clause](/evidentiality#evidence-clause) states the speaker's own grounds. A REPORTED source with a hand (`thebam blazozon throdol`) also gives none: `th#N` has no standing row, so its `commitment` is not `yes`.
+
+### Spell-back
+<a id="spell-back"></a>
+
+`spellView(match, tables): Spelled` (`src/interpret/view-spell.ts`) spells a view match as an Ageben line under the party's own evidence. It projects the match's reading into its [meaning view](realizer.md#meaning-view) (`project`), puts the party's `PartyEvidence` in place of the speaker's channel and hand frames, and calls `realize`. It returns the realizer's `{ gloss, ageben }`, or `{ decline }` with its reason.
+
+- **`own`** (a `said` match) keeps the reading's own frames.
+- **The channel frame** (`overlay:evidential:th`) is replaced in place, keeping its `order` pairs. With none, the new frame goes first. Its source is the `hosted` term `project` builds for `bl<key>` in a carrier line, `zazozon thebam bl<key> vudurul.`, so the term comes from the lexicon, never from a hand list. An added channel takes the `-m` ending, the form for unsure strength ([evidence strength](/evidentiality#evidence-strength)), because the log does not say how strong the party's evidence is. MEMORY takes no source and no hand.
+- **The hand frame** (`lexReading:number:th`) is replaced in place, added after the channel with an `order` pair under it, or removed with its pairs.
+
+| Turn | Party, access | Spelled |
+|------|---------------|---------|
+| azozon: `yalazun. zahelan vowurol.` | alazun, `addressed` | `zahelan thebam blazozon vowurol.` |
+| azozon: `zahelan thugem vowurol.` | abodun, `heard` | `zahelan thebam blazozon throdol vowurol.` |
+| azozon: `zahelan thebam blalazun throdol vowurol.` | abodun, `heard` | `zahelan thebam blazozon throgel vowurol.` |
+| azozon: `zahelan vowurol.` | abodun, `saw` | `zahelan thevum vowurol.` |
+
+It declines, checking in this order:
+
+| Reason | When |
+|--------|------|
+| `nested` | the match is not a top reading |
+| `notStatement` | `statementKind` holds no `fact` (its `kinds` given) |
+| `holder` | an `evidenceOf` entry has `whose: "holder"`, for `said` too |
+| `source` | the source key does not read as a name word in `bl<key>` (`narrator`), so there is no `bl-` word to spell |
+| `gap` | the realizer files a gap (`kind`, `key`, `detail`) |
+
+A claim with an `el` phrase does not spell today: `zanal thebam blazozon el bubogal.` parses the `el` phrase under `bl-Azozon` (`noSpell`), and with a hand number between them the realizer files `noRule slot:newMember`. So *The book is in the box* in Alazun's view declines with a gap.
 
 ## Parse or reading
 
