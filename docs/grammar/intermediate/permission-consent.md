@@ -353,14 +353,14 @@ Two reach vowels can combine in a pair, as on any label: `hwuovam` is *you may, 
 Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same `bl-` word, or none), whose say, reach, and ending. The rules cannot both allow (`hwuval`) and forbid (`hwuvul`) Azozon's walk, nor require and forbid it. A different person, part, ending, or reach never clashes, so you can give a standing permission (`hwovam`) and a ban on this one walk (`hwuvum`) together, as in `zazozon vowurol hwovam hwuvum.`
 
 <a id="say-precedence"></a>
-Say words that don't clash can still point different ways for one act, as when the rules forbid a walk that a person allows. The listener then takes one of them to hold, by these steps in order:
+Say words that don't clash can still give different answers for one act, as when the rules forbid a walk that a person allows. One of them holds for that act. To find which, take these steps in order:
 
-- **The same source changes its mind.** Said one after the other, a say word that matches an earlier one in source, whose say, reach, and ending, but has the opposite answer, replaces it, so the rules can lift their own ban by allowing the walk later. The same say word said again after `huvum` (*no longer*) takes the earlier one back too. `huvur` (*paused*) takes nothing back.
-- **A stated say comes first.** A say nobody said (`-r`) counts only when no say word with `-l` or `-m` fits the act, so a person's `hwuvam` holds over a tacit `hwuvur`.
-- **A ban holds over a permission**, whoever gave either. A person can forbid what the rules allow, but cannot allow what the rules forbid. An `e` answer, *their call*, counts as a permission here, so a ban holds over it too. In `zazozon vowurol hwovam hwuvum.` Azozon may not take this walk.
-- **Where a requirement meets a ban, the rules hold over a person.** A rule's requirement holds over a person's ban, and a rule's ban over a person's requirement. Between two people, the ban holds.
+1. A later say word replaces an earlier one when the two have opposite answers and match in the rest: source, whose say, reach, and ending. That is how the rules lift their own ban: they allow the walk later. The same say word said again after `huvum` (*no longer*) takes the earlier one back too. `huvur` (*paused*) takes nothing back.
+2. A say nobody said (`-r`) counts only when no say word with `-l` or `-m` fits the act, so a person's `hwuvam` holds over a tacit `hwuvur`.
+3. A ban holds over a permission, whoever gave either: a person can forbid what the rules allow, but cannot allow what the rules forbid. The answer `e`, *their call*, counts as a permission here, so a ban holds over it too. In `zazozon vowurol hwovam hwuvum.` above, the ban on this walk holds over the standing permission, and Azozon may not take it.
+4. When one say word requires the act and another forbids it, the rules hold over a person: a rule's requirement holds over a person's ban, and a rule's ban over a person's requirement. Between two people, the ban holds.
 
-Here the rules forbid Azozon's walk and Alazun allows it. Whichever is said first, the ban holds, and Azozon may not walk:
+In the next two sentences the rules forbid Azozon's walk and Alazun allows it. By the third step the ban holds, whichever is said first, and Azozon may not walk:
 
 > `zazozon vowurol hwuvul.`
 >
