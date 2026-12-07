@@ -402,3 +402,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, not measurable: W's transcript is absent, so refused Edits were not counted
   - harness-diff-wait 2026-12-07: not exercised, not measurable: W1's transcript is absent, so refused Edits were not counted
   - split-survey-units 2026-12-07: helped, 0 of 2 workers had an Edit refused, in 10 Edit calls (5 each): both read the ranges they edited with the Read tool, not `sed -n`. C1 changed `scripts/brief.ts` twice with a python script and made no Edit on it afterwards, so the read-again-after-a-Bash-edit half did not come up. No Read went on a file the worker did not change.
+
+### OPT-020 Workers check a judged page's absolutes before the scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `b4cfa9168`, `tips-from_ending-grades-principle.md` #1
+- **Cause:** a new sentence with *always*, *never*, *only*, *every* or *no* on a judged grammar page had no verdict, so the `grammar rows` job failed; T1 and the style tail S9 each learned it from a scoped verify, reworded and ran the verify again (about 100k weighted tokens, 80k avoidable, and 3.9 critical-path minutes)
+- **Change:** `.claude/agents/worker.md`: after writing or rewording prose on a page under `docs/grammar/`, run `npm run -s grammar-rows -- --prose <page>.md` before the scoped verify, and reword or give a verdict to a sentence it counts *with no verdict*
+- **Expected:** about 40k weighted tokens and up to 1 critical-path minute for each worker that would have hit it
+- **Watch:** workers whose scoped verify fails the `grammar rows` job on a sentence with no verdict, and whether they ran `grammar-rows --prose` on the page before it
+- **Harm:** workers that run `--prose` on pages they did not touch, or a `grammar rows` failure on no verdict that a worker still meets in a scoped verify after running it
+- **Status:** trial
+- **Runs:**
