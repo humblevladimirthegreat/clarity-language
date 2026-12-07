@@ -1,21 +1,19 @@
 /**
  * The game's data from the docs, built in Node (the site's data loader, the content lint, and the tests):
  * gate data from the learning order and the construction registry, error-table rows from the grammar
- * pages' **Fix it** drills, and the fixed lines spelled from their glosses with the full gloss index.
+ * pages' **Fix it** drills, and the fixed lines spelled from their glosses with the bare gloss index.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { isLevelReview, pageRelPath, pathPages } from "../../docs/grammar/.vitepress/lib/reading-order.js";
 import { NOT_CORE_ROOTS } from "../core-vocabulary.js";
-import { listMarkdown } from "../markdown-files.js";
-import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { learningOrder, pageSections, resolveAnchor, sectionAt, type LearningOrder } from "../lint/learning-order.js";
 import { practiceItems } from "../lint/practice-items.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { constructionRegistry } from "../grammar/registry.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { looksLikeMorphLine } from "../parse/morph-gloss-blocks.js";
 import { unknownWords } from "../parse/lexicon-check.js";
@@ -153,27 +151,9 @@ export function fixItRules(tables: ClassifyTables): RecastRule[] {
   return rules;
 }
 
-/** Ageben lines of every doc example: the forms a gloss index cannot list on its own (mid-word `x`, numbers). */
-export function docLines(): string[] {
-  const lines = new Set<string>();
-  for (const file of listMarkdown(GRAMMAR_DIR)) {
-    if (file.includes(".vitepress")) continue;
-    for (const pair of extractMorphPairs(readFileSync(file, "utf8"))) lines.add(pair.ageben);
-  }
-  return [...lines];
-}
-
-let fullIndex: GlossIndex | undefined;
-
-/** Every root and closed form, plus the docs' own words: spells any gloss a doc example could. */
-export function fullGlossIndex(tables: ClassifyTables): GlossIndex {
-  fullIndex ??= buildGlossIndex(tables, docLines());
-  return fullIndex;
-}
-
 /** The fixed lines, spelled. Throws on one that does not spell: the content lint reports it. */
 export function spellFixed(tables: ClassifyTables): Record<string, string> {
-  const index = fullGlossIndex(tables);
+  const index = bareGlossIndex(tables);
   return Object.fromEntries(Object.values(FIXED).map(({ gloss }) => [gloss, glossToAgeben(gloss, tables, index)]));
 }
 

@@ -10,7 +10,7 @@ Built in Node by [`src/game/build.ts`](../../src/game/build.ts), for the page's 
 
 - **Gate data**: every banded section of the learning order ([cross-doc path](learning-levels.md#cross-doc-path)), each construction's home section from the registry ([`registry.ts`](../../src/grammar/registry.ts), derived from the grammar rows), and each core root's checkpoint ([core vocabulary](procedures/lexicon.md#core-vocabulary-column)). A line the game shows is within reach when all its constructions and roots are at or before the player's position.
 - **Error table**: one row per **Fix it** drill whose slip reduces to a role-letter swap, an ending swap, one word for another, or a turn word moved to the front, keyed by the parser's error for the wrong form. The seed rows (orthography, typed glosses, endings, `/b/` and `/d/`) are in [`recast.ts`](../../src/game/recast.ts).
-- **Fixed lines**: the glosses in `FIXED` ([`generate.ts`](../../src/game/generate.ts)), spelled with the full gloss index, including the docs' own mid-word `x` words.
+- **Fixed lines**: the glosses in `FIXED` ([`generate.ts`](../../src/game/generate.ts)), spelled with the bare gloss index (every root × role × ending, and the closed forms). A gloss that needs a form the index cannot generate, such as a mid-word `x` compound or a number, does not spell, and the content lint reports it.
 
 The engine is a host of the interpreter's loop: [`src/game/host.ts`](../../src/game/host.ts) supplies its members, and every turn goes through `run` ([the host](interpreter.md#the-host)).
 

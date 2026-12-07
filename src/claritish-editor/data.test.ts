@@ -9,6 +9,8 @@ import { applyChanges, placeAtCommand, placeDropIn } from "./place.js";
 import { findNearMisses } from "./read-back.js";
 import { answerPaths, indexForms, outcomeFor, presetFor } from "./types.js";
 
+// test-shard-group: claritish-editor-data
+
 const sources = readSources();
 const { data, problems } = buildEditorData(sources);
 const lessonIds = data.lessons.map((l) => l.id);

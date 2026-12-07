@@ -5,6 +5,8 @@ import { buildEditorData } from "./data.js";
 import { compileTrigger, createScanner, dismissKey, parsePattern, matchAt, sentences, tokenize, type ScanOptions } from "./match.js";
 import { indexForms } from "./types.js";
 
+// test-shard-group: claritish-editor-data
+
 const { data } = buildEditorData();
 const triggers = data.triggers.map(compileTrigger);
 const order = data.lessons.map((l) => l.id);

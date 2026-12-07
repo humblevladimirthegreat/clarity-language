@@ -10,6 +10,8 @@ import type { ParadigmBlock } from "./paradigms.js";
 import { loadHelperData } from "./load.js";
 import { verifyDraft } from "./verify.js";
 
+// test-shard-group: english-helper-data
+
 const tables = loadDefaultTables();
 const data = loadHelperData();
 const context = loadPromptContext(tables);

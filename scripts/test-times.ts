@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { formatTimes, packShards, parseTimes, updateTimes } from "./lib/test-shards.ts";
+import { formatTimes, packShards, parseTimes, readShardGroups, updateTimes } from "./lib/test-shards.ts";
 
 const TIMES_FILE = join(REPO_ROOT, "scripts", "lib", "test-times.tsv");
 const SHARDS = 4;
@@ -49,6 +49,7 @@ function main(): void {
   }
   const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const known = new Set(files);
+  const groups = readShardGroups(files, REPO_ROOT);
   const recorded = existsSync(TIMES_FILE) ? parseTimes(readFileSync(TIMES_FILE, "utf8")) : new Map<string, number>();
   const next = updateTimes(recorded, measured, (path) => known.has(path));
 
@@ -56,7 +57,7 @@ function main(): void {
   for (const path of changes) console.log(`${path}: ${recorded.get(path) ?? "-"} → ${next.get(path) ?? "-"} s`);
   // How the shards would have balanced on the measured run, with the old rows and the new.
   const loads = (times: Map<string, number>) =>
-    packShards(files, times, SHARDS)
+    packShards(files, times, SHARDS, groups)
       .map((shard) => Math.round(shard.reduce((sum, file) => sum + (measured.get(file) ?? 0), 0)))
       .join(" / ");
   console.log(`${changes.length} row(s) ${write ? "changed" : "would change"}; ${next.size} listed of ${files.length} test files (${measured.size} measured)`);

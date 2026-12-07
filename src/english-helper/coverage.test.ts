@@ -10,6 +10,8 @@ import { coverWord, promptShows, treeWords, type TreeWord } from "./coverage.js"
 import { buildHelperPrompt } from "./llm-prompt.js";
 import { loadHelperData } from "./load.js";
 
+// test-shard-group: english-helper-data
+
 const tables = loadDefaultTables();
 const data = loadHelperData();
 const context = loadPromptContext(tables);

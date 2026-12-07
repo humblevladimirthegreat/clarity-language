@@ -18,6 +18,8 @@ import type { Detail, Frame, Link, LinkKind, Reading, Term } from "../interpret/
 import { Projector, project, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { type CorpusEntry, corpus } from "../round-trip/corpus.js";
 
+// test-shard-group: doc-example-index
+
 const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(here, "..", "..");
 

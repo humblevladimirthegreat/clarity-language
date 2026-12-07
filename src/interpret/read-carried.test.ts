@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { readText } from "./read.js";
 import type { Frame, Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 
 /** Readings of a sentence written as morph gloss. */
 function read(gloss: string): Reading[] {

@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { loadHelperData, loadWordnetIndex } from "./load.js";
 import { WORDNET_INDEX_VERSION, wordnetInputs } from "./wordnet-index.js";
 
+// test-shard-group: english-helper-data
+
 describe("generated WordNet index", () => {
   it("is current for the lexicon CSVs", () => {
     const index = loadWordnetIndex();

@@ -7,6 +7,8 @@ import { analyzeEnglish, type JobSuggestion, type RootSuggestion, type Slot } fr
 import { loadHelperData } from "./load.js";
 import { verifyDraft } from "./verify.js";
 
+// test-shard-group: english-helper-data
+
 const tables = loadDefaultTables();
 const data = loadHelperData();
 

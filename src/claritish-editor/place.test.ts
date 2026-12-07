@@ -6,6 +6,8 @@ import { compileTrigger, createScanner, type Cue } from "./match.js";
 import { ownedNoun } from "./owned-noun.js";
 import { applyChanges, placeAtCommand, placeDropIn, type PlaceOptions } from "./place.js";
 
+// test-shard-group: claritish-editor-data
+
 const { data } = buildEditorData();
 const scanner = createScanner(data.triggers.map(compileTrigger), data.lessons.map((l) => l.id));
 const ALL = { enabled: new Set(data.lessons.map((l) => l.id)), never: new Set<string>(), dismissed: new Set<string>(), formsByLesson: new Map() };

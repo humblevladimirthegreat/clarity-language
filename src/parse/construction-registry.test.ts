@@ -15,6 +15,8 @@ import { grammarFile, GRAMMAR_DIR } from "../repo-paths.js";
 const CONSTRUCTIONS = constructionRegistry(loadDefaultTables().overlays.values());
 import { sentenceGrammar } from "./sentence-parser.js";
 
+// test-shard-group: doc-example-index
+
 describe("construction registry", () => {
   it("covers every sentence-grammar production, and only those", () => {
     const grammar = sentenceGrammarKeys(sentenceGrammar());

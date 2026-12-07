@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { type WordShapeRow, withWordShapeRows } from "../parse/word-shape-rows.js";
-import { buildGameData, fullGlossIndex } from "./build.js";
+import { buildGameData } from "./build.js";
 import { createEngine, type Engine } from "./engine.js";
 import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts, whichDrafts } from "./generate.js";
 import { checkpointStops } from "./gating.js";
@@ -16,7 +16,7 @@ import type { Line, TurnResult } from "./types.js";
 
 const tables = loadDefaultTables();
 const data = buildGameData(tables);
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 const lex = gameLexicon(tables);
 const spell = (gloss: string) => glossToAgeben(expandGloss(gloss, lex), tables, index);
 const fresh = () => createEngine(tables, data);

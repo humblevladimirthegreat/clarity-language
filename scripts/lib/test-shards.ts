@@ -10,6 +10,9 @@
  * missing row costs only balance, never a wrong result. `npm run test-times -- --write` refreshes it.
  */
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 /** A file's weight when it has no row: about what importing a small test file and running it costs. */
 export const DEFAULT_SECONDS = 0.5;
 /** A file gets a row once it takes this long. */
@@ -69,20 +72,49 @@ export function updateTimes(recorded: ReadonlyMap<string, number>, measured: Rea
 }
 
 /**
- * `files` split into at most `count` shards of about equal total time: slowest file first, each to
- * the shard that is lightest so far. The same input always gives the same shards; each shard's files
- * keep the order they came in.
+ * `files` split into at most `count` shards of about equal total time: slowest unit first, each to
+ * the shard that is lightest so far. A unit is one file, or all the files `groups` maps to one group
+ * name, which share a shard so that a per-process cache they all fill is built once. The same input
+ * always gives the same shards; each shard's files keep the order they came in.
  */
-export function packShards(files: readonly string[], times: ReadonlyMap<string, number>, count: number): string[][] {
-  const shards = Math.max(1, Math.min(count, files.length));
+export function packShards(files: readonly string[], times: ReadonlyMap<string, number>, count: number, groups: ReadonlyMap<string, string> = new Map()): string[][] {
   const weight = (file: string) => Math.max(times.get(file) ?? 0, DEFAULT_SECONDS);
   const order = new Map(files.map((file, index) => [file, index]));
-  const bySlowest = [...files].sort((a, b) => weight(b) - weight(a) || order.get(a)! - order.get(b)!);
+  const byGroup = new Map<string, string[]>();
+  const units: string[][] = [];
+  for (const file of files) {
+    const group = groups.get(file);
+    if (group === undefined) units.push([file]);
+    else if (byGroup.has(group)) byGroup.get(group)!.push(file);
+    else {
+      const unit = [file];
+      byGroup.set(group, unit);
+      units.push(unit);
+    }
+  }
+  const shards = Math.max(1, Math.min(count, units.length));
+  const load = (unit: string[]) => unit.reduce((sum, file) => sum + weight(file), 0);
+  const bySlowest = [...units].sort((a, b) => load(b) - load(a) || order.get(a[0]!)! - order.get(b[0]!)!);
   const packed = Array.from({ length: shards }, () => ({ load: 0, files: [] as string[] }));
-  for (const file of bySlowest) {
+  for (const unit of bySlowest) {
     const lightest = packed.reduce((best, shard) => (shard.load < best.load ? shard : best));
-    lightest.files.push(file);
-    lightest.load += weight(file);
+    lightest.files.push(...unit);
+    lightest.load += load(unit);
   }
   return packed.map((shard) => shard.files.sort((a, b) => order.get(a)! - order.get(b)!));
+}
+
+/** The group a test file names on a `// test-shard-group: NAME` line, which packShards keeps in one shard. */
+export function shardGroupOf(text: string): string | undefined {
+  return /^\/\/ test-shard-group: ([\w-]+)$/m.exec(text)?.[1];
+}
+
+/** Each of `files` (paths under `root`) that names a shard group, with its group. */
+export function readShardGroups(files: readonly string[], root: string): Map<string, string> {
+  const groups = new Map<string, string>();
+  for (const file of files) {
+    const group = shardGroupOf(readFileSync(join(root, file), "utf8"));
+    if (group !== undefined) groups.set(file, group);
+  }
+  return groups;
 }

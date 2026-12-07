@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { packShards, parseTimes } from "./lib/test-shards.ts";
+import { packShards, parseTimes, readShardGroups } from "./lib/test-shards.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -55,7 +55,7 @@ try {
 } catch {
   // No recorded times: every file weighs the same.
 }
-const packed = packShards(files, times, SHARDS);
+const packed = packShards(files, times, SHARDS, readShardGroups(files, root));
 const shards = packed.length;
 // A full run with the default reporter also records each file's seconds.
 const record = !named.length && !flags.length;

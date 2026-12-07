@@ -4,10 +4,10 @@
  * reachable state; and every row the game names exists. `scripts/lint-game.ts` runs it in the build.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { unknownWords } from "../parse/lexicon-check.js";
 import { checkLine } from "../interpret/reply.js";
-import { fullGlossIndex, spellFixed } from "./build.js";
+import { spellFixed } from "./build.js";
 import { FIXED, NOUN_ENGLISH } from "./generate.js";
 import { neededPosition, type GateData } from "./gating.js";
 import { gameLexicon } from "./lexicon.js";
@@ -27,7 +27,7 @@ function checkAuthored(where: string, authored: string, tables: ClassifyTables, 
   let gloss = authored;
   try {
     gloss = expandGloss(authored, gameLexicon(tables));
-    ageben = glossToAgeben(gloss, tables, fullGlossIndex(tables));
+    ageben = glossToAgeben(gloss, tables, bareGlossIndex(tables));
   } catch (error) {
     findings.push({ where, detail: `${gloss}: does not spell (${(error as Error).message})` });
     return undefined;

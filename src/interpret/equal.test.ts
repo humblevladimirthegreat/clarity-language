@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { houseTables } from "../lint/practice-fixtures.js";
 import { canonicalReadings, compareCanonical, sameReadings } from "./equal.js";
@@ -114,7 +113,7 @@ describe("sameReadings: the practice-item cases", () => {
 
 describe("sameReadings: frames, islands and pronouns", () => {
   const tables = loadDefaultTables();
-  const index = fullGlossIndex(tables);
+  const index = bareGlossIndex(tables);
   const ageben = (gloss: string): string => glossToAgeben(gloss, tables, index);
   const verdict = (a: string, b: string): string => sameReadings(ageben(a), ageben(b), tables).verdict;
   const read = (gloss: string): Reading[] => readText(ageben(gloss), tables);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DEFAULT_SECONDS, formatTimes, packShards, parseTimes, updateTimes } from "./test-shards.js";
+import { DEFAULT_SECONDS, formatTimes, packShards, parseTimes, shardGroupOf, updateTimes } from "./test-shards.js";
 
 describe("test shards", () => {
   it("packs the slow files apart and fills up with the rest, every file exactly once", () => {
@@ -11,6 +11,17 @@ describe("test shards", () => {
     assert.deepEqual(shards, [["b"], ["c"], ["f"], ["a", "d", "e", "g", "h"]]);
     assert.deepEqual(shards.flat().sort(), files);
     assert.deepEqual(packShards(files, times, 4), shards);
+  });
+
+  it("keeps a shard group's files in one shard, weighed as one unit, and reads the group line", () => {
+    const files = ["a", "b", "c", "d", "e", "f"];
+    const times = new Map([["a", 30], ["b", 10], ["c", 10], ["d", 10], ["e", 25], ["f", 5]]);
+    const groups = new Map([["b", "cache"], ["d", "cache"], ["f", "cache"]]);
+    const shards = packShards(files, times, 3, groups);
+    assert.deepEqual(shards, [["a"], ["b", "c", "d", "f"], ["e"]]);
+    assert.deepEqual(packShards(["b", "d"], times, 4, groups), [["b", "d"]]);
+    assert.equal(shardGroupOf('import x from "y";\n// test-shard-group: helper-data\n'), "helper-data");
+    assert.equal(shardGroupOf("// test-shard-group:\n// not test-shard-group: x\n"), undefined);
   });
 
   it("with no times it deals the files round; never more shards than files", () => {

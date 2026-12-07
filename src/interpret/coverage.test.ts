@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables, parse } from "../parse/index.js";
 import type { ParseResult } from "../parse/types.js";
 import { coverage } from "./coverage.js";
@@ -10,7 +9,7 @@ import { allReadings, readParse } from "./read.js";
 import type { Reading } from "./types.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 
 /** A sentence written as morph gloss: its parse and its readings. */
 function read(gloss: string): { result: ParseResult; readings: Reading[] } {

@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
 import { loadDefaultTables } from "../parse/index.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 const spell = (...glosses: string[]): string => glosses.map((g) => glossToAgeben(g, tables, index) + ".").join(" ");
 
 const TURNS = [

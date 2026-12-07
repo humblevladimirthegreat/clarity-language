@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "./gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "./gloss-inverse.js";
 import { loadDefaultTables, parse } from "./index.js";
 import { FRAME_KEYS, PAIR_ROWS, pairRow, type ClauseScope } from "./scope.js";
 import { addReadingConstructions } from "./construction-trace.js";
 
 const tables = loadDefaultTables();
 /** Every root and closed form, plus the grammar docs' own words (numbers, sake words, holders). */
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 
 /** Scope records of a sentence written as morph gloss. */
 function scopeOf(gloss: string): ClauseScope[] {

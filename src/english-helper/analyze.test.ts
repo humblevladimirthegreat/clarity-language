@@ -10,6 +10,8 @@ import { lookupLexicon } from "./lexicon.js";
 import { loadHelperData } from "./load.js";
 import { WORDNET_INDEX_VERSION, type WordnetIndex } from "./wordnet-index.js";
 
+// test-shard-group: english-helper-data
+
 const data = loadHelperData();
 
 function slots(text: string, stage?: "beginner" | "intermediate" | "advanced") {

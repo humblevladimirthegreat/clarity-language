@@ -5,8 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask, type Match } from "./ask.js";
 import { buildLog, readQuestion, type Turn } from "./log.js";
 import { throughAntecedent, type PathFrame } from "./match.js";
@@ -14,7 +13,7 @@ import type { Reading, Term } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 
 /** A morph gloss (it has a `|` or opens with a role letter) is spelled with gloss-inverse; anything else is doc text. */
 const spell = (s: string): string => (s.includes("|") || /^[a-z]+-/.test(s) ? glossToAgeben(s, tables, index) + "." : s);

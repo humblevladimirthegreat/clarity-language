@@ -23,6 +23,8 @@ import { coverage, type WordSlot } from "./coverage.js";
 import { allReadings, readParse } from "./read.js";
 import { constructionFor, wordKey } from "./read-context.js";
 
+// test-shard-group: doc-example-index
+
 const here = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(here, "..", "..");
 const outDir = join(rootDir, "tmp", "out", "interpret-sweep");

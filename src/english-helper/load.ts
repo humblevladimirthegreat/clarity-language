@@ -119,11 +119,15 @@ export function helperPayload(): HelperPayload {
   };
 }
 
+let helperData: HelperData | undefined;
+
+/** The helper's data from the repo, built once per process and shared by every caller: read it, never change it. */
 export function loadHelperData(): HelperData {
   const csv = (name: string) => readFileSync(dataPath(name), "utf8");
-  return createHelperData(
+  helperData ??= createHelperData(
     helperPayload(),
     { published: csv("lexicon-published.csv"), overlays: csv("lexicon-overlays.csv"), compounds: csv("lexicon-compounds.csv") },
     loadDefaultTables(),
   );
+  return helperData;
 }

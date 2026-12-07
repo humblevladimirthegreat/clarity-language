@@ -29,6 +29,8 @@ import {
   type PromptContext,
 } from "./llm-prompt.js";
 
+// test-shard-group: doc-example-index
+
 const tables = loadDefaultTables();
 const grammarDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "docs", "grammar");
 const terminology = terminologyLabelGlosses(readFileSync(join(grammarDir, "terminology.md"), "utf8"));

@@ -4,8 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildLog } from "./log.js";
 import { match } from "./match.js";
 import { readText } from "./read.js";
@@ -19,7 +18,7 @@ import { loadDefaultTables } from "../parse/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 
 /** A solver fixture's Ageben lines by label. */
 function fixture(name: string): Map<string, string> {

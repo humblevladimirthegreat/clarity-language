@@ -7,6 +7,8 @@ import { loadHelperData } from "./load.js";
 import { plantErrors, plantFlagged } from "./plant.js";
 import { verifyDraft } from "./verify.js";
 
+// test-shard-group: english-helper-data
+
 const tables = loadDefaultTables();
 const data = loadHelperData();
 

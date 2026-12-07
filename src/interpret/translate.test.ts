@@ -4,8 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildLog, readQuestion } from "./log.js";
 import { inRange } from "./translate-helpers.js";
 import { translate } from "./translate.js";
@@ -14,7 +13,7 @@ import { loadDefaultTables } from "../parse/index.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "fixtures");
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 
 /** A solver fixture's entries: label, Ageben line, English. */
 function entries(file: string): { label: string; text: string }[] {

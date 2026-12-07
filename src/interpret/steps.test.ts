@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { readText } from "./read.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, universalInstance } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 const read = (gloss: string): Reading => readText(glossToAgeben(gloss, tables, index) + ".", tables)[0]!;
 const role = (gloss: string, letter: "z" | "d"): Term => read(gloss).claim.roles[letter]!;
 const rootOf = (gloss: string): string => {

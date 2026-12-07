@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
-import { fullGlossIndex } from "../game/build.js";
 import { checkLine, clashReply, closed, fillAnswerReply, fillFragmentDrafts, giveUpReply, listGroup, spell, whatIsItLikeDraft } from "./reply.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 const ageben = (gloss: string) => closed(glossToAgeben(gloss, tables, index));
 
 describe("checkLine", () => {

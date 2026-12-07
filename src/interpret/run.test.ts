@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { FRAME_KEYS } from "../parse/scope.js";
 import { questionFilters } from "./ask.js";
 import { blankSites, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
@@ -13,7 +12,7 @@ import type { Term } from "./types.js";
 import { loadDefaultTables } from "../parse/index.js";
 
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 const spell = (gloss: string): string => glossToAgeben(gloss, tables, index);
 
 // The toy host's world: three people from the house cast. Ana is Azozon, Sam is Alazun, Lee is Ahelan.

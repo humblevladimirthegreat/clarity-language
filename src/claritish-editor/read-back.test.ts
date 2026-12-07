@@ -5,6 +5,8 @@ import { buildEditorData } from "./data.js";
 import { distance, findDropIns, findNearMisses, sameDropIns } from "./read-back.js";
 import { answerPaths, indexForms, outcomeFor } from "./types.js";
 
+// test-shard-group: claritish-editor-data
+
 const { data } = buildEditorData();
 const { glossary } = indexForms(data.flows);
 const known = new Set(Object.keys(glossary));

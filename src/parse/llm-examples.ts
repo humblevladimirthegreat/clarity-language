@@ -5,7 +5,7 @@
  * cached next to the parse CLI bundle and rebuilt when docs/grammar, src, or data change.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 import { exampleBlocks, extractFreeEnglish, extraParens, splitFreeEnglish, tableEnglish } from "../lint/free-english.js";
 import { fillSelf } from "../learner-name.js";
@@ -91,8 +91,22 @@ function grammarPages(dir: string): { page: string; path: string }[] {
   return listMarkdown(dir).map((path) => ({ page: basename(path), path }));
 }
 
-/** Every usable example on the top-level grammar pages, one per distinct gloss; a block wins over a table row. */
+const exampleIndexes = new WeakMap<ClassifyTables, Map<string, ExamplePair[]>>();
+
+/**
+ * Every usable example on the top-level grammar pages, one per distinct gloss; a block wins over a table row. Built once
+ * per process for each directory and tables object, and shared by every caller: read it, never change it.
+ */
 export function buildExampleIndex(grammarDir: string, tables: ClassifyTables): ExamplePair[] {
+  let byDir = exampleIndexes.get(tables);
+  if (!byDir) exampleIndexes.set(tables, (byDir = new Map()));
+  const key = resolve(grammarDir);
+  let index = byDir.get(key);
+  if (!index) byDir.set(key, (index = readExampleIndex(grammarDir, tables)));
+  return index;
+}
+
+function readExampleIndex(grammarDir: string, tables: ClassifyTables): ExamplePair[] {
   const seen = new Set<string>();
   const out: ExamplePair[] = [];
   const pages = grammarPages(grammarDir).map(({ page, path }) => ({ page, markdown: readFileSync(path, "utf8") }));

@@ -7,8 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { format } from "node:util";
 
-import { fullGlossIndex } from "../game/build.js";
-import { glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask } from "./ask.js";
 import { conversationLog, formatLog, formatMatch, formatReadings, main, parseConversation, readingsJson } from "./cli.js";
 import { readText } from "./read.js";
@@ -16,7 +15,7 @@ import { loadDefaultTables } from "../parse/index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = loadDefaultTables();
-const index = fullGlossIndex(tables);
+const index = bareGlossIndex(tables);
 const read = (gloss: string) => readText(glossToAgeben(gloss, tables, index), tables);
 
 class Exit extends Error {

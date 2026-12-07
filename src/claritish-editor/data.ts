@@ -325,7 +325,19 @@ function buildFlow(sheet: Sheet, id: string, spec: FlowSpec, problems: string[])
   return { id, lesson: spec.lesson, ...(spec.alsoFor ? { alsoFor: spec.alsoFor } : {}), questions, forms };
 }
 
-export function buildEditorData(sources: EditorSources = readSources()): { data: EditorData; problems: string[] } {
+let fromRepo: { data: EditorData; problems: string[] } | undefined;
+
+/**
+ * The editor's data and the problems found building it. Without `sources`, from the repo's files, built once per process
+ * and shared by every such caller: read it, never change it.
+ */
+export function buildEditorData(sources?: EditorSources): { data: EditorData; problems: string[] } {
+  if (sources) return buildEditorDataFrom(sources);
+  fromRepo ??= buildEditorDataFrom(readSources());
+  return fromRepo;
+}
+
+function buildEditorDataFrom(sources: EditorSources): { data: EditorData; problems: string[] } {
   const problems: string[] = [];
   const sheet = readSheet(sources.sheet);
   const { lists, presets } = readWords(sources.wordsCsv, problems);
