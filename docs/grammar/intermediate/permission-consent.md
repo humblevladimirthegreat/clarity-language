@@ -316,7 +316,7 @@ By the same rule, a parent's yes is never the child's. In *the doctor examined A
 A say word takes no group ending `-x`: a group's say comes from a group in the clause. The example with `hwubar` has one: its two recipients, Ahelan and Alazun.
 
 ### How far the say reaches {#say-reach}
-<!-- Agent summary: reach vowel after `w` = label reach, the vowels that follow `th` on a label. `u` this act: `hwudam` = a yes to this act (consent is asked each time). Reach unknown → `u` (this act is the smallest reach, so it claims the least). `o` standing: `hwodam` generally fine with this, `hwovam` you may any time, `hwovom` standing duty, `hwozom` a discipline; standing ≠ binding, only `-l` binds. `e` toward one party, named in a `bl-` word: `zuwen vowurol hwezal blahelan.` = vow toward Ahelan, I promise Ahelan I'll walk; on `d` / `b` a yes given to that party alone, covering no one else who acts: `zahelan dalazun vayebel hwedam blazozon.`; on `v` the `bl-` word is still who has the say and `e` limits it to their own part: `hwevam blalazun` = fine as far as Alazun is concerned, others may still object; bare `hwevam` = fine by me. `a` a type across scenes: `hwadam`, `hwavom`; the inferences consent and fairness warn against. Pairs compose as on a label: `hwuovam`. Only `v` and pair reach `e` take a `bl-` word. Two say words on one act contradict only when one allows or requires, the other forbids, and source, whose say, reach and ending all match: `hwuval` vs `hwuvul` clash; `zazozon vowurol hwovam hwuvum.` does not. Over a list or an every: allow / require applies to each member (`zazozon zalazun zal vowurol hwuval.`); a ban does not (`hwuvul` there forbids walking together, not each one walking). -->
+<!-- Agent summary: reach vowel after `w` = label reach, the vowels that follow `th` on a label. `u` this act: `hwudam` = a yes to this act (consent is asked each time). Reach unknown → `u` (this act is the smallest reach, so it claims the least). `o` standing: `hwodam` generally fine with this, `hwovam` you may any time, `hwovom` standing duty, `hwozom` a discipline; standing ≠ binding, only `-l` binds. `e` toward one party, named in a `bl-` word: `zuwen vowurol hwezal blahelan.` = vow toward Ahelan, I promise Ahelan I'll walk; on `d` / `b` a yes given to that party alone, covering no one else who acts: `zahelan dalazun vayebel hwedam blazozon.`; on `v` the `bl-` word is still who has the say and `e` limits it to their own part: `hwevam blalazun` = fine as far as Alazun is concerned, others may still object; bare `hwevam` = fine by me. `a` a type across scenes: `hwadam`, `hwavom`; the inferences consent and fairness warn against. Pairs compose as on a label: `hwuovam`. Only `v` and pair reach `e` take a `bl-` word. Two say words on one act contradict only when one allows or requires, the other forbids, and source, whose say, reach and ending all match: `hwuval` vs `hwuvul` clash; `zazozon vowurol hwovam hwuvum.` does not. Which one holds, in order: a later say with the opposite answer and the same source, whose say, reach and ending replaces the earlier, and so does the same say again after `huvum` (`huvur` does not); `-r` counts only when no `-l` / `-m` say fits the act; a ban holds over an allow from any source (`e` counts as an allow), so `zazozon vowurol hwovam hwuvum.` → not this walk; requirement vs ban → the rules hold over a person, two people → the ban. `zazozon vowurol hwuvul.` then `zazozon vowurol hwuvam blalazun.` (either order) → the ban holds. Over a list or an every: allow / require applies to each member (`zazozon zalazun zal vowurol hwuval.`); a ban does not (`hwuvul` there forbids walking together, not each one walking). -->
 
 The vowel right after `w` says how far the say reaches. It is [label reach](/label-seams#reach-vowels), the same vowels as after `th` on a label, where they say how much of a person's scenes a label such as *angry* covers. A say word takes the same four.
 
@@ -351,6 +351,28 @@ Only `v` and pair reach `e` take a `bl-` word.
 Two reach vowels can combine in a pair, as on any label: `hwuovam` is *you may, but not in my official role*.
 
 Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same `bl-` word, or none), whose say, reach, and ending. The rules cannot both allow (`hwuval`) and forbid (`hwuvul`) Azozon's walk, nor require and forbid it. A different person, part, ending, or reach never clashes, so you can give a standing permission (`hwovam`) and a ban on this one walk (`hwuvum`) together, as in `zazozon vowurol hwovam hwuvum.`
+
+<a id="say-precedence"></a>
+Say words that don't clash can still point different ways for one act, as when the rules forbid a walk that a person allows. The listener then takes one of them to hold, by these steps in order:
+
+- **The same source changes its mind.** Said one after the other, a say word that matches an earlier one in source, whose say, reach, and ending, but has the opposite answer, replaces it, so the rules can lift their own ban by allowing the walk later. The same say word said again after `huvum` (*no longer*) takes the earlier one back too. `huvur` (*paused*) takes nothing back.
+- **A stated say comes first.** A say nobody said (`-r`) counts only when no say word with `-l` or `-m` fits the act, so a person's `hwuvam` holds over a tacit `hwuvur`.
+- **A ban holds over a permission**, whoever gave either. A person can forbid what the rules allow, but cannot allow what the rules forbid. An `e` answer, *their call*, counts as a permission here, so a ban holds over it too. In `zazozon vowurol hwovam hwuvum.` Azozon may not take this walk.
+- **Where a requirement meets a ban, the rules hold over a person.** A rule's requirement holds over a person's ban, and a rule's ban over a person's requirement. Between two people, the ban holds.
+
+Here the rules forbid Azozon's walk and Alazun allows it. Whichever is said first, the ban holds, and Azozon may not walk:
+
+> `zazozon vowurol hwuvul.`
+>
+> z-Azozon | v-walk | h-episode-event-FORBID-rule
+>
+> "The rules forbid Azozon to walk."
+
+> `zazozon vowurol hwuvam blalazun.`
+>
+> z-Azozon | v-walk | [h-episode-event-ALLOW-said | bl-Alazun]
+>
+> "Alazun lets Azozon walk."
 
 When a say word covers a list or an *every*, an allow or a require applies to each member: `zazozon zalazun zal vowurol hwuval.` lets each of them walk. A ban does not apply to each member: `hwuvul` in the same sentence forbids them walking together, not each one walking.
 
