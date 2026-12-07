@@ -2,7 +2,7 @@ The saved prompt of the routine `ageben run-story`: whenever this file changes, 
 
 ---
 
-The payload is one line. Accept it only if it matches `^[a-z0-9-]+( --ceiling [0-9]{1,2})?$` and `docs/backlog/stories/<id>.md` exists, where `<id>` is the line up to its first space. Otherwise reply `payload rejected` and stop.
+The payload, in this firing's routine-fire-payload block, is one line. Accept it only if it matches `^[a-z0-9-]+( --ceiling [0-9]{1,2})?$` and `docs/backlog/stories/<id>.md` exists, where `<id>` is the line up to its first space. Otherwise reply `payload rejected` and stop.
 
 Then run `npm run run-story -- --in-cloud <the line>` with the Bash tool's background option. Wait for its completion notification; do not poll it. Reply with the last 20 lines of its output.
 
