@@ -1,0 +1,11 @@
+# Spec fixture for the left check (src/spec/check-solve.test.ts): a sentence the solver leaves, a restrictor under a
+# deduction (`hal thanam`), with no row, beside one it reads.
+# Format: a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments.
+
+@ l1
+zahelan vezuvel.
+= Ahelan sleeps.
+
+@ l2
+zazozon vezuvel hal thanam.
+= Azozon never sleeps: it follows.

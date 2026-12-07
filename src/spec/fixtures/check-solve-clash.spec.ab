@@ -1,0 +1,14 @@
+# Spec fixture for the clash check (src/spec/check-solve.test.ts): a universal ban against one stated instance.
+# Format: a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments.
+
+@ c1
+zual godozel vowurol hwuvul.
+= For every dog: the rules forbid it to walk.
+
+@ c2
+zazozon godozel.
+= Azozon is a dog.
+
+@ c3
+zazozon vowurol hwuvol.
+= The rules require Azozon to walk.
