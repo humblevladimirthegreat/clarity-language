@@ -541,6 +541,44 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(s.deps, { resume: false }).run(), 3);
   });
 
+  it("a story's reload flag reloads after its merge, before the next story", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    writeStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(!w.phases.some((p) => p.startsWith("beta")));
+    assert.ok(w.lines.includes("run-queue: reload after alpha: story flag"));
+  });
+
+  it("a merge that changes the runner's code reloads, and one that changes only docs goes on", async () => {
+    const hook = (files: string) => (_cwd: string, args: string[]) =>
+      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" ? { ok: true, out: files } : null;
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    w.gitHook = hook("scripts/lib/runner-lock.ts\ndocs/meta/procedures/queues.md\n");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(w.lines.includes("run-queue: reload after alpha: the merge changed scripts/lib/runner-lock.ts"));
+    const d = world(["alpha", "beta"]);
+    d.usage = [10];
+    d.gitHook = hook("docs/meta/procedures/queues.md\n");
+    assert.equal(await new QueueRun(d.deps, { resume: false }).run(), 0);
+    assert.deepEqual(d.merges, ["alpha", "beta"]);
+    assert.ok(!d.lines.some((l) => l.includes("reload after")));
+  });
+
+  it("plans 1 ends the run after a flagged story's merge with no reload", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    writeStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
+    w.afterPhase = () => (w.limits = limitsOf({ ceiling: 98, plans: 1 }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
+    assert.ok(!w.lines.some((l) => l.includes("reload after")));
+  });
+
   it("each merge counts down the file's plans, keeping the user's other limits, so a reload carries the count", async () => {
     const w = world(["alpha", "beta", "gamma"]);
     const lines: string[] = [];

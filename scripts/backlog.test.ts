@@ -62,6 +62,7 @@ describe("backlog: parseArgs", () => {
       kind: null,
       audit: null,
       opportunity: null,
+      reload: false,
     });
     assert.deepEqual(parseArgs(["new", "s", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
       command: "new",
@@ -73,7 +74,9 @@ describe("backlog: parseArgs", () => {
       kind: "move",
       audit: "review",
       opportunity: "k",
+      reload: false,
     });
+    assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
   });
 
   it("refuses an unknown command, a stray flag, a missing value and a bad priority", () => {
@@ -175,6 +178,14 @@ describe("backlog: new", () => {
     const text = readFileSync(storyFile(root, "c"), "utf8");
     assert.match(text, /"epic": null,\n  "priority": null,/);
     assert.ok(text.endsWith("---\nThe whole spec.\n"));
+  });
+
+  it("writes a story's reload flag only when --reload is given", () => {
+    checkout([]);
+    assert.equal(cli("new", "r", "--reload").code, 0);
+    assert.match(readFileSync(storyFile(root, "r"), "utf8"), /"defer_until": null,\n  "reload": true\n\}/);
+    assert.equal(cli("new", "q").code, 0);
+    assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /reload/);
   });
 
   it("refuses a taken or bad id, an epic not ready, and an unknown after", () => {

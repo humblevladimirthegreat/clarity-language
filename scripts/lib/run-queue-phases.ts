@@ -15,6 +15,7 @@ import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./ru
 import { type StoryRun, planPhases, nextPhase, phaseForecast, PHASE_LIMIT, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath } from "./runner-lock.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
+import { reloadReason } from "./run-queue-reload.ts";
 
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
@@ -164,6 +165,7 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   tr.deps.log(`run-queue: ${story.id} merging ${branch} into main`);
   const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${story.id}: merge ${branch}`, branch);
   if (!merge.ok) tr.stop(story, `git merge --no-ff ${branch} refused: ${merge.out}`);
+  reloadCheck(tr, story);
   await tr.deps.npm(root, "fold-run-state", relative(root, cwd));
   for (const args of [
     ["worktree", "remove", cwd],
@@ -180,6 +182,23 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
   tr.setStatus(story, "done", ledger.files.length ? `merged, opportunity ${story.spec.opportunity} done` : "merged", ledger.files);
   tr.deps.log(`run-queue: ${story.id} merged into main`);
+}
+
+/**
+ * Sets `tr.reloadAfter` when the story just merged asks the runner to reload on its new code (story
+ * `runner-reload-after-story.md`): its `"reload": true`, or a merge commit whose diff touches the runner's code. Read
+ * right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves only the flag.
+ */
+function reloadCheck(tr: QueueRun, story: StoryRun): void {
+  const { root } = tr.deps;
+  const head = tr.deps.git(root, "rev-parse", "HEAD");
+  const sha = head.out.trim();
+  const diff = head.ok && sha ? tr.deps.git(root, "diff", "--name-only", `${sha}^1`, sha) : head;
+  let files: string[] = [];
+  if (!head.ok || !sha || !diff.ok) tr.deps.log(`run-queue: ${story.id} merge diff unread (${diff.out.trim() || "no merge commit"}); only the story flag can reload`);
+  else files = diff.out.split("\n").map((f) => f.trim()).filter(Boolean);
+  const reason = reloadReason(story.spec.reload === true, files, tr.runnerFiles);
+  if (reason !== null) tr.reloadAfter = { id: story.id, reason };
 }
 
 /** Whether local main has commits the run branch lacks. */

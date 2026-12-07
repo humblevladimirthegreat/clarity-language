@@ -188,6 +188,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     merged: (id) => w.merges.push(id),
     story: (id) => w.storyMarks.push(id),
+    runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;
 }

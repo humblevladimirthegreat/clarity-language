@@ -5,8 +5,9 @@
  *   ready [--epic E]                      the ready stories, in an epic or all
  *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
  *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
- *   new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY]
- *                                         writes a story file; with no `--epic`, a lone story whose body is the part
+ *   new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload]
+ *                                         writes a story file; with no `--epic`, a lone story whose body is the part;
+ *                                         `--reload` has the runner reload after it merges
  *   turn-down <id> "<reason>" [--reverted]
  *                                         turns a standing epic's story down, or records a reverted one
  *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
@@ -42,7 +43,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain]
        npm run backlog -- ready [--epic E]
        npm run backlog -- show <id>
        npm run backlog -- graph [--epic E] [--mermaid]
-       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY]
+       npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload]
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
        npm run backlog -- refine`;
 
@@ -61,6 +62,7 @@ export type BacklogArgs =
       kind: string | null;
       audit: StoryAudit | null;
       opportunity: string | null;
+      reload: boolean;
     }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
   | { command: "refine" };
@@ -110,7 +112,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command, epic: epic(), mermaid: flags.has("--mermaid") };
     case "new": {
-      allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity");
+      allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--reload");
       positionals(1);
       const p = flags.get("--priority");
       const priority = typeof p === "string" ? Number(p) : null;
@@ -131,6 +133,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
         kind: typeof kind === "string" && kind.trim() ? kind.trim() : null,
         audit: typeof audit === "string" ? (audit as StoryAudit) : null,
         opportunity: typeof opportunity === "string" ? opportunity : null,
+        reload: flags.has("--reload"),
       };
     }
     case "turn-down":
@@ -301,7 +304,9 @@ function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   const missing = args.after.filter((id) => !known.has(id));
   if (missing.length) throw new Error(`\`--after\` names no story: ${missing.join(", ")}`);
   const front = { status: "todo", epic: args.epic, priority: args.priority, after: args.after, related: [], size: null, defer_until: null };
-  const extra = { ...(args.kind ? { kind: args.kind } : {}), ...(args.audit ? { audit: args.audit } : {}), ...(args.opportunity ? { opportunity: args.opportunity } : {}) };
+  const extra = { ...(args.kind ? { kind: args.kind } : {}), ...(args.audit ? { audit: args.audit } : {}), ...(args.opportunity ? { opportunity: args.opportunity } : {}),
+    ...(args.reload ? { reload: true } : {}),
+  };
   const story: Story = { ...storyFront({ ...front, ...extra }), id: args.id, body: args.part };
   writeStory(root, story);
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
