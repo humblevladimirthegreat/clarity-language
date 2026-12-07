@@ -140,7 +140,7 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
 
   // Decided 2026-11-18 (15): a carried frame covers what you claim, never your own stance (evidentiality.md#carry-forward).
   it("a sentence that only wants, plans or decides neither takes nor ends the frame", () => {
-    for (const stance of ["th-WANT-these-days", "th-plan-itinerary", "th-DECISION-modifiable"]) {
+    for (const stance of ["th-WANT-these-days", "th-plan-itinerary", "th-DECISION"]) {
       const readings = read(`z-Alazun | th-REPORTED | v-departure . z-Alazun | ${stance} | v-sing . z-Alazun | v-run`);
       assert.deepEqual(carried(readings).map((c) => c.map((s) => s.split("->")[1])), [[], [], [`${readings[0]!.id}:stance`]], stance);
     }
