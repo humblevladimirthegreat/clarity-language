@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "runner-ui.md",
   "priority": 1,
   "after": [],
