@@ -2,7 +2,8 @@
 /**
  * The `spec` CLI (ageben-spec.md#implementation-and-read-back): `check` runs every check on a spec file, `readback`
  * holds an implementer's Ageben summary against the spec. Each prints a summary and writes its full output under
- * `tmp/logs/`, naming the file; `--json` prints the records and findings instead.
+ * `tmp/logs/`, naming the file; `--json` prints the records and findings instead. `prompt` writes the implementation
+ * prompt and `render` the glossed HTML page under `tmp/out/`, and print the path.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
@@ -10,7 +11,9 @@ import { basename, dirname } from "node:path";
 import { tmpPath } from "../tmp-paths.js";
 import { CHECKS, LEVELS, runChecks, type CheckResult } from "./check.js";
 import { readSpec } from "./file.js";
+import { specPrompt } from "./prompt.js";
 import { readback, type Readback, type ReadbackPair } from "./readback.js";
+import { renderSpec } from "./render.js";
 import type { Finding } from "./types.js";
 
 const USAGE = [
@@ -22,16 +25,25 @@ const USAGE = [
   "  Holds the implementer's Ageben summary (a spec file) against FILE: the pairs and their diffs, the spec claims",
   "  missing from the summary, its extra claims, and the clashes between the two. Prints the counts and writes the",
   "  full output under tmp/logs/. --json prints the read-back.",
-  "  Coming: `prompt FILE` (the implementation prompt) and `render FILE` (glossed HTML for reviewers).",
+  "       npm run spec -- prompt FILE",
+  "  Runs the checks and writes the implementation prompt (the IR and the findings) to tmp/out/; prints its path.",
+  "       npm run spec -- render FILE",
+  "  Runs the checks and writes the spec as glossed HTML for reviewers, findings inline, to tmp/out/; prints its path.",
 ].join("\n");
 
 /** Where a command's full output goes: tmp/logs/spec-<command>-<file name>.txt. */
 const logPath = (command: string, file: string): string => tmpPath("logs", `spec-${command}-${basename(file).replace(/\.spec\.ab$|\.ab$/, "")}.txt`);
 
-function writeLog(path: string, lines: string[]): void {
+/** Where a command's output file goes: tmp/out/spec-<command>-<file name>.<ext>. */
+const outPath = (command: string, file: string, ext: string): string =>
+  tmpPath("out", `spec-${command}-${basename(file).replace(/\.spec\.ab$|\.ab$/, "")}.${ext}`);
+
+function writeText(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${lines.join("\n")}\n`);
+  writeFileSync(path, text.endsWith("\n") ? text : `${text}\n`);
 }
+
+const writeLog = (path: string, lines: string[]): void => writeText(path, lines.join("\n"));
 
 /** One line per finding: level, check, the sentence ids, and its message. */
 export const formatFinding = (f: Finding): string => `${f.level} ${f.check} [${f.ids.join(", ")}] ${f.message}`;
@@ -149,7 +161,15 @@ export async function main(raw: string[] = process.argv.slice(2)): Promise<void>
       console.log([...lines.slice(0, lines.indexOf("")), `full output: ${path}`].join("\n"));
     }
     if (r.refused) process.exitCode = 1;
-  } else if (command === "prompt" || command === "render") fail(`${command} is not built yet`);
+  } else if (command === "prompt" || command === "render") {
+    if (args.length !== 1) fail(`${command} takes one FILE`);
+    if (json) fail(`${command} takes no --json`);
+    const file = args[0]!;
+    const { records, findings } = await runChecks(readSpec(file));
+    const path = command === "prompt" ? outPath("prompt", file, "md") : outPath("render", file, "html");
+    writeText(path, command === "prompt" ? specPrompt(records, findings) : renderSpec(records, findings, basename(file)));
+    console.log(`${command === "prompt" ? "implementation prompt" : "glossed HTML"}: ${path}`);
+  }
   else fail(command ? `unknown command ${command}` : "no command");
 }
 

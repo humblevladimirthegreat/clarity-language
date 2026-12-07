@@ -168,3 +168,29 @@ From the gap audit (A1). Each option is weighed against the feature criteria (go
    Not rows: *library* is published (`analohaha`), *compute* is published (`aboro`, F12 should use it), and *loan*, *payment*, *deadline* are aliases or senses that read right. *Service*, *librarian* and *charge* (billing) came up once each; a second pilot should count them.
 
    **Recommendation:** **(medium)** add *member* as a root from its seed, since a spec about people uses it in almost every rule and the compound is two concepts where readers expect one; publish *late fee* as a dictionary compound (spelling from `npm run convert-word`); add *lost* as its own root **(low)**, since three uses in one pilot is thin, and a second pilot would settle it. Class: autonomous (lexicon detail), each through the lexicon procedure.
+
+## Pilot run
+
+The four `spec` commands run once each on the pilot (W1). The summary, `lending-summary.spec.ab`, is an implementer's read-back in its own ids (`s1` to `s31`): it keeps 31 of the pilot's rules word for word, but for F1 and F2 (their reasons dropped) and R10 (the mailer's name resumed as `zunoxemunar`), and leaves out the glossary, the evidence notes and the planning sentences. Every summary sentence parses (`node scripts/parse.mjs --check-lexicon -` over its sentences, exit 0).
+
+**Check** (`npm run -s spec -- check src/spec/fixtures/lending.spec.ab`, exit 1): 66 sentences, not ready to implement. Findings 2 fail, 11 warn, 95 note:
+
+| Check | fail | warn | note |
+|-------|------|------|------|
+| incomplete | | 1 | 51 |
+| question | 2 | | |
+| left | | | 42 |
+| openList | | | 1 |
+| noChannel | | 9 | |
+| sketch | | | 1 |
+| assumedConsent | | 1 | |
+
+**Trip verdicts** (`npm run -s spec -- render src/spec/fixtures/lending.spec.ab`, exit 0; `tmp/out/spec-render-lending.html`, the `round trip:` lines): 14 ok, 49 gap:noRule, 2 gap:noSpell, 1 different, the compound log's counts above. The page shows all 108 findings inline.
+
+**Prompt** (`npm run -s spec -- prompt src/spec/fixtures/lending.spec.ab`, exit 0): `tmp/out/spec-prompt-lending.md`, 14,274 lines (about 383 kB): the IR of 66 records, then 109 note and warning lines under 63 ids (a finding about several sentences shows under each); the 2 fails are left out. Its size is almost all the IR's meaning views; a reviewer of the prompt reads the notes, not the JSON.
+
+**Read-back** (`npm run -s spec -- readback src/spec/fixtures/lending.spec.ab src/spec/fixtures/lending-summary.spec.ab`, exit 0; full output `tmp/logs/spec-readback-lending-summary.txt`): pairs 31 (21 differ), missing 35, extra 0, conflicts 0, clashes within one side 0, left by the solver 66.
+
+- **Wrong pairs, 4.** Pairing takes the first unpaired summary sentence whose claim matches, in spec order, and reads only the claim, so an earlier spec sentence with the same claim takes the copy meant for a later one: D1 ~ `s10` (D9's copy), R2 ~ `s21` (R6's), R3 ~ `s23` (R9's), P4 ~ `s28` (P5's). D9, R6, R9 and P5 are then *missing* though the summary states them word for word. So of the 35 missing, 31 are the sentences the summary leaves out and 4 are these.
+- **Identical text that differs, 14 of the 21.** Every pair but the `same` ones carries `missing frame stance overlay:evidential:th` and `sentence 0 differs in order`: in the pilot's log a sentence takes the evidential an earlier turn carries (the solver's `carry:channel`, 21 of the 66 *left*), and the summary's sentences, in another order, do not. For 13 of the 14 that is the whole diff; P1 ~ `s26` also differs in its `edge:force` frame and its claim. The 10 `same` pairs are the 8 Loans rules, R12 and P15. The other 7 differing pairs are the 4 wrong pairs above and F1, F2 and R10, which differ as written (a dropped hinge, a dropped sake, a resumed name).
+- So the counts do not yet say *faithful*: a reviewer reads the pairs, not the totals. Whether pairing should prefer an identical claim with identical frames, and whether a carried evidential should count in a pair's diff, is a decision for the read-back's owner.

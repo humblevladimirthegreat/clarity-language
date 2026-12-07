@@ -77,10 +77,33 @@ describe("spec CLI", () => {
     assert.match(logOf(stdout), /^pair q1 ~ q1: same$/m);
   });
 
-  it("names prompt and render as coming, and exits 1 on them or a bad call", async () => {
+  it("prompt writes the implementation prompt under tmp/out/ and prints its path", async () => {
+    const { status, stdout } = await run("prompt", fixture);
+    assert.equal(status, 0);
+    const path = /^implementation prompt: (.+)$/m.exec(stdout)?.[1];
+    assert.ok(path && /[/\\]tmp[/\\]out[/\\]spec-prompt-ir\.md$/.test(path) && existsSync(path), stdout);
+    const text = readFileSync(path, "utf8");
+    assert.match(text, /^# Implementation prompt$/m);
+    assert.match(text, /"id": "q1"/);
+  });
+
+  it("render writes the glossed HTML under tmp/out/ and prints its path", async () => {
+    const { status, stdout } = await run("render", fixture);
+    assert.equal(status, 0);
+    const path = /^glossed HTML: (.+)$/m.exec(stdout)?.[1];
+    assert.ok(path && /[/\\]tmp[/\\]out[/\\]spec-render-ir\.html$/.test(path) && existsSync(path), stdout);
+    const html = readFileSync(path, "utf8");
+    assert.match(html, /^<!DOCTYPE html>/i);
+    assert.match(html, /ir\.spec\.ab/);
+  });
+
+  it("prints the usage and exits 1 on a bad call", async () => {
     const usage = await run();
     assert.equal(usage.status, 1);
-    assert.match(usage.stderr, /Coming: `prompt FILE`.*`render FILE`/);
-    for (const args of [["prompt", fixture], ["check"], ["check", "--bogus", fixture]]) assert.equal((await run(...args)).status, 1, args.join(" "));
+    assert.match(usage.stderr, /npm run spec -- prompt FILE/);
+    assert.match(usage.stderr, /npm run spec -- render FILE/);
+    assert.doesNotMatch(usage.stderr, /Coming/);
+    for (const args of [["prompt"], ["render", fixture, fixture], ["render", "--json", fixture], ["check"], ["check", "--bogus", fixture]])
+      assert.equal((await run(...args)).status, 1, args.join(" "));
   });
 });
