@@ -191,23 +191,30 @@ export function remainingLine(after: { phases?: string[]; phase?: string }[], cu
  * The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. `units` counts the
  * wave and the tail; `wave` only the units that run at once, which the unit cap bounds.
  */
-export function planPhases(text: string): { name: string; units: number; wave: number }[] {
+export function planPhases(text: string): { name: string; units: number; wave: number; noWave?: true }[] {
   const plan = parsePlan(text);
   return plan.phases.map((p) => {
     const prefixed = new RegExp(`^\\s*[-*]\\s+\\*\\*P${p.id}\\b`, "m").test(text);
-    return { name: prefixed ? `P${p.id}` : p.id, units: p.wave.length + p.tail.length, wave: p.wave.length };
+    return { name: prefixed ? `P${p.id}` : p.id, units: p.wave.length + p.tail.length, wave: p.wave.length, ...(p.noWave ? { noWave: true as const } : {}) };
   });
 }
 
 /**
- * The phase to run next, of `phases` as `planPhases` gives them: the first with units whose name is not in
- * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A folded
- * `Done` bullet reads as a phase with 0 units, and a phase this story finished is never taken again
- * (`runner-skips-finished-phases.md`).
+ * Whether a phase of `planPhases` is one to run: it has units, or says it has none (`no units`, `no unit`), so its
+ * conductor does its work alone. A folded `Done` bullet reads as a phase with 0 units and says neither, so it is not.
  */
-export function nextPhase<P extends { name: string; units: number }>(phases: P[], finished: string[] = [], after?: string): P | undefined {
+export function runnable(p: { units: number; noWave?: true }): boolean {
+  return p.units > 0 || p.noWave === true;
+}
+
+/**
+ * The phase to run next, of `phases` as `planPhases` gives them: the first `runnable` one whose name is not in
+ * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
+ * this story finished is never taken again (`runner-skips-finished-phases.md`).
+ */
+export function nextPhase<P extends { name: string; units: number; noWave?: true }>(phases: P[], finished: string[] = [], after?: string): P | undefined {
   const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
-  return phases.slice(at + 1).find((p) => p.units > 0 && !finished.includes(p.name));
+  return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
 }
 
 export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";

@@ -13,6 +13,15 @@ const FOLDED = `### Phases
 - **P3 The engines and the end.** Units: E1, E2.
 `;
 
+/**
+ * The `### Phases` section of `who-knows-what.md` after its P2: the conductor dropped P3's units, leaving the end as a
+ * phase its conductor does alone, which the runner read as no phase left.
+ */
+const END_ALONE = `### Phases
+
+- **P3 The end.** No unit: the conductor does [the end](#the-end). This is the last phase.
+`;
+
 /** A plain plan of three phases of two units each. */
 const THREE = ["### Phases", "", ...[1, 2, 3].map((n) => `- **P${n}, part ${n}.** Units: U${n}a, U${n}b.`), ""].join("\n");
 
@@ -31,6 +40,16 @@ describe("run-queue-state", () => {
     const phases = planPhases(FOLDED);
     assert.equal(nextPhase(phases, ["P1", "P2"])?.name, "P3");
     assert.equal(nextPhase(phases, ["P2"])?.name, "P3");
+    assert.equal(nextPhase(phases, ["P1", "P2", "P3"]), undefined);
+  });
+
+  it("runs a phase that says it has no unit", () => {
+    const phases = planPhases(END_ALONE);
+    assert.deepEqual(
+      phases.map((p) => [p.name, p.units, p.noWave]),
+      [["P3", 0, true]],
+    );
+    assert.equal(nextPhase(phases, ["P1", "P2"])?.name, "P3");
     assert.equal(nextPhase(phases, ["P1", "P2", "P3"]), undefined);
   });
 

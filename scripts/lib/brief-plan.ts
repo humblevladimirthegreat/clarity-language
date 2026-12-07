@@ -151,7 +151,7 @@ function parsePhases(body: readonly string[] | null): { phases: PlanPhase[]; has
   const all = bullets(body ?? []).map((text) => {
     const label = /^\*\*(?:Phase\s+|P)(\d+[a-z]?)\b/.exec(text);
     // `Units: A, B.` / `Tail: S.`, or the older `Wave: A, B.`; `then the tail S` reads as `Tail: S`.
-    const noWave = /\bno (?:wave|units)\b/i.test(text);
+    const noWave = /\bno (?:wave|units?)\b/i.test(text);
     const wave = noWave ? [] : (listAfter(text, [/\bWave:\s*/]) ?? waveAfterUnits(text));
     const tail = listAfter(text, [/\btail:\s*/i, /\bthe tail\s+/i]) ?? [];
     return { label: label?.[1] ?? null, wave, tail, noWave };

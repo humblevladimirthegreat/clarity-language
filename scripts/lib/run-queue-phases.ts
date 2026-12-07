@@ -12,7 +12,7 @@ import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type StoryRun, planPhases, nextPhase, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type StoryRun, planPhases, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
 import { overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
@@ -86,10 +86,11 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     const now = planText(cwd, story.id);
     const next = now === null ? [] : planPhases(now);
     // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
-    // `Done` line reads as a phase with no units: neither counts, nor does a phase this story finished. A PARTIAL
-    // phase runs again, so it counts as left.
+    // `Done` line reads as a phase with no units that does not say so: neither counts, nor does a phase this story
+    // finished. A phase that says `no units` (the conductor works alone) counts. A PARTIAL phase runs again, so it
+    // counts as left.
     const finished = story.finished ?? [];
-    const left = next.filter((p) => p.units > 0 && !finished.includes(p.name)).length;
+    const left = next.filter((p) => runnable(p) && !finished.includes(p.name)).length;
     tr.deps.log(`run-queue: ${remainingLine(tr.after(story), story.id, left, plansLimitNote(tr, story))}`);
     if (outcome === "PARTIAL") {
       partial = true;
@@ -176,7 +177,7 @@ function addFinished(story: StoryRun, name: string): void {
  * to the next phase with units it has not finished, as a fresh phase, and returns that phase's name; null when the
  * plan still lists it. Stops when no such phase is left.
  */
-export async function skipGonePhase(tr: QueueRun, story: StoryRun, phases: { name: string; units: number }[]): Promise<string | null> {
+export async function skipGonePhase(tr: QueueRun, story: StoryRun, phases: { name: string; units: number; noWave?: true }[]): Promise<string | null> {
   const old = story.phase;
   if (phases.some((p) => p.name === old)) return null;
   if (old !== undefined) addFinished(story, old);
