@@ -323,16 +323,6 @@ export function hasOpenDecision(body: string): boolean {
 }
 
 /**
- * Whether the checkout at `root` holds no open user decision for `story`: its epic is not in refining/, or a lone
- * story's body there has no open decision. Read in a run worktree, where a conductor that returned `BLOCKED` wrote it.
- */
-export function decisionSettled(root: string, story: Story): boolean {
-  if (story.epic !== null) return epicInfo(root, story.epic).folder !== "refining";
-  const file = storyFile(root, story.id);
-  return !existsSync(file) || !hasOpenDecision(storyFromText(story.id, readFileSync(file, "utf8")).body);
-}
-
-/**
  * Whether the story's body at `root` holds no open user decision: its file is missing, or `hasOpenDecision` finds none.
  * For a story in an epic and a lone story alike; the epic's folder plays no part. The runner reads it on `main` for a
  * story a phase's `BLOCKED` parked.
