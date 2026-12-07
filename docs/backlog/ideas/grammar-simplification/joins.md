@@ -1,0 +1,96 @@
+# Grammar audit: joins and lists
+
+Pages: joins, list-structure, rank-joins, set-joins, universals-domains, join-limits, named-phrases, verb-and-stance-joins, list-verbs, join-relations, clause-sequence (about 41.5k words). Tables: `src/grammar/joins/` (7 files, 2,614 lines; 99 allowed rows, 8 closed rejections, 5 open: `joinPlural`, `sequenceSeries`, `stackedJoinResume`, `stanceJoinNamed`, `reserved.wJoinRelation`; 11 `except` lists).
+
+Method: I read the agent summaries for every page and only these prose ranges: joins#right-close, joins#clause-joins, and the design decisions on joins (*Left fences*, *Denying a list*, D-39, D-47, D-83/84/88, D-90). I did not run any parses. Every form cited here comes from a summary or a page.
+
+## The system in one paragraph
+
+A join word has three parts. The **role letter** says what is listed (`z d b` nouns, `ɡ` adjectives, `h` adverbs, `v` verbs, `x` clauses, `th` stances; `w` has no join). The **vowel** names the operation. There are ten series: `a e o u`, `ae ao oe`, and `ua ue uo`. The **ending** grades the join: `-l` closed, `-m` open, `-r` an unnamed member, `-n`, plus `-x`. Inside a fence the vowel keeps its meaning across every letter, and it is reused again in list verbs (`v`+vowel+`n`) and join-relations (`ɡ`/`h`+vowel+`n`). Already a strong general principle: about 10 vowels × 8 letters × 5 endings composed from three parts. Most of the cost lies in the **holes and per-letter overrides** of that grid, and in rules that are restated on four or five pages in different words.
+
+Fence types a learner must hold: **four** placement or lookback rules. (1) Right-close, role-filling lists (`z d b v`): the join is required and comes after the last item. (2) Right-close, stacking rows (`ɡ h th`): the join is optional and closes an adjacent run. (3) Infix clause join (`x`), which goes between the clauses. (4) Island `{}` for a group that closes early. Item shape differs by letter: a noun item is the noun plus the modifiers after it, a verb item is the words before the verb plus the verb, and a stance item is the stance word plus its `bl-` word.
+
+## 1. Simplification candidates
+
+| # | Current state | Proposal | Learner gains | Cost / risk | Conf. |
+|---|---|---|---|---|---|
+| S1 | **Grouping is taught twice in different terms.** Phrases (list-structure#fence-nesting): *"each join sits after only the stretch it closes, so the order of the joins shows the grouping"*; `zedudal zogudal zel zowulal zal` = (tea or coffee) and water. Clauses (joins#clause-joins): *"a different join word closes everything before it as one group … so a group always sits on the left"*; `A xel B xal C` = (A or B) and C. The page says *"Clause joins group by position instead"*, which suggests a different rule, but both produce left groups. | State one rule: **a join takes every item back to the last fence; a closed fence counts as one item; so groups sit on the left.** Phrase and clause pages cite it. To group on the right you box the group: an island for phrases, a new sentence for clauses (see B3). | One grouping rule in place of two; removes the false contrast "clause joins group by position instead". | None: no reading changes. | high |
+| S2 | **Ending grades are re-taught per page.** "unsure → `-m`" appears on joins, rank-joins (twice), set-joins, verb-and-stance-joins, universals. "`-r` only on one-vowel joins" appears on joins, rank-joins, set-joins, join-limits (twice) and verb-and-stance-joins (twice). The `-m` gloss changes by vowel: *(and possibly more)*, *about as*, *roughly*, *mainly*, *at least*, *as far as I know*, *optional*. | Make the ending grade a trait stated once: **`-l` = the join's claim is exact and exhaustive; `-m` = the same claim with exactness or exhaustiveness dropped; `-r` = one unnamed member; `-n` = the join as a fixed unit (see S4).** Every per-vowel gloss then follows from it (`zoem` *about as* = inexact tie; `zom` *mainly X* = non-exhaustive *only X*; standalone `zam` = the empty list is not exhaustive → *as far as I know*). Keep the glosses as worked cells, not rules. | About 6 restatements and 7 glosses become one rule plus the exceptions in S3. | None, if the exceptions are named. | high |
+| S3 | **`-m` has true exceptions.** On plain `e`, `-m` = *optional* (may pick none), not "list open" (rank-joins: *"optional = plain `…em` only; on `ue`, `-m` leaves the list open"*). Standalone `zuem` = *anything offered*, against the general standalone `-m` = *as far as I know* (set-joins). | (a) Keep both readings but list them as the only two `-m` exceptions in the trait table. (b) Bolder: make `zem` uniform (*these options, possibly more*). Optional choice would then compose from parts the grammar already has: add the empty item to the menu (`… zal zel`). The clause join already does this: `zazozon vowurol xel xal.` = *Azozon may walk*. | (a) Exceptions made visible. (b) Two exceptions removed; `-m` is fully uniform. | (b) The opt-out choice gets longer. The **empowerment / authentic-choice** distinction (*you may decline*) survives but is less salient, a real cost for a feature built for it. I found no D-id on `zem`. | (a) high, (b) low |
+| S4 | **`-n` has five meanings by letter** (join-limits#allowed-joins-by-role-letter): `z d b` = name the list as one package (`zan`), plus standalone fixed phrases (`zan` null, `zuan` the kind / everyone, `zun` *No*, `zon` / `oen`); `ɡ h` = join-relation (`gan blX`); `v` = list verb (`van`); `x` = sequence, on five vowels only (`xan xen xun xaen xuon`; `sequenceSeries` open); `th` = none (`stanceJoinNamed` open). | Teach one principle: **`-n` turns the join into a fixed unit of its letter's kind**: a noun-like name (`z d b`), a verb that performs the operation (`v`), a relation word (`ɡ h`). That covers four of the five letters, and the list-verb and join-relation pages already say *"`-n` here marks no name"*. Only `x` is left as a real override (time sequence); see B2. | Four rows become one principle; list-verbs and join-relations need no separate "shape" lesson beyond *vowel = operation*. | None for the restatement. | med |
+| S5 | **Arity readings sit in four tables**: joins#how-many-items, set-joins#set-joins-with-one-item-or-none, rank-joins#rank-with-one-item-or-none, join-limits#any-number-of-items. join-limits says *"most other phrase joins need two or more items"*, but joins says any join closes a list of one or none. This looks like a contradiction (it means "keep a defined sense"). | One generated vowel × count (0/1/2+) × ending table on one page, plus the rule: **one item = X against the unlisted rest under the vowel's operation** (`zal` just X, `zel` only option X, `zol` only X matters, `zual` everything but X, `zul` not X); **no items = the operation on the empty list** (`zal` nothing, `zual` everything, `zel` no options, `zol` no favorite). Name the true idioms as exceptions: `zael` *all set*, `zaol` *any order*, `zon` and `zol` both *no favorite*, `zoen` and `zoel` both *draw*. Check whether those pairs are intended. | Four tables become one; most cells are derived, not memorized; the contradiction goes. | None. | high |
+| S6 | **SHARED has many letter-specific clauses** (list-structure#a-word-for-the-whole-list, verb-and-stance-joins#vp-clause-forms). After nouns: `/ɡ/`, `/h/` only as a scale after `o uo oe ao`, hook+`/b/`, and `/ɡ/`+`/b/` only for legal ownership. After verbs: `/d/ /b/ /h/`. After adjectives, `/h/`, `/th/` and `/x/` joins: nothing. The SHARED `/ɡ/` reading changes by vowel: `a` each has it, the rank family = scale, `ua ue` = kind. | Two rules. (i) **A SHARED word is any word that could depend on one item, written once after the join.** That predicts `/ɡ/` after nouns, `/d/ /b/ /h/` after verbs, and nothing after clauses or stance words. (ii) **With items it describes or compares them; with no items it names the range** (`zual godozel`, `zul gogozel`, `zarx gragel`). That predicts the per-vowel reading table. Residue to keep as named exceptions: the scale `/h/` after rank joins, the legal-ownership `/ɡ/`+`/b/` (since `om` after the join already says *X's*), and no SHARED word after an adjective row (the next `/ɡ/` is the next item). | About 9 clauses become 2 rules + 3 exceptions. | Rule (ii) needs a check that no single-item `ua` + kind case (*everything but X, of kind K*) reads differently. | med |
+| S7 | **Four item and lookback rules.** Nouns: the join reaches back over the same-role run; `/h/` and `/th/` words between items don't break it (join-limits), though joins#right-close says *"back to the last word of another role"*. Verbs: an item is the words before the verb plus the verb, the first item starting at the subject; an `/h/` between two verbs goes with the later one (D-47). Adjectives: `gul` closes every adjective before it. Stance words: only stance words right before the join, with nothing between; otherwise the join is standalone. | Replace them with two traits (see §2). **Stacking** (`ɡ h th`: no join needed, so a run must be adjacent; any other word breaks it) vs **role-filling** (`z d b v`: one per clause, so a second word is always the next item; floating `/h/ /th/` do not break the run). And **head side**: dependents go after a noun and before a verb. Then "`/h/` between verbs goes with the later verb" and "`/ɡ/` between nouns stays on the earlier noun" are the same fact: a word goes with its head. | Four rules become two traits. Also fixes the joins#right-close wording that contradicts the `/h/`-transparency rule. | None: describes current behavior. | high |
+| S8 | **`/w/` before a join**: two separate one-off slots. `wubam` before an `a` join on `-l`/`-m`; `wohevem` only before `zoem` or a hooked join on `-m` (D-88). Each page says "no other `/w/` word goes before a join word". | One rule: **a `/w/` right before a join sets how the join pairs or resolves; two words fill the slot** (`wubam` pairing, `wohevem` unpicked). Each word's own host limits stay (D-83, D-86/87/88). | Two prohibitions become one slot description. | None. | med |
+| S9 | **Clause join cannot open a choice sentence**: `xen`, `xaen` never start a sentence (D-90), but `xal`/`xel` groups can (joins#clause-joins: `zazozon vowurol. xal zalazun veruvol xel …`). Whether plain `xel.` may open a sentence is not stated where I looked. D-90's reason (*a finished sentence can't become an option*) applies to every `e` vowel. | State it as a vowel trait: **an `e`-vowel clause join never opens a sentence**, if the parser agrees. | One rule in place of two forms; closes a likely gap. | Verify the `xel` case first. | low |
+| S10 | **named-phrases** (750 words) teaches only `z d b` `-n`, and repeats the `-n` table from join-limits and clause-sequence. | Fold into the single `-n` statement (S4) on set-joins. | One fewer page; the `-n` lesson in one place. | None. | med |
+
+Design decisions checked: *Left fences* (right-close is kept because the count is known when the join arrives; clauses are the stated exception, joins#clause-joins: *"you'd hold two whole sentences in mind"*); *Denying a list* (`val vul` = not both); D-39 (no single-item clause join, because a missed pause flips the claim); D-47 (verb items by position); D-84 (a hook + `/b/` follows only the last item); D-90. None of the proposals above reverses one.
+
+## 2. Trait tagging
+
+New dimensions proposed: **Stacking** (the join is optional; the run must be adjacent) vs **Role-filling** (the join is required; one per clause); **Head side** (where an item's own words go); **Arity** (whether the reading depends on the item count); **Grid** (the vowel × ending cells, with holes listed).
+
+| Feature | Reach | Order | Box | Owner | Carry | Fence / item | Stacking | SHARED after | Endings (grid) |
+|---|---|---|---|---|---|---|---|---|---|
+| `z d b` phrase join | its list (run back to the last fence) | fence order sets grouping | stays inside an island; joins only inside one | speaker | period | right-close; item = noun + trailing modifiers | role-filling | `/ɡ/`, hook+`/b/`, scale `/h/` (rank only) | `l m r n`; `-x` only after `-r` |
+| `ɡ` adjective join | adjacent adjective run | grouping as above | island closes early | speaker | period | right-close | stacking | none | `l m r`; `-n` = join-relation |
+| `h` adverb join | adjacent restrictor run | — | — | speaker | period | right-close | stacking | none | `l m r`; `-n` = join-relation |
+| `v` verb join | each verb item; first starts at the subject | position picks the verb (D-47) | — | speaker; one act word for all | period | right-close; item = preceding words + verb | role-filling | `/d/ /b/ /h/` (not if the item has its own) | `l m r`; `-x` after any ending = collective; `-n` = list verb |
+| `x` clause join | whole clauses; a new join closes all before | left-grouping; rank needs a new sentence | after a stand-in, every joined clause is the dependent's | one act word for all; stance per clause | period (crosses with a sentence-initial join) | **infix** | role-filling | none | `l m r`; `-n` = sequence on 5 vowels; no single item (D-39) |
+| `th` stance join (items) | adjacent stance words | earlier covers later | — | speaker's grounds | period | right-close; item = stance word + `bl-` | stacking | none | `l m r`; two-vowel `-r` only in questions; no `-n` |
+| `th` standalone | the whole claim (how to take it) | — | — | speaker | period | standalone | — | — | 10 vowels × `l m r` |
+| `ua`/`ue`/`u` + kind (binder) | rest of sentence + stand-in chain | **text order**, earlier covers later | — | claim | period + stand-in sentences | standalone + SHARED kind | — | `/ɡ/` = range | `zual zuam zuan` |
+| bound tag `zwal` after a binder | binder's reach | text order; later inside earlier | — | — | **expires** with the binder (a plain tag carries on) | — | — | — | `-n` is not a sentence (D-71) |
+| `-r` member (`zar`) | one slot | first-mention binder (text order) | — | — | period | standalone or closes items | — | `/ɡ/` kind | one vowel only; `-rx` plural |
+| list verb `v`+V+`n` | ordinary verb | — | ordinary | — | — | content word | — | — | vowel = operation |
+| join-relation `ɡ/h`+V+`n` + `bl-` | ordinary modifier | — | host + `bl-` together | — | — | content word | — | — | vowel = operation |
+| `wubam` respectively | the two `a` lists of its clause | position pairs | — | — | — | before the join | — | — | `a` on `l`/`m` only |
+| island `{}` | its one phrase | — | is the box | — | — | one per clause, no nesting | — | — | — |
+
+**Fully predicted by traits:**
+
+- **Required join, list detection, transparency.** The role-filling vs stacking split gives: "two same-role nouns need a join", "a row of adjectives needs none", "`/h/` or `/th/` between noun items doesn't end the list", and "a stance word with words between is a stance of its own".
+- **Which item a word joins.** Head side gives: "`/h/` between verbs goes with the later verb", "a modifier for one item stays on that item", and "the first verb item starts at the subject".
+- **Grouping and nesting.** The one grouping rule (S1) gives fence nesting, clause left-grouping, and "a list inside a list closes with its own join first".
+- **Endings.** The ending grade gives nearly every `-l`/`-m` gloss and the arity cells (S2, S5).
+- **Binder reach.** universals-domains is already trait-based. Binders, first-mention nouns and stance words share one reach (rest of sentence + stand-in chain) and one order (earlier covers later); bound tags inherit it.
+- **SHARED.** The SHARED letter list follows from "any dependent of one item" (S6).
+- **`-x`.** Its placement follows from the letter's own `-x` meaning: noun plural applies only when the join stands for a member (`-r`); verb `-x` is collective.
+- **join-limits#constraints.** Of its roughly 18 limits, about 13 are restatements of the above, so the page shrinks to a trait legend plus the hole list.
+
+**Irreducible exceptions** (keep as a named list):
+
+1. The clause join is infix (reason stated: memory load).
+2. `-r` goes only on one-vowel joins, except a stance join in a question (`stackedJoinResume` open: no reading yet).
+3. `-n` on `x` = time sequence, on five vowels only (`sequenceSeries` open).
+4. `-m` on plain `e` = optional; standalone `zuem` = *anything offered*.
+5. SHARED: the scale `/h/` after rank joins only; `/ɡ/`+`/b/` SHARED only for legal ownership.
+6. `wubam` goes only on `a`, and only before the join.
+7. There is no single-item clause join (D-39).
+8. `xen`/`xaen` never start a sentence (D-90).
+9. Standalone idioms: `zael` *all set*, `zaol` *any order*, `zun` *No*, `zan` *null*.
+10. One island per clause, with no nesting.
+
+## 3. Quick wins
+
+1. **One grouping rule** (S1) on joins.md, cited from list-structure#fence-nesting and joins#clause-joins. Delete *"Clause joins group by position instead."* Fix joins#right-close *"back to the last word of another role"* to say floating `/h/ /th/` words don't break the run (S7).
+2. **An ending-grade trait box** (S2), stated once on joins.md with the exception list (S3a). Strip the repeated "unsure → `-m`" and "`-r` one vowel only" lines from the other pages, replacing them with a link.
+3. **One arity table** (S5), generated from the rows. Retire the three duplicates and the join-limits *"need two or more items"* wording.
+
+## 4. Bold ideas
+
+1. **Traits for the role letters** (S7 + S6). Tag each letter with *stacking/role-filling*, *head side* and *SHARED = any one-item dependent*. joins, verb-and-stance-joins#vp-clause-forms, list-structure#a-word-for-the-whole-list and join-limits#constraints then teach one join and a letter legend. That removes about a dozen per-letter rules, and no reading changes.
+2. **Make `-n` one principle** (S4): the join as a fixed word of its letter's kind. That leaves `x` as the only override. Two options for it:
+   - (a) Keep `x…n` as sequence, as a named exception. This is my recommendation (med).
+   - (b) Move *and then* to the route vowel already used for ordered clauses (`xaol` = steps in order).
+   Option (b) loses `xen` *failing that*, `xun` *and then not* and `xuon` *before that*, which mark preference order and counterfactual fallback. Those support bias awareness and planning, so (b) costs real distinctions (low).
+3. **One right-grouping device for every letter.** Let an island `{}` hold a clause group, or a single clause fence, so `A xol { B xel C }` works. It would replace "end the sentence and start the next with the join" and "after a stand-in, every joined clause is the dependent's; start a new sentence". The grouping rule would then be fully uniform across letters.
+
+   Two costs. Islands are currently one phrase, with no nesting. And the *Stand-in dependents* decision (a dependent runs to the sentence end) would gain a second route, which is allowed under the "second way is fine" rule but needs an explicit decision. Confidence: low to med.
+
+## Not covered
+
+- I did not read the prose of universals-domains, rank-joins, set-joins, list-verbs, join-relations, named-phrases or clause-sequence beyond their summaries.
+- I did not check `except` lists row by row.
+- I did not verify the S3(b) `… zal zel` form, the S6(ii) single-item `ua` + kind case, or the S9 `xel.` sentence-start case with the parser.
