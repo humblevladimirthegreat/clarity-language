@@ -142,3 +142,66 @@ describe("every and pointing back", () => {
     assert.ok(books.every((id) => heldBy(engine, id) !== "guard"));
   });
 });
+
+/** Play each line in turn on one engine, and give the last turn's result. */
+async function play(engine: Engine, ...lines: string[]): Promise<TurnResult> {
+  let result: TurnResult | undefined;
+  for (const line of lines) {
+    result = await engine.turn(line);
+    assert.equal(result.outcome, "ok", `${line}: ${JSON.stringify(result.lines)}`);
+  }
+  return result!;
+}
+
+const firing = /keeps the standing order/;
+
+describe("standing orders", () => {
+  it("takes an order with *hual* and runs nothing then", async () => {
+    const engine = await called();
+    // *Always sit if you open the box*: given, nothing runs.
+    const result = await play(engine, "yol vehohel hual thohem blarl zagayul dubogal vohel.");
+    assert.ok(narrated(result).some((line) => /takes it as a standing order/.test(line)), JSON.stringify(result.lines));
+    assert.ok(!narrated(result).some((line) => /the condition does not hold/.test(line)));
+    assert.ok(!guard(engine).includes("sitting"));
+  });
+
+  it("fires on a later turn when the world changes, after the turn's own lines", async () => {
+    const engine = await called();
+    const result = await play(engine, "yol vehohel hual thohem blarl zagayul dubogal vohel.", "yol vohel dubogal.");
+    assert.ok(box(engine).includes("open"));
+    assert.ok(guard(engine).includes("sitting"));
+    const lines = narrated(result);
+    const opened = lines.findIndex((line) => /opens the box/.test(line));
+    const fired = lines.findIndex((line) => firing.test(line));
+    const sat = lines.findIndex((line) => /sits down/.test(line));
+    assert.ok(opened >= 0 && opened < fired && fired < sat, JSON.stringify(lines));
+  });
+
+  it("does not fire once withdrawn by the prohibition", async () => {
+    const engine = await called();
+    const result = await play(engine, "yol vehohel hual.", "yul vehohel.", "yol vohel dubogal.");
+    assert.ok(box(engine).includes("open"));
+    assert.ok(!guard(engine).includes("sitting"));
+    assert.ok(!narrated(result).some((line) => firing.test(line)), JSON.stringify(result.lines));
+  });
+
+  it("does not fire once said again under *no longer*", async () => {
+    const engine = await called();
+    const withdrawn = await play(engine, "yol vehohel hual.", "yol huvum vehohel.");
+    assert.ok(narrated(withdrawn).some((line) => /drops the standing order/.test(line)), JSON.stringify(withdrawn.lines));
+    const result = await play(engine, "yol vohel dubogal.");
+    assert.ok(!guard(engine).includes("sitting"));
+    assert.ok(!narrated(result).some((line) => firing.test(line)), JSON.stringify(result.lines));
+  });
+
+  it("shows a refused firing step's refusal and reply, and the turn stays ok", async () => {
+    const engine = await called();
+    // *Always open the box*: it opens after the first sitting, and is refused after the second.
+    const result = await play(engine, "yol vohel dubogal hual.", "yol vehohel.", "yol vehohel.");
+    const fired = result.lines.findIndex((line) => line.kind === "narration" && firing.test(line.english));
+    assert.ok(fired >= 0, JSON.stringify(result.lines));
+    const after = result.lines.slice(fired);
+    assert.ok(after.some((line) => line.kind === "refusal"), JSON.stringify(after));
+    assert.ok(said({ ...result, lines: after }).some((line) => /^I didn't open/.test(line)), JSON.stringify(after));
+  });
+});

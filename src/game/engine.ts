@@ -16,6 +16,7 @@ import { readQuestion } from "../interpret/log.js";
 import { createSession, run } from "../interpret/run.js";
 import type { Session } from "../interpret/host.js";
 import type { Reply } from "../interpret/reply.js";
+import { isStanding, withdraws, type Firing } from "../interpret/standing-orders.js";
 import type { Reading } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, speak, type Ctx } from "./context.js";
 import { createGenerator, type Generator } from "./generate.js";
@@ -110,6 +111,22 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   /** The turn being played: the host writes its lines here. */
   let current: Ctx = ctxFor([]);
   const host: GameHost = createGameHost(() => current);
+  /**
+   * Where in the turn's lines each handler call began, in call order. The evaluator makes one step per call, so a
+   * standing order's firing (after the turn's own steps) is told apart from the turn by its steps' count.
+   */
+  let callStarts: number[] = [];
+  const baseHandler = host.handler!.bind(host);
+  host.handler = (root) => {
+    const handler = baseHandler(root);
+    return (
+      handler &&
+      ((action) => {
+        callStarts.push(current.lines.length);
+        return handler(action);
+      })
+    );
+  };
   let session: Session<EntityId> = createSession(host, tables, { speaker: "player" });
 
   function opening(): Line[] {
@@ -268,7 +285,10 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   async function perform(ctx: Ctx, text: string): Promise<Outcome> {
     current = ctx;
     const before = ctx.lines.length;
+    callStarts = [];
     const turn = await run(text, session);
+    // The standing orders' firings ran after the turn's own steps: take their lines out, to tell them after the turn's.
+    const fired = firedLines(ctx, turn.steps.length, turn.firings);
     if (turn.outcome === "parse") {
       ctx.lines.push({ kind: "confused", card: { kind: "sentence", message: turn.error ?? "The sentence did not read." } });
       return "parse";
@@ -279,20 +299,65 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     }
     const answerer = ctx.world.addressee;
     // Each step's handler wrote its own lines as it ran; the replies follow (a refused step's *I didn't …*, a condition's *I can't say*).
-    for (const reply of turn.replies) {
-      if (reply.gloss && answerer && !speak(ctx, answerer, [{ gloss: reply.gloss, english: reply.english, mentions: [] }])) speakReply(ctx, answerer, reply);
-    }
-    // A command that ran no step and said nothing had a condition that does not hold (evaluate.ts: a `no` verdict does nothing).
+    sayReplies(ctx, answerer, turn.replies);
     for (const done of turn.readings) {
-      if (done.force === "command" && done.outcome === "ok" && !done.steps?.length && !done.replies.length && answerer) {
-        narrate(ctx, `${capitalize(nameOf(ctx, answerer))} does nothing: the condition does not hold.`);
-      }
+      if (done.force !== "command" || done.outcome !== "ok" || done.steps?.length || done.replies.length || !answerer) continue;
+      const name = capitalize(nameOf(ctx, answerer));
+      // A standing order runs nothing when given, and an order said under *no longer* withdraws it (standing-orders.ts).
+      if (isStanding(done.reading)) narrate(ctx, `${name} takes it as a standing order.`);
+      else if (withdraws(done.reading)) narrate(ctx, `${name} drops the standing order.`);
+      // Any other command that ran no step and said nothing had a condition that does not hold (evaluate.ts: a `no` verdict does nothing).
+      else narrate(ctx, `${name} does nothing: the condition does not hold.`);
     }
-    if (turn.outcome === "refused" && !ctx.lines.slice(before).some((line) => line.kind === "refusal" || line.kind === "speech")) {
-      const reason = turn.readings.find((r) => r.outcome === "refused")?.refused ?? "";
-      refuse(ctx, /no referent/.test(reason) ? "There is no such thing here." : /several/.test(reason) ? "Which one? There is more than one." : reason);
+    if (turn.outcome === "refused") refuseUnsaid(ctx, before, turn.readings.find((r) => r.outcome === "refused")?.refused ?? "");
+    // Each firing: a line naming the order, what its steps wrote, then its replies, as the turn's own are spoken.
+    for (const { firing, lines } of fired) {
+      const actor = firing.steps[0]?.roles.z ?? answerer;
+      const who = actor ? capitalize(nameOf(ctx, actor)) : "Someone";
+      const verb = firing.order.claim.verb;
+      const act = verb?.kind === "thing" ? handlerFor(ctx, verb.root)?.english[0] : undefined;
+      narrate(ctx, act ? `${who} keeps the standing order to ${act}.` : `${who} keeps a standing order.`);
+      const start = ctx.lines.length;
+      ctx.lines.push(...lines);
+      sayReplies(ctx, actor, firing.replies);
+      if (firing.outcome === "refused") refuseUnsaid(ctx, start, firing.refused ?? "");
     }
     return turn.outcome;
+  }
+
+  /** Replies in the speaker's voice, or the interpreter's own spelled line (a refused step's *I didn't …*, a condition's *I can't say*). */
+  function sayReplies(ctx: Ctx, speaker: EntityId | undefined, replies: readonly Reply[]): void {
+    for (const reply of replies) {
+      if (reply.gloss && speaker && !speak(ctx, speaker, [{ gloss: reply.gloss, english: reply.english, mentions: [] }])) speakReply(ctx, speaker, reply);
+    }
+  }
+
+  /** A refusal that wrote no line since `from` (a role with no referent, or several): say why. */
+  function refuseUnsaid(ctx: Ctx, from: number, reason: string): void {
+    if (ctx.lines.slice(from).some((line) => line.kind === "refusal" || line.kind === "speech")) return;
+    refuse(ctx, /no referent/.test(reason) ? "There is no such thing here." : /several/.test(reason) ? "Which one? There is more than one." : reason);
+  }
+
+  /**
+   * Cut the firings' lines out of the turn's: each firing's steps began at the handler calls after the turn's own
+   * `own` steps (`callStarts`), and a firing with no step wrote nothing of its own.
+   */
+  function firedLines(ctx: Ctx, own: number, firings: readonly Firing[]): { firing: Firing<EntityId>; lines: Line[] }[] {
+    let call = own;
+    const starts = firings.map((firing) => {
+      const start = firing.steps.length ? callStarts[call] : undefined;
+      call += firing.steps.length;
+      return start;
+    });
+    let end = ctx.lines.length;
+    const out: { firing: Firing<EntityId>; lines: Line[] }[] = [];
+    for (let i = firings.length - 1; i >= 0; i--) {
+      const start = starts[i] ?? end;
+      out.unshift({ firing: firings[i] as Firing<EntityId>, lines: ctx.lines.slice(start, end) });
+      end = start;
+    }
+    ctx.lines.splice(end);
+    return out;
   }
 
   /** After each turn: fires burn out (a needed thing survives singed), and whoever ran off comes back. */
