@@ -167,11 +167,13 @@ row sentence.bodyClause.Linker | placement | allowed
   template: [sentence] linker:linker body:…+
   at: sentenceStart
   reads: link | key unit:linker
+  prefer: slot linker | realizer linkerDenial
   also cites: speech-moves.md#continue-x, speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.
 row token.linker | word | allowed
   slot: linker
   reads: link | key unit:linker
+  prefer: slot topic | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
   also cites: speech-moves.md#continue-x
   accept: zodozel vowurol. xahom zogozel veruvol.

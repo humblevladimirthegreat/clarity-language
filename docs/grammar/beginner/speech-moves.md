@@ -51,6 +51,7 @@ row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjective:g call:y
   at: turn
   reads: frame:call | key edge:vocative
+  prefer: slot beforeHost
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
 -->

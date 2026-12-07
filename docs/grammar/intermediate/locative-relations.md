@@ -72,7 +72,7 @@ form huzurum / guzurum = beyond | no job | set overlay.locative
 row overlay.locative.h | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
   reads: detail:place | key overlay:locative:h
-  prefer: realizer landmark
+  prefer: slot detailsBefore | realizer landmark
   also cites: locative-relations.md#path-and-far-side
   accept: zalazun vehohel hedam bledavol blezahol bal.
 row overlay.locative.g | word | allowed | each member of overlay.locative

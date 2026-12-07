@@ -34,6 +34,7 @@ row sentence.vpCoordPart.vpItemUnit | placement | allowed
 row sentence.vpItemUnit.dCoord | placement | allowed
   template: [list] items:d+
   reads: structure | key unit:vp
+  prefer: realizer clauseVerb
   accept: zazozon vowurol dahelan vayebel val.
 row sentence.vpItemUnit.bCoord | placement | allowed
   template: [list] items:b+
@@ -57,6 +58,7 @@ row sentence.sharedAfterJoin.hUnitRule | placement | allowed
   template: [list] shared:h
   at: afterListJoin
   reads: detail:adverb | key unit:h
+  prefer: realizer plainWord
   accept: zazozon vowurol veruvol val hahunom.
 row reading.verbFirstItem | placement | allowed
   template: [list] items:d|b|h+ verb:v
@@ -488,6 +490,7 @@ row sentence.hCoordPart.hJoinClose | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
+  prefer: slot stanceList
   accept: zazozon vowurol thahum blerulal thul.
 -->
 

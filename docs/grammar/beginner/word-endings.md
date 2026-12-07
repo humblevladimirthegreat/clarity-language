@@ -136,6 +136,7 @@ row sentence.clauseItem.unit | placement | allowed
 row sentence.unit.zCoord | placement | allowed
   slot: z
   template: [clause] subject:z+
+  prefer: slot before
   accept: zazozon vowurol.
 row reading.greeting | predicate | allowed
   reads: frame:force | reach clause | key reading:greeting

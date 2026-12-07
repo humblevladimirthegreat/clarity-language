@@ -257,6 +257,7 @@ row overlay.abam.g | word | allowed
 row overlay.alam.g | word | allowed
   slot: g root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
+  prefer: slot afterHost
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol galam blozulul vayebel.
 row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge

@@ -28,7 +28,7 @@ form pos.v = (no English: a parser set member) | no job | set parser.NUMBER_FEAT
 row word.reading.number | word | allowed
   slot: *
   reads: structure | key lexReading:number
-  prefer: realizer prefersNumberShorthand
+  prefer: slot detailsBefore | realizer prefersNumberShorthand
   also cites: numbers.md#counts
   accept: zalazun dodoram vradol.
 row number.pos.v | word | allowed

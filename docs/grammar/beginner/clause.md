@@ -133,6 +133,7 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   template: [list] shared:g
   at: afterListJoin
   reads: detail:adjective | key slot:adj
+  prefer: realizer plainWord
   also cites: joins.md#right-close
   accept: zodozel zogozel zal gamahum vowurol.
 -->
@@ -198,6 +199,7 @@ rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
   reads: detail:degree | key slot:w
+  prefer: realizer plainWord
   also cites: clause.md#adjective-detail-w
   accept: zodozel welazem gonumul vowurol.
 row sentence.hUnitRule.W | placement | allowed
@@ -242,6 +244,7 @@ row sentence.hCoordPart.hUnitRule | placement | allowed
 row sentence.hUnitRule.H | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:h
+  prefer: realizer plainWord
   also cites: clause.md#adverbs-h
   accept: zodozel hadurom vowurol.
 -->
@@ -365,6 +368,7 @@ row word.bl | partner | allowed
 row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
+  prefer: slot detailsBefore | realizer likenessDetail
   also cites: clause.md#extra-nouns
   accept: zodozel vezuvel hewem blazozon.
 row reserved.blAfterRole | word | closed | rejects blNoHost

@@ -218,7 +218,7 @@ row sentence.unit.predicate | placement | allowed
 row overlay.orel.g | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:g
-  prefer: realizer beforeNounRelations
+  prefer: slot afterHost | realizer beforeNounRelations
   also cites: predication.md#identity, predication.md#identity
   accept: zalazun gorel blazozon.
 row reserved.identityEnding | word | closed

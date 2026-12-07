@@ -374,7 +374,7 @@ row sentence.turnWord.W | partner | allowed
   slot: y
   partner: before w [optional, adjacent]
   reads: structure | key edge:vocative
-  prefer: slot beforeHost
+  prefer: slot beforeHost | realizer thingLeaf
   predicate: turnWord (kept as code)
   also cites: more-turn-words.md#describe-turn-word
   accept: welazem yemem.

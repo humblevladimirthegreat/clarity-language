@@ -32,6 +32,7 @@ row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
 row overlay.obom.h | word | allowed
   slot: h root obom {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
+  prefer: slot detailsBefore
   accept: zazozon vudurol hobom bleguval.
 row overlay.adam.h | word | allowed
   slot: h root adam {overlay.ofRelation}

@@ -218,6 +218,7 @@ row sentence.npJoinClose.sharedAfterJoin | placement | allowed
 row sentence.unit.gCoord | placement | allowed
   template: [clause] list:g+
   reads: structure | key unit:gCoord
+  prefer: slot afterHost
   also cites: joins.md#negation-u
   accept: zazozon gamahum gul.
 row sentence.gCoord.gCoordPart | placement | allowed

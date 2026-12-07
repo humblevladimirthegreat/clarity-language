@@ -197,6 +197,7 @@ form heham / geham = in-exchange-for | no job | set overlay.exchange
 row overlay.eham.h | word | allowed
   slot: h root eham {overlay.exchange}
   reads: detail:relation | key overlay:exchange:h
+  prefer: slot detailsBefore
   accept: zazozon danal heham blohowel veham.
 row overlay.eham.g | word | allowed
   slot: g root eham {overlay.exchange}
@@ -245,6 +246,7 @@ form hanem / ganem = on-behalf-of | no job | set overlay.proxy
 row overlay.anem.h | word | allowed
   slot: h root anem {overlay.proxy}
   reads: detail:relation | key overlay:proxy:h
+  prefer: slot detailsBefore
   also cites: relations.md#proxy
   accept: zazozon hanem blalazun vezuyol.
 row overlay.anem.g | word | allowed
