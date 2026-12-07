@@ -179,7 +179,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 350k weighted tokens per run whose rows units cite pages with generated blocks
 - **Watch:** in units with rows in `src/grammar/`, the calls after a `verify --changed` FAIL of 40 or more new lines: whether the worker runs the one `grep -n 'stale'` and reports the blocks, or still digs through the log
 - **Harm:** a worker that dismisses a real `page readers` or `grammar rows` failure as stale-block noise, so the full verify after the merge catches it
-- **Status:** kept
+- **Status:** kept: worker sentence retired 2026-12-07 by story changed-scope-stale-block-keys; verify --changed now counts the stale blocks as expected (scripts/lib/changed-scope.ts)
 - **Runs:**
   - grammar-tables-compounds-pronouns 2026-12-04: helped, 7 units (R1 to R5, E1, E3) had a `verify --changed` FAIL of 58 to 68 new lines. Each ran the one `grep -n 'stale'` on the next call and dug no further. No dismissed failure surfaced later: P3's stale block on `pronouns.md` came after the conductor's own post-merge edit.
   - grammar-tables-predication-questions 2026-12-05: helped, all 5 rows units (R1 to R5) failed the scoped verify on 67 to 74 stale-block lines, ran one combined `grep -n stale` and `--last` filter (R4 two), and then reported, against 2 to 6 calls each before

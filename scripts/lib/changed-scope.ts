@@ -163,15 +163,18 @@ const STALE_KEY = /^cheat sheet blocks \| .+ \| ([\w.-]+\.md): generated `([\w-]
 const SHEETS = "docs/grammar/cheat-sheets/";
 
 /**
- * Keys of stale generated cheat-sheet blocks that the change explains, which the orchestrator's
- * `cheat-sheet-blocks --write` after the merge refreshes (a worktree never commits generated output).
- * A block is explained when the change touches one of its source's inputs, or a grammar page outside
- * the cheat sheets (its links show section titles and stages), and leaves its sheet alone: a stale
- * block on a sheet the unit edited may be a hand edit. When every block key of the job is explained,
- * the job's header and footer keys are too.
+ * Keys of stale generated blocks that the change explains, which the orchestrator's generators after the merge
+ * refresh (a worktree never commits generated output): cheat-sheet blocks (`cheat-sheet-blocks --write`), a grammar
+ * page's read-by block (`page-readers --write`) and its grammar-rows blocks (`grammar-rows --render --write`).
+ * A cheat-sheet block is explained when the change touches one of its source's inputs, or a grammar page outside
+ * the cheat sheets (its links show section titles and stages), and leaves its sheet alone: a stale block on a sheet
+ * the unit edited may be a hand edit. The other two kinds follow the same rule with their own inputs
+ * ({@link regeneratedReaderKeys}, {@link regeneratedRowBlockKeys}). When every block key of a job is explained, the
+ * job's header and footer keys are too.
  */
 export function regeneratedBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
   const explained = regeneratedSheetKeys(keys, changedPaths);
+  for (const key of regeneratedReaderKeys(keys, changedPaths)) explained.add(key);
   for (const key of regeneratedRowBlockKeys(keys, changedPaths)) explained.add(key);
   return explained;
 }
@@ -192,17 +195,54 @@ function regeneratedSheetKeys(keys: readonly string[], changedPaths: readonly st
   return explained;
 }
 
+const READERS_JOB = "page readers";
+const READERS_STALE_KEY = /^page readers \| .+ \| (docs\/grammar\/\S+\.md): read-by block stale$/;
+/** The job's lines that are no finding: the header, the `Fix:` footer, and the line naming the full list past `MAX_PRINTED`. */
+const READERS_FRAME_KEY = /^page readers \| (?:Read-by blocks \(N\)|Fix|Read-by blocks \(N\) \| … \d+ more; full list in \S+)$/;
+const READERS_MORE_KEY = /^page readers \| .+ \| … \d+ more; /;
+
+/**
+ * Keys of stale read-by blocks (`npm run page-readers`) that the change explains, which the orchestrator's
+ * `page-readers --write` after the merge refreshes: the change touches a file under `src/` (a reader's code moves the
+ * counts and readers a block shows), and leaves the block's page alone. A `missing` or `misplaced` block, a registry or
+ * anchor problem, and the whole-site block keep their keys. When at least one block key is explained and every other
+ * key of the job is, so are the job's header, footer and `… N more` line; the last only when no changed grammar page
+ * could hide among the unprinted ones.
+ */
+export function regeneratedReaderKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
+  const changed = new Set(changedPaths);
+  const explained = new Set<string>();
+  if (!changedPaths.some((p) => p.startsWith("src/"))) return explained;
+  const jobKeys = keys.filter((k) => k.startsWith(`${READERS_JOB} | `));
+  for (const key of jobKeys) {
+    const m = READERS_STALE_KEY.exec(key);
+    if (m && !changed.has(m[1]!)) explained.add(key);
+  }
+  // Any other key (a missing block, a registry problem, the whole-site block) is a finding, and keeps the frame.
+  if (explained.size === 0 || !jobKeys.every((k) => explained.has(k) || READERS_FRAME_KEY.test(k))) return explained;
+  const printed = new Set([...explained].map((k) => READERS_STALE_KEY.exec(k)![1]));
+  const hidden = changedPaths.some((p) => p.startsWith("docs/grammar/") && p.endsWith(".md") && !printed.has(p));
+  for (const k of jobKeys) if (READERS_FRAME_KEY.test(k) && !(hidden && READERS_MORE_KEY.test(k))) explained.add(k);
+  return explained;
+}
+
 const ROWS_JOB = "grammar rows";
 const ROWS_STALE_KEY = /^grammar rows \| .+ \| (docs\/grammar\/\S+\.md): grammar-rows blocks are stale$/;
-const ROWS_FRAME_KEY = /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --(?:check|rulings)\b.*)$/;
+/**
+ * The job's lines that are no finding: the header, the `--render --write` footer, the `--check` / `--rulings`
+ * summaries, and `--prose`'s summary, its line per judged page and the line naming its list. A prose finding prints
+ * under a header of its own (`printList`), so it keeps its key.
+ */
+const ROWS_FRAME_KEY =
+  /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --(?:check|rulings)\b.*|grammar-rows --prose|grammar-rows --prose \S+\.md \(judged\)|list in \S+)$/;
 /** What a grammar-rows block shows besides the rows: the inventory's English and jobs. */
 const ROWS_INPUTS = ["data/closed-words.csv", "data/lexicon-overlays.csv"];
 
 /**
  * Keys of stale grammar-rows blocks (`npm run grammar-rows -- --render`) that the change explains, which the
  * orchestrator's `--render --write` after the merge refreshes: the change touches a file under `src/grammar/` or an
- * inventory input, and leaves the block's page alone. When every block key is explained, so are the job's header and
- * footer.
+ * inventory input, and leaves the block's page alone. When every other key of the job is explained, so are its frame
+ * lines ({@link ROWS_FRAME_KEY}).
  */
 function regeneratedRowBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
   const changed = new Set(changedPaths);
@@ -214,8 +254,8 @@ function regeneratedRowBlockKeys(keys: readonly string[], changedPaths: readonly
     const m = ROWS_STALE_KEY.exec(key);
     if (m && !changed.has(m[1]!)) explained.add(key);
   }
-  // The header, the footer, and the check's summary line (a finding of the check has keys of its own, which stay).
-  const blockKeys = jobKeys.filter((k) => / \| docs\/grammar\/\S+\.md: /.test(k));
-  if (explained.size > 0 && blockKeys.every((k) => explained.has(k))) for (const k of jobKeys) if (ROWS_FRAME_KEY.test(k)) explained.add(k);
+  // The header, the footer, and the summary lines of --check, --rulings and --prose, once every other key is explained:
+  // a finding (of the check, or of --prose under its own header) keeps its key and the frame.
+  if (explained.size > 0 && jobKeys.every((k) => explained.has(k) || ROWS_FRAME_KEY.test(k))) for (const k of jobKeys) if (ROWS_FRAME_KEY.test(k)) explained.add(k);
   return explained;
 }
