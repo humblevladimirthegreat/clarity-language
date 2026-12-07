@@ -120,14 +120,16 @@ export function blockerOnMain(o: { git: (...args: string[]) => Git; root: string
 
 /**
  * Plan text `plan` with the restart note appended to its **Status:** line (before a closing period): the user's
- * decisions are recorded in the story's body on main, and phase `phase` restarts with `--rest`. Throws when the plan
- * has no **Status:** line.
+ * decisions are recorded in the story's body on main, and phase `phase` restarts with `--rest`. With `gone`, the
+ * parked phase the plan no longer lists, `phase` is the next one and starts fresh instead. Throws when the plan has no
+ * **Status:** line.
  */
-export function settledStatusLine(plan: string, id: string, phase: string, date: string): string {
+export function settledStatusLine(plan: string, id: string, phase: string, date: string, gone?: string): string {
   const lines = plan.split("\n");
   const i = lines.findIndex((line) => line.startsWith("**Status:**"));
   if (i < 0) throw new Error(`plan of \`${id}\` has no **Status:** line`);
-  const clause = `; ${date}: the user's decisions are recorded under Open decisions in \`${id}.md\` on main, and phase ${phase} restarts with --rest at the point this line names`;
+  const start = gone === undefined ? `phase ${phase} restarts with --rest at the point this line names` : `phase ${phase} starts, since the plan no longer lists ${gone}`;
+  const clause = `; ${date}: the user's decisions are recorded under Open decisions in \`${id}.md\` on main, and ${start}`;
   const line = lines[i]!.replace(/\s+$/, "");
   lines[i] = line.endsWith(".") ? `${line.slice(0, -1)}${clause}.` : `${line}${clause}`;
   return lines.join("\n");

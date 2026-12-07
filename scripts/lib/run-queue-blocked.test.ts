@@ -54,6 +54,11 @@ describe("settledStatusLine", () => {
     assert.equal(settledStatusLine(plan, "x", "P1", "2026-12-07"), `# Plan\n\n**Status:** READY, 2026-12-06; stopped at P1${clause}.\n\n## Phases\n`);
   });
 
+  it("says the next phase starts fresh when the plan no longer lists the parked one", () => {
+    const clause = "; 2026-12-07: the user's decisions are recorded under Open decisions in `x.md` on main, and phase P2 starts, since the plan no longer lists P1";
+    assert.equal(settledStatusLine("**Status:** READY\n", "x", "P2", "2026-12-07", "P1"), `**Status:** READY${clause}\n`);
+  });
+
   it("throws when the plan has no Status line", () => {
     assert.throws(() => settledStatusLine("# Plan\n", "x", "P1", "2026-12-07"), /no \*\*Status:\*\* line/);
   });

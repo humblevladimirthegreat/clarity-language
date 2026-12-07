@@ -192,6 +192,17 @@ export function planPhases(text: string): { name: string; units: number; wave: n
   });
 }
 
+/**
+ * The phase to run next, of `phases` as `planPhases` gives them: the first with units whose name is not in
+ * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A folded
+ * `Done` bullet reads as a phase with 0 units, and a phase this story finished is never taken again
+ * (`runner-skips-finished-phases.md`).
+ */
+export function nextPhase<P extends { name: string; units: number }>(phases: P[], finished: string[] = [], after?: string): P | undefined {
+  const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
+  return phases.slice(at + 1).find((p) => p.units > 0 && !finished.includes(p.name));
+}
+
 export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";
 
 /** A phase report's outcome: its **Outcome:** field, `DONE`, `PARTIAL` or `BLOCKED`; null for any other word. */
