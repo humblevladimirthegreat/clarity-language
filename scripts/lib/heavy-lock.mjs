@@ -1,32 +1,51 @@
-// One heavy run at a time per orchestrator: `build.mjs` and a full `npm test` call holdHeavyLock()
-// before their first job. A scoped check (`verify --changed` or `--since`) takes the same lock
-// shared: any number of scoped checks run together, but a heavy run waits for them to finish, and
-// they wait for it, so a full run's four test shards never share the machine's memory with a check.
-// The lock is `heavy.lock` in the orchestrator checkout's own git directory: `.git/` for the main
-// checkout, `.git/worktrees/<name>/` for a run checkout. So a proposal run in its own checkout
-// never waits on another run's build; several runs at once happen only on a machine with the
-// memory for them. A unit worktree shares the lock of the checkout that made it: `unit-worktree add`
-// writes UNIT_OWNER_FILE into the unit's git directory (recordUnitOwner).
-// It re-runs the calling script under `flock` on that file. The first try is `flock -n -E 75`;
-// when another holder has the lock it prints one waiting line and runs under a blocking `flock`.
-// The re-run script, and every job it spawns, inherits the lock's file descriptor, so the lock
-// lasts as long as the process that owns the jobs. The re-run gets HEAVY_LOCK_HELD=1, and a process
-// that sees it takes no lock (the build's own `npm test`, a scoped check's lints and tests).
+// Heavy runs, one per checkout and at most HEAVY_SLOTS on the machine: `build.mjs` and a full
+// `npm test` call holdHeavyLock() before their first job. A scoped check (`verify --changed` or
+// `--since`) takes the checkout's lock shared: any number of scoped checks run together, but a heavy
+// run waits for them to finish, and they wait for it, so a full run's four test shards never share
+// the machine's memory with a check in the same checkout.
+// The checkout lock is `heavy.lock` in the checkout's own git directory: `.git/` for the main
+// checkout, `.git/worktrees/<name>/` for a run checkout. A unit worktree shares the lock of the
+// checkout that made it: `unit-worktree add` writes UNIT_OWNER_FILE into the unit's git directory
+// (recordUnitOwner). Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
+// slots (default 2), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
+// machine runs at most that many full verifies at once, whatever the number of run worktrees.
+// The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no slot.
+// It cannot deadlock: a process waiting for a slot holds only its own checkout lock, which no slot
+// holder ever waits for (a slot holder's jobs run with HEAVY_LOCK_HELD=1 and take nothing), and the
+// slot wait never blocks on one file: it tries each slot with `flock -n` and sleeps between rounds,
+// so it takes whichever slot frees first.
+// Each lock is held by re-running the calling script under `flock`. For the checkout lock the first
+// try is `flock -n -E 75`; when another holder has the lock it prints one waiting line and runs
+// under a blocking `flock`. The re-run (HEAVY_CHECKOUT_HELD=1) then re-runs the script once more
+// under the first free slot, with HEAVY_LOCK_HELD=1, and when that ends appends a line to the
+// heavy-run log (heavyRunLogPath). Each script under a lock, and every job it spawns, inherits the
+// lock's file descriptor, so a lock lasts as long as the process that owns the jobs; each `flock`
+// runs in its own process group, so a signal reaches the script under both locks. A process that
+// sees HEAVY_LOCK_HELD takes no lock (the build's own `npm test`, a scoped check's lints and tests).
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another
-// lock file (tests use a temp file, so they never contend with a real build).
+// checkout lock and HEAVY_SLOTS_DIR another slots directory (tests use temp files, so they never
+// contend with a real build).
 // A second lock, `recall.lock` beside `heavy.lock` (holdRecallLock), keeps the English-helper recall
 // check apart from what changes its inputs: `english-helper-recall --check` and `--write-baseline`
 // take it exclusive, `unit-worktree merge` and `english-helper-recall --wait` take it shared. A heavy
 // run never waits on it. Its re-run gets RECALL_LOCK_HELD=1; RECALL_LOCK_PATH names another file.
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
 const BUSY = 75;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 };
 const LOCK_FILE = "heavy.lock";
 const RECALL_LOCK_FILE = "recall.lock";
+const SLOTS_DIR = "heavy-slots";
+const RUN_LOG_FILE = "heavy-runs.jsonl";
+/** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies fit the machine's memory. */
+const DEFAULT_SLOTS = 2;
+/** Milliseconds between rounds of tries while every slot is taken; HEAVY_SLOT_POLL_MS overrides it (tests). */
+const DEFAULT_POLL_MS = 3000;
+/** Set in the re-run under the checkout lock, which still has a slot to take; dropped from the run under the slot. */
+const CHECKOUT_HELD = "HEAVY_CHECKOUT_HELD";
 /** In a unit worktree's git directory: `{ owner, lock }`, the checkout that made the unit and the lock it shares. */
 export const UNIT_OWNER_FILE = "unit-owner.json";
 
@@ -80,6 +99,60 @@ export function recallLockPath(root, env = process.env) {
   return heavy && join(dirname(heavy), RECALL_LOCK_FILE);
 }
 
+/** The main checkout of the clone `root` belongs to: the parent of its common git directory, or null outside git. */
+export function mainCheckoutRoot(root) {
+  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"]);
+  return common && dirname(common);
+}
+
+/** How many heavy runs the machine holds at once: HEAVY_SLOTS when it is a whole number ≥ 1, else 2. */
+export function heavySlotCount(env = process.env) {
+  const value = String(env.HEAVY_SLOTS ?? "").trim();
+  return /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : DEFAULT_SLOTS;
+}
+
+/**
+ * The folder of slot files for the clone `root` belongs to: HEAVY_SLOTS_DIR; else, when
+ * HEAVY_LOCK_PATH is set, `heavy-slots/` beside it; else `heavy-slots/` in the common git
+ * directory, shared by every checkout of the clone. Null outside git.
+ */
+export function heavySlotsDir(root, env = process.env) {
+  if (env.HEAVY_SLOTS_DIR) return env.HEAVY_SLOTS_DIR;
+  if (env.HEAVY_LOCK_PATH) return join(dirname(env.HEAVY_LOCK_PATH), SLOTS_DIR);
+  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"]);
+  return common && join(common, SLOTS_DIR);
+}
+
+/** Counts the slot files a `flock -n` finds taken: the heavy runs under way on the machine. Null with no flock or outside git. */
+export function heldHeavySlots(root, env = process.env) {
+  const dir = heavySlotsDir(root, env);
+  if (!dir || !hasFlock()) return null;
+  return slotFiles(dir, heavySlotCount(env)).filter(slotTaken).length;
+}
+
+/**
+ * The heavy-run log, one JSON line per heavy run: HEAVY_RUN_LOG; else, when HEAVY_SLOTS_DIR or
+ * HEAVY_LOCK_PATH is set, `heavy-runs.jsonl` in the slots directory; else
+ * `tmp/state/heavy-runs.jsonl` in the main checkout. Null outside git.
+ */
+export function heavyRunLogPath(root, env = process.env) {
+  if (env.HEAVY_RUN_LOG) return env.HEAVY_RUN_LOG;
+  if (env.HEAVY_SLOTS_DIR || env.HEAVY_LOCK_PATH) return join(heavySlotsDir(root, env), RUN_LOG_FILE);
+  const main = mainCheckoutRoot(root);
+  return main && join(main, "tmp", "state", RUN_LOG_FILE);
+}
+
+/** The slot files `0.lock` … `<count-1>.lock` in `dir`. */
+function slotFiles(dir, count) {
+  return Array.from({ length: count }, (_, i) => join(dir, `${i}.lock`));
+}
+
+/** Whether another process holds the slot file: a `flock -n` on it finds it taken. */
+function slotTaken(file) {
+  if (!existsSync(file)) return false;
+  return spawnSync("flock", ["-n", "-E", String(BUSY), file, "true"], { stdio: "ignore" }).status === BUSY;
+}
+
 function hasFlock() {
   return !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 }
@@ -109,12 +182,16 @@ function runFlock(flags, lock, command, env) {
 /**
  * Takes the heavy lock for the calling script. Returns when the caller should go on itself: the
  * lock is held by a parent (HEAVY_LOCK_HELD=1), or there is no lock to take (no flock, no git).
- * Otherwise it re-runs the script under the lock and exits with the re-run's exit code. `shared`
- * takes the lock beside other shared holders and excludes only a heavy run.
+ * Otherwise it re-runs the script under the checkout lock and then under the first free slot, and
+ * exits with the re-run's exit code. `shared` takes the checkout lock beside other shared holders,
+ * excludes only a heavy run, and takes no slot.
  */
 export async function holdHeavyLock(root, { shared = false } = {}) {
   if (process.env.HEAVY_LOCK_HELD) return;
-  await holdLock(heavyLockPath(root), "HEAVY_LOCK_HELD", shared, shared ? "a build" : "a build or checks");
+  if (shared) return holdLock(heavyLockPath(root), "HEAVY_LOCK_HELD", true, "a build");
+  if (process.env[CHECKOUT_HELD]) return holdHeavySlot(root);
+  const held = heavySlotsDir(root) ? CHECKOUT_HELD : "HEAVY_LOCK_HELD";
+  await holdLock(heavyLockPath(root), held, false, "a build or checks");
 }
 
 /**
@@ -140,4 +217,76 @@ async function holdLock(lock, held, shared, waitingFor) {
     code = await runFlock(mode, lock, command, env);
   }
   process.exit(code);
+}
+
+/**
+ * Under the checkout lock, re-runs the calling script under the first slot that frees, with
+ * HEAVY_LOCK_HELD=1, logs the run, and exits with its code. Each round tries every free slot with
+ * `flock -n`, so it never waits on one slot while another frees; between rounds it sleeps.
+ */
+async function holdHeavySlot(root) {
+  const dir = heavySlotsDir(root);
+  const env = { ...process.env, HEAVY_LOCK_HELD: "1" };
+  delete env[CHECKOUT_HELD];
+  if (!dir) {
+    Object.assign(process.env, { HEAVY_LOCK_HELD: "1" });
+    delete process.env[CHECKOUT_HELD];
+    return;
+  }
+  const count = heavySlotCount();
+  mkdirSync(dir, { recursive: true });
+  const slots = slotFiles(dir, count);
+  for (const slot of slots) closeSync(openSync(slot, "a"));
+  const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
+  const poll = slotPollMs();
+  const asked = Date.now();
+  let warned = false;
+  for (;;) {
+    const taken = slots.map(slotTaken);
+    for (const [i, slot] of slots.entries()) {
+      if (taken[i]) continue;
+      const slotsHeld = taken.filter(Boolean).length + 1;
+      const started = Date.now();
+      const code = await runFlock(["-n", "-E", String(BUSY)], slot, command, env);
+      if (code === BUSY) {
+        taken[i] = true;
+        continue;
+      }
+      logHeavyRun(root, { asked, started, ended: Date.now(), exit: code, slotsHeld, slots: count });
+      process.exit(code);
+    }
+    if (!warned) console.error(`waiting for a heavy-build slot (${taken.filter(Boolean).length} of ${count} in use, ${dir})`);
+    warned = true;
+    await new Promise((r) => setTimeout(r, poll));
+  }
+}
+
+/** Milliseconds between rounds of slot tries: HEAVY_SLOT_POLL_MS when it is a whole number ≥ 1, else 3000. */
+function slotPollMs(env = process.env) {
+  const value = String(env.HEAVY_SLOT_POLL_MS ?? "").trim();
+  return /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : DEFAULT_POLL_MS;
+}
+
+/** Appends the ended heavy run's line to the heavy-run log; a log that cannot be written costs only a warning. */
+function logHeavyRun(root, run) {
+  const file = heavyRunLogPath(root);
+  if (!file) return;
+  const checkout = resolve(root);
+  const script = process.argv[1] ? relative(checkout, process.argv[1]) : "";
+  const record = {
+    checkout,
+    command: [script, ...process.argv.slice(2)].join(" "),
+    asked: new Date(run.asked).toISOString(),
+    waitedMs: run.started - run.asked,
+    ranMs: run.ended - run.started,
+    exit: run.exit,
+    slotsHeld: run.slotsHeld,
+    slots: run.slots,
+  };
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    appendFileSync(file, `${JSON.stringify(record)}\n`);
+  } catch (error) {
+    console.error(`could not log the heavy run to ${file}: ${error.message}`);
+  }
 }
