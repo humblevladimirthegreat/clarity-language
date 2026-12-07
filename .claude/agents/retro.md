@@ -56,7 +56,7 @@ You start without `AGENTS.md`; these are the parts of it a retro uses.
   4. **Ledger watch** (`## Ledger watch`): one line per open entry from *Measure* step 7, `OPT-NNN: <verdict>, <evidence>`, the evidence in a few words with its numbers (fires, calls, tokens or minutes, and the units or workers). With watch lines and no finding, leave out the other three sections.
 - Follow-ups: a small fix that is not about cost, which the run's reports or transcripts name and nobody made (a dead link, a stale name, a test failing in the baseline), and which `docs/backlog/follow-ups.md` does not list yet: append it as one item at the end of that file's `## Items`, in the shape the file's top describes, with `(retro of <plan filename>)` as where it was found. Do this even with no finding.
 - Edit no other file, including the procedure pages and agent files your fixes would change, and `docs/meta/optimization-ledger.md`: the `optimization-applier` applies the `unattended` fixes and records the watch lines, and the rest wait for the user.
-- Commit only those files: `git add <files>` and `git commit -m "retro of <plan filename> [skip-cd]" -- <files>`, ending the message with the attribution lines the session gives you, if any.
+- Commit only those files: `git add <files>` and `git commit -m "retro of <plan filename>" -- <files>`, ending the message with the attribution lines the session gives you, if any.
 
 ## Report
 

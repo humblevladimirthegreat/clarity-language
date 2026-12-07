@@ -361,7 +361,7 @@ describe("run-queue loop", () => {
     );
     assert.match(w.agents[0]!.prompt, /at most 88 phases/);
     assert.match(w.agents[1]!.prompt, /share of the 7-day window: alpha used .*planning/, "the retro sees what planning cost");
-    assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
+    assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
   });
 
   it("records each step's usage, logs the story's total after the retro and the backlog's at the end", async () => {
@@ -489,7 +489,7 @@ describe("run-queue loop", () => {
     const rest = w.story("alpha-rest");
     assert.deepEqual([rest.epic, rest.priority, rest.after, rest.from, rest.body], ["alpha-epic.md", 1, ["alpha"], "alpha", "the rest\n"]);
     // The carryover story's file rides in its parent's `planned` commit.
-    const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest [skip-cd]")!;
+    const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest")!;
     assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`]);
     const restPrompt = w.agents.find((a) => a.role === "planner" && a.id === "alpha-rest")!.prompt;
     assert.match(restPrompt, /Story `[^`]*stories\/alpha-rest\.md`, of the epic `[^`]*ready\/alpha-epic\.md`/);
@@ -766,7 +766,7 @@ describe("run-queue loop", () => {
     assert.equal(alpha.stop!.parked, true);
     assert.equal(alpha.status, "running");
     assert.equal(w.story("beta").status, "done");
-    const blocker = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: phase P1 BLOCKED, its open decisions and run state [skip-cd]");
+    const blocker = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: phase P1 BLOCKED, its open decisions and run state");
     assert.ok(blocker, "one commit on main holds the blocker");
     assert.deepEqual(blocker!.slice(blocker!.indexOf("--") + 1), [`docs/plans/run-state/alpha/alpha-phase-P1.md`, `${STORIES_DIR}/alpha.md`]);
     assert.match(alpha.body, /## Open decisions\n\n1\. \*\*Which spelling\.\*\*\n[^]*\*\*Recommendation:\*\* \(a\)\.\n2\. \*\*Which page\.\*\*/);
@@ -804,7 +804,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
     const rebase = inRun.indexOf("rebase main");
-    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts [skip-cd] -- docs/plans/"));
+    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
     assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
     assert.match(status, /^\*\*Status:\*\* READY; 2026-12-05: the user's decisions are recorded under Open decisions in `alpha\.md` on main, and phase P1 restarts with --rest/m);
     assert.equal(w.story("alpha").status, "done");
@@ -843,7 +843,7 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2", "alpha:P3"]);
-    assert.ok(w.commits.includes("alpha.md: the user's decisions are recorded, phase P2 starts [skip-cd]"));
+    assert.ok(w.commits.includes("alpha.md: the user's decisions are recorded, phase P2 starts"));
     assert.match(status, /and phase P2 starts, since the plan no longer lists P1/);
   });
 
@@ -927,7 +927,7 @@ describe("run-queue loop", () => {
     const commits = w.mainGit.filter((a) => a[0] === "commit" && /^alpha: (planned|running|merging|merged)\b/.test(a[2]!));
     assert.deepEqual(
       commits.map((a) => a[2]),
-      ["alpha: planned: 2 phase(s) [skip-cd]", "alpha: running [skip-cd]", "alpha: merging [skip-cd]", "alpha: merged [skip-cd]"],
+      ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: merging", "alpha: merged"],
     );
     const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own];
     for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);
@@ -1048,7 +1048,7 @@ describe("run-queue loop", () => {
     // On main, the epic is in refining/ with the planner's Open decisions, in a commit of those two paths alone.
     assert.equal(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), false);
     assert.match(readFileSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), "utf8"), /Open decisions\n\nwhich spelling/);
-    const moved = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: alpha-epic.md waits on a user decision, moved to refining [skip-cd]")!;
+    const moved = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: alpha-epic.md waits on a user decision, moved to refining")!;
     assert.deepEqual(moved.slice(moved.indexOf("--") + 1), [`${EPICS_READY_DIR}/alpha-epic.md`, `${EPICS_REFINING_DIR}/alpha-epic.md`]);
     // A resumed run leaves it parked until the user moves the epic back; then a plain launch plans it.
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
@@ -1075,7 +1075,7 @@ describe("run-queue loop", () => {
     const solo = w.story("solo");
     assert.match(solo.stop!.reason, /blocking decision .*stories\/solo\.md` on main.*which spelling/);
     assert.match(solo.body, /## Open decisions\n\nwhich spelling/);
-    const written = w.mainGit.find((a) => a[0] === "commit" && a[2] === "solo: waits on a user decision, in its body [skip-cd]")!;
+    const written = w.mainGit.find((a) => a[0] === "commit" && a[2] === "solo: waits on a user decision, in its body")!;
     assert.deepEqual(written.slice(written.indexOf("--") + 1), [`${STORIES_DIR}/solo.md`]);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
     assert.match(w.story("solo").stop!.reason, /blocking decision .*stories\/solo\.md` on main.*which spelling/);
@@ -1219,9 +1219,9 @@ describe("run-queue standing epics", () => {
     const id = w.refill;
     const file = `${STORIES_DIR}/${id}.md`;
     assert.deepEqual(w.mainGit[0], ["add", "--", file]);
-    assert.deepEqual(w.mainGit[1], ["commit", "-m", `refill ${id}: written for opt.md [skip-cd]`, "--", file], "the refill story is committed alone, before its run");
-    assert.ok(w.commits.includes(`${id}: plan written from the Refill section of opt.md [skip-cd]`));
-    assert.ok(w.commits.includes(`${id}: planned: 1 phase(s), refill plan from the epic [skip-cd]`), w.commits.join("\n"));
+    assert.deepEqual(w.mainGit[1], ["commit", "-m", `refill ${id}: written for opt.md`, "--", file], "the refill story is committed alone, before its run");
+    assert.ok(w.commits.includes(`${id}: plan written from the Refill section of opt.md`));
+    assert.ok(w.commits.includes(`${id}: planned: 1 phase(s), refill plan from the epic`), w.commits.join("\n"));
     assert.deepEqual(w.phases, [`${id}:P1`]);
     assert.deepEqual(
       w.agents.map((a) => a.role),
@@ -1288,7 +1288,7 @@ describe("run-queue standing epics", () => {
       ["slow-reads", "done"],
       ["other", "open"],
     ]);
-    const done = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged, opportunity slow-reads done [skip-cd]");
+    const done = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged, opportunity slow-reads done");
     assert.ok(done, w.commits.join("\n"));
     assert.ok(done.includes(relative(w.root, ledger)), "the ledger rides in the done commit");
   });

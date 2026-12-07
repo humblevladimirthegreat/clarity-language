@@ -32,7 +32,7 @@ An `auto` story passes when all of these hold:
 - **Pass:** set `priority` in the story's frontmatter with Edit, after the epic's existing priorities and by expected benefit for the cost: a number above every priority the epic's stories already have, so those run first, and among the stories you pass, the lowest number for the greatest benefit. Change only that line.
 - **Fail:** set `audit` to `"review"` with Edit, keep `priority: null`, and add one line at the end of the story's body saying why: `**Audit:** moved to review: <the rule it breaks, or the figure that did not reproduce>.`
 
-Commit each story alone, as soon as you decide it: `git add <path>` and `git commit -m "audit <id>: passed, priority <n> [skip-cd]" -- <path>` or `git commit -m "audit <id>: moved to review, <why in a few words> [skip-cd]" -- <path>`, with the attribution line. The runner tells a priority set here from one set elsewhere by the `audit <id>:` start, so keep it exactly.
+Commit each story alone, as soon as you decide it: `git add <path>` and `git commit -m "audit <id>: passed, priority <n>" -- <path>` or `git commit -m "audit <id>: moved to review, <why in a few words>" -- <path>`, with the attribution line. The runner tells a priority set here from one set elsewhere by the `audit <id>:` start, so keep it exactly.
 
 Edit nothing else: no epic, no ledger, no code.
 

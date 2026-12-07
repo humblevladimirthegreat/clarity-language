@@ -107,7 +107,7 @@ function refiningOnMain(tr: QueueRun, story: StoryRun, epic: string, cwd: string
   writeFileSync(join(root, to), readFileSync(edited, "utf8"));
   rmSync(join(root, from));
   tr.gitMain("add", "--", from, to);
-  tr.gitMain("commit", "-m", `${story.id}: ${name} waits on a user decision, moved to refining [skip-cd]`, "--", from, to);
+  tr.gitMain("commit", "-m", `${story.id}: ${name} waits on a user decision, moved to refining`, "--", from, to);
   tr.deps.git(cwd, "checkout", "--", from);
   return to;
 }
@@ -131,7 +131,7 @@ function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): string {
   writeStory(root, { ...readStory(root, story.id), body });
   story.spec.body = body;
   tr.gitMain("add", "--", rel);
-  tr.gitMain("commit", "-m", `${story.id}: waits on a user decision, in its body [skip-cd]`, "--", rel);
+  tr.gitMain("commit", "-m", `${story.id}: waits on a user decision, in its body`, "--", rel);
   tr.deps.git(cwd, "checkout", "--", rel);
   return rel;
 }

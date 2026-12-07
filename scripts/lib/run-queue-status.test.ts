@@ -31,7 +31,7 @@ function checkout(): Backlog {
     mkdirSync(join(root, rel, ".."), { recursive: true });
     writeFileSync(join(root, rel), text);
   }
-  for (const s of [story("a"), story("b", { priority: 2, after: ["a"] }), lone("z")]) writeStory(root, s);
+  for (const s of [story("a"), story("b", { priority: 2, after: ["a"], size: null }), lone("z")]) writeStory(root, s);
   writeStoryState(root, "a", {
     phase: "P1",
     rest: true,
@@ -75,6 +75,7 @@ describe("run-queue status", () => {
       id: "a",
       status: "todo",
       priority: 1,
+      size: 1,
       phase: "P1",
       rest: true,
       stop: null,
@@ -82,7 +83,7 @@ describe("run-queue status", () => {
       blocks: [],
       spent: { points: 1.75, unmeasured: 1 },
     });
-    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }]);
+    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }, null]);
   });
 
   it("prints each top-level item and its open stories, then the opportunities", () => {

@@ -11,6 +11,7 @@
     "grammar-check": "tsx scripts/grammar-check.ts",
     "parse-snapshot": "tsx scripts/parse-snapshot.ts",
     "format-json": "tsx scripts/format-json.ts",
+    "release": "tsx scripts/release.ts",
     "lint:json-format": "tsx scripts/format-json.ts --check",
     "lint:ageben": "tsx scripts/lint-ageben-docs.ts",
     "lint:forward-links": "tsx scripts/lint-forward-links.ts",

@@ -297,8 +297,8 @@ describe("unit-worktree merge --generate", () => {
         ["realizer-tables", "nothing"],
       ],
     );
-    assert.equal(message("HEAD"), "plan-x: npm run page-readers -- --write [skip-cd]\n\nCo-Authored-By: A <a@example.com>");
-    assert.equal(message("HEAD~1"), "plan-x: npm run grammar-rows -- --render --write [skip-cd]\n\nCo-Authored-By: A <a@example.com>");
+    assert.equal(message("HEAD"), "plan-x: npm run page-readers -- --write\n\nCo-Authored-By: A <a@example.com>");
+    assert.equal(message("HEAD~1"), "plan-x: npm run grammar-rows -- --render --write\n\nCo-Authored-By: A <a@example.com>");
     assert.equal(git(repo, "rev-parse", "HEAD~2"), picked[0]);
     assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "docs/new.md");
     assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD~1"), "a.txt");
@@ -321,7 +321,7 @@ describe("unit-worktree merge --generate", () => {
     const steps = runGenerators(repo, "plan-y", undefined, picked, run);
     assert.deepEqual(ran, ["generate:word", "grammar-rows", "unassigned-rows"]);
     assert.deepEqual(steps.at(-1), { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" });
-    assert.equal(message("HEAD"), "plan-y: npm run generate:word [skip-cd]");
+    assert.equal(message("HEAD"), "plan-y: npm run generate:word");
     assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "src/generated/word-parser.js");
     assert.equal(git(repo, "status", "--porcelain"), "M a.txt");
   });

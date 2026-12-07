@@ -303,7 +303,7 @@ The plan's rule digest carries these, beside what [running with subagents](proce
 - **Unit:** `npm run verify -- --changed` in its worktree, plus the check its item names.
 - **Phase**, after the merge and the regenerations (`grammar-rows -- --render --write`, `unassigned-rows -- --write`, each alone in a commit): `npm run grammar-rows -- --check`, `--lint` and `--rulings` at 0, `npm run engine-diff -- --diff --save` at 0, `npm run sweep -- --diff` unchanged, then one `npm test` and one full `npm run verify` against the phase's baseline. The last phase's full verify is the final check.
 - **No style tail, recall check or checkpoint work**, since no unit edits prose under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/`.
-- **Commits:** one per unit after its scoped check; the conductor's files before the units in one; each tool's `--write` and each registry edit alone after the merge ([fence automated rewrites](procedures/conducting.md#fence-automated-rewrites)). Messages start `<plan> <unit-id>:` and end `[skip-cd]`.
+- **Commits:** one per unit after its scoped check; the conductor's files before the units in one; each tool's `--write` and each registry edit alone after the merge ([fence automated rewrites](procedures/conducting.md#fence-automated-rewrites)). Messages start `<plan> <unit-id>:`.
 
 ### Sizing
 <a id="batch-sizing"></a>

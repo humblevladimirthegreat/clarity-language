@@ -165,10 +165,12 @@ describe("backlog-refine: the report", () => {
 const STANDING = (priority: string) => `# s\n\n${priority}**Standing:** stories 5, back-off 7\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
 
 /** Commits everything with message `subject`. */
-function commitAs(subject: string): void {
+function commitAs(subject: string, trailer?: string): void {
   git("add", "-A");
-  git("commit", "-q", "-m", subject);
+  git("commit", "-q", "-m", trailer ? `${subject}\n\n${trailer}` : subject);
 }
+
+const CLAUDE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
 describe("backlog-refine: standing epics and priorities", () => {
   afterEach(cleanup);
@@ -207,25 +209,28 @@ describe("backlog-refine: standing epics and priorities", () => {
   it("lists each open story whose priority an AI commit set last, other than the runner's and the auditor's", () => {
     repo();
     write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
-    const ids = ["user", "agent", "refill", "audit", "carry", "body", "done", "none"];
+    const ids = ["user", "agent", "legacy", "runner", "refill", "audit", "carry", "body", "done", "none"];
     for (const id of ids) writeStory(root, story(id, { priority: null, status: id === "done" ? "done" : "todo" }));
     commitAs("add stories");
-    const set = (id: string, subject: string, priority = 2) => {
+    const set = (id: string, subject: string, trailer?: string, priority = 2) => {
       writeStory(root, story(id, { priority, status: id === "done" ? "done" : "todo" }));
-      commitAs(subject);
+      commitAs(subject, trailer);
     };
     set("user", "the user's priorities");
-    set("agent", "refine: a suggestion [skip-cd]");
-    set("refill", "refill refill: written for e.md [skip-cd]", 0);
-    set("audit", "audit audit: passes [skip-cd]");
-    set("carry", "parent: planned: P1, carryover story written as carry [skip-cd]");
-    set("body", "planner: priorities [skip-cd]");
+    set("agent", "refine: a suggestion", CLAUDE);
+    set("legacy", "an older AI commit [skip-cd]");
+    set("runner", "runner: running");
+    set("refill", "refill refill: written for e.md", CLAUDE, 0);
+    set("audit", "audit audit: passes", CLAUDE);
+    set("carry", "parent: planned: P1, carryover story written as carry");
+    set("body", "planner: priorities", CLAUDE);
     writeStory(root, story("body", { priority: 2, body: "A new part.\n" }));
     commitAs("the user edits a part");
-    set("done", "a slip on a done story [skip-cd]");
+    set("done", "a slip on a done story", CLAUDE);
     const lines = sectionOf(report(), "agent-set priorities");
-    assert.equal(lines.length, 2, lines.join("\n"));
-    assert.match(lines[0]!, /^agent \(p2\): [0-9a-f]+ refine: a suggestion \[skip-cd\]$/);
-    assert.match(lines[1]!, /^body \(p2\): [0-9a-f]+ planner: priorities \[skip-cd\]$/);
+    assert.equal(lines.length, 3, lines.join("\n"));
+    assert.match(lines[0]!, /^agent \(p2\): [0-9a-f]+ refine: a suggestion$/);
+    assert.match(lines[1]!, /^body \(p2\): [0-9a-f]+ planner: priorities$/);
+    assert.match(lines[2]!, /^legacy \(p2\): [0-9a-f]+ an older AI commit \[skip-cd\]$/);
   });
 });

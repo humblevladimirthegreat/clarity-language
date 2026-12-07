@@ -227,9 +227,9 @@ describe("backlog-standing: the trigger", () => {
 
 describe("backlog-standing: commits that set a priority by rule", () => {
   it("knows the refill, audit and carryover commits and no other", () => {
-    assert.equal(setsPriorityByRule("refill optimization-refill-2026-12-05: written for optimization.md [skip-cd]"), true);
-    assert.equal(setsPriorityByRule("audit ledger-foo: passed, priority 0 [skip-cd]"), true);
-    assert.equal(setsPriorityByRule("story-a: planned: 2 phase(s), carryover story written as story-a-rest [skip-cd]"), true);
-    assert.equal(setsPriorityByRule("story-b: set priority 3 [skip-cd]"), false);
+    assert.equal(setsPriorityByRule("refill optimization-refill-2026-12-05: written for optimization.md"), true);
+    assert.equal(setsPriorityByRule("audit ledger-foo: passed, priority 0"), true);
+    assert.equal(setsPriorityByRule("story-a: planned: 2 phase(s), carryover story written as story-a-rest"), true);
+    assert.equal(setsPriorityByRule("story-b: set priority 3"), false);
   });
 });

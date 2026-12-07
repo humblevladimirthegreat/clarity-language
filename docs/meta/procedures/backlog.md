@@ -231,7 +231,7 @@ A story is **done** when its plan's run has merged into `main` with `--no-ff` af
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
 - each epic's stories, and the lone stories, with `size` beside what the done ones spent;
 - **awaiting review**: each standing epic's stories not `done` with `priority: null`, with their kind and `audit` label, for the user to give a priority or [turn down](#turning-down);
-- **agent-set priorities**: each story not `done` whose priority was last set by an AI commit (one whose message ends `[skip-cd]`) other than the runner's carryover or refill commit or an `audit` commit ([who sets a priority](#who-sets-a-priority));
+- **agent-set priorities**: each story not `done` whose priority was last set by an AI commit (one with a `Co-Authored-By` trailer naming Claude, or, before that trailer was the mark, a message ending `[skip-cd]`) other than the runner's carryover or refill commit or an `audit` commit ([who sets a priority](#who-sets-a-priority));
 - the [optimization ledger](../optimization-ledger.md)'s open opportunities.
 
 A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links, priority or size into the story; a story turned down into its epic's `## Turned down`, with `turn-down`; a runner settings change into a command for the user to run (a launch flag, [the settings file](queues.md#the-settings-file)); an epic's priority, design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.

@@ -31,11 +31,11 @@ export const REFILL_KIND = "refill";
 
 /**
  * How the commits that may set a story's priority by rule begin (`backlog.md#who-sets-a-priority`): the runner's commit
- * of a refill story, `refill <id>: written for <epic> [skip-cd]`, and the auditor's, `audit <id>: … [skip-cd]`.
+ * of a refill story, `refill <id>: written for <epic>`, and the auditor's, `audit <id>: …`.
  */
 export const PRIORITY_COMMIT_PREFIX = { refill: "refill ", audit: "audit " } as const;
 
-/** What the runner's `planned` commit says when it writes a carryover story: `<parent>: planned: …, carryover story written as <id> [skip-cd]`. */
+/** What the runner's `planned` commit says when it writes a carryover story: `<parent>: planned: …, carryover story written as <id>`. */
 export const CARRYOVER_COMMIT_NOTE = "carryover story written as ";
 
 /** Whether a commit subject is the runner's carryover or refill commit or an auditor's commit, the AI commits that may set a priority. */

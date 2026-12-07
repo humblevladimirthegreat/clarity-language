@@ -56,6 +56,7 @@ The main ones; `package.json` lists every script.
 | `npm run runner-ui` | A local page that shows the runner and starts, stops and resumes it (see [Run queues](#run-queues)) |
 | `npm run usage-window`, `npm run token-report` | Usage of the 7-day window, and the token cost of sessions |
 | `npm run docs:publish` | Production site build, what Amplify runs |
+| `npm run release` | Deploy the site: push `main` and a date tag; Amplify builds the `release` branch the tag moves ([releases](docs/meta/releases.md)) |
 | `npm run docs:preview` | Preview the production build |
 
 Design authority is [`docs/grammar/purpose.md`](docs/grammar/purpose.md) (psychological purpose and limits; feature criteria in [`docs/meta/feature-criteria.md`](docs/meta/feature-criteria.md)), [`docs/grammar/introduction.md`](docs/grammar/introduction.md), [`docs/grammar/clause.md`](docs/grammar/clause.md) and the other grammar pages, not the parser. Learner banding and reading order live in `docs/meta/` (editors only). Amplify builds the site with [`amplify.yml`](amplify.yml), site root `/grammar/`. Old public paths and the hosted 404 live in [`scripts/site-redirects.json`](scripts/site-redirects.json); paste `dist/amplify-redirects.json` into Amplify **Rewrites and redirects** ([site-redirects.md](docs/meta/site-redirects.md)).

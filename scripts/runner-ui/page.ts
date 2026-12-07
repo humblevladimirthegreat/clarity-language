@@ -31,6 +31,7 @@ type BacklogStoryView = {
   id: string;
   status: string;
   priority: number | null;
+  size: number | null;
   phase: string | null;
   rest: boolean;
   stop: Stop | null;
@@ -270,7 +271,7 @@ function renderBacklog(view: BacklogView): void {
     parts.push(el("h3", undefined, item.name, " ", label, " ", el("span", "muted", `(${facts.join(", ")})`)));
     const epic = item.kind === "epic";
     const table = el("table");
-    const heads = ["story", ...(epic ? ["priority"] : []), "status", "phase", "spend", "stop"];
+    const heads = ["story", ...(epic ? ["priority"] : []), "status", "size", "phase", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       const phase = el("td");
@@ -282,6 +283,7 @@ function renderBacklog(view: BacklogView): void {
           el("td", undefined, storyIdCell(story.id)),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", undefined, story.status),
+          el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
           phase,
           el("td", undefined, spend(story.spent)),
           el("td", "warn", story.stop ? stopText(story.stop) : ""),

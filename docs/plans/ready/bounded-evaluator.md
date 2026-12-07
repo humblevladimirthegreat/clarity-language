@@ -122,7 +122,7 @@ Review the `npm run changed-sections -- <rev>` list, where `<rev>` is the commit
 
 ### Commits
 
-One commit per unit after its gate; U3 makes none (its table goes into this plan in O1's commit). Phase 1: U1, U2, O1, the round-trip lower if it writes, the consolidation: four or five. Phase 2: U4, U5, O2, the consolidation: four. Phase 3: U6, U7, U8, O3, the round-trip lower if it writes, the consolidation: five or six. Phase 4: U9, U10, S1 (if it runs), O4, the landing: four or five. A `cheat-sheet-blocks --write` or `test-doc-reads --write` commit adds one where it writes. Messages start `bounded-evaluator U1:` (and so on; `bounded-evaluator phase 1:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
+One commit per unit after its gate; U3 makes none (its table goes into this plan in O1's commit). Phase 1: U1, U2, O1, the round-trip lower if it writes, the consolidation: four or five. Phase 2: U4, U5, O2, the consolidation: four. Phase 3: U6, U7, U8, O3, the round-trip lower if it writes, the consolidation: five or six. Phase 4: U9, U10, S1 (if it runs), O4, the landing: four or five. A `cheat-sheet-blocks --write` or `test-doc-reads --write` commit adds one where it writes. Messages start `bounded-evaluator U1:` (and so on; `bounded-evaluator phase 1:` for a consolidation), then the co-author line. Only the orchestrator commits.
 
 ## Open decisions
 

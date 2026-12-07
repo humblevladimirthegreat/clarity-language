@@ -128,7 +128,7 @@ Each brief also states the cap as about 40 tool calls ([step 1](../../meta/proce
 
 ### Commits
 
-One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated plan. Expected: phase 1 about 4 (P1, T1, test-doc-reads, consolidation); phase 2 about 5 (P2, T2, T4, test-doc-reads, consolidation); phase 3 about 3 plus one per G or L unit and up to two generated commits; the last phase about 4 (C1 with the `AGENTS.md` row, F1, S if run, the deletion). Messages start `ageben-spec <ID>:` (`ageben-spec phase N:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
+One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated plan. Expected: phase 1 about 4 (P1, T1, test-doc-reads, consolidation); phase 2 about 5 (P2, T2, T4, test-doc-reads, consolidation); phase 3 about 3 plus one per G or L unit and up to two generated commits; the last phase about 4 (C1 with the `AGENTS.md` row, F1, S if run, the deletion). Messages start `ageben-spec <ID>:` (`ageben-spec phase N:` for a consolidation), then the co-author line. Only the orchestrator commits.
 
 
 ## Open decisions

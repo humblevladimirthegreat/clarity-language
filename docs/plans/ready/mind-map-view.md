@@ -216,7 +216,7 @@ In this order, per [commits](../../meta/procedures/conducting.md#commits): `npm 
 
 ### Commits
 
-Each unit is committed in its own worktree after its scoped check, then merged with `unit-worktree merge`; a unit that changes nothing (A1 with no fixtures, F1 when not run, S1 with no edits) makes none. Phase 1: setup, B1, B2, C1, M1, the test-doc-reads record, the `AGENTS.md` row, A1 if it adds fixtures, the consolidation: eight or nine commits. Phase 2: B3, F1 if run, C2, C3, the test-doc-reads record, INSPECT, S1 if it edits, the landing: six to eight commits. Messages start `mind-map-view SETUP:`, `mind-map-view B1:` and so on (`mind-map-view phase 1:` for the consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
+Each unit is committed in its own worktree after its scoped check, then merged with `unit-worktree merge`; a unit that changes nothing (A1 with no fixtures, F1 when not run, S1 with no edits) makes none. Phase 1: setup, B1, B2, C1, M1, the test-doc-reads record, the `AGENTS.md` row, A1 if it adds fixtures, the consolidation: eight or nine commits. Phase 2: B3, F1 if run, C2, C3, the test-doc-reads record, INSPECT, S1 if it edits, the landing: six to eight commits. Messages start `mind-map-view SETUP:`, `mind-map-view B1:` and so on (`mind-map-view phase 1:` for the consolidation), then the co-author line. Only the orchestrator commits.
 
 ## Open decisions
 

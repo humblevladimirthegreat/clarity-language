@@ -43,7 +43,7 @@ describe("run-queue standing", () => {
     root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
     const story = refillStory({ epic: "opt.md", id: "opt-refill-2026-12-05" });
     assert.deepEqual({ ...story, body: "" }, { ...refillStoryFront("opt.md"), id: "opt-refill-2026-12-05", body: "" });
-    assert.deepEqual(writeRefillStory(root, story), { file: `${STORIES_DIR}/opt-refill-2026-12-05.md`, message: "refill opt-refill-2026-12-05: written for opt.md [skip-cd]" });
+    assert.deepEqual(writeRefillStory(root, story), { file: `${STORIES_DIR}/opt-refill-2026-12-05.md`, message: "refill opt-refill-2026-12-05: written for opt.md" });
     assert.equal(writeRefillStory(root, story), null);
   });
 

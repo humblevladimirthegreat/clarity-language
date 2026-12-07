@@ -71,11 +71,13 @@ function refillState(backlog: Backlog, item: Item): string | null {
   return due.due ? `0 ready, ${due.awaiting} awaiting review, refill due` : due.reason;
 }
 
-/** One open story as the backlog view gives it: its front matter's status and priority, its state, readiness and spend. */
+/** One open story as the backlog view gives it: its front matter's status, priority and size, its state, readiness and spend. */
 export type BacklogStoryView = {
   id: string;
   status: Story["status"];
   priority: number | null;
+  /** The forecast in phases, null when the story has none. */
+  size: number | null;
   /** The next phase to run, null before the first; `rest` when it was started before. */
   phase: string | null;
   rest: boolean;
@@ -110,6 +112,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     id: story.id,
     status: story.status,
     priority: story.priority,
+    size: story.size,
     phase: state.phase || null,
     rest: !!state.rest,
     stop: state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null,

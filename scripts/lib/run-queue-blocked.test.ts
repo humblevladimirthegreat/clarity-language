@@ -118,7 +118,7 @@ describe("blockerOnMain", () => {
     const expected = ["docs/backlog/stories/x.md", "docs/plans/run-state/x/H1.md", "docs/plans/run-state/x/x-phase-P1.md"];
     assert.deepEqual([...paths].sort(), expected);
     assert.deepEqual(must(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort(), expected);
-    assert.equal(must(root, "log", "-1", "--format=%s").trim(), "x: phase P1 BLOCKED, its open decisions and run state [skip-cd]");
+    assert.equal(must(root, "log", "-1", "--format=%s").trim(), "x: phase P1 BLOCKED, its open decisions and run state");
     assert.equal(must(root, "status", "--porcelain").trim(), "");
     assert.ok(readStory(root, "x").body.includes(`## Open decisions\n\n${DECISIONS}`));
     assert.equal(readFileSync(join(root, "docs/plans/run-state/x/x-phase-P1.md"), "utf8"), `${REPORT}\n`);

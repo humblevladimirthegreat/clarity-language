@@ -35,15 +35,15 @@ import { logFire } from "./fire-log.mjs";
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 const RUN_SUBCOMMANDS = new Set(["run", "run-script"]);
 const SCRIPT_RUNNERS = new Set(["node", "tsx", "npx", "bunx", "pnpx", "bun"]);
-const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nice", "timeout", "setsid"]);
+export const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nice", "timeout", "setsid"]);
 
-const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
+export const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
 
 /** True when the word is the path of the named script (`run-queue` or `runner-ui`). */
 const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(unquote(word));
 
 /** The index of the word that runs the named script (`run-queue` or `runner-ui`) in one command segment, or -1. */
-function scriptWordIndex(words, name) {
+export function scriptWordIndex(words, name) {
   const isScript = (word) => isScriptPath(word, name);
   let i = 0;
   // Skip leading VAR=value assignments and wrappers such as `nohup`, `env`, `timeout 60` (with their flags and args).
@@ -135,7 +135,7 @@ export function maskCommand(command) {
 }
 
 /** The words of each command segment of a shell command, split at the separators outside quotes. */
-const segments = (command) =>
+export const segments = (command) =>
   maskCommand(command)
     .split(/&&|\|\||[;|&\n()]|\$\(|`/)
     .map((s) => s.trim().split(/\s+/).filter(Boolean));

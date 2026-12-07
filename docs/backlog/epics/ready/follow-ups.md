@@ -77,4 +77,4 @@ Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` 
 
 ### Commits
 
-One commit for G: `{story} G: write N stories [skip-cd]`, with the stories, the ideas and the edited `follow-ups.md`. Then the consolidated plan. Expected: about 2.
+One commit for G: `{story} G: write N stories`, with the stories, the ideas and the edited `follow-ups.md`. Then the consolidated plan. Expected: about 2.

@@ -110,7 +110,7 @@ export function blockerOnMain(o: { git: (...args: string[]) => Git; root: string
   paths.push(relative(o.root, storyFile(o.root, o.id)));
   for (const args of [
     ["add", "--", ...paths],
-    ["commit", "-m", `${o.id}: phase ${o.phase} BLOCKED, its open decisions and run state [skip-cd]`, "--", ...paths],
+    ["commit", "-m", `${o.id}: phase ${o.phase} BLOCKED, its open decisions and run state`, "--", ...paths],
   ]) {
     const r = o.git(...args);
     if (!r.ok) throw new Error(`git ${args[0]} in ${o.root} failed: ${r.out.trim()}`);

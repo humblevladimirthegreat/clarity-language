@@ -84,7 +84,7 @@ Phase 3's fix units (*F-core*, *F-access*, *F-cli*, *F-spell*) are each `proposa
 
 ### Commits
 
-One commit per unit after its gate; U2 makes none (its table goes under decision 1 in O1's commit). Phase 1: U1, O1 (with the `AGENTS.md` row and U2's table under decision 1), the consolidation: three. Phase 2: U3, U4, U5, O2, A1 (if it adds tests), then the consolidation, or the deletion of this plan and the proposal when A1 reports no failures: five or six. Phase 3: one per fix unit, then the deletion. Messages start `who-knows-what U1:` (and so on; `who-knows-what phase 1:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
+One commit per unit after its gate; U2 makes none (its table goes under decision 1 in O1's commit). Phase 1: U1, O1 (with the `AGENTS.md` row and U2's table under decision 1), the consolidation: three. Phase 2: U3, U4, U5, O2, A1 (if it adds tests), then the consolidation, or the deletion of this plan and the proposal when A1 reports no failures: five or six. Phase 3: one per fix unit, then the deletion. Messages start `who-knows-what U1:` (and so on; `who-knows-what phase 1:` for a consolidation), then the co-author line. Only the orchestrator commits.
 
 ## Open decisions
 

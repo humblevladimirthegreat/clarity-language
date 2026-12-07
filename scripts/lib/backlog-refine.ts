@@ -67,24 +67,32 @@ export function firstAdded(root: string, rels: string[]): Map<string, number | n
   return out;
 }
 
+/** A commit that changed a story's priority: its short hash, its subject, and whether an AI made it. */
+type PriorityCommit = { hash: string; subject: string; ai: boolean };
+
 /**
- * Each of `rels`' (repo-relative paths) last commit that changed its `"priority"` line, its short hash and subject, from
- * one `git log -G`; a file with no such commit is left out (`backlog.md#who-sets-a-priority`).
+ * Whether a commit is an AI commit: it has a `Co-Authored-By` trailer naming Claude, or (before the trailer was the
+ * mark) its subject ends `[skip-cd]`. The runner's own commits carry neither; the ones that may set a priority are
+ * matched by `setsPriorityByRule`.
  */
-export function lastPriorityCommits(root: string, rels: readonly string[]): Map<string, { hash: string; subject: string }> {
-  const out = new Map<string, { hash: string; subject: string }>();
+export const aiCommit = (subject: string, coAuthors: string): boolean => /\bclaude\b/i.test(coAuthors) || subject.trimEnd().endsWith("[skip-cd]");
+
+/**
+ * Each of `rels`' (repo-relative paths) last commit that changed its `"priority"` line, from one `git log -G`; a file
+ * with no such commit is left out (`backlog.md#who-sets-a-priority`).
+ */
+export function lastPriorityCommits(root: string, rels: readonly string[]): Map<string, PriorityCommit> {
+  const out = new Map<string, PriorityCommit>();
   if (!rels.length) return out;
-  for (const chunk of git(root, ["log", "--relative", '-G"priority":', "--format=%x00%h %s", "--name-only", "--", ...rels]).split("\0").slice(1)) {
+  const format = "--format=%x00%h%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
+  for (const chunk of git(root, ["log", "--relative", '-G"priority":', format, "--name-only", "--", ...rels]).split("\0").slice(1)) {
     const [head, ...files] = chunk.split("\n");
-    const space = head!.indexOf(" ");
-    const commit = { hash: head!.slice(0, space), subject: head!.slice(space + 1) };
+    const [hash, coAuthors, subject] = head!.split("\x01") as [string, string, string];
+    const commit = { hash, subject, ai: aiCommit(subject, coAuthors) };
     for (const file of files) if (file && !out.has(file)) out.set(file, commit);
   }
   return out;
 }
-
-/** Whether a commit subject is an AI commit, one that ends `[skip-cd]`. */
-const aiCommit = (subject: string): boolean => subject.trimEnd().endsWith("[skip-cd]");
 
 const mdFiles = (root: string, dir: string): string[] => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith(".md")).sort() : []);
 
@@ -165,8 +173,8 @@ function awaitingLines(backlog: Backlog, open: Story[]): string[] {
 }
 
 /**
- * The stories not done whose priority an AI commit set last: a commit ending `[skip-cd]` that is not the runner's
- * carryover or refill commit nor an auditor's (`backlog.md#who-sets-a-priority`).
+ * The stories not done whose priority an AI commit (`aiCommit`) set last, other than the runner's
+ * carryover or refill commit and an auditor's (`backlog.md#who-sets-a-priority`).
  */
 function agentSetLines(backlog: Backlog, open: Story[]): string[] {
   const rel = (s: Story) => `${STORIES_DIR}/${s.id}.md`;
@@ -174,7 +182,7 @@ function agentSetLines(backlog: Backlog, open: Story[]): string[] {
   const commits = lastPriorityCommits(backlog.root, withPriority.map(rel));
   return withPriority.flatMap((s) => {
     const c = commits.get(rel(s));
-    return c && aiCommit(c.subject) && !setsPriorityByRule(c.subject) ? [`${s.id} (${p(s.priority)}): ${c.hash} ${c.subject}`] : [];
+    return c && c.ai && !setsPriorityByRule(c.subject) ? [`${s.id} (${p(s.priority)}): ${c.hash} ${c.subject}`] : [];
   });
 }
 

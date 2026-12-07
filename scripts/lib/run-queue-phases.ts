@@ -162,7 +162,7 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   // ancestor, so the commit adds nothing the verify did not see.
   if (!tr.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) tr.stop(story, `main moved past ${branch} after the rebase; resume to rebase again`);
   tr.deps.log(`run-queue: ${story.id} merging ${branch} into main`);
-  const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${story.id}: merge ${branch} [skip-cd]`, branch);
+  const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${story.id}: merge ${branch}`, branch);
   if (!merge.ok) tr.stop(story, `git merge --no-ff ${branch} refused: ${merge.out}`);
   await tr.deps.npm(root, "fold-run-state", relative(root, cwd));
   for (const args of [

@@ -14,7 +14,7 @@ Before you start, list the headings of `docs/meta/procedures/conducting.md` (`np
 You start without `AGENTS.md`, as a process or as a subagent; these are the parts of it a conductor uses. The plan names the pages each unit touches; when you need the page that owns a subject, grep for it in `AGENTS.md`'s *Sources of truth* tables, never read the whole file.
 
 - The language is **Ageben**. Pages show only the current language.
-- Every commit message ends with **`[skip-cd]`**. Commit before and after any tool's large `--write`, so its diff stands alone.
+- Commit before and after any tool's large `--write`, so its diff stands alone.
 - `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning. `npm run round-trip` names its saved log on its last line; grep that log, and never rerun round-trip with no edit to see another part of its output. `npm run verify` prints only errors new since the baseline, about 20 lines of them, then a `rerun: npm test -- …` line naming every test file behind its new test errors: fix them all and check with that rerun before the next verify. `npm run verify -- --last` prints every new error of the last run without building; never start another verify to see them. Full log in `tmp/logs/verify-last.log`. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
 - Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
 - A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
@@ -58,7 +58,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 The worker that met one writes it up (problem, options, **Recommendation:** with its confidence) and skips the item. Sort it into a class and settle it per *Decision classes* and *Settling a decision* in `conducting.md`:
 
 - Autonomous: settle it; it lands in the commit of the item it unblocks.
-- Review later: settle it, give it its own commit, *`name.md`: decide <topic> (agent, <confidence>) [skip-cd]* with the plan's filename, and add it under *Decided by agent:* on the plan's Status line.
+- Review later: settle it, give it its own commit, *`name.md`: decide <topic> (agent, <confidence>)* with the plan's filename, and add it under *Decided by agent:* on the plan's Status line.
 - Blocking: never settle it, however sure you are. It is a stop-and-alert finding: write it up only under your report's `## Open decisions` ([Report](#report)). Run no `git mv`, set no `REFINING`, and edit neither the epic nor the story: the runner records the decision in the story's body on `main`, and the epic stays in `ready/`. Do the stop steps in `conducting.md` up to telling the user, and return `BLOCKED`.
 
 When the plan's header has **Decisions:** *audited* (an audited epic), read *Audited epics* in `conducting.md` first: fewer decisions are blocking, and each one you settle that was blocking or review later gets a line in `src/grammar/agent-rulings.tsv` in the commit of the item that carries it out, with no commit of its own and no Status entry. Check the file with `npm run grammar-rows -- --rulings`.

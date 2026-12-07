@@ -28,12 +28,12 @@ export function refillStory(refill: Refill): Story {
 
 /**
  * Writes the refill story's file in the main checkout `root`, and returns its repo-relative path with the message of
- * the commit that holds it alone (`refill <id>: written for <epic> [skip-cd]`); null when the file is already there.
+ * the commit that holds it alone (`refill <id>: written for <epic>`); null when the file is already there.
  */
 export function writeRefillStory(root: string, story: Story): { file: string; message: string } | null {
   if (existsSync(storyFile(root, story.id))) return null;
   writeStory(root, story);
-  return { file: relative(root, storyFile(root, story.id)), message: `${PRIORITY_COMMIT_PREFIX.refill}${story.id}: written for ${story.epic} [skip-cd]` };
+  return { file: relative(root, storyFile(root, story.id)), message: `${PRIORITY_COMMIT_PREFIX.refill}${story.id}: written for ${story.epic}` };
 }
 
 /**
@@ -48,7 +48,7 @@ export function writeRefillPlan(cwd: string, story: Story, date: string): { file
   const plan = newPlanFile(cwd, story.id);
   mkdirSync(dirname(plan), { recursive: true });
   writeFileSync(plan, refillPlanText(epic, readFileSync(file, "utf8"), story.id, date));
-  return { file: relative(cwd, plan), message: `${story.id}: plan written from the Refill section of ${epic} [skip-cd]` };
+  return { file: relative(cwd, plan), message: `${story.id}: plan written from the Refill section of ${epic}` };
 }
 
 /**

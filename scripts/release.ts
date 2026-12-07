@@ -1,0 +1,117 @@
+/**
+ * `npm run release`: deploy the site by pushing a release tag (docs/meta/releases.md).
+ *
+ * Pushes `main` when it is ahead of `origin/main`, then tags a commit of `origin/main` (HEAD by default, `--at REF`
+ * for another, such as an older one to roll back to) with the next free date tag, `vYYYY.MM.DD` or `vYYYY.MM.DD.N`,
+ * and pushes the tag. The release workflow (.github/workflows/release.yml) then moves the `release` branch to it, and
+ * Amplify builds that branch. `--dry-run` prints what it would do and changes nothing.
+ *
+ * The user's to run: a hook (scripts/hooks/deny-release.mjs) denies it to AI sessions.
+ */
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** Commit-message markers that would keep the deploy from happening: Amplify's skip, and GitHub's skip of the workflow. */
+const SKIP_MARKERS = ["[skip-cd]", "[skip ci]", "[ci skip]", "[no ci]", "[skip actions]", "[actions skip]"];
+
+/** The first marker in a commit message that would stop the release from deploying, or null. */
+export function blockingMarker(message: string): string | null {
+  const lower = message.toLowerCase();
+  return SKIP_MARKERS.find((m) => lower.includes(m)) ?? null;
+}
+
+/** The release tag for `date` that `existing` does not hold yet: `vYYYY.MM.DD`, then `.2`, `.3`, and so on. */
+export function nextTagName(date: Date, existing: ReadonlySet<string>): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const base = `v${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`;
+  if (!existing.has(base)) return base;
+  for (let n = 2; ; n++) if (!existing.has(`${base}.${n}`)) return `${base}.${n}`;
+}
+
+/** The annotated tag's message: the tag, then the commits since the last release when it is an ancestor. */
+export function tagMessage(tag: string, since: string | null, log: string): string {
+  const lines = log.split("\n").filter(Boolean);
+  const shown = lines.length > 60 ? [...lines.slice(0, 60), `… and ${lines.length - 60} more`] : lines;
+  const head = since ? `Changes since ${since}:` : "Changes:";
+  return lines.length ? `Release ${tag}\n\n${head}\n${shown.join("\n")}\n` : `Release ${tag}\n`;
+}
+
+const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+const tryGit = (...args: string[]): string | null => {
+  try {
+    return git(...args);
+  } catch {
+    return null;
+  }
+};
+
+function main(argv: string[]): number {
+  const dryRun = argv.includes("--dry-run");
+  const atIndex = argv.indexOf("--at");
+  const at = atIndex >= 0 ? argv[atIndex + 1] : undefined;
+  if (atIndex >= 0 && !at) return fail("--at needs a commit, branch or tag.");
+  const unknown = argv.filter((a, i) => a !== "--dry-run" && i !== atIndex && !(atIndex >= 0 && i === atIndex + 1));
+  if (unknown.length) return fail(`unknown argument ${unknown[0]}; use --at REF and --dry-run.`);
+
+  git("fetch", "--quiet", "--tags", "origin", "main");
+
+  let ahead = 0;
+  if (!at) {
+    const branch = git("rev-parse", "--abbrev-ref", "HEAD");
+    if (branch !== "main") return fail(`on ${branch}: release from main, or name a commit of origin/main with --at.`);
+    const [behind = 0, front = 0] = git("rev-list", "--left-right", "--count", "origin/main...HEAD").split(/\s+/).map(Number);
+    if (behind) return fail(`main is ${behind} commit(s) behind origin/main: pull first.`);
+    ahead = front;
+  }
+
+  const ref = at ?? "HEAD";
+  const commit = tryGit("rev-parse", "--verify", `${ref}^{commit}`);
+  if (!commit) return fail(`${ref} is not a commit.`);
+  const onMain = at ? tryGit("merge-base", "--is-ancestor", commit, "origin/main") !== null : true;
+  if (!onMain) return fail(`${ref} is not on origin/main: release only what main holds.`);
+
+  const message = git("log", "-1", "--format=%B", commit);
+  const marker = blockingMarker(message);
+  if (marker) {
+    return fail(
+      `the commit ${commit.slice(0, 9)} has ${marker} in its message, so Amplify or GitHub would skip the deploy. ` +
+        "Release a commit without it, or add one (for example an empty commit) and release that.",
+    );
+  }
+  // A tag push runs the workflow as the tagged commit holds it.
+  if (tryGit("cat-file", "-e", `${commit}:.github/workflows/release.yml`) === null) {
+    return fail(`the commit ${commit.slice(0, 9)} has no .github/workflows/release.yml, so pushing its tag would deploy nothing.`);
+  }
+
+  const dirty = git("status", "--porcelain", "--untracked-files=no");
+  if (!at && dirty) console.log("Note: you have uncommitted changes; the release holds only what is committed.");
+
+  const tag = nextTagName(new Date(), new Set(git("tag", "--list", "v*").split("\n").filter(Boolean)));
+  const last = tryGit("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", commit);
+  const log = last ? git("log", "--oneline", "--no-decorate", `${last}..${commit}`) : git("log", "--oneline", "--no-decorate", "-n", "60", commit);
+  const body = tagMessage(tag, last, log);
+
+  if (ahead) {
+    console.log(`${dryRun ? "Would push" : "Pushing"} main (${ahead} commit(s) ahead of origin/main).`);
+    if (!dryRun) git("push", "--quiet", "origin", "main");
+  }
+  console.log(`${dryRun ? "Would tag" : "Tagging"} ${commit.slice(0, 9)} as ${tag}: ${git("log", "-1", "--format=%s", commit)}`);
+  if (dryRun) {
+    console.log(`\n${body}`);
+    return 0;
+  }
+  git("tag", "--annotate", tag, "--message", body, commit);
+  git("push", "--quiet", "origin", `refs/tags/${tag}`);
+  console.log(`Pushed ${tag}. The release workflow moves the release branch to it, and Amplify builds that branch.`);
+  console.log("Watch it with `gh run watch` (the Release workflow), then in the Amplify console.");
+  return 0;
+}
+
+function fail(message: string): number {
+  console.error(`release: ${message}`);
+  return 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

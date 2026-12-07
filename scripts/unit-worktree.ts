@@ -21,7 +21,7 @@
  *   cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running
  *   `english-helper-recall --check` and never changes the files that check reads. With `--generate`, after
  *   a clean merge it runs POST_MERGE_GENERATORS in order and commits each one that wrote anything alone, as
- *   `<plan>: npm run <script> [-- args] [skip-cd]` with the trailer after a blank line (runGenerators);
+ *   `<plan>: npm run <script> [-- args]` with the trailer after a blank line (runGenerators);
  *   it prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one,
  *   printing its output's tail and leaving its writes uncommitted.
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
@@ -299,7 +299,7 @@ function untrackedFiles(checkout: string): string[] {
 
 /**
  * Run POST_MERGE_GENERATORS in `checkout` after a merge that picked `picked` (commit shas), and commit
- * each one's writes alone as `<plan>: <command> [skip-cd]`, with `trailer` after a blank line. A commit
+ * each one's writes alone as `<plan>: <command>`, with `trailer` after a blank line. A commit
  * holds the tracked changes and the new untracked files outside `tmp/` (an untracked file that was there
  * before the generator ran stays out). Stops at the first generator that exits non-zero, leaving its
  * writes uncommitted; the last step then says so.
@@ -332,7 +332,7 @@ export function runGenerators(
       steps.push({ script, result: "nothing" });
       continue;
     }
-    const message = `${plan}: ${generatorCommand(generator)} [skip-cd]${trailer ? `\n\n${trailer}` : ""}`;
+    const message = `${plan}: ${generatorCommand(generator)}${trailer ? `\n\n${trailer}` : ""}`;
     git(checkout, ["commit", "--quiet", "-m", message]);
     steps.push({ script, result: "committed", sha: git(checkout, ["rev-parse", "--short", "HEAD"]) });
   }

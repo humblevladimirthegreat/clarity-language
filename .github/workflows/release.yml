@@ -1,0 +1,45 @@
+# Deploys the site from a release tag (docs/meta/releases.md): a pushed `v*` tag moves the `release` branch to the
+# tagged commit, and Amplify builds `release`. `main` is not built.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  move-release-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the tagged commit
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          commit="$(git rev-parse "refs/tags/$TAG^{commit}")"
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::$TAG points at $commit, which is not on main."
+            exit 1
+          fi
+          # Amplify skips a build when the head commit's message holds [skip-cd].
+          if git log -1 --format=%B "$commit" | grep -qiF '[skip-cd]'; then
+            echo "::error::$TAG points at a commit whose message holds [skip-cd]; Amplify would skip the build. Tag another commit."
+            exit 1
+          fi
+          echo "COMMIT=$commit" >> "$GITHUB_ENV"
+
+      - name: Move release to the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git push --force origin "$COMMIT:refs/heads/release"
+          echo "release now points at $TAG ($COMMIT); Amplify builds it." >> "$GITHUB_STEP_SUMMARY"

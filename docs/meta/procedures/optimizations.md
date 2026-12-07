@@ -200,7 +200,7 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
 2. **Unattended sketches.** For each one, it re-checks the [envelope](#unattended) against the code as it stands, and checks that the fix is not already in place. Then it:
    - makes the edit and the test the sketch names
    - runs `npm test -- <file>` and `npm run verify -- --changed`
-   - commits the fix alone: `optimization OPT-NNN: <title> [skip-cd]`
+   - commits the fix alone: `optimization OPT-NNN: <title>`
    - adds the ledger entry, with status `trial` and that commit's hash, in a commit of its own
 
    A sketch that fails its check and cannot be fixed within the envelope is reset with `git reset --hard` to the commit before it, and relabeled `needs-user: <the failure>`. A `deferred` sketch gets its ledger entry and is not applied.

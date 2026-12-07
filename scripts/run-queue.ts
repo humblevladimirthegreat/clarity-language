@@ -416,7 +416,7 @@ export class QueueRun {
     const plan = readFileSync(file, "utf8");
     if (!/^\*\*Status:\*\*/m.test(plan)) this.stop(story, `the plan of ${story.id} has no Status line to note the restart of phase ${phase} in`);
     writeFileSync(file, settledStatusLine(plan, story.id, phase!, this.deps.now().toISOString().slice(0, 10), fresh ? parked : undefined));
-    const commit = this.deps.git(cwd, "commit", "-m", `${story.id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"} [skip-cd]`, "--", relative(cwd, file));
+    const commit = this.deps.git(cwd, "commit", "-m", `${story.id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"}`, "--", relative(cwd, file));
     if (!commit.ok) this.stop(story, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
   }
 
@@ -496,7 +496,7 @@ export class QueueRun {
     const { root } = this.deps;
     const paths = [relative(root, storyFile(root, story.id)), relative(root, storyStateFile(root, story.id)), ...also];
     this.gitMain("add", "--", ...paths);
-    this.gitMain("commit", "-m", `${story.id}: ${message} [skip-cd]`, "--", ...paths);
+    this.gitMain("commit", "-m", `${story.id}: ${message}`, "--", ...paths);
   }
 
   /**
@@ -593,7 +593,7 @@ export class QueueRun {
       moved.push(relative(cwd, join(dest, "full-runs.jsonl")));
     }
     this.deps.git(cwd, "add", "--", ...moved);
-    this.deps.git(cwd, "commit", "-m", `run state of ${story.id}.md, stopped by the runner [skip-cd]`, "--", ...moved);
+    this.deps.git(cwd, "commit", "-m", `run state of ${story.id}.md, stopped by the runner`, "--", ...moved);
   }
 
   async advance(story: StoryRun, resumed: boolean): Promise<void> {
