@@ -187,6 +187,8 @@ export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, st
     const state = stateOf(s);
     const by = state.held?.by;
     if (!by || state.stop || by === s.id) continue;
+    // A story whose phases are done never waits on drift: taken up, its merge lifts the hold (`queues.md#drift`).
+    if (s.status === "merging" && state.held?.why === "drift") continue;
     const other = open.get(by);
     if (inSlot.has(by) ? other !== undefined && stateOf(other).held?.by !== s.id : underWayOutside(other, other ? stateOf(other) : {}, s.id)) out.set(s.id, by);
   }
