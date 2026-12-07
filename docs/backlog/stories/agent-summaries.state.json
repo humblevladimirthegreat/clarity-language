@@ -52,9 +52,5 @@
   ],
   "finished": [
     "1"
-  ],
-  "stop": {
-    "reason": "phase 2 failed: conduct: FAIL report missing tmp/state/full-runs/agent-summaries-phase-2.md exit 0 session 76fafa1e-a664-4b2f-9c2e-ad1c15657d8f",
-    "at": "2026-12-07T16:15:50.385Z"
-  }
+  ]
 }
