@@ -140,6 +140,9 @@ export const grammar = {
       summary: "intention adverb on /h/ (hostless ability, try, a say word, RESIDUE, FORMER): covers the whole clause like a /th/ word",
       slots: [{ letters: ["h"] }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability-fallback", quote: "Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence." },

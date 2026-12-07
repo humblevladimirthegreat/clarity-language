@@ -15,6 +15,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ohem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      // The realizer writes a hinge and its condition after the outcome (`placeHinges`, frames-hinge.ts).
+      prefer: { preferSlot: "hinges" },
       solve: [
         {
           fn: "hinge",

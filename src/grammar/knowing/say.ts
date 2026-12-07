@@ -14,6 +14,9 @@ export const grammar = {
       summary: "say word (h + w + reach + whose say + answer + ending): permission, a ban, a requirement, consent",
       slots: [{ letters: ["h"], set: "parser.WORD_FAMILY_CONSTRUCTIONS", root: "say", endings: ["l", "m", "r"] }],
       reads: { class: "frame:say", family: "say", classKey: "wordFamily:say", reach: "clause" },
+      // The realizer writes the say words after the outcome, in the order they cover each other (`placeSays`,
+      // frames-say.ts), and leaves out the speaker a bare `v` on `-m` stands for (`hwuvam`).
+      prefer: { preferSlot: "says", implied: "speaker" },
       status: "allowed",
       cite: [
         { anchor: "permission-consent.md#say-words", quote: "A say word is built in a fixed order." },

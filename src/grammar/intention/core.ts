@@ -42,6 +42,9 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:th", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       solve: {
         fn: "wrapOf",
         rules: [{ head: "holds(W(T))", body: ["on(Id)"], kind: "holds" }],
@@ -70,6 +73,9 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.h",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:attempt:h", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       status: "allowed",
       cite: [
         { anchor: "try.md#trying", quote: "In Ageben the attempt is the `/h/` word, and `varuyol` is still the only verb." },
@@ -86,6 +92,9 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:th", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       status: "allowed",
       cite: [
         { anchor: "want-and-decide.md#want", quote: "Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**." },
@@ -102,6 +111,9 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:th", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       status: "allowed",
       cite: [
         { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb." },

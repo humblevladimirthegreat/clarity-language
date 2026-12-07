@@ -59,6 +59,8 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:th", reach: "clause" },
+      // The realizer does not write a carried notional frame again (`CARRIED_FRAME_LINKS`, link-carried.ts).
+      prefer: { implied: "carried" },
       solve: {
         fn: "wrapOf",
         table: {

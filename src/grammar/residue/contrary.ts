@@ -25,6 +25,9 @@ export const grammar = {
       },
       predicate: "isZoneStance",
       reads: { class: "frame:contrary", family: "contrary", classKey: "hookJob:zone", reach: "clause" },
+      // The realizer writes the zone late in the body, or first when it covers another frame (`zoneFrame`), and
+      // labels it `uom` with its stance words in order, a held one on its holder's seam (`zoneGloss`, details.ts).
+      prefer: { preferSlot: "zones", realize: "zoneGloss" },
       status: "allowed",
       cite: [
         { anchor: "contrary-to.md#contrary-to-stance", quote: "That word then says what the event goes against, and it no longer applies to the claim." },
