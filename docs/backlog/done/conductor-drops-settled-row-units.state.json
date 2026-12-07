@@ -52,8 +52,6 @@
   "phases": [
     "P1"
   ],
-  "phase": "P1",
-  "rest": true,
   "small": true,
   "costs": [
     {
@@ -61,9 +59,5 @@
       "units": 1,
       "delta": 0
     }
-  ],
-  "stop": {
-    "reason": "git merge --no-ff run/conductor-drops-settled-row-units refused: error: Your local changes to the following files would be overwritten by merge:\n\tdocs/backlog/epics/ready/optimization.md\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed.",
-    "at": "2026-12-07T20:50:42.760Z"
-  }
+  ]
 }
