@@ -3,7 +3,8 @@
     "e3f931d6-7601-48d2-a820-ec3fe3d47cb4",
     "43dd3e4b-ca8b-4ddd-b9dd-e8e9efafded9",
     "51a90a0e-db3e-4741-830d-aa42a14a4b20",
-    "f5515205-26fb-4151-8e86-6236008e1848"
+    "f5515205-26fb-4151-8e86-6236008e1848",
+    "a22e50b6-360c-4310-8b2c-16e27ba304d2"
   ],
   "spent": [
     {
@@ -25,6 +26,10 @@
     {
       "step": "phase P3",
       "points": 1
+    },
+    {
+      "step": "phase P3",
+      "points": 1
     }
   ],
   "phases": [
@@ -33,7 +38,7 @@
     "P3"
   ],
   "phase": "P3",
-  "rest": true,
+  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -49,11 +54,11 @@
       "phase": "P3",
       "units": 7,
       "delta": 1
+    },
+    {
+      "phase": "P3",
+      "units": 0,
+      "delta": 1
     }
-  ],
-  "stop": {
-    "reason": "phase P3 BLOCKED; read its report in docs/plans/run-state/word-rejection-ids/",
-    "at": "2026-12-06T13:55:38.599Z",
-    "parked": true
-  }
+  ]
 }
