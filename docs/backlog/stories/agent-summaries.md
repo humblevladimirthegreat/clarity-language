@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": "after-the-tables.md",
   "priority": 2,
   "after": [],
