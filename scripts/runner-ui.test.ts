@@ -32,6 +32,9 @@ let launches: { resume: boolean }[] = [];
 let cloudLaunches: { id: string; again: boolean }[] = [];
 /** What the stub cloud launch answers next. */
 let cloudAnswer = { code: 0, out: "" };
+let cloudCancels: string[] = [];
+/** What the stub cancel answers next. */
+let cancelAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
 
 async function setUp(): Promise<void> {
@@ -39,6 +42,8 @@ async function setUp(): Promise<void> {
   launches = [];
   cloudLaunches = [];
   cloudAnswer = { code: 0, out: "run-story: fired lone: https://claude.ai/code/session_1" };
+  cloudCancels = [];
+  cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud record is removed" };
   watchers = [];
   ui = await createRunnerUi({
     root,
@@ -50,6 +55,10 @@ async function setUp(): Promise<void> {
     cloudLaunch: async (_root, id, again) => {
       cloudLaunches.push({ id, again });
       return cloudAnswer;
+    },
+    cloudCancel: async (_root, id) => {
+      cloudCancels.push(id);
+      return cancelAnswer;
     },
     startWatcher: (r, id) => {
       watchers.push(id);
@@ -316,6 +325,62 @@ describe("runner-ui server", () => {
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false]]);
     await send("GET", "/api/status");
     assert.deepEqual(watchers, ["a"]);
+  });
+
+  it("runs the cancel with the id and answers with its output, 409 for a refusal", async () => {
+    const got = await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }));
+    assert.equal(got.status, 200);
+    assert.deepEqual(JSON.parse(got.text), { ok: true, message: cancelAnswer.out });
+    cancelAnswer = { code: 2, out: "run-story: lone not cancelled: it fired at 2026-12-07T10:00:00Z, a session is running" };
+    const refused = await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }));
+    assert.equal(refused.status, 409);
+    assert.deepEqual(JSON.parse(refused.text), { ok: false, message: cancelAnswer.out });
+    assert.deepEqual(cloudCancels, ["lone", "lone"]);
+    assert.deepEqual(cloudLaunches, []);
+  });
+
+  it("refuses a cancel for a bad id or Origin, running nothing", async () => {
+    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "../x" }))).status, 400);
+    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({}))).status, 400);
+    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }), { Origin: "http://evil.example" })).status, 403);
+    assert.deepEqual(cloudCancels, []);
+  });
+
+  it("shows a held cloud record as held in the backlog, and one with a stop as stopped", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText(lone));
+    const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null };
+    const record: CloudRecord = { session: null, url: null, fired: null, watcher: process.pid, held };
+    writeCloudRecord(root, "lone", record);
+    const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
+    assert.equal(await storyCloud(), "held");
+    writeCloudRecord(root, "lone", { ...record, stop: "the fire failed" });
+    assert.equal(await storyCloud(), "stopped");
+  });
+
+  it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n" });
+    for (const s of [part("a", true), part("b", false), part("sib", true)]) writeFileSync(join(root, STORIES_DIR, `${s.id}.md`), storyText(s));
+    writeCloudRecord(root, "sib", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: process.pid });
+    const backlog = JSON.parse((await send("GET", "/api/backlog")).text);
+    const views = new Map<string, { cloud: unknown; cloudBlock: unknown }>(backlog.items[0].stories.map((v: { id: string; cloud: unknown; cloudBlock: unknown }) => [v.id, v]));
+    assert.deepEqual(views.get("a"), { ...views.get("a"), cloud: null, cloudBlock: "same epic as sib" });
+    assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
+    assert.equal(views.get("sib")?.cloudBlock, null, "has a record");
+    assert.equal(views.get("sib")?.cloud, "running");
+  });
+
+  it("starts a watcher on a status poll for a held record whose watcher is dead", async () => {
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 };
+    writeCloudRecord(root, "a", { session: null, url: null, fired: null, watcher: dead, held });
+    const status = JSON.parse((await send("GET", "/api/status")).text);
+    assert.deepEqual(watchers, ["a"]);
+    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
   });
 });
 

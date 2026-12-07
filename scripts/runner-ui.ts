@@ -6,10 +6,13 @@
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
-// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud}`, each answering `{ ok, message }` (200,
-// or 409 for a refusal); `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's priority in its file; `cloud` (`{ id, again? }`) runs
-// `run-story <id> --cloud [--again]`, waits for it, and answers with its output. Each `/api/status` starts a watcher for
-// a cloud record with no stop whose watcher is not alive. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud,cancel}`, each answering `{ ok, message }`
+// (200, or 409 for a refusal); `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's
+// priority in its file; `cloud` (`{ id, again? }`) runs
+// `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
+// launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
+// and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
+// alive, held records included. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -39,22 +42,23 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "cloud"];
+const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "cloud", "cancel"];
 
 type Asset = { type: string; body: string };
 type Answer = { status: number; body: unknown };
 type Reply = { ok: boolean; message: string };
 /** Runs story `id`'s cloud launch and waits for it: its exit code and its output. */
 export type CloudLaunch = (root: string, id: string, again: boolean) => Promise<{ code: number; out: string }>;
+/** Runs story `id`'s cancel and waits for it: its exit code and its output. */
+export type CloudCancel = (root: string, id: string) => Promise<{ code: number; out: string }>;
 /** Starts story `id`'s watcher, as `startWatcher` does. */
 export type StartWatcher = (root: string, id: string) => number | null;
-/** What the server runs: the runner's launch, the cloud launch, and a watcher's start; tests pass stubs. */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; startWatcher: StartWatcher };
+/** What the server runs: the runner's launch, the cloud launch and its cancel, and a watcher's start; tests pass stubs. */
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher };
 
-/** The default cloud launch: `tsx scripts/run-story.ts <id> --cloud [--again]` in the root, its stdout and stderr. */
-const runCloudLaunch: CloudLaunch = (root, id, again) =>
+/** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
+const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
   new Promise((resolve) => {
-    const args = ["scripts/run-story.ts", id, "--cloud", ...(again ? ["--again"] : [])];
     execFile(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
       const out = `${stdout}${stderr}`.trim();
       if (!e) return resolve({ code: 0, out });
@@ -62,6 +66,12 @@ const runCloudLaunch: CloudLaunch = (root, id, again) =>
       resolve({ code, out: out || e.message });
     });
   });
+
+/** The default cloud launch: `tsx scripts/run-story.ts <id> --cloud [--again]` in the root, its stdout and stderr. */
+const runCloudLaunch: CloudLaunch = (root, id, again) => runStory(root, ["scripts/run-story.ts", id, "--cloud", ...(again ? ["--again"] : [])]);
+
+/** The default cancel: `tsx scripts/run-story.ts <id> --cancel` in the root, its stdout and stderr. */
+const runCloudCancel: CloudCancel = (root, id) => runStory(root, ["scripts/run-story.ts", id, "--cancel"]);
 
 /** The page, its script bundled by esbuild in memory, and its style sheet, by path. */
 async function loadAssets(): Promise<Map<string, Asset>> {
@@ -179,7 +189,21 @@ async function cloud(root: string, body: Record<string, unknown>, cloudLaunch: C
   return replied({ ok: run.code === 0, message: run.out });
 }
 
-/** The runner's status, after starting a watcher for each cloud record with no stop whose watcher is not alive. */
+/**
+ * Runs the cancel for the body's `{ id }` and waits for it: 200 with its output on exit 0 (the record that never fired
+ * is gone), 409 with its output otherwise (no record, or one that fired).
+ */
+async function cancelCloud(root: string, body: Record<string, unknown>, cloudCancel: CloudCancel): Promise<Answer> {
+  const { id } = body;
+  if (typeof id !== "string" || !STORY_ID.test(id)) return refused(400, "id must be a story's id");
+  const run = await cloudCancel(root, id);
+  return replied({ ok: run.code === 0, message: run.out });
+}
+
+/**
+ * The runner's status, after starting a watcher for each cloud record with no stop whose watcher is not alive. Held
+ * records (the cloud record's `held`) are among them: their watcher is what fires them once the slot checks clear.
+ */
 function status(root: string, start: StartWatcher): ReturnType<typeof runnerStatus> {
   const first = runnerStatus(root);
   const dead = first.cloud.filter((v) => !v.watching && !v.stop);
@@ -266,23 +290,30 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
   const body = jsonObject(await bodyText(req));
   if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
   if (action === "cloud") return sendJson(res, await cloud(root, body, deps.cloudLaunch));
+  if (action === "cancel") return sendJson(res, await cancelCloud(root, body, deps.cloudCancel));
   sendJson(res, control(root, action, body, deps.launch) ?? refused(404, "not found"));
 }
 
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
- * `o.launch`, `o.cloudLaunch` and `o.startWatcher` stand in for the runner's launch, the cloud launch and B2's
- * `startWatcher` in tests. Resolves once it listens, with the port it took.
+ * `o.launch`, `o.cloudLaunch`, `o.cloudCancel` and `o.startWatcher` stand in for the runner's launch, the cloud launch,
+ * its cancel and B2's `startWatcher` in tests. Resolves once it listens, with the port it took.
  */
 export async function createRunnerUi(o: {
   root: string;
   port: number;
   launch?: typeof launchRunner;
   cloudLaunch?: CloudLaunch;
+  cloudCancel?: CloudCancel;
   startWatcher?: StartWatcher;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
   const assets = await loadAssets();
-  const deps: Deps = { launch: o.launch ?? launchRunner, cloudLaunch: o.cloudLaunch ?? runCloudLaunch, startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)) };
+  const deps: Deps = {
+    launch: o.launch ?? launchRunner,
+    cloudLaunch: o.cloudLaunch ?? runCloudLaunch,
+    cloudCancel: o.cloudCancel ?? runCloudCancel,
+    startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)),
+  };
   let port = o.port;
   const server = createServer((req, res) => {
     handle(req, res, o.root, port, assets, deps).catch((e: unknown) => {
