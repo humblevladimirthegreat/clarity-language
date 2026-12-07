@@ -18,13 +18,21 @@
       "step": "phase P1",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
     "P1"
   ],
-  "phase": "P1",
-  "rest": false,
   "small": true,
   "costs": [
     {
@@ -33,14 +41,6 @@
       "delta": 1
     }
   ],
-  "held": {
-    "by": "realizer-reads-rows",
-    "paths": [
-      "docs/backlog/follow-ups.md"
-    ],
-    "why": "drift",
-    "at": "2026-12-07"
-  },
   "finished": [
     "P1"
   ]
