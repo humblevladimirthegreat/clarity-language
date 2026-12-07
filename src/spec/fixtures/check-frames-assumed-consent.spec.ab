@@ -1,0 +1,31 @@
+# Fixture for the assumedConsent check (src/spec/check-frames.test.ts): an assumed yes (-r) from the one the act is done
+# to, the recipient or an owner is warned of; a yes said (hwudam, hwodam), the doer's own say (hwuzer) and a convention
+# (hwovor) are not.
+
+@ assumed1
+zazozon dalazun vayebel hwudar.
+= Alazun is assumed to agree to Azozon looking at them.
+
+@ assumed2
+zuwen bawan vezuyol hwubar.
+= You are assumed to agree to my telling you.
+
+@ assumed3
+zuwen dodozel om balazun vowurol hwevar blalazun.
+= Alazun is assumed to agree to my walking their dog.
+
+@ asked1
+zazozon dalazun vayebel hwudam.
+= Alazun agreed to Azozon looking at them.
+
+@ standing1
+zazozon dalazun vayebel hwodam.
+= Alazun agrees, as a standing yes, to Azozon looking at them.
+
+@ doer1
+zazozon dalazun vayebel hwuzer.
+= Looking at Alazun is up to Azozon, nobody said so.
+
+@ custom1
+zahelan vowurol hwovor.
+= By custom, Ahelan walks.

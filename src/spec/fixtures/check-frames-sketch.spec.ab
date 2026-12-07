@@ -1,0 +1,14 @@
+# Fixture for the sketch check (src/spec/check-frames.test.ts): a sketch plan (thagor) is noted; an itinerary (thagom)
+# or a plan with backups (thagol) is not.
+
+@ sketch1
+zuwen thagor vozuyel.
+= I plan to sing, in outline.
+
+@ itin1
+zuwen thagom vozuyel.
+= I plan to sing, step by step.
+
+@ atlas1
+zuwen thagol vozuyel.
+= I plan to sing, with backups.
