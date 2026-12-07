@@ -1,0 +1,19 @@
+---
+{
+  "status": "todo",
+  "epic": "simplify-hooks-relations.md",
+  "priority": null,
+  "after": [
+    "simplify-hooks-relations-merges",
+    "simplify-hooks-relations-landmarks"
+  ],
+  "related": [],
+  "size": 2,
+  "defer_until": null
+}
+---
+The time and carry readings, `simplify-hooks-relations.md#readings`, as settled in `simplify-hooks-relations.md#od-hook-time`, `#od-asof-carry` and `#od-likeness-l`: hook + `barl` (or `blarl`) time readings and the reworded *Hooked joins* time bullet; the as-of resume window and its recorded reason; `hewel` kept or respelled. Each parser change lands with the grammar-doc edit that teaches it.
+
+Pages: hooks#since, hooked-joins#hooked-joins-time, as-of#as-of, relations#likeness; code in `src/parse/` and `src/grammar/hooks/`, `src/grammar/relations/` as each decision needs; outside the cluster, `docs/meta/design-decisions.md` and `docs/meta/unassigned-reserved.md`, batched at the story's end.
+
+**Definition of Done:** `npm run verify -- --changed` passes; `npm run round-trip` shows no new failure; `npm run build` clean.

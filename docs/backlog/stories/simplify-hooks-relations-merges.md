@@ -1,0 +1,18 @@
+---
+{
+  "status": "todo",
+  "epic": "simplify-hooks-relations.md",
+  "priority": null,
+  "after": [
+    "simplify-hooks-relations-restate"
+  ],
+  "related": [],
+  "size": 1,
+  "defer_until": null
+}
+---
+The page merges, `simplify-hooks-relations.md#merges`, as settled in `simplify-hooks-relations.md#od-page-merges`, with no reading change: abstract-landmarks into extra-noun-hooks (the landmark's own content grade), exactly-like into relations#likeness (`hewel` named as the likeness root's irregular `-l`). Each removed page gets a redirect, its anchors move with the section, and inbound links are retargeted with `retie-docs`.
+
+Pages: abstract-landmarks, extra-noun-hooks, exactly-like, relations; outside the cluster, every page and sidebar entry that links a removed page (the site's sidebar and redirect config included).
+
+**Definition of Done:** no link to a removed page remains (`npm run -s lint:forward-links` passes); `npm run verify -- --changed` passes; `npm run build` clean.

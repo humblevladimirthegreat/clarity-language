@@ -1,0 +1,95 @@
+# Simplify speech moves, questions and spans
+
+**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/speech-questions-spans.md`.
+
+**Related:** grammar [speech-moves](../../../grammar/beginner/speech-moves.md), [firm-soft](../../../grammar/beginner/firm-soft.md), [more-turn-words](../../../grammar/intermediate/more-turn-words.md), [speech-manner](../../../grammar/intermediate/speech-manner.md), [tone-marks](../../../grammar/intermediate/tone-marks.md), [questions](../../../grammar/beginner/questions.md), [polar-inventory](../../../grammar/intermediate/polar-inventory.md), [fill-ask-roles](../../../grammar/intermediate/fill-ask-roles.md), [fill-ask-jobs](../../../grammar/beginner/fill-ask-jobs.md), [spans](../../../grammar/beginner/spans.md), [spans-as-words](../../../grammar/intermediate/spans-as-words.md), [quote-contents](../../../grammar/intermediate/quote-contents.md), [scope-islands](../../../grammar/intermediate/scope-islands.md), [span-nesting](../../../grammar/advanced/span-nesting.md); the reach glossary [word-reach](../../../grammar/intermediate/word-reach.md#boxes); meta [design-decisions.md](../../../meta/design-decisions.md) (D-31, D-59, D-23), [site-redirects.md](../../../meta/site-redirects.md), [grammar-tables.md](../../../meta/grammar-tables.md); code [speech tables](../../../../src/grammar/speech/more-turns.ts) (with `turns.ts`, `tone.ts`, `frames.ts`), [question tables](../../../../src/grammar/questions/polar.ts) (with `core.ts`), [span tables](../../../../src/grammar/spans/core.ts) (with `words.ts`, `islands.ts`), [fill-ask.ts](../../../../src/grammar/fill-ask.ts), [site-redirects.json](../../../../scripts/site-redirects.json), [reading-order.ts](../../../grammar/.vitepress/lib/reading-order.ts).
+
+**Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
+
+**Design authority:** Restatements with no reading change: the turn-edge template ([turn-edge](#turn-edge)), stacked act words as one rule and table ([stacked-acts](#stacked-acts)), the intensity table for `/y/` words ([intensity](#intensity), its restating half), the `/y/` endings split ([endings-split](#endings-split)), reply-opening `yul` ([reply-yul](#reply-yul)), the span pages in the box traits ([boxes](#boxes)). Changes only if the user accepts them under Open decisions: (1) the same polar word said twice (`yaol yaol`, `yuol yuol`) becomes well formed and reads as insisting, with D-31 amended; (2) the mention marker loses its *only directly before a span* clause, or keeps it with a stated reason; (3) a short reply carries a holder's `/th/` seam word; (4) `speech-manner.md` folds into `tone-marks.md`, moving a public URL behind a redirect. No other form or reading changes, and the parser's accept / reject behavior changes only under (1) and, if chosen, (2).
+
+## Problem
+
+The closed `/y/` words (calls, reactions, act words, polar words) are taught across six pages, and each page restates where its word goes at the turn's edge, how to insist on it and what its ending means. A learner meets about six placement statements, four intensity devices and two meanings of the `/y/` endings, and can't tell which parts are one rule and which are true exceptions. Stacked act words take five sections on `more-turn-words.md`, though every pair's reading follows from one rule (the first word is the real act, the second how it sounds). The span pages each describe their box's permeability in their own words, while `word-reach.md` holds the full matrix. A few spots carry a context-split meaning (the mention marker, reply-opening `yul`) or a page with no rule of its own (`speech-manner.md`).
+
+## Goals
+
+1. One turn-edge template on `speech-moves.md`; every later `/y/` page adds only its own slot filler.
+2. Stacked act words taught as one rule plus one table of named pairs; no pair loses its reading.
+3. Intensity on `/y/` words stated once, as a table, with the polar exception either removed or given its reason.
+4. The `/y/` ending split stated once, as a gloss of epic A's principle.
+5. Each span page states its box by the trait values of epic C's glossary and cites it, keeping only its own exceptions.
+6. The open items (polar doubling, mention marker, short-reply carry, the speech-manner page) put to the user with a recommendation.
+
+## Non-goals
+
+- `?` defined twice (S1) and the polar-inventory Cue column (S5): lone story `simplify-page-fixes`.
+- The `stacked-acts` pair exception in `src/parse/scope-profiles.ts` and the box-kind names: epic `scope-traits.md`. This epic restates its pages in those terms only.
+- The ending and vowel principles themselves: epics `ending-grades.md` and `vowel-series.md`. This epic glosses them on its pages.
+- The claritish `tone-marks.md` track.
+- Polar pairs of two different words (`yaol yael`, the audit's bold idea 2) and a degree word on act or polar words (`reserved.wOnActOrPolar` stays).
+- Routing reply-opening `yul` through `yuel`: it would take a reading from `yul`, and nobody has checked what `yuel` before a body already means.
+- Aligning every family's `inShortReply` with layer (parent question 5(d)); the holder row is weighed only under [short replies](#short-replies).
+- Whether `|` or `#` closes an island (the audit's open question): no page states it; a later idea.
+
+## Design
+
+### Turn edge, stacked acts, intensity, endings, `yul` (story `simplify-speech-spans-turn-words`)
+
+#### One turn-edge template {#turn-edge}
+
+Audit S3; no reading change. [speech-moves](../../../grammar/beginner/speech-moves.md#vocative) gains one template: `[call / reaction / y-span]* [hook] (act [act] | polar) body`, with the rule that a `/y/` word after the body starts a new turn. It states D-59 (at most two act words, nothing between them) and D-31 (a polar word takes no act word after it) as two of its slots. The beginner page shows only the slots a beginner has met; [firm-soft](../../../grammar/beginner/firm-soft.md#firm-or-soft-act), [more-turn-words#stacked-acts](../../../grammar/intermediate/more-turn-words.md#stacked-acts), [polar-inventory](../../../grammar/intermediate/polar-inventory.md#the-six-polar-words) and [spans#y-spans](../../../grammar/beginner/spans.md#y-spans) each add their slot and cite the template, in place of their own placement sentences. The forward-link lint decides which slots the template names on the beginner page. Each page's `Fix it` drills then test one rule.
+
+#### Stacked act words as one rule {#stacked-acts}
+
+Audit S4; no reading change. On `more-turn-words.md`, #stacked-acts, #rhetorical, #quiz and #stacked-questions become one section: the rule (first word = the real act and sets the body's order; second word = how it sounds; each ending grades its own word; a written `yal` is required because otherwise the second word becomes the act) and one 4×4 table of pairs, each cell with its English name (rhetorical, quiz, *Must you?*, house rule, …) and whether an answer is owed. #doubled-act stays as the table's diagonal and is cross-linked from [intensity](#intensity). The extra `?`-on-stack rule goes once S1 has landed in `simplify-page-fixes`; until then it stays. Retired heading ids get their inbound links retargeted (pages, the `src/grammar/speech/more-turns.ts` anchors, `scripts/lib/test-doc-reads.json`), with no silent `<a id>` kept.
+
+#### Intensity on `/y/` words, one table {#intensity}
+
+Audit S2, parent idea 10(a). The restating half needs no decision: one table on `more-turn-words.md` (cited from speech-moves and polar-inventory) lists each `/y/` word kind and how it insists: act word doubled (`yul yul`) or `!`; polar word `!!` (`!!yael`); reaction a degree word (`welazem yemem`), since it is a content word; call none (`turnWordModifier`). The polar row then either gains doubling or keeps D-31's ban with its reason; that is open decision 1, carried out in story `simplify-speech-spans-replies`.
+
+#### The `/y/` endings split, stated once {#endings-split}
+
+Audit S10; no reading change. Epic A's exception list names the `/y/` root-word endings and `/y/` + `-n` calls. [firm-soft](../../../grammar/beginner/firm-soft.md#firm-or-soft-act) states once that closed vowel words (act, polar) grade how you hold the act with `-l` / `-m` / `-r`, while root words (reactions) keep their root's endings and `-n` makes a call, citing epic A's home section; [polar-inventory#polar-endings](../../../grammar/intermediate/polar-inventory.md#polar-endings) and speech-moves' reaction section cite it in place of their own tables.
+
+#### Reply-opening `yul` {#reply-yul}
+
+Audit S9; no reading change. [questions](../../../grammar/beginner/questions.md#fill-ask-r) states `yul` + a citation as one reading, *don't let it be X* for whatever is at hand: after a fill-ask, what is at hand is filling the blank, so it rules X out and fills nothing; anywhere else, it is doing something with X. The two-case sentence becomes one rule with two examples.
+
+### Spans in the box traits (story `simplify-speech-spans-boxes`)
+
+#### Each box states its traits {#boxes}
+
+Audit S6 and Table B; no reading change. Once epic C's glossary lands, each span page states its box's trait values in C's terms and cites C's box section (today [word-reach#boxes](../../../grammar/intermediate/word-reach.md#boxes)): the cite and opaque span in [spans#writing](../../../grammar/beginner/spans.md#writing) and [spans#loans](../../../grammar/beginner/spans.md#loans), the aside in [spans#asides-th](../../../grammar/beginner/spans.md#asides-th), the quote in [quote-contents](../../../grammar/intermediate/quote-contents.md#quote-acts) (#quote-acts and #topic-quotes restate the closed box and shrink to its exceptions), the span as a noun in [spans-as-words#span-noun](../../../grammar/intermediate/spans-as-words.md#span-noun), the island in [scope-islands](../../../grammar/intermediate/scope-islands.md#scope-islands), nesting in [span-nesting#nesting](../../../grammar/advanced/span-nesting.md#nesting). Kept as named exceptions, each with its stated reason: the island's no letter, one per clause, no nesting, one phrase and spoken breaks; the aside's `zawan`, no pointer back to it and no topic word (D-20); the channel carrying into every box but a quote; a citation reply only for `zar` / `dar` (D-65). The *slot vs comment* note (a box that fills a role takes role letters; an aside takes only `g w h th`) is stated on spans#pos as the reason for the letter sets. [tone-marks](../../../grammar/intermediate/tone-marks.md#showing-your-tone) states a mark before a bracket or brace as covering the box, by tone reach. `spans-as-words#one-of-a-title` shows `@` / `^@` beside `-n` / `-ln` as a two-row table. Any trait row a span family needs goes into `src/grammar/spans/` only as epic C's row fields define it.
+
+### Grammar changes (stories `simplify-speech-spans-replies` and `simplify-speech-spans-fold-manner`)
+
+#### Polar doubling {#polar-doubling}
+
+If open decision 1 takes (a): the same polar word said twice (`yaol yaol`, `yuol yuol`) parses and reads as insisting, like `yul yul`; the intensity table's polar row gains it. `src/grammar/questions/polar.ts` (`polarOrder`), its parser rule and D-31's entry change; `questions#polar-particle` and `polar-inventory` teach it.
+
+#### Mention marker {#mention}
+
+Audit S7; [spans-as-words#mention](../../../grammar/intermediate/spans-as-words.md#mention). Per open decision 2.
+
+#### Short replies by owner {#short-replies}
+
+Audit S8 and bold idea 3; [fill-ask-jobs#short-replies](../../../grammar/beginner/fill-ask-jobs.md#short-replies). The carry list becomes one rule in epic C's **owner** trait: a short reply re-says the sentence before it with the speaker's own words dropped (act word, remarks, stance), then slots its words in by letter; replace-vs-add, `/w/` targeting, the skip over clause-less sentences and the citation exception stay as stated. Whether a holder's `/th/` seam word is carried is open decision 3. Option (b) edits `src/grammar/knowing/holder.ts` (`inShortReply`), a knowing-cluster file, and the reply code that reads it.
+
+#### Fold speech-manner {#fold-manner}
+
+Audit S11; no reading change. Per open decision 4. Under (a), `speech-manner.md`'s one section moves to `tone-marks.md` as *Saying your tone in words* (ids kept as `speech-manner`), its practice items merge into the tone-marks practice, the page is deleted, `scripts/site-redirects.json` gains a `pageMoves` row (`/grammar/speech-manner.html` → `/grammar/tone-marks.html#speech-manner`), the sidebar item in `reading-order.ts` goes, and every link retargets: `cheat-sheets/talking.md`, `say-reasons.md`, `review-intermediate.md`, `advanced/numeric-derivation.md`, the anchors in `src/grammar/speech/more-turns.ts` and `src/grammar/feelings/more.ts`, the cites in `src/realize/`, `src/interpret/`, `src/parse/scope.ts`, and `scripts/lib/test-doc-reads.json`.
+
+## Open decisions
+
+1. **Polar doubling (D-31)**: Act words insist by doubling (`yul yul`, D-59), but polar words cannot (`yaol yaol` is rejected by `polarOrder`); they insist only with `!!`. D-31's reason, *a polar word is one answer*, holds for two different polar words (`yael yuel`) but not for the same word repeated. Options: (a) allow the same polar word twice, read as insisting, and amend D-31 to ban only two different polar words; `!!yael` stays as a second way; (b) keep the ban and add D-31's reason to the intensity table's polar row; (c) also allow pairs of different polar words, read like stacked acts (bold idea 2).
+   **Recommendation:** (medium) (a). One rule, *say a closed `/y/` word twice to insist*, covers act and polar words alike, and *no, no* is how a speaker already insists; it adds no new reading, only the act words' own. (c) would give answers that sound like other answers, a payoff nobody has shown. Contradiction class: it amends D-31.
+
+2. **Mention marker**: `glegol` directly before a span means *the word as spelled*; anywhere else it is the ordinary adjective *lettered*. Options: (a) keep the reading and the adjacency, and teach why: the *letters* adjective on a span, which is already a string of letters, picks out its spelling; (b) drop the clause, so `glegol` is always the ordinary adjective and *lettered "odoze"* is the mention by composition (the `overlay.mention` rows in `src/grammar/spans/words.ts` go); (c) leave the page as it is.
+   **Recommendation:** (low) (a). It gives the learner the reason with no change. (b) holds only if `glegol zodozel` (*lettered dog*) and `glegol z[odoze]` really compose alike, and the audit did not check it; a parse of both, and a look at what the reader makes of `glegol zodozel`, would settle it.
+
+3. **Short replies: does a holder's `/th/` word carry?** Today every `/th/` word is dropped from what a short reply carries (`inShortReply: "dropped"` on the holder rows). Under the owner rule, a holder's seam word is not the speaker's, so it would carry. Options: (a) owner rule, with holder `/th/` words kept as a named exception (no reading change); (b) owner rule with no exception: a reply after a holder sentence keeps the holder's frame (*Does Azozon think Ahelan left? Alazun.* = Azozon thinks Alazun left); (c) keep the list as written.
+   **Recommendation:** (low) (b). It matches how an English speaker hears such a reply and leaves the rule with no exception; but it changes what existing replies mean. A `find.mjs` count of short replies after a holder sentence, and their English glosses, would settle it; if no example depends on the drop, (b) is free.
+
+4. **Fold `speech-manner.md`**: The page holds two stance words (`thagebem`, `thavewom`) and no rule of its own: it is the ordinary `/th/` vs `/h/` contrast, and its one contrast is with tone marks. Folding changes a public URL and the sidebar. Options: (a) fold it into `tone-marks.md` with a redirect; (b) fold it into `feelings.md#speaker-attitude`, where plain `/th/` speaker attitude is taught (a page of the feelings cluster, so that epic must land first); (c) keep the page.
+   **Recommendation:** (medium) (a). The learner reaches *frankly* from the voice-vs-words contrast that the page already draws, on a page of this cluster, and the redirect keeps old links working. (b) is defensible as the mechanism's home but puts a speech-manner section among the feelings roots.

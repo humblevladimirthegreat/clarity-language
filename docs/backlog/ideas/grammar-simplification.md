@@ -1,9 +1,32 @@
 # Grammar simplification: traits that predict behavior
 
-**Status:** IDEA, 2026-12-07. From an eleven-unit audit of the grammar pages, rows and parser; nothing decided.  
+**Status:** IDEA, 2026-12-07. From an eleven-unit audit of the grammar pages, rows and parser; nothing decided. Drawn into epics 2026-12-07 (see [Epics](#epics)): the open questions below are carried, and settled, there; this file keeps the audit's view and the research.  
 **Related:** the reach synthesis ([word-reach.md](../../grammar/intermediate/word-reach.md), its [cheat sheet](../../grammar/cheat-sheets/word-reach.md)); the engine's family profiles ([scope-profiles.ts](../../../src/parse/scope-profiles.ts)), box table ([boundaries.ts](../../../src/parse/boundaries.ts)) and carry slots ([discourse-slots.ts](../../../src/parse/discourse-slots.ts)); the row fields ([grammar-tables.md](../../meta/grammar-tables.md)); the summary badge renderer ([render.ts](../../../src/grammar/render.ts)); [design-decisions.md](../../meta/design-decisions.md).
 
 Not design authority. Every grammar change below is an open question for the user.
+
+## Epics
+<a id="epics"></a>
+
+Laid out so the runner can run them side by side: it runs two stories at once only from different epics, with no `after` path between them and no shared file. So each epic owns a set of pages no other epic edits at the same time.
+
+| Wave | Item | Owns | Waits for |
+|---|---|---|---|
+| 0 | lone story `simplify-page-fixes` | the page errors under *Page errors found* | nothing |
+| 1 | `ending-grades.md` | the ending principle (question 3): word-endings / knowing, consonants cheat sheet | nothing |
+| 1 | `vowel-series.md` | the vowel series (question 9): phonology, vowels cheat sheet | nothing |
+| 1 | `scope-traits.md` | scope traits (questions 1, 2, 4, 5): both word-reach pages, the family rows' `traits`, the badges | badges after the other two wave-1 epics |
+| 1–2 | `simplify-numbers.md` | the numbers pages (question 8) | nothing |
+| 2 | `simplify-clause-words.md` | clause, word shape, roles, compounds, phonotactics; the attachment rule | A, B, C |
+| 2 | `simplify-feelings-sakes.md` | sakes, feelings, causation, comparatives (question 10(b), 10(c)) | A, C |
+| 2 | `simplify-hooks-relations.md` | hooks, relations, restrictors (questions 7, 10(d)) | A, B; its landmark stories after `simplify-clause-words-attachment` |
+| 2 | `simplify-joins.md` | the joins pages | A |
+| 2 | `simplify-knowing.md` | knowing, residue, intention | A, C |
+| 2 | `simplify-reference.md` | pronouns, topic, plurality, dependents (question 6) | A, B, C |
+| 2 | `simplify-speech-spans.md` | speech moves, questions, spans (question 10(a)) | A, B, C |
+| 3 | `trait-tables.md` | box and carry tables derived from traits; row-shape traits from the metrics report | C and every cluster epic |
+
+A vocabulary epic states its principle once on its home page and does not rewrite family pages; each cluster epic rewrites its own pages in the settled terms. `design-decisions.md`, `unassigned-reserved.md` and the cheat sheets are touched by many of them, so a story batches those edits at its end.
 
 ## Problem
 
