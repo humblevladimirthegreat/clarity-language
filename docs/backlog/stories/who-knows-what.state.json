@@ -79,8 +79,9 @@
     "why": "drift",
     "at": "2026-12-07"
   },
+  "takenUp": "2026-12-07T21:46:38.119Z",
   "stop": {
-    "reason": "phase P2 was the last, but the plan was not consolidated away",
-    "at": "2026-12-07T21:40:30.930Z"
+    "reason": "the plan has no phase P2 any more, and none with units that who-knows-what has not finished (finished: P1, P2)",
+    "at": "2026-12-07T21:46:38.121Z"
   }
 }
