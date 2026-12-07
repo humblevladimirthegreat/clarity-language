@@ -117,14 +117,14 @@ epic grammar-tables-later-batches.md (p2): 3 open
   grammar-tables-spans-causation   ready   p2  unblocks 3   <- next
   grammar-tables-numbers           blocked after grammar-tables-spans-causation (todo)
   grammar-tables-pronouns          blocked after grammar-tables-spans-causation (todo)
-epic optimization.md (p9, standing): passed over, back-off until 2026-12-19 (2 empty refills)
+epic optimization.md (p9, standing): passed over, back-off until 2026-12-19 (empty refill)
 epic glossary-cleanup.md (no priority): 2 open, not ready yet
 ```
 
 When `next` reaches a standing epic whose refill's conditions hold, it names the refill:
 
 ```
-epic optimization.md (p9, standing): 0 ready, 2 awaiting review
+epic optimization.md (p9, standing): 0 ready, 0 awaiting review
   optimization-refill-2026-12-05   refill  <- next
 ```
 
@@ -138,11 +138,11 @@ A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its ow
 ```
 ## Optimization
 **Status:** READY, 2026-12-08.
-**Standing:** stories 5, auto 3, review 4, back-off 7
+**Standing:** stories 5, back-off 7
 **Design authority:** none (code and tooling only; output unchanged)
 ```
 
-The **Standing:** line's four numbers are the most stories one refill writes, the most of those it labels `auto`, the review-pile cap, and the back-off in days. An epic whose refill reads a list of items, rather than searching, also carries a **Source:** line naming that file in backticks, such as **Source:** `` `docs/backlog/follow-ups.md` ``; the items are the `- ` bullets of the file's `## Items` section. The epic's body holds four sections:
+The **Standing:** line's two numbers are the most stories one refill writes and the back-off in days. Nothing caps how many of a refill's stories are `auto` or `review`. An epic whose refill reads a list of items, rather than searching, also carries a **Source:** line naming that file in backticks, such as **Source:** `` `docs/backlog/follow-ups.md` ``; the items are the `- ` bullets of the file's `## Items` section. The epic's body holds four sections:
 
 - **`## Charter`**: what the epic covers, in words a scout with no other context can search from.
 - **`## Kinds`**: a table, one row per [kind](#kinds) of story: the kind, its tier (`auto` or `review`), and the rules a story of that kind must meet to run unattended.
@@ -156,12 +156,11 @@ A standing epic's stories carry three more fields: `kind` (`refill`, or a row of
 
 When `next` reaches a standing epic with a priority and none of its stories is ready, it returns a **refill** for the epic if all of these hold:
 
-1. no refill story of this epic is open (status other than `done`);
-2. fewer of its stories than the review-pile cap await review (not `done`, `priority: null`); stories blocked only on each other do not count;
-3. when it has a **Source:** line, the source file's `## Items` holds at least one item;
-4. its back-off has passed.
+1. none of its stories is open (status other than `done`): not a refill, not a story that is blocked or awaits review;
+2. when it has a **Source:** line, the source file's `## Items` holds at least one item;
+3. its back-off has passed.
 
-Otherwise it passes the epic over as any item, and `--explain` names the condition that held it ([ready and next](#ready-and-next)). **Back-off:** after a refill that wrote no story, the next waits the back-off in days from that refill's end; after each further empty refill in a row, twice as long. A refill that wrote any story sets no wait: its stories hold the epic until they are done or await review.
+Otherwise it passes the epic over as any item, and `--explain` names the condition that held it ([ready and next](#ready-and-next)). **Back-off:** after a refill that wrote no story, the next waits the back-off in days from that refill's end, the same wait however many empty refills came before it. A refill that wrote any story sets no wait: its stories hold the epic until every one is done.
 
 The runner writes the refill story, `<epic stem>-refill-<date>` (a `-2` suffix when the id is taken), in the standing epic, with `kind: "refill"` and priority `0`, so it ranks first among the epic's stories. It writes the story's plan from the epic's `## Refill` section, with the plan header lines and `{story}` filled in, and runs it with no planner and no plan check ([the loop](queues.md#the-loop)): the template was checked when the epic was written, so a refill's cost is known.
 

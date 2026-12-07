@@ -162,7 +162,7 @@ describe("backlog-refine: the report", () => {
   });
 });
 
-const STANDING = (priority: string) => `# s\n\n${priority}**Standing:** stories 5, auto 3, review 2, back-off 7\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
+const STANDING = (priority: string) => `# s\n\n${priority}**Standing:** stories 5, back-off 7\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
 
 /** Commits everything with message `subject`. */
 function commitAs(subject: string): void {
@@ -185,8 +185,8 @@ describe("backlog-refine: standing epics and priorities", () => {
     for (const id of ["x", "y"]) writeStory(root, story(id, { epic: "u.md", priority: null }));
     assert.deepEqual(sectionOf(report(), "standing epics"), [
       "s.md (p9): due a refill, 0 awaiting review; back-off 7 days, no back-off",
-      "t.md (p8): not due: back-off until 2026-12-08 (1 empty refill), 0 awaiting review; back-off 7 days, back-off until 2026-12-08 after 1 empty refill",
-      "u.md (no priority, never next until it has one): not due: review pile full (2 awaiting review, cap 2), 2 awaiting review; back-off 7 days, no back-off",
+      "t.md (p8): not due: back-off until 2026-12-08 (empty refill), 0 awaiting review; back-off 7 days, back-off until 2026-12-08 after an empty refill",
+      "u.md (no priority, never next until it has one): not due: 2 open stories (2 awaiting review), 2 awaiting review; back-off 7 days, no back-off",
       "v.md (p7): 1 ready, no refill needed, 0 awaiting review; back-off 7 days, no back-off",
     ]);
   });

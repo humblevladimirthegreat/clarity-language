@@ -16,7 +16,7 @@ function cleanup(): void {
   root = "";
 }
 
-const STANDING = "**Standing:** stories 5, auto 3, review 2, back-off 7";
+const STANDING = "**Standing:** stories 5, back-off 7";
 
 const REFILL = [
   "## Refill",
@@ -103,9 +103,9 @@ describe("backlog-standing: the epic", () => {
 
   it("reads the Standing line and the Kinds table", () => {
     const text = epicText("opt.md", STANDING);
-    assert.deepEqual(epicStanding(text), { stories: 5, auto: 3, review: 2, backOff: 7 });
+    assert.deepEqual(epicStanding(text), { stories: 5, backOff: 7 });
     assert.equal(epicStanding(epicText("opt.md", "**Priority:** 1")), null);
-    const example = "# Epic\n\n**Priority:** 1\n\n## The standing line\n\n```\n**Standing:** stories 5, auto 3, review 4, back-off 7\n```\n";
+    const example = "# Epic\n\n**Priority:** 1\n\n## The standing line\n\n```\n**Standing:** stories 5, back-off 7\n```\n";
     assert.equal(epicStanding(example), null, "a Standing line under a heading or in a code block is an example");
     assert.deepEqual(epicKinds(text), [
       { kind: "dead-code", tier: "auto", rules: "No output changes." },
@@ -115,7 +115,7 @@ describe("backlog-standing: the epic", () => {
 
   it("loads a standing epic no story names", () => {
     const b = checkout([]);
-    assert.deepEqual(b.epics.get("opt.md")?.standing, { stories: 5, auto: 3, review: 2, backOff: 7 });
+    assert.deepEqual(b.epics.get("opt.md")?.standing, { stories: 5, backOff: 7 });
   });
 
   it("builds the refill story's id and frontmatter", () => {
@@ -167,20 +167,22 @@ describe("backlog-standing: the trigger", () => {
     assert.equal(reason(b), "refill opt-refill-2026-12-04 open (running)");
   });
 
-  it("passes over a standing epic whose review pile is full, counting stories blocked on each other once", () => {
+  it("passes over a standing epic with any open story, one awaiting review or one blocked", () => {
     const pile = [story("a", { priority: null }), story("b", { priority: null, after: ["a"] }), story("c", { priority: null })];
     const b = checkout(pile);
     assert.equal(next(b).refill, null);
-    assert.equal(reason(b), "review pile full (2 awaiting review, cap 2)");
-    assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, review pile full (2 awaiting review, cap 2)");
-    const one = checkout([story("a", { priority: null }), story("b", { priority: null, after: ["a"] })]);
-    assert.deepEqual(next(one).refill?.epic, "opt.md");
-    assert.match(explainNext(next(one)), /^epic opt\.md \(p9, standing\): 0 ready, 1 awaiting review\n/);
+    assert.equal(reason(b), "3 open stories (2 awaiting review)");
+    assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, 3 open stories (2 awaiting review)");
+    const blocked = checkout([story("a", { after: ["elsewhere"] }), story("elsewhere", { epic: null })]);
+    assert.equal(next(blocked).refill, null);
+    assert.equal(reason(blocked), "1 open story (0 awaiting review)");
+    const done = checkout([story("a", { status: "done" })]);
+    assert.equal(next(done).refill?.epic, "opt.md");
   });
 
   it("passes over a standing epic within its back-off after an empty refill", () => {
     const b = checkout([refill("opt-refill-2026-12-01")], 9, { "opt-refill-2026-12-01": { at: "2026-12-01", written: 0, auto: 0 } });
-    assert.equal(reason(b), "back-off until 2026-12-08 (1 empty refill)");
+    assert.equal(reason(b), "back-off until 2026-12-08 (empty refill)");
     b.today = "2026-12-08";
     assert.equal(next(b).refill?.epic, "opt.md");
   });
@@ -198,15 +200,15 @@ describe("backlog-standing: the trigger", () => {
     assert.equal(next(load()).refill?.epic, "opt.md");
   });
 
-  it("doubles the back-off after two empty refills in a row, and sets none after a refill that wrote a story", () => {
+  it("keeps the back-off flat after two empty refills in a row, and sets none after a refill that wrote a story", () => {
     const states = {
       "opt-refill-2026-11-01": { at: "2026-11-01", written: 3, auto: 1 },
       "opt-refill-2026-11-20": { at: "2026-11-20", written: 0, auto: 0 },
       "opt-refill-2026-12-01": { at: "2026-12-01", written: 0, auto: 0 },
     };
     const b = checkout(Object.keys(states).map((id) => refill(id)), 9, states);
-    assert.deepEqual(refillDue(b, "opt.md", b.epics.get("opt.md")!.standing!), { due: false, awaiting: 0, reason: "back-off until 2026-12-15 (2 empty refills)" });
-    assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, back-off until 2026-12-15 (2 empty refills)");
+    assert.deepEqual(refillDue(b, "opt.md", b.epics.get("opt.md")!.standing!), { due: false, awaiting: 0, reason: "back-off until 2026-12-08 (empty refill)" });
+    assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, back-off until 2026-12-08 (empty refill)");
     const wrote = checkout([refill("opt-refill-2026-12-04")], 9, { "opt-refill-2026-12-04": { at: "2026-12-04", written: 2, auto: 1 } });
     assert.equal(next(wrote).refill?.epic, "opt.md");
   });

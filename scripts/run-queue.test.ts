@@ -1064,7 +1064,7 @@ const STANDING_EPIC = [
   "",
   "**Status:** READY, 2026-12-01.",
   "**Priority:** 1",
-  "**Standing:** stories 5, auto 3, review 2, back-off 7",
+  "**Standing:** stories 5, back-off 7",
   "",
   "## Charter",
   "",
@@ -1192,7 +1192,7 @@ describe("run-queue standing epics", () => {
     const lines = statusLines(loadBacklog(w.root), join(w.root, "missing.md"));
     assert.equal(lines[0], "epic opt.md (p1, standing): 0 open, 0 ready, 0 awaiting review, refill due");
     for (const id of ["opt-a", "opt-b"]) writeStory(w.root, written(id, "review"));
-    assert.equal(statusLines(loadBacklog(w.root), join(w.root, "missing.md"))[0], "epic opt.md (p1, standing): 2 open, review pile full (2 awaiting review, cap 2)");
+    assert.equal(statusLines(loadBacklog(w.root), join(w.root, "missing.md"))[0], "epic opt.md (p1, standing): 2 open, 2 open stories (2 awaiting review)");
   });
 
   it("sets a done story's ledger opportunity to done in the commit that marks it done", async () => {

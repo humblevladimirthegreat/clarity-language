@@ -10,14 +10,10 @@ import { join } from "node:path";
 import type { Backlog, Story, StoryAudit, StoryFront, StoryState } from "./backlog.ts";
 import { storyStateFile } from "./plan-paths.ts";
 
-/** The **Standing:** line's four numbers. */
+/** The **Standing:** line's two numbers. */
 export type Standing = {
   /** The most stories one refill writes. */
   stories: number;
-  /** The most of those it labels `auto`. */
-  auto: number;
-  /** The review-pile cap: a refill waits while this many of the epic's stories await review. */
-  review: number;
   /** The back-off in days after a refill that wrote no story. */
   backOff: number;
   /** The repo-relative file of the **Source:** line, whose `## Items` the refill reads; absent when the epic names none. */
@@ -47,7 +43,7 @@ export function setsPriorityByRule(subject: string): boolean {
   return Object.values(PRIORITY_COMMIT_PREFIX).some((p) => subject.startsWith(p)) || subject.includes(CARRYOVER_COMMIT_NOTE);
 }
 
-const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+),\s*auto\s+(\d+),\s*review\s+(\d+),\s*back-off\s+(\d+)\s*$/m;
+const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+),\s*back-off\s+(\d+)\s*$/m;
 const SOURCE_LINE = /^\*\*Source:\*\*\s*`([^`]+)`/m;
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
@@ -67,7 +63,7 @@ export function epicStanding(text: string): Standing | null {
   const m = header.join("\n").match(STANDING_LINE);
   if (!m) return null;
   const source = header.join("\n").match(SOURCE_LINE)?.[1];
-  return { stories: Number(m[1]), auto: Number(m[2]), review: Number(m[3]), backOff: Number(m[4]), ...(source ? { source } : {}) };
+  return { stories: Number(m[1]), backOff: Number(m[2]), ...(source ? { source } : {}) };
 }
 
 /** How many items the `## Items` section of source file `source` (repo-relative, under `root`) holds: its `- ` bullets; 0 when the file or the section is missing. */
@@ -131,30 +127,32 @@ function addDays(date: string, days: number): string {
 }
 
 /**
- * The back-off after the epic's last refills: null when the last refill wrote a story or none ran; else the date the
- * next may start, the back-off in days after one empty refill, twice as long after each further one in a row.
+ * The back-off after the epic's last refill: null when it wrote a story or none ran; else the date the next may start,
+ * the back-off in days after that empty refill's end.
  */
-export function backOffUntil(backlog: Backlog, epic: string, standing: Standing): { until: string; empty: number } | null {
-  const ended = epicStories(backlog, epic)
+export function backOffUntil(backlog: Backlog, epic: string, standing: Standing): { until: string } | null {
+  const last = epicStories(backlog, epic)
     .filter((s) => s.kind === REFILL_KIND && s.status === "done")
     .map((s) => readState(backlog.root, s.id).refill)
     .filter((r): r is NonNullable<StoryState["refill"]> => r !== undefined)
-    .sort((a, b) => a.at.localeCompare(b.at));
-  let empty = 0;
-  for (let i = ended.length - 1; i >= 0 && ended[i]!.written === 0; i--) empty++;
-  if (!empty) return null;
-  return { until: addDays(ended[ended.length - 1]!.at, standing.backOff * 2 ** (empty - 1)), empty };
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .at(-1);
+  return last && last.written === 0 ? { until: addDays(last.at, standing.backOff) } : null;
 }
 
-/** Whether standing epic `epic` is due a refill (`backlog.md#refill`); the caller has found none of its stories ready. */
+/**
+ * Whether standing epic `epic` is due a refill (`backlog.md#refill`): never while any of its stories is open, blocked
+ * or awaiting review included.
+ */
 export function refillDue(backlog: Backlog, epic: string, standing: Standing): RefillDue {
   const awaiting = awaitingReview(backlog, epic).length;
-  const open = epicStories(backlog, epic).find((s) => s.kind === REFILL_KIND && s.status !== "done");
-  if (open) return { due: false, awaiting, reason: `refill ${open.id} open (${open.status})` };
-  if (awaiting >= standing.review) return { due: false, awaiting, reason: `review pile full (${awaiting} awaiting review, cap ${standing.review})` };
+  const open = epicStories(backlog, epic).filter((s) => s.status !== "done");
+  const refill = open.find((s) => s.kind === REFILL_KIND);
+  if (refill) return { due: false, awaiting, reason: `refill ${refill.id} open (${refill.status})` };
+  if (open.length) return { due: false, awaiting, reason: `${open.length} open stor${open.length === 1 ? "y" : "ies"} (${awaiting} awaiting review)` };
   if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return { due: false, awaiting, reason: `no items in ${standing.source}` };
   const wait = backOffUntil(backlog, epic, standing);
-  if (wait && backlog.today < wait.until) return { due: false, awaiting, reason: `back-off until ${wait.until} (${wait.empty} empty refill${wait.empty === 1 ? "" : "s"})` };
+  if (wait && backlog.today < wait.until) return { due: false, awaiting, reason: `back-off until ${wait.until} (empty refill)` };
   return { due: true, awaiting };
 }
 

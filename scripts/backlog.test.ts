@@ -199,7 +199,7 @@ const STANDING_EPIC = [
   "# s.md",
   "",
   "**Priority:** 4",
-  "**Standing:** stories 5, auto 3, review 4, back-off 7",
+  "**Standing:** stories 5, back-off 7",
   "",
   "## Kinds",
   "",
