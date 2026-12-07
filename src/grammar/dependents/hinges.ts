@@ -264,6 +264,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "alam" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
+      // The realizer writes a time hinge on a noun with its adjectives, after the noun (`adjective`, `isTimeHinge`, src/realize/terms.ts).
+      prefer: { preferSlot: "afterHost" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },

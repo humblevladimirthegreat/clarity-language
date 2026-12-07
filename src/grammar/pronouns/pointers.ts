@@ -39,6 +39,9 @@ export const grammar = {
       summary: "role pointer binds a participant of an earlier or this predicate",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
       reads: { class: "link", classKey: "anaphor:pointer" },
+      // The realizer writes a pointer on `-r` as the pointer (`z-←episode-agent.same`), not the resume of the one it
+      // names, and a chain of `-r` resumes as the first mention (`pronounLeaf`, `referent`, src/realize/terms-pronoun.ts).
+      prefer: { realize: "pronounLeaf" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
@@ -162,6 +165,9 @@ export const grammar = {
       shape: "word",
       summary: "-l a new one of the participant's kind",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["l"] }],
+      // The realizer writes a new one as the noun it copies, on the new member's ending (`pronounLeaf`,
+      // src/realize/terms-pronoun.ts).
+      prefer: { realize: "pronounLeaf" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#a-new-one", quote: "Write the same pointer with `-l`, the ending of a first mention: a new thing, of the kind the pointer reaches." },
@@ -174,6 +180,7 @@ export const grammar = {
         "zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.",
         "zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel.",
         "zodozel vowurol. zwuzel veruvol.",
+        "zodozel vowurol. zodozel veruvol.",
       ],
       reject: [],
     },

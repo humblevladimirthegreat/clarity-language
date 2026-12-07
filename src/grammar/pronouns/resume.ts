@@ -33,6 +33,9 @@ export const grammar = {
       reach: "antecedent",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:content", classNote: "Whole-stem resume" },
+      // The realizer writes a resume pinned to one sense as `←` and the root in the sense it pins, with the pin marked
+      // (`dodozerl` → `d-←dog.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
+      prefer: { realize: "pronounLeaf" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -70,6 +73,9 @@ export const grammar = {
       reach: "none",
       slots: [{ endings: ["r"] }],
       reads: { class: "link", classKey: "anaphor:content" },
+      // The realizer writes a pinned resume with no earlier word of its sense as `←` and the root in the sense it pins,
+      // with the pin marked (`zodozerm` → `z-←loyalty.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
+      prefer: { realize: "pronounLeaf" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },

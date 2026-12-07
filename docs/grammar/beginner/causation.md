@@ -34,6 +34,7 @@ form thohem / gohem = if | no job | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
   slot: th root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
   solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
   also cites: causation.md#if, causation.md#if

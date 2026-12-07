@@ -3,7 +3,7 @@
  * (number-roles.md#number-as-verb-by-marker), written right before the verb by the claim's `adverb` writer (terms.ts).
  */
 import type { MeaningDetail } from "./meaning.js";
-import type { DetailContext, PlacedDetails } from "./details.js";
+import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { hNumberLeaf } from "./numbers.js";
 
@@ -11,10 +11,13 @@ import { hNumberLeaf } from "./numbers.js";
 export const isPlainAdverb = (detail: MeaningDetail): boolean =>
   detail.key === "unit:h" || detail.key === "lexReading:number" || detail.key === "xFamily:numeric" || (detail.kind === "adverb" && detail.values.ask === "fillAsk");
 
-/** The `adverb` and `degree` detail realizer (details.ts): a plain adverb, before the verb. */
+/**
+ * The `adverb` and `degree` detail realizer (details.ts): a plain adverb where its row places it, before the verb (a
+ * number by `word.reading.number`, any other by `sentence.unit.hCoord`).
+ */
 export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isPlainAdverb(detail)) return false;
-  out.before.push(detail.key === "lexReading:number" && detail.hosted ? perLeaf(detail, detail.hosted, context) : context.adverb(detail));
+  detailsAt(out, detail.key === "lexReading:number" ? "word.reading.number" : "sentence.unit.hCoord").push(detail.key === "lexReading:number" && detail.hosted ? perLeaf(detail, detail.hosted, context) : context.adverb(detail));
   return true;
 }
 

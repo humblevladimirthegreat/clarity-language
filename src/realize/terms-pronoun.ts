@@ -75,7 +75,7 @@ const pinMark = (values: Record<string, string>): string => (values.sense ? ".pi
  * the thing it names (pronouns.md#resume-r); a new one on **-l** as the noun it copies, written out on `ending`
  * (pronouns.md#a-new-one).
  */
-function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: string, ending: Ending | undefined, tables: ClassifyTables): string {
+export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: string, ending: Ending | undefined, tables: ClassifyTables): string {
   if (term.sort === "generic") return leafOf(pos, CLOSED.person, "n", tables);
   if (term.sort === "topic") return leafOf(pos, CLOSED.star, "n", tables);
   const values = term.values ?? {};

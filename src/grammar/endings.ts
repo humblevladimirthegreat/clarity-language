@@ -213,6 +213,8 @@ export const grammar = {
       summary: "/z/ subject phrase",
       slots: [{ letters: ["z"] }],
       placement: { scope: "clause", positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1 }] },
+      // The realizer writes the roles before the verb (`before`, src/realize/claim.ts bodyPieces).
+      prefer: { preferSlot: "before" },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
       accept: ["zazozon vowurol.", "zazozon zalazun zal vowurol."],
@@ -251,12 +253,13 @@ export const grammar = {
       summary: "a named citation said alone: hello / goodbye",
       predicate: "greetingHead",
       reads: { class: "frame:force", classKey: "reading:greeting", reach: "clause" },
+      prefer: { realize: "isGreeting" },
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
         { anchor: "word-endings.md#greeting", quote: "Write it exactly as the citation, with no first letter added." },
       ],
-      accept: ["azozon.", "zazozon vowurol. azozon."],
+      accept: ["azozon.", "zazozon vowurol. azozon.", "uwen."],
       reject: ["zazozon."],
     },
     {

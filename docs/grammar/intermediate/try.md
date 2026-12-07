@@ -25,6 +25,7 @@ form howar = ATTEMPT-trial | no job | set overlay.attempt
 row overlay.attempt.h | word | allowed | each member of overlay.attempt
   slot: h {overlay.attempt}
   reads: frame:intention | family intention | reach clause | key overlay:attempt:h
+  prefer: slot late
   also cites: try.md#fallback
   accept: zazozon h{member} varuyol.
 -->

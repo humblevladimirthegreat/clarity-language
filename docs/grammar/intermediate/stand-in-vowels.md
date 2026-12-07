@@ -85,6 +85,7 @@ row standInHostUndo | partner | allowed | rejects standInHostUndo
 row overlay.ohevem.g | word | allowed
   slot: g {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:g | attaches to the word
+  prefer: slot afterHost
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
 row unpickedStandIn | predicate | allowed | rejects unpickedStandIn

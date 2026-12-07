@@ -37,6 +37,7 @@ family ability | seat body | order text | forms lexReading:ability/clause, xFami
 row word.xFamily.ability | word | allowed
   slot: root ability {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:ability | family ability | reach word | key xFamily:ability
+  prefer: realizer verbWord
   also cites: can-and-cant.md#can-t-xe-xo-xu
   accept: zazozon vozuyexal.
 row word.reading.ability | word | allowed
@@ -200,6 +201,7 @@ row overlay.odam.w | word | allowed
 row token.clauseAdverb | word | allowed
   slot: h
   reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  prefer: slot late
   also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
   accept: zazozon hodaxol.
 -->

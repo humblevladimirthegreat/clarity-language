@@ -5,16 +5,17 @@
  */
 import { hookJobGloss } from "../interpret/read.js";
 import { linkEntry } from "./entries.js";
+import { linkWordsAt } from "./link-linker.js";
 
 /** A discourse hook's gloss: its job's row's form, glossed as the hook it is (`add` → `al` → `additionally`). */
 function hookGloss(values: Record<string, string> | undefined): string | undefined {
   return (values?.job ? hookJobGloss(values.job) : undefined) ?? values?.gloss;
 }
 
-/** A discourse link with its job or gloss, not on a frame nor resumed, written at the left edge. */
+/** A discourse link with its job or gloss, not on a frame nor resumed, written where its row places it (`sentence.leftEdge.Hook`). */
 export const DISCOURSE_LINKS = linkEntry(["discourse"], (link, words) => {
   const gloss = hookGloss(link.values);
   if (!gloss || link.frame || link.resumed) return false;
-  words.front.push(gloss);
+  words[linkWordsAt("sentence.leftEdge.Hook")].push(gloss);
   return true;
 });

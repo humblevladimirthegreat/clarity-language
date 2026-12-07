@@ -38,6 +38,7 @@ import {
   BIND_STATES,
   COUNT_KEYS,
   HEAD_OVER,
+  HOST_SLOTS,
   PLACEHOLDERS,
   POSITIONS,
   SCOPES,
@@ -48,6 +49,7 @@ import {
   type GrammarFile,
   type PairException,
   type Partner,
+  type Preference,
   type Reject,
   type RuleException,
   type Slot,
@@ -56,6 +58,8 @@ import {
   type TranslationRow,
   type WordRule,
 } from "./types.js";
+import { BODY_POSITIONS, OPENING_POSITIONS } from "../realize/body-order.js";
+import type { GapKind } from "../realize/realize.js";
 import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";
 
 export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
@@ -350,7 +354,8 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
  * the word or unit next to the row's word (adjacent), or on any later unit (after it, not adjacent), required or
  * forbidden, since an optional one always holds (the parser reads it before the word at a sited position, after it at a
  * unit position, and after an opening hook: enforce-rows.ts); its `skip` names a slot or more. `slotsList` is on
- * every `word` row with a rejection, slots and no predicate, and on no other row.
+ * every `word` row with a rejection, slots and no predicate, and on no other row. A `prefer` is as `checkPrefer` says;
+ * `reads.named: false` goes on a row with a slot that may end in `-n` or `-ln`.
  */
 function checkFields(row: ConstructionRow, add: Add): void {
   const field = (message: string) => add(row.id, "field", message);
@@ -400,6 +405,29 @@ function checkFields(row: ConstructionRow, add: Add): void {
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
   if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
+  if (row.prefer) checkPrefer(row.prefer, field);
+  if (row.reads?.named === false && !(row.slots ?? []).some((s) => !s.endings || s.endings.some((e) => e === "n" || e === "ln"))) {
+    field("reads named false goes on a row with a slot that may end in -n or -ln");
+  }
+}
+
+/** The realizer's gap kinds (`GapKind`, realize.ts), each once. */
+const GAP_KINDS: Record<GapKind, true> = { noRule: true, missingValue: true, noSpell: true, noParse: true };
+
+/**
+ * A row's `prefer`: a `preferSlot` is a body or opening position of the realizer's clause order (body-order.ts) or one
+ * of `HOST_SLOTS`; a `gap` has a kind in `GapKind` and a `why` of one sentence.
+ */
+function checkPrefer(prefer: Preference, field: (message: string) => void): void {
+  const slot = prefer.preferSlot;
+  if (slot !== undefined && !Object.hasOwn(BODY_POSITIONS, slot) && !Object.hasOwn(OPENING_POSITIONS, slot) && !(HOST_SLOTS as readonly string[]).includes(slot)) {
+    field(`prefer preferSlot ${slot} is no BODY_POSITIONS or OPENING_POSITIONS key (body-order.ts) and not in HOST_SLOTS`);
+  }
+  if (prefer.gap) {
+    if (!Object.hasOwn(GAP_KINDS, prefer.gap.kind)) field(`prefer gap kind ${prefer.gap.kind} is not a GapKind`);
+    const why = prefer.gap.why.trim();
+    if (!why || /[.!?;]\s+\S/.test(why) || why.includes("\n")) field("prefer gap why is one sentence");
+  }
 }
 
 type InList = (list: readonly string[], name: string, what: string, value: string) => void;

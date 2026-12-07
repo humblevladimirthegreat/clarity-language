@@ -71,8 +71,9 @@ export const grammar = {
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
         { anchor: "spans-as-words.md#mention", quote: "That is a **mention**, and it is about the letters rather than what they mean." },
       ],
-      accept: ["glegol z[odoze] gamezem.", "zazozon glegon d[onuren] vegugum."],
+      accept: ["glegol z[odoze] gamezem.", "zazozon glegon d[onuren] vegugum.", "glegol z[zazozon vozuyel] gamezem."],
       reject: [],
+      prefer: { realize: "literalRoleWord" },
     },
     {
       // A mention marker before the topic span of a sentence's `/x/` word (`bodyClauseRule`, clause-rules.ts).
@@ -101,6 +102,7 @@ export const grammar = {
       ],
       accept: ["glegol x[odoze] zalen gamezem.", "glegon x[odoze] zalen gamezem.", "glegol x[odoze]."],
       reject: [],
+      prefer: { preferSlot: "topic" },
       differ: [["glegol x[odoze] zalen gamezem.", "x[odoze] zalen gamezem."]],
     },
 

@@ -32,6 +32,7 @@ import { EXTRA_NOUN } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
 import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { spanVerb } from "./terms-literal.js";
+import { preferOf } from "./rows.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -39,6 +40,27 @@ export { blankTerm } from "./terms-blank.js";
 export const STANDALONE: ListStyle = { standalone: true };
 
 export const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+// ── Places beside a host ──
+
+/**
+ * The side of its host that grammar row `id` puts its word on (realizer.md#code): the row's `preferSlot`, `beforeHost`
+ * or `afterHost` (rows.ts). Any other value is a `noRule` gap naming the row: no word here is placed elsewhere.
+ */
+export function hostSide(id: string): "before" | "after" {
+  const slot = preferOf(id).preferSlot;
+  if (slot === "beforeHost") return "before";
+  if (slot === "afterHost") return "after";
+  throw noRule(`${id} placing its word at ${slot ?? "no preferSlot"}, not beside its host`);
+}
+
+/** `word` beside `host`, on the side grammar row `id` names (`hostSide`). */
+export const besideHost = (id: string, host: readonly string[], word: readonly string[]): string[] => (hostSide(id) === "before" ? [...word, ...host] : [...host, ...word]);
+
+/** A word the realizer writes only on one side of its host: a `noRule` gap when row `id` names the other side. */
+function onlyOnSide(id: string, side: "before" | "after", what: string): void {
+  if (hostSide(id) !== side) throw noRule(`${what} ${side === "before" ? "after" : "before"} its host (${id})`);
+}
 
 // ── Tone marks ──
 
@@ -71,6 +93,8 @@ export function marked(frames: readonly MeaningFrame[] | undefined, gloss: strin
   // A mark on a span word colors the span (tone-marks.md), written before its role letter as a word's is (`?d[azozon]`).
   const mark = toneMark(frames, "word") ?? toneMark(frames, "span");
   if (!mark) return gloss;
+  // The side `toneTarget` names (`beforeHost`): the mark is glued to its word's front, so no other side is written.
+  onlyOnSide("toneTarget", "before", "a tone mark");
   const at = gloss.search(/[^[]/);
   return `${gloss.slice(0, at)}${mark}${gloss.slice(at)}`;
 }
@@ -243,7 +267,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const head = built ? builtLeaf(detail.values, pos, stem as string) : leafOf(pos, root, ending, tables);
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
-  return unit([...moods, ...degrees, ...restrictor, ...asOfPairs, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
+  // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
+  const headed = asOf[0]?.key === "slot:asOf" ? besideHost("sentence.asOfWPair.W", [withPlural(head, detail.values)], asOfPairs) : [...asOfPairs, withPlural(head, detail.values)];
+  return unit([...moods, ...degrees, ...restrictor, ...headed, ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
 }
 
 /**
@@ -350,6 +376,12 @@ export function adjectives(details: readonly MeaningDetail[] | undefined, tables
   );
 }
 
+/** The grammar row that places a time hinge on a noun, by the hinge's key (dependents.md#time-hinges, as-of.md#as-of). */
+const TIME_HINGE_ROWS: Readonly<Record<string, string>> = {
+  "overlay:clause_hinge:*:as-of.ledger": "overlay.enam.g",
+  "overlay:clause_hinge:*:after": "overlay.alam.g",
+};
+
 /** One of a term's adjectives, after `prev`, the one before it. */
 function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plainNoun: boolean, tables: ClassifyTables): string {
   // A minus number right after a plain noun, or after a count anywhere, is a fraction (measures-and-percent.md#fractions).
@@ -363,7 +395,12 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A time noun's signed count, which dates a channel (dated-channel.md#counting-from-now).
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
-  if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
+  if (isTimeHinge(detail)) {
+    // After its noun, the side `overlay.enam.g` (`genam`) and `overlay.alam.g` (`galam`) name; the other time hinges' literal.
+    const row = TIME_HINGE_ROWS[detail.key];
+    if (row) onlyOnSide(row, "after", `a time hinge ${detail.key} on a noun`);
+    return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
+  }
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
   // A `/ɡ/` span after its noun (spans-as-words.md#gl-spans: `zodozel g(gerulol)`, `zodozel g<rouge>`).
   const span = afterNounSpan(detail, tables);
@@ -371,9 +408,17 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
   // A genitive on the noun to its left (social-ties.md#genitive: `danal om bawan`), the same hook.
   // An extra-noun hook on the noun to its left (extra-noun-hooks.md: `bohahal em buwen`, `[b-house | [near | b-speaker]]`).
-  if (detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values.onLeft === "true")) return termHook(detail, tables);
-  // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is.
-  if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) return predicateTerm(detail.hosted, tables);
+  // Each after its noun, the side its row names (`afterHost`): `hookJob.genitive` for a genitive, `sentence.unit.hookUnit` for the others.
+  if (detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values.onLeft === "true")) {
+    onlyOnSide(detail.key === "hookJob:genitive" ? "hookJob.genitive" : "sentence.unit.hookUnit", "after", `a hook ${detail.key} on a noun`);
+    return termHook(detail, tables);
+  }
+  // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is,
+  // after the noun as `sentence.unit.gCoord` names (`afterHost`).
+  if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) {
+    onlyOnSide("sentence.unit.gCoord", "after", "joined adjectives");
+    return predicateTerm(detail.hosted, tables);
+  }
   // A join relation after its noun (join-relations.md#join-relations: `zugedal gan bluwedal vowurol.`).
   if (detail.key === "lexReading:joinRelation") return joinRelationWord(detail, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
@@ -381,7 +426,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 }
 
 /** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `b-` word. */
-function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
+export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const label = EXTRA_NOUN[`${detail.values.series ?? "?"}${detail.values.ending ?? "?"}`];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, roleTerm(detail.hosted, "b", undefined, tables)]);
@@ -392,7 +437,7 @@ function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
  * would go, on the ending its `slot:bar` frame records. The frame's gloss names the stance; its word is whichever of the
  * two letters the gloss index has a form of that gloss for. A bar that hosts a `/b/` party or holds a frame is a gap.
  */
-function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
+export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
   if (frame?.key !== "slot:bar" || rest.length) return undefined;
   // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
@@ -492,7 +537,7 @@ export function verbTerm(term: MeaningTerm, tables: ClassifyTables, style: ListS
 }
 
 /** The verb's words. */
-function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
+export function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
   // A verb list (joins.md#and-lists-a): each verb, then the `/v/` join; one with no items (a reply's lone `vul`,
   // replies.ts) by the claim's style, standalone first, then listed.
   if (term.kind === "list") return listGloss(term, "v", undefined, listWriters((m) => verbTerm(m, tables), tables, style), term.members.length ? { ...style, standalone: true } : style);
@@ -551,7 +596,7 @@ const isBare = (detail: MeaningDetail): boolean => !detail.content && !detail.ho
  * its overlay row gives its job on `/ɡ/`, and its `bl-` word. With no `/b/` word the extra thing is left unstated
  * (join-relations.md: `zugedal gan`), so the word stands alone (`g-including`).
  */
-function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
+export function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
   const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "g") : detail.values.gloss;
   if (!gloss || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain relation word`);
   return detail.hosted ? unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]) : `g-${gloss}`;

@@ -52,13 +52,23 @@ export const grammar = {
           },
         },
       ],
+      // The realizer writes a channel's source or offset as its `bl-` word right after it, an unnamed source's join on
+      // **-r** on `bl-` too (`sourceOf`, frames-stance.ts; evidentiality.md#source, #forecast), and does not write a
+      // carried channel again (`carry:channel`, `CARRIED_FRAME_LINKS`, link-carried.ts).
+      prefer: { realize: "sourceOf", implied: "carried" },
       status: "allowed",
       cite: [
         { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." },
         { anchor: "evidentiality.md#evidence-strength", quote: "In Ageben the ending on the channel word says how strong your evidence is." },
         { anchor: "review-intermediate.md#intermediate-pick-one", quote: "**`-l`** says you could show the clues; **`theyom`** only describes them." },
       ],
-      accept: ["zazozon th{member} vowurol."],
+      accept: [
+        "zazozon th{member} vowurol.",
+        "zalazun thebam blalazun vudurul.",
+        "zalazun thebam bleyel blar vudurul.",
+        "thubol blral verulal.",
+        "verulal thubol blral.",
+      ],
       reject: [],
       // each member against every other
       differ: [["zazozon th{member} vowurol.", "zazozon th{other} vowurol."]],
@@ -166,6 +176,9 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
       predicate: "hostedTerm",
       reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
+      // The realizer writes a channel with grounds last in the body, right before its clause (`placeStanceWords`,
+      // frames-stance.ts), and a forecast's offset then the stand-in word as one `bl-` pair (`offsetGroundsOf`).
+      prefer: { preferSlot: "grounds", realize: "offsetGroundsOf" },
       status: "allowed",
       cite: [
         { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds" },
@@ -176,6 +189,7 @@ export const grammar = {
         "zalazun vabuvul theyom blarl zazozon vozumul.",
         "verulal theyol blarl zugalal gagulel.",
         "zalazun vabuvul thanam blarl zazozon vozumul.",
+        "verulal thubol blral blarl zugalal gagulel.",
       ],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul."],
       differ: [["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul theyom. zazozon vozumul."]],

@@ -32,6 +32,8 @@ export const grammar = {
       shape: "word",
       summary: "restrictor",
       reads: { class: "frame:occasion", family: "occasion", classKey: "lexReading:restrictor", reach: "clause" },
+      // The realizer writes a restrictor right after its occasions, after the verb (`occasionFrame`, frames-occasion.ts).
+      prefer: { preferSlot: "restrictors" },
       solve: [
         {
           fn: "Translator.body",

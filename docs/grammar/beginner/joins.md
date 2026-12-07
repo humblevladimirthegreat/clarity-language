@@ -218,6 +218,7 @@ row sentence.npJoinClose.sharedAfterJoin | placement | allowed
 row sentence.unit.gCoord | placement | allowed
   template: [clause] list:g+
   reads: structure | key unit:gCoord
+  prefer: slot afterHost
   also cites: joins.md#negation-u
   accept: zazozon gamahum gul.
 row sentence.gCoord.gCoordPart | placement | allowed
@@ -519,6 +520,7 @@ row slot.newMember | predicate | allowed
 row joinSeries.ua | word | allowed
   slot: root ua {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
+  prefer: implied when absent: carried | realizer listGloss
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id).
   accept: zual
@@ -677,6 +679,7 @@ form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row join.plural | word | allowed
   slot: z|d|b {parser.JOIN_SERIES} -r
+  prefer: realizer unspecifiedMemberOf
   also cites: joins.md#unspecified-member-r-phrase
   accept: zarx vowurol.
 row joinPlural | word | open | rejects joinPlural
@@ -847,11 +850,13 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
   reads: structure | key unit:clauseCoord
+  prefer: realizer clauseJoinGloss
   solve: fn clauseSequence | holds(then(E1, E2)) :- on(Id).
   also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins
   accept: zazozon vowurol xam zalazun veruvol.
 row sentence.clauseItem.standIn | placement | allowed
   slot: x {parser.JOIN_SERIES}
+  prefer: realizer clauseOfItsOwn
   also cites: joins.md#clause-joins
   accept: xal.
 row sentence.bodyClause.crossJoin | placement | allowed

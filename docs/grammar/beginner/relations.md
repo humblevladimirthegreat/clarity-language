@@ -28,6 +28,7 @@ form wewel / gewel = exactly-like | no job | set overlay.likeness
 row overlay.ewem.g | word | allowed
   slot: g root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
+  prefer: slot afterHost | realizer relationWord
   also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness
   accept: zohahal gewem blazozon
 row overlay.ewem.w | word | allowed
@@ -63,6 +64,7 @@ row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduce
 row overlay.ewel.g | word | allowed
   slot: g root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
+  prefer: slot afterHost | realizer relationWord
   also cites: exactly-like.md#exactly-like
   accept: zohahal gewel blazozon
 row overlay.ewel.w | word | allowed
@@ -195,6 +197,7 @@ form heham / geham = in-exchange-for | no job | set overlay.exchange
 row overlay.eham.h | word | allowed
   slot: h root eham {overlay.exchange}
   reads: detail:relation | key overlay:exchange:h
+  prefer: slot detailsBefore
   accept: zazozon danal heham blohowel veham.
 row overlay.eham.g | word | allowed
   slot: g root eham {overlay.exchange}
@@ -243,6 +246,7 @@ form hanem / ganem = on-behalf-of | no job | set overlay.proxy
 row overlay.anem.h | word | allowed
   slot: h root anem {overlay.proxy}
   reads: detail:relation | key overlay:proxy:h
+  prefer: slot detailsBefore
   also cites: relations.md#proxy
   accept: zazozon hanem blalazun vezuyol.
 row overlay.anem.g | word | allowed

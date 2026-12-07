@@ -393,6 +393,8 @@ export const grammar = {
       at: ["afterListJoin"],
       placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["g"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adjective", classKey: "slot:adj", classNote: "A `/ɡ/` on a noun: a detail of that term" },
+      // The realizer writes a plain `/ɡ/` word by its read gloss, a hosted party as the `bl-` word after it (`plainWord`, src/realize/terms.ts).
+      prefer: { realize: "plainWord" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes" },
@@ -458,6 +460,8 @@ export const grammar = {
       taughtAt: "joins.md#negation-u",
       placement: { scope: "clause", positions: [{ name: "list", slot: { letters: ["g"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:gCoord", classNote: "A `/ɡ/` list; its join is read by its `joinSeries` row" },
+      // The realizer writes a joined `/ɡ/` list right after its noun (`adjectives`, src/realize/terms.ts).
+      prefer: { preferSlot: "afterHost" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },

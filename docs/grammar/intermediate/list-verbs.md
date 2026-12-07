@@ -30,6 +30,7 @@ form vuen = bars | no job | set overlay.listVerb
 row token.listVerb | word | allowed
   slot: v {overlay.listVerb} -n
   reads: structure | key lexReading:listVerb
+  prefer: realizer verbWord
   also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs
   accept: zazozon daledel van.
   reject: zazozon daledel vin.

@@ -18,6 +18,33 @@ import { frameEntry } from "./entries.js";
 import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
+import { preferOf } from "./rows.js";
+
+/**
+ * The grammar rows whose `preferSlot` places the stance words (realizer.md#code): the holder seam word
+ * (`word.xFamily.holder`), a stance word that covers no framed noun (one row read for all, the PLAN word's
+ * `overlay.agol.th`), and a channel with grounds (`stance.channel.grounds`).
+ */
+const HOLDER_ROW = "word.xFamily.holder";
+const STANCE_ROW = "overlay.agol.th";
+const GROUNDS_ROW = "stance.channel.grounds";
+
+/** The stance-word place the row `id` prefers; throws, naming the row, when it names a position a stance word cannot take. */
+function stancePlaceOf(id: string): StancePlace {
+  const position = preferOf(id).preferSlot;
+  if (position === "early" || position === "late") return position;
+  throw new Error(`realizer rows: ${id} places a stance word in ${position}, not early or late`);
+}
+
+/**
+ * The frame slots' words for the body position the row `id` prefers (each slot named after its position); throws,
+ * naming the row, when it names a position with no such slot.
+ */
+function positionWords(slots: FrameSlots, id: string): string[] {
+  const position = preferOf(id).preferSlot;
+  if (position === "stanceList" || position === "grounds" || position === "zones" || position === "restrictors") return slots[position];
+  throw new Error(`realizer rows: ${id} places a word in ${position}, which no frame slot holds`);
+}
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
@@ -163,7 +190,7 @@ export function hostsClause(frame: MeaningFrame): boolean {
  * (`thebam bleyel blar`, *according to some person*) has the join word on `bl-` too, which `b-` would read as a
  * recipient.
  */
-function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, clause?: ClauseWriter): string {
+export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, clause?: ClauseWriter): string {
   // Grounds (evidentiality.md#evidence-clause: "Each one takes `blarl` as its `/b/`") are the clause's stand-in word.
   if (hosted.kind === "clause") {
     if (!clause) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
@@ -185,12 +212,12 @@ export type StancePlace = "early" | "late";
 export function stancePlace(view: MeaningReading, index: number, framed: ReadonlySet<number>): StancePlace {
   // A holder seam word covers every word the holder owns, whether that word comes before it or after it
   // (holder.md#what-the-holder-covers), so it stays after the roles, as the pages write it.
-  if (view.frames[index]?.holderHost) return "late";
+  if (view.frames[index]?.holderHost) return stancePlaceOf(HOLDER_ROW);
   const pairs = coverPairs(view);
   const coveredBy = pairs.some(([over, under]) => under === index && framed.has(over));
   const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || coversLater(view, under)));
   if (coveredBy && covers) throw new Unrealized("noRule", "a stance word between two framed nouns");
-  return covers ? "early" : "late";
+  return covers ? "early" : stancePlaceOf(STANCE_ROW);
 }
 
 /** The stance words' indices in the order they cover each other; an unordered pair keeps its text order. */
@@ -283,7 +310,8 @@ export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: F
   if (slots.stanceList.length) throw new Unrealized("noRule", "a standalone stance join and a stance list");
   const join = standaloneJoinGloss(slots.view, index);
   if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [join] });
-  else slots.stanceList.push(join);
+  // The row is the frame's own: its key with dots for colons (`joinSeries:u:standalone`, `joinSeries.u.standalone`).
+  else positionWords(slots, frame.key.replaceAll(":", ".")).push(join);
   return true;
 }
 
@@ -309,7 +337,7 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
         slots.beforeAlthough.push(word);
       } else if (hostsClause(view.frames[index]!) || grounds) {
         if (place === "early") throw new Unrealized("noRule", "an evidence clause on a stance word that covers a framed noun");
-        slots.grounds.push(word);
+        positionWords(slots, GROUNDS_ROW).push(word);
       } else if (place === "early") slots.early.push({ index, pieces: [word] });
       else late.push(word);
     };

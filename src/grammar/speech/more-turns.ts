@@ -147,6 +147,8 @@ export const grammar = {
       ],
       accept: ["welazem yemem.", "yemem.", "welazem glugomam yuburol."],
       reject: [],
+      // A house-cast root on `-r` is written by the name (`thingLeaf`, src/realize/terms.ts).
+      prefer: { preferSlot: "beforeHost", realize: "thingLeaf" },
       differ: [["yemem.", "welazem yemem."]],
     },
     // `turnWordModifier`'s call half: `enforceTurnWordMods` (src/parse/enforce-structure.ts) runs it by `enforceAfterRow`

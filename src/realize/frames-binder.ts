@@ -6,6 +6,7 @@ import type { MeaningFrame, MeaningTerm, MeaningDetail } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { frameEntry } from "./entries.js";
+import { preferOf } from "./rows.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -116,7 +117,8 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
  * its hosted noun is no role, predicate word or hosted phrase of this member, and the earlier member's noun writes it,
  * so it writes no word here. A join's binder handed on the same way (evidentiality.md#deduced: `zual gwozeduyol veduyol
  * xam zazozon gwozeduyol.`, *every teacher* in the second member's view) keeps no list, since its list is the earlier
- * member's.
+ * member's: it is implied there when its row says so (`joinSeries.ua`'s `implied: "carried"`, read for every join's
+ * binder).
  */
 function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
   const join = frame.key.startsWith("joinSeries:");
@@ -125,7 +127,7 @@ function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
   const { view } = slots;
   const hosted = frame.hosted;
   if (!/\/m\d+$/.test(view.id)) return false;
-  if (join) return !hosted;
+  if (join) return !hosted && preferOf("joinSeries.ua").implied === "carried";
   if (hosted?.kind !== "thing") return false;
   const claim = view.claim;
   const terms: unknown[] = [...Object.values(claim.roles), claim.verb, ...claim.predicate, ...claim.details.map((d) => d.hosted)];

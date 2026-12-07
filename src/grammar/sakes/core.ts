@@ -104,6 +104,9 @@ export const grammar = {
       taughtAt: "sakes.md#met",
       slots: [{ letters: ["th"], set: "overlay.sake" }],
       reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       solve: {
         fn: "motiveRow",
         table: {
@@ -120,7 +123,7 @@ export const grammar = {
         { anchor: "sakes.md#sake-inventory", quote: "The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below)." },
         { anchor: "sakes.md#personal-possession", quote: "A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*." },
       ],
-      accept: ["zazozon vezuyol thuwatham.", "zuwen vudurol thunatham thodethar."],
+      accept: ["zazozon vezuyol thuwatham.", "zuwen vudurol thunatham thodethar.", "zazozon thuwatham vezuyol."],
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],

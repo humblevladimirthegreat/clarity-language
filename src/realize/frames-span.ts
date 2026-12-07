@@ -9,6 +9,8 @@ import { Unrealized } from "./gaps.js";
 import { frameEntry } from "./entries.js";
 import { markCite } from "./terms-quote.js";
 import { payloadGloss } from "./terms-literal.js";
+import { wordsAt } from "./frames-occasion.js";
+import { preferOf } from "./rows.js";
 
 const missing = (detail: string): Unrealized => new Unrealized("missingValue", detail);
 
@@ -20,10 +22,10 @@ const missing = (detail: string): Unrealized => new Unrealized("missingValue", d
 export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
   const hosted = frame.hosted;
   if (!hosted) {
-    // A loan word on `/h/` (spans.md#pos: `h<allegro>`) hosts no words; its payload is written after the verb, the
-    // `/h/` place a restrictor also takes (body-order.ts `restrictors`).
+    // A loan word on `/h/` (spans.md#pos: `h<allegro>`) hosts no words; its payload is written in the position its row
+    // names (`spanSlot.cite`'s `preferSlot`: after the verb, the `/h/` place a restrictor also takes).
     if (frame.values.pos !== "h" || frame.values.payload === undefined || frame.party || frame.inner?.length || frame.details?.length) throw missing("a span whose words the view does not hold");
-    slots.restrictors.push(payloadGloss("h", frame.values));
+    wordsAt(slots, preferOf("spanSlot.cite").preferSlot).push(payloadGloss("h", frame.values));
     return true;
   }
   if (hosted.kind !== "quote" || frame.party || frame.inner?.length || frame.details?.length) return false;

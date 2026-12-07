@@ -174,6 +174,7 @@ The third row asks for a condition in the same way: `yel thohem blar zazozon vow
 rows: 5 (src/grammar/fill-ask.ts)
 row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
+  prefer: implied when absent: carried | realizer saidPart
   predicate: verblessKind (kept as code)
   also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period
   accept: yel zahelan vowurol. har.

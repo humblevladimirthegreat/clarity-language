@@ -17,6 +17,7 @@ rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
   reads: detail:adjective | key slot:gl
+  prefer: slot beforeHost
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul zodozel vowurol.
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun

@@ -18,6 +18,7 @@ import type {
 } from "../parse/types.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { classOf, overlayClassKey } from "./classes.js";
+import { namesNothing } from "./read-rows.js";
 import { hookJob, joinRelationJob } from "./inventory-jobs.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
@@ -514,8 +515,9 @@ export function thing(word: LexWord): Term {
   if (word.reading === "listVerb") {
     return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: joinMarkerLabel(word, {}) }, details: [] };
   }
-  // join-relations.md#join-relations: "On a join-relation `-n` does not mark a name"; the word is its row's job (`values.job`).
-  const named = word.overlay?.kind !== "join_relation" && (word.ending === "n" || word.ending === "ln");
+  // `-n` / `-ln` marks a name unless the word's row says `reads.named: false` (join-relations.md#join-relations: "On a
+  // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`).
+  const named = (word.ending === "n" || word.ending === "ln") && !namesNothing(wordKey(word));
   return { kind: "thing", head: word, root: rootOf(word), named, values: termValues(word), details: [] };
 }
 

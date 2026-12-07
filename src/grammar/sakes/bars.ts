@@ -28,6 +28,9 @@ export const grammar = {
       },
       at: ["beforeJoin"],
       reads: { class: "frame:bar", family: "bar", classKey: "slot:bar", reach: "nested" },
+      // The realizer writes a holder-seam bar from its `slot:bar` frame's gloss and party (`th-INTUITION-Alazun`), not the
+      // bar thing's stem (`barLeaf`, terms.ts).
+      prefer: { realize: "barLeaf" },
       status: "allowed",
       cite: [
         { anchor: "bars.md#bars", quote: "In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**." },

@@ -49,6 +49,7 @@ row sentence.unit.hookUnit | placement | allowed
   slot: hook
   template: [clause] detail:w* hook:hook
   reads: structure | key unit:hook
+  prefer: slot afterHost | realizer termHook
   accept: zuvayal al zazozon vowurol.
 row hookSameRole | partner | open | rejects hookSameRole
   slot: hook job clause
@@ -242,7 +243,7 @@ row sentence.leftEdge.Hook | placement | allowed
   slot: {closed.discourseHook}
   template: [sentence] (((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* (polar:{closed.polar} - root yem {closed.polar}) (((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))*) | ((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* ((act:act)){0,2} ((detailAfterAct:w* hookAfterAct:{closed.discourseHook}))*)) body:…*
   reads: link | edge edge:hook | job from the word's row
-  prefer: slot hook
+  prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
   also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: al zalazun vowurol.

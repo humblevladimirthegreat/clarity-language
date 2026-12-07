@@ -156,6 +156,7 @@ form uzuve = (no English) | no job | no inventory row
 row reading.existence | word | allowed
   slot: v root uzuve -m
   reads: structure | key reading:existence
+  prefer: spelling vuzuvem
   also cites: predication.md#existence, predication.md#existence, predication.md#existence
   accept: zodozel vuzuvem.
   reject: zodozel. (shortReplyNoSentence)
@@ -211,11 +212,13 @@ form gorel = IDENTITY | no job | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
+  prefer: slot predicate
   also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence
   accept: zazozon gebayol.
 row overlay.orel.g | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:g
+  prefer: slot afterHost | realizer beforeNounRelations
   also cites: predication.md#identity, predication.md#identity
   accept: zalazun gorel blazozon.
 row reserved.identityEnding | word | closed

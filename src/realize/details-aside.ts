@@ -4,21 +4,28 @@
  * word may (clause.md#stance-th), on `/h/` before it, as a plain adverb is (clause.md#adverbs-h).
  */
 import type { MeaningDetail } from "./meaning.js";
-import type { DetailContext, PlacedDetails } from "./details.js";
+import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 
-/** Where an aside on each letter goes among the placed details. */
-const PLACES: Readonly<Record<string, "after" | "before">> = { th: "after", h: "before" };
+/**
+ * Where an aside on `pos` goes among the placed details: on `/th/` where its row (`spanSlot.aside`) places it, on `/h/`
+ * before the verb, which no row field holds (one `preferSlot` per row).
+ */
+function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
+  if (pos === "th") return detailsAt(out, "spanSlot.aside");
+  return pos === "h" ? out.before : undefined;
+}
 
 /** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */
 export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   const pos = detail.values.pos ?? "";
-  const place = PLACES[pos];
-  if (detail.key !== "unit:writingSpan" || !place) return false;
+  if (detail.key !== "unit:writingSpan") return false;
+  const place = placeOf(pos, out);
+  if (!place) return false;
   const [content, ...rest] = detail.content ?? [];
   if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${pos}/ with no one sentence`);
-  out[place].push(`${pos}-ASIDE[${context.clause(content)}]`);
+  place.push(`${pos}-ASIDE[${context.clause(content)}]`);
   return true;
 }
 

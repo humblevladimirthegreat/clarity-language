@@ -4,7 +4,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
-import { type RolePos, unit, cited, withPlural, thingLeaf, adjectives, plainWord, landmarkOf } from "./terms.js";
+import { type RolePos, unit, cited, withPlural, thingLeaf, adjectives, plainWord, landmarkOf, hostSide } from "./terms.js";
 import { type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
@@ -18,7 +18,7 @@ const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overl
  * two relation words *after* the same first noun … put one before the noun with `gl-`"): all but the last, and the
  * last too when it ends the term and a `/ɡ/` word follows (`style.beforeG`).
  */
-function beforeNounRelations(details: readonly MeaningDetail[], style: ListStyle | undefined): MeaningDetail[] {
+export function beforeNounRelations(details: readonly MeaningDetail[], style: ListStyle | undefined): MeaningDetail[] {
   const hosting = details.filter(isHostingRelation);
   const last = hosting.at(-1);
   return last && style?.beforeG && details.at(-1) === last ? hosting : hosting.slice(0, -1);
@@ -30,7 +30,9 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RoleP
   // A `/ɡl/` span goes there too (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
   if (term.values.reading === "kind") return kindItself(term, pos, tables);
   const relations = beforeNounRelations(term.details ?? [], style);
-  const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || (d.key === "slot:gl" && !d.details?.length && !d.frames?.length && !d.content));
+  // A plain `/ɡl/` word goes on the side `word.gl` names (`beforeHost`); after the noun it is no adjective (a gap).
+  const glBefore = (term.details ?? []).some((d) => d.key === "slot:gl") && hostSide("word.gl") === "before";
+  const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || (glBefore && d.key === "slot:gl" && !d.details?.length && !d.frames?.length && !d.content));
   const after = (term.details ?? []).filter((d) => !before.includes(d));
   return unit([
     ...before.map((d) =>

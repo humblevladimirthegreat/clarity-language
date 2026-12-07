@@ -12,6 +12,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.likeness", root: "ewem" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
+      // The realizer writes it as one of the term's adjectives, `g-GLOSS` with its landmark as a `bl-` word.
+      prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
@@ -153,6 +155,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.exchange", root: "eham" }],
       reads: { class: "detail:relation", classKey: "overlay:exchange:h" },
+      // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
+      prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
@@ -178,6 +182,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.proxy", root: "anem" }],
       reads: { class: "detail:relation", classKey: "overlay:proxy:h" },
+      // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
+      prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#proxy", quote: "The subject still does the act." },
@@ -205,6 +211,9 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewel" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
+      // The realizer writes it as `h-GLOSS` with its degree words before it and its landmark as a `bl-` word, right
+      // before the verb with the other hosted relations (as `overlay.ewem.h`, clause/core.ts).
+      prefer: { preferSlot: "detailsBefore", realize: "likenessDetail" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
@@ -218,6 +227,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.likeness", root: "ewel" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
+      // As `overlay.ewem.g`: one of the term's adjectives, its landmark a `bl-` word.
+      prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "On a noun, the same root is **`gewem`**, and it describes the person or thing:" },
@@ -253,12 +264,14 @@ export const grammar = {
         classKey: "hookJob:genitive",
         classNote: "`om` + `/b/` on the noun to its left: a detail of that term. The noun's adjectives belong to it (`zodozel gelazem om buwen`), so a hook after them is still that noun's detail, after its adjectives, with `values.onLeft`",
       },
+      // The realizer writes it as that noun's hook, as a `unit:hook` is: its label and its `b-` phrase right after the noun.
+      prefer: { preferSlot: "afterHost", realize: "termHook" },
       status: "allowed",
       cite: [
         { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `/b/` word (call that person B)." },
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
       ],
-      accept: ["zodozel om bazozon veruvol.", "zodozel gelazem om buwen vezuvel.", "zodozel gelazem om buwen."],
+      accept: ["zodozel om bazozon veruvol.", "zodozel gelazem om buwen vezuvel.", "zodozel gelazem om buwen.", "zodozel om bazozor zal vowurol."],
       reject: [],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`

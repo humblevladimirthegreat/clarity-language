@@ -114,6 +114,7 @@ row reading.blankAnswer | placement | allowed
   template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
   at: turn
   reads: structure | key reading:blankAnswer
+  prefer: implied when absent: carried
   solve: fn fill
   also cites: questions.md#fill-ask, questions.md#fill-all
   accept: yel zar dar vayebel. zazozon dodozel.
@@ -347,6 +348,7 @@ row sentence.leftEdge.Polar | placement | allowed
   template: [sentence] calls:(y -n)* polar:{parser.POLAR_CONSTRUCTIONS} body:…*
   at: turn
   reads: link | key edge:polar
+  prefer: slot polar
   also cites: questions.md#polar-particle, questions.md#polar-particle
   accept: yaol.
 row token.polar | word | allowed

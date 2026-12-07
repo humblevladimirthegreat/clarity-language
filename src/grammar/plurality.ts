@@ -114,6 +114,7 @@ export const grammar = {
         classKey: "shared:collective",
         classNote: "The list acts as one. On a `/ɡ/` adjective, the list as one, `isa(ls(..), K)`; no member facts",
       },
+      prefer: { preferSlot: "afterHost" },
       solve: {
         fn: "Translator.asOne",
         heads: [{ term: "isa(ls(Id, z), K)", over: "one" }],

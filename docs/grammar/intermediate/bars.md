@@ -27,6 +27,7 @@ row sentence.zCoordPart.bar | placement | allowed
   template: [list] item:z bar:th|h join:(z {parser.BAR_SERIES} -l|m)
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
+  prefer: realizer barLeaf
   also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars
   accept: zazozon thagom zol bral vavurol.
 row sentence.dCoordPart.bar | placement | allowed

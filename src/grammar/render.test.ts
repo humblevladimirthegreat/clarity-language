@@ -20,8 +20,8 @@ const file: GrammarFile = {
       shape: "word",
       slots: [{ letters: ["g", "h"], endings: ["n"], set: "overlay.joinRelation", root: "an" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
-      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember" },
-      prefer: { preferSlot: "beforeVerb" },
+      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", named: false },
+      prefer: { preferSlot: "detailsBefore" },
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
       cite: { anchor: "fixture.md#ends", quote: "q" },
@@ -66,8 +66,8 @@ describe("grammar block render", () => {
       "row token.fixture | word | allowed",
       "  slot: g|h root an {overlay.joinRelation} -n",
       "  partner: after b [optional, adjacent, max 1]",
-      "  reads: detail:relation | edge lexReading:joinRelation | job from the word's row",
-      "  prefer: slot beforeVerb",
+      "  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | -n / -ln marks no name",
+      "  prefer: slot detailsBefore",
       "  solve: takes lexReading:joinRelation | no rule of its own",
       "  accept: zugedal gan bluwedal.",
       "  reject: zugedal gal bluwedal. (blNoHost)",
@@ -82,6 +82,12 @@ describe("grammar block render", () => {
       "  accept: zazozon han blalazun bal vowurol.",
       BLOCK_END,
     ]);
+  });
+
+  it("writes a row's realizer gap, its kind and why", () => {
+    const row = { ...file.constructions![0]!, prefer: { gap: { kind: "noRule" as const, why: "The realizer writes no rule for this key yet." } } };
+    const lines = renderBlocks({ file: file.file, constructions: [row] }, inventory)[0]!.lines;
+    assert.ok(lines.includes("  prefer: realizer gap noRule: The realizer writes no rule for this key yet."));
   });
 
   it("writes a solve list one line per entry, a function with what it takes, and no table cell", () => {

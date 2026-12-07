@@ -113,6 +113,7 @@ row shared.collective | partner | allowed
   partner: before root a {parser.JOIN_SERIES} [required, adjacent]
   at: afterListJoin
   reads: link | key shared:collective
+  prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
   also cites: collectives.md#adjectives-g, collectives.md#intermediate-pick-one

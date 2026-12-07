@@ -6,10 +6,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { Preference } from "../grammar/types.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { preferRows, withPreferRows } from "./rows.js";
+
+type PreferSlot = NonNullable<Preference["preferSlot"]>;
 
 const tables = loadDefaultTables();
 
@@ -50,5 +54,26 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
 describe("realizer: a predicate whose degree word is the blank", () => {
   it("writes it first, as a blank predicate (questions.md#fill-ask, digitless-exponents.md)", () => {
     assert.deepEqual(realized("yel wrar gelazem zodozel."), ["yel wrar gelazem zodozel."]);
+  });
+});
+
+/** The grammar's prefer rows with the `preferSlot` of each row in `slots` changed. */
+function withSlots<T>(slots: Readonly<Record<string, PreferSlot>>, run: () => T): T {
+  const rows = preferRows().map((row) => (row.id in slots ? { ...row, prefer: { ...row.prefer, preferSlot: slots[row.id] } } : row));
+  return withPreferRows(rows, run);
+}
+
+describe("realizer: the body and opening positions its rows name (realizer.md#code)", () => {
+  it("places the roles, the verb and the opening words where their rows put them", () => {
+    assert.deepEqual(realized("zazozon vezuyol balazun."), ["zazozon vezuyol balazun."]);
+    assert.deepEqual(withSlots({ "sentence.unit.vpCoord": "after", "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), ["zazozon balazun vezuyol."]);
+    // `forceFrame` (acts.ts) files the act word under the position `sentence.leftEdge.Force` names, and `toneMarked` places
+    // each position's words where its row says, so swapping the two rows writes each word where it stood before.
+    assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
+  });
+
+  it("throws when the rows of one piece name two positions, or two pieces one position", () => {
+    assert.throws(() => withSlots({ "sentence.unit.zCoord": "after" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.zCoord, sentence\.unit\.dCoord/);
+    assert.throws(() => withSlots({ "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.bCoord place a piece in verb/);
   });
 });

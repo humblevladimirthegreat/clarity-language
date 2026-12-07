@@ -32,6 +32,7 @@ form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row word.reading.standInNamed | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
   reads: link | key lexReading:standInNamed
+  prefer: slot standInClause | realizer speechActGloss
   also cites: stand-in-roles.md#speech-act-verbs
   accept: zazozon varn zalazun vehohel.
 row word.ending.rn | word | allowed

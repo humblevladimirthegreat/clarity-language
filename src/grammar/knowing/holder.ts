@@ -21,8 +21,9 @@ export const grammar = {
       // stance with the same holder, so a question with no holder is not answered by a held reading (`sameHolder`).
       compare: ["byReferent", "byRoot"],
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
-      // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
-      prefer: { preferSlot: "afterRoles", implied: "carried" },
+      // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`). A holder that
+      // takes only the *although* hinge's expectation goes right before `thezem` (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late", implied: "carried", realize: "placeStanceWords" },
       solve: [
         {
           takes: ["xFamily:holder", "carry:holder"],
@@ -70,6 +71,7 @@ export const grammar = {
         "xazozon theyomalen zalazun vudurul.",
         "theyomeyen zalazun vudurul.",
         "zalazun theyomazozon vudurul. zalazun vezuvel.",
+        "zazozon vowurol theyomalazun thezem blerulal.",
       ],
       reject: [
         "theyomeyenx zalazun vudurul.",

@@ -87,6 +87,7 @@ export const grammar = {
       ],
       accept: ["yalazun.", "yalazun yol vowurol.", "yemel gelazem."],
       reject: [],
+      prefer: { preferSlot: "opening" },
     },
     {
       id: "sentence.turnWord.Vocative",
@@ -142,6 +143,7 @@ export const grammar = {
       ],
       accept: ["yalon golowon.", "yalazun guzemel.", "yemel gelazem."],
       reject: [],
+      prefer: { preferSlot: "afterHost" },
     },
     // `-n` on an act or polar series word, read on each call of the left edge (`enforceForcePair`,
     // enforce-structure.ts): a `/y/` join word, whose series `parser.JOIN_SERIES` reads, on `-n`.
@@ -238,6 +240,7 @@ export const grammar = {
       ],
       accept: ["yol vowurol.", "yalazun yol vowurol.", "yam zazozon vowurol.", "yur vowurol."],
       reject: [],
+      prefer: { preferSlot: "actWords", realize: "actOrder" },
     },
     {
       id: "token.force",
@@ -279,9 +282,10 @@ export const grammar = {
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
         { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
       ],
-      accept: ["yal zodozel vowurol.", "yam zazozon vowurol.", "yar zazozon vowurol."],
+      accept: ["zodozel vowurol.", "yal zodozel vowurol.", "yam zazozon vowurol.", "yar zazozon vowurol."],
       reject: [],
       same: [["yal zodozel vowurol.", "zodozel vowurol."]],
+      prefer: { implied: "statementAct" },
     },
     {
       id: "force.e",
@@ -383,13 +387,16 @@ export const grammar = {
         classKey: "unit:linker",
         classNote: "Points back to the one sentence before the period. A sentence-initial `xan` or `xun` sits here too and reads as `xevewom`, clearing the topic; `xun` also wraps its clause's verb in the denial `vul` gives, as in a clause join (`read-clauses.ts`, `sentence-linkers.md#continue-x`). On any other `/x/` word, a topic word or agenda number (`topic.md#topic`): links nothing to the claim",
       },
+      // The realizer writes the sentence linker in the opening (`words.linkers`, src/realize/link-linker.ts), `xun` for a
+      // denied continuation (`linkerDenial`, src/realize/lists.ts).
+      prefer: { preferSlot: "linker", realize: "linkerDenial" },
       status: "allowed",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence: the one that ends at the period before it." },
         { anchor: "speech-moves.md#continue-x", quote: "A **linker** is an `/x/` word that connects one sentence to the next, like English *therefore* or *however*." },
         { anchor: "speech-moves.md#continue-x", quote: "An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`." },
       ],
-      accept: ["zodozel vowurol. xahom zogozel veruvol."],
+      accept: ["zodozel vowurol. xahom zogozel veruvol.", "zazozon vowurol. xun zahelan vowurol."],
       reject: [],
     },
     {
@@ -410,12 +417,15 @@ export const grammar = {
           program: "The body takes its own rows; the link goes to `Translation.notes` (a linker's note is `linker(Word, To)`, its words and `to`). A topic word alone (`xazozon.`) writes only `on(Id)` and is not left. `xahom` (*therefore*, its link's `gloss`) between two plain claims (row 1, no frame, no list) adds row 10's `holds(cause(Prior, Next)) :- on(Id).` (`zazozon vowurol. xahom zalazun veruvol.`: `cause(owuro(z(azozo)), eruvo(z(alazu)))`), which row 11 can deny; every other linker is a note only. A topic pronoun's binding stays `anaphor:topic`, a carried frame the carry rows'",
         },
       },
+      // The realizer writes a topic word in the opening after the linker (`words.topics`, `LINKER_LINKS`, src/realize/link-linker.ts),
+      // by its root or its `-r` resume (`topicLeaf`).
+      prefer: { preferSlot: "topic", realize: "topicLeaf" },
       status: "allowed",
       cite: [
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner." },
         { anchor: "speech-moves.md#continue-x", quote: "A **linker** is an `/x/` word that connects one sentence to the next, like English *therefore* or *however*." },
       ],
-      accept: ["zodozel vowurol. xahom zogozel veruvol."],
+      accept: ["zodozel vowurol. xahom zogozel veruvol.", "xazozon zalen vowurol. xazozor zalen vehohel."],
       reject: [],
     },
   ],

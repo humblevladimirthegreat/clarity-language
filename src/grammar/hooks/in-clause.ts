@@ -40,6 +40,8 @@ export const grammar = {
           { name: "body", rest: true, min: 0 },
         ],
       },
+      // The realizer writes the `/w/` word right before the hook's label, in one unit with it.
+      prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#hook-w", quote: "put a `/w/` word right before the hook" },
@@ -47,7 +49,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-w", quote: "There, `/w/` goes before the hook and `/b/` still comes right after it." },
         { anchor: "in-clause-hooks.md#hook-w", quote: "A `/w/` word always describes the word *right after* it, and a hook takes one the same way a `/ɡ/` or `/h/` word does." },
       ],
-      accept: ["zuvayal wuzugom ul zazozon vuguyol.", "zalazun wemem al zazozon vowurol.", "zodozel vezuvel wal al bohahal.", "wal al bohahal zodozel vezuvel."],
+      accept: ["zuvayal wuzugom ul zazozon vuguyol.", "zalazun wemem al zazozon vowurol.", "zodozel vezuvel wal al bohahal.", "wal al bohahal zodozel vezuvel.", "zuvayal wal ul zazozon vuguyol."],
       reject: [],
       differ: [
         ["zuvayal wuzugom ul zazozon vuguyol.", "zuvayal ul zazozon huzugom vuguyol."],
@@ -60,13 +62,16 @@ export const grammar = {
       shape: "word",
       slots: [{ kind: "hook", job: ["clause"] }],
       reads: { class: "detail:hook", classKey: "hookJob:clause", classNote: "Including, rather, instead, except on a phrase of the clause" },
+      // The realizer writes the hook and B right after A, between two `/ɡ/` words right after the first; on `-n` it
+      // writes A, the hook and B as one name, the hook as on `-l`.
+      prefer: { preferSlot: "afterFirstPhrase", realize: "rangeDetail" },
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#in-clause", quote: "The ending of the hook says whether B is complete: with closed `-l`, B is the whole of it, and with open `-m` there may be more than B." },
         { anchor: "in-clause-hooks.md#in-clause", quote: "The hook `ul`, with no role letter, always takes a B out of A" },
         { anchor: "ranges.md#number-ranges", quote: "`al` is the ordinary [*including* hook](/hooks#including), which adds B in A's role, and it names no range." },
       ],
-      accept: ["zalazun al zazozon vowurol.", "zuvayal ul zazozon vuguyol.", "zuvayal ul zodozel vowurol.", "zragel al zrazal vezuvel."],
+      accept: ["zalazun al zazozon vowurol.", "zuvayal ul zazozon vuguyol.", "zuvayal ul zodozel vowurol.", "zragel al zrazal vezuvel.", "zazozon gadamul el guzemel.", "zazozon dedudal en dogudal vayebel."],
       reject: [],
       differ: [["zragel al zrazal vezuvel.", "zragel oel zrazal vezuvel."]],
     },
@@ -78,6 +83,8 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.POINT_BACK_HOOKS", job: ["resume"] }],
       reads: { class: "link", edge: "hookJob:resume", classKey: "hookJob:resume", classNote: "`-r` hook: points back to a landmark (see [links](#links))" },
+      // The realizer writes a point-back hook after the verb, where an extra noun goes.
+      prefer: { preferSlot: "resumes" },
       solve: {
         fn: "resumedDetails",
         table: {
@@ -185,6 +192,9 @@ export const grammar = {
         classKey: "hookJob:span",
         classNote: "A hook between two endpoints of one kind: the first end fills the role and the detail hosts the second (`zragel oel zrazal`). On a counted noun (`ranges.md#number-ranges`, `open-ranges.md#rays`: \"put the endpoints on the counted noun\"), a span between the noun's number and a second number (`zodozel gragel oel grazal`, `dodozel grawal uel gragel`) is a detail of that number detail, with both ends there: the first end is that detail's own word, and the range hosts the second as a `number` term. A landmark a hook holds takes the same span on its own number (`al burahal g_3 oel g_5`, `al burahal gragel oel grazal`): the `/ɡ/` after the hook is the second end, not an extra noun, since only a `/b/` there is one. No second number is read as the clause's predicate",
       },
+      // The realizer writes the hook and its second end right after the first phrase it joins; a range on a noun's
+      // count it lifts out of the count and writes after the noun's phrase, as it reads.
+      prefer: { preferSlot: "afterFirstPhrase", realize: "liftRanges" },
       status: "allowed",
       cite: [
         { anchor: "ranges.md#ranges", quote: "To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`." },
@@ -203,6 +213,7 @@ export const grammar = {
         "zazozon oen zahelan vezuvel.",
         "zragel oel zrazal vezuvel.",
         "zazozon al burahal g_3 oel g_5 vowurol.",
+        "zodozel gragel oel grazal vowurol.",
       ],
       reject: [],
       same: [

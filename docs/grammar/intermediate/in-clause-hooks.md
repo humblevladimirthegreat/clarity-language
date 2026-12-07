@@ -24,6 +24,7 @@ rows: 1 (src/grammar/hooks/in-clause.ts)
 row hookJob.clause | word | allowed
   slot: hook job clause
   reads: detail:hook | key hookJob:clause
+  prefer: slot afterFirstPhrase | realizer rangeDetail
   also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges
   accept: zalazun al zazozon vowurol.
 -->
@@ -125,6 +126,7 @@ row sentence.leftEdge.W | placement | allowed
 row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*
+  prefer: slot beforeHost
   also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w
   accept: zuvayal wuzugom ul zazozon vuguyol.
 -->
@@ -202,6 +204,7 @@ form ue = (no English) | no job | no inventory row
 row hookJob.resume | word | allowed
   slot: {parser.POINT_BACK_HOOKS} job resume
   reads: link | edge hookJob:resume
+  prefer: slot resumes
   solve: fn resumedDetails
   also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
   accept: zazozon vehohel el bohahal. zalazun vehohel er.

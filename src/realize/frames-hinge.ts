@@ -11,6 +11,7 @@ import { hingePair } from "./details-hinge.js";
 import type { FrameSlots } from "./frames.js";
 import { coversLater, type EarlyFrame } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
+import { preferOf } from "./rows.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -134,10 +135,25 @@ function hingePieces(view: MeaningReading, hinges: readonly number[], tables: Cl
   return pieces;
 }
 
-/** The `hinge` family's frame realizer (frames.ts): a hinge, kept by index until the hinges it stacks with are known. */
+/**
+ * The frame slot that keeps, by index, the frames a later step writes in the body position `position` (body-order.ts),
+ * a row's `preferSlot`: the hinges and the say words. Any other is a `noRule` gap.
+ */
+function indexesAt(slots: FrameSlots, position: string | undefined): number[] {
+  const kept: Partial<Record<string, number[]>> = { hinges: slots.hinges, says: slots.says };
+  const indexes = position === undefined ? undefined : kept[position];
+  if (!indexes) throw noRule(`a hinge in the position ${position ?? "(none)"}`);
+  return indexes;
+}
+
+/**
+ * The `hinge` family's frame realizer (frames.ts): a hinge, kept by index until the hinges it stacks with are known, in
+ * the position its row names. Every hinge key reads one row, `overlay.ohem.th`'s `preferSlot` (causation.md#if: the
+ * hinges, after the outcome), since the hinges that stack are written together.
+ */
 export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (!isHinge(frame)) return false;
-  slots.hinges.push(index);
+  indexesAt(slots, preferOf("overlay.ohem.th").preferSlot).push(index);
   return true;
 }
 

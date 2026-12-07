@@ -35,6 +35,9 @@ export const grammar = {
       reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed.",
       predicate: "verblessKind",
       reads: { class: "structure", classKey: "reading:shortReply", classNote: "A verbless body that is not a claim: it reaches back to the sentence before" },
+      // The realizer writes a short reply as the parts it said, the parts it carries from the sentence before left out;
+      // a lone `/w/` reply keeps its adjective, which the reader rebuilds as a new word (replies.ts `saidPart`).
+      prefer: { implied: "carried", realize: "saidPart" },
       status: "allowed",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question." },
@@ -56,6 +59,9 @@ export const grammar = {
         "zahelan vowurol hal. har.",
         "zodozer welazem gelazem. wamezem.",
         "zazozon vowurol. azozon. hanurul.",
+        "zodozer welazem gelazem. wamezem gelazem.",
+        "zazozon guzemel. wal.",
+        "zazozon guzemel. wal guzemel.",
       ],
       reject: [],
     },

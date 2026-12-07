@@ -19,12 +19,14 @@ export const grammar = {
         classKey: "lexReading:number",
         classNote: "Read by PoS: on `/th/` frame:stance (`number-roles.md#number-as-stance-by-marker`, whole clause); on `/h/` detail:adverb; on `/w/` detail:degree; on a noun a `number` term (rule 7)",
       },
+      // The realizer writes an `/h/` number with the plain adverbs, before the verb (`adverbDetail`, src/realize/details-adverb.ts).
+      prefer: { preferSlot: "detailsBefore", realize: "prefersNumberShorthand" },
       status: "allowed",
       cite: [
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
         { anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." },
       ],
-      accept: ["zalazun dodoram vradol.", "zalazun vowurol hragel."],
+      accept: ["zalazun dodoram vradol.", "zalazun vowurol hragel.", "zalazun dodoram v+2.", "zalazun h+12 vowurol.", "zalazun hrabadol vowurol."],
       reject: [],
     },
 

@@ -41,6 +41,7 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   slot: {parser.EXTRA_NOUN_HOOKS} job extraNoun
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b
   reads: detail:place | key hookJob:extraNoun
+  prefer: slot detailsAfter | realizer extraNounDetail
   predicate: hookJob (kept as code)
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks
   accept: zodozel vezuvel al bohahal.

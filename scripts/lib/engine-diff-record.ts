@@ -5,8 +5,11 @@
  */
 import { createHash } from "node:crypto";
 
-/** What a record holds: a doc example's parse, a same-letter substitution's parse, a reading, a solver verdict. */
-export const RECORD_KINDS = ["parse", "sub", "read", "solve"] as const;
+/**
+ * What a record holds: a doc example's parse, a same-letter substitution's parse, a reading, a solver verdict, and a
+ * round-trip text's realization.
+ */
+export const RECORD_KINDS = ["parse", "sub", "read", "solve", "realize"] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
 /** One run: per kind, a map from the sentence's key (a short hash of its text) to its value. */
@@ -47,10 +50,38 @@ export function textValue(outcome: { text: string } | { error: string }): string
   return "text" in outcome ? compact(outcome.text) : `error ${compact(outcome.error)}`;
 }
 
+/**
+ * A realize outcome: `realized <spelling> = <gloss>` (each compacted), `gap <kind> <key>` (the key compacted), or
+ * `error <first line>` compacted.
+ */
+export function realizeValue(outcome: { ageben: string; gloss: string } | { gap: { kind: string; key: string } } | { error: string }): string {
+  if ("gap" in outcome) return `gap ${outcome.gap.kind} ${compact(outcome.gap.key)}`;
+  if ("error" in outcome) return `error ${compact(outcome.error)}`;
+  return `realized ${compact(outcome.ageben)} = ${compact(outcome.gloss)}`;
+}
+
+/** A realize difference's class: the outcome changed, or within `realized`, which of spelling and gloss changed. */
+function realizeClass(before: string, after: string): string {
+  const was = before.split(" ")[0];
+  const now = after.split(" ")[0];
+  if (was !== now) return `realize: ${was} to ${now}`;
+  if (was !== "realized") return `realize: ${was} changed`;
+  const halves = (value: string): string[] => {
+    const body = value.slice("realized ".length);
+    const at = body.indexOf(" = ");
+    return at < 0 ? [body, ""] : [body.slice(0, at), body.slice(at + 3)];
+  };
+  const [spellingWas, glossWas] = halves(before);
+  const [spellingNow, glossNow] = halves(after);
+  if (spellingWas !== spellingNow && glossWas !== glossNow) return "realize: spelling and gloss changed";
+  return spellingWas !== spellingNow ? "realize: spelling changed" : "realize: gloss changed";
+}
+
 /** The class of one difference within a kind. */
 export function differenceClass(kind: RecordKind, before: string | undefined, after: string | undefined): string {
   if (before === undefined) return `${kind}: added`;
   if (after === undefined) return `${kind}: removed`;
+  if (kind === "realize") return realizeClass(before, after);
   if (kind === "parse" || kind === "sub") {
     const was = before.split(" ")[0];
     const now = after.split(" ")[0];

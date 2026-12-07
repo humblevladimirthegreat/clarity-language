@@ -27,6 +27,7 @@ row sentence.bodyClause.topicMarker | placement | allowed
   template: [sentence] topicMarker:(g {overlay.mention})? linker:linker body:…*
   at: sentenceStart
   reads: link | key body:topicMarker
+  prefer: slot topic
   also cites: spans-as-words.md#mention
   accept: glegol x[odoze] zalen gamezem.
 -->

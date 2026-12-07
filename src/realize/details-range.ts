@@ -5,7 +5,7 @@
  */
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { hookWord, hostedOf, IN_CLAUSE, SPAN, type DetailContext, type PlacedDetails } from "./details.js";
+import { detailsAt, hookWord, hostedOf, IN_CLAUSE, SPAN, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 
 /**
@@ -18,7 +18,8 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   const part = detail.values.part;
   const hosted = hostedOf(detail);
   if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);
-  const pieces = out.attached.get(part) ?? out.attached.set(part, []).get(part)!;
+  // Right after the first phrase (`afterFirstPhrase`), as the row of its job places it.
+  const pieces = detailsAt(out, detail.key === "hookJob:span" ? "hookJob.span" : "hookJob.clause", part);
   // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n.
   const named = detail.key === "hookJob:clause" && detail.values.ending === "n" && !detail.values.gloss;
   if (named) out.named.add(part);

@@ -51,6 +51,7 @@ row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjective:g call:y
   at: turn
   reads: frame:call | key edge:vocative
+  prefer: slot beforeHost
   also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yodozel.
 -->
@@ -71,6 +72,7 @@ row sentence.leftEdge.turnWord | placement | allowed
   template: [sentence] turnWord:y
   at: turn
   reads: frame:call | key edge:vocative
+  prefer: slot opening
   also cites: speech-moves.md#vocative
   accept: yalazun.
 row sentence.turnWord.Vocative | placement | allowed
@@ -88,6 +90,7 @@ row sentence.turnWord.gPackage | placement | allowed
   template: [sentence] turnWord:y adjectives:g+
   at: turn
   reads: frame:call | key edge:vocative
+  prefer: slot afterHost
   also cites: speech-moves.md#vocative, speech-moves.md#interjections-reactions
   accept: yalon golowon.
 row turnSeriesCall | word | closed | rejects turnSeriesCall
@@ -208,6 +211,7 @@ row sentence.leftEdge.Force | placement | allowed
   template: [sentence] calls:(y -n)* act:act body:…*
   at: turn
   reads: frame:force | key edge:force
+  prefer: slot actWords | realizer actOrder
   also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act
   accept: yol vowurol.
 row token.force | word | allowed
@@ -218,9 +222,10 @@ row token.force | word | allowed
 row force.a | word | allowed
   slot: root a {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
+  prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
-  accept: yal zodozel vowurol.
+  accept: zodozel vowurol.
 row force.e | word | allowed
   slot: root e {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force

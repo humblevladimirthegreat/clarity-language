@@ -14,6 +14,9 @@ export const grammar = {
       summary: "stand-in (darl / barl / …)",
       slots: [{ endings: ["rl", "rm"] }],
       reads: { class: "link", classKey: "lexReading:standIn", classNote: "The slot a dependent fills; the dependent is a nested reading" },
+      // The realizer writes a hosted clause's stand-in word where its host puts it, ending the body, and the clause after
+      // the body (body-stand-in.ts `standInWords`).
+      prefer: { preferSlot: "standInClause", realize: "standInWords" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
@@ -28,12 +31,15 @@ export const grammar = {
       summary: "stand-in",
       slots: [{ endings: ["rl", "rm"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
+      // The realizer writes a `-rl` stand-in bound to no term in its own sentence (its clause is the next sentence) as
+      // its stand-in word (terms-stand-in.ts `standInLeaf`).
+      prefer: { realize: "standInLeaf" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
         { anchor: "dependents.md#dependent-clauses", quote: "Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for." },
       ],
-      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol."],
+      accept: ["zazozon vezuyol balazun darl zodozel veruvol.", "zazozon vayebel derl zalazun vowurol.", "zual gogozel vezuvel thahum blarl. zogozer guzemel."],
       reject: [],
     },
     {

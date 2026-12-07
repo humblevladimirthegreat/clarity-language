@@ -33,6 +33,8 @@ export const grammar = {
       summary: "ability (x + vowel); conversation-length bids reuse the same shape on a citation",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
+      // The realizer writes an ability vowel built into the verb as the verb's own word (`v-sing-able`, `verbWord`, terms.ts).
+      prefer: { realize: "verbWord" },
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability", quote: "It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid." },
@@ -140,6 +142,9 @@ export const grammar = {
       summary: "intention adverb on /h/ (hostless ability, try, a say word, RESIDUE, FORMER): covers the whole clause like a /th/ word",
       slots: [{ letters: ["h"] }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
+      // other (`placeStanceWords`, frames-stance.ts).
+      prefer: { preferSlot: "late" },
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability-fallback", quote: "Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence." },

@@ -6,6 +6,7 @@ import type { MeaningDetail, MeaningReading } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { asideDetail } from "./details-aside.js";
 import { Unrealized } from "./gaps.js";
+import { preferRows, withPreferRows, type PreferRow } from "./rows.js";
 
 const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
 const context = (clause = true): DetailContext => ({
@@ -30,6 +31,12 @@ describe("asideDetail", () => {
     const placed = out();
     assert.equal(asideDetail(aside("h"), placed, context()), true);
     assert.deepEqual(placed.before, ["h-ASIDE[said:t/a2]"]);
+  });
+  it("places an aside on /th/ where its row's preferSlot names (spanSlot.aside)", () => {
+    const rows = preferRows().map((row): PreferRow => (row.id === "spanSlot.aside" ? { ...row, prefer: { ...row.prefer, preferSlot: "detailsBefore" } } : row));
+    const placed = out();
+    withPreferRows(rows, () => asideDetail(aside("th"), placed, context()));
+    assert.deepEqual([placed.before, placed.after], [["th-ASIDE[said:t/a2]"], []]);
   });
   it("leaves an aside on another letter to a gap, and has no rule with no one sentence", () => {
     assert.equal(asideDetail(aside("g"), out(), context()), false);

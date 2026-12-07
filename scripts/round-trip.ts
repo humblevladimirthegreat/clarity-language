@@ -34,6 +34,10 @@
  *          --all-gaps  every gap of every trip, not just the first (`allTripGaps`): prints counts by gap kind, by each
  *                  gap's own key (not nested, nested, trips, distinct details) and the commonest noSpell words; saves one
  *                  line per gap to tmp/logs/round-trip-gaps.txt (with --json, the key table to tmp/state/round-trip-gaps.json)
+ *          --prefer [FILE …]  instead of counts, the generated witnesses of the rows' preferences
+ *                  (src/round-trip/prefer-witnesses.ts), for every grammar file or the FILEs named (`joins/relations.ts`):
+ *                  one line per row with a `prefer` (its id, its fields, ok or what each failing witness wrote), all saved
+ *                  to tmp/logs/round-trip-prefer.txt; exits 1 when a row fails. Takes no other flag
  *          --variants  with any of the above, run on the variant corpus (src/round-trip/variants.ts) instead of the doc
  *                  examples: its ratchet is src/round-trip/variant-ratchet.json, its save and logs are named
  *                  round-trip-variants*; the default run also counts the variants that read the same as their original
@@ -52,6 +56,7 @@
  *      npm run round-trip -- --detail edge:force unit:linker --per-key 1
  *      npm run round-trip -- --tally edge:force lexReading:restrictor
  *      npm run round-trip -- --all-gaps [--json]
+ *      npm run round-trip -- --prefer joins/relations.ts
  * One text or one gloss: npm run realize -- view TEXT … | view --key KEY [--has TEXT] | spell GLOSS …
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -59,6 +64,9 @@ import { dirname } from "node:path";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { gapSite } from "../src/realize/gaps.js";
+import { preferLines, preferWitnesses, runCase, writer } from "../src/round-trip/prefer-witnesses.js";
+import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { grammarFilePath } from "../src/lint/grammar-literals.js";
 import {
   allTripGaps,
   checkRatchet,
@@ -79,12 +87,14 @@ import { clip } from "./lib/build-output.ts";
 import { collectTexts, countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
 import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/trip-triage.ts";
 
-const USAGE = "Usage: npm run round-trip -- [--variants] [--save] [--diff] | --ratchet | --check | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json]";
+const USAGE = "Usage: npm run round-trip -- [--variants] [--save] [--diff] | --ratchet | --check | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json] | --prefer [FILE …]";
 
 const fail = (message: string): never => {
   console.error(`${message} ${USAGE}`);
   process.exit(1);
 };
+
+if (process.argv[2] === "--prefer") printPrefer(process.argv.slice(3));
 
 /** `--variants` (anywhere before a key list): the variant corpus, with its own ratchet, save and log names. */
 const variants = process.argv.slice(2).includes("--variants");
@@ -298,4 +308,19 @@ function printGaps(all: readonly TripGaps[], json: boolean): void {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(rows, null, 2)}\n`);
   console.log(`Key table saved to ${tmpRel("state", named("round-trip-gaps.json"))}`);
+}
+
+/** `--prefer [FILE …]`: each row's preference witnesses judged (`preferLines`), on stdout and in a log; exits 1 on a failing row. */
+function printPrefer(names: readonly string[]): never {
+  const bad = names.filter((n) => n.startsWith("--") || !GRAMMAR_FILES.some((f) => f.file === grammarFilePath(n)));
+  if (bad.length) fail(bad[0]!.startsWith("--") ? "--prefer takes grammar files and no other flag." : `No file in src/grammar/index.ts is ${bad[0]}.`);
+  const files = names.length ? GRAMMAR_FILES.filter((f) => names.some((n) => f.file === grammarFilePath(n))) : GRAMMAR_FILES;
+  const tables = loadDefaultTables();
+  const written = writer(tables);
+  const rows = preferWitnesses(files, tables, written);
+  const { lines, failed } = preferLines(rows, (c) => runCase(c, tables, written));
+  const out = [...lines, "", `${rows.length} row(s) with a prefer, ${failed} failing`];
+  console.log(out.join("\n"));
+  console.log(`Output saved to ${writeLog("round-trip-prefer.txt", out)}`);
+  process.exit(failed ? 1 : 0);
 }

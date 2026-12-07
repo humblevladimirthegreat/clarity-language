@@ -23,6 +23,7 @@ rows: 2 (src/grammar/relations/core.ts)
 row hookJob.genitive | word | allowed
   slot: hook job genitive
   reads: detail:relation | key hookJob:genitive
+  prefer: slot afterHost | realizer termHook
   also cites: social-ties.md#genitive
   accept: zodozel om bazozon veruvol.
 row genitiveHost | placement | allowed | rejects genitiveHost

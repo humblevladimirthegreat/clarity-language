@@ -55,11 +55,13 @@ form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTR
 row token.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
+  prefer: slot standInClause | realizer standInWords
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
 row word.reading.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
+  prefer: realizer standInLeaf
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
 row word.ending.rl | word | allowed
@@ -255,6 +257,7 @@ row overlay.abam.g | word | allowed
 row overlay.alam.g | word | allowed
   slot: g root alam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
+  prefer: slot afterHost
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol galam blozulul vayebel.
 row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge

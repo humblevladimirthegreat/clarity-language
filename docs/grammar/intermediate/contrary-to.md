@@ -28,6 +28,7 @@ row sentence.hookUnit.zone | placement | allowed
   slot: hook vowels uo -m job zone
   template: [clause] hook:(hook vowels uo -m job zone) stance:th|h
   reads: frame:contrary | family contrary | reach clause | key hookJob:zone
+  prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
   also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
   accept: zazozon vowurol uom thagom.

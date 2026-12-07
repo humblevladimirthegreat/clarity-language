@@ -641,6 +641,31 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...open, slots: [{ letters: ["h"] }], slotsList: "allowed" }), [refuse]);
     assert.deepEqual(fieldsOf({ ...partner, slots: [{ letters: ["h"] }], rejection: "sentenceEndMark", slotsList: "rejected" }), [refuse]);
   });
+
+  it("passes a preferSlot that is a body position, an opening position or a host slot, and reports any other", () => {
+    const preferred = (preferSlot: string) => fieldsOf({ ...base, prefer: { preferSlot } } as ConstructionRow);
+    assert.deepEqual(preferred("detailsBefore"), []);
+    assert.deepEqual(preferred("front"), []);
+    assert.deepEqual(preferred("onSeam"), []);
+    assert.deepEqual(preferred("beforeVerb"), ["prefer preferSlot beforeVerb is no BODY_POSITIONS or OPENING_POSITIONS key (body-order.ts) and not in HOST_SLOTS"]);
+  });
+
+  it("reports a realizer gap whose kind is no GapKind or whose why is not one sentence", () => {
+    const gapped = (kind: string, why: string) => fieldsOf({ ...base, prefer: { gap: { kind, why } } } as ConstructionRow);
+    assert.deepEqual(gapped("noRule", "The realizer writes no rule for this key yet."), []);
+    assert.deepEqual(gapped("noWord", "No rule yet."), ["prefer gap kind noWord is not a GapKind"]);
+    assert.deepEqual(gapped("noRule", ""), ["prefer gap why is one sentence"]);
+    assert.deepEqual(gapped("noRule", "No rule yet. The view lacks a value."), ["prefer gap why is one sentence"]);
+  });
+
+  it("passes reads named false only on a row with a slot that may end in -n or -ln", () => {
+    const reads = { class: "detail:relation", named: false as const };
+    const refuse = "reads named false goes on a row with a slot that may end in -n or -ln";
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["n"] }], reads }), []);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"] }], reads }), []);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["l", "m"] }], reads }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...base, reads }), [refuse]);
+  });
 });
 
 describe("grammar row coverage", () => {

@@ -12,6 +12,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
+import { preferRows, withPreferRows } from "./rows.js";
 
 const tables = loadDefaultTables();
 
@@ -49,5 +50,12 @@ describe("realizer: the list term entry", () => {
       assert.equal(out.join(" "), text, text);
       assert.ok(LIST_TERMS.keys.some((kind) => kinds.has(kind)), text);
     }
+  });
+
+  it("writes a scale word's `bl-` word on the side `reading.amountScale` names (rows.ts)", () => {
+    const text = "zogozelx zodozelx zol gral blragel vuzuvem.";
+    assert.equal(realized(text).out.join(" "), text);
+    const before = preferRows().map((row) => (row.id === "reading.amountScale" ? { ...row, prefer: { ...row.prefer, preferSlot: "beforeHost" as const } } : row));
+    assert.match(withPreferRows(before, () => realized(text).out.join(" ")), /\[bl-three \| g-amount\]/);
   });
 });

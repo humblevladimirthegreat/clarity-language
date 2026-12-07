@@ -15,6 +15,9 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ohem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      // The realizer writes a hinge and its condition after the outcome (`placeHinges`, frames-hinge.ts); a hinge cited with
+      // no condition (a table cell) is written bare (`hingeGloss`).
+      prefer: { preferSlot: "hinges", realize: "hingeGloss" },
       solve: [
         {
           fn: "hinge",
@@ -55,6 +58,7 @@ export const grammar = {
         "thomam zalazun vehohel thohem blarl zazozon vowurol.",
         "yol vowurol thohem blarl zalazun vehohel.",
         "yel zazozon vowurol thohem blerulal.",
+        "thohem",
       ],
       reject: [],
       differ: [

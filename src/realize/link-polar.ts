@@ -5,9 +5,10 @@
 import { polarGloss } from "./acts.js";
 import { linkEntry } from "./entries.js";
 import { attempt, PLACEHOLDER } from "./gaps.js";
+import { linkWordsAt } from "./link-linker.js";
 
-/** A polar link, written as its word. */
+/** A polar link, written as its word in the position its row places it (`sentence.leftEdge.Polar`). */
 export const POLAR_LINKS = linkEntry(["polar"], (link, words, tables) => {
-  words.polar.push(attempt(link.key, () => polarGloss(link, tables), PLACEHOLDER));
+  words[linkWordsAt("sentence.leftEdge.Polar")].push(attempt(link.key, () => polarGloss(link, tables), PLACEHOLDER));
   return true;
 });

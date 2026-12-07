@@ -2,8 +2,8 @@
  * The engines' safety net: records what the parser, the reader and the solver give for a fixed set of
  * sentences, and compares a later run with the record.
  *
- *   npm run engine-diff -- --save [--reuse] [--only parse,sub,read,solve] [--jobs N]
- *   npm run engine-diff -- --diff [--save] [--only parse,sub,read,solve] [--jobs N]
+ *   npm run engine-diff -- --save [--reuse] [--only parse,sub,read,solve,realize] [--jobs N]
+ *   npm run engine-diff -- --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]
  *
  * The sentences: every doc example (`exampleBlocks` over the Markdown under docs/grammar/, `SELF` filled,
  * deduplicated by text), and every same-letter substitution by the method of `pairings-probe.md`
@@ -16,7 +16,10 @@
  * with the rejection id (`ConstructionError.rejection`, else the error's class); `read` records the
  * reading text `npm run reading` prints; `solve` records the solver's verdict: a question example asked
  * on an empty log (follows, or fill for a fill question), any other example as a one-turn log's
- * clashes, as `npm run reading -- probe` prints them. Long values are hashed.
+ * clashes, as `npm run reading -- probe` prints them; `realize` records each text of the round-trip corpus
+ * (`corpus`, src/round-trip/corpus.ts) and of the variant corpus (`variantCorpus`, src/round-trip/variants.ts)
+ * realized as the round trip realizes it: the realized spelling and gloss, or the first gap's kind and key. Long
+ * values are hashed.
  *
  * `--save` writes tmp/state/engine-diff.json (with `--only`, only those kinds are replaced). `--diff`
  * runs the same, prints a count per kind of difference with five examples each, and writes the full
@@ -32,8 +35,8 @@
  * `head` or one other than the fork commit (`tmp/state/unit-fork.json`, else HEAD): it is a stale copy.
  * Outside, it runs, and its last line says how far the record's `head` is behind HEAD.
  *
- * `--jobs N` splits `sub` and `solve` over N child processes (scripts/lib/engine-diff-shard.ts): the
- * parent parses, builds the substitution list, reads, and deals each kind's sentences round robin;
+ * `--jobs N` splits `sub`, `solve` and `realize` over N child processes (scripts/lib/engine-diff-shard.ts): the
+ * parent parses, builds the substitution list, reads, builds the round-trip corpora, and deals each kind's sentences round robin;
  * the values come back in serial order, so the record and the diff do not change. The default is 6,
  * and 2 during a wave or inside a unit worktree; `--jobs 1` runs in one process.
  */
@@ -55,6 +58,9 @@ import { exampleBlocks } from "../src/lint/free-english.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { parseWord } from "../src/parse/word.js";
+import type { MeaningReading } from "../src/realize/meaning.js";
+import { corpus, isPhrase } from "../src/round-trip/corpus.js";
+import { variantCorpus } from "../src/round-trip/variants.js";
 import { TMP_ROOT, tmpPath } from "../src/tmp-paths.js";
 import {
   diffRecords,
@@ -75,7 +81,7 @@ import {
   type SavedRecords,
   type TreeState,
 } from "./lib/engine-diff-record.js";
-import { parseOne, solveValue, startShards, type Parsed, type Shards } from "./lib/engine-diff-shard.js";
+import { parseOne, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
@@ -161,17 +167,30 @@ type Run = { records: EngineRecords; texts: Map<string, string>; seconds: Partia
 const isQuestion = (readings: Reading[]): boolean =>
   readings.length > 0 && readings.every((r) => r.frames.some((f) => f.family === "force" && f.values.ask !== undefined));
 
-/** Runs the engines over the sentences for `kinds`; with `jobs` over 1, `sub` and `solve` run in that many child processes. */
-export async function runEngines(kinds: readonly RecordKind[], examples = docExamples(), jobs = 1): Promise<Run> {
-  const shards: Shards | undefined = jobs > 1 && (kinds.includes("sub") || kinds.includes("solve")) ? startShards(jobs) : undefined;
+/** A text the `realize` kind realizes, with its projected readings. */
+export type RealizeText = { ageben: string; meanings: MeaningReading[] };
+
+/** The `realize` texts: the round-trip corpus, then the variant corpus, each text once. */
+export function roundTripTexts(tables: ClassifyTables): RealizeText[] {
+  const out = new Map<string, RealizeText>();
+  for (const entry of [...corpus(tables).entries, ...variantCorpus(tables)]) if (!out.has(entry.ageben)) out.set(entry.ageben, entry);
+  return [...out.values()];
+}
+
+/**
+ * Runs the engines over the sentences for `kinds`; with `jobs` over 1, `sub`, `solve` and `realize` run in that many
+ * child processes. `realizeTexts` gives the `realize` kind's texts.
+ */
+export async function runEngines(kinds: readonly RecordKind[], examples = docExamples(), jobs = 1, realizeTexts = roundTripTexts): Promise<Run> {
+  const shards: Shards | undefined = jobs > 1 && (["sub", "solve", "realize"] as const).some((k) => kinds.includes(k)) ? startShards(jobs) : undefined;
   try {
-    return await runWith(kinds, examples, shards);
+    return await runWith(kinds, examples, shards, realizeTexts);
   } finally {
     shards?.close();
   }
 }
 
-async function runWith(kinds: readonly RecordKind[], examples: string[], shards: Shards | undefined): Promise<Run> {
+async function runWith(kinds: readonly RecordKind[], examples: string[], shards: Shards | undefined, realizeTexts: (tables: ClassifyTables) => RealizeText[]): Promise<Run> {
   const tables = loadDefaultTables();
   const texts = new Map<string, string>();
   const records: EngineRecords = {};
@@ -249,6 +268,12 @@ async function runWith(kinds: readonly RecordKind[], examples: string[], shards:
     else for (const probe of probes) values.push(await solveValue(probe, tables));
     asked.forEach((a, i) => put("solve", a.text, values[i]!));
   });
+  await timed("realize", async () => {
+    const texts = realizeTexts(tables);
+    const items: RealizeItem[] = texts.map((t) => ({ meanings: t.meanings, phrase: isPhrase(t.ageben) }));
+    const values = shards ? await shards.realize(items) : items.map((item) => realizeOne(item, tables));
+    texts.forEach((t, i) => put("realize", t.ageben, values[i]!));
+  });
   return { records, texts, seconds, counts };
 }
 
@@ -300,7 +325,7 @@ function writeSaved(run: Run, base: SavedRecords | undefined, tree: TreeState): 
   writeFileSync(SAVED, JSON.stringify(toSaved(run.records, base, tree.head ? tree : undefined)) + "\n");
 }
 
-const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve] [--jobs N]";
+const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]";
 
 /** A flag's value, as `--flag value` or `--flag=value`. */
 function flagValue(args: string[], flag: string): string | undefined {

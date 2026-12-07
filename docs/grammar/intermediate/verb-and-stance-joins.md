@@ -28,11 +28,13 @@ rows: 10 (src/grammar/joins/verbs.ts)
 row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
   reads: structure | key unit:vp
+  prefer: realizer itemOrder
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol dahelan vayebel val.
 row sentence.vpItemUnit.dCoord | placement | allowed
   template: [list] items:d+
   reads: structure | key unit:vp
+  prefer: realizer clauseVerb
   accept: zazozon vowurol dahelan vayebel val.
 row sentence.vpItemUnit.bCoord | placement | allowed
   template: [list] items:b+
@@ -56,17 +58,20 @@ row sentence.sharedAfterJoin.hUnitRule | placement | allowed
   template: [list] shared:h
   at: afterListJoin
   reads: detail:adverb | key unit:h
+  prefer: realizer plainWord
   accept: zazozon vowurol veruvol val hahunom.
 row reading.verbFirstItem | placement | allowed
   template: [list] items:d|b|h+ verb:v
   at: listFirst
   reads: structure | key reading:verbFirstItem
+  prefer: slot detailsFront | realizer bodyPieces
   also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon dabedal vugudol vehohel val.
 row reading.verbSharedNoun | placement | allowed
   template: [list] shared:d|b+
   at: afterListJoin
   reads: link | key reading:verbSharedNoun
+  prefer: slot afterHost
   accept: zazozon vugudol vozedal val dabedal.
 row verbSharedOwn | placement | closed | rejects verbSharedOwn
   count: 0 to 1 of d|b perLetter in unitList
@@ -359,42 +364,52 @@ row sentence.hCoordPart.standaloneJoin | placement | allowed
 row joinSeries.u.standalone | word | allowed
   slot: th root u {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach clause | key joinSeries:u:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thul.
 row joinSeries.a.standalone | word | allowed
   slot: th root a {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:a:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thal.
 row joinSeries.o.standalone | word | allowed
   slot: th root o {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:o:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thol.
 row joinSeries.ao.standalone | word | allowed
   slot: th root ao {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ao:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thaol.
 row joinSeries.ua.standalone | word | allowed
   slot: th root ua {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ua:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thual.
 row joinSeries.uo.standalone | word | allowed
   slot: th root uo {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:uo:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thuol.
 row joinSeries.e.standalone | word | allowed
   slot: th root e {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:e:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thel.
 row joinSeries.ae.standalone | word | allowed
   slot: th root ae {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ae:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thael.
 row joinSeries.oe.standalone | word | allowed
   slot: th root oe {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:oe:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thoel.
 row joinSeries.ue.standalone | word | allowed
   slot: th root ue {parser.JOIN_SERIES}
   reads: frame:stance | family stance | reach clause | key joinSeries:ue:standalone
+  prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thuel.
 -->
 
@@ -475,6 +490,7 @@ row sentence.hCoordPart.hJoinClose | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
+  prefer: slot stanceList
   accept: zazozon vowurol thahum blerulal thul.
 -->
 

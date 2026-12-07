@@ -21,6 +21,8 @@ export const grammar = {
         ],
       },
       reads: { class: "link", classKey: "edge:polar", classNote: "Replies to the yes / no question before it; a body after it is the answer" },
+      // The realizer writes the polar word after the act words and before the body (link-polar.ts `POLAR_LINKS`).
+      prefer: { preferSlot: "polar" },
       status: "allowed",
       cite: [
         { anchor: "questions.md#polar-particle", quote: "That answer is a **polar particle**." },

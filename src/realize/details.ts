@@ -14,6 +14,7 @@ import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { tableOf } from "./entries.js";
 import { DETAIL_ENTRIES } from "./tables.generated.js";
+import { preferOf } from "./rows.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
 
@@ -133,6 +134,34 @@ export type DetailContext = DetailWriters & {
  */
 export type DetailRealizer = (detail: MeaningDetail, out: PlacedDetails, context: DetailContext) => boolean;
 
+/** Each details position (body-details.ts) by the list of the placed details that fills it. */
+const DETAIL_LISTS: Readonly<Record<string, "lead" | "before" | "after" | "hinges">> = {
+  detailsLead: "lead",
+  detailsBefore: "before",
+  detailsAfter: "after",
+  detailHinges: "hinges",
+};
+
+/**
+ * The list of `out` a detail goes into: the one that fills the body position its row's `preferSlot` names (row `id`,
+ * realizer.md#code), or with `afterFirstPhrase` the words attached right after `part`.
+ */
+export function detailsAt(out: PlacedDetails, id: string, part?: string): string[] {
+  const slot = preferOf(id).preferSlot;
+  if (slot === "afterFirstPhrase" && part) return out.attached.get(part) ?? out.attached.set(part, []).get(part)!;
+  const list = slot ? DETAIL_LISTS[slot] : undefined;
+  if (!list) throw new Error(`realizer rows: ${id} places its detail at ${slot ?? "no position"}, which no details list fills`);
+  return out[list];
+}
+
+/** `words` beside `host`, on the side row `id`'s `preferSlot` names (`beforeHost`, `afterHost`). */
+export function besideHost(id: string, host: string, words: readonly string[]): string[] {
+  const slot = preferOf(id).preferSlot;
+  if (slot === "beforeHost") return [...words, host];
+  if (slot === "afterHost") return [host, ...words];
+  throw new Error(`realizer rows: ${id} places its word at ${slot ?? "no position"}, not beside its host`);
+}
+
 let detailTable: Readonly<Partial<Record<string, DetailRealizer>>> | undefined;
 
 /**
@@ -155,12 +184,13 @@ export function hookWord(detail: MeaningDetail, table: Record<string, string>, w
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     return writers.degree(d);
   });
-  // A restrictor on the hook (in-clause-hooks.md: `zuvayal wal ul zazozon`) right before it, after its degree words.
+  // A restrictor on the hook (in-clause-hooks.md: `zuvayal wal ul zazozon`) after its degree words, on the side of the
+  // hook its row places it (`sentence.hookUnit.W`: right before it).
   const restrictors = hookRestrictors(detail).map((frame) => {
     if (!writers.restrictor) throw noRule(`${detail.key} with its own frame`);
     return writers.restrictor(frame);
   });
-  return unit([...degrees, ...restrictors, label]);
+  return unit([...degrees, ...besideHost("sentence.hookUnit.W", label, restrictors)]);
 }
 
 /**
@@ -185,7 +215,7 @@ export function hostedOf(detail: MeaningDetail): MeaningTerm {
 }
 
 /** A landmark as a `bl-` word, the letter of a word that completes the one before it (relations.md). */
-function landmark(term: MeaningTerm, writers: DetailWriters): string {
+export function landmark(term: MeaningTerm, writers: DetailWriters): string {
   // A list landmark's members are each a `bl-` word, its join a `b-` word (locative-relations.md: `[bl-train | bl-station | b-and]`).
   if (term.kind === "list") return writers.phrase(term, "bl", writers.endingOf(term));
   return writers.phrase(term, "b", writers.endingOf(term)).replace(/^(\[?)b-/, "$1bl-");
@@ -210,7 +240,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
   // before the verb, the second after it.
   if (extraNouns.length > 2) throw noRule("more than two extra-noun hooks");
   if (extraNouns.length === 2) out.lead.push(...extraNouns.shift()!);
-  out.after.push(...(extraNouns[0] ?? []));
+  detailsAt(out, "sentence.hookUnit.ExtraNoun").push(...(extraNouns[0] ?? []));
   return out;
 }
 
@@ -241,13 +271,24 @@ function zoneStance(inner: MeaningFrame, tables: ClassifyTables): string {
 }
 
 /**
- * The `contrary` family's frame realizer (frames.ts): a contrary-to zone, written late in the body, or first when it
- * covers another frame (`uom thagom zazozon vowurol haram`, frames-order.ts).
+ * The list of the frame slots that fills the body position row `id`'s `preferSlot` names, among the positions whose
+ * piece writes a frame slots list as it is (body-frames.ts).
+ */
+function frameListAt(slots: FrameSlots, id: string): string[] {
+  const slot = preferOf(id).preferSlot;
+  if (slot === "zones" || slot === "restrictors" || slot === "stanceList") return slots[slot];
+  throw new Error(`realizer rows: ${id} places its frame at ${slot ?? "no position"}, which no frame slots list fills`);
+}
+
+/**
+ * The `contrary` family's frame realizer (frames.ts): a contrary-to zone, written where its row
+ * (`sentence.hookUnit.zone`) places it, late in the body, or first when it covers another frame (`uom thagom zazozon
+ * vowurol haram`, frames-order.ts).
  */
 export function zoneFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   const zone = zoneGloss(frame, slots.tables);
   if (!zone) return false;
   if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [zone] });
-  else slots.zones.push(zone);
+  else frameListAt(slots, "sentence.hookUnit.zone").push(zone);
   return true;
 }

@@ -34,7 +34,7 @@ export function citeGloss(pos: string, readings: readonly MeaningReading[], writ
 }
 
 /** A cite in a role: its sentence written as a reading of its own, with no end mark. */
-function quoteRoleWord(term: Extract<MeaningTerm, { kind: "quote" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
+export function quoteRoleWord(term: Extract<MeaningTerm, { kind: "quote" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
   return citeGloss(pos, term.readings, (reading) => claimGloss(reading, tables), citeValues.get(term));
 }
 

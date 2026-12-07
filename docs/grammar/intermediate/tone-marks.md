@@ -70,6 +70,7 @@ row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
   accept: zazozon vowurol.
   reject: zazozon vowurol!
 row toneTarget | predicate | allowed | rejects toneTarget
+  prefer: slot beforeHost
   predicate: enforceTones (kept as code)
   accept: zazozon !vowurol.
   reject: zazozon vowurol !.

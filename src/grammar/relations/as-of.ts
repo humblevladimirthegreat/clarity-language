@@ -21,6 +21,8 @@ export const grammar = {
         ],
       },
       reads: { class: "detail:time", classKey: "slot:asOf" },
+      // The realizer writes the pair right before its adjective, the snapshot in `/b/`.
+      prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`)." },
       accept: ["zalazun wenam b_#22,7 gamahum vudurul.", "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."],
@@ -85,6 +87,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "enam" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
+      // The realizer writes a time hinge on a noun among its adjectives, after the noun.
+      prefer: { preferSlot: "afterHost" },
       status: "allowed",
       cite: [
         { anchor: "as-of.md#as-of", quote: "Use **`henam`** when you claim that moment as real, a dated entry in the record." },

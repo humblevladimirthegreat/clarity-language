@@ -43,6 +43,7 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ua" }],
       reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:ua", reach: "clause" },
+      prefer: { implied: "carried", realize: "listGloss" },
       solve: [
         {
           fn: "Translator.body",
@@ -74,7 +75,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
       ],
-      accept: ["zual", "zazozon zual", "zual godozel dogozel vayebel."],
+      accept: ["zual", "zazozon zual", "zual godozel dogozel vayebel.", "zual gwozeduyol veduyol xam zazozon gwozeduyol."],
       reject: [],
       differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
     },
@@ -112,6 +113,7 @@ export const grammar = {
       shape: "word",
       summary: "-x after a join -r: some ones (zarx)",
       slots: [{ set: "parser.JOIN_SERIES", letters: ["z", "d", "b"], endings: ["r"] }],
+      prefer: { realize: "unspecifiedMemberOf" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "When English says *some of them* or *some people*, more than one, add [`-x`](plurality.md#associative), the ending that turns one into a group, after the `-r`." },
@@ -188,6 +190,7 @@ export const grammar = {
         classKey: "unit:clauseCoord",
         classNote: "One reading per member (rule 1); the join itself is read by its `joinSeries` row",
       },
+      prefer: { realize: "clauseJoinGloss" },
       solve: {
         fn: "clauseSequence",
         rules: [{ head: "holds(then(E1, E2))", body: ["on(Id)"], kind: "holds" }],
@@ -221,6 +224,7 @@ export const grammar = {
       shape: "placement",
       summary: "standalone /x/ join as a stand-in clause",
       slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      prefer: { realize: "clauseOfItsOwn" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own: `xal.` *nothing happened*, `xar` *something happened*, `xur` *something else happened*, `xual` *everything happened*." },
