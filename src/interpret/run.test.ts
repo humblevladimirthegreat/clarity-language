@@ -370,6 +370,23 @@ describe("run: commands", () => {
     assert.equal(r!.replies[0]!.gloss, "y-question | b-wh");
     assert.equal(t.calls.length, 0);
   });
+
+  it("a command is logged, but a question after it is not answered yes from it: a command claims nothing", async () => {
+    for (const [said, asked] of [
+      ["y-command | v-walk", "y-question | z-Azozon | v-walk"],
+      ["y-command | z-Azozon | v-walk", "y-question | z-Azozon | v-walk"],
+      ["y-command | b-Azozon | v-pay", "y-question | b-Azozon | v-pay"],
+    ] as const) {
+      const t = toy();
+      const session = createSession(t.host, tables);
+      const done = await run(spell(said), session);
+      assert.equal(done.outcome, "ok", said);
+      assert.equal(session.log.entries.length, 1, said);
+      const r = await run(spell(asked), session);
+      assert.equal(r.outcome, "ok", asked);
+      assert.deepEqual(shapes(r), ["cannotSay"], `${said} / ${asked}`);
+    }
+  });
 });
 
 describe("run: a framed command fails closed", () => {
