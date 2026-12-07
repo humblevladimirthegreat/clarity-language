@@ -246,9 +246,9 @@ Silence counted in beats at a sentence edge with no word: a **break** puts the n
 
 ### Cell logic
 
-The reusable mapping of ending letters `-l` / `-m` / `-r` / `-n` on a scale. Ending series reuse a scale’s cell logic the way vowel series reuse leftover-logic. Unused cells are an em dash.
+The reusable mapping of ending letters `-l` / `-m` / `-r` / `-n`: the four [ending traits](#ending-traits-pinned-open-displaced-designated) on a grammar word, or the [content scale](#content-scale) on an ordinary content word. Ending series reuse that cell logic the way vowel series reuse leftover-logic. Unused cells are an em dash.
 
-[Consonants cheat sheet](/cheat-sheets/consonants)
+[Knowing](/knowing#ending-traits), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 
 ### Changeability
 
@@ -320,7 +320,7 @@ A rank join plus a SHARED **scale** (`/ɡ/` quality or `/h/` manner). A single-i
 
 ### Concrete / abstract / named / resume
 
-Content endings `-l` / `-m` / `-n` / `-r`.
+Content-word endings: `-l` / `-m` / `-n` are the [content scale](#content-scale), and `-r` is a [resume](#resume), with the displaced [ending trait](#ending-traits-pinned-open-displaced-designated).
 
 [Word endings](/word-endings)
 
@@ -335,6 +335,12 @@ Polar patterns that confirm a denied body.
 A role word whose part consonant names a quality of the event (`dwuhowurol` *a way of walking*, `dwuher` *the way it was done*), not a person in it.
 
 [Role parts](/role-parts#content-of-the-event)
+
+### Content scale
+
+On an ordinary content word, the ending picks which reading of the root the lexicon gives: `-l` the concrete sense, `-m` the published abstract sense, `-n` a name. It is a rule of the lexicon, not one of the four [ending traits](#ending-traits-pinned-open-displaced-designated).
+
+[Word endings](/word-endings#named-n-beginner)
 
 ### Continue (`/x/`)
 
@@ -412,9 +418,19 @@ Plain `o` + `-m`: *or none*.
 
 ### Ending / word ending
 
-Final `-l` / `-m` / `-n` / `-r` (plus optional `-x`). **Word endings** names the content-word table.
+Final `-l` / `-m` / `-n` / `-r` (plus optional `-x`). **Word endings** names the content-word table. On an ordinary content word the ending is read on the [content scale](#content-scale); on a grammar word it brings one of the four [ending traits](#ending-traits-pinned-open-displaced-designated).
 
 [Word endings](/word-endings)
+
+### Ending traits (pinned / open / displaced / designated)
+
+The meaning each ending keeps from one grammar word (a stance word, a pointer, a pronoun) to the next, so a new word's ending predicts its reading. **Pinned** `-l`: exact, closed (only these), new and definite, lasting, firm, binding. **Open** `-m`: approximate, maybe more, soft, the middle; the one to say when unsure. **Displaced** `-r` has two rows: on a stance or act word, held only for now (the passing end of the [settled-to-passing scale](#settled-to-passing-scale)); on a word that refers, the content isn't in this word (said earlier, left unsaid, or a blank to fill). **Designated** `-n`: one fixed individual or a structure taken as one unit (a name, a title, a [special pronoun](#special-pronoun), a [named list](#named-list)).
+
+A joint in the middle of a word (`x` / `mx` / `rx`) carries `-l` / `-m` / `-r` over unchanged, with the same trait. A few words read an ending against its trait; the page that teaches each gives its reading, and the consonants cheat sheet lists them.
+
+[Knowing](/knowing#ending-traits), [consonants cheat sheet](/cheat-sheets/consonants#endings)
+
+**Compare with:** on an ordinary content word, `-l` / `-m` / `-n` pick the lexicon reading on the [content scale](#content-scale), which is not a trait.
 
 ### Epistemic *because*
 
@@ -480,7 +496,7 @@ Speech-act ending `-l` vs `-m`.
 
 Why a series reuses a parent scale’s leftover-logic or cell logic, in one affirmative sentence. On a scale, the fit cue is that leftover-logic or cell logic itself. Cell cues stay in Cue columns.
 
-[Vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants)
+[Vowels cheat sheet](/cheat-sheets/vowels)
 
 ### Follow-up endings
 
@@ -516,9 +532,9 @@ A named citation is a hello (`azozon.`). Add mid-word `x` plus `a` / `e` / `o` /
 
 ### Hangs on
 
-A series hangs on a parent series or scale when it takes its letters and its leftover-logic or cell logic from that parent. Its slogans are its own.
+A series hangs on a parent series or scale when it takes its letters and its leftover-logic or cell logic from that parent. Its slogans are its own. An ending series hangs on an [ending trait](#ending-traits-pinned-open-displaced-designated) or on the [content scale](#content-scale).
 
-[Vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants)
+[Vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 
 ### Holder
 
@@ -934,9 +950,9 @@ One `/h/` word for who has a say over an act and what they say: allow, forbid, r
 
 ### Scale
 
-A sibling parent map with no parent of its own. On `a` / `o` / `e` / `u`, **size** is amount (biggest to smallest) and **order** is position (first to fourth). On `-l` / `-m` / `-r` / `-n`, the five are content, exactness, completeness, reference, and settled-to-passing. Series hang on a scale; sibling scales do not hang on each other.
+A sibling parent map with no parent of its own. On `a` / `o` / `e` / `u`, **size** is amount (biggest to smallest) and **order** is position (first to fourth). Series hang on a scale; sibling scales do not hang on each other. On `-l` / `-m` / `-r` / `-n`, an ordinary content word reads its ending on the [content scale](#content-scale), and a grammar word reads it by the four [ending traits](#ending-traits-pinned-open-displaced-designated). On a stance or act word, the first three traits in order are the [settled-to-passing scale](#settled-to-passing-scale).
 
-[Vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants)
+[Vowels cheat sheet](/cheat-sheets/vowels), [knowing](/knowing#ending-traits), [word endings](/word-endings#named-n-beginner), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 
 ### Scope island
 
@@ -958,9 +974,9 @@ Clause join `-n` (`xan` *and then*; `xen` *failing that*; `xun` *and then not*).
 
 ### Settled-to-passing scale
 
-The shared `-l` / `-m` / `-r` scale on many stance endings: `-l` the most settled (cue: *lasting*), `-m` the default, `-r` the most passing (cue: *right now*). Neither end is better. Each slot gives the three endings its own meaning.
+The shared `-l` / `-m` / `-r` scale on many stance and act words: `-l` the most settled (cue: *lasting*), `-m` the middle and default, `-r` the most passing (cue: *right now*). It is the pinned, open and displaced [ending traits](#ending-traits-pinned-open-displaced-designated) as they read on a stance or act word. Neither end is better. Each slot gives the three endings its own meaning.
 
-[Knowing](/knowing#settled-to-passing)
+[Knowing](/knowing#settled-to-passing), [ending traits](/knowing#ending-traits)
 
 ### SHARED scale
 
@@ -1126,9 +1142,9 @@ The fixed, optional pitch of each vowel: `u` high, `e` mid-high, `o` mid-low, `a
 
 ### Vowel series
 
-A four-cell English map on `a` / `o` / `e` / `u`. The leftover-list map is the [join series](#join-series); other series hang on size or order, or on join. Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: they have their own slogans and take their cell logic from an ending scale.
+A four-cell English map on `a` / `o` / `e` / `u`. The leftover-list map is the [join series](#join-series); other series hang on size or order, or on join. Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: they have their own slogans and take their cell logic from an [ending trait](#ending-traits-pinned-open-displaced-designated) or the [content scale](#content-scale).
 
-[Joins](/joins#join-type-vowel-series), [vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants)
+[Joins](/joins#join-type-vowel-series), [vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 
 ### Yes/no
 
