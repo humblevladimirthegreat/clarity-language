@@ -152,7 +152,9 @@ export function askStop(root: string, when: StopWhen): { ok: boolean; message: s
   const { running, pid } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
   const clear = String(when) === "clear";
-  const asked = askRunner(root, (s) => stopLimits(s, when));
+  // `after-plan` lets each story under way merge: the lock lists one per slot.
+  const underWay = readLock(root)?.stories.length ?? 0;
+  const asked = askRunner(root, (s) => stopLimits(s, when, underWay));
   const rel = relative(root, asked.file);
   if (asked.settings === null) {
     if (clear) return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings file, so it has no stop to clear` };

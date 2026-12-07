@@ -121,6 +121,15 @@ describe("run-queue settings file", () => {
     assert.deepEqual(stopLimits({ ...file, plans: 0 }, "after-plan"), { ...file, plans: 0 });
   });
 
+  it("--stop after-plan with two stories under way lowers plans to 2, never raising it", () => {
+    const file = settingsOf({ ceiling: 90 });
+    assert.deepEqual(stopLimits(file, "after-plan", 2), { ...file, plans: 2 });
+    assert.deepEqual(stopLimits({ ...file, plans: 5 }, "after-plan", 2), { ...file, plans: 2 });
+    assert.deepEqual(stopLimits({ ...file, plans: 1 }, "after-plan", 2), { ...file, plans: 1 });
+    assert.deepEqual(stopLimits(file, "after-plan", 1), { ...file, plans: 1 });
+    assert.deepEqual(stopLimits(file, "after-phase", 2), { ...file, plans: 0 });
+  });
+
   it("a launch writes its settings, and --status and --stop read and write them in place", () => {
     checkout();
     writeSettings(root, settingsOf({ phasePrice: 2, ceiling: 75 }));

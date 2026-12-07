@@ -204,7 +204,10 @@ function reloadCheck(tr: QueueRun, story: StoryRun): void {
   if (!head.ok || !sha || !diff.ok) tr.deps.log(`run-queue: ${story.id} merge diff unread (${diff.out.trim() || "no merge commit"}); only the story flag can reload`);
   else files = diff.out.split("\n").map((f) => f.trim()).filter(Boolean);
   const reason = reloadReason(story.spec.reload === true, files, tr.runnerFiles);
-  if (reason !== null) tr.reloadAfter = { id: story.id, reason };
+  if (reason === null) return;
+  tr.reloadAfter = { id: story.id, reason };
+  // A story under way in the other slot reloads at its next phase.
+  for (const s of tr.busy) if (s.story.id !== story.id) tr.reloadSlots.add(s.story.id);
 }
 
 /** Whether local main has commits the run branch lacks. */
@@ -312,9 +315,16 @@ async function retro(tr: QueueRun, story: StoryRun, cwd: string): Promise<number
 /**
  * When the retro exited 0 (`retroExit`; null when it ran in an earlier process), applies its tips in the run worktree (`npm run optimize -- --in-place`), waited for:
  * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
+ * Skipped, and logged, while another slot is busy.
  */
 async function optimize(tr: QueueRun, story: StoryRun, cwd: string, retroExit: number | null): Promise<void> {
   if (stepDone(tr, story, "optimize") || (retroExit !== null && retroExit !== 0) || tr.refreshLimits().skipRetro) return;
+  // While the other slot is busy no optimize runs here: the next optimize, after a later merge, takes the idea up.
+  const other = tr.busy.find((s) => s.story.id !== story.id);
+  if (other) {
+    tr.deps.log(`run-queue: ${story.id} optimize skipped: ${other.story.id} is under way; the retro's idea waits for the next optimize`);
+    return;
+  }
   const { root } = tr.deps;
   const logFile = optimizeLogPath(story.id, root);
   const log = relative(root, logFile);

@@ -63,11 +63,15 @@ export function standingKeys(settings: StandingKeys): StandingKeys {
   return { planner, checker, phasePrice, parallel };
 }
 
-/** The settings `--stop <when>` writes over `settings`: `now` sets `stop`; the others lower `plans` to 0 or 1, never raise it; `clear` sets `stop` off and leaves `plans`. */
-export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen): T {
+/**
+ * The settings `--stop <when>` writes over `settings`: `now` sets `stop`; `after-phase` lowers `plans` to 0 and
+ * `after-plan` to the number of stories `underWay` (1 when none), never raising it; `clear` sets `stop` off and leaves
+ * `plans`.
+ */
+export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen, underWay = 0): T {
   if (when === "now") return { ...settings, stop: true };
   if (when === "clear") return { ...settings, stop: false };
-  const cap = when === "after-phase" ? 0 : 1;
+  const cap = when === "after-phase" ? 0 : Math.max(1, underWay);
   return { ...settings, plans: settings.plans === null ? cap : Math.min(settings.plans, cap) };
 }
 
