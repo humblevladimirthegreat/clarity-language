@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { type Backlog, loadBacklog, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { footprint, globMatch, HUB_PATHS, Mutex, overlapPaths, slotBlock, touchesHub, waitingStories, workersLine } from "./run-queue-slots.ts";
+import { footprint, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, slotBlock, touchesHub, waitingStories, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -82,6 +82,21 @@ describe("run-queue-slots", () => {
     assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["scripts/a.ts"]), []);
     assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
     assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
+  });
+
+  it("reads the merge-safe paths from .gitattributes", () => {
+    const attributes = ["# a comment", "docs/backlog/follow-ups.md merge=union", "/src/x-*.tsv merge=union", "times.tsv merge=union", "*.png binary", ""].join("\n");
+    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv"]);
+    assert.deepEqual(MERGE_SAFE_PATHS, ["AGENTS.md"]);
+  });
+
+  it("leaves merge-safe files out of an overlap, but not a folder that holds them", () => {
+    const safe = mergeSafePatterns("docs/backlog/follow-ups.md merge=union\ntimes.tsv merge=union\n");
+    assert.deepEqual(overlapPaths(["AGENTS.md", "docs/backlog/follow-ups.md", "a/times.tsv"], ["AGENTS.md", "docs/backlog/follow-ups.md", "a/times.tsv"], safe), []);
+    assert.deepEqual(overlapPaths(["AGENTS.md", "scripts/a.ts"], ["AGENTS.md", "scripts/a.ts"], safe), ["scripts/a.ts"]);
+    assert.deepEqual(overlapPaths(["docs/backlog/"], ["docs/backlog/"], safe), ["docs/backlog/"]);
+    assert.deepEqual(overlapPaths(["AGENTS.md"], ["AGENTS.md"]), ["AGENTS.md"]);
+    assert.deepEqual(withoutMergeSafe(["AGENTS.md", "docs/backlog/", "x.md"], safe), ["docs/backlog/", "x.md"]);
   });
 
   it("takes a plan's footprint from its units' May edit lines", () => {

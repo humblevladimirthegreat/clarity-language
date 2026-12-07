@@ -1,3 +1,5 @@
+# The queue runner reads the merge=union lines below: two runs that both change one of these files never hold each
+# other (docs/meta/procedures/queues.md#merge-safe-paths).
 # Round-trip ratchets (docs/meta/realizer.md#round-trip): the ok lists and the accepted notes merge by keeping both
 # sides' lines; the next `npm run round-trip -- --lower` drops any line that no longer applies.
 src/round-trip/*-ratchet-ok.txt merge=union

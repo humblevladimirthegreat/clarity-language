@@ -1,6 +1,6 @@
 // The rules of the runner's slots (the story `runner-parallel-slots.md`): which story may start in a free slot while
 // others are under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
-// (`overlapPaths`, with the hub list); and the lock that keeps the slots' writes in the main checkout one at a time
+// (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
 import { type Backlog, type Story, type StoryState, unblocks } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -23,6 +23,33 @@ export const HUB_PATHS: readonly string[] = [
   "package-lock.json",
   "docs/grammar/",
 ];
+
+// ── Merge-safe paths ──
+
+/**
+ * Hand-written files two runs may both change without a hold (`queues.md#merge-safe-paths`): each run adds or
+ * edits its own rows, git merges rows that are not adjacent, and the run merger keeps both sides of adjacent ones.
+ */
+export const MERGE_SAFE_PATHS: readonly string[] = ["AGENTS.md"];
+
+/**
+ * The paths two runs may both change: `MERGE_SAFE_PATHS`, then each pattern that `.gitattributes` text `attributes`
+ * gives `merge=union`, as a `globMatch` pattern (a pattern with no `/` matches the file name in any folder).
+ */
+export function mergeSafePatterns(attributes: string): string[] {
+  const out = [...MERGE_SAFE_PATHS];
+  for (const line of attributes.split("\n")) {
+    const [pattern, ...attrs] = line.trim().split(/\s+/);
+    if (!pattern || pattern.startsWith("#") || !attrs.includes("merge=union")) continue;
+    out.push(pattern.includes("/") ? pattern.replace(/^\//, "") : `**/${pattern}`);
+  }
+  return out;
+}
+
+/** `paths` without the files that a merge-safe pattern in `safe` matches; a folder or glob entry stays. */
+export function withoutMergeSafe(paths: readonly string[], safe: readonly string[]): string[] {
+  return paths.filter((p) => isWide(p) || !safe.some((s) => globMatch(s, p)));
+}
 
 /** The part of a path or pattern before its first `*`: the whole of a file or folder. */
 const literalPrefix = (pattern: string): string => {
@@ -79,9 +106,12 @@ export function footprint(planText: string): string[] {
 /**
  * Where two lists of paths overlap: each entry of `a` that covers an entry of `b` or is covered by one (a shared
  * folder included), and each hub both lists touch; sorted and deduplicated, empty for no overlap. The lists are two
- * footprints (the footprint check) or two run branches' changed files (the drift check).
+ * footprints (the footprint check) or two run branches' changed files (the drift check). A file that a pattern in
+ * `safe` (`mergeSafePatterns`) matches counts in neither list.
  */
-export function overlapPaths(a: readonly string[], b: readonly string[]): string[] {
+export function overlapPaths(a: readonly string[], b: readonly string[], safe: readonly string[] = []): string[] {
+  a = withoutMergeSafe(a, safe);
+  b = withoutMergeSafe(b, safe);
   const out = new Set<string>();
   for (const x of a) if (b.some((y) => covers(x, y) || covers(y, x))) out.add(x);
   for (const hub of HUB_PATHS) if (a.some((x) => touchesHub(x, hub)) && b.some((y) => touchesHub(y, hub))) out.add(hub);

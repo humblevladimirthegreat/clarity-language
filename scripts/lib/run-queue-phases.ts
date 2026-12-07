@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { planText, earlierCosts, queueRunSession, awaitHold, hold } from "./run-queue-planning.ts";
+import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
@@ -128,7 +128,7 @@ function driftCheck(tr: QueueRun, story: StoryRun): void {
   for (const other of tr.underWay()) {
     if (other.story.id === story.id) continue;
     own ??= changed(story.id);
-    const paths = overlapPaths(own, changed(other.story.id));
+    const paths = overlapPaths(own, changed(other.story.id), mergeSafe(tr));
     const [first, later] = other.seq < mine.seq ? [other, mine] : [mine, other];
     const held = later.story.held;
     if (held && held.by !== first.story.id) continue;

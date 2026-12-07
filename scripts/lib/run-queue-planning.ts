@@ -13,7 +13,7 @@ import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
-import { footprint, overlapPaths } from "./run-queue-slots.ts";
+import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
 import { type Carryover, type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { overCap } from "./unit-cap.ts";
@@ -108,6 +108,12 @@ function earlierSlots(tr: QueueRun, story: StoryRun): StoryRun[] {
   return tr.earlier(story);
 }
 
+/** The merge-safe patterns (`mergeSafePatterns`) from the main checkout's `.gitattributes`. */
+export function mergeSafe(tr: QueueRun): string[] {
+  const file = join(tr.deps.root, ".gitattributes");
+  return mergeSafePatterns(existsSync(file) ? readFileSync(file, "utf8") : "");
+}
+
 /** The footprint of story `id`'s plan in its run worktree; empty while its plan is not written. */
 function planFootprint(tr: QueueRun, id: string): string[] {
   return footprint(planText(tr.deps.worktree(id), id) ?? "");
@@ -117,7 +123,7 @@ function planFootprint(tr: QueueRun, id: string): string[] {
 function otherPlans(tr: QueueRun, story: StoryRun): NonNullable<PlannerPromptArgs["others"]> {
   return earlierSlots(tr, story).flatMap((other) => {
     const file = planFile(tr.deps.worktree(other.id), other.id);
-    return file === null ? [] : [{ id: other.id, plan: file, footprint: footprint(readFileSync(file, "utf8")) }];
+    return file === null ? [] : [{ id: other.id, plan: file, footprint: withoutMergeSafe(footprint(readFileSync(file, "utf8")), mergeSafe(tr)) }];
   });
 }
 
@@ -128,7 +134,7 @@ function otherPlans(tr: QueueRun, story: StoryRun): NonNullable<PlannerPromptArg
 function firstOverlap(tr: QueueRun, story: StoryRun, mine: readonly string[], skip: ReadonlySet<string> = new Set()): { by: string; paths: string[] } | null {
   for (const other of earlierSlots(tr, story)) {
     if (skip.has(other.id)) continue;
-    const paths = overlapPaths(mine, planFootprint(tr, other.id));
+    const paths = overlapPaths(mine, planFootprint(tr, other.id), mergeSafe(tr));
     if (paths.length) return { by: other.id, paths };
   }
   return null;
