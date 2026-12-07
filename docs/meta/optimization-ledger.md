@@ -288,3 +288,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that spends many calls on the check for units whose list was fine, or moves units between phases when the importers it found need no edit
 - **Status:** trial
 - **Runs:**
+
+### OPT-015 List the steps by title
+
+- **Tier:** unattended
+- **Applied:** 2026-12-06, `895dd759`, `tips-from_word-rejection-ids.md` #2
+- **Cause:** `conductor.md` told the conductor to find the steps of *Running with workers* with `grep -n '^[0-9]*\. \*\*'`, which prints each step's whole first paragraph (about 4.2k tokens) that every conductor carried to its end, and three of four then read the steps again by range (about 100k weighted tokens over 4 conductors)
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 95k weighted tokens per run of four phases
+- **Watch:** the conductors' first calls: whether they list the steps with `grep -no` (line and title only, about 700 characters), and the carry of that call
+- **Harm:** a conductor that misses a step's content it needed because the listing no longer shows it, and reads `conducting.md` more widely later at a higher cost
+- **Status:** trial
+- **Runs:**
