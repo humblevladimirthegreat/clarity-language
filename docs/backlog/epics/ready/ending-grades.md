@@ -1,12 +1,16 @@
 # Ending grades: one meaning per ending letter
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open question 3) and the audits `grammar-simplification/form-reuse.md` §1c and §4, `feelings-sakes-causation.md` S1, `knowing-residue-intention.md` S1–S2, `joins.md` S2–S4, `clause-words.md` S7, `speech-questions-spans.md` S10, `hooks-relations.md` S3–S5.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open question 3) and the audits `grammar-simplification/form-reuse.md` §1c and §4, `feelings-sakes-causation.md` S1, `knowing-residue-intention.md` S1–S2, `joins.md` S2–S4, `clause-words.md` S7, `speech-questions-spans.md` S10, `hooks-relations.md` S3–S5. Decided 2026-12-07 (user, recommendations applied): (1) DECISION `-m` reads *unstated* like every other `-m`, with *can still change* as its implicature; (2) the content scale is a separate lexical rule on open-class roots; (3) `-r` is two rows of one table, passing on stance and act words and displaced on referring words; (4) the traits are first stated on [knowing](../../../grammar/beginner/knowing.md), word-endings keeping only the content scale.
+
+**Priority:** 0.25
 
 **Related:** [word-endings](../../../grammar/beginner/word-endings.md), [knowing § follow-up endings](../../../grammar/beginner/knowing.md#follow-up-endings-may) and [§ when unsure](../../../grammar/beginner/knowing.md#when-unsure), [consonants cheat sheet](../../../grammar/cheat-sheets/consonants.md#scales) (its [ending tree](../../../grammar/cheat-sheets/consonants.md#ending-tree) and [`-n` that is not a name](../../../grammar/cheat-sheets/consonants.md#n-not-a-name)), [want-and-decide § decision revisability](../../../grammar/intermediate/want-and-decide.md#decision-revisability), [design-decisions](../../../meta/design-decisions.md) (*Whose plan or decision*, *Closed-root endings*), [terminology](../../../grammar/terminology.md).
 
-**Depends on:** nothing unlanded. **Order:** wave 1 of the grammar-simplification epics, beside `vowel-series.md` and `scope-traits.md` (no shared page). The cluster epics `simplify-*.md` that restate their own ending tables wait for this one.
+**Depends on:** nothing unlanded.
 
-**Design authority:** the statement of what each ending letter does on grammar words (closed words, joins, hooks, stance and act words), and the list of named exceptions; every current reading is kept. One reading may change: DECISION `-m` (`thogem`), per [decision 1](#open-decisions).
+**Order:** wave 1 of the grammar-simplification epics, beside `vowel-series.md` and `scope-traits.md` (no shared page). The cluster epics `simplify-*.md` that restate their own ending tables wait for this one.
+
+**Design authority:** the statement of what each ending letter does on grammar words (closed words, joins, hooks, stance and act words), and the list of named exceptions; every current reading is kept but one: DECISION `-m` (`thogem`) reads *unstated*, with *can still change* as its implicature ([decision 1](#settled)).
 
 ## Problem
 
@@ -37,13 +41,13 @@ A learner meets the ending letters in about a dozen tables, each with its own gl
 | **Displaced** | `-r`, `rx` seam, `-rth`, stand-in `-rl` / `-rm` | the content is not in this word: earlier (resume, hook resume), unsaid (`zar`), a blank to fill, the next sentence; on a stance or act word, held only for now (passing) |
 | **Designated** | `-n` | a fixed individual or a structure taken as one unit: a name, a title, a special pronoun, a join made a word of its letter's kind (`zan` a named list, `van` a list verb, `gan` a join-relation) |
 
-On a graded stance or act word the first three form the **settled-to-passing scale** (firm / middle / for now); on a referring word `-r` points elsewhere. Teach them as one trait with two faces, or as two rows, per [decision 3](#open-decisions).
+On a graded stance or act word the first three form the **settled-to-passing scale** (firm / middle / for now); on a referring word `-r` points elsewhere. Teach them as two rows of one table ([decision 3](#settled)).
 
 Seam grade copying (`x` / `mx` / `rx` carry the free word's `-l` / `-m` / `-r` into a seam unchanged) is the template: state it in the same section.
 
 ### The content scale {#content-scale}
 
-On open-class roots the ending picks the lexicon reading: `-l` the concrete sense, `-m` the published abstract sense, `-n` a name ([word-endings](../../../grammar/beginner/word-endings.md)). This is a lexical rule, not one of the four traits, and the cheat sheet already separates *content* from the other scales by host. Per [decision 2](#open-decisions).
+On open-class roots the ending picks the lexicon reading: `-l` the concrete sense, `-m` the published abstract sense, `-n` a name ([word-endings](../../../grammar/beginner/word-endings.md)). This is a lexical rule, not one of the four traits, and the cheat sheet already separates *content* from the other scales by host ([decision 2](#settled)).
 
 ### Exception list {#exceptions}
 
@@ -57,14 +61,17 @@ Each keeps its current reading and gets a one-line reason:
 - the likeness root's `-l` on relations (`hewel` *exactly like*) against same-role `ewel` (*like B, and B alone*);
 - hook `om` = *used by*;
 - `hrawum` / `hruwum` = felt effort ([special-values](../../../grammar/advanced/special-values.md));
-- `/y/` root words (reactions) keep their root's endings, and `/y/` + `-n` makes a call;
-- DECISION `-m`, if [decision 1](#open-decisions) keeps its claim.
+- `/y/` root words (reactions) keep their root's endings, and `/y/` + `-n` makes a call.
 
 ### Where it is taught {#where}
 
-The traits go where the learner first meets a graded closed word, with the content scale on [word-endings](../../../grammar/beginner/word-endings.md) where it already is. The settled-to-passing scale is "taught first" today on [knowing § follow-up endings](../../../grammar/beginner/knowing.md#follow-up-endings-may), with *when unsure* below it. Per [decision 4](#open-decisions). The consonants cheat sheet's [scales](../../../grammar/cheat-sheets/consonants.md#scales) and [tree](../../../grammar/cheat-sheets/consonants.md#ending-tree) become the four-row table and the exception list; [*`-n` that is not a name*](../../../grammar/cheat-sheets/consonants.md#n-not-a-name) folds into the Designated row. Its generated tables come from `npm run cheat-sheet-blocks -- --write` ([cheat sheets](../../../meta/procedures/cheat-sheets.md)).
+The traits go where the learner first meets a graded closed word, with the content scale on [word-endings](../../../grammar/beginner/word-endings.md) where it already is. The settled-to-passing scale is "taught first" today on [knowing § follow-up endings](../../../grammar/beginner/knowing.md#follow-up-endings-may), with *when unsure* below it; the other three traits join it there, and word-endings keeps only the content scale ([decision 4](#settled)). The consonants cheat sheet's [scales](../../../grammar/cheat-sheets/consonants.md#scales) and [tree](../../../grammar/cheat-sheets/consonants.md#ending-tree) become the four-row table and the exception list; [*`-n` that is not a name*](../../../grammar/cheat-sheets/consonants.md#n-not-a-name) folds into the Designated row. Its generated tables come from `npm run cheat-sheet-blocks -- --write` ([cheat sheets](../../../meta/procedures/cheat-sheets.md)).
 
 ## Open decisions
+
+None open; all four were settled 2026-12-07 as recommended (Status line). A decision the user must settle that turns up later goes here, and this epic moves back to `refining/`.
+
+### Settled
 
 1. **DECISION `-m` (`thogem`).** [want-and-decide](../../../grammar/intermediate/want-and-decide.md#decision-revisability) says `thogem` claims the decision can still change, "not a default that leaves the question open"; design-decisions *Whose plan or decision* says "`-m` stays *unstated* everywhere". Options: (a) read `thogem` as unstated like every other `-m`, with *can still change* as its implicature (as *no backups yet* is for PLAN); (b) keep the claim, list DECISION `-m` as an exception, and correct the design-decisions sentence.
    **Recommendation:** (medium) (a). The ending then means one thing on every stance word, and the empowerment point (a decision you can revisit) survives as the implicature the page teaches. Choose (b) if the explicit claim *I can still change this* matters more than the uniform rule.
@@ -74,3 +81,4 @@ The traits go where the learner first meets a graded closed word, with the conte
    **Recommendation:** (medium) (b). The learner meets both early, and "displaced in time" is the weakest fit the audits found; two rows keep both rules exact with no exception.
 4. **Where the four traits are first stated.** Options: (a) a new section on [word-endings](../../../grammar/beginner/word-endings.md), before any graded closed word appears; (b) on [knowing](../../../grammar/beginner/knowing.md), where the settled-to-passing scale is taught first now, with word-endings keeping only the content scale.
    **Recommendation:** (low) (b), extended to the other three traits, since a learner can only use the scale once there is a stance word to put it on. What would settle it: whether any beginner page before knowing already relies on `-m` as *unsure* (joins does; check the reading order in `docs/grammar/.vitepress/lib/reading-order.ts`). If it does, (a).
+   **Checked 2026-12-07:** joins comes after knowing in the reading order, and no beginner page before knowing mentions *unsure*, so (b) stands.
