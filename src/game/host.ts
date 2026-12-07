@@ -5,9 +5,9 @@
  * file never walks the parse tree for meaning, only the readings it is handed.
  */
 import type { LexWord } from "../parse/types.js";
-import { blankSites, type Bound, type Held, type Host, type Referent, type Refusal, type RoleLetter, type Verdict } from "../interpret/host.js";
+import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type Referent, type Refusal, type RoleLetter, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
-import { defaultVerdict } from "../interpret/run.js";
+import { defaultVerdict, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, traitsOf, type Ctx } from "./context.js";
 import { greetingDrafts, whichDrafts } from "./generate.js";
@@ -88,6 +88,28 @@ function unreadable(term: Term): string | undefined {
     default:
       return `a ${term.kind} in a role`;
   }
+}
+
+/**
+ * Why the game cannot read a term filling a role. In a command the evaluator runs a closed *every K* and an and-list
+ * once per member (joins.md#everything-ua, joins.md#and-lists-a): an every is read by its kind, an and-list item by
+ * item. Only commands are evaluated, so elsewhere a list stays unread.
+ */
+function unreadableInRole(term: Term, command: boolean): string | undefined {
+  if (command && (isEvery(term) || isAndList(term))) return term.members.map(unreadable).find((why) => why);
+  return unreadable(term);
+}
+
+/** Every entity in reach of a closed *every K*'s kind, narrowed by its other shared adjectives. */
+function everyOf(term: Extract<Term, { kind: "list" }>, reach: Reach): EntityId[] {
+  const shared = term.sharedDetails ?? [];
+  const kindWord = shared.find((d) => d.values.role === "kind")?.words[0];
+  const kind = kindWord && contentRoot(kindWord);
+  if (!kind) return [];
+  const props = shared.filter((d) => d.values.role !== "kind").flatMap((d) => d.words).flatMap((w) => contentRoot(w) ?? []);
+  return inReach(reach)
+    .filter((e) => e.root === kind && props.every((p) => e.props.includes(p) || e.root === p))
+    .map((e) => e.id);
 }
 
 /** Adjectives on a term that narrow which one it is. */
@@ -185,6 +207,9 @@ const callFrames = (reading: Reading): Frame[] => reading.frames.filter((f) => f
 const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "place" && d.hosted && d.words[0]);
 
 export type GameHost = Host<EntityId>;
+
+/** The roles of a command step the evaluator already referred. */
+type Given = Partial<Record<RoleLetter, EntityId>>;
 
 /** The wizard's host over the current turn's context (`ctx()` gives the world and the lines being written). */
 export function createGameHost(ctx: () => Ctx): GameHost {
@@ -284,8 +309,11 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     return out;
   }
 
-  /** Resolve the rest of the clause from the actor's view and run the verb's handler. */
-  function doVerb(c: Ctx, reading: Reading, actor: EntityId | undefined, forced?: EntityId): Outcome {
+  /**
+   * Resolve the rest of the clause from the actor's view and run the verb's handler. `given` holds the roles the
+   * evaluator already referred (a member of an *every* or an and-list, a role pointing back): those are not resolved again.
+   */
+  function doVerb(c: Ctx, reading: Reading, actor: EntityId | undefined, forced?: EntityId, given: Given = {}): Outcome {
     const { world } = c;
     const verb = reading.claim.verb;
     if (!verb || verb.kind !== "thing") return refuse(c, "Say what to do with a verb.");
@@ -294,16 +322,17 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (!actor && !handler.selfPatient) return refuse(c, "Someone has to do that.");
     const asker = actor && actor !== world.player && entity(world, actor).talks ? actor : undefined;
     const viewer = actor ?? world.player;
-    const find = (term: Term | undefined, scope: Scope) => {
+    const find = (term: Term | undefined, scope: Scope, known?: EntityId) => {
       if (!term) return { ok: true as const, id: undefined };
+      if (known !== undefined && known !== UNMADE) return { ok: true as const, id: known };
       if (term.kind === "blank") return { ok: false as const, outcome: refuse(c, "A blank belongs in a question.") };
       const res = resolve(term, viewer, scope);
       return res.ok ? { ok: true as const, id: res.id } : { ok: false as const, outcome: unresolved(c, res, asker) };
     };
     const { roles } = reading.claim;
-    const patient = forced ? { ok: true as const, id: forced } : handler.patientScope === "create" ? { ok: true as const, id: undefined } : find(roles.d, handler.patientScope ?? "visible");
+    const patient = forced ? { ok: true as const, id: forced } : handler.patientScope === "create" ? { ok: true as const, id: undefined } : find(roles.d, handler.patientScope ?? "visible", given.d);
     if (!patient.ok) return patient.outcome;
-    const recipient = find(roles.b, "visible");
+    const recipient = find(roles.b, "visible", given.b);
     if (!recipient.ok) return recipient.outcome;
     const first = placeDetails(reading.claim)[0];
     const landmark = find(first?.hosted, "visible");
@@ -339,7 +368,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
   }
 
   /** A command or prohibition to the one called. */
-  function command(c: Ctx, reading: Reading, prohibition: boolean, z: EntityId | undefined): Outcome {
+  function command(c: Ctx, reading: Reading, prohibition: boolean, z: EntityId | undefined, given: Given = {}): Outcome {
     const { world } = c;
     if (applyCalls(reading) === "refused") return "refused";
     const actor = world.addressee;
@@ -354,13 +383,13 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (e.talks) {
       if (handler.spell) return refuse(c, `${name} cannot work magic. Only you can.`, actor);
       speakFixed(c, actor, "sure");
-      return doVerb(c, reading, actor);
+      return doVerb(c, reading, actor, undefined, given);
     }
     const traits = traitsOf(c, actor);
     if (traits.animate) {
       if (!traits.obeys) return refuse(c, `${name} ignores you.`);
       if (!handler.creature) return refuse(c, `${name} cannot do that.`);
-      return doVerb(c, reading, actor);
+      return doVerb(c, reading, actor, undefined, given);
     }
     if (handler.selfPatient && !reading.claim.roles.d) return doVerb(c, reading, undefined, actor);
     return refuse(c, `${name} cannot do that.`);
@@ -450,13 +479,19 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const c = ctx();
     const out: string[] = [];
     const { claim } = reading;
-    const terms = [...ROLES.map((r) => claim.roles[r]), ...claim.predicate, ...placeDetails(claim).map((d) => d.hosted)];
-    for (const term of terms) {
+    const isCommand = forceOf(reading) === "command";
+    for (const role of ROLES) {
+      const term = claim.roles[role];
+      const why = term && unreadableInRole(term, isCommand);
+      if (why) out.push(why);
+    }
+    for (const term of [...claim.predicate, ...placeDetails(claim).map((d) => d.hosted)]) {
       if (!term) continue;
       const why = unreadable(term);
       if (why) out.push(why);
     }
-    if (claim.clauses) out.push("a clause join");
+    // A command's clause join is the evaluator's (`xan`, `xen`): the loop names a join it cannot run. Other joins are not read.
+    if (claim.clauses && forceOf(reading) !== "command") out.push("a clause join");
     const force = reading.frames.find((f) => f.family === "force")?.values.series;
     const verb = claim.verb;
     if ((!force || force === "a") && verb?.kind === "thing" && claim.roles.z?.kind === "speaker" && !handlerFor(c, verb.root)) {
@@ -481,13 +516,17 @@ export function createGameHost(ctx: () => Ctx): GameHost {
         if (patientScope === "create") return { kind: "one", entity: UNMADE };
         if (patientScope) scope = patientScope;
       }
+      if (isEvery(term)) {
+        const ids = everyOf(term, { world, speaker: world.player, ...(world.addressee ? { listener: world.addressee } : {}), viewer, scope });
+        return ids.length > 1 ? { kind: "several", entities: ids } : ids[0] ? { kind: "one", entity: ids[0] } : { kind: "none" };
+      }
       return asReferent(resolve(term, viewer, scope));
     },
     holds,
     handler(root) {
       if (!handlerFor(ctx(), root)) return undefined;
       return (action) => {
-        const out = command(ctx(), action.reading, action.prohibition, action.roles.z);
+        const out = command(ctx(), action.reading, action.prohibition, action.roles.z, action.roles);
         return out === "ok" ? { ok: true } : { ok: false, reason: out };
       };
     },

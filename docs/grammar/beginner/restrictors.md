@@ -87,7 +87,7 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 **Compare with:** English *the guard who sits* picks out which person you mean ([which person or thing](dependents.md#which-noun)). It says nothing about when a claim holds, so it isn't a restrictor.
 
 ### Always (`hual`)
-<!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. -->
+<!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/restrictors/core.ts)
 form always = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
@@ -132,6 +132,22 @@ The excepted times are left out, not denied: the sentence claims nothing about r
 How much does bare `hual` claim? It covers every time, including whatever time a plain sentence is about, so *Ahelan always sings* and *Ahelan doesn't sing* can't both be true. With exceptions listed, or with open `huam`, the time the plain denial is about may be one the claim doesn't cover, and then both can be true.
 
 You can use `hual` together with [MAY](/knowing#may), the stance word `thomam` that says something could be so without claiming it is. Both words are about the whole claim, and the earlier of two such words covers the later ([which word covers which](clause.md#which-covers-which)). So put `hual` first to say the thing is possible on every occasion: `hual zazozon vowurol thomam.` is *Azozon may walk any time*. That can't be true together with *Azozon never walks* (`zazozon vowurol hal.`). It can be true together with *Azozon is not walking* (`zazozon vowurol vul.`), because it doesn't say Azozon walks now.
+
+A [command](speech-moves.md#speech-act-statement-question-command) can take `hual` too. A plain command is done once, but a command with `hual` is a **standing order**: it stays in force after the turn that gives it, and the listener does it again after each turn of the conversation.
+
+> `yol vowurol hual.`
+>
+> y-command | v-walk | h-always
+>
+> "Always walk."
+
+With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times except when it rains*), the order stands in the same way and doesn't cover the rainy times. To end a standing order, forbid the same act later. After `yol vowurol hual.`, the prohibition `yul vowurol.` (*don't walk*) ends the order to walk:
+
+> `yul vowurol.`
+>
+> y-prohibition | v-walk
+>
+> "Don't walk."
 
 ### Sometimes / anytime / some other time
 <!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; vowels as on joins (`zar` / `zer` / `zur`). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
@@ -297,7 +313,7 @@ When a sentence has a verb as well as an adjective, the letter says which of the
 **Compare with:** an ordinary `/w/` word adds detail to the adjective after it ([extra detail on an adjective](clause.md#adjective-detail-w)), as `welazem` *very* does in `zazozon welazem guzemel.` (*Azozon is very sleepy*). A `/w/` restrictor says when the adjective holds.
 
 ### Listed occasions (open)
-<!-- Agent summary: open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`). Same choice as on a join, where unsure the list is complete → `-m`. Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`). Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective). Same ending choice on `hual` / `huam`. Table: `hal` / `ham`, `hual` / `huam`. -->
+<!-- Agent summary: open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`). Same choice as on a join, where unsure the list is complete → `-m`. Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`). Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective). Same ending choice on `hual` / `huam`. Table: `hal` / `ham`, `hual` / `huam`. Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it. -->
 
 To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*. It's the same choice as on a join, where you use `-m` when you aren't sure the list is complete.
 
@@ -332,6 +348,16 @@ With no occasion before it, `ham` is the open form of *never*:
 > "Alazun never walks, as far as I know."
 
 The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed.
+
+Listed occasions make a command a standing order too, as `hual` does. The listener does it each time one of its occasions comes, so here they walk each time it starts to rain:
+
+> `yol vowurol herulal hal.`
+>
+> y-command | v-walk | h-rain | h-only-when
+>
+> "Walk only when it rains."
+
+A later `yul vowurol.` (*don't walk*) ends this order too.
 
 ### Practice {#beginner-practice}
 

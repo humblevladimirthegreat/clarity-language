@@ -17,10 +17,12 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ask, type Match } from "./ask.js";
-import { blankSites, passThrough, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
+import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type Referred, type StepResult } from "./evaluate.js";
+import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
 import { appendTurn, emptyLog, readQuestion } from "./log.js";
 import { allReadings } from "./read.js";
 import { plain } from "./standing.js";
+import { checkStanding, emptyStanding, isStanding, withdraws, type Firing } from "./standing-orders.js";
 import {
   answerLeaf,
   cannotSayDraft,
@@ -49,7 +51,7 @@ export type Force = "statement" | "said" | "question" | "command" | "prohibition
 
 /** One thing that put a turn beyond the loop, named. */
 export type BeyondPart = {
-  kind: "unread" | "unordered" | "accepts" | "force" | "frame" | "clauses" | "verb" | "handler" | "refer";
+  kind: "unread" | "unordered" | "accepts" | "force" | "frame" | "detail" | "clauses" | "verb" | "handler" | "refer";
   reading: ReadingId;
   /** The construction, frame key, host part, or verb root. */
   name: string;
@@ -67,6 +69,8 @@ export type ReadingResult = {
   matches?: Match[];
   held?: Held[];
   verdict?: Verdict;
+  /** A command's handler calls, in run order (evaluate.ts). */
+  steps?: StepResult[];
 };
 
 export type TurnResult = {
@@ -78,6 +82,10 @@ export type TurnResult = {
   readings: ReadingResult[];
   effects: Effect[];
   replies: Reply[];
+  /** Every handler call the turn's commands made, in run order, with its outcome and effects. */
+  steps: StepResult[];
+  /** The standing orders that fired after the turn, in log order, each with its own steps (standing-orders.ts). */
+  firings: Firing[];
 };
 
 /** A session with a host: its log starts empty, with the host's re-parse window. */
@@ -88,6 +96,7 @@ export function createSession<E>(host: Host<E>, tables: ClassifyTables, options:
     log: emptyLog({ ...(host.window !== undefined ? { window: host.window } : {}), ...(options.text ? { text: options.text } : {}) }),
     speaker: options.speaker ?? "user",
     at: 0,
+    standing: emptyStanding(),
   };
 }
 
@@ -105,7 +114,7 @@ function emptyClaim(reading: Reading): boolean {
 }
 
 /** The force a reading is dispatched on; undefined for an act the loop does not dispatch. */
-function forceOf(reading: Reading): Force | undefined {
+export function forceOf(reading: Reading): Force | undefined {
   const frame = forceFrame(reading);
   if (frame?.key === "reading:greeting") return "said";
   if (!frame) return emptyClaim(reading) && reading.frames.some((f) => f.key === "edge:interjection") ? "said" : "statement";
@@ -116,7 +125,7 @@ function forceOf(reading: Reading): Force | undefined {
 const isTold = (force: Force | undefined): boolean => force === "statement" || force === "said";
 
 /** Every frame a command carries other than its force: on the clause, and on its terms and details at any depth. */
-function commandFrames(reading: Reading): Frame[] {
+export function commandFrames(reading: Reading): Frame[] {
   const own = forceFrame(reading);
   const out: Frame[] = reading.frames.filter((f) => f !== own);
   const seen = new Set<object>();
@@ -147,7 +156,52 @@ function commandFrames(reading: Reading): Frame[] {
   return [...new Set(out)];
 }
 
-const ROLES: readonly RoleLetter[] = ["z", "d", "b"];
+export const ROLES: readonly RoleLetter[] = ["z", "d", "b"];
+
+/**
+ * What puts a command (or one member of its clause join) beyond the loop: a frame on neither `PASS_THROUGH` nor
+ * `COMPOSES` (and on a prohibition, any `COMPOSES` frame), a time hinge, a clause join the walk does not run (and any
+ * on a prohibition), a verb that is not a root, no handler, roles with no `refer`, or an and-list in a role of a verb
+ * with `-x` (acting together, which the walk does not run once per item). A joined command's verb, handler and refer
+ * checks run on each member; a `xun` member's denied act runs as a prohibition, so only its own denial composes. A
+ * standing form or a *no longer* runs only on the whole command (`top`), never on one member of a join.
+ */
+function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true): BeyondPart[] {
+  const out: BeyondPart[] = [];
+  const frames = commandFrames(reading);
+  const denied = thenNotVerb(reading) !== undefined;
+  for (const frame of frames) {
+    const row = force === "command" ? composes(frame, frames, reading) : undefined;
+    const whole = top || (!row?.standing && !row?.withdraws);
+    if (passThrough(frame, frames) || (row && whole && (!denied || row.family === "polarity"))) continue;
+    out.push({ kind: "frame", reading: reading.id, name: `${frame.family}:${frame.key}`, frame });
+  }
+  for (const d of reading.claim.details.filter(isTimeHinge)) {
+    if (force === "command" && top && !denied && composesDetail(d, reading)) continue;
+    out.push({ kind: "detail", reading: reading.id, name: `${d.kind}:${d.key}` });
+  }
+  const clauses = reading.claim.clauses;
+  if (clauses) {
+    const joined = force === "command" ? joinMembers(clauses) : undefined;
+    const word = clauses.kind === "list" ? clauses.join?.raw : undefined;
+    if (!joined) return [...out, { kind: "clauses", reading: reading.id, name: word ? `clause join ${word}` : "clause join" }];
+    for (const member of joinReadings(joined)) {
+      const f = forceOf(member);
+      if (f === "command" || f === "prohibition") out.push(...commandBeyond(member, f, host, false));
+      else out.push({ kind: "force", reading: member.id, name: forceFrame(member)?.key ?? "none", ...(forceFrame(member) ? { frame: forceFrame(member)! } : {}) });
+    }
+    return out;
+  }
+  const verb = reading.claim.verb;
+  const root = stepVerb(reading)?.root;
+  if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
+  else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
+  if (verb?.kind === "thing" && verb.values?.plural === "x") {
+    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.role}` });
+  }
+  if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
+  return out;
+}
 
 /** What puts a reading beyond the loop before dispatch. */
 function beyondBefore<E>(reading: Reading, host: Host<E>): BeyondPart[] {
@@ -159,47 +213,62 @@ function beyondBefore<E>(reading: Reading, host: Host<E>): BeyondPart[] {
   for (const part of host.accepts?.(reading) ?? []) out.push({ kind: "accepts", reading: reading.id, name: part });
   const force = forceOf(reading);
   if (!force) out.push({ kind: "force", reading: reading.id, name: forceFrame(reading)!.key, frame: forceFrame(reading)! });
-  if (force === "command" || force === "prohibition") {
-    const frames = commandFrames(reading);
-    for (const frame of frames) {
-      if (!passThrough(frame, frames)) out.push({ kind: "frame", reading: reading.id, name: `${frame.family}:${frame.key}`, frame });
-    }
-    if (reading.claim.clauses) out.push({ kind: "clauses", reading: reading.id, name: "clause join" });
-    const verb = reading.claim.verb;
-    if (!verb || verb.kind !== "thing") out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
-    else if (!host.handler?.(verb.root)) out.push({ kind: "handler", reading: reading.id, name: verb.root });
-    if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
-  }
+  if (force === "command" || force === "prohibition") out.push(...commandBeyond(reading, force, host));
   return out;
 }
 
 /**
- * A command: refer its roles, then run the verb's handler. `text` is the player's line: *which one?* is a short reply
- * to it, so it is checked after that line (fill-ask-jobs.md#short-replies).
+ * The sentences the turn's commands ask as conditions: each a later sentence a composing hinge's `grounds` link names
+ * (`yol vowurol thohem blarl. zerulal vuzuvem.`). The loop does not tell them: a condition is asked, not stated. The
+ * turn is beyond, the hinge named, when such a sentence is missing, is not a statement, or would be logged with other
+ * statements (the log takes a turn whole, so it would hold the condition as said).
  */
-function command<E>(reading: Reading, force: Force, text: string, session: Session<E>): ReadingResult | BeyondPart[] {
-  const { host } = session;
-  const verb = reading.claim.verb;
-  if (!verb || verb.kind !== "thing") return [{ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" }];
-  const handler = host.handler?.(verb.root);
-  if (!handler) return [{ kind: "handler", reading: reading.id, name: verb.root }];
-  const roles: Partial<Record<RoleLetter, E>> = {};
-  const base = { reading, force, effects: [] as Effect[] };
-  for (const role of ROLES) {
-    const term = reading.claim.roles[role];
-    if (!term) continue;
-    if (!host.refer) return [{ kind: "refer", reading: reading.id, name: role }];
-    const r = host.refer(term, { reading, role, session });
-    if (r.kind === "several") {
-      const reply = firstReply("whichOne", [whichOneDraft(role)], session.tables, { before: text });
-      return { ...base, outcome: "refused", refused: `${role}: several referents`, replies: reply ? [reply] : [] };
+function groundedConditions<E>(read: readonly Reading[]): { ids: Set<ReadingId>; beyond: BeyondPart[] } {
+  const ids = new Set<ReadingId>();
+  const beyond: BeyondPart[] = [];
+  const hinges = read.flatMap((r) => (forceOf(r) === "command" ? allReadings([r]) : [])).flatMap((r) => conditionHinges(r, read).map((h) => ({ r, h })));
+  for (const { r, h } of hinges) {
+    if (!h.grounds) continue;
+    ids.add(h.grounds);
+    if (!h.condition || forceOf(h.condition) !== "statement") {
+      beyond.push({ kind: "frame", reading: r.id, name: `${h.frame.family}:${h.frame.key} grounds ${h.grounds}`, frame: h.frame });
     }
-    if (r.kind === "none") return { ...base, outcome: "refused", refused: `${role}: no referent`, replies: [] };
-    roles[role] = r.entity;
   }
-  const result = handler({ reading, prohibition: force === "prohibition", roles, session });
-  if (!result.ok) return { ...base, outcome: "refused", refused: result.reason, replies: [] };
-  return { ...base, outcome: "ok", effects: (result.effects ?? []).map((e) => ({ reading: reading.id, ...e })), replies: [] };
+  if (ids.size && read.some((r) => !ids.has(r.id) && isTold(forceOf(r)))) {
+    for (const { r, h } of hinges) {
+      if (h.grounds) beyond.push({ kind: "frame", reading: r.id, name: `${h.frame.family}:${h.frame.key} grounds ${h.grounds} in a told turn`, frame: h.frame });
+    }
+  }
+  return { ids, beyond };
+}
+
+/**
+ * A command: its walk (evaluate.ts), each step referring its roles, then running the verb's handler. `text` is the
+ * player's line: *which one?* is a short reply to it, so it is checked after that line (fill-ask-jobs.md#short-replies).
+ * A verb with no handler found here is beyond, before any step runs. A standing order, and a command under *no longer*
+ * (a withdrawal), run nothing when given: they are `ok`, and logged as every turn is (standing-orders.ts).
+ */
+async function command<E>(
+  reading: Reading,
+  force: Force,
+  text: string,
+  session: Session<E>,
+  turn: readonly Reading[],
+  referred: Referred,
+): Promise<ReadingResult | BeyondPart[]> {
+  const late = commandBeyond(reading, force, session.host).filter((p) => p.kind === "verb" || p.kind === "handler");
+  if (late.length) return late;
+  if (isStanding(reading) || withdraws(reading)) return { reading, force, outcome: "ok", effects: [], replies: [], steps: [] };
+  const done = await evaluate(reading, session, { turn, text, referred });
+  return {
+    reading,
+    force,
+    outcome: done.outcome,
+    ...(done.refused !== undefined ? { refused: done.refused } : {}),
+    effects: done.effects,
+    replies: done.replies,
+    steps: done.steps,
+  };
 }
 
 /**
@@ -236,12 +305,23 @@ function boundOf<E>(reading: Reading, session: Session<E>): Bound<E> {
   return out;
 }
 
-/** A question: ask the log, then live state, then the verdict, then replies. */
-async function question<E>(reading: Reading, text: string, session: Session<E>): Promise<ReadingResult> {
-  const { host, tables } = session;
+/**
+ * The yes / no question path: ask the log, then live state (`holds`, with the question's roles referred), then the
+ * host's verdict, awaited, or the default verdict. A question and a command's condition (evaluate.ts) both go through
+ * it, so a framed match is decided by the verdict alone.
+ */
+export async function askVerdict<E>(reading: Reading, session: Session<E>): Promise<{ matches: Match[]; held: Held[]; verdict: Verdict }> {
+  const { host } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
   const held = host.holds?.(reading.claim, boundOf(reading, session)) ?? [];
   const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
+  return { matches, held, verdict };
+}
+
+/** A question: ask the log, then live state, then the verdict, then replies. */
+async function question<E>(reading: Reading, text: string, session: Session<E>): Promise<ReadingResult> {
+  const { tables } = session;
+  const { matches, held, verdict } = await askVerdict(reading, session);
   const base = { reading, force: "question" as const, effects: [], matches, held, verdict };
   if (verdict.kind === "refused") return { ...base, outcome: "refused", refused: verdict.reason, replies: [] };
   const replies: Reply[] = [];
@@ -274,12 +354,15 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
 }
 
 /**
- * Read one user turn against the session and act on it. Updates `session.log` and `session.at` for a turn with a statement
- * none refused. Await each turn before sending the next, so the log stays a function of its turns.
+ * Read one user turn against the session and act on it. Updates `session.log` and `session.at` for every turn that is
+ * not `parse` or `beyond` (commands and prohibitions included, so the standing orders in force are a function of the
+ * log), unless `told` refused a statement in it, or a command asks a sentence of it as its condition. Then checks the
+ * standing orders in force, and runs those that fire (standing-orders.ts). Await each turn before sending the next, so
+ * the log stays a function of its turns.
  */
 export async function run<E>(text: string, session: Session<E>): Promise<TurnResult> {
   const { host, tables } = session;
-  const empty = { beyond: [], readings: [], effects: [], replies: [] };
+  const empty = { beyond: [], readings: [], effects: [], replies: [], steps: [], firings: [] };
   let read: Reading[];
   try {
     read = readQuestion(session.log, text, tables, { speaker: session.speaker });
@@ -287,12 +370,16 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     return { outcome: "parse", error: error instanceof Error ? error.message : String(error), ...empty };
   }
   if (!read.length) return { outcome: "parse", error: "the turn holds no sentence", ...empty };
-  const beyond = read.flatMap((r) => beyondBefore(r, host));
+  const grounded = groundedConditions(read);
+  const beyond = [...read.flatMap((r) => beyondBefore(r, host)), ...grounded.beyond];
   if (beyond.length) return { ...empty, outcome: "beyond", beyond };
+  // A sentence a command asks as its condition is not told (decision 3, bounded-evaluator plan).
+  const told = (r: Reading): boolean => isTold(forceOf(r)) && !grounded.ids.has(r.id);
 
   let readings = read;
   let logged: Session<E>["log"] | undefined;
-  if (read.some((r) => isTold(forceOf(r)))) {
+  // Every turn is logged (open decision 4, (a)) but one with a sentence asked as a condition: the log takes a turn whole, so it would hold the condition as said.
+  if (!grounded.ids.size) {
     const log = appendTurn(session.log, { speaker: session.speaker, at: session.at, text }, tables);
     const entry = log.entries[log.entries.length - 1];
     if (log.rejected.length > session.log.rejected.length || !entry) {
@@ -305,23 +392,27 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   // Statements (and turn words that make no claim) first: `told` runs before the turn is logged, and a refusal keeps the turn out of the log.
   const results: (ReadingResult | undefined)[] = readings.map((reading) => {
     const force = forceOf(reading);
-    if (force !== "statement" && force !== "said") return undefined;
-    const told = host.told?.(reading, session) ?? [];
-    if (!Array.isArray(told)) return { reading, force, outcome: "refused", refused: told.reason, effects: [], replies: [] };
-    return { reading, force, outcome: "ok", effects: told.map((e) => ({ reading: reading.id, ...e })), replies: [] };
+    if ((force !== "statement" && force !== "said") || !told(reading)) return undefined;
+    const said = host.told?.(reading, session) ?? [];
+    if (!Array.isArray(said)) return { reading, force, outcome: "refused", refused: said.reason, effects: [], replies: [] };
+    return { reading, force, outcome: "ok", effects: said.map((e) => ({ reading: reading.id, ...e })), replies: [] };
   });
+  let given: number | undefined;
   if (logged && !results.some((r) => r?.outcome === "refused")) {
     session.log = logged;
+    given = session.at;
     session.at += 1;
   }
 
   const late: BeyondPart[] = [];
+  // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
+  const referred: Referred = new Map();
   for (const [i, reading] of readings.entries()) {
     const force = forceOf(reading)!;
     if (force === "statement" || force === "said") continue;
     if (force === "question") results[i] = await question(reading, text, session);
     else {
-      const out = command(reading, force, text, session);
+      const out = await command(reading, force, text, session, readings, referred);
       if (Array.isArray(out)) late.push(...out);
       else results[i] = out;
     }
@@ -329,7 +420,9 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   const done = results.filter((r): r is ReadingResult => r !== undefined);
   const effects = done.flatMap((r) => r.effects);
   const replies = done.flatMap((r) => r.replies);
-  if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies };
+  const steps = done.flatMap((r) => r.steps ?? []);
+  if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies, steps, firings: [] };
   const outcome: Outcome = done.some((r) => r.outcome === "refused") ? "refused" : "ok";
-  return { outcome, beyond: [], readings: done, effects, replies };
+  const firings = await checkStanding<E>(session, given !== undefined ? { given } : {});
+  return { outcome, beyond: [], readings: done, effects, replies, steps, firings: firings as Firing[] };
 }

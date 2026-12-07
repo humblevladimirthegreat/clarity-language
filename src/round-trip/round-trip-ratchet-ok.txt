@@ -17,6 +17,7 @@ abstract-landmarks.md fb7040c676 uel babowum
 already-still-yet.md 0465913b87 zalazun thelol vudurul.
 already-still-yet.md 078bbcba65 zazozon hawum dogozel guzemel vayebel.
 already-still-yet.md 07b92c119d zalazun haver vudurul.
+already-still-yet.md 1114ce7e4a yol huvum vowurol.
 already-still-yet.md 2311dee964 zalazun thomam thelom vudurul.
 already-still-yet.md 40b6e3625c zazozon vazuvol hal.
 already-still-yet.md 42dba6562d zazozon thelom vowurol.
@@ -142,6 +143,7 @@ causation.md 5cbc09c9f9 yol vowurol thohem blarl zalazun vehohel.
 causation.md 669a494d3d zerulal gohem blugalal.
 causation.md 7a8c546205 zalazun vehohel thohem blarl zazozon thomam vowurol.
 causation.md 846b938b24 thomam zalazun vehohel thohem blarl zazozon vowurol.
+causation.md 8d8138d839 yol vowurol thebem blarl zalazun vehohel.
 causation.md 929eb10503 zerulal gebem blugalal.
 causation.md c6b2993dcb zalazun vayebel derl zazozon vowurol.
 causation.md d61b0d8c53 zazozon vowurol thebem blerulal.
@@ -154,6 +156,7 @@ cause.md 803afd7b71 zalazun vobuvul thahum blavulul.
 cause.md 9f280ba56a zazozon wewom gelunem vowurol.
 cause.md a7b7bda5bc zazozon vowurol thewom thahum blerulal.
 clause-sequence.md 00b81e19d6 zazozon vehohel xam zalazun vowurol.
+clause-sequence.md 365300c786 yol vehohel xen vowurol.
 clause-sequence.md 392d7cc111 yol vehohel xan vowurol.
 clause-sequence.md 8324a69abb zazozon vehohel xan zalazun vowurol.
 clause-sequence.md 8903a326a1 zazozon vowurol xen zazozor veruvol.
@@ -800,6 +803,7 @@ joins.md 0e66fb6a03 zual godozel
 joins.md 0fe674f5d6 zazozon zul vowurol.
 joins.md 117b9c5558 zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.
 joins.md 1c7a98c591 zar
+joins.md 227f649b5f yol vehohel zazozon zalazun zal.
 joins.md 22e57667bd zedudal zogudal zol
 joins.md 23b3921c7c zedudal zogudal zar
 joins.md 245aca6181 zazozon dar vayebel.
@@ -818,11 +822,13 @@ joins.md 53cb4e6436 zazozon zul
 joins.md 5ce74ff231 zogudal zedudal zol
 joins.md 61644932a6 zazozon zalazun zam
 joins.md 69c57eb145 zazozon dam vayebel.
+joins.md 730c302d02 yol vehohel xel vowurol.
 joins.md 74edd5fdd5 zual
 joins.md 792fbe5bb8 zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.
 joins.md 799e8a9e50 vowurol veruvol vam.
 joins.md 7f6c2f2f94 zazozon zal
 joins.md 831c1b768c zedudal zogudal zel
+joins.md 8466631048 yol vehohel xam vowurol.
 joins.md 91f0b47000 zazozon dogozel dal vayebel.
 joins.md 998bfbf232 zazozon zalazun zal vowurol. zwuzer vehohel.
 joins.md a09cae7db4 dogozel zual godozel vayebel.
@@ -833,6 +839,7 @@ joins.md b2a7cdc8c9 zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.
 joins.md bc33578ac7 zazozon zol
 joins.md cbbb1db6bd zeyel zar
 joins.md cf8ee3c476 zazozon vowurol xol xur.
+joins.md cfd3e7ae54 yol vehohel zual gohoyol.
 joins.md d10c1f96de zual godozel dogozel vayebel.
 joins.md d971a0d648 zazozon zom
 joins.md df5e5492ba zazozon dur vayebel.
@@ -1008,8 +1015,10 @@ more-occasions.md 178b02324b yel heyaham hanurul hor zayan vowurol.
 more-occasions.md 1d48cd40fc zahelan vozuyel herulal hal.
 more-occasions.md 1d7b00ddec zazozon vowurol hor.
 more-occasions.md 3a78add86e zazozon vowurol heyaham hanurul hal.
+more-occasions.md 3fdbc6f643 yol vowurol hual thohem blarl zazozon vehohel.
 more-occasions.md 5275dfee69 zazozon vowurol herulal huol.
 more-occasions.md 6d4bcc55fb zazozon vowurol heyaham hanurul hor.
+more-occasions.md 79367bd120 yol vowurol herom blarl zazozon vehohel.
 more-occasions.md 813f699b5c zazozon vowurol herulal hanurul hal.
 more-occasions.md 9937dc178e zazozon vowurol herulal hanurul hem.
 more-occasions.md 9d51cbb5f6 zazozon vowurol herulal huel.
@@ -1451,12 +1460,14 @@ restrictors.md 68a1c7d253 yel zahelan vowurol herulal.
 restrictors.md 6db7f39504 zodozel herugom veruvol.
 restrictors.md 797dbca29d zalazun veruvol har.
 restrictors.md 800e7cc9cf zalazun vowurol hal.
+restrictors.md 805c9c45d8 yol vowurol herulal hal.
 restrictors.md 83e9827696 zahelan war guzemel.
 restrictors.md 8ae57767cf zazozon wal guzemel.
 restrictors.md 8bb7785c0b zahelan vozuyel huam.
 restrictors.md a03d1566db zahelan vowurol her.
 restrictors.md a62cc46b2c yuol. zahelan vowurol hur.
 restrictors.md c586de1d04 zazozon vowurol herulal hal.
+restrictors.md dc84dcaf82 yol vowurol hual.
 restrictors.md df29ae2c32 zazozon vowurol herulal huam.
 restrictors.md df525536e3 zodozel wal guzemel veruvol.
 restrictors.md e276a37e29 zazozon vowurol hadurom halozum.

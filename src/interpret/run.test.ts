@@ -5,7 +5,7 @@ import { CLOSED } from "../closed-roots.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { FRAME_KEYS } from "../parse/scope.js";
 import { questionFilters } from "./ask.js";
-import { blankSites, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
+import { blankSites, COMPOSES, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
 import { throughAntecedent } from "./match.js";
 import { createSession, defaultVerdict, run, type TurnResult } from "./run.js";
 import type { Term } from "./types.js";
@@ -91,6 +91,8 @@ describe("run: statements", () => {
       session.speaker = "other";
       const told = await run(spell(PAID), session);
       assert.equal(told.outcome, "ok", told.error ?? "");
+      // The first two entries as they were read then: later turns are logged too, and a window empties the earlier ones.
+      const entries = session.log.entries;
       session.speaker = "user";
       const asked = await run(spell("y-question | z-Alazun | b-Azozon | v-pay"), session);
       assert.equal(asked.outcome, "ok", asked.error ?? "");
@@ -102,8 +104,7 @@ describe("run: statements", () => {
       const done = await run(spell("y-command | b-Azozon | v-pay"), session);
       assert.equal(done.outcome, "ok", done.error ?? "");
       assert.equal(t.calls.length, 1);
-      const { entries } = session.log;
-      assert.deepEqual(entries.map((e) => e.speaker), ["user", "other"]);
+      assert.deepEqual(session.log.entries.map((e) => e.speaker), ["user", "other", "user", "user"]);
       assert.deepEqual(entries.map((e) => e.readings.length), [1, 1]);
       assert.ok(entries[0]!.readings[0]!.frames.some((f) => f.family === "call"));
       assert.ok(entries[1]!.readings[0]!.claim.roles.z);
@@ -220,7 +221,7 @@ describe("run: questions and shared replies", () => {
     const done = await run(spell("y-command | b-Azozon | v-pay"), session);
     assert.equal(done.outcome, "ok", done.error ?? "");
     assert.equal(t.calls.length, 1);
-    assert.equal(session.log.entries.length, 1);
+    assert.equal(session.log.entries.length, 2);
     assert.equal(session.log.rejected.length, 0);
   });
 
@@ -321,9 +322,9 @@ describe("run: questions and shared replies", () => {
     for (const text of texts) results.push(await run(text, session));
     assert.deepEqual(results.map((r) => r.outcome), ["ok", "ok", "ok"]);
     assert.deepEqual(shapes(results[1]!), ["yes", "why"]);
-    assert.deepEqual(session.log.entries.map((e) => e.text), [texts[0], texts[2]]);
-    assert.deepEqual(session.log.entries.map((e) => e.at), [0, 1]);
-    assert.equal(session.at, 2);
+    assert.deepEqual(session.log.entries.map((e) => e.text), texts);
+    assert.deepEqual(session.log.entries.map((e) => e.at), [0, 1, 2]);
+    assert.equal(session.at, 3);
   });
 });
 
@@ -369,12 +370,31 @@ describe("run: commands", () => {
     assert.equal(r!.replies[0]!.gloss, "y-question | b-wh");
     assert.equal(t.calls.length, 0);
   });
+
+  it("a command is logged, but a question after it is not answered yes from it: a command claims nothing", async () => {
+    for (const [said, asked] of [
+      ["y-command | v-walk", "y-question | z-Azozon | v-walk"],
+      ["y-command | z-Azozon | v-walk", "y-question | z-Azozon | v-walk"],
+      ["y-command | b-Azozon | v-pay", "y-question | b-Azozon | v-pay"],
+    ] as const) {
+      const t = toy();
+      const session = createSession(t.host, tables);
+      const done = await run(spell(said), session);
+      assert.equal(done.outcome, "ok", said);
+      assert.equal(session.log.entries.length, 1, said);
+      const r = await run(spell(asked), session);
+      assert.equal(r.outcome, "ok", asked);
+      assert.deepEqual(shapes(r), ["cannotSay"], `${said} / ${asked}`);
+    }
+  });
 });
 
 describe("run: a framed command fails closed", () => {
   const FRAMED: [string, string][] = [
-    ["hinge", "y-command | v-sit | [th-if | bl-that-clause] | z-Abodun | v-departure"],
-    ["binder", "y-command | [z-everything | g-cat] | v-sleep"],
+    // A prohibition under a condition stays beyond (bounded-evaluator: non-goals); a command under one runs (evaluate.test.ts).
+    ["hinge", "y-prohibition | v-sit | [th-if | bl-that-clause] | z-Abodun | v-departure"],
+    // A universal with a kind now runs once per member (evaluate.ts); an -r join stays beyond.
+    ["binder", "y-command | v-open | d-something"],
     ["holder", "y-command | z-Alazun | v-walk | th-REPORTED-Azozon"],
   ];
   for (const [family, gloss] of FRAMED) {
@@ -392,7 +412,7 @@ describe("run: a framed command fails closed", () => {
     });
   }
 
-  it("a sake or feeling word on the clause is your remark: the command runs and calls its handler; under a condition it is still beyond (for-a-sake.md#whose-stake, how-you-feel.md#feeling-word)", async () => {
+  it("a sake or feeling word on the clause is your remark: the command runs and calls its handler; under a condition, too, the condition asked first (for-a-sake.md#whose-stake, how-you-feel.md#feeling-word)", async () => {
     for (const gloss of ["y-command | v-walk | th-physical-met-for-a-while", "y-command | v-walk | [th-relatedness-motive-for-a-while | bl-Alazun]"]) {
       const t = toy();
       const r = await run(spell(gloss), createSession(t.host, tables));
@@ -406,14 +426,14 @@ describe("run: a framed command fails closed", () => {
     assert.equal(feeling.calls.length, 1);
     const t = toy({ accepts: () => [] });
     const r = await run(spell("y-command | v-sit | th-physical-met-for-a-while | [th-if | bl-that-clause] | z-Abodun | v-departure"), createSession(t.host, tables));
-    assert.equal(r.outcome, "beyond");
-    assert.ok(r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "hinge"));
-    assert.ok(!r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "sake"));
+    // Nothing says the condition holds: can't say, and the act does not run.
+    assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
+    assert.deepEqual(shapes(r), ["cannotSay"]);
     assert.equal(t.calls.length, 0);
   });
 
-  it("the pass-through list cites a grammar section on every row and holds none of these families", () => {
-    for (const row of PASS_THROUGH) assert.ok(row.anchors.length > 0 && row.anchors.every((a) => /^[a-z-]+\.md#[a-z-]+$/.test(a)), row.family);
+  it("the pass-through and composing lists cite a grammar section on every row; pass-through holds none of these families", () => {
+    for (const row of [...PASS_THROUGH, ...COMPOSES]) assert.ok(row.anchors.length > 0 && row.anchors.every((a) => /^[a-z-]+\.md#[a-z-]+$/.test(a)), row.family);
     for (const [family] of FRAMED) assert.ok(!PASS_THROUGH.some((row) => row.family === family && !row.key && !row.when), family);
   });
 });
@@ -438,10 +458,9 @@ describe("run: a first-mention noun on a command (joins.md#new-member-in-a-comma
   });
 
   const STILL_BEYOND: [string, string][] = [
-    ["a universal", "y-command | v-open | [d-everything | g-box]"],
+    // A universal and an and-list now run once per member (evaluate.test.ts).
     ["an -r join", "y-command | v-open | d-something"],
     ["a numbered noun", "y-command | v-open | [d-door-x | g-three]"],
-    ["an and-list", "y-command | v-open | [d-door | d-box | d-and]"],
     ["two first-mention nouns", "y-command | b-cat | v-pay | d-box"],
   ];
   for (const [what, gloss] of STILL_BEYOND) {
@@ -513,8 +532,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["residue", "y-command | h-RESIDUE | v-walk"],
     ["residue", "y-command | h-always | v-walk | h-FORMER"],
     ["notional", "y-command | th-NOTIONAL | v-walk"],
-    ["occasion", "y-command | h-always | v-walk"],
-    ["binder", "y-command | [b-everything | g-cat] | v-pay"],
+    ["occasion", "y-command | v-walk | h-never"],
+    ["binder", "y-command | b-cat | v-pay | d-box"],
     ["bar", "y-command | [z-listener | th-plan-itinerary | z-rank/more | b-later] | v-departure"],
     ["quote", "y-command | d-CITE[flaw]# | v-tell"],
   ];

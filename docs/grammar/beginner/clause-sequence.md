@@ -94,6 +94,18 @@ All the clauses in a sequence share one speech act. An act word, the `/y/` word 
 >
 > "Sit, and then walk!"
 
+In a command, the listener does the steps in the order you tell them. A step that can't be done stops the steps after it: if the listener can't sit, they don't walk either. A step already done stays done, so if they sit and then can't walk, they have still sat.
+
+With `xen` in a command, the later clause is a backup. The listener does it when the step before it can't be done, or when that step has a condition and they can't tell whether it holds:
+
+> `yol vehohel xen vowurol.`
+>
+> y-command | [v-sit | x-or-else | v-walk]
+>
+> "Sit; failing that, walk!"
+
+If the listener can sit, they sit, and the walk isn't asked for. After `xun` in a command, the later clause is a *don't*: `yol vehohel xun vowurol.` means *sit, and then don't walk*.
+
 You've also seen `-n` at the end of a name such as `azozon`. `xan` isn't a name: on a clause join, `-n` means the clauses come in the order you tell them.
 
 ### Practice {#beginner-practice}

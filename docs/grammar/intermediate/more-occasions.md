@@ -21,7 +21,7 @@ Inbound links: npm run page-refs -- more-occasions.md
 Beginner restrictors said *only when*, *always*, and *sometimes*. This page first sets them apart from a whole sentence used as the occasion (*if Azozon walks*), which takes a hinge word instead. It then gives the rest of the restrictor vowel map, for *either when A or when B* and *always except when…*. Next come the ranked restrictors, for *preferably when A, or else when B*, and last the restrictors that point at some time without saying which.
 
 ### A whole sentence as the occasion (*when*, *if*) {#occasions-vs-a-dependent-when}
-<!-- Agent summary: occasion = an adverb word → restrictor list (`zahelan vozuyel herulal hal.`). Occasion = a whole sentence (*if Azozon walks*) → hinge + `blarl`: `/th/` `thohem` *if*, or an `/h/` time hinge such as `herom` *while*; the main sentence stops after `blarl` and the next sentence is the occasion (`zahelan vozuyel thohem blarl zazozon vowurol.`, `zahelan vozuyel herom blarl zazozon vowurol.`). English *when* + a sentence = one of three, by meaning: at the same time → `herom blarl`; once the other event is over → `halam blarl` (`zahelan vozuyel halam blarl zazozon vowurol.`); *whenever* / *in the case that* → `thohem blarl`. Near miss: `blarl` right after a restrictor such as `hal`; a restrictor is not a hinge. A listed occasion can also be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words. -->
+<!-- Agent summary: occasion = an adverb word → restrictor list (`zahelan vozuyel herulal hal.`). Occasion = a whole sentence (*if Azozon walks*) → hinge + `blarl`: `/th/` `thohem` *if*, or an `/h/` time hinge such as `herom` *while*; the main sentence stops after `blarl` and the next sentence is the occasion (`zahelan vozuyel thohem blarl zazozon vowurol.`, `zahelan vozuyel herom blarl zazozon vowurol.`). English *when* + a sentence = one of three, by meaning: at the same time → `herom blarl`; once the other event is over → `halam blarl` (`zahelan vozuyel halam blarl zazozon vowurol.`); *whenever* / *in the case that* → `thohem blarl`. Near miss: `blarl` right after a restrictor such as `hal`; a restrictor is not a hinge. A listed occasion can also be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words. On a command: plain `thohem blarl` is checked once, when carried out; bare `hual` before it = a standing order, done each time the condition comes true (`yol vowurol hual thohem blarl zazozon vehohel.`); a time hinge waits and is done once, when the time comes (`yol vowurol herom blarl zazozon vehohel.`). -->
 
 A restrictor comes after a list of occasions, and each occasion in the list is an adverb: `herulal` *when it rains*, `hanurul` *at night*. English *when* and *if* can also introduce a whole sentence as the occasion, as in *if Azozon walks*. Write that with a hinge word and the stand-in [`blarl`](/dependents#hinges), the pair you know from *because*: the hinge names the link, the main sentence stops after `blarl`, and the next sentence is the occasion. The hinge is on `/th/` for *if* (`thohem`), and on `/h/` for a link in time, such as *while* or *until*.
 
@@ -60,6 +60,22 @@ A listed occasion doesn't have to be a single word. It can be a longer unit: an 
 > z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when
 >
 > "Ahelan sings only after the thunderstorm."
+
+On a command, the occasion also says how long the order lasts. A plain *if* on a command is [checked once](/causation#if), when the command is carried out: if the condition doesn't hold then, there is nothing to do. Put a bare `hual` *at all times* (from [Restrictors](/restrictors)) before `thohem blarl`, and the order stands instead: the listener does it each time the condition comes true. Here that is each time Azozon sits:
+
+> `yol vowurol hual thohem blarl zazozon vehohel.`
+>
+> y-command | v-walk | h-always | [th-if | bl-that-clause] | z-Azozon | v-sit
+>
+> "Whenever Azozon sits, walk."
+
+With a time hinge on a command, the listener waits for that time instead. With `herom blarl`, they don't walk now: they walk once, when Azozon sits, and then the order is over.
+
+> `yol vowurol herom blarl zazozon vehohel.`
+>
+> y-command | v-walk | [h-while | bl-that-clause] | z-Azozon | v-sit
+>
+> "Walk while Azozon sits."
 
 ### *Either when*, *and/or when*, *not when* {#more-occasions}
 <a id="defined-core-full"></a>

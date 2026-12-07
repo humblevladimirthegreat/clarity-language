@@ -145,7 +145,15 @@ export type Session<E = string> = {
   speaker: string;
   /** The next turn's `at`. */
   at: number;
+  /** The standing orders' last trigger answers and spent once-orders (standing-orders.ts); unset, nothing asked yet. */
+  standing?: StandingState;
 };
+
+/**
+ * What the loop keeps between turns about the standing orders, by order key (`speaker@at#sentence`): `last` is each
+ * order's last trigger answers (one per occasion asked, `true` for *yes*), `spent` the time-hinge orders that have fired.
+ */
+export type StandingState = { last: Map<string, boolean[]>; spent: Set<string> };
 
 /** The referent `ask` compares, from `referent`, or from `refer` when it gives one string or number. */
 export function referentOf<E>(host: Host<E>): Host<E>["referent"] {
@@ -169,8 +177,11 @@ export type PassThroughRow = {
   family: FrameFamily;
   /** When set, the row holds only frames with this table key. */
   key?: string;
-  /** When set, the row holds a frame only when this says so; `all` is every frame the command carries other than its force. */
-  when?: (frame: Frame, all: readonly Frame[]) => boolean;
+  /**
+   * When set, the row holds a frame only when this says so; `all` is every frame the command carries other than its
+   * force, `reading` the command (its links), when the caller has it.
+   */
+  when?: (frame: Frame, all: readonly Frame[], reading?: Reading) => boolean;
   anchors: readonly string[];
   why: string;
 };
@@ -236,4 +247,205 @@ export function passThrough(frame: Frame, all: readonly Frame[] = [frame]): Pass
   return PASS_THROUGH.find(
     (row) => row.family === frame.family && (row.key === undefined || row.key === frame.key) && (!row.when || row.when(frame, all)),
   );
+}
+
+// ── The composing list (bounded-evaluator: where it sits) ───────────────────
+
+/** The hinge senses a command runs under: *if* and *only if* (causation.md#if, causation.md#only-if). */
+export const CONDITION_HINGES: ReadonlySet<string> = new Set(["if", "only-if"]);
+
+/** A hinge's sense: its word's overlay gloss (`if`, `only-if`, `because`, …). */
+export const hingeGloss = (frame: Frame): string | undefined => frame.words[0]?.overlay?.gloss;
+
+/**
+ * A hinge frame's `blarl` condition: the hosted clause, or the sentence a `grounds` link from the frame names (a
+ * `blarl` that closes its sentence). Undefined for a hosted noun (`[th-if | bl-rain]`): the reader gives it no claim.
+ */
+export function conditionOf(frame: Frame, reading: Reading | undefined, turn: readonly Reading[] = []): { reading?: Reading; grounds?: ReadingId } | undefined {
+  if (frame.hosted?.kind === "clause") return { reading: frame.hosted.reading };
+  const link = reading?.links.find((l) => l.kind === "grounds" && l.frame === frame && l.to);
+  if (!link?.to) return undefined;
+  const next = turn.find((r) => r.id === link.to);
+  return { grounds: link.to, ...(next ? { reading: next } : {}) };
+}
+
+type ListTerm = Extract<Term, { kind: "list" }>;
+
+/** A closed *every K*: a `zual` join (series `ua`, ending `l`) with a kind shared after it (joins.md#everything-ua); its items are the leftovers. */
+export function isEvery(term: Term | undefined): term is ListTerm {
+  return term?.kind === "list" && term.values.series === "ua" && term.values.ending === "l" && (term.sharedDetails ?? []).some((d) => d.values.role === "kind");
+}
+
+/**
+ * An and-list of one or more items under one `a` join (joins.md#and-lists-a), each item a noun with no number on it or
+ * a pronoun: not a nested list, a clause, a blank or a quote.
+ */
+export function isAndList(term: Term | undefined): term is ListTerm {
+  if (term?.kind !== "list" || term.values.series !== "a" || term.parts.length !== 1 || !term.members.length) return false;
+  return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
+}
+
+/** Whether a term fills one of the claim's roles (the same object). */
+const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolean =>
+  !!reading && !!term && Object.values(reading.claim.roles).includes(term);
+
+/**
+ * The later member of a `xun` join (*and then not*, joins.md#clause-joins): the reader gives it a verb that is a `u`
+ * list of one verb with no join word, and a wordless `joinSeries:u` frame on that list. The verb it denies, or undefined.
+ */
+export function thenNotVerb(reading: Reading | undefined): Extract<Term, { kind: "thing" }> | undefined {
+  const verb = reading?.claim.verb;
+  if (verb?.kind !== "list" || verb.join || verb.values.series !== "u" || verb.members.length !== 1) return undefined;
+  if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:u" && !f.words.length)) return undefined;
+  const denied = verb.members[0]!;
+  return denied.kind === "thing" ? denied : undefined;
+}
+
+/**
+ * What makes a command a standing order, by the row that lets its frame or detail through (standing-orders.ts): `always`
+ * runs after each turn, `except` after each turn when none of its listed exceptions holds, `occasions` when one of its
+ * listed occasions comes true, `hinge` when its *if* condition comes true, `once` when its time comes, and then never again.
+ */
+export type StandingTrigger = "always" | "except" | "occasions" | "hinge" | "once";
+
+/** A composing row: a {@link PassThroughRow}, and what the command is when its frame is on it. */
+export type ComposeRow = PassThroughRow & {
+  /** The command is a standing order with this trigger: it is not run when given. */
+  standing?: StandingTrigger;
+  /** The command runs nothing: said again under this frame, it withdraws the same order said before (in-force.ts). */
+  withdraws?: true;
+};
+
+const RESTRICTOR = "lexReading:restrictor";
+
+/** A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*. */
+const restrictorIs = (frame: Frame, series: string, endings: readonly string[]): boolean =>
+  frame.key === RESTRICTOR && frame.values.series === series && endings.includes(frame.values.ending ?? "");
+
+/** A hinge the reading orders under a restrictor (`yol vowurol hual thohem blarl …`); with no reading, a restrictor among `all`. */
+function underRestrictor(frame: Frame, all: readonly Frame[], reading?: Reading): Frame | undefined {
+  if (reading) return reading.order.find((o) => o.under === frame && o.over.key === RESTRICTOR)?.over;
+  return all.find((f) => f.key === RESTRICTOR);
+}
+
+/** The no-longer sense of the phasal `huvum` / `huvul` (already-still-yet.md#stage-of-change). */
+const NO_LONGER: ReadonlySet<string> = new Set(["no-longer", "no-longer.lasting"]);
+
+/**
+ * A frame a command may carry and still run, because the evaluator runs what it does (src/interpret/evaluate.ts): the
+ * row's grammar section says what the command means when run. A const, like {@link PASS_THROUGH}: no host widens it.
+ * A prohibition with any of these stays beyond (bounded-evaluator: non-goals).
+ */
+export const COMPOSES: readonly ComposeRow[] = [
+  {
+    family: "hinge",
+    key: "overlay:clause_hinge:th",
+    when: (frame, all, reading) => hingeGloss(frame) === "if" && frame.hosted?.kind === "clause" && !!underRestrictor(frame, all, reading) && restrictorIs(underRestrictor(frame, all, reading)!, "ua", ["l"]),
+    standing: "hinge",
+    anchors: ["more-occasions.md#occasions-vs-a-dependent-when"],
+    why: "A bare `hual` before `thohem blarl` makes the order stand: it is done each time the condition comes true, not checked once. The condition must be the hosted clause; given as the next sentence, it stays beyond.",
+  },
+  {
+    family: "hinge",
+    key: "overlay:clause_hinge:th",
+    when: (frame, all, reading) => CONDITION_HINGES.has(hingeGloss(frame) ?? "") && conditionOf(frame, reading) !== undefined && !underRestrictor(frame, all, reading),
+    anchors: ["causation.md#if", "causation.md#only-if"],
+    why: "A command under *if* or *only if* with a `blarl` condition asks for the act when the condition holds: the condition is asked as a yes / no question, and the act runs only on *yes*. A hosted noun (`[th-if | bl-rain]`) gives no claim to ask and stays beyond.",
+  },
+  {
+    family: "binder",
+    key: "joinSeries:ua",
+    when: (frame, _all, reading) => isEvery(frame.hosted) && fillsRole(reading, frame.hosted),
+    anchors: ["joins.md#everything-ua"],
+    why: "`zual` with a kind after it is every member of that kind but the items listed before it; a command with it asks for the act on each of them. With no kind (*everything but*), or reaching on into a later clause, it stays beyond.",
+  },
+  {
+    family: "binder",
+    key: "slot:newMember",
+    when: (frame, _all, reading) => isAndList(frame.hosted) && fillsRole(reading, frame.hosted),
+    anchors: ["joins.md#and-lists-a"],
+    why: "An and-list fills one role with every item; a command with it asks for the act on each item. The reader marks acting together only by the verb's `-x`, which keeps the command beyond.",
+  },
+  {
+    family: "polarity",
+    key: "joinSeries:u",
+    when: (frame, _all, reading) =>
+      !frame.words.length && reading?.claim.verb?.kind === "list" && (reading.claim.verb.frames ?? []).includes(frame) && thenNotVerb(reading) !== undefined,
+    anchors: ["joins.md#clause-joins", "clause-sequence.md#clause-sequence"],
+    why: "`xun` joins two clauses as *and then not*: the later clause is the act denied, as with `vul`, so a command asks the listener to keep from it.",
+  },
+  {
+    family: "occasion",
+    key: RESTRICTOR,
+    when: (frame, all) => restrictorIs(frame, "ua", ["l"]) && !frame.occasions?.length && all.every((f) => f === frame || f.key !== RESTRICTOR),
+    standing: "always",
+    anchors: ["restrictors.md#always-hual"],
+    why: "A command with a bare `hual` is a standing order: it stays in force and is done again after each turn, until a later *don't* of the same act ends it. With `thohem blarl` under it, the order is done each time the condition comes true.",
+  },
+  {
+    family: "occasion",
+    key: RESTRICTOR,
+    when: (frame, all) => restrictorIs(frame, "ua", ["l"]) && !!frame.occasions?.length && all.every((f) => f === frame || (f.key !== RESTRICTOR && f.family !== "hinge")),
+    standing: "except",
+    anchors: ["restrictors.md#always-hual"],
+    why: "Occasion words before `hual` are its exceptions: the standing order is done after each turn, except when a listed occasion holds (the excepted times are left out).",
+  },
+  {
+    family: "occasion",
+    key: RESTRICTOR,
+    when: (frame, all) => restrictorIs(frame, "a", ["l", "m"]) && !!frame.occasions?.length && all.every((f) => f === frame || (f.key !== RESTRICTOR && f.family !== "hinge")),
+    standing: "occasions",
+    anchors: ["restrictors.md#only-when-never-hal", "restrictors.md#listed-occasions-open"],
+    why: "A command with listed occasions before `hal` or `ham` is a standing order, done each time an occasion comes; a later *don't* of the same act ends it. With no occasion (`hal` alone, *never*) it stays beyond.",
+  },
+  {
+    family: "phase",
+    key: "overlay:phasal:h",
+    when: (frame, _all, reading) =>
+      NO_LONGER.has(frame.values.gloss ?? "") && !reading?.claim.clauses && !!reading?.order.some((o) => o.under === frame && o.over.key === "edge:force"),
+    withdraws: true,
+    anchors: ["already-still-yet.md#stage-of-change"],
+    why: "A command said again under *no longer* (`huvum`, `huvul`) says the order has stopped: it withdraws the same order said before and asks for nothing. Other phases (`huvur`, *paused*) stay beyond.",
+  },
+] as const;
+
+/** The composing row that holds a frame, if one does; `reading` is the command, for a condition the next sentence gives. */
+export function composes(frame: Frame, all: readonly Frame[] = [frame], reading?: Reading): ComposeRow | undefined {
+  return COMPOSES.find(
+    (row) => row.family === frame.family && (row.key === undefined || row.key === frame.key) && (!row.when || row.when(frame, all, reading)),
+  );
+}
+
+/** A claim detail a command may carry and still run, with the grammar section that says what it means. */
+export type ComposeDetailRow = {
+  kind: Detail["kind"];
+  key: string;
+  /** `reading` is the command, when the caller has it. */
+  when?: (detail: Detail, reading?: Reading) => boolean;
+  standing: StandingTrigger;
+  anchors: readonly string[];
+  why: string;
+};
+
+/** A time hinge's detail on a claim (`herom blarl …`, *while*; `halam` *after*, `habam` *before*, …). */
+export const isTimeHinge = (d: Detail): boolean => d.kind === "time" && d.key.startsWith("overlay:clause_hinge:*:");
+
+/**
+ * The claim details a command may carry: a time hinge that makes it an order waiting for its time. Other time hinges
+ * stay beyond. A const, like {@link COMPOSES}.
+ */
+export const COMPOSES_DETAILS: readonly ComposeDetailRow[] = [
+  {
+    kind: "time",
+    key: "overlay:clause_hinge:*:while",
+    when: (d, reading) => d.hosted?.kind === "clause" && !(reading?.frames.some((f) => f.key === RESTRICTOR) ?? false),
+    standing: "once",
+    anchors: ["more-occasions.md#occasions-vs-a-dependent-when"],
+    why: "A time hinge on a command waits for its time: with `herom blarl` the order is not done now but once, when the clause comes true, and then it is over. Other time hinges (`halam` *after*, `habam` *before*, …) stay beyond.",
+  },
+] as const;
+
+/** The composing detail row that holds a claim detail, if one does. */
+export function composesDetail(detail: Detail, reading?: Reading): ComposeDetailRow | undefined {
+  return COMPOSES_DETAILS.find((row) => row.kind === detail.kind && row.key === detail.key && (!row.when || row.when(detail, reading)));
 }
