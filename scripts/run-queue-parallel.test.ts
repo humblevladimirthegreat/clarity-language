@@ -38,6 +38,42 @@ function planOf(phases: number, units: number): string {
   return planWith(1).replace(/### Phases[\s\S]*$/, `### Phases\n\n${bullets.join("\n")}\n\n### Units\n\n${unitLines.join("\n\n")}\n`);
 }
 
+/** A plan of `phases` phases whose every unit may edit `paths`. */
+function planEditing(phases: number, paths: string[]): string {
+  return planWith(phases).replace(/^(\*\*U\d+[ab] .*)$/gm, `$1\n**May edit:** ${paths.map((p) => `\`${p}\``).join(", ")}`);
+}
+
+/**
+ * Runs `one` and `two`, each planning one phase that may edit its own paths, with `two`'s planner result given
+ * `result`; `one`'s phase waits until `two` is held. Returns the world and the git calls in order, `<where> <args>`.
+ */
+async function heldRun(paths: Record<"one" | "two", string[]>, result: Record<string, unknown> = {}): Promise<{ w: World; why: string | undefined }> {
+  const w = parallelWorld(["one", "two"]);
+  w.planHook = (launch) => ({ plan: planEditing(1, paths[launch.id as "one" | "two"]), result: launch.id === "two" ? result : {} });
+  const git: string[] = [];
+  w.gitHook = (cwd, args) => {
+    git.push(`${cwd === w.root ? "main" : cwd.slice(w.root.length + 1)} ${args.join(" ")}`);
+    return null;
+  };
+  const release = w.gate("one", "P1");
+  const run = new QueueRun(w.deps, { resume: false }).run();
+  await until(() => w.story("two").held !== undefined);
+  const why = w.story("two").held?.why;
+  assert.equal(w.story("two").held?.by, "one");
+  assert.equal(w.story("two").status, "planned");
+  assert.deepEqual(w.started, ["one:P1"], "two waits for one");
+  release();
+  assert.equal(await run, 0, w.lines.join("\n"));
+  assert.deepEqual(w.merges, ["one", "two"]);
+  assert.equal(w.story("two").held, undefined, "the hold is cleared");
+  const merged = git.indexOf("main merge --no-ff --no-edit -m one: merge run/one run/one");
+  const rebase = git.indexOf("wt/two rebase main");
+  assert.ok(merged >= 0 && rebase > merged, git.join("\n"));
+  const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
+  assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase P1 of 1 starts")), w.lines.join("\n"));
+  return { w, why };
+}
+
 /** A standing epic due a refill, at priority 2 so a world's own stories come first. */
 const STANDING_EPIC = [
   "# opt.md",
@@ -210,5 +246,92 @@ describe("run-queue parallel slots", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.lines.filter((l) => l.includes("up to 8 workers at once")).length, 1, w.lines.join("\n"));
+  });
+
+  it("holds a second plan whose footprint overlaps the first's, and starts it after the first merges and a rebase", async () => {
+    const { w, why } = await heldRun({ one: ["scripts/a.ts", "scripts/shared.ts"], two: ["scripts/shared.ts"] });
+    assert.equal(why, "footprint");
+    assert.ok(w.lines.includes("run-queue: [two] two held for one: scripts/shared.ts"), w.lines.join("\n"));
+    assert.ok(w.agents.some((a) => a.id === "two" && a.role === "planner" && a.prompt.includes("`scripts/shared.ts`")), "two's planner sees one's footprint");
+  });
+
+  it("holds a second plan when both touch one hub", async () => {
+    const { w } = await heldRun({ one: ["docs/grammar/verbs.md"], two: ["docs/grammar/nouns.md"] });
+    assert.ok(w.lines.includes("run-queue: [two] two held for one: docs/grammar/"), w.lines.join("\n"));
+  });
+
+  it("holds a plan whose planner reports overlaps, with no comparison", async () => {
+    const { w, why } = await heldRun({ one: ["scripts/a.ts"], two: ["scripts/b.ts"] }, { overlaps: true, paths: ["scripts/a.ts"] });
+    assert.equal(why, "overlaps");
+    assert.ok(w.lines.includes("run-queue: [two] two held for one: scripts/a.ts"), w.lines.join("\n"));
+  });
+
+  it("pauses the later story at its next phase when both run branches change one file, until the other merges", async () => {
+    const w = parallelWorld(["one", "two"]);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    const releaseOne = w.gate("one", "P1");
+    const releaseTwo = w.gate("two", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    releaseTwo();
+    await until(() => w.story("two").held !== undefined);
+    assert.deepEqual(w.story("two").held, { by: "one", paths: ["scripts/shared.ts"], why: "drift", at: "2026-12-05" });
+    assert.ok(w.lines.includes("run-queue: [two] drift: two and one both change scripts/shared.ts; two waits for one"), w.lines.join("\n"));
+    assert.ok(await pending(run));
+    assert.ok(!w.started.includes("two:P2"), "two pauses before its next phase");
+    releaseOne();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "two"]);
+    assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "one's phases find the overlap already recorded");
+    const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
+    assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase P2 of 2 starts")), w.lines.join("\n"));
+  });
+
+  it("adds the other slot's remaining phases to the plan budget check, and trims where the plan alone would fit", async () => {
+    const w = parallelWorld(["one", "two"]);
+    w.limits = limitsOf({ ceiling: 13 }, { parallel: 2 });
+    const { agent } = w.deps;
+    let go!: () => void;
+    const later = new Promise<void>((resolve) => (go = resolve));
+    w.deps.agent = async (launch) => {
+      if (launch.id === "two" && launch.role === "planner" && !launch.tag) await later;
+      return agent(launch);
+    };
+    const release = w.gate("one", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:P1"));
+    go();
+    await until(() => w.lines.some((l) => l.includes("two plan over budget")));
+    release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 2 phase(s) forecast at 2 points; 7d 10%, ceiling 13%"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan, ceiling 13%); trimming to 1 phase(s)"), w.lines.join("\n"));
+    assert.equal(w.story("two").trimmed, true);
+  });
+
+  it("adds a phase running in the other slot to the phase budget check", async () => {
+    const w = parallelWorld(["one", "two"], { planPhases: 1, small: true });
+    w.limits = limitsOf({ ceiling: 11 }, { parallel: 2 });
+    const release = w.gate("one", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.story("two").stop !== undefined);
+    release();
+    assert.equal(await run, 3);
+    assert.equal(w.story("two").stop!.reason, "phase budget check: the 7-day window is at 10%, plus 1.0 points forecast for one's running phase, and phase P1 is forecast at 1.0 points; ceiling 11%");
+    assert.deepEqual(w.started, ["one:P1"]);
+  });
+
+  it("records a step taken while both slots are busy as shared, and none with one slot", async () => {
+    const w = parallelWorld(["one", "two"]);
+    const releases = [w.gate("one", "P1"), w.gate("two", "P1")];
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    for (const release of releases) release();
+    assert.equal(await run, 0);
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { step: "phase P1", points: 0, shared: true });
+    const alone = world(["alpha"]);
+    alone.usage = [10];
+    assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);
+    assert.ok(alone.story("alpha").spent!.length > 0 && alone.story("alpha").spent!.every((e) => e.shared === undefined));
   });
 });

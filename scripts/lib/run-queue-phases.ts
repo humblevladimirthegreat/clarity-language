@@ -7,13 +7,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { planText, earlierCosts, queueRunSession } from "./run-queue-planning.ts";
+import { planText, earlierCosts, queueRunSession, awaitHold, hold } from "./run-queue-planning.ts";
 import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type StoryRun, planPhases, nextPhase, phaseForecast, PHASE_LIMIT, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath } from "./runner-lock.ts";
+import { overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 import { reloadReason } from "./run-queue-reload.ts";
 
@@ -37,6 +38,8 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     if (capped) await tr.stop(story, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phase.wave}, or replan the phase`);
     // A graceful stop lets a partial phase finish its rest: only a new phase waits.
     if (!partial) await tr.checkStop(story, `phase ${phase.name}`, true);
+    // A story the drift check held waits here for the other story's merge; the rebase below then takes it in.
+    if (!partial) await awaitHold(tr, story, `phase ${phase.name}`);
     partial = false;
     await rebaseBeforePhase(tr, story, cwd, phase.name);
     const before = tr.deps.usage(cwd, `before ${story.id}.md phase ${phase.name}`);
@@ -44,13 +47,18 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     const forecast = phaseForecast(phase.units, story.costs ?? [], earlierCosts(tr, story));
     // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
     const { ceiling } = tr.limits;
-    const over = before.used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : before.used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
-    if (over) await tr.stop(story, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
+    // A phase running in the other slot spends from the same window.
+    const elsewhere = [...tr.running].filter(([id]) => id !== story.id);
+    const used = before.used + elsewhere.reduce((sum, [, f]) => sum + f, 0);
+    const over = used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
+    const also = elsewhere.map(([id, f]) => `, plus ${f.toFixed(1)} points forecast for ${id}'s running phase`).join("");
+    if (over) await tr.stop(story, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
     // The total is the accepted plan's: consolidation drops finished phases from the plan file.
     const total = Math.max(story.phases?.length ?? 0, phases.length);
-    tr.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
+    tr.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
     tr.begin(story, cwd, `phase ${phase.name}`, before);
-    const run = await tr.deps.phase(cwd, story.id, phase.name, story.rest ?? false);
+    tr.running.set(story.id, forecast);
+    const run = await tr.deps.phase(cwd, story.id, phase.name, story.rest ?? false).finally(() => tr.running.delete(story.id));
     queueRunSession(tr, story, run.session);
     story.rest = true;
     const { after } = tr.spend(story);
@@ -65,6 +73,7 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     if (outcome === null) await tr.stop(story, `the report of phase ${phase.name} has no Outcome`);
     if (outcome === "BLOCKED") await tr.blocked(story, cwd, phase.name);
     tr.deps.log(`run-queue: ${story.id} phase ${phase.name} ${outcome}`);
+    driftCheck(tr, story);
     if (outcome === "DONE") addFinished(story, phase.name);
     const now = planText(cwd, story.id);
     const next = now === null ? [] : planPhases(now);
@@ -85,6 +94,29 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     story.phase = following.name;
     tr.save(story);
   }
+}
+
+/**
+ * The drift check (`runner-parallel-slots.md#4-the-drift-check`), after a phase while another slot is busy: the
+ * files each run branch changed since `main`, compared as footprints are. A new overlap holds the story whose slot
+ * started later, which pauses at its next phase boundary (`awaitHold`) until the other merges.
+ */
+function driftCheck(tr: QueueRun, story: StoryRun): void {
+  const other = tr.otherSlot(story);
+  const mine = tr.busy.find((s) => s.story.id === story.id);
+  if (!other || !mine) return;
+  const changed = (id: string): string[] => {
+    const r = tr.deps.git(tr.deps.root, "diff", "--name-only", `main...run/${id}`);
+    return r.ok ? r.out.split("\n").map((f) => f.trim()).filter(Boolean) : [];
+  };
+  const paths = overlapPaths(changed(story.id), changed(other.story.id));
+  // Slots started at the same moment count in their order in `busy`, the order they started.
+  const gap = other.started.getTime() - mine.started.getTime() || tr.busy.indexOf(other) - tr.busy.indexOf(mine);
+  const [first, later] = gap < 0 ? [other, mine] : [mine, other];
+  const known = later.story.held?.by === first.story.id ? later.story.held.paths : [];
+  if (!paths.some((p) => !known.includes(p))) return;
+  hold(tr, later.story, first.story.id, [...new Set([...known, ...paths])].sort(), "drift");
+  tr.deps.log(`run-queue: drift: ${story.id} and ${other.story.id} both change ${paths.join(", ")}; ${later.story.id} waits for ${first.story.id}`);
 }
 
 /** Adds `name` to the phases `story` has finished, once. */
@@ -146,6 +178,8 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(story.id);
   const branch = `run/${story.id}`;
+  // A story the drift check held after its last phase waits for the other story's merge; the rebase below takes it in.
+  await awaitHold(tr, story, "the merge");
   // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
   if (story.spec.kind === REFILL_KIND) await audit(tr, story, cwd);
   const retroExit = await retro(tr, story, cwd);

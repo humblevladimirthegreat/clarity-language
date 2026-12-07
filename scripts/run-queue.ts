@@ -183,7 +183,8 @@ class NoPlansLeft extends Error {}
 class Halted extends Error {}
 
 /** A story under way: its run, and its `advance` settling to whether it merged or the error that ended it. */
-export type Slot = { story: StoryRun; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
+/** A story under way in a slot: `started` is when its slot took it up, for the drift check's later story. */
+export type Slot = { story: StoryRun; started: Date; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
 
 /** The child's exit code that asks the launcher to start the runner again, on the code as it now stands. */
 export const RELOAD_EXIT = 75;
@@ -219,7 +220,9 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { story: StoryRun; cwd: string; step: string; since: Date; before: Reading | null }>();
+  readonly open = new Map<string, { story: StoryRun; cwd: string; step: string; since: Date; before: Reading | null; shared: boolean }>();
+  /** The forecast, in points, of each story's phase while it runs, by story id: the other slot's phase budget check adds it. */
+  readonly running = new Map<string, number>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with two slots. */
   readonly slot = new AsyncLocalStorage<string>();
   /** The one lock every write in the main checkout takes (`onMain`), so two slots never write there at once. */
@@ -460,7 +463,7 @@ export class QueueRun {
 
   /** Starts `story`'s `advance` in a new slot, its log lines prefixed with its id (`slotLine`). */
   start(story: StoryRun, resumed: boolean, unblocked: boolean): void {
-    const slot: Slot = { story, done: undefined as unknown as Slot["done"] };
+    const slot: Slot = { story, started: this.deps.now(), done: undefined as unknown as Slot["done"] };
     // In the list before any of its code runs, so its own first steps see it under way.
     this.busy.push(slot);
     this.deps.stories(this.busy.map((s) => s.story.id));
@@ -586,13 +589,18 @@ export class QueueRun {
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
   begin(story: StoryRun, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
-    this.open.set(story.id, { story, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${story.id}.md ${step}`) : before });
+    this.open.set(story.id, { story, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${story.id}.md ${step}`) : before, shared: !!this.otherSlot(story) });
+  }
+
+  /** The slot busy with a story other than `story`, the first to start; undefined when none is. */
+  otherSlot(story: StoryRun): Slot | undefined {
+    return this.busy.find((s) => s.story.id !== story.id);
   }
 
   /**
    * Ends the story's step being measured: takes the `after` reading, records the step's points in `story.spent` (null
-   * when a reading failed or the window reset in between) and logs them with the step's wall-clock time. The caller's
-   * next save writes them.
+   * when a reading failed or the window reset in between) and logs them with the step's wall-clock time. A step during
+   * which another slot was busy, at its begin or now, is marked `shared`. The caller's next save writes them.
    */
   spend(story: StoryRun): { after: Reading | null; points: number | null } {
     const o = this.open.get(story.id);
@@ -600,7 +608,7 @@ export class QueueRun {
     this.open.delete(story.id);
     const after = this.deps.usage(o.cwd, `after ${o.story.id}.md ${o.step}`);
     const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
-    (o.story.spent ??= []).push({ step: o.step, points: used });
+    (o.story.spent ??= []).push({ step: o.step, points: used, ...(o.shared || this.otherSlot(o.story) ? { shared: true as const } : {}) });
     const took = duration(this.deps.now().getTime() - o.since.getTime());
     if (used !== null) this.deps.log(`run-queue: ${o.story.id} ${o.step} used ${points(used)} points in ${took}; 7d ${after!.used}%`);
     else this.deps.log(`run-queue: ${o.story.id} ${o.step} took ${took}, usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);

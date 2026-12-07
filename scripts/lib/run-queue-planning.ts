@@ -11,13 +11,18 @@ import { parseStoryText, writeStory, readStory, loadBacklog, readiness } from ".
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan-paths.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
-import { type PlanAsk, plannerPrompt } from "./run-queue-prompts.ts";
+import { rebaseOntoMain } from "./run-queue-phases.ts";
+import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
+import { footprint, overlapPaths } from "./run-queue-slots.ts";
 import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
-import { type Carryover, type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck } from "./run-queue-state.ts";
+import { type Carryover, type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { overCap } from "./unit-cap.ts";
 
-/** `small`: the planner judged the whole ticket one phase of units that need no order between them. */
-type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; small?: boolean; blocking?: string };
+/**
+ * `small`: the planner judged the whole ticket one phase of units that need no order between them. `overlaps`: the
+ * story cannot keep off the other slot's footprint, on `paths` (`runner-parallel-slots.md#3-the-footprint-check`).
+ */
+type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; small?: boolean; blocking?: string; overlaps?: boolean; paths?: string[] };
 
 /** The plan's text in a worktree, ready or active; null once it was deleted. */
 export function planText(cwd: string, id: string): string | null {
@@ -26,7 +31,7 @@ export function planText(cwd: string, id: string): string | null {
 }
 
 /** One planner launch; `resume` goes on with the planner session that wrote the plan (a revision). */
-function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd: string, tag?: string, resume?: string): Promise<AgentRun> {
+function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd: string, tag?: string, resume?: string, other?: PlannerPromptArgs["other"]): Promise<AgentRun> {
   const s = tr.settings;
   const prompt = plannerPrompt({
     story: story.spec,
@@ -36,6 +41,7 @@ function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd
     ask,
     cwd,
     result: resultPath(cwd, { id: story.id, role: "planner", tag }),
+    other,
   });
   return tr.deps.agent({ role: "planner", id: story.id, tag, model, effort: s.planner.effort, prompt, cwd, ...(resume ? { resume } : {}) });
 }
@@ -55,7 +61,8 @@ function queueRunPlanned(tr: QueueRun, run: AgentRun, cwd: string, id: string): 
   const r = run.result as PlannerResult | null;
   if (!r || (r.outcome !== "planned" && r.outcome !== "blocked")) return null;
   if (r.outcome === "planned" && planText(cwd, id) === null) return null;
-  return r;
+  const paths = Array.isArray(r.paths) ? r.paths.filter((p): p is string => typeof p === "string") : undefined;
+  return { ...r, overlaps: r.overlaps === true ? true : undefined, paths };
 }
 
 /** Plans the story: the planner, then the plan check with one revision, then the carryover story. */
@@ -77,7 +84,7 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
   const budget = plannerBudget(reading.used, tr.limits);
   tr.deps.log(`run-queue: ${story.id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s) of at most ${tr.deps.unitCap} unit(s)`);
   const ask: PlanAsk = { mode: "plan", ...budget };
-  const run = await planner(tr, story, ask, tr.settings.planner.model, cwd);
+  const run = await planner(tr, story, ask, tr.settings.planner.model, cwd, undefined, undefined, otherPlan(tr, story));
   queueRunSession(tr, story, run.session);
   const planned = queueRunPlanned(tr, run, cwd, story.id);
   if (!planned) return tr.stop(story, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
@@ -86,9 +93,67 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
     await tr.stop(story, `blocking decision before the first phase, in the Open decisions of \`${where}\` on main: ${planned.blocking ?? "see the planner's log"}`, true);
   }
   const result = await queueRunChecked(tr, story, cwd, ask, planned, run.session);
-  // Before `accept`, whose status commit then carries what planning used.
+  // Before `accept`, whose status commit then carries what planning used, and the hold.
   tr.spend(story);
+  holdOnFootprint(tr, story, cwd, result);
   await accept(tr, story, cwd, result);
+}
+
+/** The story in a slot that started before `story`'s, whose plan this one keeps off; undefined when none did. */
+function earlierSlot(tr: QueueRun, story: StoryRun): StoryRun | undefined {
+  const i = tr.busy.findIndex((s) => s.story.id === story.id);
+  return tr.busy.slice(0, Math.max(0, i)).find((s) => s.story.id !== story.id)?.story;
+}
+
+/** The plan under way in the other slot, for the planner's prompt; null when no other slot is busy or its plan is not written yet. */
+function otherPlan(tr: QueueRun, story: StoryRun): PlannerPromptArgs["other"] {
+  const other = earlierSlot(tr, story);
+  if (!other) return null;
+  const cwd = tr.deps.worktree(other.id);
+  const file = planFile(cwd, other.id);
+  return file === null ? null : { id: other.id, plan: file, footprint: footprint(readFileSync(file, "utf8")) };
+}
+
+/**
+ * The footprint check (`runner-parallel-slots.md#3-the-footprint-check`): when another slot is busy and this checked
+ * plan's footprint overlaps the plan under way there, or the planner reported `overlaps`, the story is held for it.
+ */
+function holdOnFootprint(tr: QueueRun, story: StoryRun, cwd: string, result: PlannerResult): void {
+  const other = earlierSlot(tr, story);
+  if (!other) return;
+  const paths = result.overlaps ? (result.paths ?? []) : overlapPaths(footprint(planText(cwd, story.id) ?? ""), footprint(planText(tr.deps.worktree(other.id), other.id) ?? ""));
+  if (!result.overlaps && !paths.length) return;
+  hold(tr, story, other.id, paths, result.overlaps ? "overlaps" : "footprint");
+}
+
+/** Holds `story` for story `by`, on `paths`, and saves it. */
+export function hold(tr: QueueRun, story: StoryRun, by: string, paths: string[], why: NonNullable<StoryRun["held"]>["why"]): void {
+  story.held = { by, paths, why, at: tr.deps.now().toISOString().slice(0, 10) };
+  tr.save(story);
+  if (why !== "drift") tr.deps.log(`run-queue: ${story.id} held for ${by}: ${paths.join(", ") || "the planner named no path"}`);
+}
+
+/**
+ * A held story's wait (`runner-parallel-slots.md#3-the-footprint-check`): while story `by` is under way in a slot,
+ * until that slot ends (a merge, or a stop, after which the next check ends this slot too); at once when `by` is not
+ * in a slot (done, or not taken up in this process). Clears the hold and returns true when there was one.
+ */
+export async function awaitHold(tr: QueueRun, story: StoryRun, next: string): Promise<boolean> {
+  const held = story.held;
+  if (!held) return false;
+  // Stories taken up together on --resume start in one synchronous `fill`: by the next turn, `by` is in its slot.
+  await Promise.resolve();
+  const slot = tr.busy.find((s) => s.story.id === held.by);
+  // Two stories held for each other would wait forever: the one that gets here goes on.
+  if (slot && slot.story.held?.by !== story.id) {
+    tr.deps.log(`run-queue: ${story.id} waits for ${held.by} to merge before ${next}`);
+    await slot.done;
+  }
+  await tr.checkStop(story, next);
+  delete story.held;
+  tr.save(story);
+  tr.deps.log(`run-queue: ${story.id} no longer held for ${held.by}; going on with ${next}`);
+  return true;
 }
 
 /**
@@ -206,7 +271,7 @@ async function queueRunChecked(tr: QueueRun, story: StoryRun, cwd: string, ask: 
     queueRunSession(tr, story, run.session);
     const r = queueRunPlanned(tr, run, cwd, story.id);
     if (!r || r.outcome !== "planned") return tr.stop(story, `the planner's revision failed (log ${run.log})`);
-    result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover, small: r.small === undefined ? result.small : r.small };
+    result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover, small: r.small === undefined ? result.small : r.small, overlaps: r.overlaps ?? result.overlaps, paths: r.paths ?? result.paths };
   }
 }
 
@@ -252,13 +317,14 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
       tr.deps.git(cwd, "rebase", "--abort");
       await tr.stop(story, "main moved while the runner was stopped, and the plan does not rebase onto it cleanly");
     }
-    const before = tr.deps.usage(cwd, `before ${story.id}.md plan check`);
-    tr.begin(story, cwd, "plan check", before);
-    const budget = plannerBudget(before?.used ?? 0, tr.limits);
-    // The planner's session read the tree before main moved, so a revision here starts a fresh one.
-    const r = await queueRunChecked(tr, story, cwd, { mode: "plan", ...budget }, { outcome: "planned", small: story.small }, "");
+    await recheck(tr, story, cwd);
+  }
+  // A held plan waits for the story it overlaps to merge, then takes main's changes in and passes the plan check again.
+  if (await awaitHold(tr, story, "the plan budget check")) {
+    await rebaseOntoMain(tr, story, cwd, "rebase after the hold");
     tr.spend(story);
-    await accept(tr, story, cwd, r);
+    tr.save(story);
+    await recheck(tr, story, cwd);
   }
   // A small story's one phase starts at once: the phase budget check before it is the only window check it gets.
   if (story.small) {
@@ -270,12 +336,16 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
     const reading = tr.deps.usage(cwd, `before ${story.id}.md run`);
     if (!reading) return tr.stop(story, "the usage reading failed before the run");
     const phases = story.phases ?? [];
-    const g = planBudgetCheck(reading.used, phases.length, tr.limits);
+    // The plan under way in the other slot will spend its remaining phases in the same window.
+    const other = tr.otherSlot(story)?.story;
+    const left = other ? (other.phases ?? []).filter((p) => !(other.finished ?? []).includes(p)).length * tr.limits.phasePrice : 0;
+    const also = left ? ` plus ${points(left)} points left in ${other!.id}'s plan` : "";
+    const g = planBudgetCheck(reading.used + left, phases.length, tr.limits);
     if (g.fits) {
-      tr.deps.log(`run-queue: ${story.id} plan budget ok: ${phases.length} phase(s) forecast at ${g.forecast} points; 7d ${reading.used}%, ceiling ${tr.limits.ceiling}%`);
+      tr.deps.log(`run-queue: ${story.id} plan budget ok: ${phases.length} phase(s) forecast at ${g.forecast} points; 7d ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`);
       break;
     }
-    const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%, ceiling ${tr.limits.ceiling}%`;
+    const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`;
     if (g.room < 1 || story.trimmed) await tr.stop(story, `window: ${why}. The plan is kept; resume after the window frees up`);
     story.trimmed = true;
     tr.save(story);
@@ -290,6 +360,17 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
     await accept(tr, story, cwd, checked);
   }
   await tr.setStatus(story, "running", "running");
+}
+
+/** The plan check again, after main moved under a planned story. */
+async function recheck(tr: QueueRun, story: StoryRun, cwd: string): Promise<void> {
+  const before = tr.deps.usage(cwd, `before ${story.id}.md plan check`);
+  tr.begin(story, cwd, "plan check", before);
+  const budget = plannerBudget(before?.used ?? 0, tr.limits);
+  // The planner's session read the tree before main moved, so a revision here starts a fresh one.
+  const r = await queueRunChecked(tr, story, cwd, { mode: "plan", ...budget }, { outcome: "planned", small: story.small }, "");
+  tr.spend(story);
+  await accept(tr, story, cwd, r);
 }
 
 export function earlierCosts(tr: QueueRun, story: StoryRun) {

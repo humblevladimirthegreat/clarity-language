@@ -85,6 +85,8 @@ export type World = {
   checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
   /** How often the plan check ran. */
   checks: number;
+  /** Answers a planner launch with its own plan text and fields added to its result, before the default plan; null to fall through. */
+  planHook: ((launch: AgentLaunch) => { plan?: string; result?: Record<string, unknown> } | null) | null;
   lines: string[];
   /** Story `id`'s file and its state file, as one object. */
   story(id: string): Story & StoryState;
@@ -136,6 +138,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     storiesMarks: [],
     checkHook: null,
     checks: 0,
+    planHook: null,
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
@@ -163,10 +166,11 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       if (launch.role === "planner") {
         mkdirSync(dirname(plan(launch.cwd, launch.id)), { recursive: true });
         const n = launch.prompt.includes("Trim your plan") ? 1 : (opts.planPhases ?? 2);
-        writeFileSync(plan(launch.cwd, launch.id), planWith(n));
+        const hooked = w.planHook?.(launch);
+        writeFileSync(plan(launch.cwd, launch.id), hooked?.plan ?? planWith(n));
         // Only the first story hands back a carryover story, so a test backlog ends.
         const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
-        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}) };
+        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}), ...hooked?.result };
       }
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
