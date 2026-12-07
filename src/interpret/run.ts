@@ -17,8 +17,8 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ask, type Match } from "./ask.js";
-import { evaluate, conditionHinges, joinMembers, joinReadings, type StepResult } from "./evaluate.js";
-import { blankSites, composes, passThrough, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
+import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type Referred, type StepResult } from "./evaluate.js";
+import { blankSites, composes, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
 import { appendTurn, emptyLog, readQuestion } from "./log.js";
 import { allReadings } from "./read.js";
 import { plain } from "./standing.js";
@@ -160,14 +160,17 @@ const isTimeHinge = (d: Detail): boolean => d.key === "overlay:clause_hinge:*:wh
 /**
  * What puts a command (or one member of its clause join) beyond the loop: a frame on neither `PASS_THROUGH` nor
  * `COMPOSES` (and on a prohibition, any `COMPOSES` frame), a time hinge, a clause join the walk does not run (and any
- * on a prohibition), a verb that is not a root, no handler, or roles with no `refer`. A joined command's verb, handler
- * and refer checks run on each member.
+ * on a prohibition), a verb that is not a root, no handler, roles with no `refer`, or an and-list in a role of a verb
+ * with `-x` (acting together, which the walk does not run once per item). A joined command's verb, handler and refer
+ * checks run on each member; a `xun` member's denied act runs as a prohibition, so only its own denial composes.
  */
 function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>): BeyondPart[] {
   const out: BeyondPart[] = [];
   const frames = commandFrames(reading);
+  const denied = thenNotVerb(reading) !== undefined;
   for (const frame of frames) {
-    if (passThrough(frame, frames) || (force === "command" && composes(frame, frames, reading))) continue;
+    const row = force === "command" ? composes(frame, frames, reading) : undefined;
+    if (passThrough(frame, frames) || (row && (!denied || row.family === "polarity"))) continue;
     out.push({ kind: "frame", reading: reading.id, name: `${frame.family}:${frame.key}`, frame });
   }
   for (const d of reading.claim.details.filter(isTimeHinge)) out.push({ kind: "detail", reading: reading.id, name: `${d.kind}:${d.key}` });
@@ -184,8 +187,12 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>): Beyond
     return out;
   }
   const verb = reading.claim.verb;
-  if (!verb || verb.kind !== "thing") out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
-  else if (!host.handler?.(verb.root)) out.push({ kind: "handler", reading: reading.id, name: verb.root });
+  const root = stepVerb(reading)?.root;
+  if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
+  else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
+  if (verb?.kind === "thing" && verb.values?.plural === "x") {
+    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.role}` });
+  }
   if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;
 }
@@ -234,10 +241,17 @@ function groundedConditions<E>(read: readonly Reading[]): { ids: Set<ReadingId>;
  * player's line: *which one?* is a short reply to it, so it is checked after that line (fill-ask-jobs.md#short-replies).
  * A verb with no handler found here is beyond, before any step runs.
  */
-async function command<E>(reading: Reading, force: Force, text: string, session: Session<E>, turn: readonly Reading[]): Promise<ReadingResult | BeyondPart[]> {
+async function command<E>(
+  reading: Reading,
+  force: Force,
+  text: string,
+  session: Session<E>,
+  turn: readonly Reading[],
+  referred: Referred,
+): Promise<ReadingResult | BeyondPart[]> {
   const late = commandBeyond(reading, force, session.host).filter((p) => p.kind === "verb" || p.kind === "handler");
   if (late.length) return late;
-  const done = await evaluate(reading, session, { turn, text });
+  const done = await evaluate(reading, session, { turn, text, referred });
   return {
     reading,
     force,
@@ -377,12 +391,14 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   }
 
   const late: BeyondPart[] = [];
+  // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
+  const referred: Referred = new Map();
   for (const [i, reading] of readings.entries()) {
     const force = forceOf(reading)!;
     if (force === "statement" || force === "said") continue;
     if (force === "question") results[i] = await question(reading, text, session);
     else {
-      const out = await command(reading, force, text, session, readings);
+      const out = await command(reading, force, text, session, readings, referred);
       if (Array.isArray(out)) late.push(...out);
       else results[i] = out;
     }

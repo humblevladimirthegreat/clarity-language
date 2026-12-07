@@ -145,7 +145,7 @@ describe("evaluate: clause joins (clause-sequence.md)", () => {
 });
 
 describe("plan: the dry run calls only refer", () => {
-  const kinds = (n: PlanNode<string>): unknown => (n.kind === "step" ? n.verb !== "" : n.kind === "condition" ? ["if", kinds(n.yes), n.no] : [n.join, n.members.map(kinds)]);
+  const kinds = (n: PlanNode<string>): unknown => (n.kind === "step" ? n.verb !== "" : n.kind === "condition" ? ["if", kinds(n.yes), n.no] : n.kind === "join" ? [n.join, n.members.map(kinds)] : ["each", n.members.map(kinds)]);
   const CASES: [string, unknown][] = [
     [IF_SITS, ["if", true, null]],
     ["yol vowurol xan vehohel xan varal.", ["xan", [true, true, true]]],
@@ -169,5 +169,158 @@ describe("plan: the dry run calls only refer", () => {
     const node = plan(read[0]!, createSession(t.host, tables));
     assert.equal(node.kind, "step");
     assert.deepEqual(node.kind === "step" && node.roles.z, { kind: "one", entity: CLOSED.lion });
+  });
+});
+
+describe("evaluate: every, and-lists, other joins, pointing back (bounded-evaluator E2)", () => {
+  type Call = { root: string; prohibition: boolean; roles: Record<string, string> };
+  /** A world of boxes (`gubogal`), a door (`dohel`) and the house cast; `fresh` gives a new box on each `refer` of a lone box. */
+  function world(boxes: string[], opts: { refuse?: number[]; fresh?: boolean; overrides?: Partial<Host> } = {}) {
+    const calls: Call[] = [];
+    let refers = 0;
+    const refer = (term: Term): Referent<string> => {
+      const end = throughAntecedent(term);
+      if (end.kind === "list") {
+        const kind = end.sharedDetails?.find((d) => d.values.role === "kind")?.values.root;
+        if (kind === "uboga") return boxes.length === 1 ? { kind: "one", entity: boxes[0]! } : boxes.length ? { kind: "several", entities: boxes } : { kind: "none" };
+        return { kind: "none" };
+      }
+      if (end.kind !== "thing") return { kind: "none" };
+      refers++;
+      if (end.root === "uboga") return { kind: "one", entity: opts.fresh ? `box-new-${refers}` : "box2" };
+      if (end.root === "ohe") return { kind: "one", entity: "door" };
+      return PEOPLE.has(end.root) ? { kind: "one", entity: end.root } : { kind: "none" };
+    };
+    const host: Host = {
+      refer,
+      handler: (root) => (a) => {
+        calls.push({ root, prohibition: a.prohibition, roles: a.roles as Record<string, string> });
+        return opts.refuse?.includes(calls.length) ? { ok: false, reason: "no" } : { ok: true };
+      },
+      told: () => [],
+      ...opts.overrides,
+    };
+    return { host, calls, refers: () => refers };
+  }
+  const go = async (host: Host, ...texts: string[]) => {
+    const session = createSession(host, tables);
+    let r;
+    for (const text of texts) r = await run(text, session);
+    return r!;
+  };
+  const why = (r: { beyond: { name: string }[] }) => r.beyond.map((p) => p.name).join(", ");
+  const EVERY_BOX = "yol vohel dual gubogal.";
+
+  it("every over three: once per member, in the set's order", async () => {
+    const w = world(["box1", "box2", "box3"]);
+    const r = await go(w.host, EVERY_BOX);
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box1", "box2", "box3"]);
+    assert.deepEqual(r.steps.map((s) => s.path), ["e0", "e1", "e2"]);
+  });
+
+  it("every over none: ok, nothing done", async () => {
+    const w = world([]);
+    const r = await go(w.host, EVERY_BOX);
+    assert.equal(r.outcome, "ok", why(r));
+    assert.equal(w.calls.length, 0);
+  });
+
+  it("every with a leftover: the leftover, referred the same way, is left out", async () => {
+    const w = world(["box1", "box2", "box3"]);
+    const r = await go(w.host, "yol vohel dubogal dual gubogal.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box1", "box3"]);
+  });
+
+  it("every with a member refused mid-way: the rest do not run", async () => {
+    const w = world(["box1", "box2", "box3"], { refuse: [2] });
+    const r = await go(w.host, EVERY_BOX);
+    assert.equal(r.outcome, "refused");
+    assert.equal(w.calls.length, 2);
+    assert.deepEqual(r.steps.map((s) => s.outcome), ["ok", "refused"]);
+  });
+
+  it("open a box, then pay it: the resume takes the box the first step referred, and refer is not asked again", async () => {
+    const w = world([], { fresh: true });
+    const r = await go(w.host, "yol vohel dubogal xan varal dubogar.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box-new-1", "box-new-1"]);
+    assert.equal(w.refers(), 1);
+  });
+
+  it("a bound tag names each member in turn", async () => {
+    const w = world(["box1", "box2"]);
+    const r = await go(w.host, "yol vohel dual gubogal dwal bwar.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => [c.roles.d, c.roles.b]), [["box1", "box1"], ["box2", "box2"]]);
+  });
+
+  it("a bound tag in a condition the binder covers: the condition is asked per member", async () => {
+    const holds: Host["holds"] = (_claim, bound) => [{ holds: bound.d?.kind === "one" && bound.d.entity === "box2", source: "seat" }];
+    const w = world(["box1", "box2", "box3"], { overrides: { holds } });
+    const r = await go(w.host, "yol varal dual gubogal dwal thohem blarl dwar vehohel.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box2"]);
+    assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
+  });
+
+  it("xam: each member in text order", async () => {
+    const w = world([]);
+    const r = await go(w.host, "yol vowurol xam varal.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(r.steps.map((s) => [s.path, s.prohibition]), [["m0", false], ["m1", false]]);
+  });
+
+  it("xun: the later member is a prohibition step", async () => {
+    const w = world([]);
+    const r = await go(w.host, "yol vowurol xun varal.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.prohibition), [false, true]);
+    assert.equal(r.steps[1]!.verb, w.calls[1]!.root);
+  });
+
+  it("xel: a refused first member moves on to the next", async () => {
+    const w = world([], { refuse: [1] });
+    const r = await go(w.host, "yol vowurol xel varal.");
+    assert.equal(r.outcome, "ok");
+    assert.deepEqual(r.steps.map((s) => [s.path, s.outcome]), [["m0", "refused"], ["m1", "ok"]]);
+  });
+
+  it("xel: a can't-say condition moves on to the next", async () => {
+    const w = world([], { overrides: { verdict: () => ({ kind: "unknown", because: [] }) } });
+    const r = await go(w.host, "yol vowurol thohem blarl xel varal. zalazun vehohel.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(r.steps.map((s) => s.path), ["m1"]);
+  });
+
+  it("an and-list in one role: once per item, in text order", async () => {
+    const w = world([]);
+    const r = await go(w.host, "yol vohel dohel dubogal dal.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.roles.d), ["door", "box2"]);
+  });
+
+  it("an and-list with the verb's -x (acting together) is beyond, the verb named", async () => {
+    const w = world([]);
+    const r = await go(w.host, "yol vohelx dohel dubogal dal.");
+    assert.equal(r.outcome, "beyond");
+    assert.deepEqual(r.beyond.map((p) => p.kind), ["verb"]);
+    assert.match(r.beyond[0]!.name, /-x with the and-list in d/);
+    assert.equal(w.calls.length, 0);
+  });
+
+  it("plan lists one call per member, with no handler call", () => {
+    const w = world(["box1", "box2", "box3"]);
+    const read = readQuestion(emptyLog(), EVERY_BOX, tables);
+    const node = plan(read[0]!, createSession(w.host, tables));
+    assert.equal(node.kind, "each");
+    if (node.kind !== "each") return;
+    assert.deepEqual(node.members.map((m) => (m.kind === "step" ? [m.path, m.roles.d] : m.kind)), [
+      ["e0", { kind: "one", entity: "box1" }],
+      ["e1", { kind: "one", entity: "box2" }],
+      ["e2", { kind: "one", entity: "box3" }],
+    ]);
+    assert.equal(w.calls.length, 0);
   });
 });

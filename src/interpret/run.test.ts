@@ -375,7 +375,8 @@ describe("run: a framed command fails closed", () => {
   const FRAMED: [string, string][] = [
     // A prohibition under a condition stays beyond (bounded-evaluator: non-goals); a command under one runs (evaluate.test.ts).
     ["hinge", "y-prohibition | v-sit | [th-if | bl-that-clause] | z-Abodun | v-departure"],
-    ["binder", "y-command | [z-everything | g-cat] | v-sleep"],
+    // A universal with a kind now runs once per member (evaluate.ts); an -r join stays beyond.
+    ["binder", "y-command | v-open | d-something"],
     ["holder", "y-command | z-Alazun | v-walk | th-REPORTED-Azozon"],
   ];
   for (const [family, gloss] of FRAMED) {
@@ -439,10 +440,9 @@ describe("run: a first-mention noun on a command (joins.md#new-member-in-a-comma
   });
 
   const STILL_BEYOND: [string, string][] = [
-    ["a universal", "y-command | v-open | [d-everything | g-box]"],
+    // A universal and an and-list now run once per member (evaluate.test.ts).
     ["an -r join", "y-command | v-open | d-something"],
     ["a numbered noun", "y-command | v-open | [d-door-x | g-three]"],
-    ["an and-list", "y-command | v-open | [d-door | d-box | d-and]"],
     ["two first-mention nouns", "y-command | b-cat | v-pay | d-box"],
   ];
   for (const [what, gloss] of STILL_BEYOND) {
@@ -515,7 +515,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["residue", "y-command | h-always | v-walk | h-FORMER"],
     ["notional", "y-command | th-NOTIONAL | v-walk"],
     ["occasion", "y-command | h-always | v-walk"],
-    ["binder", "y-command | [b-everything | g-cat] | v-pay"],
+    ["binder", "y-command | b-cat | v-pay | d-box"],
     ["bar", "y-command | [z-listener | th-plan-itinerary | z-rank/more | b-later] | v-departure"],
     ["quote", "y-command | d-CITE[flaw]# | v-tell"],
   ];

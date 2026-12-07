@@ -261,6 +261,38 @@ export function conditionOf(frame: Frame, reading: Reading | undefined, turn: re
   return { grounds: link.to, ...(next ? { reading: next } : {}) };
 }
 
+type ListTerm = Extract<Term, { kind: "list" }>;
+
+/** A closed *every K*: a `zual` join (series `ua`, ending `l`) with a kind shared after it (joins.md#everything-ua); its items are the leftovers. */
+export function isEvery(term: Term | undefined): term is ListTerm {
+  return term?.kind === "list" && term.values.series === "ua" && term.values.ending === "l" && (term.sharedDetails ?? []).some((d) => d.values.role === "kind");
+}
+
+/**
+ * An and-list of one or more items under one `a` join (joins.md#and-lists-a), each item a noun with no number on it or
+ * a pronoun: not a nested list, a clause, a blank or a quote.
+ */
+export function isAndList(term: Term | undefined): term is ListTerm {
+  if (term?.kind !== "list" || term.values.series !== "a" || term.parts.length !== 1 || !term.members.length) return false;
+  return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
+}
+
+/** Whether a term fills one of the claim's roles (the same object). */
+const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolean =>
+  !!reading && !!term && Object.values(reading.claim.roles).includes(term);
+
+/**
+ * The later member of a `xun` join (*and then not*, joins.md#clause-joins): the reader gives it a verb that is a `u`
+ * list of one verb with no join word, and a wordless `joinSeries:u` frame on that list. The verb it denies, or undefined.
+ */
+export function thenNotVerb(reading: Reading | undefined): Extract<Term, { kind: "thing" }> | undefined {
+  const verb = reading?.claim.verb;
+  if (verb?.kind !== "list" || verb.join || verb.values.series !== "u" || verb.members.length !== 1) return undefined;
+  if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:u" && !f.words.length)) return undefined;
+  const denied = verb.members[0]!;
+  return denied.kind === "thing" ? denied : undefined;
+}
+
 /**
  * A frame a command may carry and still run, because the evaluator runs what it does (src/interpret/evaluate.ts): the
  * row's grammar section says what the command means when run. A const, like {@link PASS_THROUGH}: no host widens it.
@@ -273,6 +305,28 @@ export const COMPOSES: readonly PassThroughRow[] = [
     when: (frame, _all, reading) => CONDITION_HINGES.has(hingeGloss(frame) ?? "") && conditionOf(frame, reading) !== undefined,
     anchors: ["causation.md#if", "causation.md#only-if"],
     why: "A command under *if* or *only if* with a `blarl` condition asks for the act when the condition holds: the condition is asked as a yes / no question, and the act runs only on *yes*. A hosted noun (`[th-if | bl-rain]`) gives no claim to ask and stays beyond.",
+  },
+  {
+    family: "binder",
+    key: "joinSeries:ua",
+    when: (frame, _all, reading) => isEvery(frame.hosted) && fillsRole(reading, frame.hosted),
+    anchors: ["joins.md#everything-ua"],
+    why: "`zual` with a kind after it is every member of that kind but the items listed before it; a command with it asks for the act on each of them. With no kind (*everything but*), or reaching on into a later clause, it stays beyond.",
+  },
+  {
+    family: "binder",
+    key: "slot:newMember",
+    when: (frame, _all, reading) => isAndList(frame.hosted) && fillsRole(reading, frame.hosted),
+    anchors: ["joins.md#and-lists-a"],
+    why: "An and-list fills one role with every item; a command with it asks for the act on each item. The reader marks acting together only by the verb's `-x`, which keeps the command beyond.",
+  },
+  {
+    family: "polarity",
+    key: "joinSeries:u",
+    when: (frame, _all, reading) =>
+      !frame.words.length && reading?.claim.verb?.kind === "list" && (reading.claim.verb.frames ?? []).includes(frame) && thenNotVerb(reading) !== undefined,
+    anchors: ["joins.md#clause-joins", "clause-sequence.md#clause-sequence"],
+    why: "`xun` joins two clauses as *and then not*: the later clause is the act denied, as with `vul`, so a command asks the listener to keep from it.",
   },
 ] as const;
 
