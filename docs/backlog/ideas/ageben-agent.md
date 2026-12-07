@@ -1,6 +1,6 @@
 # An agent with no language model: high-level tasks from an Ageben prompt
 
-**Status:** IDEA, 2026-11-15.  
+**Status:** IDEA, 2026-11-15. Decided 2026-12-02 in `shared-interpretation.md` (user, its decision 4): a tool's description uses the statement kinds where they fit and a convention for the rest; shipped as the reader `readActions` in `src/interpret/actions.ts`, piloted on the wizard's handlers in [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt).  
 **Related:** the interpreter's reader, log, matcher, host and loop ([interpreter.md](../../meta/interpreter.md), `src/interpret/`, made by `ageben-interpreter.md`); the solver (`clingo-solver.md`); the parts it composes (`various-interpreter-applications.md`); `agent-tool-permissions.md`; `wizard-adventure.md` and the wizard engine ([wizard-game.md](../../meta/wizard-game.md)).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
@@ -44,7 +44,7 @@ A belief, goal and plan agent in which every internal state is a reading. It can
 
 **Three parts are new:**
 
-- **Tool catalogue in Ageben.** Each tool is a few sentences: a condition hinge for when it can run, a cause for what it brings about, an ability claim for who may call it. The solver's translation table turns them into action rules, so adding a tool is writing a paragraph.
+- **Tool catalogue in Ageben.** Each tool is an action description, the same descriptions a `generic-ui.md` manifest holds: a call shape, an only-if hinge for what it needs, CAUSE for what it gives, a fill question for what it yields. `readActions` reads them into records (the verb root, the kind each role takes, and each part a reading), and the solver's translation table turns the records into action rules, so adding a tool is writing a paragraph. Who may call it is a say word, not part of the description: `sayStands` checks it, as in `agent-tool-permissions.md`.
 - **Method library.** How a high-level task breaks down, in Ageben: *to host a dinner: invite, shop, cook*. This is where high-level ability comes from. Methods are written by hand, stored from a successful run with its constants turned into roles, or taught when the agent asks *how?* and files the answer.
 - **Executor loop.** Steps 5 and 6. The nearest existing shape is the conversation tutor's host and loop.
 
