@@ -33,11 +33,6 @@ export function isPlaceRootShape(root: string): boolean {
   return /[^aeou]{2}/.test(root) || (root.length >= 7 && root.at(-2) === "n");
 }
 
-/** A published root of either shape: ordinary V(CV)+ or a place-name root. */
-export function isAnyRootShape(root: string): boolean {
-  return isAgebenRootShape(root) || isPlaceRootShape(root);
-}
-
 /**
  * Whether `root` is a legal ordinary content root: V(CV)+ using the phonology letter inventory.
  */

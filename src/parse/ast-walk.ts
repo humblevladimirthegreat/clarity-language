@@ -62,12 +62,6 @@ export type WordSlot =
   | "groupTag"
   | "unit";
 
-export type CoordNode =
-  | { kind: "np"; coord: NpCoord }
-  | { kind: "g"; coord: GCoord }
-  | { kind: "vp"; coord: VpCoord }
-  | { kind: "clauseCoord"; coord: ClauseCoord };
-
 /** Where a join word sits: its coord, part index, and (for a clause chain) the link. */
 export type JoinSite =
   | { kind: "np"; coord: NpCoord; index: number }
