@@ -15,6 +15,10 @@
     "hash": "52b4215ad74c",
     "reads": []
   },
+  "docs/grammar/.vitepress/lib/mind-map-layout.test.ts": {
+    "hash": "48bcd00311c4",
+    "reads": []
+  },
   "docs/grammar/.vitepress/lib/pitch-detect.test.ts": {
     "hash": "c09c7c29bedc",
     "reads": []
@@ -2002,6 +2006,14 @@
   },
   "src/mind-map/links.test.ts": {
     "hash": "3f7341477357",
+    "reads": []
+  },
+  "src/mind-map/map.test.ts": {
+    "hash": "3b7ee276089f",
+    "reads": []
+  },
+  "src/mind-map/place.test.ts": {
+    "hash": "fabe70c04e0a",
     "reads": []
   },
   "src/name-respell.test.ts": {
