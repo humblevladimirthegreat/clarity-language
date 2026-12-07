@@ -7,6 +7,9 @@ my name: obuyen (innovation) gageben (clarity)
 discord invite:
 https://discord.gg/CAMGw2Akhc
 
+npm run run-queue -- --ceiling 99
+npm run runner-ui
+
 # TODO
 -contact form / about me
 -cheat sheet for reading a word?

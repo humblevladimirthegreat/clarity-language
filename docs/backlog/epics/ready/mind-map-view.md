@@ -2,7 +2,7 @@
 
 **Status:** READY. Decided 2026-11-11: labels show the Ageben word with its gloss below, with a toggle; layout by `d3-hierarchy@3.1.3`, left-to-right, indented outline under 640px; Inspect page only; emoji on topic nodes only; two layers by default with a 1–3 depth control; *respectively* shown by matching pair markers. Decided 2026-11-13: the map is built from the shared interpreter's readings, not from its own walk of the parse tree, and the lift / fold / label classification moves to `ageben-interpreter.md` (units R1a, R1b). No open decisions. When every part of it has landed, the rules live in a new meta note, `docs/meta/mind-map.md`, and this proposal is deleted.
 
-**Priority:** 6
+**Priority:** 1.5
 
 **Related:** [Inspect](/inspect) and its viewer [`GlossViewer.vue`](../../../grammar/.vitepress/components/GlossViewer.vue); the interpreter's reader (`src/interpret/`, its types in [`types.ts`](../../../../src/interpret/types.ts) and its table in `docs/meta/interpreter.md`); parse tree types [`src/parse/types.ts`](../../../../src/parse/types.ts) and [`resolve.ts`](../../../../src/parse/resolve.ts), which the readings point back into; `InspectResult.parsed` in [`src/parse/inspect.ts`](../../../../src/parse/inspect.ts); grammar pages [topic](/topic), [pronouns](/pronouns), [joins](/joins), [list structure](/list-structure), [verb and stance joins](/verb-and-stance-joins), [dependents](/dependents), [causation](/causation), [knowing](/knowing), [residue and former](/residue-and-former), [questions](/questions), [feelings](/feelings).
 
