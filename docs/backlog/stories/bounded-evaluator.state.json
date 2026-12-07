@@ -3,7 +3,8 @@
     "3aa023c0-01d9-4611-8356-7c63e4f2bb30",
     "2ea14474-1a24-4854-8caf-3716d834d89c",
     "01d70e02-5847-43bd-8fc1-b90695126a1e",
-    "b2f2516d-ab6b-4969-8d46-20d4a49358a3"
+    "b2f2516d-ab6b-4969-8d46-20d4a49358a3",
+    "11370eb0-e7d6-4989-97aa-35acee178248"
   ],
   "spent": [
     {
@@ -55,6 +56,11 @@
       "step": "phase P3",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "rebase before phase P4",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
@@ -87,9 +93,5 @@
     "P2",
     "P3"
   ],
-  "takenUp": "2026-12-07T21:46:38.108Z",
-  "stop": {
-    "reason": "stopped on request (stop in the settings file), before phase P4",
-    "at": "2026-12-07T22:24:31.463Z"
-  }
+  "takenUp": "2026-12-07T21:46:38.108Z"
 }
