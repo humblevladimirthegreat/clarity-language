@@ -7,7 +7,7 @@
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
 // writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud}`, each answering `{ ok, message }` (200,
-// or 409 for a refusal); `priority` sets a story's or an epic's priority in its file; `cloud` (`{ id, again? }`) runs
+// or 409 for a refusal); `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's priority in its file; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output. Each `/api/status` starts a watcher for
 // a cloud record with no stop whose watcher is not alive. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
@@ -104,7 +104,8 @@ function control(root: string, action: string, body: Record<string, unknown>, la
     case "reload": {
       // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
       const running = isRunning(root).running;
-      const asked = askReload(root);
+      if (body.on !== undefined && typeof body.on !== "boolean") return refused(400, "on must be true or false");
+      const asked = askReload(root, body.on !== false);
       return replied(running ? asked : { ok: false, message: asked.message });
     }
     case "priority":

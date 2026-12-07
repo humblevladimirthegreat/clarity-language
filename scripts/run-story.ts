@@ -39,7 +39,7 @@ import { logStamp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { merge } from "./lib/run-queue-phases.ts";
 import { git, makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
-import { formatSettings, NO_STANDING } from "./lib/run-queue-settings.ts";
+import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./lib/run-queue-settings.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
@@ -55,7 +55,7 @@ import { QueueRun } from "./run-queue.ts";
  * that neither stop nor reload: the runner's settings file is the runner's.
  */
 function watchDeps(root: string): WatchDeps {
-  const settings = formatSettings({ ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false });
+  const settings = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS });
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, stopRequested: () => false, unitCap: unitCap() });
   return {
     git,

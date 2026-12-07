@@ -640,7 +640,7 @@ describe("run-queue loop", () => {
       ["done", "done", "todo"],
     );
     assert.deepEqual(w.merges, ["alpha", "beta"], "each merge reports its story's id");
-    assert.deepEqual(parseSettings(w.limits!), { ...settingsOf(), ceiling: 90, plans: 0, stop: false, reload: false, skipRetro: false }, "the standing settings stand too");
+    assert.deepEqual(parseSettings(w.limits!), { ...settingsOf(), ceiling: 90, plans: 0, stop: false, stopAfter: null, reload: false, skipRetro: false }, "the standing settings stand too");
     assert.ok(lines.includes("run-queue: plans limit: 1 more plan(s) may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 plan(s) merged, no plan left in the plans limit; gamma is next"));
   });

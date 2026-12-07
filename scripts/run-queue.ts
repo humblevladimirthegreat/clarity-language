@@ -99,6 +99,7 @@ import {
 import {
   launchSettings,
   limitsLine,
+  NO_RUN_KEYS,
   NO_STANDING,
   parseSettings,
   readSettings,
@@ -220,7 +221,7 @@ export class QueueRun {
   /** The stories parked in this process: none goes on again before the next launch. */
   readonly parkedNow = new Set<string>();
   /** The last good settings read from the settings file, and the text they were read from. */
-  current: RunnerSettings = { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
+  current: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS };
   /**
    * Plans merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
    * The plans limit counts down in the settings file itself (`countMerge`), so a reload carries it with no help.

@@ -41,10 +41,14 @@ export function parallelWord(word: string | undefined): unknown {
  * The run keys; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
  * many more plans this run may merge, the running one included: the runner lowers it by one at each merge, 1 lets the
  * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the runner between any two steps
- * and records it. `reload` asks the runner to start itself again on its current code at the next phase or story
- * boundary.
+ * and records it. `stopAfter` records a stop after the phase or the plan, which lowered `plans`, and the `plans` it
+ * lowered, so a clear or another stop puts it back. `reload` asks the runner to start itself again on its current code
+ * at the next phase or story boundary.
  */
-export type RunLimits = { ceiling: number | null; plans: number | null; stop: boolean; reload: boolean; skipRetro: boolean };
+export type RunLimits = { ceiling: number | null; plans: number | null; stop: boolean; stopAfter: StopAfter | null; reload: boolean; skipRetro: boolean };
+
+/** A stop after the phase or the plan, and the `plans` it lowered (null for no cap). */
+export type StopAfter = { when: "phase" | "plan"; plans: number | null };
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
@@ -75,9 +79,12 @@ export function standingOf(keys: StandingKeys): QueueSettings {
 
 /** The run keys of `settings` alone. */
 export function runKeys(settings: RunLimits): RunLimits {
-  const { ceiling, plans, stop, reload, skipRetro } = settings;
-  return { ceiling, plans, stop, reload, skipRetro };
+  const { ceiling, plans, stop, stopAfter, reload, skipRetro } = settings;
+  return { ceiling, plans, stop, stopAfter, reload, skipRetro };
 }
+
+/** Run keys with no limit, no stop, no reload and the retro on. */
+export const NO_RUN_KEYS: RunLimits = { ceiling: null, plans: null, stop: false, stopAfter: null, reload: false, skipRetro: false };
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
@@ -86,15 +93,26 @@ export function standingKeys(settings: StandingKeys): StandingKeys {
 }
 
 /**
- * The settings `--stop <when>` writes over `settings`: `now` sets `stop`; `after-phase` lowers `plans` to 0 and
- * `after-plan` to the number of stories `underWay` (1 when none), never raising it; `clear` sets `stop` off and leaves
- * `plans`.
+ * The settings `--stop <when>` writes over `settings`. One stop stands at a time, so each first takes back the one
+ * there: `stop` goes off, and a `stopAfter` puts back the `plans` it lowered. Then `now` sets `stop`; `after-phase`
+ * lowers `plans` to 0 and `after-plan` to the number of stories `underWay` (1 when none), never raising it, and records
+ * the stop and the `plans` it lowered in `stopAfter`; `clear` stops there.
  */
 export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen, underWay = 0): T {
-  if (when === "now") return { ...settings, stop: true };
-  if (when === "clear") return { ...settings, stop: false };
+  const plans = settings.stopAfter ? settings.stopAfter.plans : settings.plans;
+  const cleared: T = { ...settings, plans, stop: false, stopAfter: null };
+  if (when === "now") return { ...cleared, stop: true };
+  if (when === "clear") return cleared;
   const cap = when === "after-phase" ? 0 : Math.max(1, underWay);
-  return { ...settings, plans: settings.plans === null ? cap : Math.min(settings.plans, cap) };
+  const stopAfter: StopAfter = { when: when === "after-phase" ? "phase" : "plan", plans };
+  return { ...cleared, plans: plans === null ? cap : Math.min(plans, cap), stopAfter };
+}
+
+/** A merge counted off `settings`: `plans` one lower, and so is the `plans` a `stopAfter` puts back. */
+export function countedMerge<T extends RunLimits>(settings: T): T {
+  const less = (n: number | null): number | null => (n === null ? null : Math.max(0, n - 1));
+  const stopAfter = settings.stopAfter ? { ...settings.stopAfter, plans: less(settings.stopAfter.plans) } : null;
+  return { ...settings, plans: less(settings.plans), stopAfter };
 }
 
 /** The runner's settings file, next to its lock. */
@@ -144,12 +162,20 @@ export function parseSettings(text: string): RunnerSettings | string {
   // null is an older file's unset stop.
   const stop = o.stop ?? false;
   if (typeof stop !== "boolean") return "stop must be true or false (for a stop after the phase or the plan, set plans to 0 or 1)";
+  const stopAfter = o.stopAfter ?? null;
+  if (stopAfter !== null && !isStopAfter(stopAfter)) return 'stopAfter must be null or { "when": "phase" or "plan", "plans": null or a whole number, at least 0 }';
   const reload = o.reload ?? false;
   if (typeof reload !== "boolean") return "reload must be true or false";
   const skipRetro = o.skipRetro ?? false;
   if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
   if (ceiling === null && plans === null) return "set ceiling or plans: a run needs a limit";
-  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, plans, stop, reload, skipRetro };
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, plans, stop, stopAfter, reload, skipRetro };
+}
+
+function isStopAfter(v: unknown): v is StopAfter {
+  if (typeof v !== "object" || v === null) return false;
+  const { when, plans } = v as StopAfter;
+  return (when === "phase" || when === "plan") && (plans === null || (typeof plans === "number" && Number.isInteger(plans) && plans >= 0));
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
@@ -175,8 +201,11 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     parallel: flags.parallel ?? existing?.parallel ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
-  if (flags.ceiling !== undefined || flags.plans !== undefined) return { ...standing, ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, stop: false, reload: false, skipRetro };
-  return existing ? { ...standing, ...runKeys(existing), stop: reloaded && existing.stop, reload: false, skipRetro } : null;
+  if (flags.ceiling !== undefined || flags.plans !== undefined) return { ...standing, ...NO_RUN_KEYS, ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, skipRetro };
+  if (!existing) return null;
+  // A reload keeps a stop; any other launch takes it back, a stop after the phase or the plan with the plans it lowered.
+  const limits = reloaded ? runKeys(existing) : stopLimits(runKeys(existing), "clear");
+  return { ...standing, ...limits, reload: false, skipRetro };
 }
 
 /** Writes `text` to `file` through a temp file beside it renamed over it, so a reader never sees half a file; makes the folder. */
@@ -223,16 +252,17 @@ export function writeSettings(root: string, settings: RunnerSettings): void {
 
 /**
  * Sets the run keys `ceiling` and `plans`, and `skipRetro` when `keys` gives it, in the settings file, making the file
- * (all defaults) when there is none. The settings the file then holds, or the message naming why they are refused
- * (nothing is written then).
+ * (all defaults) when there is none. A `plans` set to a new value drops a `stopAfter`, whose `plans` it replaces. The
+ * settings the file then holds, or the message naming why they are refused (nothing is written then).
  */
 export function setRunKeys(root: string, keys: { ceiling: number | null; plans: number | null; skipRetro?: boolean }): RunnerSettings | string {
   const file = settingsPath(root);
   const existing = readSettings(file);
   if (typeof existing === "string") return existing;
-  const base: RunnerSettings = existing ?? { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
+  const base: RunnerSettings = existing ?? { ...NO_STANDING, ...NO_RUN_KEYS };
   const skipRetro = keys.skipRetro ?? base.skipRetro;
-  const checked = parseSettings(formatSettings({ ...base, ceiling: keys.ceiling, plans: keys.plans, skipRetro }));
+  const stopAfter = keys.plans === base.plans ? base.stopAfter : null;
+  const checked = parseSettings(formatSettings({ ...base, ceiling: keys.ceiling, plans: keys.plans, stopAfter, skipRetro }));
   if (typeof checked === "string") return checked;
   writeAtomic(file, formatSettings(checked));
   return checked;
@@ -246,7 +276,7 @@ export function setStandingKeys(root: string, keys: Partial<StandingKeys>): Runn
   const file = settingsPath(root);
   const existing = readSettings(file);
   if (typeof existing === "string") return existing;
-  const base: RunnerSettings = existing ?? { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
+  const base: RunnerSettings = existing ?? { ...NO_STANDING, ...NO_RUN_KEYS };
   const given = Object.fromEntries(Object.entries(keys).filter(([k, v]) => k in NO_STANDING && v !== undefined));
   const checked = parseSettings(formatSettings({ ...base, ...given }));
   if (typeof checked === "string") return checked;
@@ -255,13 +285,15 @@ export function setStandingKeys(root: string, keys: Partial<StandingKeys>): Runn
 }
 
 /**
- * One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, retro skipped`, `, stop asked` and
- * `, reload asked` when they are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
+ * One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, retro skipped`, `, stop asked` (or
+ * `, stop after the phase asked`, `, stop after the plan asked`) and `, reload asked` when they are. An unset ceiling
+ * shows the run's default when `fallback` gives it, else how the default is made.
  */
 export function limitsLine(limits: RunLimits, fallback: number | null = null): string {
   const unset = fallback === null ? `ceiling default (use at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%)` : `ceiling ${fallback}% (default)`;
   const ceiling = limits.ceiling === null ? unset : `ceiling ${limits.ceiling}%`;
-  return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.stop ? ", stop asked" : ""}${limits.reload ? ", reload asked" : ""}`;
+  const stopAfter = limits.stopAfter ? `, stop after the ${limits.stopAfter.when} asked` : "";
+  return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.stop ? ", stop asked" : ""}${stopAfter}${limits.reload ? ", reload asked" : ""}`;
 }
 
 /** One line for the log and `--status`: `planner opus/high (default), checker fable/high (default), phase price 2, parallel 1 (default)`. */

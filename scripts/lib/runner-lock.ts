@@ -273,14 +273,18 @@ export function askStop(root: string, when: StopWhen): { ok: boolean; message: s
   return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to ${asks}, in ${rel}: ${limitsLine(asked.settings)}` };
 }
 
-/** Asks the running runner to reload at its next phase or story, in the settings file; `ok` false when there is no usable file. */
-export function askReload(root: string): { ok: boolean; message: string } {
+/**
+ * Asks the running runner to reload at its next phase or story, in the settings file, or with `on` false takes the
+ * ask back; `ok` false when there is no usable file.
+ */
+export function askReload(root: string, on = true): { ok: boolean; message: string } {
   const { running, pid } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
-  const asked = askRunner(root, (s) => ({ ...s, reload: true }));
+  const asked = askRunner(root, (s) => ({ ...s, reload: on }));
   const rel = relative(root, asked.file);
   if (asked.settings === null || typeof asked.settings === "string") {
     return { ok: false, message: `run-queue: ${rel} is ${asked.settings === null ? "missing" : `not usable (${asked.settings})`}; the runner reloads only through it: fix it, or stop the runner and start it again` };
   }
+  if (!on) return { ok: true, message: `run-queue: took back the runner's (pid ${pid}) reload, in ${rel}` };
   return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to reload at its next phase or story, in ${rel}` };
 }

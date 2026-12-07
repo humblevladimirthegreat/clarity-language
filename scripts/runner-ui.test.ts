@@ -207,6 +207,12 @@ describe("runner-ui server", () => {
     }
   });
 
+  it("refuses a reload whose on is not true or false", async () => {
+    const got = await send("POST", "/api/control/reload", JSON.stringify({ on: "no" }));
+    assert.equal(got.status, 400);
+    assert.deepEqual(JSON.parse(got.text), { ok: false, message: "on must be true or false" });
+  });
+
   it("sets a story's priority, rewriting only that value", async () => {
     const lone: Story = { id: "lone", status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });

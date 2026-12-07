@@ -10,7 +10,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
+import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type StoryRun, planPhases, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
@@ -215,7 +215,7 @@ export function countMerge(tr: QueueRun): Promise<void> {
   return tr.onMain(() => {
     const { plans } = tr.refreshLimits();
     if (plans === null) return;
-    const next: RunnerSettings = { ...tr.current, plans: Math.max(0, plans - 1) };
+    const next: RunnerSettings = countedMerge(tr.current);
     const text = tr.deps.limits();
     if (text !== null && typeof parseSettings(text) !== "string") {
       const out = formatSettings(next);

@@ -22,17 +22,15 @@
             <label>plans <input id="plans" type="number" min="0" step="1" placeholder="none" /></label>
             <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
             <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
-            <button type="submit">Save settings</button>
           </form>
           <div class="buttons">
             <span class="group-label">Stop:</span>
-            <button type="button" data-stop="now">now</button>
-            <button type="button" data-stop="after-phase">after phase</button>
-            <button type="button" data-stop="after-plan">after plan</button>
-            <button type="button" data-stop="clear">clear</button>
+            <button type="button" data-stop="now" aria-pressed="false">now</button>
+            <button type="button" data-stop="after-phase" aria-pressed="false">after phase</button>
+            <button type="button" data-stop="after-plan" aria-pressed="false">after plan</button>
           </div>
           <div class="buttons">
-            <button type="button" id="reload">Reload</button>
+            <button type="button" id="reload" aria-pressed="false">Reload</button>
             <button type="button" id="start" hidden>Start</button>
             <button type="button" id="resume" hidden>Resume</button>
           </div>

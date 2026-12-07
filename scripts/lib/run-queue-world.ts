@@ -7,7 +7,7 @@ import { type Story, writeStory, type StoryState, readStory, readStoryState, loa
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
 import type { AgentLaunch, Git, SubagentSpan, Reading, AgentRun, PhaseRun } from "./run-queue-procs.ts";
-import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings } from "./run-queue-settings.ts";
+import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
 
 export function planWith(phases: number, prefix = "P"): string {
@@ -98,7 +98,7 @@ export type World = {
 
 /** A settings file's text: the world's standing settings (`settingsOf(standing)`), and the limits given, unset limits as null. */
 export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): string {
-  return formatSettings({ ...settingsOf(), ...standing, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...limits });
+  return formatSettings({ ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits });
 }
 
 export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<StandingKeys> };

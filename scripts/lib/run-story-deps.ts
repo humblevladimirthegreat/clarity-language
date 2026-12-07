@@ -12,7 +12,7 @@ import { readStory } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { Git } from "./run-queue-procs.ts";
-import { formatSettings, NO_STANDING } from "./run-queue-settings.ts";
+import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
 import { unitCap } from "./unit-cap.ts";
@@ -64,7 +64,7 @@ export function cloudDeps(root: string, id: string, limitsText: string): Deps {
 
 /** The settings text of a cloud run: the window's `ceiling`, one plan, every standing key its default. */
 export function cloudLimits(ceiling: number): string {
-  return formatSettings({ ...NO_STANDING, ceiling, plans: 1, stop: false, reload: false, skipRetro: false });
+  return formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, ceiling, plans: 1 });
 }
 
 /** True when the clone `root` has no `node_modules`, so `npm ci` runs first. */

@@ -876,15 +876,33 @@ const parallelSelect = byId<HTMLSelectElement>("parallel");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
+const reloadButton = byId<HTMLButtonElement>("reload");
+const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
+// An edit not yet written, or refused: the poll leaves the inputs as the user left them.
 let formDirty = false;
 
 function runKey(value: unknown): string {
   return typeof value === "number" ? String(value) : "";
 }
 
+/** The stop the settings file asks of a running runner, as its button's `data-stop`; null for none. */
+function stopSet(status: RunnerStatus): string | null {
+  if (!status.running) return null;
+  if (status.settings?.stop === true) return "now";
+  const after = (status.settings?.stopAfter as { when?: unknown } | null | undefined)?.when;
+  return after === "phase" || after === "plan" ? `after-${after}` : null;
+}
+
+function press(button: HTMLButtonElement, on: boolean): void {
+  button.setAttribute("aria-pressed", String(on));
+}
+
 function renderControls(status: RunnerStatus): void {
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
+  const stop = stopSet(status);
+  for (const button of stopButtons) press(button, button.dataset.stop === stop);
+  press(reloadButton, status.running && status.settings?.reload === true);
   if (!formDirty) {
     ceilingInput.value = runKey(status.settings?.ceiling);
     plansInput.value = runKey(status.settings?.plans);
@@ -898,21 +916,31 @@ function numberOrNull(input: HTMLInputElement): number | null {
   return text === "" ? null : Number(text);
 }
 
-for (const input of [ceilingInput, plansInput, parallelSelect, skipRetroInput]) input.addEventListener("input", () => (formDirty = true));
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+/** Writes the settings as the inputs hold them, at once: a refusal keeps the inputs as they are, beside its message. */
+function applySettings(): void {
   const body = { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput), skipRetro: skipRetroInput.checked, parallel: Number(parallelSelect.value) };
   void post("settings", body).then((answer) => {
     if (answer.ok) formDirty = false;
   });
-});
-
-for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-stop]")) {
-  button.addEventListener("click", () => void post("stop", { when: button.dataset.stop }));
 }
 
-byId<HTMLButtonElement>("reload").addEventListener("click", () => void post("reload", {}));
+for (const input of [ceilingInput, plansInput, parallelSelect, skipRetroInput]) {
+  input.addEventListener("input", () => (formDirty = true));
+  // A number applies on Enter or on leaving its input; the select and the checkbox as soon as they change.
+  input.addEventListener("change", applySettings);
+}
+
+form.addEventListener("submit", (event) => event.preventDefault());
+
+// Selecting a stop asks it in place of any other; selecting the one set takes it back.
+for (const button of stopButtons) {
+  button.addEventListener("click", () => {
+    const set = button.getAttribute("aria-pressed") === "true";
+    void post("stop", { when: set ? "clear" : button.dataset.stop });
+  });
+}
+
+reloadButton.addEventListener("click", () => void post("reload", { on: reloadButton.getAttribute("aria-pressed") !== "true" }));
 
 startButton.addEventListener("click", () => {
   if (lastStatus?.running) return;

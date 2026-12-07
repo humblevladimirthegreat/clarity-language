@@ -6,10 +6,12 @@ import { afterEach, describe, it } from "node:test";
 
 import {
   askRunner,
+  countedMerge,
   formatSettings,
   isStopWhen,
   launchSettings,
   limitsLine,
+  NO_RUN_KEYS,
   NO_STANDING,
   parseAgentSetting,
   parseSettings,
@@ -29,7 +31,7 @@ import {
 
 /** Settings with every standing key unset and the given run keys. */
 function settingsOf(keys: Partial<RunnerSettings>): RunnerSettings {
-  return { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...keys };
+  return { ...NO_STANDING, ...NO_RUN_KEYS, ...keys };
 }
 
 describe("run-queue settings file", () => {
@@ -67,7 +69,10 @@ describe("run-queue settings file", () => {
     assert.match(parseSettings('{"plans": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ planner: { model: "opus", effort: "max" }, phasePrice: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "ceiling", "plans", "stop", "reload", "skipRetro"]);
+    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "ceiling", "plans", "stop", "stopAfter", "reload", "skipRetro"]);
+    assert.deepEqual(parseSettings('{"plans": 0, "stopAfter": {"when": "phase", "plans": 3}}'), run({ plans: 0, stopAfter: { when: "phase", plans: 3 } }));
+    assert.match(parseSettings('{"plans": 0, "stopAfter": {"when": "now", "plans": 3}}') as string, /stopAfter must be/);
+    assert.match(parseSettings('{"plans": 0, "stopAfter": {"when": "plan", "plans": -1}}') as string, /stopAfter must be/);
   });
 
   it("reads the standing keys, each null or missing one its default", () => {
@@ -115,19 +120,49 @@ describe("run-queue settings file", () => {
   it("--stop now sets the stop; after-phase and after-plan lower plans to 0 or 1, never raise it", () => {
     const file = settingsOf({ ceiling: 90, phasePrice: 2 });
     assert.deepEqual(stopLimits(file, "now"), { ...file, stop: true });
-    assert.deepEqual(stopLimits(file, "after-phase"), { ...file, plans: 0 });
-    assert.deepEqual(stopLimits(file, "after-plan"), { ...file, plans: 1 });
-    assert.deepEqual(stopLimits({ ...file, plans: 3 }, "after-plan"), { ...file, plans: 1 });
-    assert.deepEqual(stopLimits({ ...file, plans: 0 }, "after-plan"), { ...file, plans: 0 });
+    assert.deepEqual(stopLimits(file, "after-phase"), { ...file, plans: 0, stopAfter: { when: "phase", plans: null } });
+    assert.deepEqual(stopLimits(file, "after-plan"), { ...file, plans: 1, stopAfter: { when: "plan", plans: null } });
+    assert.deepEqual(stopLimits({ ...file, plans: 3 }, "after-plan"), { ...file, plans: 1, stopAfter: { when: "plan", plans: 3 } });
+    assert.deepEqual(stopLimits({ ...file, plans: 0 }, "after-plan"), { ...file, plans: 0, stopAfter: { when: "plan", plans: 0 } });
   });
 
   it("--stop after-plan with two stories under way lowers plans to 2, never raising it", () => {
     const file = settingsOf({ ceiling: 90 });
-    assert.deepEqual(stopLimits(file, "after-plan", 2), { ...file, plans: 2 });
-    assert.deepEqual(stopLimits({ ...file, plans: 5 }, "after-plan", 2), { ...file, plans: 2 });
-    assert.deepEqual(stopLimits({ ...file, plans: 1 }, "after-plan", 2), { ...file, plans: 1 });
-    assert.deepEqual(stopLimits(file, "after-plan", 1), { ...file, plans: 1 });
-    assert.deepEqual(stopLimits(file, "after-phase", 2), { ...file, plans: 0 });
+    const plan = (plans: number | null) => ({ when: "plan" as const, plans });
+    assert.deepEqual(stopLimits(file, "after-plan", 2), { ...file, plans: 2, stopAfter: plan(null) });
+    assert.deepEqual(stopLimits({ ...file, plans: 5 }, "after-plan", 2), { ...file, plans: 2, stopAfter: plan(5) });
+    assert.deepEqual(stopLimits({ ...file, plans: 1 }, "after-plan", 2), { ...file, plans: 1, stopAfter: plan(1) });
+    assert.deepEqual(stopLimits(file, "after-plan", 1), { ...file, plans: 1, stopAfter: plan(null) });
+    assert.deepEqual(stopLimits(file, "after-phase", 2), { ...file, plans: 0, stopAfter: { when: "phase", plans: null } });
+  });
+
+  it("one stop stands at a time: another stop or a clear takes the one there back, plans included", () => {
+    const file = settingsOf({ ceiling: 90, plans: 4 });
+    const afterPhase = stopLimits(file, "after-phase");
+    assert.deepEqual(stopLimits(afterPhase, "clear"), file, "a clear puts back the plans the stop lowered");
+    assert.deepEqual(stopLimits(afterPhase, "now"), { ...file, stop: true });
+    assert.deepEqual(stopLimits(afterPhase, "after-plan"), { ...file, plans: 1, stopAfter: { when: "plan", plans: 4 } }, "after-plan raises plans from the phase stop's 0");
+    assert.deepEqual(stopLimits(stopLimits(file, "now"), "after-phase"), { ...file, plans: 0, stopAfter: { when: "phase", plans: 4 } });
+  });
+
+  it("a merge counts off plans and the plans a stop after the plan puts back", () => {
+    const stopped = stopLimits(settingsOf({ ceiling: 90, plans: 4 }), "after-plan", 2);
+    assert.deepEqual(countedMerge(stopped), settingsOf({ ceiling: 90, plans: 1, stopAfter: { when: "plan", plans: 3 } }));
+    assert.deepEqual(stopLimits(countedMerge(stopped), "clear"), settingsOf({ ceiling: 90, plans: 3 }));
+    assert.deepEqual(countedMerge(settingsOf({ plans: 0 })), settingsOf({ plans: 0 }));
+  });
+
+  it("a launch takes back a stop after the phase, plans included; a reload keeps it", () => {
+    const stopped = stopLimits(settingsOf({ ceiling: 90, plans: 3 }), "after-phase");
+    assert.deepEqual(launchSettings(stopped, {}), settingsOf({ ceiling: 90, plans: 3 }));
+    assert.deepEqual(launchSettings(stopped, {}, true), stopped);
+  });
+
+  it("setRunKeys keeps a stop after the phase while plans stands, and drops it when plans changes", () => {
+    checkout();
+    writeSettings(root, stopLimits(settingsOf({ ceiling: 90, plans: 3 }), "after-phase"));
+    assert.deepEqual(setRunKeys(root, { ceiling: 80, plans: 0 }), settingsOf({ ceiling: 80, plans: 0, stopAfter: { when: "phase", plans: 3 } }));
+    assert.deepEqual(setRunKeys(root, { ceiling: 80, plans: 2 }), settingsOf({ ceiling: 80, plans: 2 }));
   });
 
   it("a launch writes its settings, and --status and --stop read and write them in place", () => {
@@ -136,7 +171,7 @@ describe("run-queue settings file", () => {
     assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 2, parallel 1 (default)", "limits: ceiling 75%, plans no cap"]);
     const asked = askRunner(root, (s) => stopLimits(s, "after-plan"));
     assert.equal(asked.file, settingsPath(root));
-    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ phasePrice: 2, ceiling: 75, plans: 1 }), "the stop keeps the standing keys");
+    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ phasePrice: 2, ceiling: 75, plans: 1, stopAfter: { when: "plan", plans: null } }), "the stop keeps the standing keys");
   });
 
   it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
@@ -155,7 +190,7 @@ describe("run-queue settings file", () => {
     assert.deepEqual(readdirSync(dirname(file)), ["x.json"]);
   });
 
-  it("--stop clear turns stop off and keeps plans", () => {
+  it("--stop clear turns stop off and keeps plans when no stop lowered them", () => {
     const s = settingsOf({ plans: 1, ceiling: 80, stop: true });
     assert.equal(isStopWhen("clear"), true);
     assert.deepEqual(stopLimits(s, "clear"), settingsOf({ plans: 1, ceiling: 80 }));
