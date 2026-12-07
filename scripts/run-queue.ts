@@ -254,7 +254,8 @@ export class QueueRun {
 
   /**
    * Reads the settings file again. A changed file's limits and standing settings are logged and stand from here on; a
-   * missing or bad one is logged once and the last good settings stand.
+   * missing or bad one is logged once and the last good settings stand. The workers line is logged when `parallel`
+   * becomes 2: at launch (the constructor's first read, after `main()`'s settings lines) and on a change mid-run.
    */
   refreshLimits(): RunnerSettings {
     const text = this.deps.limits();
@@ -859,7 +860,6 @@ async function main(): Promise<void> {
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
   console.log(`run-queue: settings in ${settingsRel}: ${standingLine(limits)}`);
   console.log(`run-queue: limits in ${settingsRel}: ${limitsLine(limits, runCeiling)}`);
-  if (standingOf(limits).parallel === 2) console.log(`run-queue: ${workersLine(2, cap)}`);
   let asked = false;
   const onSignal = (signal: NodeJS.Signals) => {
     if (asked) {
