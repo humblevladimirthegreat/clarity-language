@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": "ageben-spec.md",
   "priority": 1,
   "after": [
