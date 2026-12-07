@@ -370,6 +370,10 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
       if (capped) throw new BriefError(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
     }
     const jobs = jobsFor(plan, args.phase, args.units);
+    if (args.phase !== null && !jobs.length) {
+      const why = findPhase(plan, args.phase)?.noWave ? `; its line reads as no wave (it holds "no wave", "no unit" or "no units")` : "";
+      console.error(`phase ${args.phase}: no units to brief${why}`);
+    }
     if (!args.write && jobs.length !== 1) throw new BriefError(`${jobs.length} briefs: name one unit, or pass --write DIR`);
     const idOf = (job: Job): string => args.as ?? job.unit.id;
     const waveIds = jobs.filter((j) => !j.tail).map(idOf);
