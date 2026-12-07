@@ -2278,12 +2278,32 @@
       "docs/grammar/intermediate/letter-names.md"
     ]
   },
+  "src/spec/check-evidence.test.ts": {
+    "hash": "52e955f94e3d",
+    "reads": []
+  },
+  "src/spec/check-form.test.ts": {
+    "hash": "a263fef03cd1",
+    "reads": []
+  },
+  "src/spec/check-frames.test.ts": {
+    "hash": "f24763aaaf14",
+    "reads": []
+  },
+  "src/spec/check-solve.test.ts": {
+    "hash": "9d8b059785e5",
+    "reads": []
+  },
   "src/spec/file.test.ts": {
     "hash": "1beb483bdddc",
     "reads": []
   },
   "src/spec/ir.test.ts": {
     "hash": "85bf7be9b588",
+    "reads": []
+  },
+  "src/spec/readback.test.ts": {
+    "hash": "601b6d90bbce",
     "reads": []
   },
   "src/tmp-paths.test.ts": {
