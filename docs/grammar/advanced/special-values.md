@@ -304,13 +304,7 @@ Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special v
 
 #### Number as interjection {#special-number-as-interjection}
 
-On `/y/`, the special values are cheers:
-
-> `yrowal. zazozon vehohel.`
->
-> y-last-place . z-Azozon | v-sit
->
-> "Finally! Azozon sits."
+On `/y/`, the special values are cheers: `yrowal. zazozon vehohel.` is *Finally! Azozon sits.*
 
 In shorthand, the cheers are these:
 
@@ -456,13 +450,7 @@ The ones band and the asserting `e0` work as verb, adverb, interjection, and dis
 
 #### Number as interjection {#zero-exponent-number-as-interjection}
 
-On `/y/`, each zero is an exclamation:
-
-> `yramowal. zalazun degewam vramowal.`
->
-> y-+-0e . z-Alazun | d-pressure | v-+-0e
->
-> "Annihilate! Alazun wipes out the pressure completely."
+On `/y/`, each zero is an exclamation: `yramowal. zalazun degewam vramowal.` is *Annihilate! Alazun wipes out the pressure completely.*
 
 With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are these:
 
