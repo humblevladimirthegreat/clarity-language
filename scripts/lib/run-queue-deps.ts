@@ -9,6 +9,7 @@ import { planIssues } from "./plan-check.ts";
 import { planFile } from "./plan-paths.ts";
 import { git, makeWorktree, npmRun, pause, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
 import { runnerCode } from "./run-queue-reload.ts";
+import type { EndStep } from "./runner-lock.ts";
 import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
 
 /** What `main()` holds that the wiring needs: the lock's writers, the signal flag, and this machine's unit cap. */
@@ -17,6 +18,8 @@ export type QueueDepsOptions = {
   merged(id: string): void;
   /** Told the stories under way (the lock's `stories`). */
   stories(ids: string[]): void;
+  /** Told the end-of-story step a story is in (the lock's `step` lines). */
+  step(id: string, step: EndStep | null): void;
   /** True once a signal asked for a graceful stop. */
   stopRequested(): boolean;
   unitCap: number;
@@ -49,6 +52,7 @@ export function queueDeps(root: string, opts: QueueDepsOptions): Deps {
     writeLimits: (text) => writeAtomic(settingsFile, text),
     merged: opts.merged,
     stories: opts.stories,
+    step: opts.step,
     runnerCode: () => runnerCode(root),
   };
 }

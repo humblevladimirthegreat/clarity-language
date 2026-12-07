@@ -224,6 +224,7 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   const cwd = tr.deps.worktree(story.id);
   const branch = `run/${story.id}`;
   await mergePrep(tr, story);
+  tr.deps.step(story.id, "merge");
   // One held section from the rebase to the status commit: the other slot writes nothing on main in between, and a
   // write made inside it (a stop, the status) runs as part of it (`onMain`).
   await withMergeLock(root, () => tr.onMain(async () => {
@@ -347,6 +348,7 @@ async function audit(tr: QueueRun, story: StoryRun, cwd: string): Promise<void> 
   if (added.length) {
     const s = tr.settings;
     await tr.checkStop(story, "the audit");
+    tr.deps.step(story.id, "audit");
     tr.begin(story, cwd, "audit");
     const run = await tr.deps.agent({ role: "auditor", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.epic ?? "", story.id, added, cwd) });
     queueRunSession(tr, story, run.session);
@@ -378,6 +380,7 @@ async function retro(tr: QueueRun, story: StoryRun, cwd: string): Promise<number
     : [];
   const s = tr.settings;
   await tr.checkStop(story, "the retro");
+  tr.deps.step(story.id, "retro");
   tr.begin(story, cwd, "retro");
   const run = await tr.deps.agent({ role: "retro", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(story.id, story.sessions ?? [], inefficient, storySpentLine(story)) });
   tr.deps.log(`run-queue: retro for ${story.id} exit ${run.exit}, log ${run.log}`);
@@ -403,6 +406,7 @@ async function optimize(tr: QueueRun, story: StoryRun, cwd: string, retroExit: n
   const { root } = tr.deps;
   const logFile = optimizeLogPath(story.id, root);
   const log = relative(root, logFile);
+  tr.deps.step(story.id, "optimize");
   tr.begin(story, cwd, "optimize");
   tr.deps.log(`run-queue: optimize for ${story.id} started in ${relative(root, cwd)}, log ${log}`);
   const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--in-place", story.id]);

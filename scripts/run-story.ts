@@ -56,7 +56,7 @@ import { QueueRun } from "./run-queue.ts";
  */
 function watchDeps(root: string): WatchDeps {
   const settings = formatSettings({ ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false });
-  const base = queueDeps(root, { merged: () => {}, stories: () => {}, stopRequested: () => false, unitCap: unitCap() });
+  const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, stopRequested: () => false, unitCap: unitCap() });
   return {
     git,
     makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),

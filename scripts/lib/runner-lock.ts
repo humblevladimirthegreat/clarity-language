@@ -9,10 +9,19 @@ import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP
 /**
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
- * under way, one per slot, while the runner works on any. `started` is null and `merged` and `stories` empty in a lock
- * that has no such line.
+ * under way, one per slot, while the runner works on any; `step <id> <step>`, the end-of-story step a story under way is
+ * in (`EndStep`), one line per such story. `started` is null and `merged` and `stories` empty in a lock that has no
+ * such line; `steps` is left out when there is no `step` line.
  */
-export type RunnerLock = { pid: number; started: string | null; merged: string[]; stories: string[] };
+export type RunnerLock = { pid: number; started: string | null; merged: string[]; stories: string[]; steps?: Record<string, EndStep> };
+
+/**
+ * The steps a story goes through once its phases are done, each its own status in the runner UI: a refill's audit, the
+ * retro, the optimize, then the rebase and merge into main (`run-queue-phases.ts`). The story file says `merging`
+ * through all of them.
+ */
+export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;
+export type EndStep = (typeof END_STEPS)[number];
 
 /** The runner's lock: its pid, then its `started`, `merged` and `story` lines (`RunnerLock`). */
 export function lockPath(root = REPO_ROOT): string {
@@ -144,6 +153,7 @@ export function readLock(root: string): RunnerLock | null {
     if (key === "started" && values[0]) lock.started = values[0];
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
+    else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1] as EndStep;
   }
   return lock;
 }
@@ -154,6 +164,7 @@ export function lockText(lock: RunnerLock): string {
   if (lock.started) lines.push(`started ${lock.started}`);
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
+  for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -169,8 +180,10 @@ export type HeldLock = {
   lock: RunnerLock;
   /** Adds story `id` to the merged ids. */
   merged(id: string): void;
-  /** Records the stories under way, one per slot; empty for none. */
+  /** Records the stories under way, one per slot; empty for none. A story no longer under way loses its step. */
   stories(ids: string[]): void;
+  /** Records the end-of-story step story `id` is in; null clears it. */
+  step(id: string, step: EndStep | null): void;
   /** Leaves the lock to the launcher `ppid` on a reload, keeping the start and the merged ids. */
   handOver(ppid: number): void;
 };
@@ -191,9 +204,18 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     },
     stories: (ids) => {
       lock.stories = [...ids];
+      if (lock.steps) for (const id of Object.keys(lock.steps)) if (!ids.includes(id)) delete lock.steps[id];
+      if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
       writeLock(root, lock);
     },
-    handOver: (ppid) => writeLock(root, { ...lock, pid: ppid, stories: [] }),
+    step: (id, step) => {
+      if (step === null) {
+        if (lock.steps) delete lock.steps[id];
+        if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
+      } else (lock.steps ??= {})[id] = step;
+      writeLock(root, lock);
+    },
+    handOver: (ppid) => writeLock(root, { pid: ppid, started: lock.started, merged: lock.merged, stories: [] }),
   };
 }
 

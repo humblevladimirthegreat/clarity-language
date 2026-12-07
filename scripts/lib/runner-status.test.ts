@@ -60,8 +60,8 @@ describe("runnerStatus", () => {
     assert.equal(s.started, "2026-12-06T10:00:00.000Z");
     assert.deepEqual(s.merged, ["a", "b"]);
     assert.deepEqual(s.stories, [
-      { id: "s-run", epic: "e.md", status: "running", phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null },
-      { id: "s-stop", epic: null, status: "planned", phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null },
+      { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null },
+      { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null },
     ]);
     assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 plan\\(s\\) merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);
@@ -82,6 +82,14 @@ describe("runnerStatus", () => {
     assert.match(lines[0]!, /^running, pid /);
     assert.equal(lines[1], `cloud: s-cloud https://example.invalid/s, fired 2026-12-06T09:00:00Z, watcher ${process.pid}, branch not seen`);
     assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch running phase P1");
+  });
+
+  it("shows a merging story's end step from the lock", () => {
+    writeStory(root, story("s-run", "merging", "e.md"));
+    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
+    const s = runnerStatus(root, {}, 0);
+    assert.equal(s.stories[0]!.step, "retro");
+    assert.match(runnerLine(s), /, at s-run \(merging: retro, phase P2\), /);
   });
 
   it("shows a held slot, and the workers line when parallel is 2", () => {

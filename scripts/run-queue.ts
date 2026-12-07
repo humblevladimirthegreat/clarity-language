@@ -118,7 +118,7 @@ import { refillStory } from "./lib/run-queue-standing.ts";
 import { cloudRecords, inCloud } from "./lib/run-story-record.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
+import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock, type EndStep } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseOntoMain, runPhases, merge, cloudFinish, skipGonePhase } from "./lib/run-queue-phases.ts";
@@ -153,6 +153,8 @@ export type Deps = {
   merged(id: string): void;
   /** Told the stories under way, one per slot, each time that list changes; empty once none is. */
   stories(ids: string[]): void;
+  /** Told the end-of-story step a story under way is in (audit, retro, optimize, merge); null when it leaves them. */
+  step(id: string, step: EndStep | null): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
@@ -976,7 +978,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, step: held.step, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   try {
     code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling }).run();

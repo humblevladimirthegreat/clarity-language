@@ -81,6 +81,8 @@ export type World = {
   merges: string[];
   /** Each list of stories under way the run reported, empty each time it was done with them. */
   storiesMarks: string[][];
+  /** Each end-of-story step the run reported, `<id> <step>`, `-` for a cleared one. */
+  stepMarks: string[];
   /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
   checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
   /** How often the plan check ran. */
@@ -136,6 +138,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     afterPhase: null,
     merges: [],
     storiesMarks: [],
+    stepMarks: [],
     checkHook: null,
     checks: 0,
     planHook: null,
@@ -212,6 +215,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     merged: (id) => w.merges.push(id),
     stories: (ids) => w.storiesMarks.push([...ids]),
+    step: (id, step) => w.stepMarks.push(`${id} ${step ?? "-"}`),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;

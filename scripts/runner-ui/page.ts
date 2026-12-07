@@ -19,6 +19,7 @@ type RunnerSlot = {
   id: string;
   epic: string | null;
   status: string | null;
+  step: "audit" | "retro" | "optimize" | "merge" | null;
   phase: string | null;
   phases: string[];
   rest: boolean;
@@ -265,7 +266,13 @@ function cloudEntry(record: CloudView): HTMLLIElement {
   );
 }
 
-/** What a slot's story is doing, from its file's status and its state: a word and the badge tone it shows in. */
+/** The badge word for each step after a story's phases, which its file calls `merging` throughout. */
+const END_STEP_WORDS: Record<NonNullable<RunnerSlot["step"]>, string> = { audit: "auditing", retro: "retro", optimize: "optimizing", merge: "merging" };
+
+/**
+ * What a slot's story is doing, from its file's status, its state and its lock step: a word and the badge tone it
+ * shows in.
+ */
 function slotStep(slot: RunnerSlot): [string, string | undefined] {
   if (slot.stop) return [slot.stop.parked ? "parked" : "stopped", "warn"];
   if (slot.held) return ["held", "warn"];
@@ -277,7 +284,7 @@ function slotStep(slot: RunnerSlot): [string, string | undefined] {
     case "running":
       return ["running", "ok"];
     case "merging":
-      return ["merging", "ok"];
+      return [END_STEP_WORDS[slot.step ?? "merge"], "ok"];
     case null:
       return ["unreadable", "warn"];
     default:

@@ -9,7 +9,7 @@ import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-set
 import { workersLine } from "./run-queue-slots.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
+import { isRunning, readLock, runnerLogPath, type EndStep } from "./runner-lock.ts";
 import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
@@ -21,12 +21,14 @@ export type StoryHeld = { by: string; paths: string[] };
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
  * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
- * before its plan passes the plan check; `held` is null unless its state holds it.
+ * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
+ * lock says it is in (audit, retro, optimize, merge), null before its phases are done.
  */
 export type RunnerSlot = {
   id: string;
   epic: string | null;
   status: StoryStatus | null;
+  step: EndStep | null;
   phase: string | null;
   phases: string[];
   rest: boolean;
@@ -71,7 +73,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     const state = readStoryState(root, id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const phases = [...(state.phases ?? [])];
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held };
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held };
   });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
@@ -109,7 +111,7 @@ function cap(env: NodeJS.ProcessEnv): number {
 
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
- * slot's story (with
+ * slot's story (`merging: retro` and the like once its phases are done; with
  * `, held for <by>: <paths>` on a held one), the plans merged in this run, and, when `parallel` is 2, the workers line.
  * When stories are in the cloud, one line for each follows (`cloudLines`).
  */
@@ -122,7 +124,7 @@ function lockLine(status: RunnerStatus): string {
   const workers = status.parallel === 2 ? `; ${status.workers}` : "";
   if (!status.running) return `not running${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
-  const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
+  const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}${s.step ? `: ${s.step}` : ""}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
   return `running, pid ${status.pid}${since}${at}, ${status.merged.length} plan(s) merged in this run${workers}`;
 }
 
