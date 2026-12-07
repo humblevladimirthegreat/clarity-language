@@ -155,6 +155,14 @@ Whatever its join, a list fills one role in the clause as a whole. So a [role po
 >
 > "Azozon and Alazun walk. They sit." (both of them)
 
+In a command, a list in one role asks for the act once for each member, in the order you list them. The `a` join still doesn't rank them: the order tells who goes first, not who matters more. Here Azozon sits, then Alazun:
+
+> `yol vehohel zazozon zalazun zal.`
+>
+> y-command | v-sit | [z-Azozon | z-Alazun | z-and]
+>
+> "Azozon and Alazun, sit." (Azozon first, then Alazun)
+
 ### Right-close fence {#right-close}
 <a id="join-series-ending-shared"></a>
 <!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. It applies to every item right before it, back to the last word of another role, so a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Listening: a second same-role noun, or a second verb, means a list has started; the join then says how the items combine. A row of adjectives, adverbs or stance words needs no join (each describes on its own), so there only the join shows a list. A single denied word is a list of one, with its join right after it. -->
@@ -616,6 +624,14 @@ In a command, a noun you mention for the first time, such as *a door*, asks the 
 >
 > "Open a door." (any door)
 
+In a command, `zual` with a kind after it covers each one of that kind there is when you give the command. One that turns up later isn't part of it, so the listener doesn't have to watch for newcomers. Here each child who is there when you speak sits, and a child who comes in afterwards hasn't been told to:
+
+> `yol vehohel zual gohoyol.`
+>
+> y-command | v-sit | [z-everything | g-child]
+>
+> "Every child, sit." (each child here now)
+
 ### Rank (`o`) {#rank-o}
 <a id="set-joins-and-rank-joins"></a>
 <!-- Agent summary: rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`; the earlier item outranks the later (`zedudal zogudal zol` = tea before coffee; `zogudal zedudal zol` = coffee before tea). `a` / `e` / `u` joins are set joins: the items share a role as a group and their order ranks nothing. *Before* = matters more, not a numbered place in a count. One item: closed `zol` = *only X matters* (`zazozon zol`); open `zom` = *X first* / *mainly X* (`zazozon zom`). Cue: `o` ≈ rank; same `o` as the root tail of a thing that follows an order or a path. -->
@@ -908,6 +924,22 @@ As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the l
 The same holds after a stand-in such as `derl` or `blarl`, the word that holds the place of the sentence after it. Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.
 
 Each clause in a join is a claim of its own. The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone. In `thevemem zazozon vowurol xam zalazun veruvol.` the doubt is only about Azozon walking.
+
+So a command asks for each clause in it, and the join says how. With `xam`, the listener does the steps in the order you say them:
+
+> `yol vehohel xam vowurol.`
+>
+> y-command | [v-sit | x-and.open | v-walk]
+>
+> "Sit and walk." (sit first, then walk)
+
+With `xel`, the listener does just one step: the first one that can be done. So put the step you want most first:
+
+> `yol vehohel xel vowurol.`
+>
+> y-command | [v-sit | x-or-exactly-one | v-walk]
+>
+> "Sit or walk." (sit if you can; if not, walk)
 
 A clause join never sits on one clause alone inside a sentence. To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*.
 
