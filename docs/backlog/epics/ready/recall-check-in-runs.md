@@ -1,6 +1,6 @@
 # Recall check in runs: fast enough, run by the right agent, and waited on safely
 
-**Status:** REFINING, 2026-12-07. Written at the user's request after `agent-summaries` phase 2 stopped with *report missing*. User decision, 2026-12-07: the recall check is paused in runs until this epic lands (commit `b53a2910e`).
+**Status:** READY, 2026-12-07. Written at the user's request after `agent-summaries` phase 2 stopped with *report missing*. User decisions, 2026-12-07: the recall check is paused in runs until this epic lands (commit `b53a2910e`); the conductor alone runs the check in a run (decision 1); the in-run check stays the full check (decision 2); `conduct` resumes a conductor that exits without a report once, and a second miss names the dirty unit worktrees (decision 3).
 
 **Related:** [english-helper.md](../../../meta/procedures/english-helper.md#regression-net) (*Regression net*), [planning.md](../../../meta/procedures/planning.md#the-plan-section) (*The plan section*, the recall check item), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents) (step 5, the recall paragraphs), [queues.md](../../../meta/procedures/queues.md#stops) (*Stops*), `.claude/agents/conductor.md` (the background-Bash and recall items), `.claude/agents/worker.md`, `scripts/english-helper-recall.ts`, `scripts/lib/heavy-lock.mjs` (the recall lock), `scripts/conduct.ts`, `scripts/unit-worktree.ts` (`merge` waits on the recall lock). Stories `harness-diff-wait.md` (the same `--wait` pattern for `engine-diff`) and `heavy-build-machine-cap.md` (machine load across runs).
 
@@ -35,13 +35,13 @@ Profile one `--check` on an idle machine by set (doc, checkpoint, wild) and by s
 
 ### Part 2: who runs it in a run
 
-Per decision 1. Whatever is chosen, the planning rule (*The plan section*), conducting step 5, `.claude/agents/conductor.md` and the brief digest agree, and a plan's digest never tells a unit to run a check that the procedure does not give units.
+The conductor alone runs the check in a run (decision 1): the start check when `main` moved the helper's inputs, and the end check after the merge, as `conducting.md` step 5 says. A unit that edits the helper's inputs runs its tests (`analyze.test.ts` runs `cases.tsv`) and no recall check. The planning rule (*The plan section*), conducting step 5, `.claude/agents/conductor.md` and the brief digest say so, and a plan's digest never tells a unit to run the check. The in-run check stays the full check (decision 2).
 
 ### Part 3: waiting safely in `claude -p`
 
 - `.claude/agents/worker.md`: never end your turn while a call of yours runs in the background. A long check that may pass the Bash cap is run so it cannot: for the recall check, start it in the background and block on `npm run english-helper-recall -- --wait` in the foreground, rerunning `--wait` when it times out (the conductor's pattern today).
 - `.claude/agents/conductor.md`: a unit whose notification says it is waiting on its own background work counts as no running worker. The conductor does not end its turn on it; it sends the unit a message to block on that work in the foreground and report.
-- The launcher's side, per decision 3.
+- `scripts/conduct.ts` (decision 3): when the process exits with no report written during the run, it resumes the same session once (`claude -p --resume <session>`, same agent, model, effort and environment) with a prompt that says the process ended without a report and the phase's units may have been cut off, so the conductor checks each unit worktree, relaunches or continues what is unfinished, and writes its report. The resume appends its own line to `tmp/state/full-runs.jsonl`, so the retro counts it. When the report is still missing, the result line, and so the runner's stop reason, also names each unit worktree of the run with uncommitted changes (`unit-worktree list`). [queues.md](../../../meta/procedures/queues.md#stops) and the launcher's header say so.
 
 ### Part 4: turn it back on
 
@@ -56,11 +56,15 @@ Remove the pause notes from `planning.md` (*The plan section*), `conducting.md` 
 
    **Recommendation (medium):** (a). Per-unit checks multiply the slowest step of a phase by the number of helper units and all run at once; the end check after the merge still names the sentences that dropped, which points at the unit that caused it. (c) needs a sentence-to-input map the check does not have.
 
+   **User decision (2026-12-07):** (a).
+
 2. **If part 1 cannot bring the check under 2 minutes**, may the in-run check score less?
    - (a) No: the in-run check stays the full check, and runs wait for it.
    - (b) Yes: in a run it skips the doc set, which is in-sample and guards only breakage ([english-helper.md](../../../meta/procedures/english-helper.md#regression-net)); the full check stays for hand runs and baselines.
 
    **Recommendation (low):** (a) until part 1's profile says where the time goes; the doc set is about 1,940 of 2,700 sentences (430 of them new since the baseline), so if it is the bulk, (b) is the cheap fallback. Part 1's numbers settle this.
+
+   **User decision (2026-12-07):** (a). If part 1 misses the target, its numbers go to the user as a new decision rather than to a plan.
 
 3. **The launcher when a conductor exits without a report.**
    - (a) Rules only (part 3); `conduct` stays as is, and the runner stops as it did here.
@@ -68,3 +72,5 @@ Remove the pause notes from `planning.md` (*The plan section*), `conducting.md` 
    - (c) As (b), and the stop reason also names each unit worktree with uncommitted changes.
 
    **Recommendation (medium):** (c). Rules depend on the model reading a harness note the way the rule means it, and this failure came from a conductor that followed the note; one resume costs a cold start, against a stopped run and a manual resume. Naming the dirty worktrees makes a second miss quick to diagnose.
+
+   **User decision (2026-12-07):** (c).
