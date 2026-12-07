@@ -225,4 +225,43 @@ Deferred to the pilot: the form for SHOULD ([gaps the pilot should test](#gaps-t
 
 ## Open decisions
 
-None open. The pilot's audit adds here the grammar gaps the pilot finds, its SHOULD recommendation, and the proposed lexicon rows, each with options and a **Recommendation:**; this proposal then moves to `draft/` until the user settles them.
+Moved here from the pilot's audit, [lending.findings.md § Proposed decisions](../../../../src/spec/fixtures/lending.findings.md#proposed-decisions), by the planner of `ageben-spec-decisions.md` (2026-12-07). Every form below was checked with `node scripts/parse.mjs --check-lexicon` that day. Conventions the grammar already settles (event triggers, defaults, the resume of a name, the due date) are in the findings and need no decision.
+
+**D1. A span after a `bl-` host** (pilot G3, G4). *Anaxageran is the table `<loans>`* is an identity, whose second label goes on `bl-` after `gorel` (`zalazun gorel blazozon.`). The parser rejects a span there: `zanaxageran gorel bl<loans>.` fails with *a bl- word completes the /ɡ/ /h/ or /th/ word right before it*, a message that misleads, since `gorel` is right before it. No page teaches the form. The pilot wrote `g<loans>`, a loan adjective (*is loans-ish*), which says a quality, not *the same thing*.
+- (a) Let a span stand wherever a `bl-` word does (`zanaxageran gorel bl<loans>.`), as the spans page already says a span fills any role a word can. A spec names code objects in nearly every glossary line, and the learner's guess becomes right. Cost: a parser change and a row on the spans page, with the parser's message fixed in the same change.
+- (b) Convention, no change: the code name as a named `/ɡ/` label, `zanaxageran g@<loans>.` (`g-NAME.OPAQUE`), *goes by the name `loans`*. Parses today, but it says *named*, not *is the same one*, so a check that compares identities misses it.
+- (c) Keep the loan adjective `g<loans>`. Wrong meaning: a precise claim reads as a vague one.
+
+**Recommendation:** (a) (medium), with (b) as the convention until it lands: one rule the learner already expects, and the meaning a glossary needs.
+
+**D2. A failed act as a trigger** (pilot R7, *when a member's payment fails*). No page teaches *X fails to V*: `zegayaxeyer varal voguvom` is two verbs, and `zaram om begayaxeyer voguvom` reads *the member's debt fails*.
+- (a) The ability gap, `… thohem blarl zegayaxeyer varaxol.` (*the member can't pay right now*). Taught, but it says inability, not a failed try.
+- (b) The try with its fallback, `zegayaxeyel howam varal xen zunoxemunan begayaxeyer demunal voboham.` (*a member tries to pay; failing that, Unoxemunan emails them*). Taught on `try.md`; keeps the attempt apart from its outcome, which the rationality goal favors.
+- (c) The tool fails, `… thohem blarl zegayaxeyer aol bageral voguvom.` (*the member fails with the card*), right when the instrument is what fails.
+- (d) A new form: `voguvom` taking the failed act as its object. New learning for a meaning (b) and (c) already cover.
+
+**Recommendation:** (b) for a failed act and (c) when the tool fails, as the house convention in `docs/meta/ageben-spec.md`; (a) stays for a known inability; no new form (medium). Only (d) changes the grammar.
+
+**D3. The form for SHOULD** (pilot R11, R12; deferred to the pilot by the 2026-11-11 decisions). R11 reached for the prescription for a named sake (`thowethem blegayaxeyel`, members' understanding), R12 for the soft act (`yom yal`, no reason given); nothing reached for the open restrictor `huam`, which the pilot's D1 reads as *usually*. Two sentences are a small sample.
+- (a) The expected split: a prescription when a human need is the reason, the soft act otherwise; a reason that is not a human need (cost, latency) goes on the soft act as `thahum blarl …`, as the pilot's F1 confirms. The prescription names whose good the advice serves, the compassion nudge where it belongs. Cost: the writer picks the prescription's ending (`-l` invited, `-m` unasked, `-r` tryout), one more choice per SHOULD.
+- (b) The soft act always, the reason as a sake motive: `yom yal zunoxemunan demunal gamezem varuyol thowethom blegayaxeyel.` One form for every SHOULD, which the IR already files as `norm`, but it loses the *advice, not yet done* reading the prescription gives.
+- (c) The open restrictor `huam`: a generalization (*as a rule, it is so*), not a norm; it states a wish as a pattern.
+
+**Recommendation:** (a) (medium). It needs the reader gap behind R11 fixed first ([Classes](../../../../src/spec/fixtures/lending.findings.md#classes): a prescription's sentence is filed as `fact`), or the checks take every prescribed SHOULD as a stated fact; that fix and the IR kind it files under (`norm`, or a kind of its own for advice) follow the grammar and are the plan's to settle.
+
+**D4. Lexicon rows** the pilot needed more than once and had no published root for ([Vocabulary](../../../../src/spec/fixtures/lending.findings.md#vocabulary): layer 1, 35 content stems with 3 unpublished x-compounds and 2 stand-ins; layer 2, 5 names; layer 3, 3 spans).
+
+| English concept | Concrete seed | Uses in the pilot | Now written |
+|-----------------|---------------|-------------------|-------------|
+| member (of a club or service) | a membership card on a lanyard | 38 words in 35 sentences | `egayaxeye` (group-x-person); the published phrase `zeyel gobom blanaxohahan danal vageral.` (*part of*) works but is a phrase |
+| late fee | a stamped overdue slip tucked in a book | 14 words in 13 sentences | `aruxudere` (deadline-x-cost); the published `ebayomara` is a fine for breaking a rule |
+| lost (no longer found) | an empty hook where a key hung | 3 (L8, D4, F6) | `goguvom` (*failure*); *lost* is only an alias on `oguvo` |
+
+Not rows: *library* is published (`analohaha`) and *compute* is published (`aboro`), which the pilot should use; *loan*, *payment* and *deadline* are aliases or senses that read right; *service*, *librarian* and *charge* came up once each.
+- (a) All three: *member* and *lost* as roots from their seeds, *late fee* as a dictionary compound.
+- (b) *Member* as a root and *late fee* as a dictionary compound; *lost* waits for a second pilot.
+- (c) None yet: keep the x-compounds and stand-ins until a second pilot counts again.
+
+**Recommendation:** (b) (medium). A spec about people uses *member* in almost every rule, and the compound is two concepts where readers expect one; *late fee* is one concept a dictionary compound names; three uses of *lost* in one pilot is thin (low for *lost* either way). Spellings come from `npm run convert-word` through the lexicon procedure.
+
+**Not for the user** (the plan settles these per their owning procedures once the above are settled): the missed published forms (`analohaha`, `aboro`), the reader gap behind R11, the realizer gaps A to I and solver rows J of [Gaps found](../../../../src/spec/fixtures/lending.findings.md#gaps-found), `clashes` reading the spec line format (K), and how read-back pairs identical claims and counts a carried evidential ([Pilot run](../../../../src/spec/fixtures/lending.findings.md#pilot-run)).
