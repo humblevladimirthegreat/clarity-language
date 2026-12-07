@@ -20,11 +20,15 @@
  *      [--translator claude-haiku-5-5] [--back claude-haiku-5-5] [--judge claude-opus-5-5] [--fresh]
  *      npm run english-helper-eval -- --only page.md:line[,page.md:line …]   (those items, no sampling)
  *      npm run english-helper-eval -- --dry   (list the sample and prompt sizes; with --only, print the prompts; no model calls)
- *      npm run english-helper-eval -- --variant oracle-words|oracle-gloss   (an oracle ablation, below)
- *      npm run english-helper-eval -- --compare   (the variants' stored results side by side; no model calls)
+ *      npm run english-helper-eval -- --variant summaries|oracle-words|oracle-gloss   (an ablation, below)
+ *      npm run english-helper-eval -- --compare [--variants a,b]   (stored variants side by side; no model calls)
  *
- * Oracle ablations say where the misses come from. Each adds one section to the helper prompt,
- * built from the item's first accepted answer, and changes nothing else:
+ * The plain run (`helper`) leaves the section rules (the linked sections' summaries and form
+ * lines) out of the prompt; `summaries` puts them in and changes nothing else, so the pair shows
+ * what the summaries add.
+ *
+ * Oracle ablations say where the misses come from. Each adds one section to the helper prompt
+ * with the section rules in, built from the item's first accepted answer, and changes nothing else:
  *   oracle-words  that answer's words with their glosses, in alphabetical order: finding and
  *                 choosing the words is done, so what still misses is putting them in order
  *   oracle-gloss  that answer's gloss line, in sentence order: the plan is done, so what still
@@ -75,11 +79,19 @@ const FRESH = process.argv.includes("--fresh");
 const ONLY = flag("only", "").split(",").filter(Boolean);
 const DRY = process.argv.includes("--dry");
 const COMPARE = process.argv.includes("--compare");
-const VARIANTS = ["helper", "oracle-words", "oracle-gloss"] as const;
+const VARIANTS = ["helper", "summaries", "oracle-words", "oracle-gloss"] as const;
 type Variant = (typeof VARIANTS)[number];
 const VARIANT = flag("variant", "helper") as Variant;
 if (!VARIANTS.includes(VARIANT)) {
   console.error(`--variant needs one of ${VARIANTS.join(", ")}`);
+  process.exit(2);
+}
+const isOracle = (variant: Variant) => variant === "oracle-words" || variant === "oracle-gloss";
+/** `--compare --variants a,b` pairs only the variants named; without it, every stored one. */
+const COMPARED = flag("variants", "").split(",").filter(Boolean) as Variant[];
+const unknownVariants = COMPARED.filter((variant) => !VARIANTS.includes(variant));
+if (unknownVariants.length) {
+  console.error(`--variants: no variant ${unknownVariants.join(", ")} (one of ${VARIANTS.join(", ")})`);
   process.exit(2);
 }
 
@@ -161,10 +173,10 @@ function glossOf(ageben: string): string | null {
 
 /**
  * The section an oracle variant adds before the task, from the item's first accepted answer;
- * none for the plain run, or when that answer has no gloss.
+ * none for a run that is not an oracle, or when that answer has no gloss.
  */
 function oracleSection(item: Item): string[] | null {
-  if (VARIANT === "helper") return null;
+  if (!isOracle(VARIANT)) return null;
   const answer = item.answers[0]!;
   const sentences = (answer.match(/[.?!](\s|$)/g) ?? []).length || 1;
   if (VARIANT === "oracle-gloss") {
@@ -202,7 +214,8 @@ function oracleSection(item: Item): string[] | null {
 function promptFor(item: Item) {
   const analysis = analyzeEnglish(data, item.english);
   const ctx = heldOut(item);
-  const helperPrompt = buildHelperPrompt([{ english: item.english, analysis }], data, ctx);
+  // The plain run is the one without the section rules; every other variant keeps them.
+  const helperPrompt = buildHelperPrompt([{ english: item.english, analysis }], data, ctx, VARIANT === "helper" ? { summaries: false } : {});
   const shows = promptShows(helperPrompt, [analysis]);
   const oracle = oracleSection(item);
   const TASK = "\n## Task\n";
@@ -289,7 +302,7 @@ type Row = {
   english: string;
   answers: string[];
   variant: Variant;
-  /** An oracle variant whose section could not be built (the answer has no gloss) ran on the plain prompt. */
+  /** An oracle variant whose section could not be built (the answer has no gloss) ran without it. */
   oracle: boolean;
   promptChars: number;
   /** Free metrics on the prompt: every word of some accepted answer is word or pattern. */
@@ -427,12 +440,13 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /**
- * The variants' stored results side by side, on the items every stored variant scored. Items
+ * The variants' stored results side by side (those `--variants` names, or every stored one), on
+ * the items every one of them scored. Items
  * pair on their English, since an item's line moves when its page is edited. The self-contained
  * label is the helper prompt's own, read from the first stored variant.
  */
 function compareVariants(): void {
-  const stored = VARIANTS.flatMap((variant) => {
+  const stored = VARIANTS.filter((variant) => !COMPARED.length || COMPARED.includes(variant)).flatMap((variant) => {
     const file = fileOf("results", "jsonl", variant);
     if (!existsSync(file)) return [];
     const rows = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Row).filter((row) => row.outcome);
@@ -469,7 +483,7 @@ function compareVariants(): void {
     line("partly", (s) => count(s, ["partly"])),
     line("wrong", (s) => count(s, ["wrong"])),
     line("no parse or unreadable", (s) => count(s, ["no-parse", "unreadable"])),
-    line("oracle section missing", (s) => common.filter((source) => s.variant !== "helper" && !s.rows.get(source)!.oracle).length),
+    line("oracle section missing", (s) => common.filter((source) => isOracle(s.variant) && !s.rows.get(source)!.oracle).length),
     "",
     "## Items",
     "",
