@@ -1,0 +1,208 @@
+# Action descriptions: the pilot (shared-interpretation, decision 4), on ten of the wizard's verb handlers.
+# Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Labels are "<verb>.<part>[-<what>]". Parts: call (the call shape, and the kind each role takes), needs, gives, yields.
+# The parts use the statement kinds where they fit and the convention otherwise:
+#   call   a rehearsed scenario, `theyul` (the scenario kind); placeholder tags stand for the roles: A the doer (`zwal`), O the thing acted on (`dwol`), E the one it goes to (`bwel`), and a kind noun before a tag is the kind that role takes (`zanozal zwal`).
+#   needs  an only-if condition hinge, `thebem blarl` + the condition; a need that holds only in some cases adds an if hinge, `thohem blarl`.
+#   gives  CAUSE right before an if hinge, `thewom thohem blarl` + the act: the act is what makes the result hold.
+#   yields a fill question, `yel` + a blank (the question kind): what the act tells the doer.
+# Each entry assigns its own tags, so an entry reads alone. A part with no entry has nothing to say (see has no needs).
+# Ageben's tell is the talk root (speech), so the talk handler is described as tell.
+
+# see: the eye root. With no object, the doer looks around.
+@ see.call
+theyul zanozal zwal dwol vayebel.
+= Suppose an animal, A, sees O.
+
+@ see.call-bare
+theyul zanozal zwal vayebel.
+= Suppose an animal, A, looks around.
+
+@ see.yields
+yel dar zwal vayebel.
+= What does A see?
+
+@ see.yields-kind
+yel gar zwol.
+= What kind of thing is O?
+
+# find: the magnify root. The object is something searched for.
+@ find.call
+theyul zanozal zwal dwol vumewel.
+= Suppose an animal, A, finds O.
+
+@ find.needs-known
+zwal dwol vumewel thebem blarl zwar dwor vanam thohem blarl zwor gohovam.
+= If O is hidden, A finds O only if A knows O.
+
+@ find.needs-magnifier
+zwal dwol vumewel thebem blarl zwar dumewel velobal thohem blarl zwor gamezem.
+= If O is small, A finds O only if A carries a magnifier.
+
+@ find.gives-known
+zwal dwol vanam thewom thohem blarl zwar dwor vumewel.
+= If A finds O, that makes A know O.
+
+@ find.gives-seen
+zwal dwol vayebel thewom thohem blarl zwar dwor vumewel.
+= If A finds O, that makes A see O.
+
+@ find.yields
+yel el bar zwal dwol vumewel.
+= Where does A find O?
+
+# tell: the speech root (the talk handler). A thing told as an object is refused by the handler today.
+@ tell.call
+theyul zwal vezuyol bwel.
+= Suppose A talks to E.
+
+@ tell.call-that
+theyul zwal vezuyol bwel darl zazozon vowurol.
+= Suppose A tells E that Azozon walks.
+
+@ tell.call-to
+theyul zwal vezuyol bwel dorl vehohel.
+= Suppose A tells E to sit.
+
+@ tell.gives
+zwel dwal vebal thewom thohem blarl zwar vezuyol bwer.
+= If A talks to E, that makes E hear A.
+
+@ tell.yields
+yel dar zwel vezuyol bwal.
+= What does E tell A?
+
+# pay: the money root. The money is optional; the doer's own money is taken.
+@ pay.call
+theyul zwal daral varal banozal bwel.
+= Suppose A pays an animal, E, money.
+
+@ pay.needs-money
+zwal daral varal bwel thebem blarl zwar daral vohurol.
+= A pays E money only if A holds money.
+
+@ pay.needs-animate
+zwal varal bwel thebem blarl zwer ganozal.
+= A pays E only if E is an animal.
+
+@ pay.gives
+zwel daral dwol vohurol thewom thohem blarl zwal dwor varal bwer.
+= If A pays E the money O, that makes E hold O.
+
+@ pay.yields
+yel dar zwel vezuyol bwal.
+= What does E tell A?
+
+# carry: the luggage root. The doer picks the thing up.
+@ carry.call
+theyul zwal dwol velobal.
+= Suppose A carries O.
+
+@ carry.needs-inanimate
+zwal dwol velobal thebem blarl zwor ganozal gul.
+= A carries O only if O is not an animal.
+
+@ carry.needs-size
+zwal dwol velobal thebem blarl zwor gelazem gul.
+= A carries O only if O is not big.
+
+@ carry.gives
+zwal dwol vohurol thewom thohem blarl zwar dwor velobal.
+= If A carries O, that makes A hold O.
+
+# go: the footprints root. The place is where the doer goes.
+@ go.call
+theyul zanozal zwal vavobol oel burahal bwel.
+= Suppose an animal, A, goes to a room, E.
+
+@ go.needs
+zwal vavobol oel bwel thebem blarl zohel gowobam.
+= A goes to E only if the door is open.
+
+@ go.gives
+zwal al bwel thewom thohem blarl zwar vavobol oel bwer.
+= If A goes to E, that makes A be in E.
+
+@ go.yields
+yel dar zwal vayebel.
+= What does A see?
+
+# open: the door root. With no doer, the thing opens by itself.
+@ open.call
+theyul zwal dwol vohel.
+= Suppose A opens O.
+
+@ open.call-self
+theyul dwol vohel.
+= Suppose O opens.
+
+@ open.needs-able
+zwal dwol vohel thebem blarl dwor vohexal.
+= A opens O only if O can open.
+
+@ open.needs-shut
+zwal dwol vohel thebem blarl zwor gowobam gul.
+= A opens O only if O is not open.
+
+@ open.gives
+zwol gowobam thewom thohem blarl zwal dwor vohel.
+= If A opens O, that makes O open.
+
+@ open.yields
+yel dar zwal vayebel al bwol.
+= What does A see in O?
+
+# eat: the silverware root.
+@ eat.call
+theyul zanozal zwal dwol vozedal.
+= Suppose an animal, A, eats O.
+
+@ eat.needs
+zwal dwol vozedal thebem blarl dwor vozedaxal.
+= A eats O only if O can be eaten.
+
+@ eat.gives
+zwol vuzuvem vul thewom thohem blarl zwal dwor vozedal.
+= If A eats O, that makes O not exist.
+
+# burn: the fire root. With no doer, the thing catches fire.
+@ burn.call
+theyul zwal dwol vavulul.
+= Suppose A burns O.
+
+@ burn.call-self
+theyul dwol vavulul.
+= Suppose O burns.
+
+@ burn.needs-able
+zwal dwol vavulul thebem blarl dwor vavuluxal.
+= A burns O only if O can burn.
+
+@ burn.needs-inanimate
+zwal dwol vavulul thebem blarl zwor ganozal gul.
+= A burns O only if O is not an animal.
+
+@ burn.needs-unburnt
+zwal dwol vavulul thebem blarl dwor vavulul vul.
+= A burns O only if O is not burning.
+
+@ burn.gives
+dwol vavulul thewom thohem blarl zwal dwor vavulul.
+= If A burns O, that makes O burn.
+
+# give: the present root.
+@ give.call
+theyul zwal dwol vewal beyel bwel.
+= Suppose A gives O to a person, E.
+
+@ give.needs
+zwal dwol vewal bwel thebem blarl zwar dwor vohurol.
+= A gives O to E only if A holds O.
+
+@ give.gives
+zwel dwol vohurol thewom thohem blarl zwal dwor vewal bwer.
+= If A gives O to E, that makes E hold O.
+
+@ give.yields
+yel dar zwel vezuyol bwal.
+= What does E tell A?
