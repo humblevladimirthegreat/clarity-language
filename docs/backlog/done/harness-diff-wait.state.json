@@ -47,22 +47,12 @@
     },
     {
       "step": "rebase",
-      "points": 1
-    },
-    {
-      "step": "rebase",
-      "points": 0
-    },
-    {
-      "step": "rebase",
       "points": 0
     }
   ],
   "phases": [
     "P1"
   ],
-  "phase": "P1",
-  "rest": true,
   "small": true,
   "costs": [
     {
@@ -70,9 +60,5 @@
       "units": 1,
       "delta": 1
     }
-  ],
-  "stop": {
-    "reason": "main moved past run/harness-diff-wait during each of 3 rebases; resume to rebase again",
-    "at": "2026-12-07T22:47:43.304Z"
-  }
+  ]
 }

@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "done",
   "epic": "optimization.md",
   "priority": 6,
   "after": [
