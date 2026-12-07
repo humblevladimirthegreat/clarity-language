@@ -29,6 +29,8 @@ function setUp(): void {
   writeStoryState(root, "s-run", { phase: "P2", rest: true });
   writeStory(root, story("s-stop", "planned", null));
   writeStoryState(root, "s-stop", { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } });
+  writeStory(root, { ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
+  writeStoryState(root, "s-settled", { stop: { reason: "a settled decision", at: "2026-12-01T00:00:00Z", parked: true } });
   writeStory(root, story("s-done", "done", null));
   writeStoryState(root, "s-done", { stop: { reason: "old", at: "2026-12-01T00:00:00Z" } });
   writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], story: "s-run" });

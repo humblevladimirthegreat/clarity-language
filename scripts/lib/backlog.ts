@@ -473,6 +473,17 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   return blocks.length ? { ready: false, blocks } : { ready: true };
 }
 
+/**
+ * The stop the status views show for `story`: its state's stop, or null for a story parked before planning whose
+ * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story).
+ * A story a phase's `BLOCKED` parked keeps its stop, settled or not: only `--resume` takes it up again.
+ */
+export function shownStop(backlog: Backlog, story: Story, state: StoryState): StoryState["stop"] | null {
+  if (!state.stop) return null;
+  if (state.stop.parked && story.status === "todo" && readiness(backlog, story).ready) return null;
+  return state.stop;
+}
+
 /** The not-done stories whose `after` reaches story `id`, directly or through others. */
 export function unblocks(backlog: Backlog, id: string): string[] {
   const open = backlog.stories.filter((s) => s.status !== "done");

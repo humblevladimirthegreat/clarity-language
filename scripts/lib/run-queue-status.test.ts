@@ -86,6 +86,18 @@ describe("run-queue status", () => {
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }, null]);
   });
 
+  it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run", () => {
+    checkout();
+    writeStory(root, story("c", { status: "planned" }));
+    const parked = { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } };
+    for (const id of ["z", "b", "c"]) writeStoryState(root, id, parked);
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const stops = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s.stop] as const)));
+    const kept = { reason: "a decision", parked: true };
+    assert.deepEqual([stops.get("z"), stops.get("b"), stops.get("c")], [null, kept, kept]);
+  });
+
   it("prints each top-level item and its open stories, then the opportunities", () => {
     const b = checkout();
     assert.deepEqual(statusLines(b, noLedger()), [

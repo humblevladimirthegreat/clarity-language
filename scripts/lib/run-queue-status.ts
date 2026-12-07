@@ -3,7 +3,7 @@
 // refill state, the planner, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
-import { epicPriority, firstCommit, readiness, readStoryState, type Backlog, type Story } from "./backlog.ts";
+import { epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story } from "./backlog.ts";
 import { refillDue } from "./backlog-standing.ts";
 import { spentTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
@@ -108,6 +108,7 @@ export type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
 function storyView(backlog: Backlog, story: Story): BacklogStoryView {
   const state = readStoryState(backlog.root, story.id);
   const r = readiness(backlog, story);
+  const stop = shownStop(backlog, story, state);
   return {
     id: story.id,
     status: story.status,
@@ -115,7 +116,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     size: story.size,
     phase: state.phase || null,
     rest: !!state.rest,
-    stop: state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null,
+    stop: stop ? { reason: stop.reason, parked: !!stop.parked } : null,
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
     spent: spentTotal(state.spent ?? []),

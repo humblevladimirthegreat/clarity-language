@@ -3,7 +3,7 @@
 // gives, so no name reaches another file.
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { loadBacklog, readStoryState, type StoryState, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
@@ -49,7 +49,8 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
     if (s.status === "done") continue;
-    const stop = stopOf(readStoryState(root, s.id));
+    const shown = shownStop(backlog, s, readStoryState(root, s.id));
+    const stop = shown ? stopOf({ stop: shown }) : null;
     if (stop) stops.push({ id: s.id, ...stop });
   }
   const read = readSettings(settingsPath(root));
