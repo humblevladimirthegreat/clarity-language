@@ -1,6 +1,6 @@
 ---
 {
-  "status": "merging",
+  "status": "done",
   "epic": "runner-ui.md",
   "priority": 1,
   "after": [],
