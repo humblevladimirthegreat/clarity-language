@@ -201,6 +201,46 @@ describe("writing spans", () => {
   });
 });
 
+describe("agent summaries", () => {
+  const map = mapOf(["azawa", "ululo"], ["uzunu", "ababa"]);
+
+  it("respells a summary's backticked forms with the page", () => {
+    const { text } = rewriteMarkdown(
+      "## Names\n\n<!-- Agent summary: a name is `zazawan`;\nthe verb `vuzunul`. -->\n\n`zazawan`",
+      map,
+    );
+    assert.equal(
+      text,
+      "## Names\n\n<!-- Agent summary: a name is `zululon`;\nthe verb `vababal`. -->\n\n`zululon`",
+    );
+  });
+
+  it("leaves a summary's letter notation alone", () => {
+    const input = "<!-- Agent summary: names start on `/z/`, verbs on `/v/`. -->";
+    assert.equal(rewriteMarkdown(input, map).text, input);
+  });
+
+  it("sends a summary's prose word to review, not to a rewrite", () => {
+    const input = "<!-- Agent summary: the azawa stem. -->";
+    const { text, reviews } = rewriteMarkdown(input, map);
+    assert.equal(text, input);
+    assert.deepEqual(
+      reviews.map((r) => r.text),
+      ["azawa"],
+    );
+  });
+
+  it("follows a changed spelling's quoted payload into a summary", () => {
+    const { text } = rewriteMarkdown("<!-- Agent summary: “zazawan” names. --> `zazawan`", map);
+    assert.equal(text, "<!-- Agent summary: “zululon” names. --> `zululon`");
+  });
+
+  it("still copies any other HTML comment unchanged", () => {
+    const { text } = rewriteMarkdown("<!-- note: `zazawan` “zazawan” --> `zazawan`", map);
+    assert.equal(text, "<!-- note: `zazawan` “zazawan” --> `zululon`");
+  });
+});
+
 describe("resume-aware markdown retie", () => {
   it("respells a resume with its antecedent's root", () => {
     const map = mapOf(["azawa", "ululo"]);
