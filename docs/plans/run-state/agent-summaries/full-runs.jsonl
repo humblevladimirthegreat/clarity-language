@@ -1,0 +1,4 @@
+{"proposal":"agent-summaries.md","role":"planner","session":"658d15e1-48fa-43bd-81a3-7da86a1848f8","start":"2026-12-07T06:53:12.814Z","end":"2026-12-07T06:56:16.191Z","exit":0}
+{"proposal":"agent-summaries.md","role":"planner","session":"2e660614-6229-42d0-80d1-d1eb1b7808d1","start":"2026-12-07T15:40:54.670Z","end":"2026-12-07T15:47:13.674Z","exit":0}
+{"proposal":"agent-summaries.md","phase":"1","rest":false,"session":"48703911-30eb-4ee1-925f-04b198d86c0e","start":"2026-12-07T15:47:26.354Z","end":"2026-12-07T15:59:48.240Z","exit":0,"report":"tmp/state/full-runs/agent-summaries-phase-1.md"}
+{"proposal":"agent-summaries.md","phase":"2","rest":false,"session":"76fafa1e-a664-4b2f-9c2e-ad1c15657d8f","start":"2026-12-07T15:59:57.053Z","end":"2026-12-07T16:15:48.202Z","exit":0,"report":"tmp/state/full-runs/agent-summaries-phase-2.md"}

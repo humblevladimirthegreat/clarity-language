@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: 1 of `agent-summaries.md` (S1, S2), merged and consolidated; the next phase is 2.
+- Commits: 4e92e7f44 (S1), c08532c06 (S2), 2ef758550 (consolidation)
+- Decided by agent: no new ruling (`--rulings`: 9 unreviewed, all `no-reading` from earlier plans; 0 load-bearing, 0 flagged, 0 tentative). Two decisions were autonomous and are on the Status line. First, the forms check sets aside only letter notation, `…` spans and English-only or lone-placeholder spans (medium). Second, retie reads summaries through a `summaries` option of the walk (high).
+- Checks: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (113s). The phase had no recall, round-trip or engine-diff check.
+- Units: 2
+- Inefficient: the plan's *Checks* asks for an `npm test` before the full verify, but `conducting.md` says not to run one, so I skipped it. In a run, the plan's rebase step is the runner's job. S1's `--forms` found 94 misses, not the plan's 91, because `say-people-places` has 4. S2's dry-run probe used a common root and listed 25k reties.
