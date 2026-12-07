@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: P1 (the rule and its conductor sentence), complete; plan landed and deleted, landing clause added to the Status line of `optimization.md`
+- Commits: 64ebe8d 00757d5 82c04dc
+- Decided by agent: none (open decision 1, where a dropped unit is recorded, was autonomous: took (a), a `## Settled` section in the unit's run-state file plus *dropped* on the Status line, medium; it went into W's commit)
+- Checks: `verify --changed: PASS, 0 new, 0 resolved, 0 baseline still open, 2 not checked (job skipped)` in the run checkout, after the conductor.md edit. Per the plan, no full verify. The start baseline was not reused: it ran in full (199 s) and recorded 2 old error keys in the `test` job, which are drift, not this phase's.
+- Units: 1 (W)
+- Inefficient: the `--baseline --reuse` ran a full 199 s baseline when the plan expected a reuse; I did not check why it was not reused
