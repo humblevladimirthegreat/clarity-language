@@ -31,10 +31,3 @@ There is no time finding. No idle gap between a result and the next call passed 
    - (c) Let the runner keep what the planner's trial made, so that a small tool-driven story needs no phase. This changes the runner's machinery, so it is the user's to decide.
 
    **Recommendation:** (a) until the trigger is met, then (b). Confidence: **low**, from one run.
-
-## Ledger watch
-
-- OPT-003: not exercised, 0 workers and no rows unit; the conductor did the one unit itself
-- OPT-011: not exercised, none of the conductor's 29 Bash calls ran to its timeout (the longest took 96 s), its one background task (the 83 s baseline) had finished, and the process exited 0.3 s after its final report
-- OPT-016: not exercised, no `engine-diff` call and no continuation in either transcript
-- OPT-017: not exercised, 0 workers; the conductor ran the plan's three moves with 0 calls spent correcting a target (the planner had tried each target first)
