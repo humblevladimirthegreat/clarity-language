@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  BriefError,
   briefText,
   citedSections,
   DEFAULT_RESERVED,
@@ -134,7 +135,7 @@ describe("parsePlan", () => {
     assert.deepEqual(plan.phases, [
       { id: "1", wave: ["A1", "A2", "A3"], tail: ["S1"] },
       { id: "2", wave: ["B1"], tail: [] },
-      { id: "3", wave: [], tail: [] },
+      { id: "3", wave: [], tail: [], noWave: true },
     ]);
     assert.equal(plan.hasWaveLine, true);
     assert.equal(findPhase(plan, "P1")?.id, "1");
@@ -209,8 +210,9 @@ describe("parsePlan", () => {
     assert.deepEqual(parsed.phases, [
       { id: "1", wave: ["A1", "A2"], tail: ["S1"] },
       { id: "2", wave: ["B1"], tail: ["S2"] },
-      { id: "3", wave: [], tail: [] },
+      { id: "3", wave: [], tail: [], noWave: true },
     ]);
+    assert.deepEqual(jobsFor(parsed, "3", []), []);
     assert.equal(parsed.units.find((u) => u.id === "C1")!.conductor, true);
     assert.equal(parsed.units.find((u) => u.id === "A1")!.conductor, false);
     const small = parsePlan(text.replace(/### Phases[^]*?### Units/, "### Units"));
@@ -229,6 +231,31 @@ describe("parsePlan", () => {
       ],
     );
     assert.equal(small.digest!.reserved, null);
+  });
+
+  it("refuses a phase whose wave line names no units, unless it says no wave or no units", () => {
+    const text = [
+      "### Phases",
+      "",
+      "- **Phase 1, the widget.** Units: A1.",
+      "- **Phase 2, the fixes.** Wave: one fix unit per area.",
+      "",
+      "### Units",
+      "",
+      "**A1 One.**",
+      "Agent `worker`, `model: opus`, effort `high`.",
+      "",
+    ].join("\n");
+    const parsed = parsePlan(text);
+    assert.throws(() => jobsFor(parsed, "2", []), (error: Error) => error instanceof BriefError && /^phase 2: no units in its wave line/.test(error.message));
+    assert.deepEqual(jobsFor(plan, "3", []), []);
+  });
+
+  it("reads past a units: line that names no unit to the bullet's wave", () => {
+    const nested = parsePlan(["### Phases", "", "- **Phase 1, two units (wave: A1, A2).** Text.", "  The units: each edits one file.", ""].join("\n"));
+    assert.deepEqual(nested.phases, [{ id: "1", wave: ["A1", "A2"], tail: [] }]);
+    const first = parsePlan(["### Phases", "", "- **Phase 1, one unit.** Units: B1. The units: below.", ""].join("\n"));
+    assert.deepEqual(first.phases, [{ id: "1", wave: ["B1"], tail: [] }]);
   });
 });
 

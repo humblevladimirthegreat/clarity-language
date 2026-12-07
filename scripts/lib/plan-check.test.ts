@@ -67,4 +67,13 @@ describe("plan check", () => {
     assert.equal(found.notes.length, 2);
     assert.match(found.notes[0]!, /^`src\/gone\.ts` is not in the worktree and on no unit's \*\*May edit\*\* line/);
   });
+  it("names a phase whose wave line names no units once, and passes one that says no units", () => {
+    const units = [unit("A1", "Edit `src/a.ts`."), unit("A2", "Edit `src/b.ts`.", "`src/b.ts`")];
+    const empty = checkout(planOf(units, ""));
+    assert.deepEqual(planIssues(empty.root, empty.plan).issues, [
+      "phase 1: no units in its wave line; name them as Units: A1, A2., or write no units for a phase with none",
+    ]);
+    const none = checkout(planOf(units, "no units"));
+    assert.deepEqual(planIssues(none.root, none.plan).issues, []);
+  });
 });
