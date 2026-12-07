@@ -50,12 +50,20 @@ export type World = {
   root: string;
   usage: number[];
   phases: string[];
+  /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
+  started: string[];
   agents: AgentLaunch[];
   commits: string[];
   /** Every git call in the main checkout, as its arguments. */
   mainGit: string[][];
   stopAfterPhase: number | null;
   outcomes: string[];
+  /** Per-story phase outcomes, read before the shared `outcomes` queue. */
+  outcomesBy: Record<string, string[]>;
+  /** Answers a usage reading by its label (`before <id>.md phase X`) before the shared `usage` queue; null to fall through. */
+  usageAt: ((label: string) => Reading | null) | null;
+  /** Makes story `id`'s `phase` call await until the returned release runs. */
+  gate(id: string, phase: string): () => void;
   /** Appended to each phase report the fake conductor writes, as its `## Open decisions` section. */
   reportBody: string;
   /** The logged processes run: `cwd log command args…`. */
@@ -98,16 +106,25 @@ export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?:
 export function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(ids.map((id) => storyOf(id)));
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
+  const gates = new Map<string, Promise<void>>();
   const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
   const w: World = {
     root,
     usage: [],
     phases: [],
+    started: [],
     agents: [],
     commits: [],
     mainGit: [],
     stopAfterPhase: null,
     outcomes: [],
+    outcomesBy: {},
+    usageAt: null,
+    gate: (id, phase) => {
+      let release!: () => void;
+      gates.set(`${id}:${phase}`, new Promise<void>((resolve) => (release = resolve)));
+      return release;
+    },
     reportBody: "",
     detached: [],
     pauses: [],
@@ -134,7 +151,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     subagents: (): SubagentSpan[] => [],
     now: () => new Date("2026-12-05T00:00:00Z"),
     log: (line) => w.lines.push(line),
-    usage: (): Reading => ({ used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 }),
+    usage: (_cwd, label): Reading | null => w.usageAt?.(label) ?? { used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 },
     worktree,
     makeWorktree: (id) => {
       mkdirSync(worktree(id), { recursive: true });
@@ -155,8 +172,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
+      w.started.push(`${id}:${phase}`);
+      await gates.get(`${id}:${phase}`);
       w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
-      const outcome = w.outcomes.shift() ?? "DONE";
+      const outcome = w.outcomesBy[id]?.shift() ?? w.outcomes.shift() ?? "DONE";
       const names = planPhases(readFileSync(plan(cwd, id), "utf8")).map((p) => p.name);
       // Like a conductor's consolidation: the last phase deletes the plan, any other drops its own bullet.
       if (outcome === "DONE" && phase === names[names.length - 1]) rmSync(plan(cwd, id));
