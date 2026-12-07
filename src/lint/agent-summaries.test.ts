@@ -4,8 +4,17 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { lintAgebenMarkdown } from "./ageben-docs.js";
-import { headingSummaries, lintAgentSummaries, summaryBodiesOnly, summaryPageKind, teachingHeadings } from "./agent-summaries.js";
+import {
+  formSetAside,
+  headingSummaries,
+  lintAgentSummaries,
+  summaryBodiesOnly,
+  summaryFormMisses,
+  summaryPageKind,
+  teachingHeadings,
+} from "./agent-summaries.js";
 import { grammarHeadings } from "./grammar-anchors.js";
+import { BLOCK_END, BLOCK_START } from "../grammar/render.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
 
@@ -130,5 +139,40 @@ describe("summaryBodiesOnly", () => {
     assert.match(bodies, /`xa` and `abababa`\./);
     const tokens = lintAgebenMarkdown(bodies, loadDefaultTables()).map((i) => i.token);
     assert.deepEqual(tokens, ["abababa"]);
+  });
+});
+
+describe("summaryFormMisses", () => {
+  const misses = (lines: string[]) => summaryFormMisses(lines.join("\n")).map((m) => [m.line + 1, m.form]);
+
+  it("passes a form its section holds, whitespace-normalised", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`zazozon  vezuyol.` = Azozon is here."), "", "Say `zazozon", "vezuyol.` here."]), []);
+  });
+  it("reports a form its section does not hold, at the summary's line", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`xam` and `xom`."), "", "Only `xam`.", "### B", "`xom` is here, too late."]), [[3, "xom"]]);
+  });
+  it("finds a form held only by the row block", () => {
+    const block = [BLOCK_START, "rows: 1 (src/grammar/x.ts)", "form thahul = because.fault | no job", BLOCK_END];
+    assert.deepEqual(misses(["# P", "### A", S("`thahul` = fault."), ...block, "", "Prose."]), []);
+  });
+  it("finds a form in a subsection under the summary's heading", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`xamu`."), "", "#### Deeper", "", "Say `xamu`."]), []);
+  });
+  it("does not look in fenced code", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`xamu`."), "", "```text", "xamu", "```"]), [[3, "xamu"]]);
+  });
+  it("sets aside letter notation, patterns with …, and spans read as English", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`/th/` then `/h/ /w/`; `al …`; `ROOT`, `vowel`."), "", "Prose."]), []);
+    assert.equal(formSetAside("/th/"), "letter-notation");
+    assert.equal(formSetAside("thevemem … thahum blarl …"), "ellipsis");
+    assert.equal(formSetAside("ROOT"), "not-ageben");
+    assert.equal(formSetAside("vowel"), "not-ageben");
+  });
+  it("counts a bare ending, a template and a code name as forms", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`-l`, `+NxROOT`, `unpickedHost`."), "", "Prose."]), [
+      [3, "-l"],
+      [3, "+NxROOT"],
+      [3, "unpickedHost"],
+    ]);
   });
 });

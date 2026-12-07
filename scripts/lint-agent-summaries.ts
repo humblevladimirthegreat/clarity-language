@@ -2,44 +2,78 @@
 // under docs/grammar/, coverage of teaching headings on stage pages, recipe pages and Claritish lessons
 // (src/lint/agent-summaries.ts). The Ageben span checks skip HTML comments, so backticked forms in a summary are
 // run through them here.
-import { readFileSync } from "node:fs";
-import { relative } from "node:path";
+//
+// `--forms`: the summary forms their sections do not hold (summaryFormMisses), each as `page:line  form` in a log
+// under tmp/logs/, and a count by page on stdout. A report: it does not fail, and skips the checks above.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, relative } from "node:path";
 
 import { lintAgebenMarkdown, lintAgebenSpans } from "../src/lint/ageben-docs.js";
-import { AGENT_SUMMARIES_ANCHOR, lintAgentSummaries, summaryBodiesOnly } from "../src/lint/agent-summaries.js";
+import { AGENT_SUMMARIES_ANCHOR, lintAgentSummaries, summaryBodiesOnly, summaryFormMisses, summaryPageKind } from "../src/lint/agent-summaries.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { fillSelf } from "../src/learner-name.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
+import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
-const tables = loadDefaultTables();
-const problems: string[] = [];
-let summaries = 0;
+const FORMS_LOG = ["agent-summary-forms.txt"] as const;
 
-for (const file of listMarkdown(GRAMMAR_DIR)) {
-  const text = readFileSync(file, "utf8");
-  const rel = relative(REPO_ROOT, file);
-  const key = relative(GRAMMAR_DIR, file).replaceAll("\\", "/");
-  for (const f of lintAgentSummaries(key, text)) problems.push(`  ${rel}:${f.line + 1}  agent-summary ${f.kind}  (${f.detail})`);
+if (process.argv.includes("--forms")) reportFormMisses();
+else lintSummaries();
 
-  const bodies = fillSelf(summaryBodiesOnly(text));
-  if (!bodies.trim()) continue;
-  summaries += bodies.split("\n").filter((l) => l.trim()).length;
-  for (const issue of lintAgebenMarkdown(bodies, tables)) {
-    const label = issue.kind === "parse" ? "does not parse" : "unknown root";
-    problems.push(`  ${rel}:${lineNumberAt(bodies, issue.index)}  \`${issue.token}\`  agent-summary ${label}  (${issue.detail})`);
+/** Format, placement and coverage, and the Ageben span checks on summary bodies; fails on any problem. */
+function lintSummaries(): void {
+  const tables = loadDefaultTables();
+  const problems: string[] = [];
+  let summaries = 0;
+
+  for (const file of listMarkdown(GRAMMAR_DIR)) {
+    const text = readFileSync(file, "utf8");
+    const rel = relative(REPO_ROOT, file);
+    const key = relative(GRAMMAR_DIR, file).replaceAll("\\", "/");
+    for (const f of lintAgentSummaries(key, text)) problems.push(`  ${rel}:${f.line + 1}  agent-summary ${f.kind}  (${f.detail})`);
+
+    const bodies = fillSelf(summaryBodiesOnly(text));
+    if (!bodies.trim()) continue;
+    summaries += bodies.split("\n").filter((l) => l.trim()).length;
+    for (const issue of lintAgebenMarkdown(bodies, tables)) {
+      const label = issue.kind === "parse" ? "does not parse" : "unknown root";
+      problems.push(`  ${rel}:${lineNumberAt(bodies, issue.index)}  \`${issue.token}\`  agent-summary ${label}  (${issue.detail})`);
+    }
+    for (const issue of lintAgebenSpans(bodies, tables)) {
+      problems.push(`  ${rel}:${lineNumberAt(bodies, issue.index)}  \`${issue.text}\`  agent-summary ${issue.kind}  (${issue.detail})`);
+    }
   }
-  for (const issue of lintAgebenSpans(bodies, tables)) {
-    problems.push(`  ${rel}:${lineNumberAt(bodies, issue.index)}  \`${issue.text}\`  agent-summary ${issue.kind}  (${issue.detail})`);
+
+  if (problems.length) {
+    console.error(`Agent summaries (${problems.length}):`);
+    for (const p of problems) console.error(p);
+    console.error(`Fix: put one \`<!-- Agent summary: … -->\` line directly under each teaching heading, none elsewhere, and write its forms as the page does (${AGENT_SUMMARIES_ANCHOR}).`);
+    process.exitCode = 1;
+  } else {
+    console.log(`OK: ${summaries} agent summaries are well formed and placed, and every stage page, recipe page and Claritish lesson covers its teaching headings.`);
   }
 }
 
-if (problems.length) {
-  console.error(`Agent summaries (${problems.length}):`);
-  for (const p of problems) console.error(p);
-  console.error(`Fix: put one \`<!-- Agent summary: … -->\` line directly under each teaching heading, none elsewhere, and write its forms as the page does (${AGENT_SUMMARIES_ANCHOR}).`);
-  process.exitCode = 1;
-} else {
-  console.log(`OK: ${summaries} agent summaries are well formed and placed, and every stage page, recipe page and Claritish lesson covers its teaching headings.`);
+/** The summary forms their sections do not hold: the full list in a log, a count by page (and by page kind) on stdout. */
+function reportFormMisses(): void {
+  const lines: string[] = [];
+  const byPage = new Map<string, number>();
+  const byKind = new Map<string, number>();
+  for (const file of listMarkdown(GRAMMAR_DIR)) {
+    const rel = relative(REPO_ROOT, file);
+    const key = relative(GRAMMAR_DIR, file).replaceAll("\\", "/");
+    const misses = summaryFormMisses(readFileSync(file, "utf8"));
+    if (!misses.length) continue;
+    for (const m of misses) lines.push(`${rel}:${m.line + 1}  ${m.form}`);
+    byPage.set(rel, misses.length);
+    const kind = summaryPageKind(key) ?? "other";
+    byKind.set(kind, (byKind.get(kind) ?? 0) + misses.length);
+  }
+  const path = tmpPath("logs", ...FORMS_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, lines.map((l) => `${l}\n`).join(""));
+  console.log(`Summary forms not in their section: ${lines.length} on ${byPage.size} pages (${[...byKind].map(([k, n]) => `${k} ${n}`).join(", ") || "none"}); each in ${tmpRel("logs", ...FORMS_LOG)}.`);
+  for (const [page, n] of [...byPage].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) console.log(`  ${String(n).padStart(3)}  ${page}`);
 }
