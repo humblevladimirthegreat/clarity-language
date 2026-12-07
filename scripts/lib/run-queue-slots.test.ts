@@ -63,7 +63,7 @@ describe("run-queue-slots", () => {
     assert.ok(!touchesHub("data/claritish-flows.json", "data/lexicon-*.csv"));
     assert.ok(!HUB_PATHS.some((h) => touchesHub("data/claritish-flows.json", h)));
     assert.ok(!HUB_PATHS.some((h) => touchesHub("docs/grammar/beginner/verbs.md", h)));
-    assert.ok(touchesHub("docs/grammar/cheat-sheets/x.md", "docs/grammar/cheat-sheets/"));
+    assert.ok(!HUB_PATHS.some((h) => touchesHub("docs/grammar/cheat-sheets/numbers.md", h)));
     assert.ok(touchesHub("package.json", "package.json"));
     assert.ok(!touchesHub("scripts/", "package.json"));
   });
@@ -83,6 +83,8 @@ describe("run-queue-slots", () => {
     assert.deepEqual(overlapPaths(["docs/grammar/"], ["docs/grammar/nouns.md"]), ["docs/grammar/"]);
     assert.deepEqual(overlapPaths(["package.json", "scripts/a.ts"], ["package.json"]), ["package.json"]);
     assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["scripts/a.ts"]), []);
+    assert.deepEqual(overlapPaths(["docs/grammar/cheat-sheets/vowels.md"], ["docs/grammar/cheat-sheets/numbers.md"]), []);
+    assert.deepEqual(overlapPaths(["docs/grammar/cheat-sheets/vowels.md"], ["docs/grammar/cheat-sheets/vowels.md"]), ["docs/grammar/cheat-sheets/vowels.md"]);
     assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
     assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
   });
@@ -107,6 +109,15 @@ describe("run-queue-slots", () => {
     assert.ok(!generatedBlocksOnly(null, base));
     assert.ok(!generatedBlocksOnly(base, null));
     assert.equal(withoutGeneratedBlocks("<!-- lint off -->\ntext\n-->"), "<!-- lint off -->\ntext\n-->");
+  });
+
+  it("tells a cheat sheet changed only inside its generated blocks", () => {
+    const sheet = (row: string, prose: string): string =>
+      ["# Sheet", prose, "<!-- generated: overlays pos=th -->", "| Ageben | English |", row, "<!-- /generated -->", "End."].join("\n");
+    const base = sheet("| `a` | one |", "Prose.");
+    assert.ok(generatedBlocksOnly(base, sheet("| `a` | one, two |", "Prose.")));
+    assert.ok(!generatedBlocksOnly(base, sheet("| `a` | one, two |", "Prose, edited.")));
+    assert.ok(!generatedBlocksOnly(base, sheet("| `a` | one |", "Prose.").replace("overlays pos=th", "overlays pos=h")));
   });
 
   it("reads the merge-safe paths from .gitattributes", () => {

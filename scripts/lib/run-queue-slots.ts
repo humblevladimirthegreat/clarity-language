@@ -12,12 +12,12 @@ import { covers } from "./plan-check.ts";
 /**
  * The hub list (`runner-parallel-slots.md`, open decision 1, as the user settled it): paths a tool rewrites across
  * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
- * whole is not one: two runs overlap there only on a shared page, a run that rewrites across it (a retie, a mover)
- * lists the folder in its **May edit** lines, and a page's generated blocks do not count (`generatedBlocksOnly`).
+ * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, a run that
+ * rewrites across it (a retie, a mover) lists the folder in its **May edit** lines, and a page's generated blocks,
+ * a cheat sheet's included, do not count (`generatedBlocksOnly`).
  */
 export const HUB_PATHS: readonly string[] = [
   "src/**/*.generated.ts",
-  "docs/grammar/cheat-sheets/",
   "data/lexicon-*.csv",
   "docs/meta/optimization-ledger.md",
   "package.json",
@@ -27,10 +27,13 @@ export const HUB_PATHS: readonly string[] = [
 // ── Generated blocks ──
 
 /**
- * A tool-written block in a grammar page (`read-by`, `grammar-rows`): its opening line names the tool and ends
- * `do not edit)`, and a line of its own `-->` closes it. A rebase takes `main`'s side and reruns the tool.
+ * A tool-written block in a grammar page. A `read-by` or `grammar-rows` block: its opening line names the tool and
+ * ends `do not edit)`, and a line of its own `-->` closes it. A cheat sheet's `cheat-sheet-blocks` block: a line
+ * `<!-- generated: SOURCE -->` opens it and a line `<!-- /generated -->` closes it. A rebase takes `main`'s side and
+ * reruns the tool.
  */
-const GENERATED_BLOCK = /^<!-- [a-z-]+ \(generated: [^\n]*do not edit\)\n[\s\S]*?^-->$/gm;
+const GENERATED_BLOCK =
+  /^<!-- [a-z-]+ \(generated: [^\n]*do not edit\)\n[\s\S]*?^-->$|^<!-- generated: [^\n]*-->\n[\s\S]*?^<!-- \/generated -->$/gm;
 
 /** Whether the changed file `path` is a grammar page, which may carry generated blocks. */
 export const isGrammarPage = (path: string): boolean => path.startsWith("docs/grammar/") && path.endsWith(".md");

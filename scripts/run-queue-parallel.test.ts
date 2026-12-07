@@ -341,8 +341,8 @@ describe("run-queue parallel slots", () => {
   });
 
   it("holds a second plan when both touch one hub", async () => {
-    const { w } = await heldRun({ one: ["docs/grammar/cheat-sheets/joins.md"], two: ["docs/grammar/cheat-sheets/numbers.md"] });
-    assert.ok(w.lines.includes("run-queue: [two] two held for one: docs/grammar/cheat-sheets/"), w.lines.join("\n"));
+    const { w } = await heldRun({ one: ["data/lexicon-published.csv"], two: ["data/lexicon-compounds.csv"] });
+    assert.ok(w.lines.includes("run-queue: [two] two held for one: data/lexicon-*.csv"), w.lines.join("\n"));
   });
 
   it("holds a plan whose planner reports overlaps, with no comparison", async () => {
