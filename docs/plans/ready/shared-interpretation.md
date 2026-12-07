@@ -1,6 +1,6 @@
 # Shared interpretation: one home for what a frame or a root means to a tool
 
-**Status:** READY, 2026-12-07; planned by the run queue. **P1** done 2026-12-07 (A1, E1, L1, P1 merged; K1's, W1's and P1's tables in [Findings](#findings); full verify PASS, 0 new). Stopped at the end of P1, as planned, for the user's answers on its blocking decisions (the say row text, the K1 standing and kind rows no page states, the say pairs decision 8 does not order), which the runner records in the story's body; copy them into *Answers* under [Findings](#findings) before P2 is briefed. Settled 2026-12-07 (autonomous): a stance number pairs with the nearest channel of the same owner before it (evidentiality.md#hand-depth, medium); a closed binder join is labelled *list* beside *open list* (medium); action descriptions take the scenario kind `theyul` for the call (medium); no *tell* handler: Ageben's *tell* is the talk handler's root, so talk is described as `tell.*` (high). Next: P2; 2026-12-07: the user's decisions are recorded under Open decisions in `shared-interpretation.md` on main, and phase P1 restarts with --rest at the point this line names.
+**Status:** READY, 2026-12-07; planned by the run queue. **P1** done 2026-12-07 (A1, E1, L1, P1 merged; K1's, W1's and P1's tables in [Findings](#findings); full verify PASS, 0 new). Stopped at the end of P1, as planned, for the user's answers on its blocking decisions (the say row text, the K1 standing and kind rows no page states, the say pairs decision 8 does not order), which the runner records in the story's body; copy them into *Answers* under [Findings](#findings) before P2 is briefed. Settled 2026-12-07 (autonomous): a stance number pairs with the nearest channel of the same owner before it (evidentiality.md#hand-depth, medium); a closed binder join is labelled *list* beside *open list* (medium); action descriptions take the scenario kind `theyul` for the call (medium); no *tell* handler: Ageben's *tell* is the talk handler's root, so talk is described as `tell.*` (high). Next: P2; 2026-12-07: the user's decisions are recorded under Open decisions in `shared-interpretation.md` on main, P1 is finished and is not rerun; the run goes on with P2.
 
 **Epic:** `shared-interpretation.md` (all of it): the async loop, the diff of readings, evidence and labels, standing, statement kinds, say standing with the precedence rule, in force, action descriptions, the meta notes, and the rewrite of the four epics, their plans and the eight ideas that would have decided these themselves. Nothing is handed back.
 
@@ -260,7 +260,19 @@ Gaps (no form invented): *O is no longer hidden* (a denied predicate as main cla
 
 ### Answers
 
-Empty until the user answers the phase 1 decisions.
+The user's decisions of 2026-12-07 on the phase 1 blocking decisions, from the story's body:
+
+1. **Say row text** (item 6 of `solver.md#holders-and-say-words`): W1's draft, confirmed as amended by answers 2 to 6.
+2. **Withdrawal under *no longer*:** a solver pair row for a phase word over a say word, where only `huvu-` writes a withdrawal (`zazozon huvum vowurol hwuvam.` withdraws an earlier grant; say over phase does not). `huvur` (*paused*) does not withdraw. `sayStands` reads only the rules, never the frames itself.
+3. **Tacit against stated:** the tacit clause applies first: a tacit say (`-r`) counts only when no stated say fits the act, before any other test.
+4. **One source bans, then grants:** withdrawal comes before ranking, so the later grant withdraws the ban.
+5. **One person requires, another person bans:** the ban wins (fails closed).
+6. **An `e` say (`hwuvel`):** counts as a permission against a ban (so the ban beats it) and stays unranked against a requirement.
+7. **Hinge standing:** follow the pages: the conditions of because, only-because and although are transparent; even-if's condition is supposed; the outcomes of because, although, so-that and even-if are transparent (if / only if / iff and NOTIONAL stay *supposed*, as K1's table has them).
+8. **Negation:** `standingOf` also reads the claim's verb term (verb `vul` is denied; verb-internal ability is possible), and standalone `/th/` joins (`thul`) are transparent.
+9. **First-mention noun:** a singular `slot:newMember` is transparent; a plural or numbered one is scoped.
+10. **Bare `ham`** is scoped, like `zuam`; `zexual blezahol` (a hook-narrowed closed universal) is transparent.
+11. **Kinds the list leaves out:** a plain statement with no channel is `fact`; MAY, plan, attempt, `theyur` and `theyum` are `other`; where two kinds' frames meet in one reading, the order is force (question, norm, task), then say (requirement), decision or want, rehearse (scenario), and fact last.
 
 ## Open decisions
 <a id="open-decisions"></a>
