@@ -33,6 +33,18 @@
     {
       "step": "phase P3",
       "points": 1
+    },
+    {
+      "step": "retro",
+      "points": 0
+    },
+    {
+      "step": "optimize",
+      "points": 1
+    },
+    {
+      "step": "rebase",
+      "points": 0
     }
   ],
   "phases": [
@@ -58,5 +70,9 @@
       "units": 8,
       "delta": 1
     }
-  ]
+  ],
+  "stop": {
+    "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree",
+    "at": "2026-12-07T13:42:54.251Z"
+  }
 }
