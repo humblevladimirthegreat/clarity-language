@@ -65,7 +65,8 @@ export function preferWitnesses(files: readonly GrammarFile[], tables: ClassifyT
   for (const file of files) {
     for (const row of expandRows(file.constructions ?? [], MEMBER_JOBS)) {
       const fields = preferFields(row);
-      if (!fields.length) continue;
+      // A row whose construction the realizer leaves as a gap (`prefer.gap`) writes nothing back, so it has no witness.
+      if (!fields.length || row.prefer?.gap) continue;
       const base = { file: file.file, row: row.id };
       const preferred = row.accept.find((text) => {
         const out = written(text);

@@ -35,4 +35,10 @@ describe("prefer witnesses", () => {
     assert.equal(failed, 1);
     assert.match(lines[0]!, /^test\.notPreferred \[preferSlot\] FAIL /);
   });
+
+  it("skips a row the realizer leaves as a gap", () => {
+    const row = { id: "test.gap", shape: "placement", accept: ["han blalazun zazozon vowurol."], reject: [], prefer: { gap: { kind: "noRule", why: "The realizer writes no such part." } } };
+    const file = { file: "src/grammar/test.ts", constructions: [row as unknown as ConstructionRow] } as unknown as GrammarFile;
+    assert.deepEqual(preferWitnesses([file], tables, written), []);
+  });
 });
