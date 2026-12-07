@@ -109,6 +109,25 @@ describe("token-report", () => {
     assert.match(rows[2] ?? "", /^\s+3 exploration\s+0k\s+40k\s+51k\s/);
   });
 
+  it("--agent main picks the main transcripts only, so --calls lists the calls --show main addresses", () => {
+    const out = run("--session", "aaaa", "--agent", "main", "--calls");
+    assert.match(out, /1 sessions, 0 subagents/);
+    assert.match(out, /## Subagents[^\n]*\n  none \(--agent main/);
+    const calls = out.slice(out.indexOf("## Tool calls"), out.indexOf("## Cache writes"));
+    assert.match(calls, /aaaa1111 main \(3 tool calls/);
+    assert.doesNotMatch(calls, / sub |unit-b|zorp/);
+    assert.deepEqual(callRows(calls).map((l) => l.trim().split(/\s+/)[0]), ["1", "2", "3"]);
+    assert.match(callRows(calls)[0] ?? "", /Bash: ls docs/);
+    assert.match(callRows(calls)[2] ?? "", /Read: docs\/a\.md/);
+    assert.match(run("--agent", "MAIN"), /1 sessions, 0 subagents/);
+    assert.match(run("--session", "zzzz", "--agent", "main"), /No transcript .* matches --session zzzz --agent main/);
+    const sub = run("--session", "aaaa", "--agent", "b1b1", "--calls");
+    assert.match(sub, /0 sessions, 1 subagents/);
+    const subCalls = sub.slice(sub.indexOf("## Tool calls"), sub.indexOf("## Cache writes"));
+    assert.doesNotMatch(subCalls, /aaaa1111 main|ls docs/);
+    assert.equal(callRows(subCalls).length, 5);
+  });
+
   it("--top keeps the costliest rows per transcript, in call order, and counts the rest", () => {
     const out = run("--session", "aaaa", "--calls", "--top", "2");
     const calls = out.slice(out.indexOf("## Tool calls"));
