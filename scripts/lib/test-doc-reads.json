@@ -1303,7 +1303,7 @@
     "reads": []
   },
   "src/game/compose.test.ts": {
-    "hash": "633ae1da9776",
+    "hash": "483090ada533",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -1735,7 +1735,7 @@
     "reads": []
   },
   "src/interpret/run.test.ts": {
-    "hash": "5890a3b29824",
+    "hash": "302c9058a1fb",
     "reads": []
   },
   "src/interpret/scope-report.test.ts": {
@@ -1780,6 +1780,10 @@
   },
   "src/interpret/solve.test.ts": {
     "hash": "d773ab55dca6",
+    "reads": []
+  },
+  "src/interpret/standing-orders.test.ts": {
+    "hash": "02447ff254f3",
     "reads": []
   },
   "src/interpret/standing.test.ts": {
