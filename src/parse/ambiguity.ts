@@ -47,7 +47,21 @@ function classifyConflicts(surface: string, hits: ClassifyHit[]): AmbiguityConfl
   }));
 }
 
+/** Morph conflicts by surface, which is all they depend on; cleared past `MORPH_CONFLICT_MEMO_CAP` entries; exported for its test. */
+export const morphConflictMemo = new Map<string, AmbiguityConflict[]>();
+const MORPH_CONFLICT_MEMO_CAP = 10_000;
+
 function morphConflicts(surface: string): AmbiguityConflict[] {
+  let cached = morphConflictMemo.get(surface);
+  if (cached === undefined) {
+    cached = probeMorphConflicts(surface);
+    if (morphConflictMemo.size >= MORPH_CONFLICT_MEMO_CAP) morphConflictMemo.clear();
+    morphConflictMemo.set(surface, cached);
+  }
+  return cached.map((c) => ({ ...c, sources: [...c.sources] }));
+}
+
+function probeMorphConflicts(surface: string): AmbiguityConflict[] {
   const hits = probeMorphWord(surface);
   const top = hits.filter((h) => !h.source.startsWith("body"));
   const bodies = hits.filter((h) => h.source.startsWith("body"));

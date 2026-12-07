@@ -8,6 +8,8 @@ import { createClassifyTables, createClassifyTablesFromRows } from "./classify.j
 import { parse } from "./index.js";
 import { parseWord } from "./word.js";
 import { classifyHits } from "./classify.js";
+import { collectAmbiguity, morphConflictMemo } from "./ambiguity.js";
+import type { AmbiguityConflict } from "./types.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -57,5 +59,30 @@ describe("checkAmbiguity", () => {
     assert.ok(hits.some((h) => h.source === "restrictor"));
     const result = parse("hal", planted, { checkAmbiguity: true });
     assert.ok(result.ambiguity?.some((c) => c.stage === "classify" && c.sources.includes("overlay")));
+  });
+});
+
+describe("morphConflicts memo", () => {
+  it("gives the same result on a second call", () => {
+    const first = collectAmbiguity("zazozon vuwalal.", tables);
+    const second = collectAmbiguity("zazozon vuwalal.", tables);
+    assert.deepEqual(second, first);
+  });
+
+  it("returns a fresh copy that a caller's mutation does not reach", () => {
+    const planted: AmbiguityConflict = { surface: "zazozon", stage: "morph", sources: ["a", "b"], detail: "planted" };
+    try {
+      morphConflictMemo.set("zazozon", [{ ...planted, sources: [...planted.sources] }]);
+      const first = collectAmbiguity("zazozon", tables);
+      assert.ok(first.some((c) => c.stage === "morph" && c.detail === "planted"));
+      first[0]!.sources.push("c");
+      first[0]!.detail = "changed";
+      first.push({ surface: "zazozon", stage: "morph", sources: ["x"], detail: "extra" });
+      const second = collectAmbiguity("zazozon", tables);
+      assert.deepEqual(second, [planted]);
+      assert.deepEqual(morphConflictMemo.get("zazozon"), [planted]);
+    } finally {
+      morphConflictMemo.delete("zazozon");
+    }
   });
 });
