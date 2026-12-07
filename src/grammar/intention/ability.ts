@@ -33,6 +33,8 @@ export const grammar = {
       summary: "ability (x + vowel); conversation-length bids reuse the same shape on a citation",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
+      // The realizer writes an ability vowel built into the verb as the verb's own word (`v-sing-able`, `verbWord`, terms.ts).
+      prefer: { realize: "verbWord" },
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability", quote: "It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid." },
