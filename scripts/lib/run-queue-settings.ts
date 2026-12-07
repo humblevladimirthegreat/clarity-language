@@ -16,7 +16,7 @@ export const STOP_WHENS = ["now", "after-phase", "after-plan", "clear"] as const
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /** The values `parallel` may take: how many stories may be under way at once. */
-export const PARALLEL_VALUES = [1, 2, 3, 4] as const;
+export const PARALLEL_VALUES = [1, 2, 3, 4, 5] as const;
 export type Parallel = (typeof PARALLEL_VALUES)[number];
 
 /** Whether `value` is one of `PARALLEL_VALUES`. */
@@ -29,7 +29,7 @@ export function isParallel(value: unknown): value is Parallel {
  * the runner UI. The value shows as JSON, so a string `"2"` is told from the number; a missing one shows as `nothing`.
  */
 export function parallelRefusal(value: unknown): string {
-  return `parallel must be 1, 2, 3 or 4, not ${value === undefined ? "nothing" : JSON.stringify(value)}`;
+  return `parallel must be 1, 2, 3, 4 or 5, not ${value === undefined ? "nothing" : JSON.stringify(value)}`;
 }
 
 /** A command-line word as a `parallel` value: a whole number as that number, any other word as itself. */
@@ -54,7 +54,7 @@ export type QueueSettings = {
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost; `DEFAULT_PHASE_PRICE` when the file leaves it out. */
   phasePrice: number;
-  /** How many stories may be under way at once, 1 to 4; `DEFAULT_PARALLEL` when the file leaves it out. */
+  /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the file leaves it out. */
   parallel: Parallel;
 };
 

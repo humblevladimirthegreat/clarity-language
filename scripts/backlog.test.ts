@@ -87,8 +87,8 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs([]), /no command/);
     assert.throws(() => parseArgs(["next", "--epic", "e"]), /takes no `--epic`/);
     assert.throws(() => parseArgs(["next", "--count", "0"]), /`--count` must be a whole number above 0/);
-    for (const n of ["0", "5"]) assert.throws(() => parseArgs(["next", "--slots", "--parallel", n]), { message: `parallel must be 1, 2, 3 or 4, not ${n}` });
-    assert.deepEqual(parseArgs(["next", "--slots", "--parallel", "4"]), { command: "next", explain: false, count: null, slots: true, parallel: 4 });
+    for (const n of ["0", "6"]) assert.throws(() => parseArgs(["next", "--slots", "--parallel", n]), { message: `parallel must be 1, 2, 3, 4 or 5, not ${n}` });
+    assert.deepEqual(parseArgs(["next", "--slots", "--parallel", "5"]), { command: "next", explain: false, count: null, slots: true, parallel: 5 });
     assert.throws(() => parseArgs(["next", "--parallel", "2"]), /`--parallel` goes with `--slots`/);
     assert.throws(() => parseArgs(["show"]), /takes one story id/);
     assert.throws(() => parseArgs(["new", "s", "--part"]), /`--part` needs a value/);

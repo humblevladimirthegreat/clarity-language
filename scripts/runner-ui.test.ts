@@ -164,7 +164,7 @@ describe("runner-ui server", () => {
   it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
     // A new settings file needs a limit, so the run keys come first, as the page sends them.
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: null }))).status, 200);
-    for (const n of [2, 3, 4]) {
+    for (const n of [2, 3, 4, 5]) {
       const ok = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
       assert.equal(ok.status, 200);
       const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
@@ -173,11 +173,11 @@ describe("runner-ui server", () => {
       assert.equal(written.ceiling, 80);
     }
     const before = readFileSync(settingsPath(root), "utf8");
-    for (const n of [0, 5]) {
+    for (const n of [0, 6]) {
       const bad = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
       assert.equal(bad.status, 409);
       assert.deepEqual(JSON.parse(bad.text), { ok: false, message: parallelRefusal(n) });
-      assert.equal(parallelRefusal(n), `parallel must be 1, 2, 3 or 4, not ${n}`);
+      assert.equal(parallelRefusal(n), `parallel must be 1, 2, 3, 4 or 5, not ${n}`);
       assert.equal(readFileSync(settingsPath(root), "utf8"), before);
     }
   });

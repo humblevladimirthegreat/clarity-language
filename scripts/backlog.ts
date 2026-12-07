@@ -5,7 +5,7 @@
  *                                         the story to run next; `--explain` logs each item passed over and why;
  *                                         `--count N` the next N in the order the runner takes them, each counted as
  *                                         merged before the next; `--slots` what each runner slot holds or would start
- *                                         now, `--parallel N` (1 to 4) in place of the settings file's (`scripts/lib/backlog-queue.ts`)
+ *                                         now, `--parallel N` (1 to 5) in place of the settings file's (`scripts/lib/backlog-queue.ts`)
  *   ready [--epic E]                      the ready stories, in an epic or all
  *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
  *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
