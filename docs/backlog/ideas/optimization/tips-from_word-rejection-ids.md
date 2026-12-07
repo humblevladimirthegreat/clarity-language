@@ -15,12 +15,7 @@ Token findings, most costly first:
    - On time: E2, the slowest unit, ended at 13:44:08, and the conductor reached the phase checks at 13:52:35. Without X1 the checks would have started about 1 minute after the merge.
    - Planned in, the field is one more line of F1's types, one option on E1's lookup and one row of R2, inside units that already had those files open.
 
-2. **The step listing that `conductor.md` prescribes prints every step whole.** About 100k weighted tokens over the 4 conductors; it should have cost about 5k.
-   - `conductor.md` line 10 tells the conductor to find the lines of steps 1, 5, 9, 11, 12, 14 and 16 with `grep -n '^[0-9]*\. \*\*' docs/meta/procedures/conducting.md`. Each step is one long line, so the command prints 15,054 characters (about 4.2k tokens): the whole first paragraph of all 16 steps, of which 5,174 characters are the nine steps the same sentence says to skip.
-   - Every conductor ran it in its first call (P1, P2, P3 and the rest of P3) and carried the result to its end: 26k, 23k, 41k and 25k of carry for that call. Three of the four then read the wanted steps again by range (P3 calls 2 and 3, P1 call 2, the rest's call 2); P2 skipped step 1 only.
-   - `grep -no '^[0-9]*\. \*\*[^*]*\*\*'` prints the same line numbers with each step's bold title, in 675 characters.
-
-3. **The planner wrote blank lines inside seven unit paragraphs, and repaired them at 145k of context.** About 85k weighted tokens and 1.5 minutes of planning; it should have cost nothing.
+2. **The planner wrote blank lines inside seven unit paragraphs, and repaired them at 145k of context.** About 85k weighted tokens and 1.5 minutes of planning; it should have cost nothing.
    - `planning.md` says each unit is a paragraph that ends at its **May edit:** line. It does not say that a blank line ends the paragraph. The planner's first `plan-check` (call 28) answered `no May edit line` for F1, M1, E1, C1, R3, E2 and N1.
    - The planner wrote a scratch script that joined the paragraphs (calls 29 and 30, 22k). The script flattened nested bullets and two continuation lines, which took three more calls to restore (calls 35 to 37, 58k). Each call re-sent 145k to 151k of context.
 
@@ -28,22 +23,10 @@ Time findings: none of its own. Finding 1 is the only cause that passed 5 critic
 
 ## Sketch
 
-1. **A plan says which unit handles each outlier its findings count.** In [planning.md](../../../meta/procedures/planning.md), where it describes *Findings*: when a finding counts an item that fails differently from the rest (1 of 104), the plan names the unit that handles it, and the planner holds it against each check the plan adds. An item that a planned check must refuse gets a field in a unit or an open decision. Confidence: **low**. It is one case, seen with hindsight, and a general rule may cost every planner more than it saves.
-   **Tier:** opportunity: plan-outlier-fails-planned-check, about 500k weighted tokens and 7 critical-path minutes
-
-2. **List the steps by title.** In [conductor.md](../../../../.claude/agents/conductor.md) line 10, replace the command in the parentheses with `grep -no '^[0-9]*\. \*\*[^*]*\*\*' docs/meta/procedures/conducting.md`, and say that it gives each step's line and title. One line of one file. The conductor then reads only the seven steps it is told to read, as OPT-009 meant. Confidence: **high**: the command was run on the present page and prints the 16 lines.
-   **Tier:** unattended
-
-3. **Say that a blank line ends a unit.** In [planning.md](../../../meta/procedures/planning.md), in the bullet *each unit is a paragraph under `### Units`*, add: no blank line inside a unit, since a blank line ends the paragraph and the plan check then reports `no May edit line`; a nested bullet under an item keeps its indent. One sentence. Confidence: **high**.
+1. **Say that a blank line ends a unit.** In [planning.md](../../../meta/procedures/planning.md), in the bullet *each unit is a paragraph under `### Units`*, add: no blank line inside a unit, since a blank line ends the paragraph and the plan check then reports `no May edit line`; a nested bullet under an item keeps its indent. One sentence. Confidence: **high**.
    **Tier:** needs-user: wording in `planning.md` about what a plan holds is not one of the unattended kinds
 
 ## Open questions
 
-1. **Where does the blank-line rule go (finding 3)?** In `planning.md`, as sketched, so the planner writes the units right the first time. Or in the plan check's message (`scripts/lib/plan-check.ts`, which takes `no May edit line` from `scripts/brief.ts` line 92), so the planner still fails once and reads the cause in the issue. `scripts/run-queue.test.ts` matches that message. **Recommendation:** `planning.md`, since it removes the failed check and the repair, and touches no code. Confidence: **high**.
+1. **Where does the blank-line rule go (finding 2)?** In `planning.md`, as sketched, so the planner writes the units right the first time. Or in the plan check's message (`scripts/lib/plan-check.ts`, which takes `no May edit line` from `scripts/brief.ts` line 92), so the planner still fails once and reads the cause in the issue. `scripts/run-queue.test.ts` matches that message. **Recommendation:** `planning.md`, since it removes the failed check and the repair, and touches no code. Confidence: **high**.
 2. **Is finding 1 worth a rule now?** Add the sentence to `planning.md` now, or keep it as an opportunity until a second run shows a plan whose findings hold an outlier that a planned check refuses. **Recommendation:** keep it as an opportunity. Confidence: **medium**.
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit spent its cap reading engine code: R1 to R5 shaped all their rows in 29 to 59 calls (R4 first edited at call 12, R3 at call 25), and the P3 notes carried the conductor's probe output
-- OPT-011: not exercised, no Bash call ran to its timeout (the longest was a full verify, 2.4 minutes), and the 4 conductors exited within about 1 s of their last call
-- OPT-014: helped, the 3 conductors with code units each ran `deps -- --importers` on their units' files in one call (P1 on 4 files, P2 on 6, P3 on 6) before briefing, at 11k to 14k each; none ran `grep -rl`; no unit of the 13 stopped or wrote a patch for a caller in another unit's file
