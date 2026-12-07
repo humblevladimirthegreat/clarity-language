@@ -1,6 +1,6 @@
 /**
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
- * as `/page.js`). Framework-free, coded against the server's JSON API only (the plan's *The API*):
+ * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
  * it polls `/api/status` every 3 s, `/api/backlog` and `/api/logs` every 15 s and the chosen log
  * every 2 s, and writes through `POST /api/control/*`. The DOM is built with `textContent`, never
  * `innerHTML` from data. Every write sends JSON and shows the answer's `message`, a refusal in the

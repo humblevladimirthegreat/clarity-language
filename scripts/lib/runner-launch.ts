@@ -1,4 +1,4 @@
-// Start and Resume for the runner UI (docs/plans/ready/runner-ui.md#launching): the runner's own launch checks, then
+// Start and Resume for the runner UI (docs/meta/procedures/queues.md#the-runner-ui): the runner's own launch checks, then
 // the launcher started as `npm run run-queue` starts it, detached in its own process group with its output discarded,
 // so a run outlives the UI and its terminal. The launcher writes its log itself (tmp/logs/queue/runner.log).
 import { spawn } from "node:child_process";

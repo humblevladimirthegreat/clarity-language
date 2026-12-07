@@ -1,5 +1,5 @@
 // The runner's status as data, and the logs the runner UI shows: what `npm run run-queue -- --status` prints its lock
-// line from and what the UI's server answers with (runner-ui.md#the-page). A log is read only by a name `listLogs`
+// line from and what the UI's server answers with (docs/meta/procedures/queues.md#the-runner-ui). A log is read only by a name `listLogs`
 // gives, so no name reaches another file.
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
