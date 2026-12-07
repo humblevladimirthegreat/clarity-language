@@ -1,6 +1,6 @@
 # Parallel story slots
 
-**Status:** IN PROGRESS, 2026-12-07: P1 (A1 to A5) and P2 (B1 to B3) done, P2's full verify PASS 0 new (it also cleared the `tsc runner-ui` error P1 left in `scripts/runner-ui/page.ts`); next P3. The settings log line ends `, parallel 1` at the default, which the unit text asked for and the digest's *same log lines* did not foresee; two `scripts/run-queue.test.ts` expectations follow it.
+**Status:** IN PROGRESS, 2026-12-07: P1 (A1 to A5), P2 (B1 to B3) and P3 (C1, D1) done, P3's full verify PASS 0 new; next P4. C1 also edited `scripts/lib/runner-lock.ts` (`askStop` passes the lock's `stories.length` to `stopLimits`, whose only caller it is). The plan's open decisions 2 to 4 (log prefix only at `parallel` 2, a reload ends each busy slot at its next phase, slot tests in `scripts/run-queue-parallel.test.ts`) were applied as recommended in C1. Settled in C1 (autonomous, code shape): a parked story under `--resume` is held by `slotBlock` while a slot is busy.
 **Story:** `runner-parallel-slots.md`
 **Related:** [queues.md](../../meta/procedures/queues.md), [backlog.md § Story state files](../../meta/procedures/backlog.md#story-state-files), [planning.md § The unit cap](../../meta/procedures/planning.md#the-unit-cap), [code-layout.md § Limits](../../meta/code-layout.md#limits)
 
@@ -38,53 +38,21 @@ Carried over from `runner-reload-after-story`: its one phase cost about 1 point 
 - Runner UI (B2): the `settings` action writes `parallel` through `setStandingKeys` (run keys first; a refusal answers 409); the form has a `parallel` select and a *Save settings* button. `RunnerSlot` has `held {by, paths}`; `RunnerStatus` has `parallel` and `workers` (`workersLine(parallel, unitCap(env))`, falling back to 4 on a bad `MAX_WORKERS`). `runnerLine` adds `, held for <by>: <paths>` and, at parallel 2, `; <workers line>`.
 - Fake world (B3): settable fields `w.gate(id, phase)` (returns a release), `w.started` (`id:phase` at a phase's start; `w.phases` now records at its end, after the gate), `w.outcomesBy: Record<string, string[]>` (read before `w.outcomes`) and `w.usageAt: ((label) => Reading | null) | null` (a null answer falls through to `w.usage`). `scripts/run-queue-parallel.test.ts` has the `run-queue parallel slots` describe with one gate test and the helpers `until` (waits up to 1000 event-loop turns) and `pending` (a resolved-promise race), for C1 and E1 to reuse.
 
+**Built in P3** (for E1 and D2):
+
+- `scripts/run-queue.ts` (C1, 917 lines): `run()` is a loop over `fill()` / `start()` / `Promise.race` on the busy slots; it re-reads `parallel` at each start and starts a story only while the number busy is below it and below `plans`. `pick` skips stories in a slot and calls `next` with `exclude` (`slotBlock`, plus `under way in the other slot` for a busy id) and `refill` (`a story is under way`); passed-over lines are logged while a slot is busy even when nothing is chosen. The `next --explain`-style reasons in the log are `same epic as <id>`, `after path to <id>` / `from <id>`, `a story is under way`. A `Stop` sets a run-wide `stopping`; the other slot's next `checkStop` calls `halt()`, which ends its step, saves its state at its next phase with no stop, and throws `Halted`; `run()` returns 3 once no slot is busy. A merge that sets `reloadAfter` adds the other busy ids to `reloadSlots`, reloaded at their next phase. `main()` passes `args.parallel`. The workers line is logged only by `refreshLimits`: once at launch and again when `parallel` changes to 2.
+- `scripts/lib/run-queue-phases.ts`: `optimize` logs `run-queue: <id> optimize skipped: <other> is under way; the retro's idea waits for the next optimize` while another slot is busy.
+- `stopLimits(settings, when, underWay = 0)`: `after-plan` lowers `plans` to `max(1, underWay)`.
+- `scripts/run-queue-parallel.test.ts` (214 lines): 9 tests on B3's gate (both phases at once and merges not interleaved, the `[id]` prefix, each pass-over reason, lowering `parallel`, a stop in one slot and `--resume`, 4-unit waves at `unitCap` 4, the workers line once).
+- `docs/meta/procedures/queues.md` (D1): a **Slots** paragraph in the loop with the anchor `#slots` (the three eligibility checks named in prose, the mutex and one merge at a time, retro and optimize, the `[<id>]` prefix, the workers line); the `parallel` flag, setting and UI control; stops across slots. D2 extends `#slots` with the footprint and drift checks and may quote the reasons above. `planning.md` § The unit cap has the sentence on each slot getting the whole cap.
+
 ### Phases
 
-Four phases; P3 and P4 are left. Each leaves the tree green, and the runner behaves as today while `parallel` is 1. A unit's code rests only on phases before its own. The units of one phase share no file. `npm run brief` warns `split` on C1 and E1. Each is one change to the loop across `scripts/run-queue.ts`, `scripts/lib/run-queue-planning.ts` and `scripts/lib/run-queue-phases.ts`, whose parts call each other through the slot state. A split by file would leave the tree red between the halves, so each stays one unit and its phase pairs it with a page unit.
+Four phases; P4 is left. Each leaves the tree green, and the runner behaves as today while `parallel` is 1. A unit's code rests only on phases before its own. The units of one phase share no file. `npm run brief` warns `split` on E1. It is one change to the loop across `scripts/run-queue.ts`, `scripts/lib/run-queue-planning.ts` and `scripts/lib/run-queue-phases.ts`, whose parts call each other through the slot state. A split by file would leave the tree red between the halves, so it stays one unit and its phase pairs it with a page unit.
 
-- **P3, two slots.** Units: C1, D1. C1 runs up to `parallel` stories at once, with the eligibility checks, one merge at a time, stops across slots and the launch line, on the slot mutex `mainLock` and the fake world's gate. D1 writes the procedure pages for those parts from the story's text. That needs no code, and D1 shares no file with C1.
 - **P4, footprints, drift and the window.** Units: E1, D2. E1 builds the footprint check, the hold, the planner's `overlaps`, the drift check, the in-flight window forecasts and `shared`, on C1's slots. D2 writes the rest of the pages and reports the `.claude/agents/planner.md` edit, which the conductor applies at the phase's end. They share no file.
 
 ### Units
-
-**C1 Two slots**
-Agent `worker`, `model: opus`, effort `high`. No procedure. The rules are `runner-parallel-slots.md#1-one-process-slots`, `runner-parallel-slots.md#2-who-may-take-the-second-slot`, `runner-parallel-slots.md#5-one-merge-at-a-time`, `runner-parallel-slots.md#7-the-unit-cap` and `runner-parallel-slots.md#8-stops-and-parks`. The footprint and drift checks and the window are E1's: here a second story runs once its plan passes the plan check.
-(1) The scheduler. `run()` keeps a list of slots, each a running promise of one story's `advance` inside the story's `slot.run(story.id, …)`.
-    - At each point it would start a story it reads `parallel` from `this.settings` again. It starts one only while the number busy is below it, and while `plans` is null or greater than the number busy.
-    - `pick` returns stories already under way first, those not in a slot, which is how `--resume` takes up both. Then it asks `next(backlog, { exclude: (s) => slotBlock(backlog, s, busy), refill: busy.length ? "a story is under way" : null })` (A2, A3). Its passed-over lines are logged as now.
-    - A refill under way blocks every candidate through `slotBlock`.
-    - `run()` waits with `Promise.race` on the busy slots. A finished slot's result is handled as `run()`'s `catch` handles it today, per slot: a park frees the slot and the loop asks `next` again.
-    - `deps.stories` gets the busy ids at each change.
-    - `main()` wires `args.parallel` into `LaunchFlags` (~671), and the header comment's flag lines (3-21) name `--parallel N`.
-(2) Merges and the optimize. The merge already holds `mainLock`, so a second slot's merge waits; check that the other slot's next phase rebases through `rebaseBeforePhase` as now. In `optimize` (phases 309-321), skip with the log line `run-queue: <id> optimize skipped: <other> is under way; the retro's idea waits for the next optimize` while another slot is busy. The retro runs in both slots.
-(3) Stops, plans and reloads.
-    - A `Stop` in one slot sets a run-wide `stopping`. The other slot ends at its next `checkStop` boundary: it saves its state with `phase` at its next phase and records no stop. Its step already running finishes first. `run()` returns 3 once no slot is busy.
-    - `NoPlansLeft` and `Reload` (and `reloadAfter`) start no new story. They end each busy slot at its next phase boundary as they end the one story today, then exit as now once no slot is busy.
-    - `stopLimits` (`scripts/lib/run-queue-settings.ts` 64-69) takes the number of stories under way, from the lock's `stories`, for `after-plan`: it lowers `plans` to that number, or to 1 when none. Its caller in `main()` passes it.
-(4) The launch line. After the settings lines at launch (run-queue.ts 736-737), and in `refreshLimits` when `parallel` changes to 2, log `run-queue: ` plus `workersLine(parallel, deps.unitCap)` when `parallel` is 2.
-(5) Tests in `scripts/run-queue-parallel.test.ts`, with B3's gate, `outcomesBy` and `usageAt`:
-    - With `parallel` 2, two unrelated lone stories run their phases at once (both in `w.started` before either release) and merge one at a time: the merges in `w.mainGit` never interleave with the other's commits.
-    - A second story of the same epic, one linked by `after`, and a due refill are each passed over, with the reason in the log.
-    - Lowering `parallel` to 1 mid-run starts no new story.
-    - A stop in one slot stops the runner with exit 3, the stopped story's state with its stop, and the other's at its next phase with none. A `--resume` run takes up both.
-    - With `MAX_WORKERS` 4 (`deps.unitCap` 4), two phases of 4 units each start together and the launch log has `up to 8 workers at once`.
-    - Lone-story `after-plan` with two under way lowers `plans` to 2 (in `scripts/lib/run-queue-settings.test.ts`).
-    - With `parallel` 2, log lines inside a slot carry `[<id>]`.
-**May edit:** `scripts/run-queue.ts`, `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-settings.ts` (`stopLimits` only), `scripts/lib/run-queue-settings.test.ts`, `scripts/lib/run-queue-world.ts`, `scripts/run-queue-parallel.test.ts`, `scripts/run-queue.test.ts`
-
-**D1 The pages: slots, settings, stops**
-Agent `worker`, `model: opus`, effort `medium`. No procedure for the prose beyond [doc-style.md](../../meta/doc-style.md). The rule is the story's `runner-parallel-slots.md#docs`, for the parts C1 builds. Write each change as one or two sentences in the page's voice, from the story's sections `runner-parallel-slots.md#1-one-process-slots`, `runner-parallel-slots.md#2-who-may-take-the-second-slot`, `runner-parallel-slots.md#5-one-merge-at-a-time`, `runner-parallel-slots.md#7-the-unit-cap` and `runner-parallel-slots.md#8-stops-and-parks`.
-(1) `docs/meta/procedures/queues.md`:
-    - *When to use one* (7): two stories at once only when they share no code.
-    - The launch block (14): `[--parallel 2]`.
-    - The flag list (19-25): a `--parallel N` line beside `--phase-price` (21).
-    - `--stop after-plan` (23): it lowers `plans` to the number under way.
-    - The runner UI paragraph (27): the `parallel` control and the per-slot status.
-    - The settings file: `"parallel": 1` in the JSON example (35-46) and a bullet beside `phasePrice` (53), with its default and `--parallel N`.
-    - The loop (69-87): a new paragraph on slots, covering the eligibility checks with the `next --explain` reasons, one merge at a time and the mutex, the `[<id>]` log prefix, retro in both slots, optimize only alone, and the workers line.
-    - Stops (131-163): one slot's stop stops both and `--resume` takes up both. A park frees the slot.
-(2) `docs/meta/procedures/planning.md` § The unit cap (144-159): one sentence after line 146 that with `parallel` 2 each slot gets the whole cap, so the machine may run twice it, and lowering `MAX_WORKERS` in `.env` is the lever.
-**May edit:** `docs/meta/procedures/queues.md`, `docs/meta/procedures/planning.md`
 
 **E1 Footprints, drift and the window**
 Agent `worker`, `model: opus`, effort `high`. No procedure. The rules are `runner-parallel-slots.md#3-the-footprint-check`, `runner-parallel-slots.md#4-the-drift-check` and `runner-parallel-slots.md#6-the-window`.
@@ -142,7 +110,4 @@ One commit per unit, each `[skip-cd]` with the run's trailer, named `run-queue: 
 These are the planner's readings of the story, of the autonomous class (code shape). The conductor applies them unless a unit finds they do not fit.
 
 1. **"Both touch the hub list" means the same hub.** Two plans overlap through a hub only when both touch the same hub entry. One touching `package.json` and the other `docs/grammar/` do not overlap. **Recommendation:** (medium) the same hub, since a hub is a path a tool rewrites, and two different hubs are rewritten by different tools. The other reading, any hub in each, would hold most grammar stories behind any story that touches `package.json`.
-2. **The log prefix only with `parallel` 2.** The `[<id>]` prefix goes on slot lines only while `parallel` is 2, so every log assertion in `scripts/run-queue.test.ts` stands. **Recommendation:** (medium) as planned. A runner log with one story under way needs no prefix.
-3. **A reload with two slots.** A settings `reload` or a story's reload trigger starts no new story. It ends each busy slot at its next phase boundary, as it ends the one story today, then exits with `RELOAD_EXIT`. **Recommendation:** (high) as planned, since it is today's rule applied to each slot.
-4. **The slot tests' file.** The story names `scripts/run-queue.test.ts`, which has room for no more than a few tests below the 1500-line ceiling. The slot tests go in `scripts/run-queue-parallel.test.ts` on the same fake world. **Recommendation:** (high) as planned, per [code-layout.md § Limits](../../meta/code-layout.md#limits).
-5. **A slot's step in `--status`.** A slot's step is its story's status (`todo` while planning, then `planned`, `running`, `merging`), shown with its phase and any hold. The lock records only ids. **Recommendation:** (medium) as planned. The story file already holds the step, so the lock needs no new line.
+2. **A slot's step in `--status`.** A slot's step is its story's status (`todo` while planning, then `planned`, `running`, `merging`), shown with its phase and any hold. The lock records only ids. **Recommendation:** (medium) as planned. The story file already holds the step, so the lock needs no new line.
