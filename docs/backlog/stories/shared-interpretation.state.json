@@ -1,11 +1,20 @@
 {
   "sessions": [
-    "a60780ab-d7a6-43ab-9594-c73864079bfe"
+    "a60780ab-d7a6-43ab-9594-c73864079bfe",
+    "1f98b432-94fd-424b-b35a-53a572fb1e56"
   ],
   "spent": [
     {
       "step": "planning",
       "points": 0
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0
+    },
+    {
+      "step": "phase P1",
+      "points": 1
     }
   ],
   "phases": [
@@ -14,5 +23,17 @@
     "P3"
   ],
   "phase": "P1",
-  "rest": false
+  "rest": true,
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 6,
+      "delta": 1
+    }
+  ],
+  "stop": {
+    "reason": "phase P1 BLOCKED; read its report in docs/plans/run-state/shared-interpretation/ on run/shared-interpretation",
+    "at": "2026-12-07T07:29:44.337Z",
+    "parked": true
+  }
 }
