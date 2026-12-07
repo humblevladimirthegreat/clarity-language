@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P3 (standing orders): S1, W2 and N2 are merged, checked and consolidated. Next is P4.
+- Commits: 482919ed6 0ddbd840c 8d175dcd9 e65aca6bc 9ac4fadfc 84cbbdd00 9f650121a c7b02b32e 41b991a74 a25e0d668
+- Decided by agent:
+  - Open decision 2, option (a): a fired time-hinge order is marked spent on the session. Medium, not flagged.
+  - New decision 4, option (a): the loop now logs every turn it runs, commands, prohibitions and questions included. Before this, it logged only turns with a statement, so `inForce` could see no standing order. A test shows that a logged command answers no question. Medium, not flagged.
+- Checks: `verify: PASS, 0 new, 0 resolved, 0 baseline still open, 0 on generate rows (expected)` (191s). Engine-diff found 0 differences, and the record is saved. The round-trip ratchet holds at 2351. The recall check is paused and did not run.
+- Units: 3 (S1 needed a continuation worker after the first one reached its context cap at 106k)
+- Inefficient: S1's first worker read all of `run.ts` and `evaluate.ts` up front and stopped before writing any tests. A unit this large could be split into a code unit and a tests unit.
