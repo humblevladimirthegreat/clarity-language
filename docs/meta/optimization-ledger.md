@@ -441,3 +441,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a planner that idles past its units and then reads more after the answers than before, or a plan that misses a fact the early reads used to catch
 - **Status:** trial
 - **Runs:**
+
+### OPT-022 Workers run a test file under a time limit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `0c38020b5`, `tips-from_cloud-launch-hold.md` #2
+- **Cause:** a worker's test fake looped, and `npm test -- FILE | tail -30` ran with no time limit: Bash moved it to the background at 120 s and the worker waited 200 s more on its output file, holding P3's critical path for 5.6 minutes (about 4.6 avoidable, and about 40k weighted tokens)
+- **Change:** `.claude/agents/worker.md`: run one test file as `timeout 90 npm test -- FILE`; a run that reaches the limit or moves to the background is hung, so kill it, find the test with `--test-name-pattern`, and never wait for it or poll its output file
+- **Expected:** about 4.5 critical-path minutes and 40k weighted tokens per run with a hung test run
+- **Watch:** worker `npm test -- FILE` calls: whether they run under `timeout`, and the time from a hung run's start to its kill
+- **Harm:** a test file that passes but is cut off by the limit and rerun, or a worker that reports a hang for a slow but healthy file
+- **Status:** trial
+- **Runs:**
