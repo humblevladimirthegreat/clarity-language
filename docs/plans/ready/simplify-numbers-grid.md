@@ -1,6 +1,6 @@
 # Simplify numbers: the role × marker grid and the exception tables
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** READY, 2026-12-07, planned by the run queue. *Decided by agent:* 2026-12-07, Open decision 3: the exception tables sit as anchored blocks (`grid-exceptions`, `value-exceptions`) at the end of each page's last teaching section, with no new H3 (medium, not flagged, commit COMMIT3).
 
 **Epic:** `simplify-numbers.md` (the part `#grid`, story `simplify-numbers-grid`: the role × marker grid on number-roles, the value-class table on special-values, the exception table split by stage, and the numbers cheat sheet's per-role rows; decisions 1 and 7).
 
