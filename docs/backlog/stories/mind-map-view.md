@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "mind-map-view.md",
   "priority": 1,
   "after": [

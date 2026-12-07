@@ -1,0 +1,31 @@
+{
+  "takenUp": "2026-12-07T22:04:46.882Z",
+  "sessions": [
+    "3afb3a2e-0eae-4739-9eb7-40dd40096548"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 1,
+      "shared": true
+    }
+  ],
+  "held": {
+    "by": "ending-grades-principle",
+    "paths": [
+      "package.json",
+      "package-lock.json",
+      "docs/grammar/"
+    ],
+    "why": "overlaps",
+    "at": "2026-12-07"
+  },
+  "phases": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "phase": "P1",
+  "rest": false
+}
