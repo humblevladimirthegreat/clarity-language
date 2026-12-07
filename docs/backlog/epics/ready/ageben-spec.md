@@ -72,7 +72,7 @@ Every row uses forms the grammar teaches today, rechecked with `parse.mjs` on 20
 | A guess to verify before building / one that may stay open | `thomal` / `thomar` | [MAY follow-ups](/knowing#follow-up-endings-may) |
 | Working assumption, for now | `theyur` | [notional](/notional#follow-up-endings-notional) |
 | Test scenario, rehearsed | `theyul` | [notional](/notional#follow-up-endings-notional) |
-| Open question the implementer must ask, not answer | fill-ask question | [fill ask](/questions#fill-ask), [which blank](/fill-ask-jobs#what-kind) |
+| Open question the implementer must ask, not answer | fill-ask question | [fill ask](/questions#question), [which blank](/fill-ask-jobs#what-kind) |
 | Guard: if / only if / if and only if | `thohem`, `thebem`, `thewum` | [if](/causation#if), [only if](/causation#only-if), [choosing a hinge](/because-and-iff#choosing-a-hinge) |
 | Guard: unless / even if | `thohem blurl`, `thezem thohem blarl` | [unless and even if](/because-and-iff#unless-and-even-if) |
 | Rationale | because `thahum`; whose need it serves: a sake | [because](/because-and-iff#choosing-a-hinge), [for a sake](/for-a-sake#whose-stake) |
@@ -149,7 +149,7 @@ The readings themselves stay inside `src/spec/` for the checks; the prompt and t
 | reach, whose say, answer, source ending, `bl-` holder | `say` frame: its `values` and `party` |
 | channel and strength, source, hand number, whose channel | `evidenceOf` (`src/interpret/evidence.ts`) on the reading's frame path |
 | MAY | `stance` frame |
-| whose claim | `holder` frame |
+| whose claim | the `owner` step of `standingOf` (`src/interpret/standing.ts`) on the claim's path; `commitment(steps, owner)` says whether that owner holds it |
 | plan, decision, want, attempt | `intention` frame |
 | can / can't | `ability` frame |
 | working assumption, test scenario | `notional` frame |

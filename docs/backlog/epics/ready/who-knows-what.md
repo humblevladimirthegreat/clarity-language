@@ -81,7 +81,7 @@ Worked case, in English, house cast:
 
 ### Spell-back
 
-`spellView(match)` builds the match reading's [meaning view](../../../meta/realizer.md#meaning-view) (`project`), replaces the speaker's channel, source and hand members with the party's evidence, and realizes it. *The book is in the box* in Alazun's view spells as the claim under `thebam blazozon` (*according to Azozon*). It declines, with a reason, when the reading is nested (not a top reading), is not a statement (an ask force or a command), has a holder seam, or the realizer files a gap (the hand number, until `reading-realizer.md`'s number unit lands). Checked 2026-12-02: `zazozon thebam blazozon vudurul.` round-trips; `zazozon thebam blazozon throdol vudurul.` files `gap:noRule lexReading:number:th`.
+`spellView(match)` builds the match reading's [meaning view](../../../meta/realizer.md#meaning-view) (`project`), replaces the speaker's channel, source and hand members with the party's evidence, and realizes it. *The book is in the box* in Alazun's view spells as the claim under `thebam blazozon` (*according to Azozon*). It declines, with a reason, when the reading is nested (not a top reading), is not a statement (`statementKind`, `src/interpret/kinds.ts`, gives other than `fact`), has a holder seam (an `evidenceOf` entry with `whose: "holder"`), or the realizer files a gap (the hand number, until `reading-realizer.md`'s number unit lands). Checked 2026-12-02: `zazozon thebam blazozon vudurul.` round-trips; `zazozon thebam blazozon throdol vudurul.` files `gap:noRule lexReading:number:th`.
 
 ### Where it lives
 

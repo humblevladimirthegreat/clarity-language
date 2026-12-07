@@ -44,7 +44,7 @@ A mind map shows it, but a full map of even five sentences is too big to read. A
 | 3+ | Details, the nested readings in a frame's or detail's `content` (dependents, hinge clauses, islands, quotes, asides), a term's own details (adjectives, relations), compound parts | folded |
 
 - **A level with one child merges into its parent.** A passage with one topic stretch makes the topic the root, so its clauses are layer 1.
-- **Joins don't use up a layer.** A join is drawn as a bracket over its members, labelled with the join word and its badges (closed or open, set or rank, distribute or collective from `SharedRecord`), not as a node of its own. A clause join therefore still shows each clause's arguments at layer 2.
+- **Joins don't use up a layer.** A join is drawn as a bracket over its members, labelled with the join word and its badges (the `frameLabel` of each of the list term's frames, such as `open list`; set or rank from the join's series; distribute or collective from `SharedRecord`), not as a node of its own. A clause join therefore still shows each clause's arguments at layer 2.
 - **Text order.** Children appear in the order they are written, so a folded branch still reads like its sentence.
 - **Folded count.** A folded node shows how many nodes are under it (`+4`).
 - **Depth control.** Two layers below the root by default. A control sets one to three; the choice is kept per viewer in `localStorage` (wrapped in try/catch, falling back to two).
