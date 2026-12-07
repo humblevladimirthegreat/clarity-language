@@ -195,6 +195,8 @@ export const RELOAD_EXIT = 75;
 /** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
 export const INDEX_LOCK_RETRIES = 3;
 export const INDEX_LOCK_PAUSE_MS = 2000;
+/** What git prints when another process is writing in the main checkout: its index.lock, or its staged changes before a merge. */
+const MAIN_BUSY = ["index.lock", "would be overwritten by merge"];
 
 /** In the single-story mode, how often the push at the end and a stop's push are retried, and how far apart. */
 export const PUSH_RETRIES = 3;
@@ -866,12 +868,14 @@ export class QueueRun {
 
   /**
    * A git command that writes in the main checkout, retried while another process holds its index.lock: the
-   * `npm run optimize` a retro started may be landing on main at the same moment.
+   * `npm run optimize` a retro started may be landing on main at the same moment. A merge refused for changes in the
+   * index is retried the same way, since another process (the runner beside a landing) may be between its `git add`
+   * and its `git commit`; changes that stay there still stop the merge after the retries.
    */
   gitMain(...args: string[]): Git {
     for (let retry = 0; ; retry++) {
       const r = this.deps.git(this.deps.root, ...args);
-      if (r.ok || !r.out.includes("index.lock") || retry === INDEX_LOCK_RETRIES) return r;
+      if (r.ok || !MAIN_BUSY.some((m) => r.out.includes(m)) || retry === INDEX_LOCK_RETRIES) return r;
       this.deps.pause(INDEX_LOCK_PAUSE_MS);
     }
   }

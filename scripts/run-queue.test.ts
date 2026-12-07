@@ -1240,6 +1240,20 @@ describe("run-queue and the optimize launcher", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("retries the merge while another process has changes staged in the main checkout", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    let staged = 2;
+    w.gitHook = (cwd, args) => {
+      if (cwd !== w.root || args[0] !== "merge" || staged === 0) return null;
+      staged--;
+      return { ok: false, out: "error: Your local changes to the following files would be overwritten by merge:\n  docs/backlog/stories/beta.md" };
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.pauses, [INDEX_LOCK_PAUSE_MS, INDEX_LOCK_PAUSE_MS]);
+    assert.equal(w.story("alpha").status, "done");
+  });
+
   it("--status lists the backlog by top-level item in priority order, no-priority items last, then the ledger's open opportunities, or none", () => {
     const dir = mkdtempSync(join(tmpdir(), "run-queue-ledger-"));
     const ledger = join(dir, "optimization-ledger.md");
