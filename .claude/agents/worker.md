@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Carries out one unit of a plan from a conductor's brief, whatever the unit is (edits, moves, prose, scripts, audits, research). The default worker for a plan's units when no more specific agent fits.
+description: Carries out one unit of a plan from a conductor's brief, whatever the unit is (edits, moves, prose, scripts, audits that fix what they find). The default worker for a plan's units when no more specific agent fits; read-only research with a written report goes to researcher.
 tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 ---

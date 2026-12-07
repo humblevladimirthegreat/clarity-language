@@ -26,7 +26,8 @@ try {
     logFire("deny-generic-agent", "deny", input);
     const reason =
       `Subagent type "${type}" is denied: it carries every tool and pays for them on every turn. ` +
-      `Use a prebuilt agent instead: worker (units of work), Explore (read-only search), ` +
+      `Use a prebuilt agent instead: worker (units of work), researcher (read-only research with a written report), ` +
+      `Explore (read-only search), ` +
       `Plan, style-editor, checkpoint-writer, or fork. In the rare case where none fits, stop and ask the ` +
       `user. Summarize why you think a new agent type is warranted (what the prebuilt agents lack), what the new ` +
       `agent would do, and which tools it would have access to. Create the definition in .claude/agents/ and ` +
