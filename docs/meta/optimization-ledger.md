@@ -325,3 +325,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - blockers-on-main 2026-12-06: helped, both conductors listed the steps with `grep -no` in their first call (about 0.4k tokens of result with the outline, about 2.5k weighted of carry each, against about 25k each before), then read only the steps `conductor.md` names, by range, in one call; neither read `conducting.md` more widely later, except the *Consolidate* section when it reached that step.
   - runner-ui 2026-12-06: helped, all 3 conductors listed the steps with `grep -no` in their first call (about 1.5k characters of result with the outline, about 3k weighted of carry each), then read the steps `conductor.md` names by range once; none read `conducting.md` more widely later, except P3's 20 lines at the consolidation.
   - lint-line-index 2026-12-07: helped, the 1 conductor listed the steps with `grep -no` in its first call (1.8k characters of result with two outlines, about 3k weighted of carry, against about 25k before), read the steps `conductor.md` names by range in one call, and read `conducting.md` again only for 20 lines at the landing (call 33). That one range call printed 38k characters, over the inline limit, so its output was saved and took two more calls to read (calls 4 and 5, about 11k weighted): below the threshold, and not from the listing.
+
+### OPT-016 No second engine-diff save in a continuation
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `53d6e7e3`, `tips-from_shared-interpretation.md` #2
+- **Cause:** R1's second worker (P2 of `shared-interpretation.md`) ran `engine-diff --save --reuse` because its brief still said to; the conductor had committed the first worker's edits in the worktree, so `HEAD` was no longer the fork commit, the save ran 89 s and wrote a new record, `--diff` refused it, and the conductor copied the fork commit's record back
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 1.8 critical-path minutes per run with a continuation of a unit that runs `engine-diff`
+- **Watch:** continuation briefs and notes for units that run `engine-diff`: whether they tell the worker not to save, and whether any continuation worker runs `--save --reuse` or has `--diff` refuse its record
+- **Harm:** a continuation in a fresh worktree, or one whose record is missing, that runs `--diff` with no record and must save one late
+- **Status:** trial
+- **Runs:**
