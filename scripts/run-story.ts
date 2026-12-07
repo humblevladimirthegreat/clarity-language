@@ -27,10 +27,38 @@ import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { git } from "./lib/run-queue-procs.ts";
+import { logStamp } from "./lib/run-queue-args.ts";
+import { queueDeps } from "./lib/run-queue-deps.ts";
+import { merge } from "./lib/run-queue-phases.ts";
+import { git, makeWorktree, worktreePath } from "./lib/run-queue-procs.ts";
+import { formatSettings, NO_STANDING } from "./lib/run-queue-settings.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-record.ts";
+import { landStory, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { unitCap } from "./lib/unit-cap.ts";
+import { QueueRun } from "./run-queue.ts";
+
+/**
+ * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a
+ * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
+ * that neither stop nor reload: the runner's settings file is the runner's.
+ */
+function watchDeps(root: string): WatchDeps {
+  const settings = formatSettings({ ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false });
+  const base = queueDeps(root, { merged: () => {}, stories: () => {}, stopRequested: () => false, unitCap: unitCap() });
+  return {
+    git,
+    makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),
+    worktree: (id) => worktreePath(id, root),
+    merge: (story) => merge(new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false }), story),
+    pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: () => new Date(),
+    log: (line) => console.log(`${logStamp()} ${line}`),
+    pid: process.pid,
+    pollMs: WATCH_POLL_MS,
+  };
+}
 
 async function main(): Promise<number> {
   let args: StoryArgs;
@@ -59,9 +87,11 @@ async function main(): Promise<number> {
       }
       return 0;
     }
-    case "in-cloud":
     case "watch":
+      return watchStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
     case "land":
+      return landStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+    case "in-cloud":
       console.error(`run-story: --${args.mode} is not built yet`);
       return 2;
   }

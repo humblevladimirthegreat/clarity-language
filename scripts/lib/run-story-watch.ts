@@ -1,0 +1,227 @@
+// The watcher and the landing of a story run in the cloud (run-story-in-cloud.md, sections 4 and 6):
+// `npm run run-story -- --watch <id>` polls `run/<id>` on `origin` and lands the story once the branch says `merging`
+// with the retro recorded; `npm run run-story -- <id> --land` lands once with the same code. The landing adds the run
+// worktree from `origin/run/<id>`, rewrites the branch there so that none of its commits touches the story's file or
+// its state file (the cloud commits them on the branch, a local run never does), and calls the runner's own `merge`
+// on the story as the branch holds it: its retro and optimize are recorded, so `merge` skips them, rebases, verifies,
+// merges under the merge lock and sets the story `done` on `main`. Then it pushes `main` and deletes the branch on
+// `origin`. A stop on the branch or a failed landing is written into the story's cloud record and exits 3. Neither
+// ever pulls or rebases `main`. Everything outside this file comes in through `WatchDeps`, so tests need no network.
+import { parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { STORIES_DIR } from "./plan-paths.ts";
+import type { Git } from "./run-queue-procs.ts";
+import type { StoryRun } from "./run-queue-state.ts";
+import { readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+
+/** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
+export const WATCH_POLL_MS = 5 * 60 * 1000;
+
+/** What the watcher and the landing do outside their own logic. */
+export type WatchDeps = {
+  /** One git command in `cwd`. */
+  git(cwd: string, ...args: string[]): Git;
+  /** Adds and seeds the run worktree of story `id` with branch `run/<id>` from `start` (`makeWorktree`). */
+  makeWorktree(id: string, start: string): Git;
+  /** The run worktree's path of story `id`. */
+  worktree(id: string): string;
+  /** The runner's `merge` of `story`, run worktree to `main`; throws on a stop, which it has set in `story.stop`. */
+  merge(story: StoryRun): Promise<void>;
+  pause(ms: number): Promise<void>;
+  now(): Date;
+  log(line: string): void;
+  /** The watcher's pid, written into the cloud record at start. */
+  pid: number;
+  pollMs: number;
+};
+
+/** The repo-relative story file and state file of story `id` on its run branch. */
+export function storyPaths(id: string): [string, string] {
+  return [`${STORIES_DIR}/${id}.md`, `${STORIES_DIR}/${id}.state.json`];
+}
+
+/** What `run/<id>` on `origin` holds: its tip, and the story file and state file there. */
+export type Branch = { tip: string; spec: Story; state: StoryState };
+
+/** Fetches `run/<id>` from `origin` and reads its story file and state file; a string names what failed. */
+function readBranch(root: string, id: string, deps: WatchDeps): Branch | string {
+  const ref = `origin/run/${id}`;
+  const fetched = deps.git(root, "fetch", "origin", `run/${id}`);
+  if (!fetched.ok) return `git fetch origin run/${id} failed: ${fetched.out}`;
+  const tip = deps.git(root, "rev-parse", ref);
+  if (!tip.ok) return `${ref} unread: ${tip.out}`;
+  const [storyPath, statePath] = storyPaths(id);
+  const story = deps.git(root, "show", `${ref}:${storyPath}`);
+  if (!story.ok) return `${ref} has no ${storyPath}: ${story.out}`;
+  let spec: Story;
+  let state: StoryState = {};
+  try {
+    const { front, body } = parseStoryText(story.out.endsWith("\n") ? story.out : `${story.out}\n`);
+    spec = { ...storyFront(front), id, body };
+  } catch (e) {
+    return `${ref}:${storyPath} does not parse: ${(e as Error).message}`;
+  }
+  const stateText = deps.git(root, "show", `${ref}:${statePath}`);
+  if (stateText.ok) {
+    try {
+      state = JSON.parse(stateText.out) as StoryState;
+    } catch (e) {
+      return `${ref}:${statePath} does not parse: ${(e as Error).message}`;
+    }
+  }
+  return { tip: tip.out.trim(), spec, state };
+}
+
+/** Whether the branch is ready to land: `merging`, with the retro recorded in `spent`. */
+function landable(b: Branch): boolean {
+  return b.spec.status === "merging" && (b.state.spent ?? []).some((e) => e.step === "retro");
+}
+
+/** Writes `stop` into story `id`'s cloud record, when it still has one. */
+function recordStop(root: string, id: string, stop: string): void {
+  const record = readCloudRecord(root, id);
+  if (record) writeCloudRecord(root, id, { ...record, stop });
+}
+
+/** A failed landing: the stop logged and written into the cloud record; exit 3. */
+function failed(root: string, id: string, deps: WatchDeps, reason: string): number {
+  recordStop(root, id, reason);
+  const url = readCloudRecord(root, id)?.url;
+  deps.log(`watch: ${id} landing STOPPED: ${reason}${url ? `; session ${url}` : ""}`);
+  return 3;
+}
+
+/**
+ * Rewrites `run/<id>`, checked out in the run worktree `cwd`, so that none of its commits past `main` touches the
+ * story's file or its state file: each commit gets the fork point's copies (a file absent there is removed), and a
+ * commit left empty is dropped (`git filter-branch --index-filter … --prune-empty`). The branch then looks like a
+ * local run's, so `merge` rebases it over `main`'s copies with no conflict. A branch with no such commit is left alone.
+ */
+export function rewriteStoryFiles(cwd: string, id: string, git: WatchDeps["git"]): Git {
+  const branch = `run/${id}`;
+  const paths = storyPaths(id);
+  const fork = git(cwd, "merge-base", "main", branch);
+  if (!fork.ok) return { ok: false, out: `no fork point of ${branch} and main: ${fork.out}` };
+  const touching = git(cwd, "log", "--format=%H", `main..${branch}`, "--", ...paths);
+  if (!touching.ok) return touching;
+  if (!touching.out.trim()) return { ok: true, out: `no commit of ${branch} touches the story's files` };
+  const tree = git(cwd, "ls-tree", fork.out.trim(), "--", ...paths);
+  if (!tree.ok) return tree;
+  const restore = tree.out
+    .split("\n")
+    .map((line) => line.match(/^(\d+) blob ([0-9a-f]+)\t(.+)$/))
+    .filter((m): m is RegExpMatchArray => m !== null)
+    .map(([, mode, sha, path]) => ` && git update-index --add --cacheinfo ${mode},${sha},${path}`);
+  const filter = `git rm -q --cached --ignore-unmatch -- ${paths.join(" ")}${restore.join("")}`;
+  // filter-branch waits 10 seconds after its warning unless this is set; the child git inherits it.
+  process.env.FILTER_BRANCH_SQUELCH_WARNING = "1";
+  const rewritten = git(cwd, "filter-branch", "-f", "--prune-empty", "--index-filter", filter, "--", `main..${branch}`);
+  if (!rewritten.ok) return { ok: false, out: `git filter-branch of ${branch} failed: ${rewritten.out}` };
+  // filter-branch keeps the old tip under refs/original; the landing needs no copy of it.
+  git(cwd, "update-ref", "-d", `refs/original/refs/heads/${branch}`);
+  return { ok: true, out: `rewrote ${branch}: no commit touches the story's files` };
+}
+
+/**
+ * Lands story `id` from `run/<id>` on `origin` (`run-story-in-cloud.md#4-land-automatically-the-watcher`): refuses
+ * (exit 2) unless the branch says `merging` with no stop; else the run worktree from the branch, the rewrite
+ * (`rewriteStoryFiles`), the runner's `merge` on the story as the branch holds it, `git push origin main`, the
+ * branch deleted on `origin` and the cloud record removed: exit 0. A merge that stops has recorded its stop on `main`
+ * as the runner's does; it, or a refused push of `main` (the merge stays on the local `main`), is written into the
+ * cloud record: exit 3.
+ */
+export async function landStory(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number> {
+  const branch = read ?? readBranch(root, id, deps);
+  if (typeof branch === "string") {
+    deps.log(`watch: ${id} not landed: ${branch}`);
+    return 2;
+  }
+  if (branch.spec.status !== "merging") {
+    deps.log(`watch: ${id} not landed: run/${id} says ${branch.spec.status}, not merging`);
+    return 2;
+  }
+  if (branch.state.stop) {
+    deps.log(`watch: ${id} not landed: run/${id} records a stop: ${branch.state.stop.reason}`);
+    return 2;
+  }
+  deps.log(`watch: ${id} landing run/${id} at ${branch.tip.slice(0, 12)}`);
+  const made = deps.makeWorktree(id, `origin/run/${id}`);
+  if (!made.ok) return failed(root, id, deps, `the run worktree from origin/run/${id} was not added: ${made.out}`);
+  const rewrite = rewriteStoryFiles(deps.worktree(id), id, deps.git);
+  if (!rewrite.ok) return failed(root, id, deps, rewrite.out);
+  deps.log(`watch: ${id} ${rewrite.out}`);
+  const story: StoryRun = { ...branch.state, id, spec: branch.spec };
+  try {
+    await deps.merge(story);
+  } catch (e) {
+    return failed(root, id, deps, story.stop?.reason ?? `the merge failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  const pushed = deps.git(root, "push", "origin", "main");
+  if (!pushed.ok) return failed(root, id, deps, `git push origin main refused; the merge stays on the local main: ${pushed.out}`);
+  const deleted = deps.git(root, "push", "origin", "--delete", `run/${id}`);
+  if (!deleted.ok) deps.log(`watch: ${id} run/${id} not deleted on origin: ${deleted.out}`);
+  removeCloudRecord(root, id);
+  deps.log(`watch: ${id} landed: merged into main, main pushed, cloud record removed`);
+  return 0;
+}
+
+/** The branch's status, phase and stop, for the log and the record's `seen`. */
+function seenLine(id: string, b: Branch): string {
+  const stop = b.state.stop ? `, ${b.state.stop.parked ? "parked" : "stop"}: ${b.state.stop.reason}` : "";
+  return `watch: ${id} run/${id} at ${b.tip.slice(0, 12)}: status ${b.spec.status}, phase ${b.state.phase ?? "-"}${stop}`;
+}
+
+/**
+ * The watcher of story `id` (`run-story-in-cloud.md#4-land-automatically-the-watcher`): sets the cloud record's
+ * `watcher` to its pid, then every `pollMs` runs `git ls-remote origin refs/heads/run/<id>`. With no branch yet it
+ * waits. On a new tip it fetches the branch, writes what it read into the record's `seen` and logs it. A stop or a
+ * park recorded after the session was fired (an older one is the lost session's, which `--again` resumes) is written
+ * into the record and logged with the session URL: exit 3. `merging` with the retro recorded lands the story
+ * (`landStory`). With no cloud record it exits 2, and once its record is gone (a landing by hand), 0.
+ */
+export async function watchStory(root: string, id: string, deps: WatchDeps): Promise<number> {
+  const start = readCloudRecord(root, id);
+  if (!start) {
+    deps.log(`watch: ${id} has no cloud record`);
+    return 2;
+  }
+  writeCloudRecord(root, id, { ...start, watcher: deps.pid });
+  deps.log(`watch: ${id} watching run/${id} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${start.url}`);
+  let last: string | null = null;
+  let waiting = false;
+  for (;; await deps.pause(deps.pollMs)) {
+    const record = readCloudRecord(root, id);
+    if (!record) {
+      deps.log(`watch: ${id} has no cloud record any more; the watcher ends`);
+      return 0;
+    }
+    const remote = deps.git(root, "ls-remote", "origin", `refs/heads/run/${id}`);
+    if (!remote.ok) {
+      deps.log(`watch: ${id} git ls-remote failed: ${remote.out}`);
+      continue;
+    }
+    const tip = remote.out.trim().split(/\s+/)[0] || null;
+    if (tip === null) {
+      if (!waiting) deps.log(`watch: ${id} no run/${id} on origin yet; waiting`);
+      waiting = true;
+      continue;
+    }
+    if (tip === last) continue;
+    const branch = readBranch(root, id, deps);
+    if (typeof branch === "string") {
+      deps.log(`watch: ${id} ${branch}`);
+      continue;
+    }
+    last = tip;
+    const status: StoryStatus = branch.spec.status;
+    const stop = branch.state.stop ?? null;
+    writeCloudRecord(root, id, { ...record, seen: { tip: branch.tip, status, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() } });
+    deps.log(seenLine(id, branch));
+    if (stop && !(stop.at < record.fired)) {
+      const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;
+      recordStop(root, id, reason);
+      deps.log(`watch: ${id} ${stop.parked ? "PARKED" : "STOPPED"}: ${stop.reason}; session ${record.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
+      return 3;
+    }
+    if (!stop && landable(branch)) return landStory(root, id, deps, branch);
+  }
+}
