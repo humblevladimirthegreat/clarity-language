@@ -1,0 +1,54 @@
+// The runner's real `Deps` (scripts/run-queue.ts): the processes, files and git commands the loop drives, wired to
+// the main checkout `root` and its run worktrees. `main()` builds them here, and the cloud's (run-story-deps.ts)
+// starts from them.
+import { existsSync, readFileSync } from "node:fs";
+
+import type { Deps } from "../run-queue.ts";
+import { logStamp } from "./run-queue-args.ts";
+import { planIssues } from "./plan-check.ts";
+import { planFile } from "./plan-paths.ts";
+import { git, makeWorktree, npmRun, pause, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
+import { runnerCode } from "./run-queue-reload.ts";
+import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
+
+/** What `main()` holds that the wiring needs: the lock's writers, the signal flag, and this machine's unit cap. */
+export type QueueDepsOptions = {
+  /** Told the story's id each time this run merges a plan (the lock's `merged`). */
+  merged(id: string): void;
+  /** Told the stories under way (the lock's `stories`). */
+  stories(ids: string[]): void;
+  /** True once a signal asked for a graceful stop. */
+  stopRequested(): boolean;
+  unitCap: number;
+};
+
+/** The real `Deps` for the main checkout `root`. */
+export function queueDeps(root: string, opts: QueueDepsOptions): Deps {
+  const settingsFile = settingsPath(root);
+  return {
+    root,
+    unitCap: opts.unitCap,
+    planCheck: (cwd, id) => {
+      const file = planFile(cwd, id);
+      return file === null ? { issues: [], notes: [] } : planIssues(cwd, file);
+    },
+    now: () => new Date(),
+    log: (line) => console.log(`${logStamp()} ${line}`),
+    usage: readUsage,
+    worktree: (id) => worktreePath(id, root),
+    makeWorktree: (id) => makeWorktree(id, root),
+    agent: runAgent,
+    subagents: subagentSpans,
+    phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
+    git,
+    npm: npmRun,
+    runLogged,
+    pause,
+    stopRequested: opts.stopRequested,
+    limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
+    writeLimits: (text) => writeAtomic(settingsFile, text),
+    merged: opts.merged,
+    stories: opts.stories,
+    runnerCode: () => runnerCode(root),
+  };
+}

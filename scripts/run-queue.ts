@@ -71,20 +71,12 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { explainNext, loadBacklog, next, readiness, readStoryState, setStoryStatus, storyDecisionSettled, writeStoryState, type Backlog, type NextResult, type Story, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
-import { planIssues, type PlanCheck } from "./lib/plan-check.ts";
+import { type PlanCheck } from "./lib/plan-check.ts";
+import { queueDeps } from "./lib/run-queue-deps.ts";
 import {
   agentLogPath,
-  git,
   killActive,
-  makeWorktree,
-  npmRun,
-  pause,
   readUsage,
-  runAgent,
-  subagentSpans,
-  runPhase,
-  runLogged,
-  worktreePath,
   type AgentLaunch,
   type AgentRun,
   type Git,
@@ -116,7 +108,6 @@ import {
   standingKeys,
   standingLine,
   standingOf,
-  writeAtomic,
   writeSettings,
   type LaunchFlags,
   type QueueSettings,
@@ -131,7 +122,6 @@ import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseOntoMain, runPhases, merge, skipGonePhase } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, parseArgs, logStamp } from "./lib/run-queue-args.ts";
-import { runnerCode } from "./lib/run-queue-reload.ts";
 
 // ── Dependencies ──
 
@@ -881,32 +871,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps: Deps = {
-    root: REPO_ROOT,
-    unitCap: cap,
-    planCheck: (cwd, id) => {
-      const file = planFile(cwd, id);
-      return file === null ? { issues: [], notes: [] } : planIssues(cwd, file);
-    },
-    now: () => new Date(),
-    log: (line) => console.log(`${logStamp()} ${line}`),
-    usage: readUsage,
-    worktree: (id) => worktreePath(id),
-    makeWorktree: (id) => makeWorktree(id),
-    agent: runAgent,
-    subagents: subagentSpans,
-    phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
-    git,
-    npm: npmRun,
-    runLogged,
-    pause,
-    stopRequested: () => asked,
-    limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
-    writeLimits: (text) => writeAtomic(settingsFile, text),
-    merged: held.merged,
-    stories: held.stories,
-    runnerCode: () => runnerCode(REPO_ROOT),
-  };
+  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   try {
     code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling }).run();
