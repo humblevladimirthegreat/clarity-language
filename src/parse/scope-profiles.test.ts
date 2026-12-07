@@ -150,7 +150,7 @@ const FROZEN: readonly PairRow[] = [
   {"pair":["polarity","occasion"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","verb-and-stance-joins.md#standalone-stance-joins"]}]},
   {"pair":["binder","binder"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","joins.md#everything-ua"]}]},
   {"pair":["intention","intention"],"kind":"rule","cases":[{"order":"textOrder","anchors":["clause.md#which-covers-which","intention.md#plan"]}]},
-  {"pair":["force","force"],"kind":"rule","cases":[{"order":"commutes","anchors":["more-turn-words.md#doubled-act"],"when":{"force":["repeat"]}},{"order":"textOrder","anchors":["more-turn-words.md#stacked-acts"]}]},
+  {"pair":["force","force"],"kind":"rule","cases":[{"order":"commutes","anchors":["more-turn-words.md#doubled-act"],"when":{"force":["repeat"]}},{"order":"textOrder","anchors":["clause.md#which-covers-which","more-turn-words.md#stacked-acts"]}]},
   {"pair":["call","force"],"kind":"commutes","cases":[{"order":"commutes","anchors":["speech-moves.md#vocative"]}]},
   {"pair":["call","polarity"],"kind":"commutes","cases":[{"order":"commutes","anchors":["speech-moves.md#vocative"]}]},
   {"pair":["call","say"],"kind":"commutes","cases":[{"order":"commutes","anchors":["speech-moves.md#vocative"]}]},
@@ -203,6 +203,9 @@ describe("family profiles", () => {
     assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "attitude"), "member:channel");
     assert.equal(explainPair({ family: "stance", member: "channel" }, "sake"), "text");
     assert.equal(explainPair("hinge", "occasion"), "exception:hinge-occasion");
+    assert.equal(explainPair("stance", "contrary"), "operand:contrary");
+    assert.equal(explainPair({ family: "stance", member: "channel", holderHost: true }, "contrary"), "operand:contrary");
+    assert.equal(explainPair("contrary", "intention"), "operand:contrary");
     assert.equal(explainPair("bar", "stance"), "never");
   });
 

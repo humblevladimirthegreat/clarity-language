@@ -865,6 +865,11 @@ export type FamilyRow = {
   underForce?: AnchorCite;
   holderSeam?: AnchorCite;
   seamHost?: true;
+  /**
+   * The families whose word, right after this family's own word, is its operand: the two words are one frame about just
+   * that word, so a frame of those families elsewhere in the clause commutes with it.
+   */
+  operand?: { families: FrameFamily[]; cite: AnchorCite };
   self?: true;
   textCites?: { cites: AnchorCite[]; with?: FrameFamily[]; except?: FrameFamily[] }[];
   members?: MemberRow[];

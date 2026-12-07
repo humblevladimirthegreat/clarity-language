@@ -96,6 +96,7 @@ export function familyProfile(row: FamilyRow, file: GrammarFile): FamilyProfile 
     ...(row.underForce && { underForce: at(row.underForce) }),
     ...(row.holderSeam && { holderSeam: at(row.holderSeam) }),
     ...(row.seamHost && { seamHost: true as const }),
+    ...(row.operand && { operand: { families: row.operand.families, anchor: at(row.operand.cite) } }),
     ...(row.textCites && {
       text: row.textCites.map((t) => ({ anchors: t.cites.map(at), ...(t.with && { with: t.with }), ...(t.except && { except: t.except }) })),
     }),

@@ -165,7 +165,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
     const [scope] = scopeOf("y-command | y-question | v-punch | d-box | z-listener");
     assert.deepEqual(scope!.frames.filter((f) => f.family === "force").map((f) => `${f.key} ${f.word.raw}`), ["edge:force yol", "edge:force yel"]);
     const acts = scope!.order.filter((o) => o.under.family === "force");
-    assert.deepEqual(acts.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors[0]}`), ["yol>yel more-turn-words.md#stacked-acts"]);
+    assert.deepEqual(acts.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors.join(" ")}`), ["yol>yel clause.md#which-covers-which more-turn-words.md#stacked-acts"]);
   });
 
   it("a doubled act word is two frames that commute (more-turn-words.md#doubled-act)", () => {
