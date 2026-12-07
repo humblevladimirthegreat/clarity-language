@@ -326,9 +326,9 @@ The fourth is the second *prevent* row, which gives your aim. With `thewom`, you
 
 > `zalazun theyomalazun thogem vowurol thewom blazozon.`
 >
-> z-Alazun | th-CLUES-Alazun | th-DECISION-modifiable | v-walk | [th-CAUSE | bl-Azozon]
+> z-Alazun | th-CLUES-Alazun | th-DECISION | v-walk | [th-CAUSE | bl-Azozon]
 >
-> "I gather Azozon persuaded Alazun to walk." (Alazun has decided, and can still change that)
+> "I gather Azozon persuaded Alazun to walk." (Alazun has decided)
 
 > `zuwen vowurol thovam blurl zalazun vudurul.`
 >
@@ -1119,9 +1119,9 @@ A DECISION with `thenam` is the choice as it stood then:
 
 > `zuwen thogem vowurol thenam bl_#22,7.`
 >
-> z-speaker | th-DECISION-modifiable | v-walk | [th-as-of.ledger | bl-_#22,7]
+> z-speaker | th-DECISION | v-walk | [th-as-of.ledger | bl-_#22,7]
 >
-> "As of 22 July, I had decided to walk, and could still change that then."
+> "As of 22 July, I had decided to walk."
 
 ## Feelings: when and why {#feelings}
 
@@ -1541,7 +1541,7 @@ Short drills for these recipes. Try each item before opening **Show answer**. PL
 | *PATTERN* | `thubom` |
 | *as-of.ledger* (stance) | `thenam` |
 | *as-of.bookmark* | `hunom` |
-| *DECISION-modifiable* | `thogem` |
+| *DECISION* | `thogem` |
 
 #### English → Ageben {#reasons-plans-english-to-ageben}
 
@@ -1561,12 +1561,12 @@ z-speaker | th-plan-sketch | v-walk | [th-as-of.ledger | b-_22,7]
 [th-PATTERN | b-later] | [h-as-of.bookmark | b-_22,7] | v-rain
 :::
 
-**3.** *As of 22 July, I had decided to walk, and could still change that then.*
+**3.** *As of 22 July, I had decided to walk.*
 
 ::: details Show answer
 `zuwen thogem vowurol thenam bl_#22,7.`
 
-z-speaker | th-DECISION-modifiable | v-walk | [th-as-of.ledger | b-_22,7]
+z-speaker | th-DECISION | v-walk | [th-as-of.ledger | b-_22,7]
 :::
 
 #### Ageben → English {#reasons-plans-ageben-to-english}
@@ -1593,9 +1593,9 @@ z-speaker | th-plan-sketch | v-walk | [th-as-of.ledger | b-_22,7]
 
 ::: details Show answer
 
-z-speaker | th-DECISION-modifiable | v-walk | [th-as-of.ledger | b-_22,7]
+z-speaker | th-DECISION | v-walk | [th-as-of.ledger | b-_22,7]
 
-*As of 22 July, I had decided to walk, and could still change that then.*
+*As of 22 July, I had decided to walk.*
 :::
 
 ### Knowledge against a dated now {#reasons-knowing-practice}

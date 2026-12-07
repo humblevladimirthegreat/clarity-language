@@ -39,13 +39,12 @@ describe("stance grade", () => {
     });
   }
 
-  it("grades DECISION ogel / oger, not ogem (modifiable is a claim)", () => {
+  it("grades DECISION ogel / ogem / oger like every other stance (-m leaves how final unstated)", () => {
     assert.equal(overlayOf("thogel").grade, "settled");
     assert.equal(overlayOf("thoger").grade, "passing");
     const ogem = overlayOf("thogem");
     assert.equal(ogem.kind, "decision");
-    assert.equal(ogem.grade, undefined);
-    assert.ok(!("grade" in ogem), "ogem carries no grade field");
+    assert.equal(ogem.grade, "middle");
   });
 
   it("leaves BECAUSE fault / share, sakes, as-of and /h/ phasals ungraded", () => {

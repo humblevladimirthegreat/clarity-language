@@ -62,7 +62,7 @@ import { RESOLVE_TIME_HINGES } from "../src/parse/resolve.js";
 import { SCOPE_TIME_HINGES } from "../src/parse/scope.js";
 import { READ_TIME_HINGES } from "../src/interpret/read-terms.js";
 import { JOIN_BY_POS } from "../src/parse/tokens.js";
-import { GRADED_STANCE_KINDS, UNGRADED_STANCE_FORMS } from "../src/parse/overlay-grade.js";
+import { GRADED_STANCE_KINDS } from "../src/parse/overlay-grade.js";
 import { BAR_SERIES, BINDER_SERIES, JOIN_SERIES, KIND_SERIES, POINT_BACK_HOOKS, RANK_SERIES, RESPECTIVELY_ENDINGS, SCALE_SERIES, SEQUENCE_SERIES, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS, TIME_HOOKS, TIME_JOINS } from "../src/parse/series.js";
 import { readData } from "../src/repo-paths.js";
 
@@ -121,7 +121,6 @@ const PARSER_INVENTORIES: Record<string, unknown> = {
   STAND_IN_CONSTRUCTIONS,
   TIME_HOOKS,
   TIME_JOINS,
-  UNGRADED_STANCE_FORMS,
   WORD_ENDING_CONSTRUCTIONS,
   WORD_FAMILY_CONSTRUCTIONS,
   WORD_PLURAL_CONSTRUCTIONS,

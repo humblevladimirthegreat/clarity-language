@@ -39,9 +39,7 @@ On [role pointers](/pronouns#role-pointers) and [role compounds](/roles#role-com
 
 A content word's last letter is `-l`, `-m`, `-n`, or `-r`. An optional [`-x`](/plurality#associative) after it marks associates or a group.
 
-The letter order `l`, `m`, `r`, `n` gives five sibling **scales**: content, exactness, completeness, reference, and settled-to-passing. Each **series** reuses one scale's mapping of those letters, and its **fit cue** says why. An em dash marks an unused cell. A mixed host, a word whose ending letters read on different scales, writes one ending letter and reads it on that letter's scale: a [number](/number-markers#number-endings) reads `-l` / `-m` as exactness, `-n` as content, and `-r` as reference.
-
-Shown on one root, `azozo`. From [word endings](/word-endings#concrete-l) and [resume](/pronouns#resume-r). Content is `-l` / `-m` / `-n`; `-r` is reference.
+Shown on one root, `azozo`. From [word endings](/word-endings#concrete-l) and [resume](/pronouns#resume-r). On a content word `-l`, `-m` and `-n` pick which reading of the root the lexicon gives, and that choice is the **content scale**. `-r` means the same one again.
 
 | Ending | Means | Example | English | Stage |
 |--------|-------|---------|---------|-------|
@@ -53,90 +51,40 @@ Shown on one root, `azozo`. From [word endings](/word-endings#concrete-l) and [r
 
 <PageBreak />
 
-### Scales and series {#scales}
+### Ending traits {#ending-traits}
+<a id="scales"></a>
+<a id="ending-tree"></a>
 
-From [word endings](/word-endings), [number endings](/number-markers#number-endings), [spans](/spans#when-required), [joins](/joins#join-type-vowel-series), [hooks](/hooks), [role pointers](/pronouns#role-pointers), [tags](/tag-pronouns#naming-with-a-tag), and [settled-to-passing](/knowing#settled-to-passing).
+On a grammar word, such as a stance word, a pointer or a pronoun, each ending brings one **trait** that predicts the word's meaning before its page explains it. A joint in the middle of a later word (`x`, `mx`, `rx`), where two parts of the word are joined, carries `-l`, `-m` or `-r` over with the same trait. The content scale is not a trait: it is the lexicon's choice on an ordinary content word.
 
-| Scale | Fit cue | `-l` | `-m` | `-r` | `-n` |
-|-------|----------|--------|--------|--------|--------|
-| [Content](/word-endings) | which lexicon reading | concrete | published abstract | — | a name |
-| [Exactness](/number-markers#number-endings) | how tightly you mean the stated form | exact | approximate | — | — |
-| [Completeness](/joins#join-type-vowel-series) | how fully the slot is specified | locked: only these | open: maybe more | a member you have not named | the package as a name |
-| [Reference](/pronouns#resume-r) | which referent relative to what is already in play | a new one | their part | the same one | — |
-| [Settled-to-passing](/knowing#settled-to-passing) | how lasting the hold is | lasting | default | passing | — |
+| Trait | Ending | What it predicts | Example | Stage |
+|-------|--------|------------------|---------|-------|
+| [pinned](/knowing#ending-traits) | `-l` | fixed and exact: the settled end on a [stance word](/knowing#settled-to-passing), [a new one](/pronouns#a-new-one) on a pointer; later also a closed list, lasting, binding | `thomal` *may, I'll find out*, `dwudel` *one* (a new one) | B |
+| [open](/knowing#ending-traits) | `-m` | loose: the middle, approximate, maybe more; the one to say [when unsure](/knowing#when-unsure) | `thomam` *may, we'll see* | B |
+| [displaced](/knowing#ending-traits), on a stance or act word | `-r` | held only for now: the passing end of the [settled-to-passing scale](/knowing#settled-to-passing) | `thomar` *may, who knows* | B |
+| [displaced](/knowing#ending-traits), on a word that refers | `-r` | the content is not in this word: said earlier ([resume](/pronouns#resume-r)) or left unsaid ([role pointer](/pronouns#role-pointers)) | `zodozer` *the dog* (again), `zwuzur` *whoever did it* | B |
+| [designated](/knowing#ending-traits) | `-n` | one fixed individual or a structure taken as one unit: a [name](/word-endings#named-n-beginner) or [title](/proper-names#titled-phrases); a [special](/pronouns#special-pronouns), [generic](/pronouns#generic-pronoun) or [topic](/topic#topic-pronoun) pronoun; a [stand-in](/stand-in-roles#speech-act-verbs)'s kind of content; a join made a [list verb](/list-verbs#list-verbs) or a [join-relation](/join-relations#join-relations) | `zazozon` *Azozon*, `zuwen` *I*, `zeyen` *one*, `zalen` *the topic*, `darn` *a statement*, `van` *include*, `gan` *including* | B–A |
+| [content scale](/word-endings), not a trait | `-l` / `-m` / `-n` | on an ordinary content word, which lexicon reading: concrete, published abstract, or a name | `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon* | B |
 
-Reference `-l` and `-m` are only on [role pointers](/pronouns#a-new-one) and [tags](/tag-pronouns#naming-with-a-tag). Tag [`-n`](/tag-pronouns#naming-with-a-tag) is reference `-r` plus a claim that the referent is a name.
+### Exceptions {#ending-exceptions}
+<a id="n-not-a-name"></a>
 
-### How the series hang {#ending-tree}
+On these words the ending does not follow its trait. Each row links the section that teaches the reading.
 
-```text
-l m r n
-├── content — which lexicon reading
-│     ├── citation / content word (concrete / abstract / name)
-│     ├── resume-sense -rl / -rm (pin which sense of a stem)
-│     ├── role compound -l / -m / -n (anyone in that part, by sense)
-│     ├── sentence linker default -m (the linker root's abstract)
-│     ├── special pronoun -n · vocative name · greeting / conversation-length bid
-│     └── root-tail kinds (memory: l concrete, m abstract, n name)
-├── exactness — how tightly you mean the stated form
-│     ├── number -l / -m (exact / about)
-│     ├── span none / ~ (verbatim / roughly)
-│     ├── stand-in -rl / -rm (the whole next sentence / the gist)
-│     ├── IDENTITY (is / basically)
-│     ├── exactly-like vs like
-│     ├── each-other (strictly pairwise / everyday both-ways)
-│     └── place hook contact vs setting (in / amid, at / near, for / used by)
-├── completeness — how fully the slot is specified
-│     ├── join closed / open / unnamed / named list
-│     ├── restrictor / more occasions / universals (are join)
-│     ├── stance join (is join, on /th/)
-│     ├── same-role / discourse hook closed / open / titled phrase
-│     ├── ranges (-m soft ends; -n names the range; -r a member)
-│     ├── fill-ask (is join -r in a question)
-│     ├── digitless number -r (grar some number / which number?)
-│     ├── fault (broke a rule / plain cause / a share among others)
-│     ├── say-word (a rule / a person said so / nobody said)
-│     ├── clause-join -n (sequence)
-│     └── list verb / join-relation -n (the list-move as a verb or relation)
-```
+| Word | Reads | Reason | Stage |
+|------|-------|--------|-------|
+| `zwuzem` | [share](/pronouns#share): *what they did* | `-m` names a part of a participant, not a looser one | B |
+| `zodozerm` | [one sense](/resume-sense#resume-sense) of a resumed root: *the loyalty you both know* | the `m` is the content scale's abstract meaning | I |
+| `xan` | [clause sequence](/clause-sequence#clause-sequence): *and then* | the only `-n` that designates nothing a learner can see | B |
+| `zem` | [menu](/joins#choice-e): *optional*, the listener may pick none | *optional* is plain `zem` only; on [inverted menus](/rank-joins#invert-u-stacks) `-m` leaves the list open | B |
+| `zuem` | [standalone](/set-joins#set-joins-with-one-item-or-none): *anything offered* | every other standalone `-m` says *as far as I know* | I |
+| `aor` | [range](/ranges#ranges) hook: *whose turn it is now* | on the other range hooks `-r` is one member not named | I |
+| `hewel`, `ewel` | [exactly like](/exactly-like#exactly-like); [same-role](/same-role-words#same-role-like) *like B, and B alone* | one likeness root: `-l` is exact on the relation, but *B alone* on the same-role word | I |
+| `om` | [hook](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m): *used by* (*B's*) | the other `-m` hooks name a setting | B |
+| `hrawum`, `hruwum` | [felt effort](/special-values#special-number-as-verb-and-adverb): *managed to, just*, *tried hard and didn't quite* | `-m` reports the effort, not a softer margin | A |
+| `yemel`, `yalazun` | [reaction](/speech-moves#interjections-reactions): *What a surprise!*; [call](/speech-moves#vocative): *Alazun!* | a `/y/` root word keeps its root's endings, and `/y/` + `-n` makes a call | B |
 
 <PageBreak />
-
-```text
-l m r n
-├── reference — which referent relative to what is already in play
-│     ├── role pointer          -l a new person · -m the part · -r the same person
-│     ├── tag                   -l assign / someone A · -m what A did · -r recall · -n a pseudonym
-│     └── -r only
-│           ├── whole-stem resume
-│           ├── hook resume (there / as I said)
-│           ├── role compound (the person teaching, this instance)
-│           ├── number with digits (grager those three)
-│           ├── span =
-│           └── topic return (xazozor)
-└── settled-to-passing — how lasting the hold is; no -n
-      ├── sake time horizon · unmet changeability · motive (are the scale)
-      ├── prescription warrant (invited / unasked / tryout)
-      ├── feeling duration (settled / open / fleeting)
-      ├── MAY follow-up · NOTIONAL follow-up · MIRATIVE
-      ├── PLAN · WANT · DECISION · TRY
-      ├── already / still / not yet / no longer
-      ├── speech act / polar
-      ├── sentence-linker firm -l
-      └── evidence strength (show / describe / gesture)
-```
-
-`-ln` ([one of a name](/proper-names#name-instance--ln)) writes content `-n` and reads as reference `-l`.
-
-| Relation | Pair | Stage |
-|----------|------|-------|
-| **is** the same job | tag `-m` is pointer [share](/pronouns#share) (`zwuzem` by role, [`zwam`](/tag-pronouns#naming-with-a-tag) by who) | B / I |
-| **is** | hook closed / open is [join](/joins#join-type-vowel-series) closed / open | B |
-| **is** | [fill-ask](/questions#fill-ask-r) is join `-r` under a question; digitless [`grar`](/number-markers#number-endings) is join `-r` | B / I |
-| **is** | [polar](/polar-inventory#polar-endings) is the [act ending](/firm-soft#firm-or-soft-act) | B / I |
-| **is** | [decision](/want-and-decide#decision-changeability) is unmet [changeability](/sakes#sake-changeability) | I |
-| **same spelling, not the same scale** | extra-noun [`-m`](/extra-noun-hooks#extra-noun-intermediate) (*amid*) is exactness; same-role [`-m`](/hooks) (*and maybe more*) is completeness | B |
-| **same spelling, not the same scale** | stand-in [`-rm`](/stand-in-vowels#stand-in) is exactness (gist); resume-sense [`-rm`](/resume-sense#resume-sense) is content (the abstract) | I |
 
 ## Other jobs {#other-jobs}
 
@@ -154,8 +102,6 @@ The same letter can do a different **letter job**: where it sits in the word pic
 | [`r`](/phonotactics#number-word-exception) after a role letter | `gragel` | starts a number word | I |
 
 `th` is one letter. Digit letters also start [digit syllables](/letter-names#letter-names).
-
-<PageBreak />
 
 ## Root-tail kinds {#root-kinds}
 
@@ -175,21 +121,3 @@ A root's last consonant suggests the kind of thing. From [root tails](/root-tail
 | `g` | signs and marks | `ewugu` *warning* | [`/ɡ/`](/clause#role-letters) a mark on something | B |
 | `r` | counting, time, money | `ugoro` *clock* | `r` after a role letter starts a [number](/numbers#counts) | B |
 | `n` | titles, paper, named sports | `unona` *newspaper*, `ezuna` *soccer* | [`-n`](/word-endings#named-n-beginner) the name ending | B |
-
-## `-n` that is not a name {#n-not-a-name}
-
-On a content word, `-n` marks a name ([word endings](/proper-names#proper-name--n)). These closed families also end in `-n` without naming anything:
-
-| Words | What `-n` does there | Example | Stage |
-|-------|------------------------|---------|-------|
-| [special pronouns](/pronouns#special-pronouns), the [generic pronoun](/pronouns#generic-pronoun), and the [topic pronoun](/topic#topic-pronoun) | the usual ending on these person words | `zuwen` *I*, `zeyen` *one*, `zalen` *the topic* | B |
-| [stand-ins](/stand-in-roles#speech-act-verbs) | `-rn` (single vowel) or `-n` (stacked vowel) names a kind of sentence content (statement, question, command, prohibition); on `/v/`, the matching response verb | `darn` *a statement*, `varn` *state* | A |
-| [join words](/joins) with a `/v/`, `/x/`, `/ɡ/`, or `/h/` first letter | join content: a [list verb](/list-verbs#list-verbs), clause [sequence](/clause-sequence#clause-sequence), or a [join-relation](/join-relations#join-relations) | `van` *include*, `xan` *and then*, `gan` *including* | B / I |
-
-These still count as names:
-
-| Words | Why it is still a name | Stage |
-|-------|------------------------|-------|
-| a phrase join under `/z/`, `/d/`, or `/b/` | `-n` titles the bundle ([titled phrases](/proper-names#titled-phrases)) | I |
-| a hook | `-n` titles a proper-name phrase ([titled phrases](/proper-names#titled-phrases)) | I |
-| a number word | `-n` is a named designation, such as an official label or *the Second* ([number endings](/number-markers#number-endings)) | I |

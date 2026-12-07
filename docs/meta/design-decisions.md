@@ -112,7 +112,7 @@ Someone else's plan or decision goes through a holder seam (`thebamazozon thagom
 
 - **A `/b/` owner after PLAN or DECISION** (`thagom blalazun`). It names whose plan it is without saying how you know, and it made PLAN's one `/b/` hold either the owner or the date, so a dated plan with an owner needed a time hinge. With the holder, PLAN's `/b/` is only the date.
 - **PLAN and DECISION as one word.** At their soft defaults both said only *intends to*, but preparation (do backups exist?) and firmness (can it still change?) are separate questions, and each guards a different failure: not anticipating setbacks, and locking in a choice. One word has room for one ending scale. They stay two words, with PLAN on a later act and DECISION carrying no time.
-- **`-m` read as a firm claim for your own plan.** `-m` stays *unstated* everywhere; for your own PLAN, *no backups yet* is only an implicature, because you know whether you have them. Firmness and how long a want lasts are self-predictions, so no implicature is taught there.
+- **`-m` read as a firm claim for your own plan.** `-m` stays *unstated* everywhere, DECISION's `thogem` included. On your own word it carries only an implicature, because you know the answer: for PLAN, *no backups yet* (else `thagol`); for DECISION, *can still change* (else `thogel`). How long a want lasts is a self-prediction, so no implicature is taught for WANT.
 
 ### Stand-in dependents
 
