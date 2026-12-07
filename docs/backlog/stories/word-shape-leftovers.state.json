@@ -1,6 +1,7 @@
 {
   "sessions": [
-    "f1c4e6b8-03cf-47d3-89e8-0f92c0f1fe6e"
+    "f1c4e6b8-03cf-47d3-89e8-0f92c0f1fe6e",
+    "83dfa278-a9f0-40c5-b1af-c98a4dea0549"
   ],
   "spent": [
     {
@@ -25,6 +26,11 @@
       "step": "rebase before phase P1",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "phase P1",
+      "points": 1,
+      "shared": true
     }
   ],
   "phases": [
@@ -32,5 +38,23 @@
   ],
   "phase": "P1",
   "rest": false,
-  "small": true
+  "small": true,
+  "held": {
+    "by": "bounded-evaluator",
+    "paths": [
+      "docs/grammar/"
+    ],
+    "why": "drift",
+    "at": "2026-12-07"
+  },
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 4,
+      "delta": 1
+    }
+  ],
+  "finished": [
+    "P1"
+  ]
 }
