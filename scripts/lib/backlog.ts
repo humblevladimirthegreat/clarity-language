@@ -78,6 +78,11 @@ export type StoryState = {
   stop?: { reason: string; at: string; parked?: boolean };
   /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
   refill?: { at: string; written: number; auto: number };
+  /**
+   * The story waits for story `by` to merge: its footprint `paths` overlap (`overlaps`), or the plan has none to check
+   * (`footprint`), or its phase wrote past the footprint into `by`'s (`drift`); `at` is when it was held (an ISO date).
+   */
+  held?: { by: string; paths: string[]; why: "footprint" | "overlaps" | "drift"; at: string };
 };
 
 /**
@@ -549,9 +554,18 @@ export type NextResult = {
   noPriority: ItemReport[];
 };
 
-function storyReport(backlog: Backlog, story: Story): StoryReport {
+/**
+ * What `next` is told beyond the backlog: `exclude` gives the reason a story may not run now (as when another slot's
+ * story holds it), or null; a non-null `refill` is the reason no refill may be chosen now (`a story is under way`).
+ */
+export type NextOptions = { exclude?: (s: Story) => string | null; refill?: string | null };
+
+function storyReport(backlog: Backlog, story: Story, exclude?: (s: Story) => string | null): StoryReport {
   const r = readiness(backlog, story);
-  return { id: story.id, priority: story.priority, status: story.status, blocks: r.ready ? [] : r.blocks, unblocks: unblocks(backlog, story.id).length };
+  const blocks = r.ready ? [] : [...r.blocks];
+  const held = exclude?.(story) ?? null;
+  if (held !== null) blocks.push(held);
+  return { id: story.id, priority: story.priority, status: story.status, blocks, unblocks: unblocks(backlog, story.id).length };
 }
 
 /** Stories tied on priority within an epic: a carryover, then the one that unblocks most, then the older file, then the id. */
@@ -571,9 +585,12 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
  * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  * A standing epic is an item even with no open story; with none ready, it is next as a refill when `refillDue` says
- * so (`backlog.md#refill`), and is passed over with the reason when not. Writes nothing.
+ * so (`backlog.md#refill`), and is passed over with the reason when not. A story `options.exclude` gives a reason for is
+ * not ready, the reason one of its blocks; a non-null `options.refill` passes a due refill over with that reason. Writes
+ * nothing.
  */
-export function next(backlog: Backlog): NextResult {
+export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
+  const { exclude, refill } = options;
   const open = backlog.stories.filter((s) => s.status !== "done");
   const ages = commitAges(backlog.root);
   const order = storyOrder(backlog, ages);
@@ -603,7 +620,7 @@ export function next(backlog: Backlog): NextResult {
   }
   const age = (i: Item) => (i.file ? ages(i.file, i.kind === "epic") : null);
   items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || byAge(age(a), age(b)) || a.name.localeCompare(b.name));
-  const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s)) });
+  const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s, exclude)) });
   const result: NextResult = { story: null, refill: null, item: null, passedOver: [], noPriority: [] };
   for (const item of items) {
     const standing = item.kind === "epic" ? (backlog.epics.get(item.name)?.standing ?? null) : null;
@@ -612,14 +629,15 @@ export function next(backlog: Backlog): NextResult {
       continue;
     }
     if (result.story || result.refill) continue;
-    const ready = item.stories.filter((s) => readiness(backlog, s).ready).sort(order);
+    const ready = item.stories.filter((s) => readiness(backlog, s).ready && (exclude?.(s) ?? null) === null).sort(order);
     if (ready.length) {
       result.story = ready[0]!;
       result.item = report(item);
     } else if (!standing) result.passedOver.push(report(item));
     else {
       const due = refillDue(backlog, item.name, standing);
-      if (due.due) {
+      if (due.due && refill != null) result.passedOver.push({ ...report(item), standing: { awaiting: due.awaiting, reason: refill } });
+      else if (due.due) {
         result.refill = { epic: item.name, id: refillId(item.name, backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]) };
         result.item = { ...report(item), standing: { awaiting: due.awaiting } };
       } else result.passedOver.push({ ...report(item), standing: { awaiting: due.awaiting, reason: due.reason } });

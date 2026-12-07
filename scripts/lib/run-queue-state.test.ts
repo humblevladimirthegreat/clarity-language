@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { nextPhase, planPhases } from "./run-queue-state.ts";
+import { nextPhase, planPhases, storySpentLine } from "./run-queue-state.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
@@ -16,7 +16,7 @@ const FOLDED = `### Phases
 /** A plain plan of three phases of two units each. */
 const THREE = ["### Phases", "", ...[1, 2, 3].map((n) => `- **P${n}, part ${n}.** Units: U${n}a, U${n}b.`), ""].join("\n");
 
-describe("nextPhase", () => {
+describe("run-queue-state", () => {
   it("reads the folded Done bullet as a phase with no units", () => {
     assert.deepEqual(
       planPhases(FOLDED).map((p) => [p.name, p.units]),
@@ -43,5 +43,16 @@ describe("nextPhase", () => {
     assert.equal(nextPhase(phases, [], "P1")?.name, "P2");
     assert.equal(nextPhase(phases, [], "P0")?.name, "P1");
     assert.equal(nextPhase(phases, ["P1"])?.name, "P2");
+  });
+
+  it("says how much of a story's usage was shared with another slot", () => {
+    const spent = [
+      { step: "planning", points: 2 },
+      { step: "phase P1", points: 3.25, shared: true as const },
+      { step: "phase P2", points: null, shared: true as const },
+      { step: "retro", points: 0.5, shared: true as const },
+    ];
+    assert.equal(storySpentLine({ id: "a", spent }), "a used 5.8 points (1 step(s) unmeasured, so at least that): planning 2.0, phase P1 3.3, phase P2 ?, retro 0.5, 3.8 of it shared");
+    assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2 }] }), "b used 2.0 points: planning 2.0");
   });
 });
