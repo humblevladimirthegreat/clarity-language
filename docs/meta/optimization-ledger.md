@@ -114,6 +114,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-close 2026-12-05: not exercised, no rows unit came near its cap: R1 to R4 ran 10 to 23 calls and peaked at 28k to 50k.
   - grammar-tables-close-tables 2026-12-05: not exercised, trigger not met: the rows units (R1, R4 to R7, Q1 to Q5) first wrote at calls 7 to 22 and peaked at 29k to 85k. None needed a continuation, and R1 (57 tool calls) spent its early calls on row schema and grammar files.
   - grammar-tables-close-refactor 2026-12-05: not exercised, no rows unit spent its cap on engine code: the 17 rows transcripts made their first grammar edit by calls 11 to 26, with 1 to 19 engine reads each. R15 reached its cap at 68 calls with 10 engine reads, after its first edit at call 20.
+  - word-rejection-ids 2026-12-06: not exercised, no rows unit spent its cap reading engine code: R1 to R5 shaped all their rows in 29 to 59 calls (R4 first edited at call 12, R3 at call 25), and the P3 notes carried the conductor's probe output
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -246,6 +247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-close 2026-12-05: helped, the one call that ran to its timeout (P1 call 54, a `tail -f` wait, not an empty file variable) was moved to the background, and the conductor killed it (call 55) before it went on. P1's process exited 10 s after its report, and the other 3 conductors left no task running.
   - grammar-tables-close-tables 2026-12-05: not exercised, no Bash call in the 7 conductors ran to its timeout, and each process exited within 0.35 s of its transcript's last entry.
   - grammar-tables-close-refactor 2026-12-05: not exercised, no Bash call in the 11 conductors ran to its timeout, and each process exited within 0.3 s of its transcript's last entry.
+  - word-rejection-ids 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was a full verify, 2.4 minutes), and the 4 conductors exited within about 1 s of their last call
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -288,6 +290,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that spends many calls on the check for units whose list was fine, or moves units between phases when the importers it found need no edit
 - **Status:** trial
 - **Runs:**
+  - word-rejection-ids 2026-12-06: helped, the 3 conductors with code units each ran `deps -- --importers` on their units' files in one call (P1 on 4 files, P2 on 6, P3 on 6) before briefing, at 11k to 14k each; none ran `grep -rl`; no unit of the 13 stopped or wrote a patch for a caller in another unit's file
 
 ### OPT-015 List the steps by title
 
