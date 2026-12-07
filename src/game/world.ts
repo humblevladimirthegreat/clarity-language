@@ -110,8 +110,3 @@ export function addEntity(world: World, root: string, place: Place, extra: Parti
 export function doorBetween(world: World, a: EntityId, b: EntityId): Entity | undefined {
   return Object.values(world.entities).find((e) => e.joins && e.joins.includes(a) && e.joins.includes(b));
 }
-
-/** A deep copy (the world is plain JSON). */
-export function cloneWorld(world: World): World {
-  return structuredClone(world);
-}
