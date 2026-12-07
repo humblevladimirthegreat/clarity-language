@@ -19,7 +19,7 @@ import { isNoLinkPath } from "./plan-paths.ts";
 const REPO_PATH = /`((?:src|scripts|docs|data|\.claude)\/[A-Za-z0-9_./-]+?)(?::\d+(?:-\d+)?|#[^`\s]*)?`/g;
 
 /** Whether a **May edit** entry (a file, a folder ending in `/`, or a glob) takes in `path`, a file or a folder. */
-function covers(mayEdit: string, path: string): boolean {
+export function covers(mayEdit: string, path: string): boolean {
   const star = mayEdit.indexOf("*");
   const prefix = star >= 0 ? mayEdit.slice(0, star) : mayEdit;
   if (star >= 0 || prefix.endsWith("/")) return path.startsWith(prefix) || `${path.replace(/\/$/, "")}/` === prefix;

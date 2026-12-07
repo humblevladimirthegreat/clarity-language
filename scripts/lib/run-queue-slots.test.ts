@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, it } from "node:test";
+
+import { type Backlog, loadBacklog, type Story, writeStory } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
+import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { footprint, globMatch, HUB_PATHS, overlapPaths, slotBlock, touchesHub, workersLine } from "./run-queue-slots.ts";
+
+describe("run-queue-slots", () => {
+  let root = "";
+
+  type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
+
+  /** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
+  function story(id: string, spec: StorySpec = {}): Story {
+    const { body, ...front } = spec;
+    return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+  }
+
+  const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
+
+  function epic(name: string): [string, string] {
+    return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n`];
+  }
+
+  /** A checkout with `stories` and two ready epics, `e.md` and `f.md`. */
+  function checkout(stories: Story[]): Backlog {
+    root = mkdtempSync(join(tmpdir(), "run-queue-slots-"));
+    for (const [rel, text] of [epic("e.md"), epic("f.md")]) {
+      mkdirSync(join(root, rel, ".."), { recursive: true });
+      writeFileSync(join(root, rel), text);
+    }
+    for (const s of stories) writeStory(root, s);
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-07";
+    return backlog;
+  }
+
+  const get = (b: Backlog, id: string): Story => b.stories.find((s) => s.id === id)!;
+  const block = (b: Backlog, id: string, ...underWay: string[]): string | null => slotBlock(b, get(b, id), underWay.map((u) => get(b, u)));
+
+  afterEach(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = "";
+  });
+
+  it("matches globs: ** across folders, * within one, a trailing / as a folder", () => {
+    assert.ok(globMatch("src/**/*.generated.ts", "src/realize/tables.generated.ts"));
+    assert.ok(globMatch("src/**/*.generated.ts", "src/a/b/c.generated.ts"));
+    assert.ok(!globMatch("src/**/*.generated.ts", "src/realize/tables.ts"));
+    assert.ok(globMatch("data/lexicon-*.csv", "data/lexicon-core.csv"));
+    assert.ok(!globMatch("data/lexicon-*.csv", "data/sub/lexicon-core.csv"));
+    assert.ok(globMatch("docs/grammar/", "docs/grammar/cheat-sheets/x.md"));
+    assert.ok(!globMatch("docs/grammar/", "docs/meta/x.md"));
+  });
+
+  it("tells which hubs an entry touches", () => {
+    assert.ok(touchesHub("src/realize/", "src/**/*.generated.ts"));
+    assert.ok(touchesHub("data/", "data/lexicon-*.csv"));
+    assert.ok(!touchesHub("data/claritish-flows.json", "data/lexicon-*.csv"));
+    assert.ok(!HUB_PATHS.some((h) => touchesHub("data/claritish-flows.json", h)));
+    assert.ok(touchesHub("docs/grammar/verbs.md", "docs/grammar/"));
+    assert.ok(touchesHub("package.json", "package.json"));
+    assert.ok(!touchesHub("scripts/", "package.json"));
+  });
+
+  it("finds overlaps between file, folder and glob entries", () => {
+    assert.deepEqual(overlapPaths(["scripts/a.ts", "scripts/b.ts"], ["scripts/b.ts"]), ["scripts/b.ts"]);
+    assert.deepEqual(overlapPaths(["scripts/lib/"], ["scripts/lib/x.ts"]), ["scripts/lib/"]);
+    assert.deepEqual(overlapPaths(["scripts/lib/x.ts"], ["scripts/lib/"]), ["scripts/lib/x.ts"]);
+    assert.deepEqual(overlapPaths(["scripts/lib/"], ["scripts/"]), ["scripts/lib/"]);
+    assert.deepEqual(overlapPaths(["scripts/lib/run-queue-*.ts"], ["scripts/lib/run-queue-slots.ts"]), ["scripts/lib/run-queue-*.ts"]);
+    assert.deepEqual(overlapPaths(["scripts/a.ts", "src/b.ts"], ["scripts/c.ts", "docs/meta/d.md"]), []);
+  });
+
+  it("counts a hub only when both lists touch it", () => {
+    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/nouns.md"]), ["docs/grammar/"]);
+    assert.deepEqual(overlapPaths(["package.json", "scripts/a.ts"], ["package.json"]), ["package.json"]);
+    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["scripts/a.ts"]), []);
+    assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
+    assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
+  });
+
+  it("takes a plan's footprint from its units' May edit lines", () => {
+    const plan = [
+      "# A plan",
+      "",
+      "## Units",
+      "",
+      "**A1 One**",
+      "Agent `worker`, `model: opus`, effort `high`.",
+      "**May edit:** `scripts/b.ts`, `scripts/a.ts`",
+      "",
+      "**A2 Two**",
+      "Agent `worker`, `model: opus`, effort `high`.",
+      "**May edit:** `scripts/a.ts`, `docs/meta/`",
+      "",
+    ].join("\n");
+    assert.deepEqual(footprint(plan), ["docs/meta/", "scripts/a.ts", "scripts/b.ts"]);
+  });
+
+  it("prints the unit cap with one slot or two", () => {
+    assert.equal(workersLine(2, 4), "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
+    assert.equal(workersLine(1, 4), "parallel 1: up to 4 workers at once (MAX_WORKERS 4)");
+  });
+
+  it("holds a story of the same epic, a carryover of an epic story included", () => {
+    const b = checkout([story("e1"), story("e2"), story("f1", { epic: "f.md" }), lone("e1-carry", { from: "e1" })]);
+    assert.equal(block(b, "e2", "e1"), "same epic as e1");
+    assert.equal(block(b, "e1-carry", "e2"), "same epic as e2");
+    assert.equal(block(b, "f1", "e1"), null);
+  });
+
+  it("holds a story with an after path either way, through another story too", () => {
+    const b = checkout([lone("a"), lone("b", { after: ["a"] }), lone("c", { after: ["b"] }), lone("d")]);
+    assert.equal(block(b, "b", "a"), "after path to a");
+    assert.equal(block(b, "a", "b"), "after path from b");
+    assert.equal(block(b, "c", "a"), "after path to a");
+    assert.equal(block(b, "a", "c"), "after path from c");
+    assert.equal(block(b, "d", "c"), null);
+  });
+
+  it("holds a refill, and any story while a refill is under way", () => {
+    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("x"), lone("y")]);
+    assert.equal(block(b, "r", "x"), "a refill");
+    assert.equal(block(b, "x", "r"), "refill r under way");
+    assert.equal(block(b, "x", "y"), null);
+    assert.equal(block(b, "x"), null);
+  });
+});

@@ -1,0 +1,128 @@
+// The rules of the runner's second slot (the story `runner-parallel-slots.md`): which story may start while
+// another is under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
+// (`overlapPaths`, with the hub list). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
+import { type Backlog, type Story, unblocks } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
+import { parsePlan } from "./brief-plan.ts";
+import { covers } from "./plan-check.ts";
+
+// ── Hubs ──
+
+/**
+ * The hub list (`runner-parallel-slots.md`, open decision 1, as the user settled it): paths a tool rewrites across
+ * the repo, so two runs that both touch one conflict even when their plans name different files. All of
+ * `docs/grammar/` is one hub, since the read-by blocks and retie rewrite pages across it.
+ */
+export const HUB_PATHS: readonly string[] = [
+  "src/**/*.generated.ts",
+  "docs/grammar/cheat-sheets/",
+  "data/lexicon-*.csv",
+  "docs/meta/optimization-ledger.md",
+  "package.json",
+  "package-lock.json",
+  "docs/grammar/",
+];
+
+/** The part of a path or pattern before its first `*`: the whole of a file or folder. */
+const literalPrefix = (pattern: string): string => {
+  const star = pattern.indexOf("*");
+  return star >= 0 ? pattern.slice(0, star) : pattern;
+};
+
+/** Whether a **May edit** entry or hub names a folder or a glob rather than one file. */
+const isWide = (entry: string): boolean => entry.includes("*") || entry.endsWith("/");
+
+/**
+ * Whether `pattern` matches the file `path`: `**` matches any characters (`**` followed by `/` also matches no
+ * folder at all), `*` any characters but `/`, and a trailing `/` makes the pattern a folder prefix.
+ */
+export function globMatch(pattern: string, path: string): boolean {
+  const folder = pattern.endsWith("/");
+  let re = "";
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i]!;
+    if (c === "*" && pattern[i + 1] === "*") {
+      if (pattern[i + 2] === "/") {
+        re += "(?:.*/)?";
+        i += 2;
+      } else {
+        re += ".*";
+        i += 1;
+      }
+    } else if (c === "*") re += "[^/]*";
+    else re += c.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  }
+  return new RegExp(`^${re}${folder ? "" : "$"}`).test(path);
+}
+
+/**
+ * Whether the **May edit** entry or changed file `entry` touches `hub`. A file touches a hub that matches it; a folder
+ * or glob touches a hub when the two literal prefixes (cut at the first `*`) are prefixes one of the other, so
+ * `src/realize/` touches the generated-file hub and `data/` touches `data/lexicon-*.csv`.
+ */
+export function touchesHub(entry: string, hub: string): boolean {
+  if (!isWide(entry)) return hub.includes("*") ? globMatch(hub, entry) : covers(hub, entry);
+  const a = literalPrefix(entry);
+  const b = literalPrefix(hub);
+  return a.startsWith(b) || b.startsWith(a);
+}
+
+// ── Footprints ──
+
+/** A plan's footprint: the union of its units' **May edit** entries, sorted and deduplicated. */
+export function footprint(planText: string): string[] {
+  const entries = parsePlan(planText).units.flatMap((u) => u.mayEdit ?? []);
+  return [...new Set(entries)].sort();
+}
+
+/**
+ * Where two lists of paths overlap: each entry of `a` that covers an entry of `b` or is covered by one (a shared
+ * folder included), and each hub both lists touch; sorted and deduplicated, empty for no overlap. The lists are two
+ * footprints (the footprint check) or two run branches' changed files (the drift check).
+ */
+export function overlapPaths(a: readonly string[], b: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const x of a) if (b.some((y) => covers(x, y) || covers(y, x))) out.add(x);
+  for (const hub of HUB_PATHS) if (a.some((x) => touchesHub(x, hub)) && b.some((y) => touchesHub(y, hub))) out.add(hub);
+  return [...out].sort();
+}
+
+/** The log line of the unit cap with `parallel` slots, each of which gets the whole cap `cap`. */
+export function workersLine(parallel: number, cap: number): string {
+  return parallel > 1
+    ? `parallel ${parallel}: up to ${parallel * cap} workers at once (MAX_WORKERS ${cap} per slot)`
+    : `parallel ${parallel}: up to ${cap} workers at once (MAX_WORKERS ${cap})`;
+}
+
+// ── Slots ──
+
+/** A story's epic, or for a lone carryover its parent's epic, following `from`; null for a lone story. */
+function epicOf(backlog: Backlog, story: Story): string | null {
+  const seen = new Set<string>();
+  let s: Story | undefined = story;
+  while (s && !seen.has(s.id)) {
+    if (s.epic !== null) return s.epic.endsWith(".md") ? s.epic : `${s.epic}.md`;
+    seen.add(s.id);
+    const from: string | null | undefined = s.from;
+    s = from ? backlog.stories.find((t) => t.id === from) : undefined;
+  }
+  return null;
+}
+
+/**
+ * The first check that holds `candidate` back from a second slot while `underWay` run, in the shape of a
+ * `next --explain` reason, or null when it may start: the same epic as one under way, an `after` path either way
+ * (through other stories too), the candidate a refill, or a refill under way.
+ */
+export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly Story[]): string | null {
+  if (!underWay.length) return null;
+  const epic = epicOf(backlog, candidate);
+  for (const other of underWay) {
+    if (epic !== null && epicOf(backlog, other) === epic) return `same epic as ${other.id}`;
+    if (unblocks(backlog, other.id).includes(candidate.id)) return `after path to ${other.id}`;
+    if (unblocks(backlog, candidate.id).includes(other.id)) return `after path from ${other.id}`;
+  }
+  if (candidate.kind === REFILL_KIND) return "a refill";
+  const refill = underWay.find((s) => s.kind === REFILL_KIND);
+  return refill ? `refill ${refill.id} under way` : null;
+}
