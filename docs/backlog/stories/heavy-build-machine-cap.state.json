@@ -1,11 +1,33 @@
 {
   "sessions": [
-    "c3f777bc-13e8-4ca1-a9c0-607edd6f4cf0"
+    "c3f777bc-13e8-4ca1-a9c0-607edd6f4cf0",
+    "ada4d88f-2c58-45dd-8f4c-d8488ed15923",
+    "68b42e39-2175-4913-b650-a36214f948f4"
   ],
   "spent": [
     {
       "step": "planning",
       "points": 1,
+      "shared": true
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase P1",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "rebase before phase P2",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase P2",
+      "points": 2,
       "shared": true
     }
   ],
@@ -13,6 +35,22 @@
     "P1",
     "P2"
   ],
-  "phase": "P1",
-  "rest": false
+  "phase": "P2",
+  "rest": false,
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 4,
+      "delta": 0
+    },
+    {
+      "phase": "P2",
+      "units": 6,
+      "delta": 2
+    }
+  ],
+  "finished": [
+    "P1",
+    "P2"
+  ]
 }
