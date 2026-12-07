@@ -88,3 +88,57 @@ describe("clause joins", () => {
     assert.ok(narrated(result).some((line) => /sits down/.test(line)));
   });
 });
+
+/** Three books loose in the hall, where the guard is: the scene's red one and two plain ones (the scene has only one). */
+function booksInHall(engine: Engine): string[] {
+  const book = entity(engine.world, "book");
+  book.place = { rel: "room", room: "hall" };
+  book.state = [];
+  for (const id of ["book-2", "book-3"]) engine.world.entities[id] = { ...book, id, props: [], state: [], place: { rel: "room", room: "hall" } };
+  return ["book", "book-2", "book-3"];
+}
+
+const heldBy = (engine: Engine, id: string): string | undefined => {
+  const place = entity(engine.world, id).place;
+  return place.rel === "held" ? place.by : undefined;
+};
+
+describe("every and pointing back", () => {
+  it("runs *carry every book* once per book in reach", async () => {
+    const engine = await called();
+    const books = booksInHall(engine);
+    const result = await engine.turn(spell("y-command | v-carry | [d-everything | g-book]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    for (const id of books) assert.equal(heldBy(engine, id), "guard", id);
+    assert.equal(narrated(result).filter((line) => /picks up the book/.test(line)).length, 3);
+  });
+
+  it("does nothing for *every book* when there is none in reach", async () => {
+    const engine = await called();
+    // The scene's one book is hidden in the study.
+    const result = await engine.turn(spell("y-command | v-carry | [d-everything | g-book]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    assert.equal(heldBy(engine, "book"), undefined);
+  });
+
+  it("leaves out the leftover of *every book but the red book*", async () => {
+    const engine = await called();
+    booksInHall(engine);
+    const result = await engine.turn(spell("y-command | v-carry | [[d-←book | g-red] | d-everything-but | g-book]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    assert.equal(heldBy(engine, "book"), undefined);
+    assert.equal(heldBy(engine, "book-2"), "guard");
+    assert.equal(heldBy(engine, "book-3"), "guard");
+  });
+
+  it("points back by resume: *carry a book, then give the book to me* gives the book carried", async () => {
+    const engine = await called();
+    const books = booksInHall(engine);
+    // With three books in the hall, *the book* alone would ask which one: the resume takes the one just carried.
+    const result = await engine.turn(spell("y-command | [v-carry | d-book | x-and-then | v-present | d-←book | b-speaker]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    const given = books.filter((id) => heldBy(engine, id) === engine.world.player);
+    assert.equal(given.length, 1, JSON.stringify(result.lines));
+    assert.ok(books.every((id) => heldBy(engine, id) !== "guard"));
+  });
+});
