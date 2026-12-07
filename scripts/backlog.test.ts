@@ -87,7 +87,8 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs([]), /no command/);
     assert.throws(() => parseArgs(["next", "--epic", "e"]), /takes no `--epic`/);
     assert.throws(() => parseArgs(["next", "--count", "0"]), /`--count` must be a whole number above 0/);
-    assert.throws(() => parseArgs(["next", "--slots", "--parallel", "3"]), /`--parallel` must be 1 or 2/);
+    for (const n of ["0", "5"]) assert.throws(() => parseArgs(["next", "--slots", "--parallel", n]), { message: `parallel must be 1, 2, 3 or 4, not ${n}` });
+    assert.deepEqual(parseArgs(["next", "--slots", "--parallel", "4"]), { command: "next", explain: false, count: null, slots: true, parallel: 4 });
     assert.throws(() => parseArgs(["next", "--parallel", "2"]), /`--parallel` goes with `--slots`/);
     assert.throws(() => parseArgs(["show"]), /takes one story id/);
     assert.throws(() => parseArgs(["new", "s", "--part"]), /`--part` needs a value/);
@@ -126,7 +127,7 @@ describe("backlog: next, ready, show", () => {
     assert.match(cli("next", "--count", "1", "--explain").lines.join("\n"), /^under way: a \(e\.md, p1\)\n1\. b \(e\.md, p1\)\n {4}epic e\.md \(p1\): 2 open/);
   });
 
-  it("shows what each runner slot holds or would start, with the second slot's checks", () => {
+  it("shows what each runner slot holds or would start, with the slot checks", () => {
     checkout([story("a", { status: "running" }), story("b"), story("g", { epic: "f.md" }), lone("c", { priority: 5, after: ["g"] })]);
     assert.deepEqual(cli("next", "--slots").lines, ["parallel 1 (default, no settings file)", "slot 1: a (e.md, p1) under way"]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "2").lines, [
@@ -147,7 +148,15 @@ describe("backlog: next, ready, show", () => {
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: c (lone, p5) next"]);
     cleanup();
     checkout([story("b"), story("d")]);
-    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: free: no story passes the second slot's checks"]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: free: no story passes the slot checks"]);
+    cleanup();
+    checkout([story("a", { status: "running" }), story("g", { epic: "f.md", status: "running" }), story("b"), lone("c", { priority: 5 })]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "3").lines, [
+      "parallel 3 (--parallel)",
+      "slot 1: a (e.md, p1) under way",
+      "slot 2: g (f.md, p1) under way",
+      "slot 3: c (lone, p5) next",
+    ]);
   });
 
   it("lists the ready stories, all or in one epic", () => {

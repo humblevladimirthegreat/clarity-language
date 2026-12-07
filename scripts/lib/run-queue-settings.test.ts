@@ -174,16 +174,18 @@ describe("run-queue settings file", () => {
     assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
   });
 
-  it("parallel reads 1, 2 or null, defaults to 1, and refuses anything else", () => {
-    for (const v of [1, 2] as const) assert.equal((parseSettings(`{"plans": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
+  it("parallel reads 1 to 4 or null, defaults to 1, and refuses anything else", () => {
+    for (const v of [1, 2, 3, 4] as const) assert.equal((parseSettings(`{"plans": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
     const unset = parseSettings('{"plans": 1, "parallel": null}') as RunnerSettings;
     assert.equal(unset.parallel, null);
     assert.equal(standingOf(unset).parallel, 1);
     assert.match(standingLine({ ...NO_STANDING, parallel: 2 }), /, parallel 2$/);
-    assert.match(parseSettings('{"plans": 1, "parallel": 3}') as string, /parallel must be null, 1 or 2/);
-    assert.match(parseSettings('{"plans": 1, "parallel": "2"}') as string, /parallel must be null, 1 or 2/);
+    assert.match(standingLine({ ...NO_STANDING, parallel: 4 }), /, parallel 4$/);
+    assert.equal(parseSettings('{"plans": 1, "parallel": 0}'), "parallel must be 1, 2, 3 or 4, not 0");
+    assert.equal(parseSettings('{"plans": 1, "parallel": 5}'), "parallel must be 1, 2, 3 or 4, not 5");
+    assert.equal(parseSettings('{"plans": 1, "parallel": "2"}'), 'parallel must be 1, 2, 3 or 4, not "2"');
     const file = settingsOf({ phasePrice: 3, ceiling: 90, plans: 2 });
-    assert.deepEqual(launchSettings(file, { parallel: 2 }), { ...file, parallel: 2 });
+    assert.deepEqual(launchSettings(file, { parallel: 3 }), { ...file, parallel: 3 });
   });
 
   it("setStandingKeys writes only the keys given, and refuses a bad value without writing", () => {
@@ -192,7 +194,7 @@ describe("run-queue settings file", () => {
     assert.deepEqual(setStandingKeys(root, { parallel: 2 }), settingsOf({ plans: 2, phasePrice: 3, stop: true, parallel: 2 }));
     assert.equal(readSettings(settingsPath(root)) && (readSettings(settingsPath(root)) as RunnerSettings).parallel, 2);
     const before = readFileSync(settingsPath(root), "utf8");
-    assert.match(setStandingKeys(root, { parallel: 3 as 2 }) as string, /parallel must be null, 1 or 2/);
+    assert.equal(setStandingKeys(root, { parallel: 5 as 4 }), "parallel must be 1, 2, 3 or 4, not 5");
     assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
   });
 
