@@ -67,6 +67,19 @@ Three markers and two exponent marks give six special values. With `wa`, `ra` is
 
 The tables on this page write each form in number shorthand, and the examples spell it as you say it. In the shorthand, `+` is `ra`, `-` is `ru`, and `#` is `ro`. A `~`, `@` or `=` after the role letter is the ending `-m`, `-n` or `-r`, and with none of them the ending is `-l`. That makes `g+e` the word `grawal`, and `g~#e-` the word `growum`.
 
+<a id="value-classes"></a>
+
+This page has three kinds of value: the landmarks, zero × exponent, and hyperbole. Each keeps its meaning across the roles, and the role letter places it in that role's frame, the way [the grid of roles and markers](/number-roles#role-marker-grid) places a digit. So once you know the value and the frame, you can read the word. The landmarks are spelled as you say them; zero × exponent and hyperbole, taught further down, are given here by their readings:
+
+| Value | `/ɡ/` | `/v/` | `/h/` | `/y/` | `/x/` | `/th/` |
+|-------|-------|-------|-------|-------|-------|--------|
+| Landmark with `wa` | `grawal` +∞ | `vrawal` *increase without bound* | `hrowal` *for the last time* | `yrowal` *Finally!* | `xrowal` *Finally:* | `thrawal` *certain* |
+| Landmark with `wu` | `growul` the start place | `vrawul` *nudge up* | `hrawul` *barely* | `yrawul` *Just made it!* | `xrowul` *Starting with:* | *virtually* |
+| Zero × exponent | absolute zero | *annihilate* | *zero times, totally* | *Annihilate!* | not covered | *no chance at all* |
+| Hyperbole | *one gazillion* | *add a gazillion* | *a gazillion times* | *a gazillion more!* | *umpteenth point:* | *a gazillion percent sure* |
+
+A few cells read more than the frame alone predicts, such as `hrawul`, which is measured against one full time. Each section says how, and a table just before the practice lists them together.
+
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/special-values.ts)
@@ -198,21 +211,19 @@ The matching word on the other side of zero, **`blruwum`**, is *a short while be
 
 On `/v/` and `/h/`, these special values (infinity, last, start, a tiny amount) become actions and adverbs. Soft `-m` softens them the same way it does on `/ɡ/` (*a lot but finite*, *near last*, …). The amount markers `ra` and `ru` come first:
 
-| Form | Reading |
-|------|---------|
-| **`v+e`** | **increase without bound** |
-| **`v~+e`** | *increase a lot but finite* |
-| **`v-e`** | **decrease without bound** |
-| **`v~-e`** | *decrease a lot but finite* |
-| **`v+e-`** | **nudge up**: increase by an arbitrarily small but finite amount |
-| **`v-e-`** | **nudge down**: decrease by an arbitrarily small but finite amount |
-| **`v~-e-`** | *ease down a little* |
-| **`h+e`** | **unbounded multiplicity** (× without bound / unboundedly many times) |
-| **`h~+e`** | *many times but finite* |
-| **`h+e-`** | **barely**: the action clears one full time by a tiny amount (`zazozon h+e- vehohel.` *Azozon barely sits*) |
-| **`h~+e-`** | *scraped by*: it happened, but only with strain |
-| **`h-e-`** | **almost**: the action falls a tiny amount short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*) |
-| **`h~-e-`** | *came close*: it fell short despite a real effort |
+> `zalazun degewam vruwul.`
+>
+> z-Alazun | d-pressure | v---e-
+>
+> "Alazun nudges the pressure down."
+
+In shorthand, the amount forms are these:
+
+- `v+e` *increase without bound* and `v-e` *decrease without bound*, with soft `v~+e` *increase a lot but finite* and `v~-e` *decrease a lot but finite*.
+- `v+e-` *nudge up* and `v-e-` *nudge down*: increase or decrease by an arbitrarily small but finite amount. Soft `v~-e-` is *ease down a little*.
+- `h+e` *unboundedly many times*, an unbounded multiplicity, with soft `h~+e` *many times but finite*.
+- `h+e-` *barely*: the action clears one full time by a tiny amount (`zazozon h+e- vehohel.` *Azozon barely sits*). Soft `h~+e-` is *scraped by*: it happened, though with strain.
+- `h-e-` *almost*: the action falls a tiny amount short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*). Soft `h~-e-` is *came close*: it fell short despite a real effort.
 
 On `/v/`, the amount is a change. `vrawal` and `vruwal` increase and decrease without bound, soft `vrawam` and `vruwam` change by a lot that is still finite, and `vrawul` and `vruwul` nudge up and down by a hair. Soft `vruwum` is *ease down a little*. As on any `ra` verb, the object is what changes, or the subject when there is no object:
 
@@ -273,20 +284,7 @@ With `wrawul` in the same place, `zodozel wrawul gonumul vowurol.` is *a barely 
 
 `hruwul` says the event fell short. `thruwul` says your claim is a hair short of exact.
 
-The rank marker `ro` gives the start and last landmarks:
-
-| Form | Reading |
-|------|---------|
-| **`v#e`** | *take / come in last place* |
-| **`v~#e`** | *take / come in near last place* |
-| **`v#e-`** | *take / come in starting place* |
-| **`v~#e-`** | *take / come in near first place* |
-| **`h#e`** | *for the last time* |
-| **`h~#e`** | *for a near-last time* |
-| **`h#e-`** | *for the first time* (onset framing). Numbered **`h#1`** is a counted first. |
-| **`h~#e-`** | *for a near-first time* |
-
-`vrowal` is *come in last*, and `vrowul` is *come in at the starting place*. On `/h/`, the landmark is one time in a series of times:
+The rank marker `ro` gives the start and last landmarks. `vrowal` (`v#e`) is *take* or *come in last place*, and `vrowul` (`v#e-`) is *take* or *come in at the starting place*. On `/h/`, the landmark is one time in a series of times:
 
 > `zazozon hrowal vowurol.`
 >
@@ -300,7 +298,7 @@ The rank marker `ro` gives the start and last landmarks:
 >
 > "Azozon walks for the first time."
 
-`hrowul` frames that first time as an onset. A counted first is the numbered `hrobal`. The soft forms are *near*: `vrowam` and `vrowum` come in near last and near first place, and `hrowam` and `hrowum` are *for a near-last time* and *for a near-first time*.
+In shorthand these are `h#e` and `h#e-`. `hrowul` frames that first time as an onset. A counted first is the numbered `hrobal` (`h#1`). The soft forms are *near*: `vrowam` and `vrowum` (`v~#e`, `v~#e-`) take or come in near last and near first place, and `hrowam` and `hrowum` (`h~#e`, `h~#e-`) are *for a near-last time* and *for a near-first time*.
 
 Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
 
@@ -308,18 +306,19 @@ Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special v
 
 On `/y/`, the special values are cheers:
 
-| Form | Reading |
-|------|---------|
-| **`y+e`** | *To infinity!* |
-| **`y~+e`** | *To a huge (but finite) amount!* |
-| **`y#e`** | *Finally!* (place/coda cheer). Discourse **`x#e`** is *Finally:* |
-| **`y~#e`** | *Almost finally!* / soft coda cheer |
-| **`y#e-`** | *(finally, we're) starting!* (onset cheer). Discourse **`x#e-`** is *Starting with:* |
-| **`y~#e-`** | soft onset cheer |
-| **`y-e-`** | *So close!* / *Almost!* (near-miss cheer) |
-| **`y~-e-`** | soft *nearly!* |
-| **`y+e-`** | *Just made it!* (cleared it by a hair), the matching word to `y-e-` on the other side of zero |
-| **`y~+e-`** | soft *just about made it!* |
+> `yrowal. zazozon vehohel.`
+>
+> y-last-place . z-Azozon | v-sit
+>
+> "Finally! Azozon sits."
+
+In shorthand, the cheers are these:
+
+- `y+e` *To infinity!*, with soft `y~+e` *To a huge (but finite) amount!*
+- `y#e` *Finally!*, the cheer at the end, and soft `y~#e` *Almost finally!* In discourse, `x#e` is *Finally:*
+- `y#e-` *(finally, we're) starting!*, the onset cheer, and its soft form `y~#e-`. In discourse, `x#e-` is *Starting with:*
+- `y-e-` *So close!* or *Almost!*, the near-miss cheer, with soft `y~-e-` *nearly!*
+- `y+e-` *Just made it!*, for a target cleared by a hair: the matching word to `y-e-` on the other side of zero. Soft `y~+e-` is *just about made it!*
 
 The cheers fall into three groups: infinity, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the five has a soft form on `-m`.
 
@@ -338,13 +337,6 @@ row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
 
 As discourse, last place and the start place mark the last point and the starting point of what you are telling:
 
-| Ending | Last point / *Finally* | Starting point / *Starting with* |
-|--------|------------------------|----------------------------------|
-| Committed | **`xrowal`** = *Finally:* / *last point:* (committed closing item) | **`xrowul`** = *Starting with:* / *to begin:* (committed opening item) |
-| Soft | `xrowam` = near-final | `xrowum` = near-start |
-| Named | `xrowan` = ritual / titled *Finally* | `xrowun` = ritual / titled *Starting with* |
-| Resume | `xrowar` resumes that last-point marker | `xrowur` resumes that start-point marker |
-
 > `xrowul zodozel vowurol.`
 >
 > x-starting-with | z-dog | v-walk
@@ -356,6 +348,12 @@ As discourse, last place and the start place mark the last point and the startin
 > x-finally | z-Azozon | v-sit
 >
 > "Finally: Azozon sits."
+
+With `-l`, `xrowal` is the committed closing item, *Finally:* or *last point:*, and `xrowul` the committed opening item, *Starting with:* or *to begin:*. The other endings work on both:
+
+- soft `xrowam` is near-final, and `xrowum` near-start
+- named `xrowan` is a ritual or titled *Finally*, and `xrowun` a ritual or titled *Starting with*
+- resume `xrowar` resumes that last-point marker, and `xrowur` that start-point marker
 
 Two words are close to these. Numbered *firstly* is `xrobal`, one point in a counted list. The cheer *Finally!* is `yrowal`, on `/y/`. Extra items use the discourse hook `al` (*additionally*: [Glue this sentence to prior talk](/hooks#discourse-hooks)).
 
@@ -435,23 +433,7 @@ Only amounts take the engineering null `±0e-1`, so its marker is `ra` or `ru`.
 
 #### Number as verb and adverb {#zero-exponent-number-as-verb-and-adverb}
 
-On `/v/`, each of these zeros is an act, and on `/h/` it frames how many times something happens:
-
-| Form | Reading |
-|------|---------|
-| **`v+0e`** / **`v+0el`** | **annihilate** / wipe totally (hostless total null as act) |
-| **`v+0e-`** | **sterilize** / null at the seed |
-| **`v+0e-1`** | **null at OoM −1** / wipe at deci scale |
-| **`v-0e`** | **leave irreducible residue** / refuse total wipe |
-| **`v-0e-`** | leave **micro-residue** |
-| **`v-0e-1`** | leave **residue at OoM −1** |
-| **`h+0e`** | **zero times (totally)** / annihilate repetition. Applicability *never* is restrictor **`hal`**. |
-| **`h+0e-`** | sterile / grain-null repetition framing |
-| **`h+0e-1`** | zero-times framing **at OoM −1** |
-| **`h-0e`** | with irreducible residual repetition |
-| **`h-0e-1`** | residual repetition **at OoM −1** |
-
-The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe totally, and `vrumowal` is to leave a residue that will not wipe. The object is what gets wiped, as on any `ra` verb:
+On `/v/`, each of these zeros is an act, and on `/h/` it frames how many times something happens. The `/v/` forms repeat the amounts as acts: `vramowal` is *annihilate*, to wipe totally, and `vrumowal` is to leave a residue that will not wipe. The object is what gets wiped, as on any `ra` verb:
 
 > `zalazun degewam vramowal.`
 >
@@ -461,21 +443,34 @@ The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe t
 
 On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero times, totally*. The *never* that is a restrictor is a different word, `hal`.
 
+In shorthand, the zeros as acts and as times are these:
+
+- `v+0e` (or `v+0el`) *annihilate*, to wipe totally: the total null as an act, without a host. `v-0e` is *leave an irreducible residue*, to refuse a total wipe.
+- `v+0e-` *sterilize*, to null at the seed, and `v-0e-` *leave a micro-residue*.
+- `v+0e-1` *null at 10⁻¹*, to wipe at the deci scale, and `v-0e-1` *leave a residue at 10⁻¹*.
+- `h+0e` *zero times, totally*: it annihilates the repetition. `h-0e` is *with an irreducible residual repetition*.
+- `h+0e-` frames the repetition as sterile, null at the grain.
+- `h+0e-1` frames zero times at 10⁻¹, and `h-0e-1` a residual repetition at 10⁻¹.
+
 The ones band and the asserting `e0` work as verb, adverb, interjection, and discourse in the ordinary bare order-of-magnitude (OoM) way (`Ne0`, `vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost deci-null*, …).
 
 #### Number as interjection {#zero-exponent-number-as-interjection}
 
 On `/y/`, each zero is an exclamation:
 
-| Form | Reading |
-|------|---------|
-| **`y+0e`** | *Annihilate!* / *Wipe it!* |
-| **`y+0e-`** | *Sterilize!* / *Null the seed!* |
-| **`y+0e-1`** | *Null at deci!* / *Wipe at 10⁻¹!* |
-| **`y-0e`** | *Residue stands!* / *Won’t totally wipe!* |
-| **`y-0e-1`** | *Deci-residue stands!* |
+> `yramowal. zalazun degewam vramowal.`
+>
+> y-+-0e . z-Alazun | d-pressure | v-+-0e
+>
+> "Annihilate! Alazun wipes out the pressure completely."
 
-`yramowal` is *Annihilate!*, and with `ru`, `yrumowal` is *Residue stands!* **`yrawamol`**, with `mo` after `wa`, is the ones-band cheer, an ordinary bare OoM.
+With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are these:
+
+- `y+0e` *Annihilate!* or *Wipe it!*, and `y-0e` *Residue stands!* or *Won’t totally wipe!*
+- `y+0e-` *Sterilize!* or *Null the seed!*
+- `y+0e-1` *Null at deci!* or *Wipe at 10⁻¹!*, and `y-0e-1` *Deci-residue stands!*
+
+**`yrawamol`**, with `mo` after `wa`, is the ones-band cheer, an ordinary bare OoM.
 
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
@@ -499,13 +494,12 @@ Keep it apart from these nearby forms:
 
 Take `#0`: `zodozel gromol vowurol.` is *the zeroth dog walks*, and that dog still has a place in the series. The disqualified dog can't be placed in it.
 
-| Form | Reading |
-|------|---------|
-| **`g#0e`** | **rank annihilated** / **disqualified** / place wiped; unplaceable in the series |
-| **`z#0e`** / **`d#0e`** / **`b#0e`** | same as subject / object / modifier |
-| **`v#0e`** | *disqualify* / take annihilated place |
-| **`h#0e`** | *for a disqualified / struck turn* |
-| **`y#0e`** | *Disqualified!* / *Rank wiped!* |
+In shorthand, `g#0e` is the rank annihilated: *disqualified*, the place wiped, unplaceable in the series. The other roles:
+
+- `z#0e`, `d#0e` and `b#0e` are the same as subject, object and modifier
+- `v#0e` is *disqualify*, to take an annihilated place
+- `h#0e` is *for a disqualified* or *struck turn*
+- `y#0e` is *Disqualified!* or *Rank wiped!*
 
 Soft `-m` hedges (*near-disqualified*, …).
 
@@ -581,27 +575,18 @@ With `-m` in place of `-l`, `zogozelx grabawam vuzuvem.` is *there are about a g
 
 On `/v/`, `/h/`, `/y/`, and `/x/`, hyperbole works the same way:
 
-| Form | Reading |
-|------|---------|
-| **`h+1e`** | *a gazillion times* |
-| **`h#1e`** | *for the gazillionth time* |
-| **`h#1e-`** | *for the gazillionth-first time* |
-| **`v+1e`** | *add a gazillion* |
-| **`v#1e`** | *place / come in gazillionth* / *rank as umpteenth* |
-| **`v#1e-`** | *place / come in gazillionth-first* |
-| **`y+1e`** | *a gazillion more!* |
-| **`y#1e`** | *Gazillionth!* (comic late place cheer) |
-| **`y#1e-`** | *Gazillionth-first!* (comic early place cheer) |
-| **`x#1e`** | *umpteenth point:* / joke late agenda item |
-| **`x#1e-`** | *umpteenth-first point:* / joke early agenda item |
-
 > `zazozon hrobawal vehohel.`
 >
 > z-Azozon | h-#-1e | v-sit
 >
 > "Azozon sits for the gazillionth time."
 
-With `ra` in place of `ro`, the word counts the times: `zazozon hrabawal vehohel.` is *Azozon sits a gazillion times*.
+With `ra` in place of `ro`, the word counts the times: `zazozon hrabawal vehohel.` is *Azozon sits a gazillion times*. In shorthand, the other roles are these:
+
+- `h+1e` *a gazillion times*, `h#1e` *for the gazillionth time*, and `h#1e-` *for the gazillionth-first time*
+- `v+1e` *add a gazillion*, `v#1e` *place* or *come in gazillionth*, *rank as umpteenth*, and `v#1e-` *place* or *come in gazillionth-first*
+- `y+1e` *a gazillion more!*, `y#1e` *Gazillionth!*, a comic late-place cheer, and `y#1e-` *Gazillionth-first!*, a comic early-place cheer
+- `x#1e` *umpteenth point:*, a joke late agenda item, and `x#1e-` *umpteenth-first point:*, a joke early agenda item
 
 Digitless `e` / `e-` sits in its own group, and no `ye` / `yo` / `yu` is stacked in that group.
 
@@ -643,6 +628,19 @@ Zero works the same way. `thramol` is still an estimate:
 > "There is no chance at all that the dog walks."
 
 Hyperbole is still a joke on `/th/`: `zodozel thrabawal vowurol.` is *I'm a gazillion percent sure the dog walks*. The shortfall says the claim holds all but a hair, so `zodozel thruwul vowurol.` is *the dog virtually walks*, and with soft `thruwum` it is *the dog more or less walks*.
+
+<a id="value-exceptions"></a>
+
+A few words with these values read more than the role's frame predicts. Each is kept for a reason, and its section teaches it:
+
+| Form | Reading | Why it is kept | Section |
+|------|---------|----------------|---------|
+| `hrawul` / `hruwul` | *barely* / *almost* | On `/h/`, `wu` is measured against one full time, not against zero, so the word gives the margin of one event | [Number as verb and adverb](#special-number-as-verb-and-adverb) |
+| `hrawum` / `hruwum` | *managed it, just* / *tried hard and didn't quite* | Soft `-m` reports the felt effort, not a looser margin: one word credits the effort as well as the outcome | [Number as verb and adverb](#special-number-as-verb-and-adverb) |
+| `wrawul` / `wruwul`, `thruwul` | *barely* / *almost*, *virtually* | `/w/` takes no count and `/th/` takes no `ru` with digits, yet both take the landmarks: a hair over or under has a reading on a quality and on a claim | [Number as degree](/number-roles#number-as-degree), [number as stance](/number-roles#number-as-stance-by-marker) |
+| `grumowal` | an absolute residue | With mantissa `0`, `ru` is a residue that will not wipe, not a negative zero | [Zero × exponent](#zero-exponent) |
+| `bozerom grudol` | *minus 2 meters* | `g-N` is a fraction right after a plain noun, but a unit takes one amount, so after a unit it stays a negative | [Fractions](/measures-and-percent#fractions) |
+| `x#3e2` | *3rd sub-sub-point under the focus* | On a rank, an exponent with digits is not a power of ten: it counts generations from the one in focus (a later page), and on `/x/` it is outline depth | [Number as discourse](#special-number-as-discourse) |
 
 ### Practice {#advanced-practice}
 
