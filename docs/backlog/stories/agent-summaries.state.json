@@ -1,7 +1,9 @@
 {
   "sessions": [
     "658d15e1-48fa-43bd-81a3-7da86a1848f8",
-    "2e660614-6229-42d0-80d1-d1eb1b7808d1"
+    "2e660614-6229-42d0-80d1-d1eb1b7808d1",
+    "48703911-30eb-4ee1-925f-04b198d86c0e",
+    "76fafa1e-a664-4b2f-9c2e-ad1c15657d8f"
   ],
   "spent": [
     {
@@ -17,6 +19,21 @@
       "step": "rebase before phase 1",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "phase 1",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "rebase before phase 2",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase 2",
+      "points": 1,
+      "shared": true
     }
   ],
   "phases": [
@@ -24,6 +41,20 @@
     "2",
     "3"
   ],
-  "phase": "1",
-  "rest": false
+  "phase": "2",
+  "rest": true,
+  "costs": [
+    {
+      "phase": "1",
+      "units": 2,
+      "delta": 0
+    }
+  ],
+  "finished": [
+    "1"
+  ],
+  "stop": {
+    "reason": "phase 2 failed: conduct: FAIL report missing tmp/state/full-runs/agent-summaries-phase-2.md exit 0 session 76fafa1e-a664-4b2f-9c2e-ad1c15657d8f",
+    "at": "2026-12-07T16:15:50.385Z"
+  }
 }
