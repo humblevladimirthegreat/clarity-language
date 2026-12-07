@@ -2,10 +2,14 @@
  * Agent summaries (docs/meta/grammar-docs.md#agent-summaries): one `<!-- Agent summary: … -->` comment on the line
  * directly under a heading (after any `<a id>` lines), at most one per heading, never under Practice, See also,
  * Gap, Examples or a read-by block. On stage pages, recipe pages and Claritish lessons, every teaching heading
- * has one once the page has any (or always, for a page kind in {@link COVERAGE_REQUIRED}).
+ * has one once the page has any (or always, for a page kind in {@link COVERAGE_REQUIRED}). On every page, each
+ * backticked form of a summary is in its section ({@link summaryFormMisses}).
  */
 import { grammarHeadings, type Heading } from "./grammar-anchors.js";
+import { sectionRules } from "./section-rules.js";
+import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { isLessonPage } from "../page-contracts.js";
+import { forEachMarkdownCodeSpan } from "../retie/tokens.js";
 
 export const AGENT_SUMMARIES_ANCHOR = "docs/meta/grammar-docs.md#agent-summaries";
 
@@ -80,7 +84,7 @@ export function teachingHeadings(kind: SummaryPageKind, headings: Heading[]): He
   }
 }
 
-export type SummaryFinding = { /** 0-based line. */ line: number; kind: "format" | "placement" | "coverage"; detail: string };
+export type SummaryFinding = { /** 0-based line. */ line: number; kind: "format" | "placement" | "coverage" | "form"; detail: string };
 
 /** Findings for one page; `key` is its path under docs/grammar/ (or any path, for format checks only). */
 export function lintAgentSummaries(key: string, markdown: string, required: ReadonlySet<SummaryPageKind> = COVERAGE_REQUIRED): SummaryFinding[] {
@@ -119,6 +123,13 @@ export function lintAgentSummaries(key: string, markdown: string, required: Read
       }
     }
   }
+  for (const m of summaryFormMisses(markdown)) {
+    findings.push({
+      line: m.line,
+      kind: "form",
+      detail: `\`${m.form}\` is not in its section (prose, examples or row block): write the form as the section does, or drop it`,
+    });
+  }
   return findings.sort((a, b) => a.line - b.line);
 }
 
@@ -137,4 +148,46 @@ export function summaryBodiesOnly(markdown: string): string {
       return " ".repeat(start) + text.slice(start, end) + " ".repeat(text.length - end);
     })
     .join("\n");
+}
+
+/** Why a summary form is not looked for in its section: letter notation, a pattern, or a span that is not Ageben. */
+export type FormSetAside = "letter-notation" | "ellipsis" | "not-ageben";
+
+/** A placeholder written alone in a span (`ROOT`, `NUM`): the span lint reads it as English. */
+const PLACEHOLDER_RE = /^[A-Z][A-Z0-9₀-₉]*$/;
+
+/**
+ * Why a summary form is set aside, if it is: letter notation (every word `/x/`, as `/th/`), a pattern with `…`, or a
+ * span the summary parse lint reads as English (src/lint/ageben-docs.ts `classifyAgebenSpan`): every word an
+ * English-in-code word (`vowel`) or a placeholder alone (`ROOT`). A bare ending (`-l`), a template (`+NxROOT`) and a
+ * code name (`unpickedHost`) are forms.
+ */
+export function formSetAside(form: string): FormSetAside | undefined {
+  const words = form.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return undefined;
+  if (words.every((w) => /^\/[^/]+\/$/.test(w))) return "letter-notation";
+  if (form.includes("…")) return "ellipsis";
+  if (words.every((w) => ENGLISH_IN_CODE.has(w) || PLACEHOLDER_RE.test(w))) return "not-ageben";
+  return undefined;
+}
+
+export type SummaryFormMiss = { /** 0-based line of the summary. */ line: number; form: string };
+
+const normalizeSpace = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/**
+ * Each backticked form of a summary that its section's text (row blocks included; {@link sectionRules}) does not
+ * hold, whitespace-normalised, the forms {@link formSetAside} names aside.
+ */
+export function summaryFormMisses(markdown: string): SummaryFormMiss[] {
+  const misses: SummaryFormMiss[] = [];
+  for (const rule of sectionRules(markdown)) {
+    const section = normalizeSpace(rule.text);
+    forEachMarkdownCodeSpan(rule.summary, (span) => {
+      const form = normalizeSpace(span.text);
+      if (formSetAside(form) || section.includes(form)) return;
+      misses.push({ line: rule.summaryLine, form });
+    });
+  }
+  return misses;
 }

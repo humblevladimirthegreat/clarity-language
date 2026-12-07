@@ -75,7 +75,8 @@ export function rewritePlainTokens(
 
 /**
  * Walk Markdown, rewriting fenced / inline code via `transformCode` and
- * other text via `transformProse`. HTML comments are copied unchanged.
+ * other text via `transformProse`. HTML comments are copied unchanged, except
+ * an agent summary's body when `options.summaries` is on.
  * Link labels are walked with the same pair so nested backticks still count.
  * Link targets are copied unchanged.
  */
@@ -88,11 +89,23 @@ export type CodeSpanMeta = {
   marker?: string;
 };
 
+export type TransformMarkdownOptions = {
+  /**
+   * Walk the body of an `<!-- Agent summary: … -->` comment as prose and code, as the page's
+   * own text (retie respells a summary with its page). Off: every comment is copied unchanged,
+   * so the code-span lint helpers never read summary code.
+   */
+  summaries?: boolean;
+};
+
+const SUMMARY_LABEL_RE = /^<!--\s*Agent summary:/;
+
 export function transformMarkdown(
   input: string,
   baseIndex: number,
   transformCode: (text: string, index: number, meta: CodeSpanMeta) => string,
   transformProse: (text: string, index: number) => string,
+  options: TransformMarkdownOptions = {},
 ): string {
   let out = "";
   let i = 0;
@@ -110,6 +123,16 @@ export function transformMarkdown(
       const close = input.indexOf("-->", i + 4);
       const end = close < 0 ? input.length : close + 3;
       comment = { body: input.slice(i + 4, close < 0 ? input.length : close).trim(), end };
+      const label = options.summaries && close >= 0 ? SUMMARY_LABEL_RE.exec(input.slice(i, close)) : null;
+      if (label) {
+        // Delimiters and label stay; the body is walked like the page around it.
+        const bodyAt = i + label[0].length;
+        out += input.slice(i, bodyAt);
+        out += transformMarkdown(input.slice(bodyAt, close), baseIndex + bodyAt, transformCode, transformProse, options);
+        out += input.slice(close, end);
+        i = end;
+        continue;
+      }
       take(end);
       continue;
     }
@@ -157,7 +180,7 @@ export function transformMarkdown(
       // A longer run that holds backticks quotes Markdown source (`` `ahahal` *eye* ``): walk it as Markdown.
       out +=
         run > 1 && body.includes("`")
-          ? transformMarkdown(body, baseIndex + i + run, transformCode, transformProse)
+          ? transformMarkdown(body, baseIndex + i + run, transformCode, transformProse, options)
           : transformCode(body, baseIndex + i + run, { kind: "inline", info: "", marker: markerAt(i) });
       out += input.slice(close, close + run);
       i = close + run;
@@ -177,6 +200,7 @@ export function transformMarkdown(
           baseIndex + parsed.labelIndex,
           transformCode,
           transformProse,
+          options,
         );
         out += parsed.afterLabel;
         i = parsed.end;

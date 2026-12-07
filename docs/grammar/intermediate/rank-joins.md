@@ -20,7 +20,7 @@ A rank join puts the listed items in order: a tie, the order reversed, or a rout
 
 ### Rank joins {#rank-joins}
 <a id="priority-ranking-e"></a>
-<!-- Agent summary: tie = a rank join with two vowels, `o` then `e`: closed `zoel`, open `zoem`. *A is as ADJ as B* = the names, the tie, then the adjective right after it (`zazozon zalazun zoel gamahum.`); the adjective grades the whole list. In a tie the order of the names does not matter (`zalazun zazozon zoel gamahum.` = the same claim). Ending: `zoel` = exact match; `zoem` = *about as … as* (`zazozon zalazun zoem gamahum.`); unsure → `zoem`. Near miss: plain rank `zol` in the same place ranks the first name higher (`zazozon zalazun zol gamahum.` = more challenging than). *More* / *most* and *less* / *least* = `o` / `uo` + the same shared adjective (`zazozon zalazun zuol gamahum.` = less challenging than). -->
+<!-- Agent summary: tie = a rank join with two vowels, `o` then `e`: closed `zoel`, open `zoem`. *A is as ADJ as B* = the names, the tie, then the adjective right after it (`zazozon zalazun zoel gamahum.`); the adjective grades the whole list. In a tie the order of the names does not matter (`zalazun zazozon zoel gamahum.` = the same claim). Ending: `zoel` = exact match; `zoem` = *about as … as* (`zazozon zalazun zoem gamahum.`); unsure → `zoem`. Near miss: plain rank `zol` in the same place ranks the first name higher (`zazozon zalazun zol gamahum.` = more challenging than). *More* / *most* and *less* / *least* = `o` / `uo` + the same shared adjective (comparatives). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/structure.ts)
 form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES

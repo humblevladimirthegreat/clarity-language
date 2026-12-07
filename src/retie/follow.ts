@@ -176,9 +176,9 @@ function followText(text: string, base: number, pairs: FollowPairs, changes: Ret
   return out;
 }
 
-/** Code, link targets and non-gloss HTML comments: text the follow pass must not touch. */
+/** Code, link targets and HTML comments other than glosses and agent summaries: text the follow pass must not touch. */
 const PROTECTED_RE =
-  /^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$|`[^`\n]*`|<code>[\s\S]*?<\/code>|\]\([^)\n]*\)|<!--(?!\s*gloss:)[\s\S]*?-->|\{#[^}\n]*\}/gm;
+  /^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$|`[^`\n]*`|<code>[\s\S]*?<\/code>|\]\([^)\n]*\)|<!--(?!\s*(?:gloss|Agent summary):)[\s\S]*?-->|\{#[^}\n]*\}/gm;
 
 /** A ` ```markdown ` fence is an example page (glosses.md): its prose follows like the page's own. */
 function markdownFence(block: string, base: number, pairs: FollowPairs, changes: RetieChange[]): string | undefined {
@@ -197,7 +197,7 @@ function englishCode(span: string, base: number, pairs: FollowPairs, changes: Re
 }
 
 /**
- * Rewrite names and quoted payloads in prose, morph lines and `<!-- gloss: … -->` comments.
+ * Rewrite names and quoted payloads in prose, morph lines, `<!-- gloss: … -->` comments and agent summaries.
  * In code, only house names follow; link targets and pinned heading ids are left as they are.
  */
 export function followProse(markdown: string, pairs: FollowPairs): { text: string; changes: RetieChange[] } {

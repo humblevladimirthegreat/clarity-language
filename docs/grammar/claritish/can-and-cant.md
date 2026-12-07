@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/can-and-cant.md
 *I can't* can mean three different things: *not right now*, *not yet*, and *never*. Heard back later, *I can't sing* could mean a sore throat or a lifelong fact, so a friend who picks the wrong meaning will either stop asking you or keep asking. Ageben marks a limit on what you can do as one of three: for now, not yet, or never.
 
 ## The forms {#forms}
-<!-- Agent summary: ability suffix = English verb + hyphen + `x` + ability vowel (table): `-xa` can, `-xo` can't just for now (usually can), `-xe` can't yet, `-xu` can never (impossible). Replaces the English *can* / *can't*; goes on the verb. Three can'ts differ by how lasting: `o` a temporary lapse, `e` not yet, `u` never; `a` fully able. Unsure how lasting → `-xe`. Hyphen marks the English host; no `-l` / `-m` / `-r` ending. `x` = the *si* in *vision*. Omit when *can* asks leave or makes a request. -->
+<!-- Agent summary: ability suffix = English verb + hyphen + `x` + ability vowel (table): `-xa` can, `-xo` can't just for now (usually can), `-xe` can't yet, `-xu` can never (impossible). Replaces the English *can* / *can't*; goes on the verb. Three can'ts differ by how lasting: `o` a temporary lapse, `e` not yet, `u` never; `a` fully able. Unsure how lasting → `-xe`. Hyphen marks the English host; no ending follows. `x` = the *si* in *vision*. Omit when *can* asks leave or makes a request. -->
 
 English puts *can* and *can't* in front of the verb. Here the meaning goes onto the verb itself: drop the English *can* or *can't*, then add a hyphen, `x`, and the **ability vowel**, which says whether you can, or which kind of *can't* you mean.
 

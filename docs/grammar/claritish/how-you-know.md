@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/how-you-know.md
 English often doesn't say how you know something, and when it does, the words are vague: *I heard* covers both a solid source and a rumor, and *I remember* covers both a vivid memory and a hazy one. *Obviously* or *must have* makes a strong hunch from the clues sound like a proof. In Ageben, a claim can take a word that names its **evidential channel**: how you came to know it.
 
 ## The forms {#forms}
-<!-- Agent summary: seven channel drop-ins (table), usually with `-m` (fair evidence). Placement: where English puts *apparently*; covers its clause. No channel fits → `thomam`. Optional; omit when the source doesn't matter. Recording: `thugem` while watching, `thevum` after. Document: `thebam`. -->
+<!-- Agent summary: seven channel drop-ins (table), usually on the fair-evidence ending. Placement: where English puts *apparently*; covers its clause. No channel fits → `thomam`. Optional; omit when the source doesn't matter. Recording: `thugem` while watching, `thevum` after. Document: `thebam`. -->
 
 Each drop-in below names one channel. To choose, think of what you'd say if someone asked *how do you know?*, and pick the row that matches your answer.
 

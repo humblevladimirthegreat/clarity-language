@@ -266,11 +266,11 @@ export function rewriteMarkdown(
   for (const match of input.matchAll(new RegExp(HTML_CODE_RE.source, "g"))) {
     if (insideFence(input, match.index!)) continue;
     const bodyStart = match.index! + "<code>".length;
-    text += transformMarkdown(input.slice(at, bodyStart), at, code, proseTokens);
+    text += transformMarkdown(input.slice(at, bodyStart), at, code, proseTokens, { summaries: true });
     text += htmlCode(match[1]!, bodyStart);
     at = bodyStart + match[1]!.length;
   }
-  text += transformMarkdown(input.slice(at), at, code, proseTokens);
+  text += transformMarkdown(input.slice(at), at, code, proseTokens, { summaries: true });
 
   const pagePairs = followPairs(changes, pair);
   const result = { text, changes, reviews, spans, followChanges: [], followPairs: pagePairs, reglossEdits: [] };

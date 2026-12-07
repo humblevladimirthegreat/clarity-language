@@ -61,7 +61,7 @@ The quote trails off as before. Only one span is open here, so that one is what 
 An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite.
 
 ### Nesting {#nesting}
-<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). Cite around an opaque span: `zazozon d[ zalazun d<README> varuyol ] vezuyol.`; the same nest works under `~`. With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite). -->
+<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). A cite wraps an opaque span the same way (the quoted sentence's object a file name in `<…>`); the same nest works under `~`. With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite). -->
 
 One span can sit inside another: a quote that contains a parenthetical, or a cite wrapping an opaque span. The spans nest, and each one closes with its own bracket. Here an [aside](/spans#asides-th) sits inside a cite, so `)` closes the aside and `]` closes the cite:
 

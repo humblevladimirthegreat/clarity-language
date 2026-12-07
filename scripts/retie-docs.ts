@@ -530,8 +530,13 @@ async function main(): Promise<void> {
     }
   }
 
-  // Files generated from the lexicon: regenerate rather than retie.
-  for (const script of [["cheat-sheet-blocks", "--", "--write"], ["english-helper-wordnet"]]) {
+  // Files generated from the lexicon, and each heading's row block (from the retied rows under
+  // src/grammar/): regenerate rather than retie.
+  for (const script of [
+    ["cheat-sheet-blocks", "--", "--write"],
+    ["english-helper-wordnet"],
+    ["grammar-rows", "--", "--render", "--write"],
+  ]) {
     console.log(`npm run ${script.join(" ")}`);
     execFileSync("npm", ["run", "--silent", ...script], { cwd: REPO_ROOT, stdio: "inherit" });
   }

@@ -4,8 +4,17 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import type { ExamplePair } from "../parse/llm-prompt.js";
-import { analyzeEnglish, type HelperData, type RootSuggestion } from "./analyze.js";
-import { buildHelperPrompt, closedFormLines, PARADIGM_CAP, promptForEnglish, promptLinks, selectHelperExamples } from "./llm-prompt.js";
+import { analyzeEnglish, type HelperData, type RootSuggestion, type SectionSummary } from "./analyze.js";
+import {
+  buildHelperPrompt,
+  closedFormLines,
+  PARADIGM_CAP,
+  promptForEnglish,
+  promptLinks,
+  selectHelperExamples,
+  SUMMARY_CAP,
+  summaryLines,
+} from "./llm-prompt.js";
 import type { ParadigmBlock } from "./paradigms.js";
 import { loadHelperData } from "./load.js";
 import { verifyDraft } from "./verify.js";
@@ -266,5 +275,55 @@ describe("closed forms", () => {
     assert.ok(closedFormLines(input, withBlocks(paradigms)).some((l) => l.includes("`zam`")));
     assert.ok(!closedFormLines(staged, withBlocks(paradigms)).some((l) => l.includes("`zam`")));
     assert.ok(closedFormLines(staged, withBlocks(paradigms)).some((l) => l.includes("`zal`")));
+  });
+});
+
+describe("section rules", () => {
+  const english = "Alazun and Ahelan eat.";
+  const input = [{ english, analysis: analyzeEnglish(data, english) }];
+  const links = [...promptLinks(input)];
+  const withSummaries = (entries: [string, SectionSummary][]) => ({ ...data, summaries: new Map(entries), canonical: new Map<string, string>() });
+  const prompt = (d: HelperData, options = {}) => buildHelperPrompt(input, d, context, { examples: 0, ...options });
+
+  it("goes after the closed forms and before the analysis", () => {
+    const text = buildHelperPrompt(input, data, context);
+    const at = text.indexOf("## Section rules");
+    assert.ok(at > text.indexOf("## Closed forms") && at < text.indexOf("## Analysis"));
+  });
+
+  it("lists the linked sections' summaries and form lines, in link order", () => {
+    assert.ok(links.length >= 2, "the and-list links two sections");
+    const [first, second] = links as [string, string];
+    const lines = summaryLines(input, withSummaries([
+      [second, { summary: "second rule", forms: ["form b = two"] }],
+      [first, { summary: "first rule", forms: [] }],
+      ["other.md#unlinked", { summary: "never shown", forms: [] }],
+    ]));
+    assert.deepEqual(lines, [`- \`${first}\`: first rule`, `- \`${second}\`: second rule`, "  form b = two"]);
+  });
+
+  it("adds nothing for an anchor with no summary", () => {
+    const [first] = links as [string];
+    assert.deepEqual(summaryLines(input, withSummaries([[first, { summary: "only rule", forms: [] }]])), [`- \`${first}\`: only rule`]);
+    assert.ok(!prompt(withSummaries([["other.md#unlinked", { summary: "never shown", forms: [] }]])).includes("## Section rules"));
+  });
+
+  it("shows a section reached by two of its ids once", () => {
+    const [first, second] = links as [string, string];
+    const d = { ...withSummaries([[first, { summary: "one rule", forms: [] }], [second, { summary: "one rule", forms: [] }]]), canonical: new Map([[second, first]]) };
+    assert.deepEqual(summaryLines(input, d), [`- \`${first}\`: one rule`]);
+  });
+
+  it("keeps the real section under the cap", () => {
+    const lines = summaryLines(input, data);
+    assert.ok(lines.length > 0);
+    assert.ok(lines.reduce((a, l) => a + l.length + 1, 0) <= SUMMARY_CAP);
+  });
+
+  it("gives the prompt without summaries when the option is off", () => {
+    const { summaries: _summaries, ...plain } = data;
+    assert.ok(prompt(data).includes("## Section rules"));
+    assert.equal(prompt(data, { summaries: false }), prompt(plain));
+    assert.equal(promptForEnglish([english], data, context, { summaries: false }), promptForEnglish([english], plain, context));
   });
 });

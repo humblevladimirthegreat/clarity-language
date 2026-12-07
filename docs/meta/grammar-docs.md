@@ -257,7 +257,7 @@ Orientation pages, [terminology.md](../grammar/terminology.md), tool pages and c
 ## Agent summaries
 <a id="agent-summaries"></a>
 
-The explanation is written for people. An agent that needs only a section's rules reads them from one HTML comment directly under the section's heading, which the site does not show. `npm run outline -- FILE --summaries` prints each heading with its summary, so an agent can read the rules of a whole page without its prose.
+The explanation is written for people. An agent that needs only a section's rules reads them from one HTML comment directly under the section's heading, which the site does not show. An agent can then read the rules of a whole page, or a whole band, without its prose.
 
 ```md
 ### MAY {#may}
@@ -272,7 +272,11 @@ The explanation is written for people. An agent that needs only a section's rule
   - **None:** cheat sheets, level reviews, and headings for Practice, See also, Gap and Examples.
 - **What it says.** The section's rules, tersely: forms, defaults, placement, when to leave a form out, the near misses. It states no rule the section does not teach, so it never becomes a second source.
 - **How it is written.** It starts `Agent summary:`. Every form is in backticks. Notes style is fine here, and so are `≈` and `→`: the [tone](doc-style.md#tone) guidelines are for prose a person reads. Its backticked forms get the same checks as the page's other code spans ([marking Ageben](#marking-ageben)): a span of two or more words is parsed on its own, so a span holding a role pointer includes its antecedent sentence, and a single word passes alone.
-- **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. The build checks the format, the placement and the coverage ([what the build checks](doc-style.md#what-the-build-checks)).
+- **Who reads them.** Each reader takes a section's summary and the `form` and `family` lines of its generated row block (`npm run grammar-rows -- --render`), never the rest of the block, through `sectionRules` (`src/lint/section-rules.ts`).
+  - **The dump:** `npm run -s outline -- --summaries` with pages or a directory, `--band B` (a band's sittings), or `--through PAGE` (the reading path up to and including PAGE) prints the pages in reading order, each heading with its summary and form lines. A dump past about 20k tokens goes to a log under `tmp/logs/`, and stdout names it.
+  - **The published agent files:** the Markdown copies the site publishes for agents (`scripts/lib/llms-txt.ts`) keep each summary as a `> Rules:` line under its heading, followed by its form lines.
+  - **The English helper:** its prompt carries the summary and form lines of each section its analysis links, up to a character cap.
+- **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. Retie respells a summary with its page, as it does the page's own text. The build checks the format, the placement and the coverage, and fails a backticked form that the section does not hold ([what the build checks](doc-style.md#what-the-build-checks)). The section is its text up to the next heading of its level or higher, subsections and row block included, fenced code not; whitespace does not count. The check sets aside letter notation (`/th/`), a pattern with `…`, and a span the summary lint reads as English (`vowel`, or a placeholder such as `ROOT` alone). A miss is fixed in the summary, never in the section. `npm run -s lint:agent-summaries -- --forms` lists every miss without failing.
 
 ## Beginner stage shape
 <a id="beginner-stage-shape"></a>
@@ -677,6 +681,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lint-sidebar-pages.ts`
 - `scripts/llm-eval.ts`
 - `scripts/move-heading.ts`
+- `scripts/outline.ts`
 - `scripts/pad-exercise-spoiler-blanks.ts`
 - `scripts/page-lines.ts`
 - `scripts/page-readers.ts`

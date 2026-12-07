@@ -338,7 +338,7 @@ The first row is the [quiz](#quiz) you've just met. To hear what the other two a
 `yel yol` and the quiz both insist on an answer. In the quiz you know it already; here you do not.
 
 ### Commands to be in a state (*Be careful!*) {#command-property}
-<!-- Agent summary: `yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!). The `/ɡ/` word takes the verb's place in the default order, so it comes first; name the listener after it to address one person (`yol guyulom zawan.`). For the doing, use the verb root: `yol vuyulom.` = take care. `yul` + the `/ɡ/` word = *don't be ADJ* (`yul gonumul.` = Don't be angry!). -->
+<!-- Agent summary: `yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!). The `/ɡ/` word takes the verb's place in the default order, so it comes first; name the listener after it to address one person (`yol guyulom zawan`). For the doing, use the verb root: `yol vuyulom` = take care. `yul` + the `/ɡ/` word = *don't be ADJ* (`yul gonumul.` = Don't be angry!). -->
 
 English commands can ask for a state as well as an act: *Be careful!*, *Be quiet!* Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb. The listener is the unstated subject, and the pair reads *be ADJ!* (*be* plus the adjective), as a [verbless statement](/predication#classification-property) does: there, a noun and a `/ɡ/` word with no verb say that someone *is* the quality. Here's that statement about the listener, and then the command:
 

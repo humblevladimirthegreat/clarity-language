@@ -15,9 +15,18 @@
  *          --min-tokens N  hide declarations and runs smaller than N tokens
  *          --no-collapse   print every short entry on its own line
  *          --top N         directory listing length (default 25)
- *          --summaries     Markdown: each heading's agent summary, indented under it
- *                          (docs/meta/grammar-docs.md#agent-summaries)
- *          --exports       code map: for a code file, or each code file under a directory
+ *          --summaries     Markdown: each heading's agent summary, indented under it, then
+ *                          the `form` and `family` lines of its row block
+ *                          (docs/meta/grammar-docs.md#agent-summaries). The pages named and
+ *                          the Markdown pages under each directory named print in reading
+ *                          order, pages off the reading path after them by path. A dump
+ *                          past about 20k tokens goes to tmp/logs/outline-summaries.txt,
+ *                          and stdout names the file, its page count and its token count.
+ *          --band B        with --summaries: the band's sittings (beginner, intermediate
+ *                          or advanced) in path order
+ *          --through PAGE  with --summaries: every page of the reading path up to and
+ *                          including PAGE (`clause.md` or a path)
+ *          --exports      code map: for a code file, or each code file under a directory
  *                          (tests only with --tests), the first sentence of its header
  *                          comment, then one line per export: kind, name, line range and
  *                          the first sentence of its doc comment (`—` if none)
@@ -25,22 +34,39 @@
  * Run: npm run outline -- docs/grammar/beginner/clause.md
  *      npm run outline -- --depth 2 AGENTS.md docs/meta/doc-style.md
  *      npm run outline -- docs/grammar/beginner/clause.md --summaries
+ *      npm run outline -- --summaries docs/grammar/intermediate/
+ *      npm run outline -- --summaries --band beginner
+ *      npm run outline -- --summaries --through clause.md
  *      npm run outline -- src/interpret/read.ts
  *      npm run outline -- --min-tokens 200 src/interpret/translate.ts
  *      npm run outline -- src/parse
  *      npm run outline -- src/realize --exports
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 import { BANNER } from "./lib/deps.ts";
-import { headingSummaries } from "../src/lint/agent-summaries.ts";
+import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
+import { sectionRules, type SectionRule } from "../src/lint/section-rules.ts";
+import { GRAMMAR_DIR } from "../src/repo-paths.ts";
+import { tmpPath } from "../src/tmp-paths.ts";
 
-type Options = { depth: number; minTokens: number; collapse: boolean; top: number; summaries?: boolean; exports?: boolean; tests?: boolean };
+type Options = {
+  depth: number;
+  minTokens: number;
+  collapse: boolean;
+  top: number;
+  summaries?: boolean;
+  band?: string;
+  through?: string;
+  exports?: boolean;
+  tests?: boolean;
+};
 
-const USAGE = "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries] [--exports [--tests]] FILE|DIR …";
+const USAGE =
+  "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests]] FILE|DIR …";
 
 type Section = { level: number; title: string; start: number; end: number; tokens: number };
 
@@ -297,6 +323,8 @@ function main(): void {
     else if (args[i] === "--top") opts.top = Number(args[++i]);
     else if (args[i] === "--no-collapse") opts.collapse = false;
     else if (args[i] === "--summaries") opts.summaries = true;
+    else if (args[i] === "--band") opts.band = args[++i] ?? "";
+    else if (args[i] === "--through") opts.through = args[++i] ?? "";
     else if (args[i] === "--exports") opts.exports = true;
     else if (args[i] === "--tests") opts.tests = true;
     else if (args[i] === "--help" || args[i] === "-h") {
@@ -308,14 +336,27 @@ function main(): void {
     } else files.push(args[i]!);
   }
   const counts = [opts.depth, opts.minTokens, opts.top];
-  if (files.length === 0 || counts.some((n) => !Number.isInteger(n) || n < 0) || opts.depth < 1) {
+  const selects = opts.band !== undefined || opts.through !== undefined;
+  if ((files.length === 0 && !selects) || counts.some((n) => !Number.isInteger(n) || n < 0) || opts.depth < 1) {
     console.error(USAGE);
+    process.exit(1);
+  }
+  if (selects && (!opts.summaries || opts.exports)) {
+    console.error(`--band and --through select pages for --summaries\n${USAGE}`);
+    process.exit(1);
+  }
+  if (opts.band !== undefined && !isBand(opts.band)) {
+    console.error(`--band takes ${BANDS.join(", ")}, not ${JSON.stringify(opts.band)}`);
     process.exit(1);
   }
   const missing = files.filter((file) => !existsSync(file));
   if (missing.length > 0) {
     console.error(`No such file or directory: ${missing.join(", ")}`);
     process.exit(1);
+  }
+  if (opts.summaries && !opts.exports) {
+    summariesMain(files, opts);
+    return;
   }
   for (const file of files) {
     if (opts.exports) {
@@ -335,7 +376,7 @@ function main(): void {
   }
 }
 
-/** The outline of a Markdown file, one line per heading; with `summaries`, each heading's agent summary under it. */
+/** The outline of a Markdown file, one line per heading; with `summaries`, each heading's agent summary under it, then its row block's `form` and `family` lines. */
 export function outlineMarkdown(file: string, text: string, opts: Pick<Options, "depth" | "summaries">): string[] {
   const out: string[] = [];
   const total = text.split("\n").length;
@@ -345,15 +386,107 @@ export function outlineMarkdown(file: string, text: string, opts: Pick<Options, 
     const head = text.split("\n").slice(0, sections[0]!.start - 1).join("\n");
     out.push(`  1-${sections[0]!.start - 1}  ~${Math.round(head.length / 4)}t  (before first heading)`);
   }
-  const summaryAt = new Map<number, string>();
-  if (opts.summaries) for (const a of headingSummaries(text)) if (a.text) summaryAt.set(a.heading.line + 1, a.text);
+  const ruleAt = new Map<number, SectionRule>();
+  if (opts.summaries) for (const rule of sectionRules(text)) if (rule.summary) ruleAt.set(rule.heading.line + 1, rule);
   for (const s of sections) {
     const indent = "  ".repeat(s.level);
     out.push(`${indent}${s.start}-${s.end}  ~${s.tokens}t  ${"#".repeat(s.level)} ${s.title}`);
-    const summary = summaryAt.get(s.start);
-    if (summary) out.push(`${indent}    ${summary}`);
+    const rule = ruleAt.get(s.start);
+    if (rule) for (const line of [rule.summary, ...rule.blockLines]) out.push(`${indent}    ${line}`);
   }
   return out;
+}
+
+// ── Summaries dump (--summaries over pages, directories, --band, --through) ──
+
+export const BANDS = ["beginner", "intermediate", "advanced"] as const;
+export type Band = (typeof BANDS)[number];
+const BAND_LESSONS = { beginner: beginnerLessons, intermediate: intermediateLessons, advanced: advancedLessons };
+
+const isBand = (band: string): band is Band => (BANDS as readonly string[]).includes(band);
+
+/** A dump longer than about this many tokens goes to a file under tmp/logs/ instead of stdout. */
+export const DUMP_TOKEN_LIMIT = 20_000;
+
+/** The reading path once: bare file names, `clause.md`. */
+const READING_PATH = pathPages();
+
+/** A path relative to the working directory, `/`-separated, as the dump prints it. */
+const shownPath = (path: string): string => relative(process.cwd(), path).split(sep).join("/") || ".";
+
+/** A page's index on the reading path, or -1 when its file name is not on it or the file is not where `pageRelPath` puts it. */
+function pathRank(file: string, grammarDir: string): number {
+  const rel = relative(resolve(grammarDir), resolve(file)).split(sep).join("/");
+  const rank = READING_PATH.indexOf(basename(rel));
+  return rank >= 0 && pageRelPath(rel) === rel ? rank : -1;
+}
+
+/** Pages in reading order, each once: those on the reading path by their place on it, then the rest by path. */
+export function orderPages(files: readonly string[], grammarDir = GRAMMAR_DIR): string[] {
+  const unique = [...new Map(files.map((file) => [resolve(file), file])).values()];
+  const ranked = unique.map((file) => ({ file, rank: pathRank(file, grammarDir) }));
+  const onPath = ranked.filter((r) => r.rank >= 0).sort((a, b) => a.rank - b.rank);
+  const offPath = ranked.filter((r) => r.rank < 0).sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+  return [...onPath, ...offPath].map((r) => r.file);
+}
+
+/** Every Markdown page under a directory, in no particular order (dot folders, node_modules and dist skipped). */
+export function dirPages(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".md"))
+    .map((e) => join(e.parentPath, e.name))
+    .filter((path) => !/(?:^|\/)(?:node_modules|dist|\.[^/]+)\//.test(relative(dir, path).split(sep).join("/")));
+}
+
+/** A band's sittings in path order, as paths under `grammarDir`. */
+export function bandPages(band: Band, grammarDir = GRAMMAR_DIR): string[] {
+  return pathPages(BAND_LESSONS[band]).map((page) => shownPath(join(grammarDir, pageRelPath(page))));
+}
+
+/** Every page of the reading path up to and including `page` (a file name or a path), as paths under `grammarDir`. */
+export function throughPages(page: string, grammarDir = GRAMMAR_DIR): string[] {
+  const end = READING_PATH.indexOf(basename(page));
+  if (end < 0) throw new Error(`--through: ${page} is not on the reading path (docs/grammar/.vitepress/lib/reading-order.ts)`);
+  return READING_PATH.slice(0, end + 1).map((name) => shownPath(join(grammarDir, pageRelPath(name))));
+}
+
+/** The dump of the pages, in the order given: each page's outline with summaries and form lines, a blank line between pages. */
+export function summariesDump(pages: readonly string[], depth: number): string[] {
+  return pages.flatMap((page, i) => [...(i > 0 ? [""] : []), ...outlineMarkdown(page, readFileSync(page, "utf8"), { depth, summaries: true })]);
+}
+
+/**
+ * What to print for a dump: the dump itself, or, past `limit` tokens, one line naming the file it was written to
+ * with its page and token counts.
+ */
+export function deliverDump(lines: readonly string[], pageCount: number, limit = DUMP_TOKEN_LIMIT, file = tmpPath("logs", "outline-summaries.txt")): string[] {
+  const text = `${lines.join("\n")}\n`;
+  const tokens = tokensOf(text);
+  if (tokens <= limit) return [...lines];
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+  return [`Summaries of ${pageCount} page${pageCount === 1 ? "" : "s"}, ~${tokens} tokens, past ~${limit}: written to ${shownPath(file)}`];
+}
+
+/** `--summaries`: the selected Markdown pages in reading order as one dump; code files outlined as without it. */
+function summariesMain(files: readonly string[], opts: Options): void {
+  let selected: string[] = [];
+  try {
+    if (opts.through !== undefined) selected.push(...throughPages(opts.through));
+  } catch (err) {
+    console.error((err as Error).message);
+    process.exit(1);
+  }
+  if (opts.band !== undefined) selected.push(...bandPages(opts.band as Band));
+  const code: string[] = [];
+  for (const file of files) {
+    if (statSync(file).isDirectory()) selected.push(...dirPages(file));
+    else if (CODE_FILE.test(file)) code.push(file);
+    else selected.push(file);
+  }
+  selected = orderPages(selected);
+  if (selected.length > 0) for (const line of deliverDump(summariesDump(selected, opts.depth), selected.length)) console.log(line);
+  for (const file of code) outlineCode(file, readFileSync(file, "utf8"), opts);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

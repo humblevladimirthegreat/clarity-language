@@ -124,7 +124,7 @@ That's also why you can move the subject, the direct object and the verb around 
 Moving a word doesn't stress it either. Keep the default order anyway, because listeners expect it.
 
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
-<!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`zodozel gowurol` = a walking dog). -->
+<!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/lists.ts)
 row sentence.sharedAfterJoin.gPackage | placement | allowed
