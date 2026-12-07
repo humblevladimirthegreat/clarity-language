@@ -46,9 +46,9 @@ On a decision word, the ending says how final the decision is. Here is one choic
 > We're selling the car `thogem`.  
 > We're selling the car `thoger`.
 
-With `thogel`, you have decided for good, and the choice is final. With `thogem`, you have decided, and you leave unsaid how final the choice is. With `thoger`, the decision holds for now only. Because how final the choice is goes in the ending, the rest of the sentence stays the same in all three.
+With `thogel`, you have decided for good, and the choice is final. With `thogem`, you have decided, and you leave unsaid how final the choice is. With `thoger`, the decision holds for now only. Only the ending says anything about how final the choice is, so the rest of the sentence stays the same in all three.
 
-Since `thogel` is there for a final choice, `thogem` suggests that you can still change your mind, though it does not say so. That is a fine way to hold a decision: you have made the choice, and you can come back to it if things change.
+Since you would say `thogel` for a final choice, `thogem` suggests that you can still change your mind, though it does not say so. That is a fine way to hold a decision: you have made the choice, and you can come back to it if things change.
 
 ### On a try {#on-a-try}
 

@@ -190,7 +190,7 @@ The ending on DECISION says how final the decision is, not how long the act last
 >
 > "I've decided for now to sing."
 
-`-m` leaves how final the decision is unstated, as it does on every stance word, so it's the ending to use when you do not know whether the decision is final ([when unsure](/knowing#when-unsure)). You know how firm your own decision is, though, so a listener takes `thogem` from you to mean the choice can still change: if it were final, you would have said `thogel`. This is a hint, not a claim, like *no backups yet* on your own [PLAN](/intention#plan-predict).
+`-m` leaves how final the decision is unstated, as it does on every stance word, so it's the ending to use when you don't know whether the decision is final ([when unsure](/knowing#when-unsure)). You know how firm your own decision is, though, so when you say `thogem`, a listener takes it that the choice can still change: if it were final, you would have said `thogel`. This is a hint, not a claim, like *no backups yet* on your own [PLAN](/intention#plan-predict).
 
 To say both how detailed a plan is and how firm the decision is, put DECISION after [PLAN](/intention#plan-predict). A want comes before both, so the three stack in the order want, plan, decision:
 

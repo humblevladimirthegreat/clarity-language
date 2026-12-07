@@ -426,7 +426,7 @@ Final `-l` / `-m` / `-n` / `-r` (plus optional `-x`). **Word endings** names the
 
 The meaning each ending keeps from one grammar word (a stance word, a pointer, a pronoun) to the next, so a new word's ending predicts its reading. **Pinned** `-l`: exact, closed (only these), new and definite, lasting, firm, binding. **Open** `-m`: approximate, maybe more, soft, the middle; the one to say when unsure. **Displaced** `-r` has two rows: on a stance or act word, held only for now (the passing end of the [settled-to-passing scale](#settled-to-passing-scale)); on a word that refers, the content isn't in this word (said earlier, left unsaid, or a blank to fill). **Designated** `-n`: one fixed individual or a structure taken as one unit (a name, a title, a [special pronoun](#special-pronoun), a [named list](#named-list)).
 
-A joint in the middle of a word (`x` / `mx` / `rx`) carries `-l` / `-m` / `-r` over unchanged, with the same trait. A few words read an ending against its trait; the page that teaches each gives its reading, and the consonants cheat sheet lists them.
+A joint in the middle of a word (`x` / `mx` / `rx`), where two parts of the word are joined, carries `-l` / `-m` / `-r` over unchanged, with the same trait. On a few words an ending does not follow its trait; the page that teaches each gives its reading, and the consonants cheat sheet lists them.
 
 [Knowing](/knowing#ending-traits), [consonants cheat sheet](/cheat-sheets/consonants#endings)
 

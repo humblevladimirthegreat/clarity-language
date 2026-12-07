@@ -39,7 +39,7 @@ On [role pointers](/pronouns#role-pointers) and [role compounds](/roles#role-com
 
 A content word's last letter is `-l`, `-m`, `-n`, or `-r`. An optional [`-x`](/plurality#associative) after it marks associates or a group.
 
-Shown on one root, `azozo`. From [word endings](/word-endings#concrete-l) and [resume](/pronouns#resume-r). On a content word `-l`, `-m` and `-n` pick the lexicon reading, the **content scale**; `-r` is the same one again.
+Shown on one root, `azozo`. From [word endings](/word-endings#concrete-l) and [resume](/pronouns#resume-r). On a content word `-l`, `-m` and `-n` pick which reading of the root the lexicon gives, and that choice is the **content scale**. `-r` means the same one again.
 
 | Ending | Means | Example | English | Stage |
 |--------|-------|---------|---------|-------|
@@ -55,7 +55,7 @@ Shown on one root, `azozo`. From [word endings](/word-endings#concrete-l) and [r
 <a id="scales"></a>
 <a id="ending-tree"></a>
 
-On a grammar word, such as a stance word, a pointer or a pronoun, each ending brings one **trait** that predicts the word's meaning before its page explains it. A joint in the middle of a later word (`x`, `mx`, `rx`) carries `-l`, `-m` or `-r` over with the same trait. The content scale is not a trait: it is the lexicon's choice on an ordinary content word.
+On a grammar word, such as a stance word, a pointer or a pronoun, each ending brings one **trait** that predicts the word's meaning before its page explains it. A joint in the middle of a later word (`x`, `mx`, `rx`), where two parts of the word are joined, carries `-l`, `-m` or `-r` over with the same trait. The content scale is not a trait: it is the lexicon's choice on an ordinary content word.
 
 | Trait | Ending | What it predicts | Example | Stage |
 |-------|--------|------------------|---------|-------|
@@ -69,7 +69,7 @@ On a grammar word, such as a stance word, a pointer or a pronoun, each ending br
 ### Exceptions {#ending-exceptions}
 <a id="n-not-a-name"></a>
 
-These words read their ending against its trait. Each row links the section that teaches the reading.
+On these words the ending does not follow its trait. Each row links the section that teaches the reading.
 
 | Word | Reads | Reason | Stage |
 |------|-------|--------|-------|

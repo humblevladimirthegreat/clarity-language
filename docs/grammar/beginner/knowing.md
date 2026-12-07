@@ -212,9 +212,9 @@ You've now met the same endings on very different words: on MAY, on resumes and 
 | displaced, on a word that refers to someone or something | `-r` | the content isn't in this word: it was said earlier (`zodozer`, `zwuzer`) or left unsaid (`zwuzur`) |
 | designated | `-n` | one fixed individual, taken as one unit: a name (`zazozon`), a [special pronoun](pronouns.md#special-pronouns) (`zuwen`) |
 
-Later words add to these rows: a pinned word can also mean a closed list, something lasting, or something binding, and an open word can mean something soft.
+Words you'll meet later add to these rows: there the pinned ending can also mean a closed list, something lasting, or something binding, and the open ending can mean something soft.
 
-`-r` has two rows because the word it ends decides which one applies. On a stance word, `-l`, `-m` and `-r` are the [settled-to-passing scale](#settled-to-passing), and `-r` is its passing end. On a word that refers to someone or something, such as a [resume](pronouns.md#resume-r) or a [role pointer](pronouns.md#role-pointers), `-r` says to look elsewhere for who or what it is. This pair of sentences has both:
+`-r` has two rows because its meaning depends on the kind of word it ends. On a stance word, `-l`, `-m` and `-r` are the [settled-to-passing scale](#settled-to-passing), and `-r` is its passing end. On a word that refers to someone or something, such as a [resume](pronouns.md#resume-r) or a [role pointer](pronouns.md#role-pointers), `-r` says to look elsewhere for who or what it is. This pair of sentences has both:
 
 > `zahelan dodozel vayebel. zodozer thomar vowurol.`
 >
@@ -222,9 +222,9 @@ Later words add to these rows: a pinned word can also mean a closed list, someth
 >
 > "Ahelan sees a dog. The dog may be walking, who knows."
 
-`zodozer` finds its dog in the sentence before, and `thomar` holds the guess for now, as a passing thought.
+`zodozer` is the dog named in the sentence before, and `thomar` marks the guess as a passing thought that you hold for now.
 
-Of the four, the open trait is the one to say when you're unsure, as [When you're not sure](#when-unsure) explains. Some words you'll meet later have a joint in the middle that also takes `-l`, `-m` or `-r`, and the joint carries the ending over unchanged, with the same trait. A few later words read an ending against its trait, and the page that teaches each one gives its reading.
+Of the four, the open ending is the one to say when you're unsure, as [When you're not sure](#when-unsure) explains. Some words you'll meet later have a joint in the middle, a place where two parts of the word are joined, and the joint also takes `-l`, `-m` or `-r`. It carries the ending over unchanged, with the same trait. On a few later words an ending doesn't follow its trait, and the page that teaches each word says what the ending means there.
 
 The traits are separate from the [content scale](word-endings.md#named-n-beginner). On an ordinary content word such as `azozol` or `azozom`, `-l`, `-m` and `-n` pick which reading of the root the lexicon gives, and that choice isn't one of the four traits.
 
