@@ -9,18 +9,11 @@
       "shared": true
     }
   ],
-  "held": {
-    "by": "bounded-evaluator",
-    "paths": [
-      "docs/grammar/"
-    ],
-    "why": "overlaps",
-    "at": "2026-12-07"
-  },
   "phases": [
     "1",
     "2"
   ],
   "phase": "1",
-  "rest": false
+  "rest": false,
+  "takenUp": "2026-12-07T21:46:38.101Z"
 }

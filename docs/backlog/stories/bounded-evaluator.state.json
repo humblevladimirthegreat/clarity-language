@@ -88,14 +88,6 @@
     "P3"
   ],
   "takenUp": "2026-12-07T21:46:38.108Z",
-  "held": {
-    "by": "who-knows-what",
-    "paths": [
-      "docs/meta/interpreter.md"
-    ],
-    "why": "drift",
-    "at": "2026-12-07"
-  },
   "stop": {
     "reason": "stopped on request (stop in the settings file), before phase P4",
     "at": "2026-12-07T22:24:31.463Z"

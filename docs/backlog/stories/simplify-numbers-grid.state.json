@@ -13,7 +13,6 @@
   "held": {
     "by": "ending-grades-principle",
     "paths": [
-      "docs/grammar/",
       "docs/grammar/cheat-sheets/"
     ],
     "why": "overlaps",

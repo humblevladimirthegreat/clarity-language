@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": 4,
+  "priority": 2,
   "after": [
     "brief-empty-wave-error"
   ],

@@ -10,16 +10,6 @@
       "shared": true
     }
   ],
-  "held": {
-    "by": "ending-grades-principle",
-    "paths": [
-      "package.json",
-      "package-lock.json",
-      "docs/grammar/"
-    ],
-    "why": "overlaps",
-    "at": "2026-12-07"
-  },
   "phases": [
     "P1",
     "P2",

@@ -19,8 +19,6 @@
   "held": {
     "by": "ending-grades-principle",
     "paths": [
-      "docs/grammar/beginner/joins.md",
-      "docs/grammar/",
       "docs/grammar/cheat-sheets/"
     ],
     "why": "overlaps",

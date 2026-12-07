@@ -13,10 +13,8 @@
   "held": {
     "by": "ending-grades-principle",
     "paths": [
-      "docs/meta/design-decisions.md",
-      "docs/meta/interpreter.md",
-      "docs/grammar/",
-      "docs/grammar/cheat-sheets/"
+      "docs/grammar/cheat-sheets/",
+      "docs/meta/design-decisions.md"
     ],
     "why": "overlaps",
     "at": "2026-12-07"
