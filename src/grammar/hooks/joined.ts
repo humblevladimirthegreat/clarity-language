@@ -29,7 +29,7 @@ export const grammar = {
       wordShape: {
         scope: "word",
         positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "x", "th", "y"] }, min: 1, max: 1 },
+          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "x", "th", "y"] }, min: 0, max: 1 },
           { name: "V", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
           { name: "onset", spell: ["h", "w", "d", "y", "b", "g", "z", "m", "n", "v", "l", "r"], min: 1, max: 1 },
           { name: "V", spell: ["a", "e", "o", "u"], min: 1, max: 1 },
@@ -46,7 +46,7 @@ export const grammar = {
       wordShapeMiss: true,
       noWord: true,
       accept: ["zazozon dezahol vowurolul."],
-      reject: ["zazozon vanalul."],
+      reject: ["zazozon vanalul.", "analul."],
     },
     {
       id: "reserved.hookPrefix.noHookVowels",

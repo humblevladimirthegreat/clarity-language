@@ -50,6 +50,7 @@ import type {
   SolverField,
   SolverRule,
   TemplateItem,
+  WordRule,
 } from "./types.js";
 
 export const BLOCK_START = "<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)";
@@ -322,6 +323,13 @@ function formLines(rows: ConstructionRow[], inventory: Inventory, english: reado
 
 // ---------------------------------------------------------------- rows
 
+/** A row's `wordShape`; a shape laid only over a lexicon miss says so after its scope: `[word, lexicon miss]`. */
+function shapeString(r: { wordShape?: SlotTemplate; wordShapeMiss?: true }): string | undefined {
+  if (!r.wordShape) return undefined;
+  const s = templateString(r.wordShape);
+  return r.wordShapeMiss ? s.replace(/^\[word\]/, "[word, lexicon miss]") : s;
+}
+
 function rowLines(row: ConstructionRow): string[] {
   const head = [`row ${row.id}`, row.shape, row.status];
   if (row.rejection) head.push(`rejects ${row.rejection}`);
@@ -334,8 +342,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("slot", row.slots?.map(slotString).join(" ; "));
   fact("partner", row.partner && partnerString(row.partner));
   fact("template", row.placement && templateString(row.placement));
-  // A shape laid only over a lexicon miss says so after its scope: `[word, lexicon miss]`.
-  fact("shape", row.wordShape && (row.wordShapeMiss ? templateString(row.wordShape).replace(/^\[word\]/, "[word, lexicon miss]") : templateString(row.wordShape)));
+  fact("shape", shapeString(row));
   fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));
   fact("not at", row.notAt?.join(", "));
   fact("count", row.count && countString(row.count));
@@ -356,6 +363,34 @@ function rowLines(row: ConstructionRow): string[] {
   fact("also cites", citesOf(row.cite).slice(1).map((c) => c.anchor).join(", "));
   fact("accept", row.accept[0]);
   fact("reject", row.reject[0] && rejectString(row.reject[0]));
+  return out;
+}
+
+/**
+ * A word rule's lines in the style of a row's: no page block shows them (`renderBlocks` takes constructions,
+ * families and pair exceptions); `grammar-rows --render FILE` prints them after a file's blocks.
+ */
+export function wordRuleLines(rule: WordRule): string[] {
+  const head = [`row ${rule.id}`, "word rule", rule.status ?? "no status"];
+  if (rule.rejection) head.push(`rejects ${rule.rejection}`);
+  if (rule.noWord) head.push("gives no word");
+  const out = [head.join(" | ")];
+  const fact = (name: string, value: string | undefined) => {
+    if (value) out.push(`  ${name}: ${value}`);
+  };
+  fact("feature", rule.feature);
+  fact("letters", rule.letters?.join(", "));
+  fact("endings", rule.endings?.join(", "));
+  for (const e of rule.exceptions ?? []) fact("except", `${e.id} | ${e.status} | ${slotString(e.slot)}`);
+  fact("shape", shapeString(rule));
+  fact("note", rule.note);
+  fact("decision", rule.decision);
+  fact("advice", rule.advice);
+  fact("site", rule.site);
+  fact("no spelling", rule.noSpelling ? "the rule rejects a shape, so the row has no witness" : undefined);
+  fact("cites", [...new Set(citesOf(rule.cite).map((c) => c.anchor))].join(", "));
+  fact("accept", rule.accept[0]);
+  fact("reject", rule.reject[0] && rejectString(rule.reject[0]));
   return out;
 }
 

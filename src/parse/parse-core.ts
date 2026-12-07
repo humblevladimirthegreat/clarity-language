@@ -24,7 +24,8 @@ export function parseWithTables(
     try {
       return parseIn(text, tables, options);
     } catch (error) {
-      // A word the word grammar rejects: the reservation row its shape matches (after-the-tables.md#words).
+      // A word the word grammar rejects: the reservation row its shape matches (after-the-tables.md#words). parseWord
+      // sets it where it throws; this lays the rows only over an error that reached here without one.
       if (error instanceof WordParseError && error.word !== undefined && !error.shape) {
         const shape = wordShapeHit(error.word);
         if (shape) error.shape = shape;

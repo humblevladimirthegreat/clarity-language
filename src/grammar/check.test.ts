@@ -256,6 +256,33 @@ describe("grammar row statuses", () => {
     assert.deepEqual(miss({ wordShapeMiss: true }), ["field: wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one", `reject: ${UNCOVERED}`]);
   });
 
+  describe("refuses at load a wordShape the matcher cannot read", () => {
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun zrowamoxolamal vudurul."] };
+    const run = (positions: SlotTemplate["positions"]) =>
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape: { scope: "word", positions } }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
+    const rest = { name: "rest", rest: true as const, min: 1, max: 1 };
+
+    it("a position with two parts", () => {
+      assert.deepEqual(run([{ name: "PoS", spell: ["z"], slot: { letters: ["z"] }, min: 1, max: 1 }, rest]), [
+        "field: wordShape PoS: one of spell, root, body, slot, rest (has spell, slot)",
+      ]);
+    });
+
+    it("a position with no part", () => {
+      assert.deepEqual(run([{ name: "PoS", min: 1, max: 1 }, rest]), ["field: wordShape PoS: one of spell, root, body, slot, rest (has none)"]);
+    });
+
+    it("an item with except", () => {
+      assert.deepEqual(run([{ item: { name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, except: [{ letters: ["g"] }] }, rest]), [
+        "field: wordShape: a `word` template has no `item` with `except`",
+      ]);
+    });
+
+    it("a slot with no letters", () => {
+      assert.deepEqual(run([{ name: "PoS", slot: {}, min: 1, max: 1 }, rest]), ["field: wordShape PoS slot names no letters: a slot reads only `letters`"]);
+    });
+  });
+
   it("lays another row's wordShapeMiss shape only over a word that misses the lexicon", () => {
     const zWord: SlotTemplate = { scope: "word", positions: [{ name: "PoS", slot: { letters: ["z"] }, min: 1, max: 1 }, { name: "rest", rest: true, min: 1, max: 1 }] };
     const own = { id: "own", wordShape: zWord, reject: ["zazozon zelezel."] };

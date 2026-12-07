@@ -96,6 +96,9 @@ describe("wordShapeHit", () => {
     const both: WordShapeRow[] = [{ id: "fixture.any", wordShape: { scope: "word", positions: [{ name: "all", rest: true, min: 1, max: 1 }] } }, ...ROWS];
     withWordShapeRows(both, () => assert.equal(wordShapeHit("wan")?.id, "fixture.any"));
   });
+  it("names the three-letter-root row for its cite form, which has no PoS letter", () => {
+    assert.equal(wordShapeHit("analul", { miss: true })?.id, "reserved.hookCompound.threeLetterRoot");
+  });
 });
 
 describe("attaching the hit where a word fails", () => {

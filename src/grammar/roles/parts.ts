@@ -233,7 +233,7 @@ export const grammar = {
         ],
       },
       status: "open",
-      note: "Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading.",
+      note: "Role letter + `w` + reach + (a consonant that is not a part + one or two vowels, or a part consonant + two vowels) + ending has no reading.",
       advice: "Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.",
       cite: { anchor: "role-parts.md#content-of-the-event", quote: "Watch the part consonant, the letter after the reach vowel." },
       accept: [],

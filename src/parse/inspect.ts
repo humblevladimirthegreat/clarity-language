@@ -180,11 +180,11 @@ function formatExpectation(item: { type: string; text?: string; description?: st
 }
 
 /**
- * The row a failed parse's word shape matches (after-the-tables.md#words): a word or sentence error's `shape`. A word
- * error from `parseWord` called on its own (as inspectText does) has none set, so the pass runs here.
+ * The row a failed parse's word shape matches (after-the-tables.md#words): a word or sentence error's `shape`. Every
+ * word error comes from `parseWord`, which sets it where it throws, so no pass runs here.
  */
 export function errorShape(error: unknown): WordShapeHit | undefined {
-  if (error instanceof WordParseError) return error.shape ?? (error.word ? wordShapeHit(error.word) : undefined);
+  if (error instanceof WordParseError) return error.shape;
   return error instanceof SentenceParseError ? error.shape : undefined;
 }
 

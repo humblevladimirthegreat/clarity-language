@@ -254,7 +254,7 @@ row pointer.part.v | word | allowed
   accept: zazozon vowurol. zahelan dwuver vayebel.
 row reserved.roleNonPart | word | open
   shape: [word] PoS:z|d|b|g|h w:w reach:ao|ae|oe|ua|ue|uo|a|e|o|u ((nonPart:m|n|l|r vowel:a|e|o|u{1,2}) | (part:th|z|d|b|h|g|y|w|x|v vowel:a|e|o|u{2,2})) ending:l|m|n|r|rl|rm|rn plural:x?
-  note: Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading.
+  note: Role letter + `w` + reach + (a consonant that is not a part + one or two vowels, or a part consonant + two vowels) + ending has no reading.
   advice: Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`.
   reject: zweyual vowurol.
 -->

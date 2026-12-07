@@ -678,6 +678,15 @@ describe("parseWord — illegal shapes", () => {
   it("rejects a reversed stack (design-decisions.md#stacked-vowels)", () => {
     for (const raw of ["zoal", "yoal", "oal", "doaxeguyel", "wuwathuroar", "zeol", "yeal"]) assert.throws(() => parseWord(raw), WordParseError, raw);
   });
+  it("names the reservation row a rejected word's shape matches, parsed alone (after-the-tables.md#words)", () => {
+    // Twice: the second call reads the memoized Peggy error and still sets the shape.
+    for (let pass = 0; pass < 2; pass++) {
+      assert.throws(
+        () => parseWord("zweyual"),
+        (error: unknown) => error instanceof WordParseError && error.shape?.id === "reserved.roleNonPart",
+      );
+    }
+  });
 });
 
 describe("parseNumberStem — a number stem read alone", () => {
