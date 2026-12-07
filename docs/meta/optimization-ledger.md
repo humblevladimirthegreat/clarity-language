@@ -44,7 +44,7 @@ Notified is none until the first notice.
 - **Fix size:** small, a sentence in `docs/meta/procedures/planning.md` where it describes *Findings*; it is a rule on what a plan holds, so it is for the user
 - **Source:** `tips-from_word-rejection-ids.md`
 - **Notified:** none
-- **Status:** open
+- **Status:** done
 
 ## Entries
 
