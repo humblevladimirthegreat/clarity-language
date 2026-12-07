@@ -34,7 +34,7 @@ row word.xFamily.holder | word | allowed
   slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
   reads: frame:holder | family holder | reach clause | key xFamily:holder
   compare: byReferent then byRoot
-  prefer: slot afterRoles | implied when absent: carried
+  prefer: slot late | implied when absent: carried
   predicate: orderPair (kept as code)
   solve: takes xFamily:holder, carry:holder | holds(view(H, T)) :- on(Id). % trace Id
   solve: fn wrapOf | via(Id, Channel) :- on(Id).

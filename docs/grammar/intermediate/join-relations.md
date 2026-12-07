@@ -28,7 +28,7 @@ form hun = refusing | job against | set overlay.joinRelation
 row token.joinRelationG | word | allowed
   slot: g {overlay.joinRelation} -n
   partner: after b [optional, adjacent, max 1]
-  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | attaches to the noun
+  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | attaches to the noun | -n / -ln marks no name
   compare: bySpelling
   solve: takes lexReading:joinRelation | no rule of its own
   also cites: join-relations.md#join-relations, join-relations.md#join-relations
@@ -37,20 +37,20 @@ row token.joinRelationG | word | allowed
 row token.joinRelationH | word | allowed
   slot: h {overlay.joinRelation} -n
   partner: after b [optional, adjacent, max 1]
-  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | attaches to the clause
+  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | attaches to the clause | -n / -ln marks no name
   compare: bySpelling
-  prefer: slot beforeVerb
+  prefer: slot detailsBefore
   solve: takes lexReading:joinRelation | no rule of its own
   also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zazozon han blalazun vowurol.
   reject: zazozon han vowurol blalazun. (blNoHost)
 row overlay.joinRelation.g | word | allowed | each member of overlay.joinRelation
   slot: g {overlay.joinRelation}
-  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:g | attaches to the noun
+  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:g | attaches to the noun | -n / -ln marks no name
   accept: zugedal g{member} bluwedal.
 row overlay.joinRelation.h | word | allowed | each member of overlay.joinRelation
   slot: h {overlay.joinRelation}
-  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:h | attaches to the clause
+  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:h | attaches to the clause | -n / -ln marks no name
   accept: zazozon h{member} blalazun vowurol.
 -->
 
