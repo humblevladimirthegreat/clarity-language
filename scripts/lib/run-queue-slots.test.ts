@@ -102,8 +102,10 @@ describe("run-queue-slots", () => {
     assert.deepEqual(footprint(plan), ["docs/meta/", "scripts/a.ts", "scripts/b.ts"]);
   });
 
-  it("prints the unit cap with one slot or two", () => {
+  it("prints the unit cap with one slot or more", () => {
     assert.equal(workersLine(2, 4), "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
+    assert.equal(workersLine(3, 4), "parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
+    assert.equal(workersLine(4, 3), "parallel 4: up to 12 workers at once (MAX_WORKERS 3 per slot)");
     assert.equal(workersLine(1, 4), "parallel 1: up to 4 workers at once (MAX_WORKERS 4)");
   });
 
@@ -121,6 +123,14 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "c", "a"), "after path to a");
     assert.equal(block(b, "a", "c"), "after path from c");
     assert.equal(block(b, "d", "c"), null);
+  });
+
+  it("checks a candidate against every story under way, the third of three included", () => {
+    const b = checkout([lone("a"), lone("b"), story("e1"), lone("c", { after: ["d"] }), lone("d"), story("e2"), lone("x")]);
+    assert.equal(block(b, "e2", "a", "b", "e1"), "same epic as e1");
+    assert.equal(block(b, "c", "a", "b", "d"), "after path to d");
+    assert.equal(block(b, "d", "a", "b", "c"), "after path from c");
+    assert.equal(block(b, "x", "a", "b", "e1"), null);
   });
 
   it("holds a refill, and any story while a refill is under way", () => {

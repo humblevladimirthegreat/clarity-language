@@ -27,10 +27,11 @@ export type PlannerPromptArgs = {
   cwd: string;
   result: string;
   /**
-   * The story under way in the other slot, whose plan's footprint this plan should keep off: `plan` is that plan's path
-   * in its run worktree, `footprint` the union of its units' **May edit** entries. Only the fresh `plan` mode reads it.
+   * The stories under way in other slots that started before this one, whose plans' footprints this plan should keep
+   * off: `plan` is each plan's path in its run worktree, `footprint` the union of its units' **May edit** entries.
+   * Empty or absent when none is; only the fresh `plan` mode reads it.
    */
-  other?: { id: string; plan: string; footprint: string[] } | null;
+  others?: { id: string; plan: string; footprint: string[] }[];
 };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -57,9 +58,11 @@ function unitCapLine(cap: number): string {
   return `Unit cap: a phase's wave may hold at most ${cap} units, the machine's \`${UNIT_CAP_ENV}\`; its tail does not count. The same cap bounds the research units you start at once.`;
 }
 
-/** The story under way in the other slot, for a fresh plan: keep off its footprint and the hub list, or report the overlap. */
-function otherSlotLine(o: NonNullable<PlannerPromptArgs["other"]>): string {
-  return `Story \`${o.id}\` is under way in the other slot, with its plan at \`${o.plan}\` and its footprint ${o.footprint.map((p) => `\`${p}\``).join(", ")}. Keep this plan's **May edit** lines off those paths and off the hub list (in \`scripts/lib/run-queue-slots.ts\`) where the story allows it. When the story cannot be done without them, add \`"overlaps": true, "paths": [<the paths it needs>]\` to the result: the runner then holds the plan until \`${o.id}\` merges.`;
+/** The stories under way in other slots, for a fresh plan: keep off their footprints and the hub list, or report the overlap. */
+function otherSlotLine(others: NonNullable<PlannerPromptArgs["others"]>): string {
+  const plans = others.map((o) => `Story \`${o.id}\` is under way in another slot, with its plan at \`${o.plan}\` and its footprint ${o.footprint.map((p) => `\`${p}\``).join(", ")}.`);
+  const until = others.length === 1 ? `\`${others[0]!.id}\` merges` : "the first story under way whose plan they touch merges";
+  return `${plans.join(" ")} Keep this plan's **May edit** lines off those paths and off the hub list (in \`scripts/lib/run-queue-slots.ts\`) where the story allows it. When the story cannot be done without them, add \`"overlaps": true, "paths": [<the paths it needs>]\` to the result: the runner then holds the plan until ${until}.`;
 }
 
 /** The plan check's issues as a list, one per line. */
@@ -90,7 +93,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     storyLine(a.story),
     budget,
     unitCapLine(a.unitCap),
-    ...(a.ask.mode === "plan" && a.other ? [otherSlotLine(a.other)] : []),
+    ...(a.ask.mode === "plan" && a.others?.length ? [otherSlotLine(a.others)] : []),
     `What does not fit the budget comes back as a carryover story: \`"carryover": { "id": "<the new story's id, a plan file name>", "part": "<what is left of story \`${a.story.id}\`>" }\`, which the runner writes as a story file; \`null\` when the plan covers the whole story.`,
     blockedLine(a.story),
     a.previous ? `The story before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No story ran before this one.",

@@ -1,5 +1,5 @@
-// The rules of the runner's second slot (the story `runner-parallel-slots.md`): which story may start while
-// another is under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
+// The rules of the runner's slots (the story `runner-parallel-slots.md`): which story may start in a free slot while
+// others are under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list); and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
 import { type Backlog, type Story, unblocks } from "./backlog.ts";
@@ -111,8 +111,8 @@ function epicOf(backlog: Backlog, story: Story): string | null {
 }
 
 /**
- * The first check that holds `candidate` back from a second slot while `underWay` run, in the shape of a
- * `next --explain` reason, or null when it may start: the same epic as one under way, an `after` path either way
+ * The first check that holds `candidate` back from a free slot while the stories `underWay` run, checked against each
+ * of them, in the shape of a `next --explain` reason, or null when it may start: the same epic as one under way, an `after` path either way
  * (through other stories too), the candidate a refill, or a refill under way.
  */
 export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly Story[]): string | null {
