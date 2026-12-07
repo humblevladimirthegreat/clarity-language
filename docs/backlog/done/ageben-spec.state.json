@@ -56,6 +56,16 @@
       "step": "phase P4",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 1,
+      "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
@@ -64,8 +74,6 @@
     "P3",
     "P4"
   ],
-  "phase": "P4",
-  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -94,12 +102,5 @@
     "P3",
     "P4"
   ],
-  "held": {
-    "by": "word-shape-leftovers",
-    "paths": [
-      "docs/backlog/follow-ups.md"
-    ],
-    "why": "drift",
-    "at": "2026-12-07"
-  }
+  "takenUp": "2026-12-07T21:46:38.102Z"
 }
