@@ -5,12 +5,18 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { epicPriority, firstCommit, readiness, readStoryState, type Backlog, type Story } from "./backlog.ts";
 import { refillDue } from "./backlog-standing.ts";
+import { spentTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
 
+/** The ledger's open opportunities, one line each. */
+function openOpportunities(ledgerFile: string): string[] {
+  return existsSync(ledgerFile) ? opportunityLines(parseLedger(readFileSync(ledgerFile, "utf8"))) : [];
+}
+
 /** The ledger's open opportunities under an `opportunities:` line, or `opportunities: none`. */
 export function opportunitySummary(ledgerFile = LEDGER_PATH): string[] {
-  const lines = existsSync(ledgerFile) ? opportunityLines(parseLedger(readFileSync(ledgerFile, "utf8"))) : [];
+  const lines = openOpportunities(ledgerFile);
   return lines.length ? ["opportunities:", ...lines.map((l) => `  ${l}`)] : ["opportunities: none"];
 }
 
@@ -65,27 +71,89 @@ function refillState(backlog: Backlog, item: Item): string | null {
   return due.due ? `0 ready, ${due.awaiting} awaiting review, refill due` : due.reason;
 }
 
-/** One open story's line: its status, phase and any stop, then `ready` or its blocks. */
-function storyLine(backlog: Backlog, story: Story): string {
+/** One open story as the backlog view gives it: its front matter's status and priority, its state, readiness and spend. */
+export type BacklogStoryView = {
+  id: string;
+  status: Story["status"];
+  priority: number | null;
+  /** The next phase to run, null before the first; `rest` when it was started before. */
+  phase: string | null;
+  rest: boolean;
+  stop: { reason: string; parked: boolean } | null;
+  /** `blocks`: the lines `next --explain` prints for a story that is not ready, empty when it is. */
+  ready: boolean;
+  blocks: string[];
+  /** The points its steps used, and how many steps went unmeasured. */
+  spent: { points: number; unmeasured: number };
+};
+
+/** One top-level item: an epic or a lone story, with its open stories in order. */
+export type BacklogItemView = {
+  kind: "epic" | "story";
+  name: string;
+  priority: number | null;
+  standing: boolean;
+  /** A standing epic's refill state, in the words of `next --explain`, or null. */
+  refill: string | null;
+  /** Set when the item has no priority yet. */
+  notReady: boolean;
+  stories: BacklogStoryView[];
+};
+
+/** The product backlog as `--status` and the runner UI show it: the open top-level items by priority, and the ledger's open opportunities. */
+export type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
+
+function storyView(backlog: Backlog, story: Story): BacklogStoryView {
   const state = readStoryState(backlog.root, story.id);
-  const phase = state.phase ? ` at phase ${state.phase}${state.rest ? " (rest)" : ""}` : "";
-  const stop = state.stop ? `, ${state.stop.parked ? "parked" : "stopped"}: ${state.stop.reason}` : "";
   const r = readiness(backlog, story);
-  return `  ${story.id}: ${story.status}${phase}${stop}; ${r.ready ? "ready" : `blocked ${r.blocks.join("; ")}`}`;
+  return {
+    id: story.id,
+    status: story.status,
+    priority: story.priority,
+    phase: state.phase || null,
+    rest: !!state.rest,
+    stop: state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null,
+    ready: r.ready,
+    blocks: r.ready ? [] : r.blocks,
+    spent: spentTotal(state.spent ?? []),
+  };
+}
+
+/** The open top-level items by priority, each with its open stories, and the ledger's open opportunities. */
+export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): BacklogView {
+  const items = openItems(backlog).map(
+    (item): BacklogItemView => ({
+      kind: item.kind,
+      name: item.name,
+      priority: item.priority,
+      standing: item.kind === "epic" && !!backlog.epics.get(item.name)?.standing,
+      refill: refillState(backlog, item),
+      notReady: item.priority === null,
+      stories: item.stories.map((s) => storyView(backlog, s)),
+    }),
+  );
+  return { items, opportunities: openOpportunities(ledgerFile) };
+}
+
+/** One open story's line: its status, phase and any stop, then `ready` or its blocks. */
+function storyLine(s: BacklogStoryView): string {
+  const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
+  const stop = s.stop ? `, ${s.stop.parked ? "parked" : "stopped"}: ${s.stop.reason}` : "";
+  return `  ${s.id}: ${s.status}${phase}${stop}; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}`;
 }
 
 /** What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open opportunities. */
 export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
+  const view = backlogView(backlog, ledgerFile);
   const out: string[] = [];
-  const items = openItems(backlog);
-  if (!items.length) out.push("no open story");
-  for (const item of items) {
-    const notReady = item.priority === null ? ", not ready yet" : "";
-    const standing = item.kind === "epic" && backlog.epics.get(item.name)?.standing ? ", standing" : "";
-    const refill = refillState(backlog, item);
-    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${refill ? `, ${refill}` : ""}${notReady}`;
+  if (!view.items.length) out.push("no open story");
+  for (const item of view.items) {
+    const notReady = item.notReady ? ", not ready yet" : "";
+    const standing = item.standing ? ", standing" : "";
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${item.refill ? `, ${item.refill}` : ""}${notReady}`;
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
-    for (const s of item.stories) out.push(storyLine(backlog, s));
+    for (const s of item.stories) out.push(storyLine(s));
   }
-  return [...out, ...opportunitySummary(ledgerFile)];
+  const opportunities = view.opportunities.length ? ["opportunities:", ...view.opportunities.map((l) => `  ${l}`)] : ["opportunities: none"];
+  return [...out, ...opportunities];
 }

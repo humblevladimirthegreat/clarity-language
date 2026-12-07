@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import type { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { writeStory, writeStoryState, type StoryStatus } from "./backlog.ts";
+import { launchRunner } from "./runner-launch.ts";
+import { writeLock } from "./runner-lock.ts";
+import { setRunKeys } from "./run-queue-settings.ts";
+
+type Call = { command: string; args: string[]; options: Record<string, unknown> };
+
+/** A stub `spawn` that records each call and whether the child was unref'd; it starts nothing. */
+function stubSpawn(): { spawn: typeof spawn; calls: Call[]; unrefs: () => number } {
+  const calls: Call[] = [];
+  let unrefs = 0;
+  const fake = (command: string, args: string[], options: Record<string, unknown>) => {
+    calls.push({ command, args, options });
+    return { pid: 4242, unref: () => void unrefs++ };
+  };
+  return { spawn: fake as unknown as typeof spawn, calls, unrefs: () => unrefs };
+}
+
+function addStory(root: string, id: string, status: StoryStatus): void {
+  writeStory(root, { id, body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] });
+}
+
+describe("launchRunner", () => {
+  let root = "";
+  const saved = { child: process.env.RUN_QUEUE_CHILD, reloaded: process.env.RUN_QUEUE_RELOADED };
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "runner-launch-"));
+  });
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+    root = "";
+    for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded]] as const) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  it("spawns nothing and returns the runner's message when no limit is set", () => {
+    const stub = stubSpawn();
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn });
+    assert.equal(out.ok, false);
+    assert.match(out.message, /^run-queue: set a limit: --plans N or --ceiling PERCENT/);
+    assert.equal(out.pid, undefined);
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("spawns nothing and returns the runner's message when the runner is already running", () => {
+    setRunKeys(root, { ceiling: null, plans: 2 });
+    writeLock(root, { pid: process.pid, started: null, merged: [], story: null });
+    const stub = stubSpawn();
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn });
+    assert.deepEqual(out, { ok: false, message: `run-queue: the runner is already running, pid ${process.pid}` });
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("starts the launcher detached, output discarded, with the run-queue variables cleared, and unrefs it", () => {
+    setRunKeys(root, { ceiling: null, plans: 2 });
+    process.env.RUN_QUEUE_CHILD = "1";
+    process.env.RUN_QUEUE_RELOADED = "1";
+    const stub = stubSpawn();
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn });
+    assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
+    assert.equal(stub.calls.length, 1);
+    const [call] = stub.calls;
+    assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
+    assert.deepEqual(call!.args, ["scripts/run-queue.ts"]);
+    assert.equal(call!.options.cwd, root);
+    assert.equal(call!.options.detached, true);
+    assert.equal(call!.options.stdio, "ignore");
+    const env = call!.options.env as NodeJS.ProcessEnv;
+    assert.equal("RUN_QUEUE_CHILD" in env, false);
+    assert.equal("RUN_QUEUE_RELOADED" in env, false);
+    assert.equal(env.PATH, process.env.PATH);
+    assert.equal(stub.unrefs(), 1);
+  });
+
+  it("resumes with --resume when an open story has a stop", () => {
+    setRunKeys(root, { ceiling: null, plans: 2 });
+    addStory(root, "stopped-one", "running");
+    writeStoryState(root, "stopped-one", { stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } });
+    const stub = stubSpawn();
+    const out = launchRunner(root, { resume: true, spawn: stub.spawn });
+    assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
+    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
+    assert.equal(stub.calls[0]!.options.detached, true);
+    assert.equal(stub.unrefs(), 1);
+  });
+
+  it("refuses a resume when no open story has a stop, spawning nothing", () => {
+    setRunKeys(root, { ceiling: null, plans: 2 });
+    addStory(root, "plain", "todo");
+    addStory(root, "finished", "done");
+    writeStoryState(root, "finished", { stop: { reason: "an old stop", at: "2026-12-01T00:00:00Z" } });
+    const stub = stubSpawn();
+    const out = launchRunner(root, { resume: true, spawn: stub.spawn });
+    assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
+    assert.equal(stub.calls.length, 0);
+  });
+});

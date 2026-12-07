@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
+import { createRunnerUi } from "./runner-ui.ts";
+
+type Got = { status: number; type: string; text: string };
+
+let root = "";
+let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
+let launches: { resume: boolean }[] = [];
+
+async function setUp(): Promise<void> {
+  root = mkdtempSync(join(tmpdir(), "runner-ui-"));
+  launches = [];
+  ui = await createRunnerUi({
+    root,
+    port: 0,
+    launch: (_root, o) => {
+      launches.push({ resume: o.resume });
+      return { ok: true, message: "stub launched" };
+    },
+  });
+}
+
+async function tearDown(): Promise<void> {
+  await ui?.close();
+  ui = null;
+  if (root) rmSync(root, { recursive: true, force: true });
+  root = "";
+}
+
+/** A request to the server with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
+function send(method: string, path: string, body?: string, headers: Record<string, string | undefined> = {}): Promise<Got> {
+  const port = ui!.port;
+  const base: Record<string, string | undefined> = { Host: `127.0.0.1:${port}` };
+  if (method === "POST") Object.assign(base, { Origin: `http://127.0.0.1:${port}`, "Content-Type": "application/json" });
+  const all = Object.fromEntries(Object.entries({ ...base, ...headers }).filter((e): e is [string, string] => e[1] !== undefined));
+  return new Promise((resolve, reject) => {
+    const req = request({ host: "127.0.0.1", port, method, path, headers: all }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (c: Buffer) => chunks.push(c));
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, type: String(res.headers["content-type"] ?? ""), text: Buffer.concat(chunks).toString("utf8") }));
+    });
+    req.on("error", reject);
+    req.end(body);
+  });
+}
+
+describe("runner-ui server", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("serves the page, its script and its style sheet", async () => {
+    const page = await send("GET", "/");
+    assert.equal(page.status, 200);
+    assert.match(page.type, /text\/html/);
+    assert.match(page.text, /\/page\.js/);
+    const script = await send("GET", "/page.js");
+    assert.equal(script.status, 200);
+    assert.match(script.type, /javascript/);
+    assert.ok(script.text.length > 0);
+    assert.equal((await send("GET", "/style.css")).status, 200);
+  });
+
+  it("answers the reads as JSON", async () => {
+    const status = await send("GET", "/api/status");
+    assert.equal(status.status, 200);
+    assert.equal(JSON.parse(status.text).running, false);
+    const backlog = await send("GET", "/api/backlog");
+    assert.equal(backlog.status, 200);
+    assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [] });
+    const logs = await send("GET", "/api/logs");
+    assert.equal(logs.status, 200);
+    assert.deepEqual(JSON.parse(logs.text), []);
+  });
+
+  it("refuses a write without its own Origin or JSON, and writes nothing", async () => {
+    const body = JSON.stringify({ ceiling: 80, plans: 2 });
+    assert.equal((await send("POST", "/api/control/settings", body, { Origin: undefined })).status, 403);
+    assert.equal((await send("POST", "/api/control/settings", body, { Origin: "http://evil.example" })).status, 403);
+    assert.equal((await send("POST", "/api/control/settings", body, { "Content-Type": "text/plain" })).status, 415);
+    assert.equal((await send("POST", "/api/control/start", "{}", { Origin: "http://evil.example" })).status, 403);
+    assert.equal(existsSync(settingsPath(root)), false);
+    assert.deepEqual(launches, []);
+  });
+
+  it("refuses a Host of another name", async () => {
+    assert.equal((await send("GET", "/api/status", undefined, { Host: `evil.example:${ui!.port}` })).status, 403);
+    const post = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: 2 }), { Host: "evil.example" });
+    assert.equal(post.status, 403);
+    assert.equal(existsSync(settingsPath(root)), false);
+  });
+
+  it("reads only a log the list names", async () => {
+    const got = await send("GET", "/api/log?name=../../etc/passwd&from=0");
+    assert.equal(got.status, 404);
+    assert.equal(JSON.parse(got.text).ok, false);
+  });
+
+  it("refuses a body that is not JSON, and a path the API does not have", async () => {
+    assert.equal((await send("POST", "/api/control/settings", "not json")).status, 400);
+    assert.equal((await send("POST", "/api/control/other", "{}")).status, 404);
+    assert.equal((await send("GET", "/api/other")).status, 404);
+    assert.equal((await send("PUT", "/api/status")).status, 404);
+  });
+
+  it("writes the run keys through the settings parser", async () => {
+    const ok = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: 2 }));
+    assert.equal(ok.status, 200);
+    assert.equal(JSON.parse(ok.text).ok, true);
+    const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+    assert.ok(typeof written !== "string");
+    assert.equal(written.ceiling, 80);
+    assert.equal(written.plans, 2);
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 150, plans: null }));
+    assert.equal(bad.status, 409);
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "ceiling must be null or a percentage above 0 and at most 100" });
+    const kept = parseSettings(readFileSync(settingsPath(root), "utf8"));
+    assert.ok(typeof kept !== "string");
+    assert.equal(kept.ceiling, 80);
+  });
+
+  it("refuses a stop or a reload when the runner is not running", async () => {
+    for (const [path, body] of [["/api/control/stop", { when: "now" }], ["/api/control/reload", {}]] as const) {
+      const got = await send("POST", path, JSON.stringify(body));
+      assert.equal(got.status, 409);
+      assert.deepEqual(JSON.parse(got.text), { ok: false, message: "run-queue: the runner is not running" });
+    }
+  });
+
+  it("starts and resumes through the launch it is given", async () => {
+    const start = await send("POST", "/api/control/start", "{}");
+    assert.equal(start.status, 200);
+    assert.deepEqual(JSON.parse(start.text), { ok: true, message: "stub launched" });
+    assert.equal((await send("POST", "/api/control/resume", "{}")).status, 200);
+    assert.deepEqual(launches, [{ resume: false }, { resume: true }]);
+  });
+});

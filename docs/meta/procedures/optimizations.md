@@ -60,7 +60,7 @@ Everything else is `needs-user`, including:
 
 - a new deny hook
 - anything that weakens or skips a check
-- the runner's machinery: `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/fold-run-state.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`
+- the runner's machinery: `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/fold-run-state.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`
 - `.claude/agents/retro.md` and `.claude/agents/optimization-applier.md`
 - spending: models, efforts, how many workers a phase runs at once, the ceiling and the budget checks
 - decision classes, `AGENTS.md`, permissions

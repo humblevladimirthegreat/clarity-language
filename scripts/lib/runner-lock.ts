@@ -1,0 +1,177 @@
+// The runner's lock (tmp/state/queues/runner.lock), its log paths, and the checks `npm run run-queue` makes before it
+// launches, stops or reloads the runner, each returning the runner's message instead of printing it.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { tmpRel } from "../../src/tmp-paths.ts";
+import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP_WHENS, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
+
+/**
+ * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `started <ISO time>`, the
+ * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id>`, while the runner works
+ * on a story. `started` is null and `merged` empty in a lock that has no such line.
+ */
+export type RunnerLock = { pid: number; started: string | null; merged: string[]; story: string | null };
+
+/** The runner's lock: its pid, then its `started`, `merged` and `story` lines (`RunnerLock`). */
+export function lockPath(root = REPO_ROOT): string {
+  return join(root, tmpRel("state", "queues", "runner.lock"));
+}
+
+/** Set in the environment of a child a reload started: the lock is its launcher's, and the settings file's stop stands. */
+export const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
+
+/** The runner's log, which a run's output goes to: tmp/logs/queue/runner.log. */
+export function runnerLogPath(root = REPO_ROOT): string {
+  return join(root, tmpRel("logs", "queue", "runner.log"));
+}
+
+/** The log of a merge's optimize for story `id`: tmp/logs/queue/optimize-<id>.log. */
+export function optimizeLogPath(id: string, root = REPO_ROOT): string {
+  return join(root, tmpRel("logs", "queue", `optimize-${id}.log`));
+}
+
+/** Whether process `pid` is alive. */
+export function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const USAGE =
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
+  ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
+
+/**
+ * The lock under `root`, read; null when there is none. A `merged` line holding one number counts the plans merged
+ * instead of naming them, and gives no ids.
+ */
+export function readLock(root: string): RunnerLock | null {
+  const file = lockPath(root);
+  if (!existsSync(file)) return null;
+  const [pidLine = "", ...rest] = readFileSync(file, "utf8").split("\n");
+  const lock: RunnerLock = { pid: Number(pidLine.trim()) || 0, started: null, merged: [], story: null };
+  for (const line of rest) {
+    const [key = "", ...values] = line.trim().split(/\s+/);
+    if (key === "started" && values[0]) lock.started = values[0];
+    else if (key === "story" && values[0]) lock.story = values[0];
+    else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
+  }
+  return lock;
+}
+
+/** The lock's text: the pid, then each line that has a value. */
+export function lockText(lock: RunnerLock): string {
+  const lines = [String(lock.pid)];
+  if (lock.started) lines.push(`started ${lock.started}`);
+  if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
+  if (lock.story) lines.push(`story ${lock.story}`);
+  return `${lines.join("\n")}\n`;
+}
+
+/** Writes the lock under `root`. */
+export function writeLock(root: string, lock: RunnerLock): void {
+  const file = lockPath(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, lockText(lock));
+}
+
+/** The lock a runner child holds, and the hooks that rewrite it as the run goes. */
+export type HeldLock = {
+  lock: RunnerLock;
+  /** Adds story `id` to the merged ids. */
+  merged(id: string): void;
+  /** Records the story the runner works on, or null for none. */
+  story(id: string | null): void;
+  /** Leaves the lock to the launcher `ppid` on a reload, keeping the start and the merged ids. */
+  handOver(ppid: number): void;
+};
+
+/**
+ * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start and merged
+ * ids from the lock its launcher holds; any other child starts the run at `now` with none merged.
+ */
+export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date()): HeldLock {
+  const held = reloaded ? readLock(root) : null;
+  const lock: RunnerLock = { pid, started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], story: null };
+  writeLock(root, lock);
+  return {
+    lock,
+    merged: (id) => {
+      lock.merged.push(id);
+      writeLock(root, lock);
+    },
+    story: (id) => {
+      lock.story = id;
+      writeLock(root, lock);
+    },
+    handOver: (ppid) => writeLock(root, { ...lock, pid: ppid, story: null }),
+  };
+}
+
+/**
+ * Whether the runner is running, and the pid in its lock (0 when there is none). A child a reload started (`env`
+ * has QUEUE_RELOAD_ENV) finds the lock still held by its launcher `ppid`, which waits on it: that is not running.
+ */
+export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid): { running: boolean; pid: number } {
+  const pid = readLock(root)?.pid ?? 0;
+  const reloaded = env[QUEUE_RELOAD_ENV] === "1";
+  return { running: pid > 0 && alive(pid) && !(reloaded && pid === ppid), pid };
+}
+
+/**
+ * Why a launch with `flags` may not start, as the runner's message, or null when it may: the runner is already
+ * running, the settings file is not usable and no limit is passed, there is no limit at all, or no plan is left
+ * (`plans` 0; a reload's child still starts).
+ */
+export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolean): string | null {
+  const { running, pid } = isRunning(root);
+  if (running) return `run-queue: the runner is already running, pid ${pid}`;
+  const settingsFile = settingsPath(root);
+  const settingsRel = relative(root, settingsFile);
+  const existing = readSettings(settingsFile);
+  if (typeof existing === "string" && flags.ceiling === undefined && flags.plans === undefined) {
+    return `run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`;
+  }
+  const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded);
+  if (!limits) return `run-queue: set a limit: --plans N or --ceiling PERCENT (no ${settingsRel} to take them from)\n${USAGE}`;
+  // The last run merged every plan its limit allowed; a reload's child still starts, and ends at its next story.
+  if (limits.plans === 0 && !reloaded) return `run-queue: ${settingsRel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`;
+  return null;
+}
+
+/**
+ * Asks the running runner to stop `when`, in the settings file, and says so; `ok` false when the file is not usable.
+ * With no settings file a stop is sent as SIGTERM instead, and a clear has no stop to clear.
+ */
+export function askStop(root: string, when: StopWhen): { ok: boolean; message: string } {
+  const { running, pid } = isRunning(root);
+  if (!running) return { ok: true, message: "run-queue: the runner is not running" };
+  const clear = String(when) === "clear";
+  const asked = askRunner(root, (s) => stopLimits(s, when));
+  const rel = relative(root, asked.file);
+  if (asked.settings === null) {
+    if (clear) return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings file, so it has no stop to clear` };
+    // With no file to write the stop to, a signal stops it instead.
+    process.kill(pid, "SIGTERM");
+    return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings file; sent SIGTERM, so it stops after its running step` };
+  }
+  if (typeof asked.settings === "string") return { ok: false, message: `run-queue: ${rel} is not usable (${asked.settings}); fix it, then ask the stop again` };
+  const asks = clear ? "clear its stop" : `stop ${when}`;
+  return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to ${asks}, in ${rel}: ${limitsLine(asked.settings)}` };
+}
+
+/** Asks the running runner to reload at its next phase or story, in the settings file; `ok` false when there is no usable file. */
+export function askReload(root: string): { ok: boolean; message: string } {
+  const { running, pid } = isRunning(root);
+  if (!running) return { ok: true, message: "run-queue: the runner is not running" };
+  const asked = askRunner(root, (s) => ({ ...s, reload: true }));
+  const rel = relative(root, asked.file);
+  if (asked.settings === null || typeof asked.settings === "string") {
+    return { ok: false, message: `run-queue: ${rel} is ${asked.settings === null ? "missing" : `not usable (${asked.settings})`}; the runner reloads only through it: fix it, or stop the runner and start it again` };
+  }
+  return { ok: true, message: `run-queue: asked the runner (pid ${pid}) to reload at its next phase or story, in ${rel}` };
+}

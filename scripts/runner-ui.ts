@@ -1,0 +1,216 @@
+// `npm run runner-ui [-- --port N]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
+// status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys, stops, reloads,
+// starts and resumes the runner with the runner's own checks and messages. A `node:http` server on 127.0.0.1 only
+// (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
+//
+// The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs` and `/api/log`;
+// writes as `POST /api/control/{settings,stop,reload,start,resume}`, each answering `{ ok, message }` (200, or 409 for
+// a refusal). Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
+import { readFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join, relative } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "esbuild";
+
+import { REPO_ROOT } from "../src/repo-paths.ts";
+import { loadBacklog } from "./lib/backlog.ts";
+import { LEDGER_PATH } from "./optimization-ledger.ts";
+import { backlogView } from "./lib/run-queue-status.ts";
+import { limitsLine, setRunKeys, settingsPath, STOP_WHENS, type StopWhen } from "./lib/run-queue-settings.ts";
+import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
+import { launchRunner } from "./lib/runner-launch.ts";
+import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
+
+const DEFAULT_PORT = 4780;
+const HOST = "127.0.0.1";
+/** The page's folder, beside this file. */
+const PAGE_DIR = fileURLToPath(new URL("./runner-ui/", import.meta.url));
+/** A write's body is a few keys; a longer one is refused as not JSON. */
+const MAX_BODY = 64 * 1024;
+
+type Asset = { type: string; body: string };
+type Answer = { status: number; body: unknown };
+type Reply = { ok: boolean; message: string };
+
+/** The page, its script bundled by esbuild in memory, and its style sheet, by path. */
+async function loadAssets(): Promise<Map<string, Asset>> {
+  const bundled = await build({ entryPoints: [join(PAGE_DIR, "page.ts")], bundle: true, platform: "browser", format: "esm", write: false, logLevel: "silent" });
+  const script = bundled.outputFiles[0]?.text ?? "";
+  return new Map<string, Asset>([
+    ["/", { type: "text/html; charset=utf-8", body: readFileSync(join(PAGE_DIR, "index.html"), "utf8") }],
+    ["/page.js", { type: "text/javascript; charset=utf-8", body: script }],
+    ["/style.css", { type: "text/css; charset=utf-8", body: readFileSync(join(PAGE_DIR, "style.css"), "utf8") }],
+  ]);
+}
+
+/** A write's answer: 200 when the runner did it, 409 with its message when it refused. */
+function replied(r: Reply): Answer {
+  return { status: r.ok ? 200 : 409, body: { ok: r.ok, message: r.message } };
+}
+
+function refused(status: number, message: string): Answer {
+  return { status, body: { ok: false, message } };
+}
+
+/** A body key read as a run key: absent is null; any other value goes to the settings parser, which names a bad one. */
+function runKey(body: Record<string, unknown>, key: string): number | null {
+  return (body[key] ?? null) as number | null;
+}
+
+/** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
+function control(root: string, action: string, body: Record<string, unknown>, launch: typeof launchRunner): Answer | null {
+  switch (action) {
+    case "settings": {
+      const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), plans: runKey(body, "plans") });
+      if (typeof set === "string") return replied({ ok: false, message: set });
+      return replied({ ok: true, message: `runner-ui: set the run keys in ${relative(root, settingsPath(root))}: ${limitsLine(set)}` });
+    }
+    case "stop": {
+      const when = body.when;
+      if (typeof when !== "string" || !(STOP_WHENS as readonly string[]).includes(when)) return refused(400, `when must be one of ${STOP_WHENS.join(", ")}`);
+      // Not running is the runner's own message, a refusal here: there was nothing to stop.
+      const running = isRunning(root).running;
+      const asked = askStop(root, when as StopWhen);
+      return replied(running ? asked : { ok: false, message: asked.message });
+    }
+    case "reload": {
+      // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
+      const running = isRunning(root).running;
+      const asked = askReload(root);
+      return replied(running ? asked : { ok: false, message: asked.message });
+    }
+    case "start":
+      return replied(launch(root, { resume: false }));
+    case "resume":
+      return replied(launch(root, { resume: true }));
+    default:
+      return null;
+  }
+}
+
+/** The answer to a GET of an API path, or null for a path the API does not have. */
+function read(root: string, url: URL): Answer | null {
+  switch (url.pathname) {
+    case "/api/status":
+      return { status: 200, body: runnerStatus(root) };
+    case "/api/backlog":
+      return { status: 200, body: backlogView(loadBacklog(root), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
+    case "/api/logs":
+      return { status: 200, body: listLogs(root).map(({ path: _path, ...entry }) => entry) };
+    case "/api/log": {
+      const name = url.searchParams.get("name") ?? "";
+      const log = readLog(root, name, Number(url.searchParams.get("from") ?? 0));
+      return log ? { status: 200, body: log } : refused(404, `no log named ${JSON.stringify(name)}`);
+    }
+    default:
+      return null;
+  }
+}
+
+/** The request's body as text, or null when it is longer than a write needs. */
+function bodyText(req: IncomingMessage): Promise<string | null> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size <= MAX_BODY) chunks.push(chunk);
+    });
+    req.on("end", () => resolve(size > MAX_BODY ? null : Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+/** The parsed body when it is a JSON object, else null. */
+function jsonObject(text: string | null): Record<string, unknown> | null {
+  if (text === null) return null;
+  try {
+    const raw: unknown = JSON.parse(text);
+    return typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function sendJson(res: ServerResponse, answer: Answer): void {
+  res.writeHead(answer.status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(answer.body));
+}
+
+/** Every request is answered here: the Host guard, then the page, the reads, or a guarded write. */
+async function handle(req: IncomingMessage, res: ServerResponse, root: string, port: number, assets: Map<string, Asset>, launch: typeof launchRunner): Promise<void> {
+  const own = [`${HOST}:${port}`, `localhost:${port}`];
+  if (!own.includes(req.headers.host ?? "")) return sendJson(res, refused(403, "the Host is not this server's"));
+  const url = new URL(req.url ?? "/", `http://${HOST}:${port}`);
+  if (req.method === "GET") {
+    const asset = assets.get(url.pathname);
+    if (asset) {
+      res.writeHead(200, { "Content-Type": asset.type, "Cache-Control": "no-store" });
+      res.end(asset.body);
+      return;
+    }
+    return sendJson(res, read(root, url) ?? refused(404, "not found"));
+  }
+  if (req.method !== "POST") return sendJson(res, refused(404, "not found"));
+  if (!own.map((h) => `http://${h}`).includes(req.headers.origin ?? "")) return sendJson(res, refused(403, "the Origin is not this page's"));
+  const type = (req.headers["content-type"] ?? "").split(";")[0]!.trim().toLowerCase();
+  if (type !== "application/json") return sendJson(res, refused(415, "a write needs Content-Type: application/json"));
+  const action = url.pathname.startsWith("/api/control/") ? url.pathname.slice("/api/control/".length) : null;
+  if (action === null || !["settings", "stop", "reload", "start", "resume"].includes(action)) return sendJson(res, refused(404, "not found"));
+  const body = jsonObject(await bodyText(req));
+  if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
+  sendJson(res, control(root, action, body, launch) ?? refused(404, "not found"));
+}
+
+/**
+ * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
+ * `o.launch` stands in for `launchRunner` in tests. Resolves once it listens, with the port it took.
+ */
+export async function createRunnerUi(o: { root: string; port: number; launch?: typeof launchRunner }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
+  const assets = await loadAssets();
+  const launch = o.launch ?? launchRunner;
+  let port = o.port;
+  const server = createServer((req, res) => {
+    handle(req, res, o.root, port, assets, launch).catch((e: unknown) => {
+      if (res.headersSent) res.end();
+      else sendJson(res, refused(500, (e as Error).message ?? String(e)));
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(o.port, HOST, () => resolve());
+  });
+  port = (server.address() as AddressInfo).port;
+  const close = (): Promise<void> => new Promise((resolve, reject) => {
+    server.closeAllConnections();
+    server.close((e) => (e ? reject(e) : resolve()));
+  });
+  return { server, port, close };
+}
+
+/** The port `--port N` names, the default without it, or a message for a bad one. */
+function parsePort(args: string[]): number | string {
+  const i = args.indexOf("--port");
+  const unknown = args.filter((a, j) => a !== "--port" && j !== i + 1);
+  if (unknown.length) return `runner-ui: unknown argument ${unknown[0]}\nusage: npm run runner-ui [-- --port N]`;
+  if (i < 0) return DEFAULT_PORT;
+  const port = Number(args[i + 1]);
+  return Number.isInteger(port) && port > 0 && port < 65536 ? port : `runner-ui: --port needs a port number, 1 to 65535\nusage: npm run runner-ui [-- --port N]`;
+}
+
+async function main(): Promise<void> {
+  const port = parsePort(process.argv.slice(2));
+  if (typeof port === "string") {
+    console.error(port);
+    process.exit(2);
+  }
+  const ui = await createRunnerUi({ root: REPO_ROOT, port }).catch((e: unknown) => {
+    console.error(`runner-ui: cannot listen on ${HOST}:${port}: ${(e as Error).message}`);
+    process.exit(1);
+  });
+  console.log(`runner-ui: http://${HOST}:${ui.port}/`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { denial, SETTINGS_REASON, REASON, runsQueue } from "./deny-run-queue.mjs";
+import { CONTROL_REASON, denial, SETTINGS_REASON, REASON, runsQueue, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env.HOOK_FIRE_LOG = devNull;
@@ -88,5 +88,79 @@ describe("deny-run-queue", () => {
     assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), SETTINGS_REASON);
     assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/run-queue-settings.ts" } }), null);
     assert.equal(denial({ tool_input: { command: "npm run run-queue -- --stop after-phase" } }), REASON);
+  });
+
+  it("denies starting the UI, through any runner, and lets its test and a mention through", () => {
+    for (const command of [
+      "npm run runner-ui",
+      "npm run -s runner-ui -- --port 4780",
+      "nohup npm run runner-ui > tmp/logs/ui.log 2>&1 &",
+      "npx --no-install tsx scripts/runner-ui.ts",
+      "tsx scripts/runner-ui.ts",
+      "node --import tsx scripts/runner-ui.ts",
+      "node scripts/runner-ui.mjs",
+      "scripts/runner-ui.js",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), UI_REASON, command);
+    }
+    for (const command of [
+      "npm test -- scripts/runner-ui.test.ts",
+      "grep -n runner-ui package.json",
+      "sed -n 1,20p scripts/runner-ui.ts",
+      "npm run runner-ui-report",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
+  it("denies a request to the UI's write routes, whatever sends it, and lets reads through", () => {
+    for (const command of [
+      "curl -X POST http://127.0.0.1:4780/api/control/stop",
+      "curl -s -H 'Content-Type: application/json' -d '{}' localhost:4780/api/control/reload",
+      "wget --post-data='{}' http://localhost/api/control/resume",
+      `node -e "fetch('http://localhost:4780/api/control/start', { method: 'POST' })"`,
+      "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9/api/control/settings')\"",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), CONTROL_REASON, command);
+    }
+    for (const command of [
+      "curl http://127.0.0.1:4780/api/status",
+      "curl -s 'http://localhost:4780/api/log?name=runner.log&from=0'",
+      "grep -n api/control scripts/runner-ui.ts",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
+  it("reads no heredoc body and no quoted text as a command", () => {
+    for (const command of [
+      "cat > notes.md <<'EOF'\nThe runner is `scripts/run-queue.ts`; start it with `npm run run-queue`.\nEOF\nnpm run -s brief",
+      'cat > notes.md <<"EOF"\n$(npm run runner-ui)\nEOF',
+      "cat > notes.md <<EOF\n`scripts/run-queue.ts`\nEOF",
+      "cat <<-EOF > notes.md\n\t`tsx scripts/run-queue.ts`\n\tEOF\necho done",
+      'git commit -m "hook: keep `scripts/run-queue.ts` out of a commit message"',
+      "git commit -m 'npm run run-queue; npm run runner-ui'",
+      'grep -n "a\\|run-queue.ts" file',
+      "grep -n a\\|run-queue.ts file",
+      "cat <<'EOF' | wc -l\nwrite tmp/state/queues/runner.settings.json > x\nEOF",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+    for (const command of [
+      "cat > notes.md <<'EOF'\n`scripts/run-queue.ts`\nEOF\nnpm run run-queue",
+      "echo $(npm run run-queue)",
+      "echo `tsx scripts/run-queue.ts`",
+      'npm run "run-queue"',
+      "node 'scripts/run-queue.ts'",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), REASON, command);
+    }
+    const file = "tmp/state/queues/runner.settings.json";
+    for (const command of [
+      `cat > ${file} <<'EOF'\n{"stop": "now"}\nEOF`,
+      `node -e "require('fs').writeFileSync('${file}', '{}')"`,
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), SETTINGS_REASON, command);
+    }
   });
 });
