@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P1 The fields and the matcher. Both units are merged, the generators are run and the plan is consolidated. P2 is next.
-- Commits: fed1d9fe 7743c3a2 2f47f565 622939e9 (generate:word) 05f32e5e (grammar-rows render) 56bb827e (test fix) 71006d5e (plan)
-- Decided by agent: none logged. Open decisions 1 and 5 are autonomous and were carried out as recommended. `--rulings`: 9 ruling(s), 9 unreviewed (0 load-bearing, 0 flagged, 0 tentative; 9 no-reading); 0 problem(s). All 9 predate this phase.
-- Checks: `verify: PASS, 0 new, 1 resolved` (the baseline's "English helper in the browser" test failure is resolved). `engine-diff --diff --save` 0 differences. `grammar-rows --check`/`--lint` 0. Round-trip ratchet holds. The plan has no recall check.
-- Units: 2 (F1 took two workers: the first stopped at its call cap after item 1).
-- Notes for P2: `numeric.body.magnitude` (an allowed row) and `numeric.reserved.onesBand` both have `zrawamoxolamal` as a reject. This is written into C1's block. After the merge, `enforce-rows.test.ts` failed, because F1 put `exponent` in `BODY_FIELDS`; the conductor fixed it.
-- Inefficient: the F1 continuation's first `engine-diff --save --reuse` ran on the unit's own commit, which `--diff` refused, so it had to detach and save again. The conductor commits a unit's finished items before a continuation, so that commit moves the worktree off the fork commit that `--diff` expects.
