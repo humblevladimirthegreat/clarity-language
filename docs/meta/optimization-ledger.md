@@ -134,6 +134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, no rows unit: the plan's one unit, W, edits three files under `scripts/`
   - harness-diff-wait 2026-12-07: not exercised, the run's one unit (W1) is a tooling unit, not a rows unit
   - split-survey-units 2026-12-07: not exercised, no rows unit (2 units, one on `scripts/brief.ts` and one on two procedure pages)
+  - ending-grades-principle 2026-12-07: not exercised, neither phase had a rows unit (the 8 units were one parser unit, six page units and the style tail), and no brief summary line carried a `probe` warning
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -277,6 +278,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, conductor transcript absent, so Bash timeouts were not counted; the conductor's process ended 10 s after its consolidate commit (18:49:11 to 18:49:21)
   - harness-diff-wait 2026-12-07: not exercised, conductor transcript absent, so Bash timeouts were not counted; the conductor's process ended 10 s after its last commit (22:13:46 to 22:13:56), and the one hang the report names is W1's test run
   - split-survey-units 2026-12-07: not exercised, no conductor Bash call ran to its timeout (the longest, the full verify, took 127 s of a 600 s timeout), the one background task (the baseline) had ended before the units launched, and the conductor's process exited 0.3 s after its transcript's last entry
+  - ending-grades-principle 2026-12-07: not exercised, no Bash call of either conductor ran to its timeout (the longest were the `engine-diff` save, 387 s, and `unit-worktree add`, 272 s), and the two processes ended 0.6 s and 0.9 s after their last entry
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -354,6 +356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, the phase report names 1 unit and no continuation, and the plan's digest forbids W to run `engine-diff`
   - harness-diff-wait 2026-12-07: not exercised, the phase report names 1 unit and no continuation, and the plan's digest forbids W1 to run `engine-diff` on the corpus
   - split-survey-units 2026-12-07: not exercised, no continuation and no unit that runs `engine-diff`
+  - ending-grades-principle 2026-12-07: not exercised, no unit had a continuation; E1, the one unit that ran `engine-diff`, ran `--diff` once as a first worker
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -371,6 +374,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, the plan names no move target and no anchor table, and the phase report's *Inefficient* is *none*
   - harness-diff-wait 2026-12-07: not exercised, the plan names no move target and no anchor table, and neither *Inefficient* line is a corrected target
   - split-survey-units 2026-12-07: not exercised, neither unit (29 and 14 tool calls) corrected a move target or an anchor; the planner fixed three line numbers and two example paths that `plan-check` named, in 2 calls before its commit
+  - ending-grades-principle 2026-12-07: not exercised, no unit corrected a move target or an anchor; the phase 2 conductor spent 3 calls (26 to 28) after the merge retargeting one link to `consonants.md#ending-exceptions`, under the trigger's 5
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -387,6 +391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, planner transcript absent; planning took 2.6 minutes, its commit holds only the 84-line plan, and the plan gives no count from a trial
   - harness-diff-wait 2026-12-07: not exercised, planner transcript absent; planning took 3.0 minutes, its commit holds only the 60-line plan, and the plan gives no count from a trial
   - split-survey-units 2026-12-07: not exercised, the planner (22 calls) made no trial in the worktree, and no check went on a count from one
+  - ending-grades-principle 2026-12-07: not exercised, the planner wrote only the plan and its state file in 43 calls and applied nothing under `src/`, `data/` or `docs/grammar/`
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -402,6 +407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, not measurable: W's transcript is absent, so refused Edits were not counted
   - harness-diff-wait 2026-12-07: not exercised, not measurable: W1's transcript is absent, so refused Edits were not counted
   - split-survey-units 2026-12-07: helped, 0 of 2 workers had an Edit refused, in 10 Edit calls (5 each): both read the ranges they edited with the Read tool, not `sed -n`. C1 changed `scripts/brief.ts` twice with a python script and made no Edit on it afterwards, so the read-again-after-a-Bash-edit half did not come up. No Read went on a file the worker did not change.
+  - ending-grades-principle 2026-12-07: helped, 0 refused Edits in 8 workers, against 11 in 5 of 13 in the run that raised it; W1 ran `sed -i` on want-and-decide.md (call 5), read one line of it with Read in the next response (call 7), and its 6 Edits went through
 
 ### OPT-020 Workers check a judged page's absolutes before the scoped verify
 
