@@ -161,6 +161,23 @@ describe("runner-ui server", () => {
     assert.equal(kept.ceiling, 80);
   });
 
+  it("writes skipRetro with the run keys, keeps it when the body leaves it out, and refuses a non-boolean", async () => {
+    const read = () => {
+      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      assert.ok(typeof written !== "string");
+      return written;
+    };
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: null, skipRetro: true }))).status, 200);
+    assert.equal(read().skipRetro, true);
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null }))).status, 200);
+    assert.equal(read().skipRetro, true);
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null, skipRetro: false }))).status, 200);
+    assert.equal(read().skipRetro, false);
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null, skipRetro: "yes" }));
+    assert.equal(bad.status, 409);
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "skipRetro must be true or false" });
+  });
+
   it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
     // A new settings file needs a limit, so the run keys come first, as the page sends them.
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: null }))).status, 200);

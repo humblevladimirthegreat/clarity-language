@@ -222,15 +222,17 @@ export function writeSettings(root: string, settings: RunnerSettings): void {
 }
 
 /**
- * Sets the run keys `ceiling` and `plans` in the settings file, making the file (all defaults) when there is none.
- * The settings the file then holds, or the message naming why they are refused (nothing is written then).
+ * Sets the run keys `ceiling` and `plans`, and `skipRetro` when `keys` gives it, in the settings file, making the file
+ * (all defaults) when there is none. The settings the file then holds, or the message naming why they are refused
+ * (nothing is written then).
  */
-export function setRunKeys(root: string, keys: { ceiling: number | null; plans: number | null }): RunnerSettings | string {
+export function setRunKeys(root: string, keys: { ceiling: number | null; plans: number | null; skipRetro?: boolean }): RunnerSettings | string {
   const file = settingsPath(root);
   const existing = readSettings(file);
   if (typeof existing === "string") return existing;
   const base: RunnerSettings = existing ?? { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
-  const checked = parseSettings(formatSettings({ ...base, ceiling: keys.ceiling, plans: keys.plans }));
+  const skipRetro = keys.skipRetro ?? base.skipRetro;
+  const checked = parseSettings(formatSettings({ ...base, ceiling: keys.ceiling, plans: keys.plans, skipRetro }));
   if (typeof checked === "string") return checked;
   writeAtomic(file, formatSettings(checked));
   return checked;

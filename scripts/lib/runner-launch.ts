@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 import { join, relative } from "node:path";
 import { loadBacklog, readStoryState } from "./backlog.ts";
+import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { launchRefusal, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 
 /** Set in the environment of the runner's child; a launch from the UI is a fresh launcher, so it is not passed on. */
@@ -16,8 +17,9 @@ function hasStoppedStory(root: string): boolean {
 
 /**
  * Starts the runner under `root` (with `--resume` when `o.resume`), detached, after the checks `npm run run-queue`
- * makes with no flags: the run keys come from the settings file. A refusal returns the runner's message and starts
- * nothing; so does a Resume when no open story has a stop. `o.spawn` stands in for `node:child_process`'s in tests.
+ * makes with no flags: the run keys come from the settings file. A Start passes `--skip-retro` when the file sets
+ * `skipRetro`, which a launch without `--resume` would otherwise clear. A refusal returns the runner's message and
+ * starts nothing; so does a Resume when no open story has a stop. `o.spawn` stands in for `node:child_process`'s in tests.
  */
 export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof spawn }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
@@ -26,7 +28,9 @@ export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof 
   const env = { ...process.env };
   delete env[QUEUE_CHILD_ENV];
   delete env[QUEUE_RELOAD_ENV];
-  const args = ["scripts/run-queue.ts", ...(o.resume ? ["--resume"] : [])];
+  const settings = readSettings(settingsPath(root));
+  const skipRetro = !o.resume && typeof settings === "object" && settings !== null && settings.skipRetro;
+  const args = ["scripts/run-queue.ts", ...(o.resume ? ["--resume"] : []), ...(skipRetro ? ["--skip-retro"] : [])];
   const child = (o.spawn ?? spawn)(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, detached: true, stdio: "ignore", env });
   child.unref();
   const verb = o.resume ? "resumed" : "started";

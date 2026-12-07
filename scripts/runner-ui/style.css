@@ -193,19 +193,16 @@ ul {
   padding-left: 1.25rem;
 }
 
-/* The status panel's cloud list: one entry per story, its session link wrapping anywhere. */
-.cloud-entry {
-  margin-bottom: 0.35rem;
+/* A cloud story's card: a slot card with its label in the accent colour and its session link wrapping anywhere. */
+.slot.cloud .slot-label {
+  color: var(--accent);
+  font-weight: 600;
 }
 
-.cloud-entry .session-link {
+.slot.cloud .session-link {
   font-family: var(--mono);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
-}
-
-.cloud-facts {
-  font-size: 0.9rem;
 }
 
 table {

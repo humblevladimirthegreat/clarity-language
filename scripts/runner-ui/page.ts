@@ -50,7 +50,6 @@ type RunnerStatus = {
   settingsError: string | null;
   merged: string[];
   parallel: number;
-  workers: string;
   stops: ({ id: string } & Stop)[];
   canResume: boolean;
   cloud: CloudView[];
@@ -212,34 +211,27 @@ async function post(path: string, body: unknown): Promise<Answer> {
 const statusBox = byId<HTMLDivElement>("status");
 let lastStatus: RunnerStatus | null = null;
 
+/**
+ * The status panel: the runner's own rows, the cards (local slots, then each story in the cloud), then what this run
+ * merged and stopped. The settings show in the controls, not here; only a settings file the parser refuses shows.
+ */
 function renderStatus(status: RunnerStatus): void {
-  const settings: Child[] = [];
-  if (status.settings === null) settings.push(el("span", "muted", "no settings file"));
-  else {
-    const entries = Object.entries(status.settings);
-    if (entries.length === 0) settings.push(el("span", "muted", "empty"));
-    for (const [key, value] of entries) settings.push(el("div", undefined, `${key}: ${JSON.stringify(value)}`));
-  }
-  if (status.settingsError !== null) settings.push(el("div", "error", status.settingsError));
-
   const rows: [string, Child | Child[]][] = [
     ["runner", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
+    ["load", loadEntry(status.load)],
   ];
+  if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
   const head = fields(rows);
+  const cards = slotCards(status);
+  for (const record of status.cloud) cards.append(cloudCard(record));
   const after: [string, Child | Child[]][] = [];
-  after.push(["workers", status.workers]);
-  after.push(["load", loadEntry(status.load)]);
-  after.push(["settings", settings]);
   after.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
   const stops = el("ul");
   for (const stop of status.stops) stops.append(el("li", undefined, `${stop.id}: `, el("span", "warn", stopText(stop))));
   after.push(["stops", status.stops.length === 0 ? el("span", "muted", "none") : stops]);
-  const cloud = el("ul", "cloud-list");
-  for (const record of status.cloud) cloud.append(cloudEntry(record));
-  after.push(["cloud", status.cloud.length === 0 ? el("span", "muted", "none") : cloud]);
-  statusBox.replaceChildren(head, slotCards(status), fields(after));
+  statusBox.replaceChildren(head, cards, fields(after));
 }
 
 /** The machine load row: the last sample's time and line, marked when a signal tripped; muted with no sample. */
@@ -260,22 +252,41 @@ function sessionLink(url: string): HTMLAnchorElement | HTMLSpanElement {
   return link;
 }
 
-/** One story in the cloud: its session, when it was fired, its branch's status and phase, any stop, and its watcher. */
-function cloudEntry(record: CloudView): HTMLLIElement {
+/**
+ * What a cloud story is doing, from its stop and its branch's status as the watcher last read it: a word and the badge
+ * tone it shows in, as `slotStep` gives a local one.
+ */
+function cloudStep(record: CloudView): [string, string | undefined] {
+  if ((record.stop ?? record.seen?.stop ?? null) !== null) return ["stopped", "warn"];
+  if (!record.seen) return ["starting", undefined];
+  switch (record.seen.status) {
+    case "running":
+      return ["running", "ok"];
+    case "merging":
+      return ["merging", "ok"];
+    default:
+      return [record.seen.status, undefined];
+  }
+}
+
+/**
+ * A card for one story in the cloud, shaped like a slot's card and labelled `cloud`: its id and what it is doing, then
+ * its branch's status and phase, any stop, its session, when it was fired, and its watcher.
+ */
+function cloudCard(record: CloudView): HTMLElement {
+  const [step, tone] = cloudStep(record);
   const stop = record.stop ?? record.seen?.stop ?? null;
-  const branch = record.seen
-    ? `${record.seen.status}, phase ${record.seen.phase ?? "none yet"}`
-    : el("span", "muted", "branch not read yet");
-  return el(
-    "li",
-    "cloud-entry",
-    el("strong", undefined, record.id),
-    " ",
-    sessionLink(record.url),
-    el("div", "cloud-facts", el("span", "muted", `fired ${when(record.fired)} · `), branch),
-    stop !== null && el("div", "warn", `stop: ${stop}`),
-    el("div", undefined, record.watching ? el("span", "running", "watched") : el("span", "warn", "not watched")),
-  );
+  const rows: [string, Child | Child[]][] = [
+    ["status", record.seen?.status ?? el("span", "muted", "branch not read yet")],
+    ["phase", record.seen ? phaseText(record.seen.phase, false) : el("span", "muted", "none yet")],
+  ];
+  if (stop !== null) rows.push(["stop", el("span", "warn", stop)]);
+  rows.push(["session", sessionLink(record.url)]);
+  rows.push(["fired", when(record.fired)]);
+  rows.push(["watcher", record.watching ? el("span", "running", "watching") : el("span", "warn", "not watching")]);
+  const card = el("div", `slot cloud${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
+  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id), badge(step, tone)), fields(rows));
+  return card;
 }
 
 /** The badge word for each step after a story's phases, which its file calls `merging` throughout. */
@@ -800,6 +811,7 @@ const form = byId<HTMLFormElement>("settings-form");
 const ceilingInput = byId<HTMLInputElement>("ceiling");
 const plansInput = byId<HTMLInputElement>("plans");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
+const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
 let formDirty = false;
@@ -815,6 +827,7 @@ function renderControls(status: RunnerStatus): void {
     ceilingInput.value = runKey(status.settings?.ceiling);
     plansInput.value = runKey(status.settings?.plans);
     parallelSelect.value = String(status.settings?.parallel ?? 1);
+    skipRetroInput.checked = status.settings?.skipRetro === true;
   }
 }
 
@@ -823,11 +836,12 @@ function numberOrNull(input: HTMLInputElement): number | null {
   return text === "" ? null : Number(text);
 }
 
-for (const input of [ceilingInput, plansInput, parallelSelect]) input.addEventListener("input", () => (formDirty = true));
+for (const input of [ceilingInput, plansInput, parallelSelect, skipRetroInput]) input.addEventListener("input", () => (formDirty = true));
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  void post("settings", { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput), parallel: Number(parallelSelect.value) }).then((answer) => {
+  const body = { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput), skipRetro: skipRetroInput.checked, parallel: Number(parallelSelect.value) };
+  void post("settings", body).then((answer) => {
     if (answer.ok) formDirty = false;
   });
 });

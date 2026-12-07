@@ -81,6 +81,13 @@ describe("launchRunner", () => {
     assert.equal(stub.unrefs(), 1);
   });
 
+  it("passes --skip-retro on a start when the settings file sets skipRetro", () => {
+    setRunKeys(root, { ceiling: null, plans: 2, skipRetro: true });
+    const stub = stubSpawn();
+    assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
+    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro"]);
+  });
+
   it("resumes with --resume when an open story has a stop", () => {
     setRunKeys(root, { ceiling: null, plans: 2 });
     addStory(root, "stopped-one", "running");
