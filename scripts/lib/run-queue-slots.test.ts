@@ -86,13 +86,14 @@ describe("run-queue-slots", () => {
 
   it("reads the merge-safe paths from .gitattributes", () => {
     const attributes = ["# a comment", "docs/backlog/follow-ups.md merge=union", "/src/x-*.tsv merge=union", "times.tsv merge=union", "*.png binary", ""].join("\n");
-    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv"]);
-    assert.deepEqual(MERGE_SAFE_PATHS, ["AGENTS.md"]);
+    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv"]);
+    assert.deepEqual(MERGE_SAFE_PATHS, ["AGENTS.md", "scripts/lib/test-doc-reads.json"]);
   });
 
   it("leaves merge-safe files out of an overlap, but not a folder that holds them", () => {
     const safe = mergeSafePatterns("docs/backlog/follow-ups.md merge=union\ntimes.tsv merge=union\n");
-    assert.deepEqual(overlapPaths(["AGENTS.md", "docs/backlog/follow-ups.md", "a/times.tsv"], ["AGENTS.md", "docs/backlog/follow-ups.md", "a/times.tsv"], safe), []);
+    const all = ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "a/times.tsv"];
+    assert.deepEqual(overlapPaths(all, all, safe), []);
     assert.deepEqual(overlapPaths(["AGENTS.md", "scripts/a.ts"], ["AGENTS.md", "scripts/a.ts"], safe), ["scripts/a.ts"]);
     assert.deepEqual(overlapPaths(["docs/backlog/"], ["docs/backlog/"], safe), ["docs/backlog/"]);
     assert.deepEqual(overlapPaths(["AGENTS.md"], ["AGENTS.md"]), ["AGENTS.md"]);

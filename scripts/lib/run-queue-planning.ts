@@ -150,17 +150,28 @@ function holdOnFootprint(tr: QueueRun, story: StoryRun, cwd: string, result: Pla
   if (!others.length) return;
   if (result.overlaps) {
     const paths = result.paths ?? [];
-    return hold(tr, story, firstOverlap(tr, story, paths)?.by ?? others[0]!.id, paths, "overlaps");
+    hold(tr, story, firstOverlap(tr, story, paths)?.by ?? others[0]!.id, paths, "overlaps");
+    return;
   }
   const found = firstOverlap(tr, story, footprint(planText(cwd, story.id) ?? ""));
   if (found) hold(tr, story, found.by, found.paths, "footprint");
 }
 
-/** Holds `story` for story `by`, on `paths`, and saves it. */
-export function hold(tr: QueueRun, story: StoryRun, by: string, paths: string[], why: NonNullable<StoryRun["held"]>["why"]): void {
+/**
+ * Holds `story` for story `by`, on `paths`, and saves it; returns whether it did. A hold that would close a loop
+ * (`QueueRun.holdLoop`: `by` waits, directly or through others, for `story`) is refused and logged, and the story goes
+ * on: the merge lock merges the stories one at a time, and the later rebase, with the run merger, takes the other in.
+ */
+export function hold(tr: QueueRun, story: StoryRun, by: string, paths: string[], why: NonNullable<StoryRun["held"]>["why"]): boolean {
+  const loop = tr.holdLoop(story.id, by);
+  if (loop) {
+    tr.deps.log(`run-queue: ${story.id} not held for ${by}: ${[...loop, story.id].join(" waits for ")}, so a hold would wait forever; the merges take turns and a rebase settles ${paths.join(", ") || "the overlap"}`);
+    return false;
+  }
   story.held = { by, paths, why, at: tr.deps.now().toISOString().slice(0, 10) };
   tr.save(story);
   if (why !== "drift") tr.deps.log(`run-queue: ${story.id} held for ${by}: ${paths.join(", ") || "the planner named no path"}`);
+  return true;
 }
 
 /**
@@ -178,8 +189,8 @@ export async function awaitHold(tr: QueueRun, story: StoryRun, next: string): Pr
   const passed = new Set<string>();
   for (let held: StoryRun["held"] = story.held; held; held = story.held) {
     const by = held.by;
-    // Holds point only to stories taken up earlier, so two stories held for each other were taken up together (both
-    // on --resume) and would wait forever: the one that gets here goes on.
+    // `hold` refuses a hold that closes a loop, so two stories held for each other come only from state files written
+    // otherwise (by hand, or before that check); they would wait forever: the one that gets here goes on.
     if (!passed.has(by) && tr.waitsFor(story, by)) await tr.yieldSlot(story, by, next);
     passed.add(by);
     await tr.checkStop(story, next);

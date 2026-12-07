@@ -112,9 +112,10 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
 /**
  * The drift check (`queues.md#drift`), after a phase while another story is under way, in a slot or held off one:
  * the files this story's run branch changed since `main`, compared as footprints are with each other story's. A new
- * overlap holds the story of the pair first taken up later, which gives up its slot at its next phase boundary
- * (`awaitHold`) until the other merges. A story already held for a third one stays held for it: its next phase, once
- * that one merges, runs the check again.
+ * overlap holds one story of the pair, which gives up its slot at its next phase boundary (`awaitHold`) until the other
+ * merges: the one still with phases to run when the other's are done (`phasesDone`), else the one first taken up later.
+ * Two stories whose phases are both done hold neither: the merge lock merges them one at a time. A story already held
+ * for a third one stays held for it: its next phase, once that one merges, runs the check again.
  */
 function driftCheck(tr: QueueRun, story: StoryRun): void {
   const slot = tr.busy.find((s) => s.story.id === story.id);
@@ -124,19 +125,44 @@ function driftCheck(tr: QueueRun, story: StoryRun): void {
     return r.ok ? r.out.split("\n").map((f) => f.trim()).filter(Boolean) : [];
   };
   const mine = { story, seq: slot.seq };
+  const mineDone = phasesDone(tr, story);
+  if (mineDone) liftDriftHold(tr, story);
   let own: string[] | null = null;
   for (const other of tr.underWay()) {
     if (other.story.id === story.id) continue;
+    const otherDone = phasesDone(tr, other.story);
+    if (mineDone && otherDone) continue;
     own ??= changed(story.id);
     const paths = overlapPaths(own, changed(other.story.id), mergeSafe(tr));
-    const [first, later] = other.seq < mine.seq ? [other, mine] : [mine, other];
+    const [first, later] = mineDone !== otherDone ? (mineDone ? [mine, other] : [other, mine]) : other.seq < mine.seq ? [other, mine] : [mine, other];
     const held = later.story.held;
     if (held && held.by !== first.story.id) continue;
     const known = held ? held.paths : [];
     if (!paths.some((p) => !known.includes(p))) continue;
-    hold(tr, later.story, first.story.id, [...new Set([...known, ...paths])].sort(), "drift");
+    if (!hold(tr, later.story, first.story.id, [...new Set([...known, ...paths])].sort(), "drift")) continue;
     tr.deps.log(`run-queue: drift: ${story.id} and ${other.story.id} both change ${paths.join(", ")}; ${later.story.id} waits for ${first.story.id}`);
   }
+}
+
+/**
+ * Whether story `s` has run all its phases: it is `merging`, or `running` with its plan gone from its run worktree (the
+ * last phase's consolidation deletes it). Such a story only merges, so the drift check never holds it.
+ */
+function phasesDone(tr: QueueRun, s: StoryRun): boolean {
+  if (s.spec.status === "merging") return true;
+  return s.spec.status === "running" && planText(tr.deps.worktree(s.id), s.id) === null;
+}
+
+/**
+ * Lifts a drift hold from `story`, whose phases are done: a drift hold recorded while its last phase ran would keep it
+ * from merging, though merging first costs the other story only a rebase, with the run merger on a conflict.
+ */
+function liftDriftHold(tr: QueueRun, story: StoryRun): void {
+  if (story.held?.why !== "drift") return;
+  const by = story.held.by;
+  delete story.held;
+  tr.save(story);
+  tr.deps.log(`run-queue: ${story.id} no longer held for ${by}: its phases are done, so it does not wait to merge`);
 }
 
 /** Adds `name` to the phases `story` has finished, once. */
@@ -199,7 +225,7 @@ function plansLimitNote(tr: QueueRun, story: StoryRun): string {
  */
 export async function mergePrep(tr: QueueRun, story: StoryRun): Promise<void> {
   const cwd = tr.deps.worktree(story.id);
-  // A story the drift check held after its last phase waits for the merge of the story it is held for; the rebase below takes it in.
+  liftDriftHold(tr, story);
   await awaitHold(tr, story, "the merge");
   // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
   if (story.spec.kind === REFILL_KIND) await audit(tr, story, cwd);

@@ -27,10 +27,12 @@ export const HUB_PATHS: readonly string[] = [
 // ── Merge-safe paths ──
 
 /**
- * Hand-written files two runs may both change without a hold (`queues.md#merge-safe-paths`): each run adds or
- * edits its own rows, git merges rows that are not adjacent, and the run merger keeps both sides of adjacent ones.
+ * Files besides the `merge=union` ones that two runs may both change without a hold (`queues.md#merge-safe-paths`):
+ * `AGENTS.md`, hand-written, whose rows each run adds or edits, git merging rows that are not adjacent and the run
+ * merger keeping both sides of adjacent ones; and `scripts/lib/test-doc-reads.json`, a record a tool writes, of which
+ * the run merger takes `main`'s side and then rewrites the branch's own entries (`conducting.md#rebasing-onto-main`).
  */
-export const MERGE_SAFE_PATHS: readonly string[] = ["AGENTS.md"];
+export const MERGE_SAFE_PATHS: readonly string[] = ["AGENTS.md", "scripts/lib/test-doc-reads.json"];
 
 /**
  * The paths two runs may both change: `MERGE_SAFE_PATHS`, then each pattern that `.gitattributes` text `attributes`
@@ -163,7 +165,8 @@ export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly
 /**
  * Whether story `by`, which `holder` is held for, keeps `holder` waiting while `by` is not in a slot: it is open, past
  * `todo` or stopped, and not parked, so the runner carries it on before `holder` (`queues.md#footprints`). A story held
- * for `holder` in turn does not: two stories held for each other (taken up together on `--resume`) would wait forever.
+ * for `holder` in turn does not: two stories held for each other (a state file written by hand, or before `hold`
+ * refused loops) would wait forever.
  */
 export function underWayOutside(by: Story | undefined, state: StoryState, holder: string): boolean {
   if (!by || by.status === "done" || state.stop?.parked) return false;

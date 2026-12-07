@@ -180,8 +180,9 @@ class Halted extends Error {}
 class Held extends Error {}
 
 /**
- * A story under way in a slot: its run; `seq`, the order it was first taken up in this process (`QueueRun.seqOf`),
- * which a held story keeps when it comes back; and its `advance` settling to whether it merged or the error that ended it.
+ * A story under way in a slot: its run; `seq`, the order it was first taken up (`QueueRun.seqOf`, from its state file's
+ * `takenUp`), which a held story keeps when it comes back and a reload keeps too; and its `advance` settling to whether it
+ * merged or the error that ended it.
  */
 export type Slot = { story: StoryRun; seq: number; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
 
@@ -245,8 +246,10 @@ export class QueueRun {
   readonly reloadSlots = new Set<string>();
   /** The stories under way, one per slot, in the order they were first taken up (`seq`). */
   readonly busy: Slot[] = [];
-  /** The order each story was first taken up in this process, by id (`seqOf`); a held story keeps its place. */
+  /** The order each story was first taken up, by id (`seqOf`): its `takenUp` in milliseconds; a held story keeps its place. */
   readonly seqs = new Map<string, number>();
+  /** The latest `takenUp` known, in milliseconds, so a new one comes after it (`nextTakenUp`); null until first needed. */
+  private lastTakenUp: number | null = null;
   /** True once a stop in one slot ends the run: every other slot ends at its next boundary with no stop recorded. */
   stopping = false;
   /** The last line `logHold` wrote, so a hold is logged once; cleared once a free slot may take a story again. */
@@ -568,7 +571,7 @@ export class QueueRun {
    * keeps its first `seq`, so the slots stay in the order their stories were first taken up.
    */
   start(story: StoryRun, resumed: boolean, unblocked: boolean): void {
-    const slot: Slot = { story, seq: this.seqOf(story.id), done: undefined as unknown as Slot["done"] };
+    const slot: Slot = { story, seq: this.seqOf(story.id, story), done: undefined as unknown as Slot["done"] };
     // In the list before any of its code runs, so its own first steps see it under way.
     const at = this.busy.findIndex((s) => s.seq > slot.seq);
     this.busy.splice(at < 0 ? this.busy.length : at, 0, slot);
@@ -735,11 +738,59 @@ export class QueueRun {
 
   // ── Held stories ──
 
-  /** The order story `id` was first taken up in this process, given it now when it has none. */
-  seqOf(id: string): number {
-    let seq = this.seqs.get(id);
-    if (seq === undefined) this.seqs.set(id, (seq = this.seqs.size));
+  /**
+   * The order story `id` was first taken up: its state file's `takenUp`, in milliseconds, kept across a reload and
+   * `--resume`. A story with none is given one now and saved, through `story` when the caller holds its run, so a
+   * later save of that run keeps it.
+   */
+  seqOf(id: string, story?: StoryRun): number {
+    const known = this.seqs.get(id);
+    if (known !== undefined) return known;
+    const run = story ?? this.busy.find((s) => s.story.id === id)?.story;
+    const state = run ?? readStoryState(this.deps.root, id);
+    let seq = state.takenUp === undefined ? NaN : Date.parse(state.takenUp);
+    if (Number.isNaN(seq)) {
+      seq = this.nextTakenUp();
+      const takenUp = new Date(seq).toISOString();
+      if (run) {
+        run.takenUp = takenUp;
+        this.save(run);
+      } else writeStoryState(this.deps.root, id, { ...state, takenUp });
+    } else if (this.lastTakenUp !== null) this.lastTakenUp = Math.max(this.lastTakenUp, seq);
+    this.seqs.set(id, seq);
     return seq;
+  }
+
+  /**
+   * A new `takenUp`, in milliseconds: now, or just after the latest any open story's state file holds, when that is
+   * later (two stories taken up in one millisecond, or a clock that stands still).
+   */
+  private nextTakenUp(): number {
+    if (this.lastTakenUp === null) {
+      const { root } = this.deps;
+      const open = loadBacklog(root).stories.filter((s) => s.status !== "done");
+      const stamps = open.map((s) => Date.parse(readStoryState(root, s.id).takenUp ?? "")).filter((n) => !Number.isNaN(n));
+      this.lastTakenUp = Math.max(-Infinity, ...stamps, ...this.seqs.values());
+    }
+    this.lastTakenUp = Math.max(this.deps.now().getTime(), this.lastTakenUp + 1);
+    return this.lastTakenUp;
+  }
+
+  /**
+   * Whether holding story `id` for story `by` would close a loop of holds: `by`, or a story it waits for in turn, is
+   * held for `id`. Returns the chain from `by` to the story held for `id`, or null. A loop would leave every story in it
+   * waiting forever, so `hold` refuses the hold that would close one (`queues.md#footprints`).
+   */
+  holdLoop(id: string, by: string): string[] | null {
+    const chain = [by];
+    for (let at = by; ; ) {
+      const next = (this.busy.find((s) => s.story.id === at)?.story ?? readStoryState(this.deps.root, at)).held?.by;
+      if (next === undefined) return null;
+      if (next === id) return chain;
+      if (chain.includes(next)) return null;
+      chain.push(next);
+      at = next;
+    }
   }
 
   /**

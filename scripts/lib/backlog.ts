@@ -86,6 +86,11 @@ export type StoryState = {
    * phase (`drift`); `at` is when it was held (an ISO date).
    */
   held?: { by: string; paths: string[]; why: "footprint" | "overlaps" | "drift"; at: string };
+  /**
+   * When the runner first took the story up (an ISO time, unique among the stories under way): the order of the
+   * stories under way, kept across a reload and `--resume`, so a hold points to a story taken up earlier.
+   */
+  takenUp?: string;
   /** The story's own runner log lines from a cloud run, the last 200, so the landing can show them. */
   cloudLog?: string[];
 };
