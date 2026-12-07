@@ -1,0 +1,27 @@
+{
+  "sessions": [
+    "7fc3195a-e14e-4f3f-8c2e-bce1db5b072f"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 1,
+      "shared": true
+    }
+  ],
+  "held": {
+    "by": "ageben-spec",
+    "paths": [
+      "src/interpret/"
+    ],
+    "why": "overlaps",
+    "at": "2026-12-07"
+  },
+  "phases": [
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "phase": "P1",
+  "rest": false
+}
