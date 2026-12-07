@@ -2,13 +2,16 @@ import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generat
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import type { MorphWord, NumberStem } from "./types.js";
-import type { WordShapeHit } from "./word-shape-rows.js";
+import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 
 export class WordParseError extends Error {
   readonly peggyError: PeggySyntaxError;
   /** The surface word that failed, when known. */
   readonly word: string | undefined;
-  /** The reservation row whose shape the word has, set where a parse lets the error through (parse-core.ts). */
+  /**
+   * The reservation row whose shape the word has (after-the-tables.md#words), set where `parseWord` throws; lexicon-miss
+   * rows are not laid here.
+   */
   shape?: WordShapeHit;
 
   constructor(peggyError: PeggySyntaxError, word?: string) {
@@ -53,7 +56,13 @@ export function parseWord(input: string): MorphWord {
     if (wordMemo.size >= WORD_MEMO_CAP) wordMemo.clear();
     wordMemo.set(key, parsed);
   }
-  if (parsed instanceof PeggySyntaxError) throw new WordParseError(parsed, surface);
+  if (parsed instanceof PeggySyntaxError) {
+    const error = new WordParseError(parsed, surface);
+    // The rows are not memoized here: a test's `withWordShapeRows` swaps them between calls.
+    const shape = wordShapeHit(surface);
+    if (shape) error.shape = shape;
+    throw error;
+  }
   return parsed;
 }
 
