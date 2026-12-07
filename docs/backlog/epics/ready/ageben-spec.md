@@ -161,7 +161,7 @@ The readings themselves stay inside `src/spec/` for the checks; the prompt and t
 | bar stance, numeric value | `bar` frame; number terms |
 | opaque spans, names, numerals | `literal`, named `thing`, and `number` terms |
 
-The IR never re-derives a reading, and `src/spec/` never walks the parse tree ([parse or reading](../../../meta/interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a [stop-and-alert](../../../meta/procedures/proposals.md#stop-and-alert) finding for the interpreter's classification table, so the fix reaches every tool at once.
+The IR never re-derives a reading, and `src/spec/` never walks the parse tree ([parse or reading](../../../meta/interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a [stop-and-alert](../../../meta/procedures/conducting.md#stop-and-alert) finding for the interpreter's classification table, so the fix reaches every tool at once.
 
 ### Checks
 

@@ -1,6 +1,6 @@
 # Follow-ups
 
-**Status:** READY, 2026-12-05.
+**Status:** READY, 2026-12-05; plan `meta-doc-stale-links.md` landed 2026-12-07.
 **Priority:** 1.5
 **Standing:** stories 5, back-off 7
 **Source:** `docs/backlog/follow-ups.md`
