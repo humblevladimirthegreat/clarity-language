@@ -119,4 +119,4 @@ Ten letters also start a [digit syllable](/numbers#counts); the table is under [
 | [No stress in spelling](/singability#word-shapes-that-are-easy-to-sing) | rhythm may stress a beat | A |
 | [Voiced preferred](/singability#word-shapes-that-are-easy-to-sing) | unvoiced is style only | A |
 | [Vowel pitch in song](/singability#one-note) | dropped: the melody owns the pitch | A |
-| [Legal clusters](/singability#word-shapes-that-are-easy-to-sing) | `gl-`; `bl-`, with a [syllabic `l`](/phonotactics#syllabic-l) before `r` / `w`; role letter + `r` (number) or + `w` (tag); `-lx` `-mx` `-nx` `-rx`; `-ln`; `-rl` `-rm` `-rth`; clusters in a [place-name root](/place-name-roots#place-name-roots) | A |
+| [Legal clusters](/singability#word-shapes-that-are-easy-to-sing) | `gl-`; `bl-`, with a [syllabic `l`](/phonotactics#syllabic-l) before `r` / `w`; role letter + `r` (number) or + `w` (tag); at the [word edges](/phonotactics#phonotactics), `-lx` `-mx` `-nx` `-rx`; `-ln`; `-rl` `-rm` `-rth`; `m` or `r` before `x` mid-word; clusters in a [place-name root](/place-name-roots#place-name-roots) | A |
