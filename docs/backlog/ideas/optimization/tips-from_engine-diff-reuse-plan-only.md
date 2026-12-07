@@ -21,14 +21,3 @@ The run took 13 minutes of work: planning 2.6 (one launch, plan check passed in 
 ## Open questions
 
 - **How should a retro measure a cloud run whose sessions ended before it started?** A cloud session's transcripts and `tmp/state/` die with its container, so a retro in a successor session can measure only time, as here. The options are: (a) the runner saves the measurements with the run state it already pushes at the end of each pass, such as the `token-report` summary of the step's session and its usage readings, under `docs/plans/run-state/<id>/`; (b) the runner starts no retro when no session of the run has a transcript on the machine, and logs why; (c) the retro prompt names the sessions with no transcript, so the retro measures time only and says so. (b) would have lost finding 1 above, which the run log alone showed. **Recommendation:** (a), with (c) until it exists; confidence **low**, since what to save and how large it may grow is a design choice, and all three touch the runner. With finding 1 fixed, a cloud run that never stops keeps one session, and the gap shows only after a lost session.
-
-## Ledger watch
-
-No transcript was read (see *Problem*), so each verdict rests on the plan, the phase report and the run log alone.
-
-- OPT-003: not exercised, no rows unit: the plan's one unit, W, edits three files under `scripts/`
-- OPT-011: not exercised, conductor transcript absent, so Bash timeouts were not counted; the conductor's process ended 10 s after its consolidate commit (18:49:11 to 18:49:21)
-- OPT-016: not exercised, the phase report names 1 unit and no continuation, and the plan's digest forbids W to run `engine-diff`
-- OPT-017: not exercised, the plan names no move target and no anchor table, and the phase report's *Inefficient* is *none*
-- OPT-018: not exercised, planner transcript absent; planning took 2.6 minutes, its commit holds only the 84-line plan, and the plan gives no count from a trial
-- OPT-019: not exercised, not measurable: W's transcript is absent, so refused Edits were not counted
