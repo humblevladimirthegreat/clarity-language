@@ -164,6 +164,11 @@ tr.shown td {
   background: var(--raised);
 }
 
+tr.live td:first-child {
+  box-shadow: inset 2px 0 0 var(--ok);
+  padding-left: 0.4rem;
+}
+
 .running {
   color: var(--ok);
   font-weight: 600;
@@ -260,6 +265,138 @@ input.priority {
 
 .group-label {
   color: var(--muted);
+}
+
+.buttons.tight {
+  margin: 0;
+  gap: 0.3rem;
+}
+
+/* The backlog's items: an epic is a card with an accent edge, a head that toggles it and a summary line; a lone
+   story is a plainer card. */
+#backlog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.item {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.item.epic {
+  border-left: 3px solid var(--accent);
+}
+
+.item.lone {
+  border-left: 3px solid var(--line);
+}
+
+.item.running-item {
+  border-left-color: var(--ok);
+}
+
+.item-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--raised);
+}
+
+.item.collapsed .item-head {
+  background: var(--card);
+}
+
+.item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.item-name {
+  font-weight: 600;
+  color: var(--strong);
+  overflow-wrap: anywhere;
+}
+
+.item-summary {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+}
+
+.item.epic .item-summary {
+  padding-left: 1.35rem;
+}
+
+.item-body {
+  padding: 0.25rem 0.6rem 0.4rem;
+}
+
+.item-body tr:last-child td {
+  border-bottom: 0;
+}
+
+.item-empty {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+}
+
+/* The epic's toggle: its chevron and name, a button without a button's chrome. */
+button.toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+button.toggle:hover .item-name {
+  color: var(--accent);
+}
+
+.chevron {
+  display: inline-block;
+  width: 0.95rem;
+  color: var(--muted);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.badge {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.badge.kind-epic {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.badge.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.badge.ok {
+  color: var(--ok);
+  border-color: var(--ok);
 }
 
 .answer {

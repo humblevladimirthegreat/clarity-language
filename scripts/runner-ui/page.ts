@@ -212,12 +212,21 @@ function renderStatus(status: RunnerStatus): void {
   statusBox.replaceChildren(fields(rows));
 }
 
+/** What the backlog shows of the story under way: its id, status and phase, or null when the runner is not running. */
+function runningKey(status: RunnerStatus | null): string | null {
+  const story = status?.running ? status.story : null;
+  return story ? JSON.stringify([story.id, story.status, story.phase, story.rest]) : null;
+}
+
 async function pollStatus(): Promise<void> {
   const status = await getJson<RunnerStatus>("/api/status");
   if (!status) return;
+  const runningBefore = runningKey(lastStatus);
   lastStatus = status;
   renderStatus(status);
   renderControls(status);
+  // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.
+  if (runningKey(status) !== runningBefore && lastBacklog) renderBacklog(lastBacklog);
 }
 
 // ---- Backlog ----
@@ -258,31 +267,125 @@ function priorityInput(kind: "story" | "epic", name: string, priority: number | 
   return input;
 }
 
+// ---- Collapsed epics ----
+
+const COLLAPSED_KEY = "runner-ui.collapsed-epics";
+
+/** The epics shown collapsed, by name; kept in localStorage so a reload keeps them. */
+const collapsed = new Set<string>(readCollapsed());
+
+function readCollapsed(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((name): name is string => typeof name === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCollapsed(): void {
+  try {
+    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed]));
+  } catch {
+    // Storage refused (private mode, quota): the state lasts only for this page.
+  }
+}
+
+function setCollapsed(names: string[], shut: boolean): void {
+  for (const name of names) {
+    if (shut) collapsed.add(name);
+    else collapsed.delete(name);
+  }
+  saveCollapsed();
+  if (lastBacklog) renderBacklog(lastBacklog);
+}
+
+function epicNames(): string[] {
+  return (lastBacklog?.items ?? []).filter((item) => item.kind === "epic").map((item) => item.name);
+}
+
+byId<HTMLButtonElement>("collapse-all").addEventListener("click", () => setCollapsed(epicNames(), true));
+byId<HTMLButtonElement>("expand-all").addEventListener("click", () => setCollapsed(epicNames(), false));
+
+function badge(text: string, tone?: string): HTMLSpanElement {
+  return el("span", tone ? `badge ${tone}` : "badge", text);
+}
+
+/** One line for an epic's head: its story count, its stories' statuses and its spend. */
+function epicSummary(stories: BacklogStoryView[], runningId: string | null): string {
+  if (stories.length === 0) return "no open stories";
+  const byStatus = new Map<string, number>();
+  for (const story of stories) {
+    const status = story.id === runningId ? "running" : story.status;
+    byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
+  }
+  const statuses = [...byStatus].map(([status, n]) => `${n} ${status}`).join(", ");
+  const points = stories.reduce((sum, story) => sum + story.spent.points, 0);
+  const unmeasured = stories.reduce((sum, story) => sum + story.spent.unmeasured, 0);
+  const count = `${stories.length} stor${stories.length === 1 ? "y" : "ies"}`;
+  return `${count} · ${statuses} · spend ${spend({ points, unmeasured })}`;
+}
+
 function renderBacklog(view: BacklogView): void {
   if (editingPriority()) return;
   const parts: Node[] = [];
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
+  const runningId = lastStatus?.running ? (lastStatus.story?.id ?? null) : null;
   for (const item of view.items) {
-    const facts: string[] = [item.kind];
-    if (item.notReady || item.priority === null) facts.push("not ready");
-    if (item.standing) facts.push("standing");
-    if (item.refill) facts.push(`refill ${item.refill}`);
-    const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
-    parts.push(el("h3", undefined, item.name, " ", label, " ", el("span", "muted", `(${facts.join(", ")})`)));
     const epic = item.kind === "epic";
+    const shut = epic && collapsed.has(item.name);
+    const running = runningId !== null && item.stories.some((story) => story.id === runningId);
+    const stopped = item.stories.some((story) => story.stop !== null);
+
+    const title: Node = epic
+      ? (() => {
+          const toggle = el("button", "toggle", el("span", "chevron", shut ? "▸" : "▾"), el("span", "item-name", item.name));
+          toggle.type = "button";
+          toggle.title = shut ? `Expand ${item.name}` : `Collapse ${item.name}`;
+          toggle.setAttribute("aria-expanded", String(!shut));
+          toggle.addEventListener("click", () => setCollapsed([item.name], !shut));
+          return toggle;
+        })()
+      : el("span", "item-name", item.name);
+    const badges = el(
+      "span",
+      "badges",
+      badge(item.kind, epic ? "kind-epic" : "kind-story"),
+      (item.notReady || item.priority === null) && badge("not ready", "warn"),
+      item.standing && badge("standing"),
+      item.refill && badge(`refill ${item.refill}`),
+      running && badge("running", "ok"),
+      stopped && badge("stopped", "warn"),
+    );
+    const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
+    const head = el("div", "item-head", el("div", "item-title", title, badges), label);
+    if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, runningId)));
+
+    const card = el("article", `item ${epic ? "epic" : "lone"}${shut ? " collapsed" : ""}${running ? " running-item" : ""}`, head);
+    parts.push(card);
+    if (shut) continue;
+    if (item.stories.length === 0) {
+      card.append(el("p", "muted item-empty", "No open stories."));
+      continue;
+    }
     const table = el("table");
     const heads = ["story", ...(epic ? ["priority"] : []), "status", "size", "phase", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
+      // The story under way takes its status and phase from the runner's status, polled more often than the backlog.
+      const live = story.id === runningId ? lastStatus?.story : null;
       const phase = el("td");
-      phase.append(...(phaseText(story.phase, story.rest).filter(Boolean) as (Node | string)[]));
+      phase.append(...(phaseText(live ? live.phase : story.phase, live ? live.rest : story.rest).filter(Boolean) as (Node | string)[]));
+      const status = live
+        ? el("td", undefined, el("span", "running", "running"), el("span", "muted", ` (${live.status})`))
+        : el("td", undefined, story.status);
       table.append(
         el(
           "tr",
-          story.id === shownStory ? "shown" : undefined,
+          [story.id === shownStory && "shown", live && "live"].filter(Boolean).join(" ") || undefined,
           el("td", undefined, storyIdCell(story.id)),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
-          el("td", undefined, story.status),
+          status,
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
           phase,
           el("td", undefined, spend(story.spent)),
@@ -295,7 +398,7 @@ function renderBacklog(view: BacklogView): void {
         table.append(el("tr", undefined, cell));
       }
     }
-    parts.push(table);
+    card.append(el("div", "item-body", table));
   }
   parts.push(el("h3", undefined, "Open opportunities"));
   if (view.opportunities.length === 0) parts.push(el("p", "muted", "none"));
