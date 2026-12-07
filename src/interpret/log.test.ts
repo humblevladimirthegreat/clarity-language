@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
+import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
 import { loadDefaultTables } from "../parse/index.js";
 
 const tables = loadDefaultTables();
@@ -34,6 +34,28 @@ describe("log", () => {
     const log = buildLog(TURNS, tables);
     const who = log.entries[1]!.readings[0]!.claim.roles.z!;
     assert.ok(who.kind === "pronoun" && who.antecedent?.kind === "thing" && who.antecedent.root === "azozo");
+  });
+
+  it("antecedentTurns: the turns that hold a reading's pronoun antecedents, by each turn's word range", () => {
+    const log = buildLog([...TURNS, { speaker: "B", at: 2, text: spell("z-←Azozon | v-run") }], tables);
+    assert.deepEqual(
+      log.entries.map((e) => e.words),
+      [
+        { first: 0, count: 4 },
+        { first: 4, count: 2 },
+        { first: 6, count: 2 },
+      ],
+    );
+    assert.deepEqual(log.entries[0]!.readings.map((r) => antecedentTurns(log, r)), [[], []]);
+    assert.deepEqual(antecedentTurns(log, log.entries[1]!.readings[0]!), [0]);
+    // A pronoun bound to a pronoun: each turn on the chain.
+    assert.deepEqual(antecedentTurns(log, log.entries[2]!.readings[0]!), [0, 1]);
+  });
+
+  it("antecedentTurns: a turn outside the window has no word range, so no antecedent maps to it", () => {
+    const log = buildLog([TURNS[0]!, { speaker: "B", at: 1, text: spell("z-Alazun | v-run") }, { speaker: "B", at: 2, text: spell("z-←Azozon | v-sleep") }], tables, { window: 1 });
+    assert.equal(log.entries[0]!.words, undefined);
+    assert.deepEqual(antecedentTurns(log, log.entries[2]!.readings[0]!), []);
   });
 
   it("the same turns give the same log", () => {

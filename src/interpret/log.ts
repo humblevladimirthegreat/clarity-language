@@ -18,6 +18,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { segmentUtterance } from "../parse/tokenize.js";
 import type { ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
@@ -26,7 +27,17 @@ import { name, str } from "./translate-helpers.js";
 import type { Frame, Link, Reading, Term } from "./types.js";
 
 /** One turn as the host gives it. `at` is the host's time or sequence number. */
-export type Turn = { speaker: string; at: number; text: string };
+export type Turn = {
+  speaker: string;
+  at: number;
+  text: string;
+  /**
+   * Who else has the turn, as the host knows it (view.ts): a bystander who overheard the speech (`heard`), or someone who
+   * saw what the turn reports, such as a narration line or a game event (`saw`). `party` is a log speaker key. The log
+   * reads nothing from it; a party view does.
+   */
+  witnesses?: { party: string; how: "heard" | "saw" }[];
+};
 
 /**
  * One the turn is for: the party of a call (speech-moves.md#vocative), with the call's frame and the log index of the
@@ -45,6 +56,11 @@ export type Addressed = { by: "call" | "lastCall" | "otherSpeaker"; to: Addresse
 export type LogEntry = Turn & {
   /** The turn's sentences in the log's parse, in text order: `[first, first + count)`. Absent for a turn outside the window. */
   sentences?: { first: number; count: number };
+  /**
+   * The turn's words in the log's parse, as `LexWord.at` counts them (the word segments of the window's transcript):
+   * `[first, first + count)`. Absent for a turn outside the window. `antecedentTurns` reads it.
+   */
+  words?: { first: number; count: number };
   /** Its sentences' readings (top level; nested readings sit inside them). Empty outside the window. */
   readings: Reading[];
   /** Who the turn is for; absent when the log names no one. Kept as it was when the turn leaves the window. */
@@ -83,6 +99,9 @@ const closed = (text: string): string => {
 };
 
 const transcript = (turns: readonly Turn[]): string => turns.map((t) => closed(t.text)).join(" ");
+
+/** How many word segments a turn adds to the transcript: the words `LexWord.at` counts (a writing span is one). */
+const wordCount = (turn: Turn): number => segmentUtterance(closed(turn.text)).filter((s) => s.kind === "word").length;
 
 /** The sentence index of each (utterance, body) in a parse: a bodiless utterance is one sentence, as in the reader. */
 function sentenceIndex(parse: ParseResult): Map<string, number> {
@@ -150,15 +169,18 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
   const index = sentenceIndex(parse);
   const at = (r: Reading): number => index.get(`${r.source.utterance}.${r.source.body}`) ?? -1;
   let first = 0;
+  let firstWord = 0;
   const out = entries.map((entry): LogEntry => {
     if (!inWindow.includes(entry)) {
-      const { sentences: _gone, ...rest } = entry;
+      const { sentences: _gone, words: _out, ...rest } = entry;
       return { ...rest, readings: [] };
     }
     const count = entry === entries[entries.length - 1] ? lastCount : (entry.sentences?.count ?? 0);
     const range = { first, count };
     first += count;
-    return { ...entry, sentences: range, readings: readings.filter((r) => at(r) >= range.first && at(r) < range.first + count) };
+    const words = { first: firstWord, count: wordCount(entry) };
+    firstWord += words.count;
+    return { ...entry, sentences: range, words, readings:readings.filter((r) => at(r) >= range.first && at(r) < range.first + count) };
   });
   const goodbyes = new Set((parse.resolve?.goodbyes ?? []).map((g) => `${g.utteranceIndex}.${g.bodyIndex}`));
   return { ...log, entries: addressed(out, goodbyes), parse, readings };
@@ -367,6 +389,32 @@ export function linkedYou(term: Term, links: readonly Link[], none: string, part
 export function youOf(reading: Reading, turn: number, party?: (term: Term) => string | undefined): (term: Term) => string | undefined {
   const links = allReadings([reading]).flatMap((r) => r.links);
   return (term) => linkedYou(term, links, `listener(${turn})`, party);
+}
+
+/**
+ * The turns that hold the antecedents of the pronouns in a reading of the log (its nested readings and the terms its
+ * pronouns resume included, so a chain of pronouns gives each turn on it): log indices, ascending, distinct. The
+ * resolver's binding, never re-derived (reader rule 6); an antecedent word maps to its turn by `LogEntry.words`, so an
+ * antecedent outside the window gives none. A reading of a question (`readQuestion`) is not the log's: its word
+ * positions count another transcript.
+ */
+export function antecedentTurns(log: Log, reading: Reading): number[] {
+  const at = new Set<number>();
+  const seen = new Set<object>();
+  const walk = (value: unknown): void => {
+    if (!value || typeof value !== "object" || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) return value.forEach(walk);
+    const term = value as Partial<Extract<Term, { kind: "pronoun" }>>;
+    if (term.kind === "pronoun" && typeof term.bind?.antecedent?.at === "number") at.add(term.bind.antecedent.at);
+    Object.values(value).forEach(walk);
+  };
+  walk(reading);
+  const turns = new Set<number>();
+  log.entries.forEach((e, i) => {
+    if (e.words && [...at].some((w) => w >= e.words!.first && w < e.words!.first + e.words!.count)) turns.add(i);
+  });
+  return [...turns];
 }
 
 /** The turn a top-level reading of the log belongs to. */

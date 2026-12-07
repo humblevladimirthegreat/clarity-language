@@ -1,0 +1,101 @@
+# Knowledge-view audit cases (who-knows-what A1), read by view-audit.test.ts.
+# Run: npm run -s reading -- view --actions src/interpret/fixtures/actions-wizard.txt src/interpret/fixtures/view-cases.txt azozon alazun ahelan abodun narrator
+
+--- call: two calls, two claims
+azozon: yalazun. zanal el bubogal.
+azozon: yahelan. zalazun vezuvel.
+? yel zanal el bubogal.
+? yel zalazun vezuvel.
+
+--- carried call: the last call holds past a period and into the next turn
+azozon: yalazun. zahelan vowurol. zodozel veruvol.
+azozon: zalazun vozuyel.
+? yel zodozel veruvol.
+? yel zalazun vozuyel.
+
+--- two speakers, no call
+azozon: zahelan vowurol.
+alazun: zodozel veruvol.
+azozon: zalazun vozuyel.
+? yel zahelan vowurol.
+? yel zodozel veruvol.
+? yel zalazun vozuyel.
+
+--- three speakers, no call
+azozon: zahelan vowurol.
+alazun: zodozel veruvol.
+ahelan: zalazun vozuyel.
+? yel zalazun vozuyel.
+
+--- group call: the named party, and an associate only as a witness
+alazun: yazozonx. zahelan vowurol.
+alazun: zodozel veruvol.
++ abodun heard
+? yel zahelan vowurol.
+? yel zodozel veruvol.
+
+--- witnesses: heard and saw a LIVE claim
+azozon: yalazun. zahelan thugem vowurol.
++ abodun heard, ahelan saw
+? yel zahelan vowurol.
+
+--- channel chain: LIVE, retold, retold again
+azozon: yalazun. zahelan thugem vowurol.
+alazun: yahelan. zahelan thebam blazozon throdol vowurol.
+ahelan: yabodun. zahelan thebam blalazun throgel vowurol.
+? yel zahelan vowurol.
+
+--- carried channel: LIVE carries to the speaker's later claims, not to a reply
+azozon: yalazun. zahelan thugem vowurol. zodozel veruvol.
+alazun: zodozel vezuvel.
+azozon: zalazun vozuyel.
+? yel zodozel veruvol.
+? yel zodozel vezuvel.
+? yel zalazun vozuyel.
+
+--- false belief: a holder claim beside the holder's own view
+azozon: yalazun. zahelan vowurol.
+abodun: yazozon. zahelan theyomalazun thugem vezuvel.
+abodun: zalazun theyomahelan vozuyel.
+? yel zahelan vowurol.
+? yel zahelan vezuvel.
+? yel zalazun vozuyel.
+
+--- unseen: a reply resumes a term from a turn the party missed
+azozon: yahelan. zogozel om balazun vuzuvem.
+azozon: yalazun. zogozer vubulel.
+? yel zogozel om balazun vubulel.
+
+--- told: a telling with a darl clause
+narrator: zazozon vezuyol balazun darl zodozel veruvol.
+? yel zodozel veruvol.
+
+--- told: a telling with a quote
+narrator: zazozon d[zodozel vezuvel] vezuyol balazun.
+? yel zodozel vezuvel.
+
+--- told counter-cases: denied, MAY, NOTIONAL, asked, a denied quote
+narrator: zazozon vezuyol vul balazun darl zodozel veruvol.
+narrator: zazozon thomam vezuyol balazun darl zodozel vezuvel.
+narrator: zazozon theyum vezuyol balazun darl zalazun vozuyel.
+narrator: yel zazozon vezuyol balazun darl zahelan vowurol.
+narrator: zazozon d[zahelan vezuvel] vezuyol vul balazun.
+? yel zodozel veruvol.
+? yel zodozel vezuvel.
+? yel zalazun vozuyel.
+? yel zahelan vowurol.
+? yel zahelan vezuvel.
+
+--- REPORTED source, under MAY, under a holder
+narrator: zalazun thebam blazozon vudurul.
+narrator: zahelan thomam thebam blabodun vowurol.
+narrator: zabodun theyomahelan thebam blazozon vozuyel.
+? yel zalazun vudurul.
+? yel zahelan vowurol.
+? yel zabodun vozuyel.
+
+--- see, and a denied seeing
+narrator: zazozon vayebel darl zalazun vowurol.
+narrator: zabodun vayebel vul darl zahelan vezuvel.
+? yel zalazun vowurol.
+? yel zahelan vezuvel.
