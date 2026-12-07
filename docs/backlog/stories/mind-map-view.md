@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "mind-map-view.md",
   "priority": 1,
   "after": [
