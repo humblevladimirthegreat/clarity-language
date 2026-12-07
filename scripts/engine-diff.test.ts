@@ -1,5 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { loadDefaultTables } from "../src/parse/index.js";
+import { project } from "../src/realize/meaning.js";
+import { readTurn } from "../src/round-trip/corpus.js";
 import { runEngines } from "./engine-diff.js";
 import {
   compact,
@@ -11,6 +14,7 @@ import {
   parseJobs,
   parseOnly,
   parseValue,
+  realizeValue,
   recordProvenance,
   reusable,
   sentenceKey,
@@ -32,6 +36,10 @@ describe("engine-diff records", () => {
     assert.equal(parseValue({ gloss: "z-dog" }), "accept z-dog");
     assert.equal(parseValue({ rejection: "sentenceEndMark" }), "reject sentenceEndMark");
     assert.equal(textValue({ error: "boom" }), "error boom");
+    assert.equal(realizeValue({ ageben: "zazon velam.", gloss: "z-Azon | v-run" }), "realized zazon velam. = z-Azon | v-run");
+    assert.match(realizeValue({ ageben: "zazon velam.", gloss: long }), /^realized zazon velam\. = #[0-9a-f]{12}$/);
+    assert.equal(realizeValue({ gap: { kind: "noRule", key: "frame:ask" } }), "gap noRule frame:ask");
+    assert.equal(realizeValue({ error: "boom" }), "error boom");
   });
 
   it("classes each difference by kind", () => {
@@ -42,6 +50,11 @@ describe("engine-diff records", () => {
     assert.equal(differenceClass("solve", "a", "b"), "solve: output changed");
     assert.equal(differenceClass("read", undefined, "b"), "read: added");
     assert.equal(differenceClass("read", "a", undefined), "read: removed");
+    assert.equal(differenceClass("realize", "realized a. = x", "gap noRule k"), "realize: realized to gap");
+    assert.equal(differenceClass("realize", "gap noRule k", "gap noSpell k"), "realize: gap changed");
+    assert.equal(differenceClass("realize", "realized a. = x", "realized b. = x"), "realize: spelling changed");
+    assert.equal(differenceClass("realize", "realized a. = x", "realized a. = y"), "realize: gloss changed");
+    assert.equal(differenceClass("realize", "realized a. = x", "realized b. = y"), "realize: spelling and gloss changed");
   });
 
   it("finds no difference between equal runs, and each one between different runs", () => {
@@ -72,7 +85,7 @@ describe("engine-diff records", () => {
   });
 
   it("reads --only and refuses an unknown kind", () => {
-    assert.deepEqual(parseOnly(undefined), ["parse", "sub", "read", "solve"]);
+    assert.deepEqual(parseOnly(undefined), ["parse", "sub", "read", "solve", "realize"]);
     assert.deepEqual(parseOnly("parse,solve"), ["parse", "solve"]);
     assert.throws(() => parseOnly("parse,gloss"), /unknown kind "gloss"/);
   });
@@ -153,5 +166,17 @@ describe("engine-diff run", () => {
     assert.match(run.records.read!.get(sentenceKey(ok))!, /^#[0-9a-f]{12}$/);
     assert.match(run.records.read!.get(sentenceKey(bad))!, /^error /);
     assert.equal(run.texts.get(sentenceKey(ok)), ok);
+  });
+
+  it("records a round-trip text's realized spelling and gloss", async () => {
+    const text = "zazozon vehohel el bedohel.";
+    const tables = loadDefaultTables();
+    const meanings = project(readTurn(text, tables), tables);
+    for (const jobs of [1, 2]) {
+      const run = await runEngines(["realize"], [], jobs, () => [{ ageben: text, meanings }]);
+      assert.deepEqual([...run.records.realize!.keys()], [sentenceKey(text)]);
+      assert.match(run.records.realize!.get(sentenceKey(text))!, /^realized \S.* = \S/);
+      assert.equal(run.texts.get(sentenceKey(text)), text);
+    }
   });
 });
