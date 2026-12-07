@@ -21,6 +21,7 @@ export const grammar = {
         classKey: "lexReading:listVerb",
         classNote: "A verb whose act is a join move (*includes*, *chooses*): fills `claim.verb`, a `thing` term whose `values.gloss` is the move's gloss (`includes`, `picks`) and which is not `named`, since on these verbs `-n` does not mark a name; its `/d/` is the list",
       },
+      prefer: { realize: "verbWord" },
       status: "allowed",
       cite: [
         { anchor: "list-verbs.md#list-verbs", quote: "Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n`" },

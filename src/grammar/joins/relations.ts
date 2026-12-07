@@ -28,6 +28,7 @@ export const grammar = {
         named: false,
       },
       compare: "bySpelling",
+      prefer: { realize: "joinRelationWord" },
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
       cite: [
