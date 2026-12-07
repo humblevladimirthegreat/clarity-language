@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "scope-traits.md",
   "priority": 1,
   "after": [],
