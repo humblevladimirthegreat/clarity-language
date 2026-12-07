@@ -26,7 +26,17 @@ import { name, str } from "./translate-helpers.js";
 import type { Frame, Link, Reading, Term } from "./types.js";
 
 /** One turn as the host gives it. `at` is the host's time or sequence number. */
-export type Turn = { speaker: string; at: number; text: string };
+export type Turn = {
+  speaker: string;
+  at: number;
+  text: string;
+  /**
+   * Who else has the turn, as the host knows it (view.ts): a bystander who overheard the speech (`heard`), or someone who
+   * saw what the turn reports, such as a narration line or a game event (`saw`). `party` is a log speaker key. The log
+   * reads nothing from it; a party view does.
+   */
+  witnesses?: { party: string; how: "heard" | "saw" }[];
+};
 
 /**
  * One the turn is for: the party of a call (speech-moves.md#vocative), with the call's frame and the log index of the
