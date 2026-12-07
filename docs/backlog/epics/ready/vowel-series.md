@@ -1,12 +1,16 @@
 # Vowel series: `a o e u` stated once
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open question 9) and the audits `grammar-simplification/form-reuse.md` §1b and §2, `clause-words.md` S3, S5 and bold idea 1, `knowing-residue-intention.md` S3, `hooks-relations.md` S10, `speech-questions-spans.md` S5.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open question 9) and the audits `grammar-simplification/form-reuse.md` §1b and §2, `clause-words.md` S3, S5 and bold idea 1, `knowing-residue-intention.md` S3, `hooks-relations.md` S10, `speech-questions-spans.md` S5. Decided 2026-12-07 (user, recommendations applied): (1) each series is stated where its first family is taught (size with label reach or ability, join with joins), and phonology keeps only `u` = undo and the pitch; (2) the pointer vowels are relabeled onto the join series, no form changes; (3) each extra-noun vowel is taught through a bridge from the join series, and the six stacks as compositional under the stack rule, with the English kept as the primary cue.
+
+**Priority:** 0.5
 
 **Related:** [phonology § vowels](../../../grammar/beginner/phonology.md) ([opposite vowels](../../../grammar/beginner/phonology.md#opposite-vowels), [vowel pitch](../../../grammar/beginner/phonology.md#vowel-pitch)), [vowels cheat sheet](../../../grammar/cheat-sheets/vowels.md#scales) (its [tree](../../../grammar/cheat-sheets/vowels.md#vowel-tree), [extra-noun stacks](../../../grammar/cheat-sheets/vowels.md#extra-noun-stacks), [join stacks](../../../grammar/cheat-sheets/vowels.md#join-stacks)), [pronouns](../../../grammar/beginner/pronouns.md) (pointer vowels), [extra-noun-hooks](../../../grammar/beginner/extra-noun-hooks.md), [ranges](../../../grammar/intermediate/ranges.md), [label-seams](../../../grammar/beginner/label-seams.md), [can-and-cant](../../../grammar/beginner/can-and-cant.md), [conversation-length](../../../grammar/intermediate/conversation-length.md), [design-decisions](../../../meta/design-decisions.md) (*Stacked vowels*, *Stacked reach readings*, *Hooks and relations*).
 
-**Depends on:** nothing unlanded. **Order:** wave 1 of the grammar-simplification epics, beside `ending-grades.md` and `scope-traits.md` (no shared page). The cluster epics `simplify-*.md` that restate their own vowel tables wait for this one.
+**Depends on:** nothing unlanded.
 
-**Design authority:** the statement of which series each set of four vowels belongs to, the stack rule, and the named misfits; no form or reading changes, unless [decision 2](#open-decisions) chooses to respell the pointer vowels.
+**Order:** wave 1 of the grammar-simplification epics, beside `ending-grades.md` and `scope-traits.md` (no shared page). The cluster epics `simplify-*.md` that restate their own vowel tables wait for this one.
+
+**Design authority:** the statement of which series each set of four vowels belongs to, the stack rule, and the named misfits; no form or reading changes ([decision 2](#open-decisions) relabels the pointer vowels without respelling them).
 
 ## Problem
 
@@ -41,7 +45,7 @@ Stacks: `u` first inverts (`ua` everything but, `ue` anything but, `uo` rank rev
 
 ### Where it is taught {#where}
 
-Per [decision 1](#open-decisions). The cheat sheet's [scales](../../../grammar/cheat-sheets/vowels.md#scales) and [tree](../../../grammar/cheat-sheets/vowels.md#vowel-tree) become the table above plus the misfits; the pointer row (`vowels.md:32`) moves to the join series and the extra-noun stacks note (`vowels.md:188`) says they follow the stack rule. Generated tables come from `npm run cheat-sheet-blocks -- --write`.
+Per [decision 1](#open-decisions) (b): the size series is stated where its first family is taught (label reach or ability), the join series with joins, and [phonology](../../../grammar/beginner/phonology.md) keeps only `u` = undo and the pitch. The cheat sheet's [scales](../../../grammar/cheat-sheets/vowels.md#scales) and [tree](../../../grammar/cheat-sheets/vowels.md#vowel-tree) become the table above plus the misfits; the pointer row (`vowels.md:32`) moves to the join series and the extra-noun stacks note (`vowels.md:188`) says they follow the stack rule. Generated tables come from `npm run cheat-sheet-blocks -- --write`.
 
 ### Misfits {#misfits}
 
@@ -51,6 +55,10 @@ Per [decision 1](#open-decisions). The cheat sheet's [scales](../../../grammar/c
 - **Sake stance middle** (motive `tho`, prescription `the`): the ends fit the size series; the middle two are not clearly ordered. Named, no change.
 
 ## Open decisions
+
+None open; all three were settled 2026-12-07 as recommended (Status line). A decision the user must settle that turns up later goes here, and this epic moves back to `refining/`.
+
+### Settled
 
 1. **Where the series are stated.** [phonology](../../../grammar/beginner/phonology.md) is the first beginner page and has no forms yet to hang the meanings on. Options: (a) a short section after [vowel pitch](../../../grammar/beginner/phonology.md#vowel-pitch) that names the series and says each family will show which it uses; (b) state each series where its first family is taught (size with label reach or ability, join with joins), with phonology keeping only `u` = undo and the pitch; (c) only the cheat sheet.
    **Recommendation:** (medium) (b). A meaning sticks when it arrives with words that use it, and the forward-link rule keeps phonology from pointing at forms not yet taught. (a) is defensible as a preview with no links.
