@@ -81,3 +81,4 @@ Add an item as one bullet at the end of `## Items`: the date, where it was found
 - 2026-12-07 (`realizer-reads-rows.md` P2): `docs/meta/realizer.md` line 146 gives the key `joinSeries:a` for an asked adverb placed first; the choice is the fill-ask `askedFirst` placement, so the key looks wrong.
 - 2026-12-07 (`realizer-reads-rows.md` P2): `npm run grammar-rows -- --check FILE…` and `--lint FILE…` with several files report only one file checked; each file had to be run alone.
 - 2026-12-07 (`realizer-reads-rows.md` P2): `npm run -s realize -- view 'zalazun wruwul gonumul.'` glosses the degree word as `w---e-`, an odd label (it still round-trips).
+- 2026-12-07 (`realizer-reads-rows.md` P3): `src/realize/terms.ts` and `src/realize/details.ts` each export a `besideHost(id, host, words)` that orders words by a row's `beforeHost` / `afterHost`; one helper in `src/realize/rows.ts` could serve both.
