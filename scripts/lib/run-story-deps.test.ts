@@ -4,9 +4,41 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { git } from "./run-queue-procs.ts";
+import type { Deps } from "../run-queue.ts";
+import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
-import { checkoutRun, cloudDeps, cloudLimits, needsInstall, storyExists } from "./run-story-deps.ts";
+import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyExists } from "./run-story-deps.ts";
+
+/** Writes the story file of `id` in the checkout `root`, untracked. */
+function addStory(root: string, id: string): void {
+  mkdirSync(join(root, "docs", "backlog", "stories"), { recursive: true });
+  writeFileSync(join(root, "docs", "backlog", "stories", `${id}.md`), "---\n---\n");
+}
+
+/** `runInCloud`'s deps, recording each call; `git` is the given one, a fake on `run/s` by default. */
+function recording(o: { git?: CloudRunDeps["git"]; reading?: Reading | null } = {}) {
+  const calls = { git: [] as string[][], install: 0, usage: 0, lines: [] as string[], runs: [] as { deps: Deps; options: { resume: true; single: string; defaultCeiling: number } }[] };
+  const deps: CloudRunDeps = {
+    git: (cwd, ...args) => {
+      calls.git.push(args);
+      return o.git ? o.git(cwd, ...args) : { ok: true, out: "run/s" };
+    },
+    install: () => {
+      calls.install++;
+      return true;
+    },
+    usage: () => {
+      calls.usage++;
+      return o.reading === undefined ? null : o.reading;
+    },
+    log: (line) => calls.lines.push(line),
+    run: async (d, options) => {
+      calls.runs.push({ deps: d, options });
+      return 0;
+    },
+  };
+  return { calls, deps };
+}
 
 /** Runs git in `cwd` and fails the test when it does. */
 function must(cwd: string, ...args: string[]): string {
@@ -99,5 +131,77 @@ describe("run-story cloud deps", () => {
     mkdirSync(join(clone, "docs", "backlog", "stories"), { recursive: true });
     writeFileSync(join(clone, "docs", "backlog", "stories", "s.md"), "---\n---\n");
     assert.equal(storyExists(clone, "s"), true);
+  });
+
+  it("refuses a payload off the pattern or naming no story, with no git call", async () => {
+    addStory(clone, "S");
+    for (const args of [{ id: "S", ceiling: null }, { id: "s", ceiling: null }, { id: "s", ceiling: 100 }]) {
+      const { calls, deps } = recording();
+      assert.equal(await runInCloud(clone, args, deps), 2);
+      assert.deepEqual(calls.git, []);
+      assert.equal(calls.install + calls.usage + calls.runs.length, 0);
+      assert.match(calls.lines.join("\n"), /payload rejected/);
+    }
+  });
+
+  it("runs npm ci only when node_modules is missing", async () => {
+    addStory(clone, "s");
+    const first = recording();
+    assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, first.deps), 0);
+    assert.equal(first.calls.install, 1);
+    mkdirSync(join(clone, "node_modules"));
+    const second = recording();
+    assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, second.deps), 0);
+    assert.equal(second.calls.install, 0);
+  });
+
+  it("takes the ceiling from --ceiling, else from a reading at start", async () => {
+    addStory(clone, "s");
+    mkdirSync(join(clone, "node_modules"));
+    const ceilingOf = (d: Deps) => {
+      const parsed = parseSettings(d.limits() ?? "");
+      assert.ok(typeof parsed !== "string", String(parsed));
+      return parsed.ceiling;
+    };
+    const given = recording({ reading: { used: 50, resetsAt: 0 } });
+    await runInCloud(clone, { id: "s", ceiling: 40 }, given.deps);
+    assert.equal(given.calls.usage, 0);
+    assert.equal(ceilingOf(given.calls.runs[0]!.deps), 40);
+    assert.equal(given.calls.runs[0]!.options.defaultCeiling, 40);
+    const read = recording({ reading: { used: 50, resetsAt: 0 } });
+    await runInCloud(clone, { id: "s", ceiling: null }, read.deps);
+    assert.equal(read.calls.usage, 1);
+    assert.equal(ceilingOf(read.calls.runs[0]!.deps), 70);
+    assert.equal(read.calls.runs[0]!.options.defaultCeiling, 70);
+    const none = recording({ reading: null });
+    await runInCloud(clone, { id: "s", ceiling: null }, none.deps);
+    assert.equal(ceilingOf(none.calls.runs[0]!.deps), 98);
+    assert.match(read.calls.lines.join("\n"), /s in the cloud on run\/s, ceiling 70%/);
+  });
+
+  it("runs the story alone with --resume, on the clone's deps", async () => {
+    addStory(clone, "s");
+    mkdirSync(join(clone, "node_modules"));
+    const { calls, deps } = recording();
+    await runInCloud(clone, { id: "s", ceiling: 60 }, deps);
+    assert.equal(calls.runs.length, 1);
+    const run = calls.runs[0]!;
+    assert.equal(run.options.single, "s");
+    assert.equal(run.options.resume, true);
+    assert.equal(run.deps.worktree("s"), clone);
+    assert.deepEqual(run.deps.runnerCode(), []);
+  });
+
+  it("checks out an existing origin/run/<id> on a re-run", async () => {
+    must(seed, "checkout", "-q", "-b", "run/s");
+    const runSha = commit(seed, "b.txt", "b\n");
+    must(seed, "push", "-q", "origin", "run/s");
+    addStory(clone, "s");
+    mkdirSync(join(clone, "node_modules"));
+    const { calls, deps } = recording({ git });
+    assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);
+    assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
+    assert.equal(must(clone, "rev-parse", "HEAD"), runSha);
+    assert.equal(calls.runs.length, 1);
   });
 });

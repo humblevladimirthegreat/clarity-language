@@ -2,15 +2,18 @@
 // clone, is both the main checkout and the run worktree. `worktree(id)` is the clone's root and `makeWorktree` checks
 // out `run/<id>` there, from the existing `origin/run/<id>` (a re-fire after a lost session) or else from
 // `origin/main`, so every commit the runner makes lands on `run/<id>`. There is no settings file: the limits are the
-// text `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM).
+// text `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM). `runInCloud` is
+// the mode itself: the payload's checks, the setup, the checkout, and the runner's single-story run.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Deps } from "../run-queue.ts";
+import { type Deps, QueueRun } from "../run-queue.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { Git } from "./run-queue-procs.ts";
 import { formatSettings, NO_STANDING } from "./run-queue-settings.ts";
+import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
+import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
 import { unitCap } from "./unit-cap.ts";
 
 /**
@@ -70,4 +73,58 @@ export function needsInstall(root: string): boolean {
 /** True when story `id` is in the backlog of `root` (`docs/backlog/stories/<id>.md`). */
 export function storyExists(root: string, id: string): boolean {
   return existsSync(join(root, STORIES_DIR, `${id}.md`));
+}
+
+/** What `runInCloud` drives, so tests can stand in for git, the install, the reading and the run. */
+export type CloudRunDeps = {
+  git: Deps["git"];
+  /** Runs `npm ci` in `root`; false when it fails. */
+  install(root: string): boolean;
+  usage: Deps["usage"];
+  log(line: string): void;
+  /** Runs the story: `new QueueRun(deps, options).run()` when not given. */
+  run?(deps: Deps, options: { resume: true; single: string; defaultCeiling: number }): Promise<number>;
+};
+
+/**
+ * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (run-story-in-cloud.md, section 3). The
+ * payload is untrusted, so before anything else the line must match `PAYLOAD_PATTERN` and name a story in the
+ * backlog, else it is refused with `payload rejected` and exit 2. Then `npm ci` when `node_modules` is missing, and
+ * `run/<id>` checked out (`checkoutRun`); a failure of either exits 1. The ceiling is `--ceiling`, else the runner's
+ * default from a reading taken now. The run is the runner's single-story mode with `--resume` semantics, so a re-fire
+ * after a lost session clears and logs a recorded stop and carries on from the branch.
+ */
+export async function runInCloud(root: string, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
+  const { id } = args;
+  const line = args.ceiling === null ? id : `${id} --ceiling ${args.ceiling}`;
+  const refusal = !PAYLOAD_PATTERN.test(line) ? "it does not match the payload's pattern" : !storyExists(root, id) ? `no story ${STORIES_DIR}/${id}.md` : null;
+  if (refusal !== null) {
+    deps.log(`run-story: payload rejected: ${JSON.stringify(line)}: ${refusal}`);
+    return 2;
+  }
+  if (needsInstall(root)) {
+    deps.log("run-story: no node_modules, running npm ci");
+    if (!deps.install(root)) {
+      deps.log("run-story: npm ci failed");
+      return 1;
+    }
+  }
+  const branch = `run/${id}`;
+  const checkout = checkoutRun(root, id, deps.git);
+  if (!checkout.ok) {
+    deps.log(`run-story: could not check out ${branch}: ${checkout.out}`);
+    return 1;
+  }
+  let ceiling: number;
+  let why: string;
+  if (args.ceiling !== null) [ceiling, why] = [args.ceiling, "--ceiling"];
+  else {
+    const reading = deps.usage(root, "cloud launch");
+    ceiling = defaultCeiling(reading?.used ?? null);
+    why = reading ? `7d ${reading.used}% at start + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%` : `no usage reading at start, so ${DEFAULT_CEILING_MAX}%`;
+  }
+  deps.log(`run-story: ${id} in the cloud on ${branch}, ceiling ${ceiling}% (${why})`);
+  const options = { resume: true as const, single: id, defaultCeiling: ceiling };
+  const base = cloudDeps(root, id, cloudLimits(ceiling));
+  return deps.run ? deps.run(base, options) : new QueueRun(base, options).run();
 }
