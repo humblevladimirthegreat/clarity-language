@@ -3,11 +3,12 @@
 // starts and resumes the runner with the runner's own checks and messages. A `node:http` server on 127.0.0.1 only
 // (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
-// The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs` and `/api/log`;
+// The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
+// `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
 // writes as `POST /api/control/{settings,stop,reload,start,resume}`, each answering `{ ok, message }` (200, or 409 for
 // a refusal). Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, relative } from "node:path";
@@ -15,7 +16,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog } from "./lib/backlog.ts";
+import { loadBacklog, readStory } from "./lib/backlog.ts";
+import { storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { limitsLine, setRunKeys, settingsPath, STOP_WHENS, type StopWhen } from "./lib/run-queue-settings.ts";
@@ -29,6 +31,8 @@ const HOST = "127.0.0.1";
 const PAGE_DIR = fileURLToPath(new URL("./runner-ui/", import.meta.url));
 /** A write's body is a few keys; a longer one is refused as not JSON. */
 const MAX_BODY = 64 * 1024;
+/** A story id `/api/story` reads: a file name without `.md`, so no path can leave the story folders. */
+const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 type Asset = { type: string; body: string };
 type Answer = { status: number; body: unknown };
@@ -103,6 +107,13 @@ function read(root: string, url: URL): Answer | null {
       const name = url.searchParams.get("name") ?? "";
       const log = readLog(root, name, Number(url.searchParams.get("from") ?? 0));
       return log ? { status: 200, body: log } : refused(404, `no log named ${JSON.stringify(name)}`);
+    }
+    case "/api/story": {
+      const id = url.searchParams.get("id") ?? "";
+      const file = STORY_ID.test(id) ? storyFile(root, id) : null;
+      if (file === null || !existsSync(file)) return refused(404, `no story named ${JSON.stringify(id)}`);
+      const { body, ...front } = readStory(root, id);
+      return { status: 200, body: { path: relative(root, file), front, body } };
     }
     default:
       return null;

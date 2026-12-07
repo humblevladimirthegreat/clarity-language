@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <title>Runner</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/page.js"></script>
@@ -13,34 +14,43 @@
       <h1>Runner</h1>
     </header>
     <main>
-      <section id="status-part">
-        <h2>Status</h2>
-        <div id="status">Loading…</div>
-      </section>
-      <section id="controls-part">
-        <h2>Controls</h2>
-        <form id="settings-form">
-          <label>ceiling <input id="ceiling" type="number" min="0" step="any" placeholder="none" /></label>
-          <label>plans <input id="plans" type="number" min="0" step="1" placeholder="none" /></label>
-          <button type="submit">Save run keys</button>
-        </form>
-        <div class="buttons">
-          <span class="group-label">Stop:</span>
-          <button type="button" data-stop="now">now</button>
-          <button type="button" data-stop="after-phase">after phase</button>
-          <button type="button" data-stop="after-plan">after plan</button>
-          <button type="button" data-stop="clear">clear</button>
-        </div>
-        <div class="buttons">
-          <button type="button" id="reload">Reload</button>
-          <button type="button" id="start" hidden>Start</button>
-          <button type="button" id="resume" hidden>Resume</button>
-        </div>
-        <div id="answer" class="answer" hidden></div>
-      </section>
+      <div class="column" id="left-column">
+        <section id="controls-part">
+          <h2>Controls</h2>
+          <form id="settings-form">
+            <label>ceiling <input id="ceiling" type="number" min="0" step="any" placeholder="none" /></label>
+            <label>plans <input id="plans" type="number" min="0" step="1" placeholder="none" /></label>
+            <button type="submit">Save run keys</button>
+          </form>
+          <div class="buttons">
+            <span class="group-label">Stop:</span>
+            <button type="button" data-stop="now">now</button>
+            <button type="button" data-stop="after-phase">after phase</button>
+            <button type="button" data-stop="after-plan">after plan</button>
+            <button type="button" data-stop="clear">clear</button>
+          </div>
+          <div class="buttons">
+            <button type="button" id="reload">Reload</button>
+            <button type="button" id="start" hidden>Start</button>
+            <button type="button" id="resume" hidden>Resume</button>
+          </div>
+          <div id="answer" class="answer" hidden></div>
+        </section>
+        <section id="status-part">
+          <h2>Status</h2>
+          <div id="status">Loading…</div>
+        </section>
+      </div>
       <section id="backlog-part">
         <h2>Backlog</h2>
         <div id="backlog">Loading…</div>
+      </section>
+      <section id="story-part">
+        <div class="part-head">
+          <h2>Story</h2>
+          <button type="button" id="story-close" class="small" hidden>Close</button>
+        </div>
+        <div id="story"><p class="muted">Open a story from the backlog.</p></div>
       </section>
       <section id="logs-part">
         <h2>Logs</h2>

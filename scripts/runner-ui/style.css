@@ -1,12 +1,19 @@
 :root {
-  --fg: #1d1f21;
-  --muted: #6a6f75;
-  --bg: #fafafa;
-  --card: #ffffff;
-  --line: #d9dce0;
-  --ok: #1f7a3a;
-  --bad: #a4262c;
-  --warn: #8a5a00;
+  color-scheme: dark;
+  --fg: #d7dae0;
+  --strong: #f1f3f6;
+  --muted: #8b929c;
+  --bg: #0f1115;
+  --card: #181b21;
+  --raised: #20242c;
+  --line: #2c313a;
+  --accent: #6aa7ff;
+  --ok: #5cc27a;
+  --bad: #f06b6b;
+  --warn: #e0b354;
+  --ok-bg: #16301f;
+  --bad-bg: #3a1a1c;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
   color: var(--fg);
@@ -26,23 +33,39 @@ header {
 h1 {
   margin: 0;
   font-size: 1.3rem;
+  color: var(--strong);
 }
 
 h2 {
   margin: 0 0 0.5rem;
   font-size: 1.1rem;
+  color: var(--strong);
 }
 
 h3 {
   margin: 0.75rem 0 0.25rem;
   font-size: 1rem;
+  color: var(--strong);
 }
 
+a {
+  color: var(--accent);
+}
+
+/* Controls and status on the left, the backlog in the middle, the story viewer on the right; the logs below all three. */
 main {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+  grid-template-columns: minmax(20rem, 1fr) minmax(26rem, 1.5fr) minmax(24rem, 1.4fr);
   gap: 1rem;
   padding: 1rem;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
 }
 
 section {
@@ -53,8 +76,33 @@ section {
   min-width: 0;
 }
 
+#story-part {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
 #logs-part {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 75rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #story-part {
+    position: static;
+    max-height: none;
+  }
+}
+
+.part-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .banner {
@@ -102,7 +150,7 @@ table {
 th,
 td {
   text-align: left;
-  padding: 0.15rem 0.5rem 0.15rem 0;
+  padding: 0.2rem 0.5rem 0.2rem 0;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
@@ -110,6 +158,10 @@ td {
 th {
   color: var(--muted);
   font-weight: 500;
+}
+
+tr.shown td {
+  background: var(--raised);
 }
 
 .running {
@@ -137,7 +189,7 @@ th {
 
 .blocks {
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 0.85rem;
   white-space: pre-wrap;
 }
@@ -149,6 +201,44 @@ form,
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.5rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--strong);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button.small {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.45rem;
+}
+
+.story-id {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
 }
 
 input[type="number"] {
@@ -166,12 +256,12 @@ input[type="number"] {
 }
 
 .answer.ok {
-  background: #e6f4ea;
+  background: var(--ok-bg);
   color: var(--ok);
 }
 
 .answer.refused {
-  background: #fbeaea;
+  background: var(--bad-bg);
   color: var(--bad);
 }
 
@@ -180,10 +270,86 @@ pre.log {
   height: 32rem;
   overflow: auto;
   padding: 0.5rem;
-  background: #111418;
+  background: #0a0c0f;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   color: #e3e6ea;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 0.8rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* The story viewer: its facts, then its Markdown body rendered. */
+.story-path {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.story-facts {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.markdown {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: 1rem 0 0.4rem;
+}
+
+.markdown h1 {
+  font-size: 1.2rem;
+}
+
+.markdown h2 {
+  font-size: 1.1rem;
+}
+
+.markdown p {
+  margin: 0.5rem 0;
+}
+
+.markdown code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--raised);
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
+}
+
+.markdown pre {
+  background: #0a0c0f;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+.markdown pre code {
+  background: none;
+  padding: 0;
+}
+
+.markdown blockquote {
+  margin: 0.5rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
+.markdown table {
+  margin: 0.5rem 0;
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--line);
 }

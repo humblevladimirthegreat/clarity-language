@@ -34,9 +34,5 @@
       "units": 6,
       "delta": 1
     }
-  ],
-  "stop": {
-    "reason": "the plan has no phase P1 any more",
-    "at": "2026-12-07T12:16:42.687Z"
-  }
+  ]
 }

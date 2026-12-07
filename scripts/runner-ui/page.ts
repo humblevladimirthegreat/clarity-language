@@ -2,11 +2,13 @@
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
  * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
  * it polls `/api/status` every 3 s, `/api/backlog` and `/api/logs` every 15 s and the chosen log
- * every 2 s, and writes through `POST /api/control/*`. The DOM is built with `textContent`, never
- * `innerHTML` from data. Every write sends JSON and shows the answer's `message`, a refusal in the
- * runner's own words.
+ * every 2 s, and writes through `POST /api/control/*`. The story viewer reads `/api/story` when a
+ * story is opened and again with each backlog poll. The DOM is built with `textContent`, never
+ * `innerHTML` from data, but for a story's Markdown body, which `marked` renders with its raw HTML
+ * escaped and its links kept only for http(s). Every write sends JSON and shows the answer's
+ * `message`, a refusal in the runner's own words.
  */
-export {};
+import { Marked } from "marked";
 
 // ---- The API's shapes ----
 
@@ -53,6 +55,8 @@ type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor"; label
 type LogChunk = { text: string; from: number; size: number };
 
 type Answer = { ok: boolean; message: string };
+
+type StoryView = { path: string; front: Record<string, unknown>; body: string };
 
 const STATUS_MS = 3000;
 const BACKLOG_MS = 15000;
@@ -191,7 +195,7 @@ function renderStatus(status: RunnerStatus): void {
   if (story === null) rows.push(["story", el("span", "muted", "none")]);
   else {
     rows.push(
-      ["story", story.id],
+      ["story", storyIdCell(story.id)],
       ["epic", story.epic ?? el("span", "muted", "lone story")],
       ["status", story.status],
       ["phase", phaseText(story.phase, story.rest)],
@@ -234,8 +238,8 @@ function renderBacklog(view: BacklogView): void {
       table.append(
         el(
           "tr",
-          undefined,
-          el("td", undefined, story.id),
+          story.id === shownStory ? "shown" : undefined,
+          el("td", undefined, storyIdCell(story.id)),
           el("td", undefined, story.status),
           phase,
           el("td", undefined, spend(story.spent)),
@@ -262,8 +266,99 @@ function renderBacklog(view: BacklogView): void {
 
 async function pollBacklog(): Promise<void> {
   const view = await getJson<BacklogView>("/api/backlog");
-  if (view) renderBacklog(view);
+  if (!view) return;
+  lastBacklog = view;
+  renderBacklog(view);
 }
+
+// ---- Story viewer ----
+
+const storyBox = byId<HTMLDivElement>("story");
+const storyClose = byId<HTMLButtonElement>("story-close");
+let shownStory: string | null = null;
+/** The last story answer rendered, as JSON. */
+let shownKey: string | null = null;
+let lastBacklog: BacklogView | null = null;
+
+/** Escapes text for HTML, for the Markdown renderer's raw-HTML and link overrides. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/** Only an absolute http(s) URL stays a link; a relative one names a repo file this server does not serve. */
+function safeUrl(href: string): string | null {
+  return /^https?:\/\//i.test(href) ? href : null;
+}
+
+const markdown = new Marked({
+  gfm: true,
+  renderer: {
+    html({ text }) {
+      return escapeHtml(text);
+    },
+    link({ href, title, tokens }) {
+      const text = this.parser.parseInline(tokens);
+      const url = safeUrl(href);
+      if (url === null) return `<span class="muted" title="${escapeHtml(href)}">${text}</span>`;
+      const titled = title ? ` title="${escapeHtml(title)}"` : "";
+      return `<a href="${escapeHtml(url)}"${titled} target="_blank" rel="noopener noreferrer">${text}</a>`;
+    },
+    image({ href, text }) {
+      return `<span class="muted" title="${escapeHtml(href)}">[image: ${escapeHtml(text)}]</span>`;
+    },
+  },
+});
+
+/** A story id with the button that opens the story in the viewer. */
+function storyIdCell(id: string): HTMLSpanElement {
+  const open = el("button", "small", "open");
+  open.type = "button";
+  open.title = `Open ${id} in the story viewer`;
+  open.addEventListener("click", () => openStory(id));
+  return el("span", "story-id", id, open);
+}
+
+function factValue(value: unknown): Child {
+  if (value === null || value === undefined) return el("span", "muted", "none");
+  if (Array.isArray(value)) return value.length === 0 ? el("span", "muted", "none") : value.map(String).join(", ");
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function renderStory(story: StoryView): void {
+  const { id, ...front } = story.front;
+  const rows: [string, Child][] = Object.entries(front).map(([key, value]) => [key, factValue(value)]);
+  const body = el("div", "markdown");
+  body.innerHTML = markdown.parse(story.body, { async: false });
+  storyBox.replaceChildren(el("h3", undefined, String(id)), el("p", "story-path muted", story.path), el("div", "story-facts", fields(rows)), body);
+}
+
+async function pollStory(): Promise<void> {
+  const id = shownStory;
+  if (id === null) return;
+  const story = await getJson<StoryView>(`/api/story?id=${encodeURIComponent(id)}`);
+  if (id !== shownStory) return;
+  // Re-rendered only when the file changed, so a poll does not disturb the reader.
+  const key = story ? JSON.stringify(story) : null;
+  if (key !== null && key === shownKey) return;
+  shownKey = key;
+  if (story) renderStory(story);
+  else storyBox.replaceChildren(el("p", "error", `Cannot read story ${id}.`));
+}
+
+function openStory(id: string | null): void {
+  shownStory = id;
+  shownKey = null;
+  storyClose.hidden = id === null;
+  if (lastBacklog) renderBacklog(lastBacklog);
+  if (id === null) storyBox.replaceChildren(el("p", "muted", "Open a story from the backlog."));
+  else {
+    storyBox.replaceChildren(el("p", "muted", "Loading…"));
+    byId<HTMLElement>("story-part").scrollTop = 0;
+    void pollStory();
+  }
+}
+
+storyClose.addEventListener("click", () => openStory(null));
 
 // ---- Logs ----
 
@@ -391,6 +486,6 @@ function every(ms: number, poll: () => Promise<void>): void {
 
 every(STATUS_MS, pollStatus);
 every(BACKLOG_MS, async () => {
-  await Promise.all([pollBacklog(), pollLogs()]);
+  await Promise.all([pollBacklog(), pollLogs(), pollStory()]);
 });
 every(LOG_MS, pollLog);

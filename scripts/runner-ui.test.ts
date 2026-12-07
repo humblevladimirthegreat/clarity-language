@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
+import { type Story, storyText } from "./lib/backlog.ts";
+import { STORIES_DIR } from "./lib/plan-paths.ts";
 import { parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 
@@ -100,6 +102,21 @@ describe("runner-ui server", () => {
     const got = await send("GET", "/api/log?name=../../etc/passwd&from=0");
     assert.equal(got.status, 404);
     assert.equal(JSON.parse(got.text).ok, false);
+  });
+
+  it("reads a story by id, and only a story", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n\nThe body.\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText(lone));
+    const got = await send("GET", "/api/story?id=lone");
+    assert.equal(got.status, 200);
+    const story = JSON.parse(got.text);
+    assert.equal(story.path, `${STORIES_DIR}/lone.md`);
+    assert.equal(story.front.status, "todo");
+    assert.equal(story.front.priority, 1);
+    assert.equal(story.body, "# Lone\n\nThe body.\n");
+    assert.equal((await send("GET", "/api/story?id=missing")).status, 404);
+    assert.equal((await send("GET", "/api/story?id=../stories/lone")).status, 404);
   });
 
   it("refuses a body that is not JSON, and a path the API does not have", async () => {
