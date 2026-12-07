@@ -22,6 +22,8 @@ npm run runner-ui
 -consider yael vs yaerl vs yaern
 -wordnet/wikidata equivalent
 -goal-oriented epic
+-reconsider changing -m from unstated 
+-look into grammar exceptions
 
 epic order (used later by):
 0. shared-interpretation
