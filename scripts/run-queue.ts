@@ -130,6 +130,7 @@ import {
   standingKeys,
   standingLine,
   standingOf,
+  writeAtomic,
   writeSettings,
   type LaunchFlags,
   type QueueSettings,
@@ -139,7 +140,8 @@ import {
 import { auditLogLine, closeOpportunity, refillAdded, refillOutcome, refillStory, writeRefillPlan, writeRefillStory } from "./lib/run-queue-standing.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { UNIT_CAP_ENV, overCap, unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, isRunning, launchRefusal, lockPath, optimizeLogPath, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, USAGE } from "./lib/runner-lock.ts";
+import { askReload, askStop, launchRefusal, lockPath, optimizeLogPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock, USAGE } from "./lib/runner-lock.ts";
+import { runnerStatus } from "./lib/runner-status.ts";
 
 // ── Dependencies ──
 
@@ -1244,11 +1246,10 @@ async function main(): Promise<void> {
   if (args.mode === "status") {
     for (const line of statusLines(loadBacklog(REPO_ROOT))) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
-    const { running, pid } = isRunning(REPO_ROOT);
-    const held = readLock(REPO_ROOT);
-    const since = held?.started ? ` since ${logStamp(new Date(held.started))}` : "";
-    const at = held?.story ? `, at ${held.story}` : "";
-    console.log(running ? `running, pid ${pid}${since}${at}, ${held?.merged.length ?? 0} plan(s) merged in this run` : "not running");
+    const s = runnerStatus(REPO_ROOT);
+    const since = s.started ? ` since ${logStamp(new Date(s.started))}` : "";
+    const at = s.story ? `, at ${s.story.id}` : "";
+    console.log(s.running ? `running, pid ${s.pid}${since}${at}, ${s.merged.length} plan(s) merged in this run` : "not running");
     return;
   }
   if (args.mode === "reload" || args.mode === "stop") {
@@ -1361,7 +1362,7 @@ async function main(): Promise<void> {
     pause,
     stopRequested: () => asked,
     limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
-    writeLimits: (text) => writeFileSync(settingsFile, text),
+    writeLimits: (text) => writeAtomic(settingsFile, text),
     merged: held.merged,
     story: held.story,
   };

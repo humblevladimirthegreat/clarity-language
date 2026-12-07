@@ -1,0 +1,135 @@
+// The runner's status as data, and the logs the runner UI shows: what `npm run run-queue -- --status` prints its lock
+// line from and what the UI's server answers with (runner-ui.md#the-page). A log is read only by a name `listLogs`
+// gives, so no name reaches another file.
+import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { loadBacklog, readStoryState, type StoryState, type StoryStatus } from "./backlog.ts";
+import { worktreePath } from "./run-queue-procs.ts";
+import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
+
+/** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
+export type StoryStop = { reason: string; parked: boolean };
+
+/**
+ * The runner's status. `pid`, `started`, `story` and `merged` come from the lock, and only while the runner is
+ * running (null and empty otherwise). `story` is the story the runner works on: `epic` is the epic's file name, null
+ * for a lone story; `status` is null when its story file does not parse; `phase` is null before the first phase.
+ * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
+ * the parser's message). `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
+ */
+export type RunnerStatus = {
+  running: boolean;
+  pid: number | null;
+  started: string | null;
+  story: { id: string; epic: string | null; status: StoryStatus | null; phase: string | null; rest: boolean; stop: StoryStop | null } | null;
+  settings: RunnerSettings | null;
+  settingsError: string | null;
+  merged: string[];
+  stops: ({ id: string } & StoryStop)[];
+  canResume: boolean;
+};
+
+function stopOf(state: StoryState): StoryStop | null {
+  return state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null;
+}
+
+/** The runner's status under `root`; `env` and `ppid` as `isRunning` takes them. */
+export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid): RunnerStatus {
+  const { running, pid } = isRunning(root, env, ppid);
+  const lock = running ? readLock(root) : null;
+  const backlog = loadBacklog(root);
+  let story: RunnerStatus["story"] = null;
+  if (lock?.story) {
+    const id = lock.story;
+    const spec = backlog.stories.find((s) => s.id === id);
+    const state = readStoryState(root, id);
+    story = { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state) };
+  }
+  const stops: RunnerStatus["stops"] = [];
+  for (const s of backlog.stories) {
+    if (s.status === "done") continue;
+    const stop = stopOf(readStoryState(root, s.id));
+    if (stop) stops.push({ id: s.id, ...stop });
+  }
+  const read = readSettings(settingsPath(root));
+  return {
+    running,
+    pid: running ? pid : null,
+    started: lock?.started ?? null,
+    story,
+    settings: typeof read === "string" ? null : read,
+    settingsError: typeof read === "string" ? read : null,
+    merged: lock?.merged ?? [],
+    stops,
+    canResume: stops.length > 0,
+  };
+}
+
+// ── Logs ──
+
+/**
+ * A log the UI may show, one of three kinds: the runner's own (`runner`), a merge's optimize log in the main
+ * checkout (`optimize/<id>`), and a phase's conductor log in an existing run worktree (`conductor/<id>/<phase>`).
+ * `mtime` is an ISO time; `path` is the file, which the server never sends.
+ */
+export type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor"; label: string; size: number; mtime: string; path: string };
+
+function entry(path: string, name: string, kind: LogEntry["kind"], label: string): LogEntry {
+  const stat = statSync(path);
+  return { name, kind, label, size: stat.size, mtime: stat.mtime.toISOString(), path };
+}
+
+function files(dir: string): string[] {
+  return existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name).sort() : [];
+}
+
+/** The logs under `root`: the runner's own first when there is one, then the others, newest first. */
+export function listLogs(root: string): LogEntry[] {
+  const out: LogEntry[] = [];
+  const runner = runnerLogPath(root);
+  for (const file of files(dirname(runner))) {
+    const m = file.match(/^optimize-(.+)\.log$/);
+    if (m) out.push(entry(join(dirname(runner), file), `optimize/${m[1]}`, "optimize", `optimize ${m[1]}`));
+  }
+  const worktrees = dirname(worktreePath("_", root));
+  const ids = existsSync(worktrees) ? readdirSync(worktrees, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : [];
+  for (const id of ids) {
+    const logs = join(worktreePath(id, root), "tmp", "logs");
+    const prefix = `conduct-${id}-phase-`;
+    for (const file of files(logs)) {
+      if (!file.startsWith(prefix) || !file.endsWith(".log") || file.length <= prefix.length + 4) continue;
+      const phase = file.slice(prefix.length, -4);
+      out.push(entry(join(logs, file), `conductor/${id}/${phase}`, "conductor", `${id} phase ${phase}`));
+    }
+  }
+  out.sort((a, b) => b.mtime.localeCompare(a.mtime) || a.name.localeCompare(b.name));
+  if (existsSync(runner)) out.unshift(entry(runner, "runner", "runner", "runner"));
+  return out;
+}
+
+/**
+ * The log named `name` (a name `listLogs` gives; null for any other) from byte `from` to its end, at most `max`
+ * bytes: when there are more, the last `max`, with `from` moved to match. A `from` past the end (the log was
+ * rewritten) starts again at 0. `size` is the log's size.
+ */
+export function readLog(root: string, name: string, from: number, max = 262144): { text: string; from: number; size: number } | null {
+  const log = listLogs(root).find((e) => e.name === name);
+  if (!log) return null;
+  const size = statSync(log.path).size;
+  let start = Number.isFinite(from) && from >= 0 && from <= size ? Math.floor(from) : 0;
+  if (size - start > max) start = size - max;
+  const buffer = Buffer.alloc(size - start);
+  const fd = openSync(log.path, "r");
+  try {
+    let read = 0;
+    while (read < buffer.length) {
+      const n = readSync(fd, buffer, read, buffer.length - read, start + read);
+      if (n === 0) break;
+      read += n;
+    }
+    return { text: buffer.subarray(0, read).toString("utf8"), from: start, size };
+  } finally {
+    closeSync(fd);
+  }
+}

@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { writeStory, writeStoryState, type Story } from "./backlog.ts";
+import { worktreePath } from "./run-queue-procs.ts";
+import { formatSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
+import { listLogs, readLog, runnerStatus } from "./runner-status.ts";
+
+let root = "";
+
+const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, ceiling: 40, plans: 2, stop: false, reload: false, skipRetro: false };
+
+function story(id: string, status: Story["status"], epic: string | null): Story {
+  return { id, status, epic, priority: 1, size: 1, defer_until: null, after: [], related: [], body: "" };
+}
+
+function write(file: string, text: string): void {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+}
+
+function setUp(): void {
+  root = mkdtempSync(join(tmpdir(), "runner-status-"));
+  writeStory(root, story("s-run", "running", "e.md"));
+  writeStoryState(root, "s-run", { phase: "P2", rest: true });
+  writeStory(root, story("s-stop", "planned", null));
+  writeStoryState(root, "s-stop", { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } });
+  writeStory(root, story("s-done", "done", null));
+  writeStoryState(root, "s-done", { stop: { reason: "old", at: "2026-12-01T00:00:00Z" } });
+  writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], story: "s-run" });
+  write(settingsPath(root), formatSettings(SETTINGS));
+  write(runnerLogPath(root), "runner line\n");
+  write(optimizeLogPath("s-a", root), "optimize\n");
+  const wt = join(worktreePath("s-run", root), "tmp", "logs");
+  write(join(wt, "conduct-s-run-phase-P1.log"), "conductor\n");
+  write(join(wt, "agent-x.log"), "agent\n");
+  write(join(wt, "conduct-other-phase-P1.log"), "not this worktree's\n");
+}
+
+function tearDown(): void {
+  if (root) rmSync(root, { recursive: true, force: true });
+  root = "";
+}
+
+describe("runnerStatus", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("reads the lock, the story, the settings and the stops", () => {
+    const s = runnerStatus(root, {}, 0);
+    assert.equal(s.running, true);
+    assert.equal(s.pid, process.pid);
+    assert.equal(s.started, "2026-12-06T10:00:00.000Z");
+    assert.deepEqual(s.merged, ["a", "b"]);
+    assert.deepEqual(s.story, { id: "s-run", epic: "e.md", status: "running", phase: "P2", rest: true, stop: null });
+    assert.deepEqual(s.settings, SETTINGS);
+    assert.equal(s.settingsError, null);
+    assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
+    assert.equal(s.canResume, true);
+  });
+
+  it("reports a settings file that does not parse, and no lock as not running", () => {
+    write(settingsPath(root), "nonsense\n");
+    rmSync(join(root, "tmp", "state", "queues", "runner.lock"));
+    writeStoryState(root, "s-stop", {});
+    const s = runnerStatus(root, {}, 0);
+    assert.equal(s.running, false);
+    assert.equal(s.pid, null);
+    assert.equal(s.story, null);
+    assert.deepEqual(s.merged, []);
+    assert.equal(s.settings, null);
+    assert.equal(typeof s.settingsError, "string");
+    assert.equal(s.canResume, false);
+  });
+});
+
+describe("listLogs and readLog", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("lists the three kinds, the runner's first, and no other log", () => {
+    const logs = listLogs(root);
+    assert.equal(logs[0]!.name, "runner");
+    assert.deepEqual(logs.map((l) => l.name).sort(), ["conductor/s-run/P1", "optimize/s-a", "runner"]);
+    assert.deepEqual(logs.map((l) => l.kind).sort(), ["conductor", "optimize", "runner"]);
+  });
+
+  it("refuses any name the list does not give", () => {
+    assert.equal(readLog(root, "../x", 0), null);
+    assert.equal(readLog(root, runnerLogPath(root), 0), null);
+    assert.equal(readLog(root, "conductor/s-run/agent-x", 0), null);
+    assert.equal(readLog(root, "optimize/../../runner", 0), null);
+  });
+
+  it("reads from an offset, the tail past max, and from 0 past the end", () => {
+    write(runnerLogPath(root), "0123456789");
+    assert.deepEqual(readLog(root, "runner", 4), { text: "456789", from: 4, size: 10 });
+    assert.deepEqual(readLog(root, "runner", 0, 3), { text: "789", from: 7, size: 10 });
+    assert.deepEqual(readLog(root, "runner", 50), { text: "0123456789", from: 0, size: 10 });
+    assert.deepEqual(readLog(root, "conductor/s-run/P1", 0), { text: "conductor\n", from: 0, size: 10 });
+  });
+});
