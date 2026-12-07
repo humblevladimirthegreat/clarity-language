@@ -254,6 +254,11 @@ tr.live td:first-child {
   color: var(--bad);
 }
 
+.overloaded {
+  color: var(--bad);
+  font-weight: 600;
+}
+
 .muted {
   color: var(--muted);
 }

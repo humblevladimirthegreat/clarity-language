@@ -5,8 +5,10 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { writeStory, writeStoryState, type Story } from "./backlog.ts";
+import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { workersLine } from "./run-queue-slots.ts";
 import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { cloudLogPath, writeCloudRecord } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
@@ -22,6 +24,17 @@ function story(id: string, status: Story["status"], epic: string | null): Story 
 function write(file: string, text: string): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
+}
+
+const GB = 1024 * 1024;
+
+/** A load sample with 12.5 GB of 32 available, no swap and load 3.4 on 12 cores. */
+function sample(t: string, overload: LoadSample["overload"] = []): LoadSample {
+  return { t, memTotalKb: 32 * GB, memAvailableKb: 12.5 * GB, swapTotalKb: 0, swapFreeKb: 0, load1: 3.4, cores: 12, stories: ["s-run"], slotsHeld: 1, overload };
+}
+
+function writeSamples(...samples: LoadSample[]): void {
+  write(machineLoadLog(root), samples.map((x) => `${JSON.stringify(x)}\n`).join(""));
 }
 
 function setUp(): void {
@@ -100,6 +113,36 @@ describe("runnerStatus", () => {
     assert.equal(s.parallel, 2);
     assert.equal(s.workers, "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
     assert.match(runnerLine(s), /, at s-stop \(planned, phase none\), held for s-run: scripts\/a\.ts, src\/, 2 plan\(s\) merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
+  });
+
+  it("shows the workers line for any parallel above 1", () => {
+    const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
+    const three = { ...s, parallel: 3, workers: workersLine(3, 4) };
+    assert.match(runnerLine(three), /, 2 plan\(s\) merged in this run; parallel 3: up to 12 workers at once \(MAX_WORKERS 4 per slot\)$/);
+    assert.equal(runnerLine({ ...three, running: false }), "not running; parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
+  });
+
+  it("shows the load log's last sample on its own line after the lock line", () => {
+    writeSamples(sample("2026-12-06T10:00:00.000Z", ["load"]), sample("2026-12-06T10:05:00.000Z"));
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [] });
+    const lines = runnerLine(s).split("\n");
+    assert.equal(lines.length, 2);
+    assert.match(lines[0]!, /^running, pid /);
+    assert.match(lines[1]!, /^load at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores$/);
+  });
+
+  it("names the signal an overloaded sample tripped", () => {
+    writeSamples(sample("2026-12-06T10:05:00.000Z", ["swap-in"]));
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.load?.overloaded, ["swap-in"]);
+    assert.match(runnerLine(s).split("\n")[1]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
+  });
+
+  it("gives no load with no sample file", () => {
+    const s = runnerStatus(root, {}, 0);
+    assert.equal(s.load, null);
+    assert.equal(runnerLine(s).split("\n").length, 1);
   });
 
   it("reports a settings file that does not parse, and no lock as not running", () => {
