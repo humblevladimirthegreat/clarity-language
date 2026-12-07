@@ -143,6 +143,7 @@ export const STANDING: readonly StandingRow[] = [
   { name: "hinge.only-if-iff.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("only-if", "iff"), does: "supposed", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "None of *if*, *only if* and *iff* claims that the condition is a fact." },
   { name: "hinge.because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => f.values.gloss === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Because* states the outcome and gives its reason." },
   { name: "hinge.because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => f.values.gloss === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "`thahum` claims the condition as the reason, a fact." },
+  { name: "hinge.only-because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* narrows the reason, not the outcome: the outcome is stated." },
   { name: "hinge.only-because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* says the outcome needs the condition, and the condition is a fact." },
   { name: "hinge.although.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "*Although* states the outcome against the obstacle." },
   { name: "hinge.although.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "`thezem blarl` alone takes the obstacle as a fact." },
@@ -179,6 +180,7 @@ export const STANDING: readonly StandingRow[] = [
   { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "speech-manner.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
   { name: "call", family: "call", does: "transparent", anchors: ["speech-moves.md#vocative"], why: "A call names who the turn is for and does not change what it claims." },
   // quote
+  { name: "quote.telling", family: "quote", key: "unit:writingSpan", does: "transparent", anchors: ["spans.md#writing"], why: "A clause that quotes claims the telling; the quoted words stay the quoted speaker's." },
   { name: "quote.words", family: "quote", key: "unit:writingSpan", place: "content", does: "told", anchors: ["spans.md#writing"], why: "The words inside a quote are the quoted speaker's, not yours." },
   // binder
   { name: "binder.new-member", family: "binder", key: "slot:newMember", when: singular, does: "transparent", anchors: [NEW_MEMBER], why: "A noun mentioned for the first time says the claim holds of one such thing." },
@@ -307,6 +309,7 @@ function isOwner(step: Step, owner: Owner): boolean {
 export function commitment(steps: readonly Step[], owner?: Owner): Commitment {
   for (const step of steps) if (step.kind === "unsettled") return { value: "no", why: "unsettled", step, pair: step.pair };
   for (const step of steps) if (step.kind === "unclassified") return { value: "no", why: "unclassified", step };
+  if (owner && !steps.some((step) => isOwner(step, owner))) return { value: "no", why: "absent" };
   let active = owner === undefined;
   const flips: Step[] = [];
   for (const step of steps) {
