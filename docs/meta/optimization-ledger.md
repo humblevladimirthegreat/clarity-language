@@ -37,6 +37,15 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-05, about 33 critical-path minutes
 - **Status:** done
 
+### plan-outlier-fails-planned-check
+
+- **Cause:** a plan's *Findings* count an outlier (1 of 104 plain rejects, a lexicon miss) that one of the plan's own checks must refuse, but no unit gets the field that resolves it and no open decision names it, so the phase's conductor finds the clash late and adds a unit after the merge (low confidence: one case, seen with hindsight)
+- **Estimate:** about 500k weighted tokens and 7 critical-path minutes per run, 1 retro, about 500k weighted tokens and 7 critical-path minutes in total
+- **Fix size:** small, a sentence in `docs/meta/procedures/planning.md` where it describes *Findings*; it is a rule on what a plan holds, so it is for the user
+- **Source:** `tips-from_word-rejection-ids.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
