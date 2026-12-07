@@ -84,7 +84,7 @@ A [tone mark](/tone-marks#showing-your-tone) changes your voice only, never the 
 | Mark | Feeling | Cue | Stage |
 |------|---------|-----|-------|
 | `!` | strong feeling | English *!* | I |
-| `?` | unsure | English *…, I think* | I |
+| `?` | rising voice: unsure on a claim, asking on a question | English *…, I think*; an English question's rise | I |
 | `%` | joking, teasing | a wink | I |
 | `&` | contrast: this one, not another | *and* not the other | I |
 | `;` | warm, affectionate | a soft pause | I |
@@ -97,7 +97,7 @@ A [tone mark](/tone-marks#showing-your-tone) changes your voice only, never the 
 | [Doubled](/tone-marks#showing-your-tone) | stronger | `zazozon !!vowurol.` | I |
 | [Stacked](/tone-marks#showing-your-tone) | mixed | `?! zalazun dodozel vayebel.` | I |
 
-`yel` asks; `?` only sounds unsure: it raises the whole word, and the word's vowel pitches keep their order inside it. A third copy (`!!!`) is not a mark.
+`yel` asks; `?` only raises your voice: it raises the whole word, and the word's vowel pitches keep their order inside it. A third copy (`!!!`) is not a mark.
 
 ## Speech manner {#manner}
 

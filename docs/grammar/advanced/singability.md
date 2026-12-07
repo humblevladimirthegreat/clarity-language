@@ -209,7 +209,7 @@ A [tone mark](/tone-marks#showing-your-tone) is the mark you write in front of a
 | Mark | In speech | In song |
 |------|-----------|---------|
 | `!` | Louder, stressed | Accent: a stronger attack, louder |
-| `?` | Raised, tentative | A lighter attack, slightly late |
+| `?` | Raised, rising | A lighter attack, slightly late |
 | `%` | Light, smiling | Short and detached |
 | `&` | Stressed and slowed | Held for its full length |
 | `;` | Soft, gentle | Smooth and connected, softer |
