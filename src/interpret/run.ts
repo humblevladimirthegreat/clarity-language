@@ -20,6 +20,7 @@ import { ask, type Match } from "./ask.js";
 import { blankSites, passThrough, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
 import { appendTurn, emptyLog, readQuestion } from "./log.js";
 import { allReadings } from "./read.js";
+import { plain } from "./standing.js";
 import {
   answerLeaf,
   cannotSayDraft,
@@ -200,18 +201,6 @@ function command<E>(reading: Reading, force: Force, text: string, session: Sessi
   if (!result.ok) return { ...base, outcome: "refused", refused: result.reason, replies: [] };
   return { ...base, outcome: "ok", effects: (result.effects ?? []).map((e) => ({ reading: reading.id, ...e })), replies: [] };
 }
-
-/**
- * A match counts by default only when it is a plain claim: every frame on its path is on the pass-through list, no
- * unsettled pair, no switch. A call does not change what the sentence claims (speech-moves.md#vocative); in a statement,
- * a first-mention noun says the claim holds of one such thing (joins.md#new-member-in-a-statement). A speaker attitude
- * and a first-mention noun are ordered by text order, like any frame pair (feelings.md#speaker-attitude), and each
- * passes through on its own, so a path with both is plain.
- */
-const plain = (m: Match): boolean => {
-  const frames = m.path.frames.map((p) => p.frame);
-  return frames.every((f) => passThrough(f, frames) !== undefined) && m.unsettled.length === 0 && m.switches.length === 0;
-};
 
 /**
  * The loop's verdict when the host gives none: held state first (a held claim that does not hold says *no*), then plain
