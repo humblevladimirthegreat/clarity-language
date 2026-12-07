@@ -27,8 +27,10 @@
  * on any difference.
  *
  * The record names the HEAD it ran on (`head`) and whether the tree had no tracked change (`clean`).
- * `--save --reuse` keeps the record without running when it ran on HEAD, clean, and the tree is clean
- * now; otherwise it saves as `--save` does. `--diff --save` writes the record from the same run after
+ * `--save --reuse` keeps the record without running when it ran clean, the tree is clean now, and either
+ * it ran on HEAD or every path changed from its `head` to HEAD lies under `PLAN_ONLY_PATHS` of
+ * engine-diff-record.ts (the plans, the backlog, tmp/), which the engines never read; a reuse across
+ * commits rewrites the record's `head` to HEAD. Otherwise it saves as `--save` does. `--diff --save` writes the record from the same run after
  * a zero diff, and nothing on any difference.
  *
  * Inside a unit worktree, where workers never commit, `--diff` refuses (exit 2) a record that names no
@@ -291,6 +293,21 @@ function treeState(): TreeState {
   return { head: head.status === 0 ? head.stdout.trim() : "", clean: status.status === 0 && status.stdout.trim() === "" };
 }
 
+/**
+ * For `--save --reuse` against a record from another commit: the commits from `from` to HEAD and the
+ * paths changed between them (`--no-renames`, so a file moved out of an engine folder lists its old
+ * path too); null when `from` is not an ancestor of HEAD.
+ */
+function sinceRecord(from: string): NonNullable<TreeState["sinceRecord"]> | null {
+  const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  if (git(["merge-base", "--is-ancestor", from, "HEAD"]).status !== 0) return null;
+  const count = git(["rev-list", "--count", `${from}..HEAD`]);
+  const diff = git(["diff", "--name-only", "--no-renames", from, "HEAD"]);
+  if (count.status !== 0 || diff.status !== 0) return null;
+  const paths = diff.stdout.split("\n").filter((line) => line !== "");
+  return { from, commits: Number(count.stdout.trim()), paths };
+}
+
 /** The commit this unit worktree forked from (`unit-fork.json`, which `unit-worktree add` writes); HEAD when it is missing. */
 function forkCommit(head: string): string {
   if (!existsSync(FORK)) return head;
@@ -346,8 +363,17 @@ async function main(): Promise<void> {
   const jobs = parseJobs(flagValue(args, "--jobs"), defaultJobs());
   const tree = treeState();
   const saved = readSaved();
+  if (reuse && saved?.head && tree.head && saved.head !== tree.head && saved.clean === true && tree.clean) {
+    tree.sinceRecord = sinceRecord(saved.head);
+  }
   if (reuse && reusable(saved, tree, kinds)) {
-    console.log(`engine-diff: record reused (${tree.head})`);
+    if (saved!.head === tree.head) {
+      console.log(`engine-diff: record reused (${tree.head})`);
+      return;
+    }
+    const commits = tree.sinceRecord!.commits;
+    writeFileSync(SAVED, JSON.stringify({ ...saved!, head: tree.head, clean: true }) + "\n");
+    console.log(`engine-diff: record reused (${saved!.head}, ${commits} plan-only commit${commits === 1 ? "" : "s"} since)`);
     return;
   }
   if (diff) {

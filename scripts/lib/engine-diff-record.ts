@@ -21,8 +21,24 @@ export type EngineRecords = Partial<Record<RecordKind, Map<string, string>>>;
  */
 export type SavedRecords = { version: 1; head?: string; clean?: boolean; kinds: Partial<Record<RecordKind, Record<string, string>>> };
 
-/** The tree a run ran on: HEAD's sha, and whether it had no tracked change. */
-export type TreeState = { head: string; clean: boolean };
+/**
+ * The tree a run ran on: HEAD's sha, and whether it had no tracked change. `sinceRecord`, gathered only
+ * for `--save --reuse` against a record from another commit: the record head `from`, the commits from it
+ * to HEAD, and the paths `git diff --name-only --no-renames <from> HEAD` lists; null when `from` is not
+ * an ancestor of HEAD.
+ */
+export type TreeState = { head: string; clean: boolean; sinceRecord?: { from: string; commits: number; paths: string[] } | null };
+
+/**
+ * The paths the engines never read, so commits touching only them keep a record valid. An allow-list:
+ * a path under any other folder, a new one included, re-records (it fails closed).
+ */
+export const PLAN_ONLY_PATHS = ["docs/plans/", "docs/backlog/", "tmp/"] as const;
+
+/** Whether every path lies under one of `PLAN_ONLY_PATHS` (an empty list does). */
+export function planOnly(paths: readonly string[]): boolean {
+  return paths.every((path) => PLAN_ONLY_PATHS.some((prefix) => path.startsWith(prefix)));
+}
 
 /** Values longer than this are hashed, so the saved file stays small. */
 const LONG = 40;
@@ -154,11 +170,15 @@ export function toSaved(records: EngineRecords, base?: SavedRecords, tree?: Tree
 }
 
 /**
- * Whether `--save --reuse` keeps `saved` instead of running: it ran on `tree`'s HEAD, its tree was clean,
- * the tree is clean now, and it holds every kind in `kinds`. A record with no `head` is never reused.
+ * Whether `--save --reuse` keeps `saved` instead of running: its tree was clean, the tree is clean now, it
+ * holds every kind in `kinds`, and either it ran on `tree`'s HEAD or `tree.sinceRecord` runs from its
+ * head and lists only plan-only paths (`planOnly`). A record with no `head` is never reused.
  */
 export function reusable(saved: SavedRecords | undefined, tree: TreeState, kinds: readonly RecordKind[]): boolean {
-  if (!saved?.head || saved.head !== tree.head) return false;
+  if (!saved?.head) return false;
+  const since = tree.sinceRecord;
+  const sameHead = saved.head === tree.head;
+  if (!sameHead && !(since && since.from === saved.head && planOnly(since.paths))) return false;
   if (saved.clean !== true || !tree.clean) return false;
   return kinds.every((kind) => saved.kinds[kind] !== undefined);
 }

@@ -14,6 +14,7 @@ import {
   parseJobs,
   parseOnly,
   parseValue,
+  planOnly,
   realizeValue,
   recordProvenance,
   reusable,
@@ -115,6 +116,22 @@ describe("engine-diff records", () => {
     assert.equal(reusable({ version: 1, kinds }, here, ["parse"]), false);
     assert.equal(reusable({ ...record, kinds: { parse: {} } }, here, ["parse", "sub"]), false);
     assert.equal(reusable(undefined, here, ["parse"]), false);
+  });
+
+  it("reuses a clean record across commits only when every path since its head is plan-only", () => {
+    const kinds = { parse: { a: "1" }, sub: {}, read: {}, solve: {} };
+    const record = { version: 1 as const, head: "abc", clean: true, kinds };
+    const later = (paths: string[], from = "abc") => ({ head: "def", clean: true, sinceRecord: { from, commits: 1, paths } });
+    assert.equal(reusable(record, later(["docs/plans/ready/x.md"]), ["parse"]), true);
+    assert.equal(reusable(record, later(["docs/plans/ready/x.md", "src/grammar/y.ts"]), ["parse"]), false);
+    assert.equal(reusable(record, later(["docs/backlog/stories/x.md", "data/lexicon.json"]), ["parse"]), false);
+    assert.equal(reusable(record, { ...later(["docs/plans/ready/x.md"]), clean: false }, ["parse"]), false);
+    assert.equal(reusable(record, { head: "def", clean: true, sinceRecord: null }, ["parse"]), false);
+    assert.equal(reusable(record, later(["docs/plans/ready/x.md"], "fed"), ["parse"]), false);
+    assert.equal(reusable({ version: 1, kinds }, later(["docs/plans/ready/x.md"]), ["parse"]), false);
+    assert.equal(planOnly([]), true);
+    assert.equal(planOnly(["tmp/scratch/a.mjs", "docs/backlog/b.md"]), true);
+    assert.equal(planOnly(["docs/plansx/a.md"]), false);
   });
 
   it("names the tree in a saved record only when every kind it holds ran on it", () => {
