@@ -108,7 +108,7 @@ import {
 import { lintLevelReview } from "../src/lint/level-review.js";
 import { lintCheckpointInventory, practiceSettings, recipeBlocks } from "../src/lint/checkpoint-inventory.js";
 import { loadDefaultTables } from "../src/parse/index.js";
-import { lineNumberAt } from "../src/retie/tokens.js";
+import { lineIndex, lineNumberAt } from "../src/retie/tokens.js";
 import { fillSelf } from "../src/learner-name.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT, readData } from "../src/repo-paths.js";
@@ -429,11 +429,12 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
   let { spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount } = zeroCounts();
   // `SELF` slots are checked as the unset default (`zeman`, `z-speaker`); no newlines change.
   const original = fillSelf(source);
+  const lineOf = lineIndex(original);
   const rel = relative(REPO_ROOT, file);
   const issues = lintAgebenMarkdown(original, tables);
   for (const issue of issues) {
     count += 1;
-    const line = lineNumberAt(original, issue.index);
+    const line = lineOf(issue.index);
     const label = issue.kind === "parse" ? "does not parse" : "unknown root";
     print.error(`${rel}:${line}  \`${issue.token}\`  ${label}  (${issue.detail})`);
   }
@@ -446,23 +447,23 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
     }
     for (const finding of lintRetieFormat(original, tables)) {
       retieFormatCount += 1;
-      print.error(`${rel}:${lineNumberAt(original, finding.index)}  retie-format  (${finding.detail})`);
+      print.error(`${rel}:${lineOf(finding.index)}  retie-format  (${finding.detail})`);
     }
     for (const finding of lintFreeEnglish(original, tables)) {
       freeEnglishCount += 1;
-      print.error(`${rel}:${lineNumberAt(original, finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
+      print.error(`${rel}:${lineOf(finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
     }
-    used = (id, index, text) => uses.push({ id, index, line: lineNumberAt(original, index), text });
+    used = (id, index, text) => uses.push({ id, index, line: lineOf(index), text });
   }
   if (isSittingFile(file) || dirname(file) === cheatSheetsDir) {
     for (const finding of lintTableEnglish(original, tables)) {
       freeEnglishCount += 1;
-      print.error(`${rel}:${lineNumberAt(original, finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
+      print.error(`${rel}:${lineOf(finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
     }
   }
   for (const issue of lintBareRoots(original, tables)) {
     spanCount += 1;
-    print.error(`${rel}:${lineNumberAt(original, issue.index)}  \`${issue.text}\`  bare-root  (root ${issue.root} is not in the lexicon; write the current root)`);
+    print.error(`${rel}:${lineOf(issue.index)}  \`${issue.text}\`  bare-root  (root ${issue.root} is not in the lexicon; write the current root)`);
   }
   for (const line of staleNameLines(rel, source, tables)) {
     staleNameCount += 1;
@@ -470,23 +471,23 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
   }
   for (const issue of lintNativeOpaque(original, tables)) {
     spanCount += 1;
-    print.error(`${rel}:${lineNumberAt(original, issue.index)}  \`${issue.text}\`  native-opaque  (<${issue.payload}> reads as Ageben; an opaque span holds foreign text, so write a foreign word or put Ageben in a cite […])`);
+    print.error(`${rel}:${lineOf(issue.index)}  \`${issue.text}\`  native-opaque  (<${issue.payload}> reads as Ageben; an opaque span holds foreign text, so write a foreign word or put Ageben in a cite […])`);
   }
   const sentences: ParsedSentence[] = [];
   const sentenceSink = (text: string, index: number, result: ParsedSentence["result"], moved?: boolean) =>
     sentences.push({ text, index, result, moved });
   for (const issue of lintAgebenSpans(original, tables, spanStats, used, sentenceSink)) {
     spanCount += 1;
-    const line = lineNumberAt(original, issue.index);
+    const line = lineOf(issue.index);
     print.error(`${rel}:${line}  \`${issue.text}\`  ${issue.kind}  (${issue.detail})`);
   }
   for (const stale of staleMovedMarkers(sentences)) {
     spanCount += 1;
-    print.error(`${rel}:${lineNumberAt(original, stale.index)}  \`${stale.text}\`  bad-marker  (<!-- lint: moved --> on a sentence already in its act's default order; drop the marker)`);
+    print.error(`${rel}:${lineOf(stale.index)}  \`${stale.text}\`  bad-marker  (<!-- lint: moved --> on a sentence already in its act's default order; drop the marker)`);
   }
   for (const warning of wordOrderWarnings(withoutDrillWrongForms(original, sentences))) {
     wordOrderCount += 1;
-    print.log(`warning: ${rel}:${lineNumberAt(original, warning.index)}  word-order  \`${warning.text}\`  ${warning.detail}`);
+    print.log(`warning: ${rel}:${lineOf(warning.index)}  word-order  \`${warning.text}\`  ${warning.detail}`);
   }
 
   const morphResult = lintMorphGlossMarkdown(original, tables);
@@ -505,7 +506,7 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
   const review = isSittingFile(file) && isLevelReview(basename(file));
   for (const finding of lintPracticeItems(original, tables, { review, page: basename(file) })) {
     practiceCount += 1;
-    print.error(`${rel}:${lineNumberAt(original, finding.index)}  practice-item  (${finding.detail})`);
+    print.error(`${rel}:${lineOf(finding.index)}  practice-item  (${finding.detail})`);
   }
 
   const bankFindings = lintWordBankMarkdown(source, tables);

@@ -126,6 +126,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - word-rejection-ids 2026-12-06: not exercised, no rows unit spent its cap reading engine code: R1 to R5 shaped all their rows in 29 to 59 calls (R4 first edited at call 12, R3 at call 25), and the P3 notes carried the conductor's probe output
   - blockers-on-main 2026-12-06: not exercised, the plan had no rows unit: its 6 units were 4 code units on `scripts/` and 2 docs units.
   - runner-ui 2026-12-06: not exercised, the run had no rows unit: its 9 units were code and docs units.
+  - lint-line-index 2026-12-07: not exercised, its trigger did not happen: the run had no rows unit (1 unit, L1, a code change that first edited at call 3 of 11).
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -261,6 +262,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - word-rejection-ids 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was a full verify, 2.4 minutes), and the 4 conductors exited within about 1 s of their last call
   - blockers-on-main 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was the full verify, 138 s), and the 2 conductors exited 0.8 s and 1.2 s after their last call.
   - runner-ui 2026-12-06: not exercised, no Bash call of the 3 conductors ran to its timeout, and each conductor's process ended 0.3 to 0.4 s after its last call.
+  - lint-line-index 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the start-of-phase `engine-diff --save --reuse`, took 104 s of a 600 s timeout), and the 1 conductor's process exited about 1 s after its last transcript line.
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -316,7 +318,8 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 95k weighted tokens per run of four phases
 - **Watch:** the conductors' first calls: whether they list the steps with `grep -no` (line and title only, about 700 characters), and the carry of that call
 - **Harm:** a conductor that misses a step's content it needed because the listing no longer shows it, and reads `conducting.md` more widely later at a higher cost
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - blockers-on-main 2026-12-06: helped, both conductors listed the steps with `grep -no` in their first call (about 0.4k tokens of result with the outline, about 2.5k weighted of carry each, against about 25k each before), then read only the steps `conductor.md` names, by range, in one call; neither read `conducting.md` more widely later, except the *Consolidate* section when it reached that step.
   - runner-ui 2026-12-06: helped, all 3 conductors listed the steps with `grep -no` in their first call (about 1.5k characters of result with the outline, about 3k weighted of carry each), then read the steps `conductor.md` names by range once; none read `conducting.md` more widely later, except P3's 20 lines at the consolidation.
+  - lint-line-index 2026-12-07: helped, the 1 conductor listed the steps with `grep -no` in its first call (1.8k characters of result with two outlines, about 3k weighted of carry, against about 25k before), read the steps `conductor.md` names by range in one call, and read `conducting.md` again only for 20 lines at the landing (call 33). That one range call printed 38k characters, over the inline limit, so its output was saved and took two more calls to read (calls 4 and 5, about 11k weighted): below the threshold, and not from the listing.
