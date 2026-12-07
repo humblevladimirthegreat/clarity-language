@@ -829,7 +829,7 @@ It declines, checking in this order:
 |--------|------|
 | `nested` | the match is not a top reading |
 | `notStatement` | `statementKind` holds no `fact` (its `kinds` given) |
-| `holder` | an `evidenceOf` entry has `whose: "holder"`, for `said` too |
+| `holder` | an `evidenceOf` entry has `whose: "holder"` or `seam` (a holder seam with no channel under it), for `said` too |
 | `source` | the source key does not read as a name word in `bl<key>` (`narrator`), so there is no `bl-` word to spell |
 | `gap` | the realizer files a gap (`kind`, `key`, `detail`) |
 

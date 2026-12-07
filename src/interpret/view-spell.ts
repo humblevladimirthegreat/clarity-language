@@ -35,7 +35,7 @@ export type SpellDecline =
   | { reason: "nested" }
   /** The top reading states no fact: the kinds `statementKind` gives. */
   | { reason: "notStatement"; kinds: string[] }
-  /** A channel under a holder: an `evidenceOf` entry whose channel is the holder's. */
+  /** A holder seam: an `evidenceOf` entry whose channel is the holder's, or the seam word's own (a seam with no channel under it). */
   | { reason: "holder" }
   /** The evidence's source is a speaker key that spells no name word, so no `bl-` word names it. */
   | { reason: "source"; source: string }
@@ -140,7 +140,7 @@ export function spellView(match: Pick<Match, "path"> & Pick<ViewMatch, "evidence
   const top = match.path.readings[0]!;
   const kinds = statementKind(top);
   if (!kinds.includes("fact")) return { decline: { reason: "notStatement", kinds } };
-  if (evidenceOf(match.path).some((e) => e.whose === "holder")) return { decline: { reason: "holder" } };
+  if (evidenceOf(match.path).some((e) => e.whose === "holder" || e.seam)) return { decline: { reason: "holder" } };
   let view = project([top], tables)[0]!;
   const evidence = match.evidence;
   if (evidence.kind === "added") {

@@ -98,6 +98,11 @@ describe("spellView: declines", () => {
     assert.deepEqual(out, { decline: { reason: "holder" } });
   });
 
+  it("holder.md#what-the-holder-covers: a holder seam with no channel under it declines as holder too", () => {
+    const { out } = spelled("abodun", "azozon", "zahelan theyomalazun vowurol.", [{ party: "abodun", how: "heard" }]);
+    assert.deepEqual(out, { decline: { reason: "holder" } });
+  });
+
   it("a source whose speaker key spells no name word", () => {
     const { out } = spelled("abodun", "narrator", "zahelan vowurol.", [{ party: "abodun", how: "heard" }]);
     assert.deepEqual(out, { decline: { reason: "source", source: "narrator" } });
