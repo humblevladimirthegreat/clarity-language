@@ -48,7 +48,7 @@ Agent `worker`, `model: opus`, effort `high`; no procedure.
   - **The status poll.** `status` (lines 181-187) already restarts a dead watcher for any record with no stop. Keep that for held records, and say so in its comment.
   - **The header.** Update the route list in the header comment.
 (2) Tests in `scripts/runner-ui.test.ts`, under `describe("runner-ui server")`, with `setUp()` (lines 25-49) given a `cloudCancel` stub. Cover the `cancel` action (ok, refused, bad id or Origin), the backlog's `cloud: "held"` for a held record and `"stopped"` for a held one with a stop, a `cloudBlock` of `same epic as …` beside a sibling in the cloud, and the dead-watcher restart for a held record.
-**May edit:** `scripts/runner-ui.ts`, `scripts/lib/run-queue-status.ts`, `scripts/runner-ui.test.ts`.
+**May edit:** `scripts/runner-ui.ts`, `scripts/lib/run-queue-status.ts`, `scripts/runner-ui.test.ts`, `scripts/lib/run-queue-status.test.ts` (its whole-view `deepEqual` gains `cloudBlock`).
 
 **D1 The procedure pages.**
 Agent `worker`, `model: opus`, effort `high`; no procedure (wording per `docs/meta/doc-style.md`). Read the merged code's header comments and `git diff <first commit of this plan>^ -- scripts/` stat first, then only the functions the docs name.
