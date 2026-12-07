@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { duration, machineLoadSummary, type HeavyRunRecord, type LoadSample } from "./machine-load-report.ts";
+
+/** A calm sample at minute `min` of a fixed hour, `intervalS` seconds after the last. */
+const sample = (min: number, stories: string[], extra: Partial<LoadSample> = {}): LoadSample => ({
+  t: `2026-12-01T10:${String(min).padStart(2, "0")}:00.000Z`,
+  intervalS: 60,
+  memTotalKb: 16_000_000,
+  memAvailableKb: 8_000_000,
+  load1: 2,
+  cores: 8,
+  stories,
+  slotsHeld: 0,
+  overload: [],
+  ...extra,
+});
+
+/** A heavy run that asked for a slot at minute `min` of a fixed hour. */
+const run = (min: number, slotsHeld: number, ranMs: number, waitedMs = 0): HeavyRunRecord => ({
+  checkout: "/repo",
+  command: "scripts/build.mjs --allow-generate",
+  asked: `2026-12-01T10:${String(min).padStart(2, "0")}:00.000Z`,
+  waitedMs,
+  ranMs,
+  exit: 0,
+  slotsHeld,
+  slots: 2,
+});
+
+describe("machineLoadSummary", () => {
+  it("says plainly when both logs are empty", () => {
+    const { lines, listing } = machineLoadSummary([], []);
+    assert.deepEqual(lines, ["Machine load: the sample log is empty.", "Heavy runs: the run log is empty.", "OOM kills: 0"]);
+    assert.deepEqual(listing, ["Heavy runs: none."]);
+  });
+
+  it("a lone first sample has no interval, so no time is measured", () => {
+    const { lines } = machineLoadSummary([sample(0, [], { intervalS: undefined })], []);
+    assert.match(lines[0] ?? "", /1 sample, no time measured yet/);
+  });
+
+  it("one story under way all the time, calm", () => {
+    const samples = [sample(0, ["s1"], { intervalS: undefined }), sample(1, ["s1"]), sample(2, ["s1"])];
+    const { lines } = machineLoadSummary(samples, []);
+    assert.deepEqual(lines.slice(0, 2), ["Machine load: 3 samples over 2m 00s.", "  1 story under way: 100% of time, overloaded 0%"]);
+  });
+
+  it("two stories with an overloaded stretch: time shares, overload share and signal counts", () => {
+    const samples = [
+      sample(0, ["s1"], { intervalS: undefined }),
+      sample(1, ["s1"]),
+      sample(2, ["s1", "s2"]),
+      sample(3, ["s1", "s2"], { overload: ["memory", "load"] }),
+      sample(4, ["s1", "s2"], { overload: ["load", "swap-in", "oom"], oomKill: 2 }),
+      sample(5, ["s1", "s2"]),
+    ];
+    const { lines } = machineLoadSummary(samples, []);
+    assert.deepEqual(lines, [
+      "Machine load: 6 samples over 5m 00s.",
+      "  1 story under way: 20% of time, overloaded 0%",
+      "  2 stories under way: 80% of time, overloaded 50% (oom 1, swap-in 1, memory 1, load 2)",
+      "Heavy runs: the run log is empty.",
+      "OOM kills: 2",
+    ]);
+  });
+
+  it("weights each sample by its interval", () => {
+    const samples = [sample(0, [], { intervalS: 30 }), sample(1, ["s1"], { intervalS: 90, overload: ["load"] })];
+    assert.deepEqual(machineLoadSummary(samples, []).lines.slice(1, 3), [
+      "  0 stories under way: 25% of time, overloaded 0%",
+      "  1 story under way: 75% of time, overloaded 100% (load 1)",
+    ]);
+  });
+
+  it("groups heavy runs by slots held, with median, 90th percentile and waits", () => {
+    const runs = [run(5, 2, 200_000, 30_000), run(0, 1, 100_000), run(1, 1, 120_000), run(2, 1, 300_000), run(6, 2, 240_000, 90_000)];
+    const { lines, listing } = machineLoadSummary([], runs);
+    assert.deepEqual(lines.slice(1, 4), [
+      "Heavy runs: 5, 2 waited (40%), total wait 2m 00s, longest 1m 30s.",
+      "  1 slot held: 3 runs, median 2m 00s, 90th percentile 5m 00s",
+      "  2 slots held: 2 runs, median 3m 20s, 90th percentile 4m 00s",
+    ]);
+    assert.equal(listing.length, 6);
+    assert.equal(listing[1], "2026-12-01T10:00:00.000Z  1/2  0 ms  1m 40s  exit 0  /repo  scripts/build.mjs --allow-generate");
+    assert.match(listing[5] ?? "",/^2026-12-01T10:06:00\.000Z {2}2\/2 {2}1m 30s {2}4m 00s/);
+  });
+
+  it("says when no heavy run waited", () => {
+    assert.equal(machineLoadSummary([], [run(0, 1, 5_000)]).lines[1], "Heavy runs: 1, none waited.");
+  });
+
+  it("keeps only samples and runs at or after since, and says when none are left", () => {
+    const samples = [sample(0, ["s1"]), sample(10, ["s1", "s2"])];
+    const runs = [run(0, 1, 1_000), run(10, 2, 2_000, 500)];
+    const since = "2026-12-01T10:05:00.000Z";
+    const { lines, listing } = machineLoadSummary(samples, runs, { since });
+    assert.deepEqual(lines, [
+      `Machine load: 1 sample since ${since} over 1m 00s.`,
+      "  2 stories under way: 100% of time, overloaded 0%",
+      `Heavy runs: 1 since ${since}, 1 waited (100%), total wait 500 ms, longest 500 ms.`,
+      "  2 slots held: 1 run, median 2.0 s, 90th percentile 2.0 s",
+      "OOM kills: 0",
+    ]);
+    assert.equal(listing.length, 2);
+    const late = machineLoadSummary(samples, runs, { since: "2026-12-02" });
+    assert.deepEqual(late.lines.slice(0, 2), [
+      "Machine load: no samples since 2026-12-02T00:00:00.000Z (2 before).",
+      "Heavy runs: none since 2026-12-02T00:00:00.000Z (2 before).",
+    ]);
+  });
+
+  it("refuses a since that is not a date", () => {
+    assert.throws(() => machineLoadSummary([], [], { since: "soon" }), /not a date/);
+  });
+});
+
+describe("duration", () => {
+  it("picks a unit by size", () => {
+    assert.deepEqual([duration(850), duration(12_340), duration(245_000), duration(7_380_000)], ["850 ms", "12.3 s", "4m 05s", "2h 03m"]);
+  });
+});
