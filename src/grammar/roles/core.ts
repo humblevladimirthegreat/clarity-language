@@ -96,9 +96,10 @@ export const grammar = {
       shape: "word",
       summary: "-r this instance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", endings: ["r"] }],
+      prefer: { realize: "plainWord" },
       status: "allowed",
       cite: { anchor: "roles.md#this-instance-r", quote: "For that, put the ending `-r` on the role compound." },
-      accept: ["zazozon veduyol. zwuzeduyor vezuvel."],
+      accept: ["zazozon veduyol. zwuzeduyor vezuvel.", "zazozon gwuzuvuvur."],
       reject: [],
     },
     {

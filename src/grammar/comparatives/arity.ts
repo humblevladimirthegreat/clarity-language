@@ -74,6 +74,7 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.RANK_SERIES" } },
       at: ["afterListJoin"],
       reads: { class: "detail:degree", classKey: "reading:amountScale", classAnchor: "vague-amounts.md", classNote: "frame-or-detail unclear; see report" },
+      prefer: { preferSlot: "afterHost", realize: "sharedNumberLeaf" },
       status: "allowed",
       cite: [
         { anchor: "vague-amounts.md#vague-amounts", quote: "After the join comes the scale you already know" },
