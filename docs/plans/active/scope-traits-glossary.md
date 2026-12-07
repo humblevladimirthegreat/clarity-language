@@ -1,6 +1,6 @@
 # Scope traits: the glossary, four restatements, D-44
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-07, phase 1 under way (planned by the run queue).
 
 **Epic:** `scope-traits.md` (the glossary part, story `scope-traits-glossary.md`: word-reach as one short section per trait, each value at its earliest stage, the four restatements with their pages and data, the word-reach fixes, D-44, the word-reach cheat sheet). Row fields, badges and the two reading changes are the epic's other stories.
 
