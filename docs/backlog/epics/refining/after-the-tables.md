@@ -126,4 +126,9 @@ From `grammar-tables-realizer.md`:
 
 ## Open decisions
 
-None.
+1. **The paid check's plain side is not stored** (part 2, [summaries decision 3](#summaries-decisions); found by the planner of story `agent-summaries`, 2026-12-07). Decision 3 makes the 2026-12-01 batch's stored drafts the plain side, so that only the with-summaries side is paid for (about $0.35 to $0.50). Those drafts are gone: every `results.jsonl` under `tmp/state/english-helper-eval/`, in the main checkout and in each worktree, holds the 2026-11-04 run, and no stored file holds any item of the 2026-12-01 sample (`clause-sequence.md:62` and the rest, listed in [batches](../../../meta/procedures/english-helper.md#batches)). A run keeps only its own last drafts, and the 2026-12-01 run's results file did not survive. Spending is the user's to settle, even in an audited epic.
+   - **A. Pay for both sides.** Run the same 20 items of the 2026-12-01 sample (the first 20 as listed) twice under today's prompt, once plain and once with summaries (a new `--variant`), each side kept in its own results file and paired by `--compare`. About $0.70 in all: the 2026-12-01 run cost $0.69 for 40 drafts. The two sides then differ only in the summaries.
+   - **B. Pay for the summaries side only** (about $0.35) and compare it with the 2026-12-01 batch's published figures (36% miss over 40 items, by level). Not paired item by item, and the prompt has changed since that batch, so a difference cannot be put down to the summaries.
+   - **C. No paid check in this story.** Part 2 lands without it, and the check runs later as a story of its own when the user asks for it.
+
+   **Recommendation (high):** A. It is the only option whose result says whether the summaries help the helper's drafts, which is what the check is for, and it costs about $0.20 to $0.35 more than the approved estimate, on the same 20 items the decision names. B's figure could not be read as an effect of the summaries, and C drops part of the story's scope.
