@@ -79,8 +79,9 @@ export type StoryState = {
   /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
   refill?: { at: string; written: number; auto: number };
   /**
-   * The story waits for story `by` to merge: its footprint `paths` overlap (`overlaps`), or the plan has none to check
-   * (`footprint`), or its phase wrote past the footprint into `by`'s (`drift`); `at` is when it was held (an ISO date).
+   * The story waits for story `by` to merge: its plan's footprint overlaps `by`'s on `paths` (`footprint`), or its
+   * planner reported `overlaps` with those paths (`overlaps`), or the two branches' changes came to share `paths` after a
+   * phase (`drift`); `at` is when it was held (an ISO date).
    */
   held?: { by: string; paths: string[]; why: "footprint" | "overlaps" | "drift"; at: string };
 };
