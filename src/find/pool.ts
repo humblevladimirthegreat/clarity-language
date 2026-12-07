@@ -7,7 +7,6 @@
  * writes it under `--write`.
  */
 import { statSync } from "node:fs";
-import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 
 import type { ClassifyTables } from "../parse/classify.js";
@@ -62,11 +61,6 @@ export function runTask(task: PassTask, context: TaskContext): TaskReply {
  * until the orchestrator picks one; `--jobs N` opts in.
  */
 export const DEFAULT_JOBS = 1;
-
-/** Spare cores, the design's default: `availableParallelism() - 1`, at least 1. */
-export function spareCores(): number {
-  return Math.max(1, availableParallelism() - 1);
-}
 
 /** Worker count: `--jobs`, else `DEFAULT_JOBS`, capped at the file count. */
 export function passJobs(options: Pick<FindOptions, "jobs">, fileCount: number): number {
