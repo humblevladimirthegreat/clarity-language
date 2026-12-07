@@ -1,0 +1,255 @@
+/**
+ * Places a mind map's visible nodes left to right with `tree()` from
+ * d3-hierarchy, and works out the SVG layer drawn under them: parent links,
+ * join brackets and cross-link lines. Pure: it takes measured sizes and
+ * returns coordinates, with no DOM.
+ */
+import { hierarchy, tree, type HierarchyNode } from 'd3-hierarchy'
+
+import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
+
+export type Size = { width: number; height: number }
+
+export type LayoutOptions = {
+  /** Horizontal space between one column's widest node and the next column. */
+  columnGap?: number
+  /** Vertical space between two siblings. */
+  siblingGap?: number
+  /** Vertical space between two neighbours with different parents. */
+  cousinGap?: number
+  /** Extra space above a bracket's first member, for the bracket's label. */
+  bracketLabelHeight?: number
+  /** How far left of its members' column a bracket's line sits. */
+  bracketInset?: number
+  /** Space round the whole map. */
+  padding?: number
+  /** The size assumed for a node not measured yet. */
+  defaultSize?: Size
+}
+
+/** One visible node's box: `x` and `y` are its top-left corner. */
+export type PlacedNode = {
+  id: string
+  node: MapNode
+  parent: string | null
+  /** 0 for the root, counted over visible nodes. */
+  level: number
+  /** 1-based place among its visible siblings, and how many there are. */
+  posInSet: number
+  setSize: number
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export type LinkPath = { from: string; to: string; d: string }
+
+export type BracketBox = {
+  parent: string
+  bracket: Bracket
+  /** The bracket's vertical line. */
+  x: number
+  top: number
+  bottom: number
+  d: string
+  /** Where its label goes: the left edge and top of the strip above its first member. */
+  labelX: number
+  labelY: number
+}
+
+export type CrossLine = {
+  from: string
+  /** The id the line ends on: the target, or its nearest visible ancestor on the link's path. */
+  to: string
+  link: CrossLink
+  /** True when the target itself is hidden under a fold. */
+  folded: boolean
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+export type MapLayout = {
+  /** Visible nodes in text order (preorder). */
+  nodes: PlacedNode[]
+  links: LinkPath[]
+  brackets: BracketBox[]
+  crossLines: CrossLine[]
+  width: number
+  height: number
+}
+
+const DEFAULTS: Required<LayoutOptions> = {
+  columnGap: 48,
+  siblingGap: 8,
+  cousinGap: 16,
+  bracketLabelHeight: 0,
+  bracketInset: 10,
+  padding: 8,
+  defaultSize: { width: 120, height: 32 },
+}
+
+/** The nodes shown when `folded` holds the ids whose children are hidden, in text order. */
+export function visibleNodes(root: MapNode, folded: ReadonlySet<string>): MapNode[] {
+  const out: MapNode[] = []
+  const walk = (node: MapNode) => {
+    out.push(node)
+    if (!folded.has(node.id)) node.children.forEach(walk)
+  }
+  walk(root)
+  return out
+}
+
+export function layoutMap(
+  root: MapNode,
+  folded: ReadonlySet<string>,
+  sizes: ReadonlyMap<string, Size>,
+  options: LayoutOptions = {},
+): MapLayout {
+  const opt = { ...DEFAULTS, ...options }
+  const sizeOf = (id: string): Size => sizes.get(id) ?? opt.defaultSize
+
+  const h = hierarchy(root, (node) => (folded.has(node.id) ? undefined : node.children))
+  const order = new Map<HierarchyNode<MapNode>, number>()
+  h.eachBefore((node) => order.set(node, order.size))
+
+  // Ids of the first member of each labelled bracket under a visible, unfolded parent.
+  const labelled = new Set<string>()
+  if (opt.bracketLabelHeight > 0) {
+    h.each((node) => {
+      if (!node.children) return
+      for (const b of node.data.brackets) labelled.add(node.data.children[b.from]?.id ?? '')
+    })
+  }
+
+  const layout = tree<MapNode>()
+    .nodeSize([1, 1])
+    .separation((a, b) => {
+      const [upper, lower] = order.get(a)! < order.get(b)! ? [a, b] : [b, a]
+      const gap = upper.parent === lower.parent ? opt.siblingGap : opt.cousinGap
+      const label = labelled.has(lower.data.id) ? opt.bracketLabelHeight : 0
+      return (sizeOf(upper.data.id).height + sizeOf(lower.data.id).height) / 2 + gap + label
+    })
+  const placed = layout(h)
+
+  // Each column is as wide as its widest node.
+  const colWidth: number[] = []
+  placed.each((node) => {
+    colWidth[node.depth] = Math.max(colWidth[node.depth] ?? 0, sizeOf(node.data.id).width)
+  })
+  const colLeft: number[] = []
+  let left = opt.padding
+  for (let d = 0; d < colWidth.length; d++) {
+    colLeft[d] = left
+    left += colWidth[d] + opt.columnGap
+  }
+
+  let minTop = Infinity
+  placed.each((node) => {
+    minTop = Math.min(minTop, node.x - sizeOf(node.data.id).height / 2 - (labelled.has(node.data.id) ? opt.bracketLabelHeight : 0))
+  })
+  const shift = opt.padding - minTop
+
+  const nodes: PlacedNode[] = []
+  const byId = new Map<string, PlacedNode>()
+  placed.eachBefore((node) => {
+    const size = sizeOf(node.data.id)
+    const siblings = node.parent?.children ?? [node]
+    const p: PlacedNode = {
+      id: node.data.id,
+      node: node.data,
+      parent: node.parent?.data.id ?? null,
+      level: node.depth,
+      posInSet: siblings.indexOf(node) + 1,
+      setSize: siblings.length,
+      x: colLeft[node.depth],
+      y: node.x + shift - size.height / 2,
+      width: size.width,
+      height: size.height,
+    }
+    nodes.push(p)
+    byId.set(p.id, p)
+  })
+
+  const links: LinkPath[] = []
+  for (const p of nodes) {
+    if (p.parent === null) continue
+    const parent = byId.get(p.parent)!
+    const x1 = parent.x + parent.width
+    const y1 = parent.y + parent.height / 2
+    const x2 = p.x
+    const y2 = p.y + p.height / 2
+    const mx = (x1 + x2) / 2
+    links.push({ from: parent.id, to: p.id, d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}` })
+  }
+
+  const brackets: BracketBox[] = []
+  for (const p of nodes) {
+    if (folded.has(p.id)) continue
+    for (const bracket of p.node.brackets) {
+      const members = p.node.children.slice(bracket.from, bracket.to + 1).map((c) => byId.get(c.id))
+      if (members.length === 0 || members.some((m) => !m)) continue
+      const boxes = members as PlacedNode[]
+      const top = Math.min(...boxes.map((m) => m.y))
+      const bottom = Math.max(...boxes.map((m) => m.y + m.height))
+      const memberLeft = Math.min(...boxes.map((m) => m.x))
+      const x = memberLeft - opt.bracketInset
+      const tick = Math.min(opt.bracketInset / 2, 6)
+      brackets.push({
+        parent: p.id,
+        bracket,
+        x,
+        top,
+        bottom,
+        d: `M${x + tick},${top} H${x} V${bottom} H${x + tick}`,
+        labelX: memberLeft,
+        labelY: top - opt.bracketLabelHeight,
+      })
+    }
+  }
+
+  const crossLines: CrossLine[] = []
+  for (const p of nodes) {
+    for (const link of p.node.crossLinks) {
+      let end: PlacedNode | undefined
+      for (const id of link.path) {
+        const hit = byId.get(id)
+        if (!hit) break
+        end = hit
+      }
+      if (!end || end.id === p.id) continue
+      const [x1, y1] = edgePoint(p, end)
+      const [x2, y2] = edgePoint(end, p)
+      crossLines.push({ from: p.id, to: end.id, link, folded: end.id !== link.to, x1, y1, x2, y2 })
+    }
+  }
+
+  let width = 0
+  let height = 0
+  for (const p of nodes) {
+    width = Math.max(width, p.x + p.width)
+    height = Math.max(height, p.y + p.height)
+  }
+  return { nodes, links, brackets, crossLines, width: width + opt.padding, height: height + opt.padding }
+}
+
+/** Where the line from `box`'s centre towards `other`'s centre leaves `box`. */
+function edgePoint(box: PlacedNode, other: PlacedNode): [number, number] {
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  const dx = other.x + other.width / 2 - cx
+  const dy = other.y + other.height / 2 - cy
+  if (dx === 0 && dy === 0) return [cx, cy]
+  const t = Math.min(dx === 0 ? Infinity : box.width / 2 / Math.abs(dx), dy === 0 ? Infinity : box.height / 2 / Math.abs(dy))
+  return [cx + dx * t, cy + dy * t]
+}
+
+/** A bracket's label: its join, its badges, then its shared items. */
+export function bracketLabel(bracket: Bracket, english: boolean): string {
+  const parts = [bracket.join, ...bracket.badges].filter(Boolean)
+  const shared = bracket.shared.map((s) => (english ? s.gloss : s.label)).filter(Boolean)
+  if (shared.length) parts.push(`shared: ${shared.join(', ')}`)
+  return parts.join(' · ')
+}
