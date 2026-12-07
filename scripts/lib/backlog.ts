@@ -59,6 +59,12 @@ export type StoryState = {
   /** Set when the planner called the story small and its plan is one phase with no carryover: it runs with no plan budget check. */
   small?: boolean;
   costs?: PhaseCost[];
+  /**
+   * The phases this story has finished, by the names the plan gives them, so a phase the conductor did not fold away
+   * is never run again: each phase whose report said `DONE`, and a phase the plan no longer lists once the runner
+   * moves past it.
+   */
+  finished?: string[];
   /** Every step's usage, in the order the steps ran. */
   spent?: StepCost[];
   /** Every claude session the story started. */

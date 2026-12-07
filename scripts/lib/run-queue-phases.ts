@@ -12,7 +12,7 @@ import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type StoryRun, planPhases, phaseForecast, PHASE_LIMIT, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type StoryRun, planPhases, nextPhase, phaseForecast, PHASE_LIMIT, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath } from "./runner-lock.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 
@@ -29,9 +29,8 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
       return;
     }
     const phases = planPhases(text);
-    const at = phases.findIndex((p) => p.name === story.phase);
-    if (at < 0) tr.stop(story, `the plan has no phase ${story.phase} any more`);
-    const phase = phases[at]!;
+    if (skipGonePhase(tr, story, phases)) partial = false;
+    const phase = phases.find((p) => p.name === story.phase)!;
     // A plan made on a machine with a higher cap must not run its wider phases here.
     const capped = overCap(phase.name, phase.wave, tr.deps.unitCap);
     if (capped) tr.stop(story, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phase.wave}, or replan the phase`);
@@ -65,12 +64,14 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     if (outcome === null) tr.stop(story, `the report of phase ${phase.name} has no Outcome`);
     if (outcome === "BLOCKED") tr.blocked(story, cwd, phase.name);
     tr.deps.log(`run-queue: ${story.id} phase ${phase.name} ${outcome}`);
+    if (outcome === "DONE") addFinished(story, phase.name);
     const now = planText(cwd, story.id);
     const next = now === null ? [] : planPhases(now);
-    // Consolidation drops a finished phase from the list (conducting.md#consolidate): the next one is then the first left.
-    const i = next.findIndex((p) => p.name === phase.name);
-    // A PARTIAL phase runs again, so it counts as left.
-    const left = i < 0 ? next.length : next.length - i - (outcome === "PARTIAL" ? 0 : 1);
+    // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
+    // `Done` line reads as a phase with no units: neither counts, nor does a phase this story finished. A PARTIAL
+    // phase runs again, so it counts as left.
+    const finished = story.finished ?? [];
+    const left = next.filter((p) => p.units > 0 && !finished.includes(p.name)).length;
     tr.deps.log(`run-queue: ${remainingLine(tr.after(story), story.id, left, plansLimitNote(tr, story))}`);
     if (outcome === "PARTIAL") {
       partial = true;
@@ -78,11 +79,35 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     }
     story.rest = false;
     if (now === null) continue;
-    const following = i < 0 ? next[0] : next[i + 1];
+    const following = nextPhase(next, finished, phase.name);
     if (!following) tr.stop(story, `phase ${phase.name} was the last, but the plan was not consolidated away`);
     story.phase = following.name;
     tr.save(story);
   }
+}
+
+/** Adds `name` to the phases `story` has finished, once. */
+function addFinished(story: StoryRun, name: string): void {
+  const finished = (story.finished ??= []);
+  if (!finished.includes(name)) finished.push(name);
+}
+
+/**
+ * When the plan no longer lists `story.phase` (its conductor folded it away), counts it finished and moves the story
+ * to the next phase with units it has not finished, as a fresh phase, and returns that phase's name; null when the
+ * plan still lists it. Stops when no such phase is left.
+ */
+export function skipGonePhase(tr: QueueRun, story: StoryRun, phases: { name: string; units: number }[]): string | null {
+  const old = story.phase;
+  if (phases.some((p) => p.name === old)) return null;
+  if (old !== undefined) addFinished(story, old);
+  const next = nextPhase(phases, story.finished);
+  if (!next) tr.stop(story, `the plan has no phase ${old} any more, and none with units that ${story.id} has not finished (finished: ${story.finished?.join(", ") || "none"})`);
+  story.phase = next.name;
+  story.rest = false;
+  tr.save(story);
+  tr.deps.log(`run-queue: ${story.id} phase ${old} is no longer in the plan; next is ${next.name}, as a fresh phase`);
+  return next.name;
 }
 
 /**

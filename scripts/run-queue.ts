@@ -92,6 +92,7 @@ import {
   defaultCeiling,
   duration,
   backlogSpentLine,
+  planPhases,
   points,
   runState,
   storyRun,
@@ -120,8 +121,8 @@ import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
 import { runnerStatus } from "./lib/runner-status.ts";
-import { plan, checkPlanBudget } from "./lib/run-queue-planning.ts";
-import { countMerge, rebaseOntoMain, runPhases, merge } from "./lib/run-queue-phases.ts";
+import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
+import { countMerge, rebaseOntoMain, runPhases, merge, skipGonePhase } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, parseArgs, logStamp } from "./lib/run-queue-args.ts";
 
 // ── Dependencies ──
@@ -397,20 +398,25 @@ export class QueueRun {
    * On `--resume` of a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
    * onto main, where the user's decision is in the story's body (a conflict goes to the run merger), then notes the
    * restart on the plan's Status line and commits the plan alone in the run worktree
-   * (docs/meta/procedures/runs.md#resuming-a-stopped-run). A rest after `PARTIAL` takes no such rebase.
+   * (docs/meta/procedures/runs.md#resuming-a-stopped-run). When the plan no longer lists the parked phase (its
+   * conductor folded it away), the next phase the story has not finished starts fresh instead, and the note says so
+   * (docs/meta/procedures/queues.md#a-parked-story). A rest after `PARTIAL` takes no such rebase.
    */
   async carryDecision(story: StoryRun): Promise<void> {
     const cwd = this.deps.worktree(story.id);
-    const phase = story.phase;
-    await rebaseOntoMain(this, story, cwd, `rebase before phase ${phase}, the user's decisions`);
+    const parked = story.phase;
+    await rebaseOntoMain(this, story, cwd, `rebase before phase ${parked}, the user's decisions`);
     this.spend();
     this.save(story);
+    const text = planText(cwd, story.id);
+    const fresh = text === null ? null : skipGonePhase(this, story, planPhases(text));
+    const phase = story.phase;
     const file = planFile(cwd, story.id);
     if (file === null) this.stop(story, `the run worktree holds no plan of ${story.id} to note the restart of phase ${phase} in`);
     const plan = readFileSync(file, "utf8");
     if (!/^\*\*Status:\*\*/m.test(plan)) this.stop(story, `the plan of ${story.id} has no Status line to note the restart of phase ${phase} in`);
-    writeFileSync(file, settledStatusLine(plan, story.id, phase!, this.deps.now().toISOString().slice(0, 10)));
-    const commit = this.deps.git(cwd, "commit", "-m", `${story.id}.md: the user's decisions are recorded, phase ${phase} restarts [skip-cd]`, "--", relative(cwd, file));
+    writeFileSync(file, settledStatusLine(plan, story.id, phase!, this.deps.now().toISOString().slice(0, 10), fresh ? parked : undefined));
+    const commit = this.deps.git(cwd, "commit", "-m", `${story.id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"} [skip-cd]`, "--", relative(cwd, file));
     if (!commit.ok) this.stop(story, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
   }
 

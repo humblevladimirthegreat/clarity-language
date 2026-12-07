@@ -810,6 +810,43 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("never runs a finished phase again, when consolidation folds it into a Done bullet", async () => {
+    const w = world(["alpha"], { planPhases: 3 });
+    w.usage = [10];
+    // Like the feelings-topic conductor after P2: P1 and P2 folded into one bullet, which reads as a phase P1 with no units.
+    w.afterPhase = (count) => {
+      const file = newPlanFile(w.deps.worktree("alpha"), "alpha");
+      if (count === 2) writeFileSync(file, planWith(3).replace(/^- \*\*P1,.*\n- \*\*P2,.*\n/m, "- **P1 Surveys** and **P2 The four row files.** Done 2026-12-05.\n"));
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2", "alpha:P3"]);
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("a parked phase the plan no longer lists resumes at the next phase, fresh", async () => {
+    const w = world(["alpha"], { planPhases: 3 });
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
+    // Like a conductor that folded its parked phase away.
+    w.afterPhase = (count) => {
+      const file = newPlanFile(w.deps.worktree("alpha"), "alpha");
+      if (count === 1) writeFileSync(file, readFileSync(file, "utf8").replace(/^- \*\*P1,.*\n/m, ""));
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    const story = readStory(w.root, "alpha");
+    writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    let status = "";
+    w.gitHook = (cwd, args) => {
+      if (cwd === w.deps.worktree("alpha") && args[0] === "commit" && args.includes("--")) status ||= readFileSync(join(cwd, args[args.length - 1]!), "utf8");
+      return null;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2", "alpha:P3"]);
+    assert.ok(w.commits.includes("alpha.md: the user's decisions are recorded, phase P2 starts [skip-cd]"));
+    assert.match(status, /and phase P2 starts, since the plan no longer lists P1/);
+  });
+
   it("with one epic in refining/, exits 3 with no stop, saying why its story waits, and plans it once the epic is ready", async () => {
     const w = world(["alpha"]);
     const lines: string[] = [];
