@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "shared-interpretation.md",
   "priority": 1,
   "after": [],
