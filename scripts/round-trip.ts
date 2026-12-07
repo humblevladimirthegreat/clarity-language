@@ -35,7 +35,7 @@
  *                  gap's own key (not nested, nested, trips, distinct details) and the commonest noSpell words; saves one
  *                  line per gap to tmp/logs/round-trip-gaps.txt (with --json, the key table to tmp/state/round-trip-gaps.json)
  *          --prefer [FILE …]  instead of counts, the generated witnesses of the rows' preferences
- *                  (src/realize/prefer-witnesses.ts), for every grammar file or the FILEs named (`joins/relations.ts`):
+ *                  (src/round-trip/prefer-witnesses.ts), for every grammar file or the FILEs named (`joins/relations.ts`):
  *                  one line per row with a `prefer` (its id, its fields, ok or what each failing witness wrote), all saved
  *                  to tmp/logs/round-trip-prefer.txt; exits 1 when a row fails. Takes no other flag
  *          --variants  with any of the above, run on the variant corpus (src/round-trip/variants.ts) instead of the doc
@@ -64,7 +64,7 @@ import { dirname } from "node:path";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { gapSite } from "../src/realize/gaps.js";
-import { preferLines, preferWitnesses, runCase, writer } from "../src/realize/prefer-witnesses.js";
+import { preferLines, preferWitnesses, runCase, writer } from "../src/round-trip/prefer-witnesses.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { grammarFilePath } from "../src/lint/grammar-literals.js";
 import {

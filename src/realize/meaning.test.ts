@@ -149,6 +149,10 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/closed-roots.ts": {},
   "src/parse/gloss-inverse.ts": {},
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },
+  // The grammar's rows, which `rows.ts` reads for the canonical choices they state (realizer.md#canonical-choices).
+  "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },
+  "src/grammar/expand.ts": { names: ["expandFiles"] },
+  "src/grammar/types.ts": { typeOnly: true },
 };
 
 /** Files under `src/realize/` the allowlist does not cover: the door itself. Test files are exempt too. */

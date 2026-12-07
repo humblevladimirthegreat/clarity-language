@@ -11,9 +11,9 @@ import { sameReadings } from "../interpret/equal.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { expandRows } from "../grammar/expand.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
-import { readTurn } from "../round-trip/corpus.js";
-import { tripEntry } from "../round-trip/round-trip.js";
-import { project } from "./meaning.js";
+import { readTurn } from "./corpus.js";
+import { tripEntry } from "./round-trip.js";
+import { project } from "../realize/meaning.js";
 
 /** One witness case: `text` trips to `expect` (the row's preferred form); `self` when `text` is that form. */
 export type PreferCase = { file: string; row: string; field: string; kind: "self" | "toPreferred"; text: string; expect: string };
