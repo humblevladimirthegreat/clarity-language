@@ -28,7 +28,7 @@ Each vowel always sounds the same; two vowels in a row are two beats. All other 
 | Word | `-l` lasting | `-m` middle | `-r` right now |
 |------|----------------|----------------|------------------|
 | [could be](could-be.md) | `thomal` and I'll find out | `thomam` we'll see | `thomar` who knows |
-| [decided](decisions-and-tries.md) | `thogel` for good | `thogem` can still change | `thoger` for now |
+| [decided](decisions-and-tries.md) | `thogel` for good | `thogem` how final unsaid | `thoger` for now |
 | [tries](decisions-and-tries.md) | `howal` committed to trying | `howam` a real go | `howar` a trial run |
 | [wants](wants-and-plans.md) | `thalol` for a long time | `thalom` these days | `thalor` feels like it now |
 
