@@ -51,6 +51,16 @@
       "step": "phase 3",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
@@ -58,8 +68,6 @@
     "2",
     "3"
   ],
-  "phase": "3",
-  "rest": false,
   "costs": [
     {
       "phase": "1",
