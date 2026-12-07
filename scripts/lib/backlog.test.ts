@@ -402,6 +402,15 @@ describe("backlog: next", () => {
     assert.match(explainNext(held), /^ {2}aa +blocked in cloud$/m);
   });
 
+  it("names a story with a held cloud record in cloud", () => {
+    const b = checkout([story("aa"), story("bb")]);
+    const held = { by: ["bb"], why: "epic e.md under way", since: "2026-12-05T00:00:00Z", ceiling: null };
+    writeCloudRecord(b.root, "aa", { session: null, url: null, fired: null, watcher: null, held });
+    const n = next(b, { exclude: inCloud(b.root) });
+    assert.equal(n.story?.id, "bb");
+    assert.match(explainNext(n), /^ {2}aa +blocked in cloud$/m);
+  });
+
   it("passes over a due refill with the refill reason", () => {
     const b = checkout([], [epic("opt.md", "**Priority:** 1\n**Standing:** stories 5, back-off 7\n")]);
     assert.equal(next(b).refill?.epic, "opt.md");

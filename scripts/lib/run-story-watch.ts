@@ -230,7 +230,7 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
     const stop = branch.state.stop ?? null;
     writeCloudRecord(root, id, { ...record, seen: { tip: branch.tip, status, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() } });
     deps.log(seenLine(id, branch));
-    if (stop && !(stop.at < record.fired)) {
+    if (stop && !(record.fired !== null && stop.at < record.fired)) {
       const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;
       recordStop(root, id, reason);
       deps.log(`watch: ${id} ${stop.parked ? "PARKED" : "STOPPED"}: ${stop.reason}; session ${record.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
