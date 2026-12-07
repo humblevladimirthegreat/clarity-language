@@ -26,12 +26,16 @@
  * list to tmp/logs/engine-diff.txt. On an unchanged tree `--diff` shows zero differences; it exits 1
  * on any difference.
  *
- * The record names the HEAD it ran on (`head`) and whether the tree had no tracked change (`clean`).
- * `--save --reuse` keeps the record without running when it ran clean, the tree is clean now, and either
- * it ran on HEAD or every path changed from its `head` to HEAD lies under `PLAN_ONLY_PATHS` of
- * engine-diff-record.ts (the plans, the backlog, tmp/), which the engines never read; a reuse across
- * commits rewrites the record's `head` to HEAD. Otherwise it saves as `--save` does. `--diff --save` writes the record from the same run after
- * a zero diff, and nothing on any difference.
+ * The record names the HEAD it ran on (`head`), whether the tree had no tracked change outside
+ * `PLAN_ONLY_PATHS` of engine-diff-record.ts (the plans, the backlog, tmp/), which the engines never read
+ * (`clean`), and HEAD's engine-inputs key (`inputs`, `inputsKey`: a hash of HEAD's tree without those
+ * folders). Each save of a clean tree also files a copy under its key in the clone's shared store,
+ * `engine-diff/` in the common git directory, which keeps the newest SHARED_KEEP. `--save --reuse` keeps
+ * the record without running when it ran clean, the tree is clean now, and it ran on HEAD or on the same
+ * inputs key; else it takes the shared store's record for the key when there is one, from any checkout
+ * or branch. A reuse from another commit rewrites the record's `head` to HEAD. Otherwise it saves as
+ * `--save` does. `--diff --save` writes the record from the same run after a zero diff, and nothing on
+ * any difference.
  *
  * Inside a unit worktree, where workers never commit, `--diff` refuses (exit 2) a record that names no
  * `head` or one other than the fork commit (`tmp/state/unit-fork.json`, else HEAD): it is a stale copy.
@@ -46,8 +50,8 @@
  * its checkout's lock, shared with a unit worktree's owner, and a heavy-build slot, so it waits for a build
  * or a full `npm test` anywhere in the clone, and they wait for it.
  */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { spawnSync } from "node:child_process";
@@ -72,7 +76,9 @@ import {
   diffRecords,
   differenceLine,
   fromSaved,
+  inputsKey,
   parseJobs,
+  planOnly,
   parseOnly,
   recordProvenance,
   reusable,
@@ -95,6 +101,8 @@ const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
 const SAVED = tmpPath("state", "engine-diff.json");
 const FORK = tmpPath("state", "unit-fork.json");
 const LOG = tmpPath("logs", "engine-diff.txt");
+/** How many records the clone's shared store keeps, newest first: enough for the stories under way and main. */
+const SHARED_KEEP = 6;
 
 /** Every Markdown file under docs/grammar/, sorted. */
 function grammarPages(dir = DOCS): string[] {
@@ -291,26 +299,65 @@ function readSaved(): SavedRecords | undefined {
 const ROOT = dirname(TMP_ROOT);
 const shown = (path: string): string => relative(ROOT, path);
 
-/** HEAD's sha and whether the tree has no tracked change; an empty head outside git. */
-function treeState(): TreeState {
-  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" });
-  const status = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], { cwd: ROOT, encoding: "utf8" });
-  return { head: head.status === 0 ? head.stdout.trim() : "", clean: status.status === 0 && status.stdout.trim() === "" };
-}
+const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
 
 /**
- * For `--save --reuse` against a record from another commit: the commits from `from` to HEAD and the
- * paths changed between them (`--no-renames`, so a file moved out of an engine folder lists its old
- * path too); null when `from` is not an ancestor of HEAD.
+ * HEAD's sha, whether the tree has no tracked change outside `PLAN_ONLY_PATHS` (a rename counts both its
+ * paths), and HEAD's engine-inputs key; an empty head outside git.
  */
-function sinceRecord(from: string): NonNullable<TreeState["sinceRecord"]> | null {
-  const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
-  if (git(["merge-base", "--is-ancestor", from, "HEAD"]).status !== 0) return null;
-  const count = git(["rev-list", "--count", `${from}..HEAD`]);
-  const diff = git(["diff", "--name-only", "--no-renames", from, "HEAD"]);
-  if (count.status !== 0 || diff.status !== 0) return null;
-  const paths = diff.stdout.split("\n").filter((line) => line !== "");
-  return { from, commits: Number(count.stdout.trim()), paths };
+function treeState(): TreeState {
+  const head = git(["rev-parse", "HEAD"]);
+  const status = git(["status", "--porcelain", "--untracked-files=no"]);
+  const changed = status.stdout.split("\n").filter((line) => line !== "").flatMap((line) => line.slice(3).split(" -> "));
+  const inputs = inputsKey((dir) => {
+    const listed = git(["ls-tree", `HEAD:${dir}`]);
+    return listed.status === 0 ? listed.stdout.split("\n").filter((line) => line !== "") : null;
+  });
+  return {
+    head: head.status === 0 ? head.stdout.trim() : "",
+    clean: status.status === 0 && planOnly(changed),
+    ...(inputs ? { inputs } : {}),
+  };
+}
+
+/** The clone's shared store of records, `engine-diff/` in the common git directory; undefined outside git. */
+function sharedDir(): string | undefined {
+  const common = git(["rev-parse", "--git-common-dir"]);
+  return common.status === 0 ? join(resolve(ROOT, common.stdout.trim()), "engine-diff") : undefined;
+}
+
+/** The shared store's record for an engine-inputs key, or undefined. */
+function readShared(inputs: string): SavedRecords | undefined {
+  const dir = sharedDir();
+  const file = dir && join(dir, `${inputs}.json`);
+  if (!file || !existsSync(file)) return undefined;
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as SavedRecords;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Files a clean record that names its inputs in the shared store (written whole, then renamed), and keeps the newest SHARED_KEEP. */
+function writeShared(record: SavedRecords): void {
+  const dir = sharedDir();
+  if (!dir || !record.head || record.clean !== true || !record.inputs) return;
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${record.inputs}.json`);
+  const temp = `${file}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify(record) + "\n");
+  renameSync(temp, file);
+  const kept = readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => ({ path: join(dir, name), at: statSync(join(dir, name), { throwIfNoEntry: false })?.mtimeMs ?? 0 }))
+    .sort((a, b) => b.at - a.at);
+  for (const old of kept.slice(SHARED_KEEP)) {
+    try {
+      unlinkSync(old.path);
+    } catch {
+      // Another checkout pruned it first.
+    }
+  }
 }
 
 /** The commit this unit worktree forked from (`unit-fork.json`, which `unit-worktree add` writes); HEAD when it is missing. */
@@ -343,8 +390,14 @@ function timingLine(run: Run, jobs: number): string {
 }
 
 function writeSaved(run: Run, base: SavedRecords | undefined, tree: TreeState): void {
+  writeRecord(toSaved(run.records, base, tree.head ? tree : undefined));
+}
+
+/** Writes the checkout's record, and files it in the clone's shared store when it is clean and names its inputs. */
+function writeRecord(record: SavedRecords): void {
   mkdirSync(dirname(SAVED), { recursive: true });
-  writeFileSync(SAVED, JSON.stringify(toSaved(run.records, base, tree.head ? tree : undefined)) + "\n");
+  writeFileSync(SAVED, JSON.stringify(record) + "\n");
+  writeShared(record);
 }
 
 const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]";
@@ -368,18 +421,18 @@ async function main(): Promise<void> {
   const jobs = parseJobs(flagValue(args, "--jobs"), defaultJobs());
   const tree = treeState();
   const saved = readSaved();
-  if (reuse && saved?.head && tree.head && saved.head !== tree.head && saved.clean === true && tree.clean) {
-    tree.sinceRecord = sinceRecord(saved.head);
-  }
-  if (reuse && reusable(saved, tree, kinds)) {
-    if (saved!.head === tree.head) {
-      console.log(`engine-diff: record reused (${tree.head})`);
+  if (reuse) {
+    const local = reusable(saved, tree, kinds) ? saved : undefined;
+    const shared = local || !tree.inputs ? undefined : readShared(tree.inputs);
+    const found = local ?? (reusable(shared, tree, kinds) ? shared : undefined);
+    if (found) {
+      // Named for HEAD, with this tree's inputs key, and filed in the shared store when it is not there yet.
+      writeRecord({ ...found, head: tree.head, clean: true, ...(tree.inputs ? { inputs: tree.inputs } : {}) });
+      const where = local ? "" : " from the clone's shared store";
+      const made = found.head === tree.head ? found.head : `${found.head!.slice(0, 8)}, engine inputs unchanged since`;
+      console.log(`engine-diff: record reused${where} (${made})`);
       return;
     }
-    const commits = tree.sinceRecord!.commits;
-    writeFileSync(SAVED, JSON.stringify({ ...saved!, head: tree.head, clean: true }) + "\n");
-    console.log(`engine-diff: record reused (${saved!.head}, ${commits} plan-only commit${commits === 1 ? "" : "s"} since)`);
-    return;
   }
   if (diff) {
     if (!saved) {

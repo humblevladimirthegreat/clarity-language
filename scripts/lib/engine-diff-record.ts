@@ -16,21 +16,23 @@ export type RecordKind = (typeof RECORD_KINDS)[number];
 export type EngineRecords = Partial<Record<RecordKind, Map<string, string>>>;
 
 /**
- * The saved file's shape: per kind, key to value; `head` is the HEAD the run ran on and `clean` whether
- * the tree had no tracked change then (a record from before they existed has neither).
+ * The saved file's shape: per kind, key to value; `head` is the HEAD the run ran on, `clean` whether the
+ * tree had no tracked change outside `PLAN_ONLY_PATHS` then, and `inputs` its engine-inputs key
+ * (`inputsKey`); a record from before them lacks them.
  */
-export type SavedRecords = { version: 1; head?: string; clean?: boolean; kinds: Partial<Record<RecordKind, Record<string, string>>> };
+export type SavedRecords = {
+  version: 1;
+  head?: string;
+  clean?: boolean;
+  inputs?: string;
+  kinds: Partial<Record<RecordKind, Record<string, string>>>;
+};
+
+/** The tree a run ran on: HEAD's sha, whether it had no tracked change outside `PLAN_ONLY_PATHS`, and HEAD's engine-inputs key. */
+export type TreeState = { head: string; clean: boolean; inputs?: string };
 
 /**
- * The tree a run ran on: HEAD's sha, and whether it had no tracked change. `sinceRecord`, gathered only
- * for `--save --reuse` against a record from another commit: the record head `from`, the commits from it
- * to HEAD, and the paths `git diff --name-only --no-renames <from> HEAD` lists; null when `from` is not
- * an ancestor of HEAD.
- */
-export type TreeState = { head: string; clean: boolean; sinceRecord?: { from: string; commits: number; paths: string[] } | null };
-
-/**
- * The paths the engines never read, so commits touching only them keep a record valid. An allow-list:
+ * The paths the engines never read, so a change only there keeps a record valid. An allow-list:
  * a path under any other folder, a new one included, re-records (it fails closed).
  */
 export const PLAN_ONLY_PATHS = ["docs/plans/", "docs/backlog/", "tmp/"] as const;
@@ -38,6 +40,36 @@ export const PLAN_ONLY_PATHS = ["docs/plans/", "docs/backlog/", "tmp/"] as const
 /** Whether every path lies under one of `PLAN_ONLY_PATHS` (an empty list does). */
 export function planOnly(paths: readonly string[]): boolean {
   return paths.every((path) => PLAN_ONLY_PATHS.some((prefix) => path.startsWith(prefix)));
+}
+
+/**
+ * A tree's engine-inputs key: a hash of its entries with the `PLAN_ONLY_PATHS` folders left out, so two
+ * commits that differ only there share a key, on any branch or checkout. `lsTree(dir)` gives the
+ * `git ls-tree` lines (`<mode> <type> <sha>\t<name>`) of HEAD's folder `dir` ("" for the root, else ending
+ * in `/`), or null when git cannot; the key is then null.
+ */
+export function inputsKey(lsTree: (dir: string) => string[] | null): string | null {
+  const skipped: readonly string[] = PLAN_ONLY_PATHS;
+  const entries: string[] = [];
+  const walk = (dir: string): boolean => {
+    const lines = lsTree(dir);
+    if (!lines) return false;
+    for (const line of lines) {
+      const tab = line.indexOf("\t");
+      const path = dir + line.slice(tab + 1);
+      if (skipped.includes(`${path}/`)) continue;
+      if (!skipped.some((prefix) => prefix.startsWith(`${path}/`))) entries.push(`${line.slice(0, tab)}\t${path}`);
+      else if (!walk(`${path}/`)) return false;
+    }
+    return true;
+  };
+  return walk("") ? createHash("sha1").update(entries.join("\n")).digest("hex") : null;
+}
+
+/** Whether `saved` ran on the engine inputs `tree` holds: both clean, and the same HEAD or the same inputs key. */
+function sameInputs(saved: SavedRecords, tree: TreeState): boolean {
+  if (saved.clean !== true || !tree.clean) return false;
+  return saved.head === tree.head || (saved.inputs !== undefined && saved.inputs === tree.inputs);
 }
 
 /** Values longer than this are hashed, so the saved file stays small. */
@@ -154,8 +186,8 @@ export function summarize(differences: Difference[], examples = 5): string[] {
 /**
  * The saved shape of a run on `tree`; `base` keeps the kinds this run did not make (a `--only` save).
  * The record names `tree` only when every kind it holds ran on it: a run of every kind, or a run of
- * some kinds over a base from the same clean HEAD with the tree clean now. Otherwise it names no
- * `head`, and is never reused.
+ * some kinds over a base from the same engine inputs (`sameInputs`). Otherwise it names no `head`, and
+ * is never reused.
  */
 export function toSaved(records: EngineRecords, base?: SavedRecords, tree?: TreeState): SavedRecords {
   const kinds: SavedRecords["kinds"] = { ...(base?.kinds ?? {}) };
@@ -165,21 +197,18 @@ export function toSaved(records: EngineRecords, base?: SavedRecords, tree?: Tree
     if (map) kinds[kind] = Object.fromEntries([...map.entries()].sort((a, b) => a[0].localeCompare(b[0])));
     else if (kinds[kind]) whole = false;
   }
-  const sameTree = whole || (tree !== undefined && base?.head === tree.head && base.clean === true && tree.clean);
-  return tree && sameTree ? { version: 1, head: tree.head, clean: tree.clean, kinds } : { version: 1, kinds };
+  const sameTree = whole || (tree !== undefined && base !== undefined && sameInputs(base, tree));
+  if (!tree || !sameTree) return { version: 1, kinds };
+  return { version: 1, head: tree.head, clean: tree.clean, ...(tree.inputs ? { inputs: tree.inputs } : {}), kinds };
 }
 
 /**
- * Whether `--save --reuse` keeps `saved` instead of running: its tree was clean, the tree is clean now, it
- * holds every kind in `kinds`, and either it ran on `tree`'s HEAD or `tree.sinceRecord` runs from its
- * head and lists only plan-only paths (`planOnly`). A record with no `head` is never reused.
+ * Whether `--save --reuse` keeps `saved` instead of running: it ran on the engine inputs `tree` holds
+ * (`sameInputs`: both clean, and the same HEAD or the same inputs key) and holds every kind in `kinds`.
+ * A record with no `head` is never reused.
  */
 export function reusable(saved: SavedRecords | undefined, tree: TreeState, kinds: readonly RecordKind[]): boolean {
-  if (!saved?.head) return false;
-  const since = tree.sinceRecord;
-  const sameHead = saved.head === tree.head;
-  if (!sameHead && !(since && since.from === saved.head && planOnly(since.paths))) return false;
-  if (saved.clean !== true || !tree.clean) return false;
+  if (!saved?.head || !sameInputs(saved, tree)) return false;
   return kinds.every((kind) => saved.kinds[kind] !== undefined);
 }
 

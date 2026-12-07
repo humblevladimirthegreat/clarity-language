@@ -10,6 +10,7 @@ import {
   diffRecords,
   differenceClass,
   fromSaved,
+  inputsKey,
   mergeShares,
   parseJobs,
   parseOnly,
@@ -118,17 +119,15 @@ describe("engine-diff records", () => {
     assert.equal(reusable(undefined, here, ["parse"]), false);
   });
 
-  it("reuses a clean record across commits only when every path since its head is plan-only", () => {
+  it("reuses a clean record from another commit only when its engine-inputs key matches", () => {
     const kinds = { parse: { a: "1" }, sub: {}, read: {}, solve: {} };
-    const record = { version: 1 as const, head: "abc", clean: true, kinds };
-    const later = (paths: string[], from = "abc") => ({ head: "def", clean: true, sinceRecord: { from, commits: 1, paths } });
-    assert.equal(reusable(record, later(["docs/plans/ready/x.md"]), ["parse"]), true);
-    assert.equal(reusable(record, later(["docs/plans/ready/x.md", "src/grammar/y.ts"]), ["parse"]), false);
-    assert.equal(reusable(record, later(["docs/backlog/stories/x.md", "data/lexicon.json"]), ["parse"]), false);
-    assert.equal(reusable(record, { ...later(["docs/plans/ready/x.md"]), clean: false }, ["parse"]), false);
-    assert.equal(reusable(record, { head: "def", clean: true, sinceRecord: null }, ["parse"]), false);
-    assert.equal(reusable(record, later(["docs/plans/ready/x.md"], "fed"), ["parse"]), false);
-    assert.equal(reusable({ version: 1, kinds }, later(["docs/plans/ready/x.md"]), ["parse"]), false);
+    const record = { version: 1 as const, head: "abc", clean: true, inputs: "k1", kinds };
+    assert.equal(reusable(record, { head: "def", clean: true, inputs: "k1" }, ["parse"]), true);
+    assert.equal(reusable(record, { head: "def", clean: true, inputs: "k2" }, ["parse"]), false);
+    assert.equal(reusable(record, { head: "def", clean: true }, ["parse"]), false);
+    assert.equal(reusable(record, { head: "def", clean: false, inputs: "k1" }, ["parse"]), false);
+    assert.equal(reusable({ ...record, inputs: undefined }, { head: "def", clean: true, inputs: "k1" }, ["parse"]), false);
+    assert.equal(reusable({ version: 1, kinds, inputs: "k1" }, { head: "def", clean: true, inputs: "k1" }, ["parse"]), false);
     assert.equal(planOnly([]), true);
     assert.equal(planOnly(["tmp/scratch/a.mjs", "docs/backlog/b.md"]), true);
     assert.equal(planOnly(["docs/plansx/a.md"]), false);
@@ -143,6 +142,22 @@ describe("engine-diff records", () => {
     const same = toSaved({ ...records("parse", { a: "1" }), ...records("read", { a: "r" }) }, undefined, tree);
     assert.equal(toSaved(records("parse", { a: "2" }), same, tree).head, "abc");
     assert.equal(toSaved(records("parse", { a: "2" }), same, { head: "abc", clean: false }).head, undefined);
+    const keyed = toSaved(records("parse", { a: "1" }), undefined, { head: "abc", clean: true, inputs: "k1" });
+    assert.equal(keyed.inputs, "k1");
+    assert.equal(toSaved(records("parse", { a: "2" }), { ...keyed, kinds: { ...keyed.kinds, read: {} } }, { head: "def", clean: true, inputs: "k1" }).head, "def");
+  });
+
+  it("keys a tree by its entries outside the plan-only folders", () => {
+    const tree = (backlog: string, src: string) => (dir: string): string[] | null =>
+      ({
+        "": ["040000 tree d1\tdocs", `040000 tree ${src}\tsrc`, "040000 tree t1\ttmp"],
+        "docs/": [`040000 tree ${backlog}\tbacklog`, "040000 tree g1\tgrammar", "040000 tree p1\tplans"],
+      })[dir] ?? null;
+    const key = inputsKey(tree("b1", "s1"));
+    assert.match(key ?? "", /^[0-9a-f]{40}$/);
+    assert.equal(inputsKey(tree("b2", "s1")), key, "a backlog change keeps the key");
+    assert.notEqual(inputsKey(tree("b1", "s2")), key, "a src change moves it");
+    assert.equal(inputsKey(() => null), null);
   });
 
   it("refuses a stale record inside a unit worktree, and names the record's provenance outside", () => {
