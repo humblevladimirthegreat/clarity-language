@@ -176,30 +176,28 @@ In casual talk a stretch may set an ambient order of magnitude, so bare numbers 
 
 ## The number in another role {#slots}
 
-The role letter picks the use; the marker still says amount, rank, or code. Only the markers and writing are listed here, because every row is the same shape: `v`, `h`, `y`, `x`, `w`, `th` + the number.
+The role letter picks the use; the marker still says amount, rank, or code. Every row is the same shape: `v`, `h`, `y`, `x`, `w`, `th` + the number. A cell marked † is one the grid does not predict; the rows below the grid show them.
 
-| Role | `ra` `+` | `ru` `-` | `ro` `#` | `re` `_` | Stage |
-|------|----------|----------|----------|----------|-------|
-| [`/v/` verb](/number-roles#number-as-verb-by-marker) | add N | remove N | take place N | enter / dial the code | I |
-| [`/h/` adverb](/number-roles#number-as-adverb-by-marker) | *N times* | *÷N*, *every Nth* | *for the Nth time* | clock time | I |
-| [`/y/` shout](/number-roles#number-as-interjection-by-marker) | *N more!* | *N short!* | *First!* | *Three!* (a score) | I |
-| [`/x/` list point](/number-roles#number-as-discourse-marker-by-marker) | corroborating N | independent N | point N | cite label N | I |
-| [`/th/` stance](/number-roles#number-as-stance-by-marker) | N% likely | unlikely | N-th hand | per source N | I |
+| Role | `ra` `+` add | `ru` `-` undo | `ro` `#` place | `re` `_` label | Stage |
+|------|--------------|---------------|----------------|----------------|-------|
+| [`/v/` the act](/number-roles#number-as-verb-by-marker) | add N | remove N | place Nth | enter / dial the code | I |
+| [`/h/` how often](/number-roles#number-as-adverb-by-marker) | *N times* | *÷N*, *every Nth* † | *for the Nth time* | clock time, date | I |
+| [`/y/` a cheer](/number-roles#number-as-interjection-by-marker) | *N more!* | *N short!* | *First!*, *Second!* | *Three!* (a score) | I |
+| [`/x/` a list point](/number-roles#number-as-discourse-marker-by-marker) | *corroborating N:* † | *independent N:* † | *point N:* | cite label N | I |
+| [`/w/` a scale place](/number-roles#number-as-degree) | not used † | not used † | *Nth* on the scale, from 2 | not used † | I |
+| [`/th/` how likely](/number-roles#number-as-stance-by-marker) | *N% likely* † | *unlikely*, no digits † | *N-th hand*, from 2 † | *per source N* † | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Three times](/number-roles#number-as-adverb-by-marker) | `zalazun vowurol hragel.` | *Alazun walks three times.* | I |
-| [For the third time](/number-roles#number-as-adverb-by-marker) | `hrogel` | *for the third time* | I |
-| [Three more!](/number-roles#number-as-interjection-by-marker) | `yragel` | *Three more!* | I |
-| [Three!](/number-roles#number-as-interjection-by-marker) | `y_3` | *Three!* (a score) | I |
-| [First!](/number-roles#number-as-interjection-by-marker) | `yrobal` | *First!* | I |
-| [Point 2](/number-roles#number-as-discourse-marker-by-marker) | `xrodol` | *point 2:* | I |
+| [Every third](/number-roles#number-as-adverb-by-marker): `h-N` divides | `hrugel` | *divided by three*, *every third* | I |
 | [Corroborating 2](/number-roles#number-as-discourse-marker-by-marker) | `xradol` | *corroborating 2:* | I |
 | [Independent 2](/number-roles#number-as-discourse-marker-by-marker) | `xrudol` | *independent 2:* | I |
-| [Likelihood](/number-roles#number-as-stance-by-marker): the digits are already a percent | `zalazun vowurol th+70.` | *Alazun is probably walking.* (I'd put it at 70%) | I |
 | [Place on a scale](/number-roles#number-as-degree): `w#N` from 2; [see comparatives](/comparative-arity#place-on-a-scale) | `zazozon zol wrodol gelazem.` | *Azozon is the second biggest.* | I |
+| [Likelihood](/number-roles#number-as-stance-by-marker): the digits are already a percent | `zalazun vowurol th+70.` | *Alazun is probably walking.* (I'd put it at 70%) | I |
+| [Likely, no figure](/number-roles#number-as-stance-by-marker) | `zalazun vowurol thral.` | *Alazun is likely walking.* | I |
+| [Unlikely, no figure](/number-roles#number-as-stance-by-marker) | `zalazun vowurol thrul.` | *Alazun is unlikely to be walking.* | I |
 
-`th+` / `th-` is *likely* / *unlikely* with no figure; `th_N` is *per source N*; `th#N` is *N-th hand* from 2. A factor goes on `/h/`, never `/w/`. Likelihood `-m` hedges (`th~+70`), `-n` names a level (`th@+95`), `-r` repeats it (`th=+70`).
+A factor goes on `/h/`, never `/w/`. Likelihood `-m` hedges (`th~+70`), `-n` names a level (`th@+95`), `-r` repeats it (`th=+70`).
 
 <PageBreak />
 
@@ -383,7 +381,18 @@ A digitless exponent (`e` speech `wa`, `e-` speech `wu`, no digits after it) mak
 | [Finally:](/special-values#special-number-as-discourse) | `xrowal` | *Finally:* | A |
 | [Starting with:](/special-values#special-number-as-discourse) | `xrowul` | *Starting with:* | A |
 
-The same form in each role: `gruwul` the amount, `xruwul` *just before that:*, `thruwul` *virtually*, `vruwul` *nudge down*, `hruwul` *almost*, `yruwul` *so close!* `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
+<PageBreak />
+
+The same values in each role frame (on `/ɡ/` they are the tables above; † marks a cell the grid of roles does not predict):
+
+| Value class | `/ɡ/` | `/v/` | `/h/` | `/y/` | `/x/` | `/w/` | `/th/` | Stage |
+|-------------|-------|-------|-------|-------|-------|-------|--------|-------|
+| [Landmark, `wa`](/special-values#special-referential) | `grawal` +∞ | [`v+e`](/special-values#special-number-as-verb-and-adverb) *increase without bound* | `hrawal` *unboundedly many times* | [`y+e`](/special-values#special-number-as-interjection) *To infinity!*; `y#e` *Finally!* | [`xrowal`](/special-values#special-number-as-discourse) *Finally:* | — | [`th+e`](/special-values#special-number-as-stance) *certain* | A |
+| [Landmark, `wu`](/special-values#special-referential) | `gruwul` *just short* | [`vruwul`](/special-values#special-number-as-verb-and-adverb) *nudge down* | `hrawul` *barely*, `hruwul` *almost* † | [`yruwul`](/special-values#special-number-as-interjection) *So close!* | [`xruwul`](/special-values#special-number-as-discourse) *just before that:* | `wruwul` *almost* † | [`thruwul`](/special-values#special-number-as-stance) *virtually* † | A |
+| [Zero × exponent](/special-values#zero-exponent) | `gramowal` *absolute zero* | `v+0e` *annihilate* | `h+0e` *zero times* | `y+0e` *Annihilate!*; `y#0e` *Disqualified!* |  | — | [`th+0e`](/special-values#special-number-as-stance) *no chance at all* | A |
+| [Hyperbole](/special-values#hyperbole) | `g+1e` *one gazillion* | `v+1e` *add a gazillion* | `h+1e` *a gazillion times* | `y+1e` *a gazillion more!* | `x#1e` *umpteenth point:* | — | [`th+1e`](/special-values#special-number-as-stance) *a gazillion percent sure* | A |
+
+On `/h/`, `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
 
 <PageBreak />
 
@@ -410,7 +419,7 @@ Mantissa `0` with a digitless exponent is a strong zero. A nonzero mantissa with
 | [`g+1e-`](/special-values#hyperbole) | *one gazillionth*, vanishingly small | A |
 | [`g-1e`](/special-values#hyperbole) | *minus one gazillion* | A |
 
-Plain zero is `g+0` and the bare band at 10⁻¹ is `g+e-1`. `gramol` is plain zero, `gramowal` absolute zero, `grawamol` the ones band. A gazillionth is `g#1e` (late) and `g#1e-` (early): finite jokes. Other roles: `y+e` *To infinity!*, `y#e` *Finally!*, `y#0e` *Disqualified!*, `v+e` *increase without bound*, `v+0e` *annihilate*, `h+1e` *a gazillion times*, and on stance `th+e` *certain*, `th+0e` *no chance at all*.
+Plain zero is `g+0` and the bare band at 10⁻¹ is `g+e-1`. `gramol` is plain zero, `gramowal` absolute zero, `grawamol` the ones band. A gazillionth is `g#1e` (late) and `g#1e-` (early): finite jokes.
 
 <PageBreak />
 
