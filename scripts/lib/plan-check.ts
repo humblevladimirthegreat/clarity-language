@@ -61,7 +61,8 @@ export function planIssues(root: string, planFile: string): PlanCheck {
       jobs = jobsFor(plan, phase.id, []);
     } catch (error) {
       if (!(error instanceof BriefError)) throw error;
-      issues.push(`phase ${phase.id}: ${error.message}`);
+      const prefix = `phase ${phase.id}: `;
+      issues.push(error.message.startsWith(prefix) ? error.message : prefix + error.message);
       continue;
     }
     for (const job of jobs) {

@@ -12,6 +12,8 @@ export type PlanPhase = {
   id: string;
   wave: string[];
   tail: string[];
+  /** Set when the bullet says *no wave* or *no units*: a phase with no worker units on purpose. */
+  noWave?: true;
 };
 
 export type PlanUnit = {
@@ -120,6 +122,21 @@ function listAfter(text: string, patterns: readonly RegExp[]): string[] | null {
   return null;
 }
 
+/**
+ * The wave after a `units:` label: the first `units:` match that names at least one unit id, else
+ * the ids after `wave:`. A prose *The units:* line nested under the bullet would otherwise shadow
+ * its `(wave: A1, A2)`. When neither names an id, a `units:` label still gives an empty wave.
+ */
+function waveAfterUnits(text: string): string[] | null {
+  let empty: string[] | null = null;
+  for (const m of text.matchAll(/\bunits:\s*/gi)) {
+    const ids = idList(text, m.index + m[0].length);
+    if (ids.length) return ids;
+    empty = [];
+  }
+  return listAfter(text, [/\bwave:?\s+/i]) ?? empty;
+}
+
 /** Bullets of the Phases section, each joined into one line. */
 function bullets(body: readonly string[]): string[] {
   const out: string[] = [];
@@ -135,7 +152,7 @@ function parsePhases(body: readonly string[] | null): { phases: PlanPhase[]; has
     const label = /^\*\*(?:Phase\s+|P)(\d+[a-z]?)\b/.exec(text);
     // `Units: A, B.` / `Tail: S.`, or the older `Wave: A, B.`; `then the tail S` reads as `Tail: S`.
     const noWave = /\bno (?:wave|units)\b/i.test(text);
-    const wave = noWave ? [] : listAfter(text, [/\bWave:\s*/, /\bunits:\s*/i, /\bwave:?\s+/i]);
+    const wave = noWave ? [] : (listAfter(text, [/\bWave:\s*/]) ?? waveAfterUnits(text));
     const tail = listAfter(text, [/\btail:\s*/i, /\bthe tail\s+/i]) ?? [];
     return { label: label?.[1] ?? null, wave, tail, noWave };
   });
@@ -143,7 +160,7 @@ function parsePhases(body: readonly string[] | null): { phases: PlanPhase[]; has
   const numbered = all.filter((b) => b.label !== null);
   // A plan of one unnumbered phase (`**One phase.** Wave: …`) gets the label 1.
   const chosen = numbered.length ? numbered : all.filter((b) => b.wave !== null).slice(0, 1).map((b) => ({ ...b, label: "1" }));
-  return { phases: chosen.map((b) => ({ id: b.label!, wave: b.wave ?? [], tail: b.tail })), hasWaveLine };
+  return { phases: chosen.map((b): PlanPhase => ({ id: b.label!, wave: b.wave ?? [], tail: b.tail, ...(b.noWave ? { noWave: true as const } : {}) })), hasWaveLine };
 }
 
 /** Backticked paths on a **May edit** line; `none` or prose with no path gives an empty list. */

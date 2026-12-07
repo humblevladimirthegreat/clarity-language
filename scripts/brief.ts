@@ -282,6 +282,8 @@ export function jobsFor(plan: Plan, phaseArg: string | null, ids: readonly strin
   if (phaseArg !== null) {
     const phase = findPhase(plan, phaseArg);
     if (!phase) throw new BriefError(`no phase ${phaseArg} (phases: ${plan.phases.map((p) => p.id).join(", ") || "none"})`);
+    if (plan.hasWaveLine && !phase.wave.length && !phase.tail.length && !phase.noWave)
+      throw new BriefError(`phase ${phase.id}: no units in its wave line; name them as Units: A1, A2., or write no units for a phase with none`);
     const wave = phase.wave.map(get);
     return [...wave.map((unit) => ({ unit, wave, tail: false })), ...phase.tail.map((id) => ({ unit: get(id), wave: [], tail: true }))];
   }
