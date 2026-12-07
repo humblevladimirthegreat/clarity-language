@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { atString, BLOCK_END, BLOCK_START, countString, failureString, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, type Inventory } from "./render.js";
+import { atString, BLOCK_END, BLOCK_START, countString, failureString, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, wordRuleLines, type Inventory } from "./render.js";
 import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -377,5 +377,15 @@ describe("grammar count and failure render", () => {
     );
     assert.equal(failureString({ at: ["Joiner"], before: [{ tokens: ["Np"] }, { tokens: ["Vp"], not: true, many: true }] }), "at Joiner after Np, !Vp…");
     assert.equal(failureString({ depth: "open" }), "depth open");
+  });
+});
+
+describe("grammar word rule render", () => {
+  it("prints a word rule's row line, its shape after a lexicon-miss scope, and its witnesses", () => {
+    const wordShape = { scope: "word" as const, positions: [{ name: "PoS", slot: { letters: ["z" as const] }, min: 1, max: 1 }] };
+    const lines = wordRuleLines({ id: "reserved.x.y", feature: "a feature", status: "closed", decision: "D-1", noWord: true, wordShape, wordShapeMiss: true, accept: ["a."], reject: ["b."] });
+    assert.equal(lines[0], "row reserved.x.y | word rule | closed | gives no word");
+    assert.ok(lines.includes(`  shape: ${templateString(wordShape).replace(/^\[word\]/, "[word, lexicon miss]")}`), lines.join("\n"));
+    assert.ok(lines.includes("  accept: a.") && lines.includes("  reject: b."), lines.join("\n"));
   });
 });

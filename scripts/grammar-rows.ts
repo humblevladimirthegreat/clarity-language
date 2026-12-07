@@ -29,9 +29,12 @@
  *                                             on a page no file judges, counts only (of the sentences in cited
  *                                             sections). The list goes to tmp/logs/grammar-rows-prose.txt
  *
- *   npm run grammar-rows -- --render [PAGE…]  each heading's generated block (src/grammar/render.ts), beside its
- *                                             agent summary on every grammar page a row cites (or only the pages
- *                                             named): fails when a page's blocks are stale; with --write, writes them
+ *   npm run grammar-rows -- --render [PAGE…|FILE…]  each heading's generated block (src/grammar/render.ts), beside
+ *                                             its agent summary on every grammar page a row cites (or only the pages
+ *                                             named): fails when a page's blocks are stale; with --write, writes them.
+ *                                             A grammar file (as --check names one, `hooks/joined.ts`) prints its
+ *                                             rows' blocks instead, every anchor's, a meta page's too, then its word
+ *                                             rules (which no page block shows); never written
  *
  * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
  * unnamed coverage id.
@@ -43,7 +46,7 @@ import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitA
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
-import { BLOCK_START, blockSite, pageBlocks, placeBlocks, type Inventory } from "../src/grammar/render.js";
+import { BLOCK_START, blockSite, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
 import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
@@ -83,7 +86,7 @@ function parseArgs(argv: string[]): Args {
     } else if (a === "--write") args.write = true;
     else if (a === "--statuses") args.statuses = true;
     else if (a === "--rulings") args.rulings = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint [FILE…], --statuses, --rulings, --prose [PAGE…], --render [PAGE…] [--write]`);
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint [FILE…], --statuses, --rulings, --prose [PAGE…], --render [PAGE…|FILE…] [--write]`);
   }
   if (args.write && !args.render) throw new Error("--write goes with --render");
   if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings) args.check = [];
@@ -278,8 +281,15 @@ function grammarPath(page: string): string | undefined {
  * Without `--write`, a page whose blocks differ is stale; a block on no grammar page (a cite on a meta page, a bare
  * cite, a row with only a note) is counted, never a failure: the check reports a bare cite.
  */
-function runRender(pages: string[], write: boolean): boolean {
-  const byPage = pageBlocks(GRAMMAR_FILES, loadInventory());
+function runRender(args: string[], write: boolean): boolean {
+  const inventory = loadInventory();
+  const fileOf = (a: string) => GRAMMAR_FILES.find((f) => f.file === grammarFilePath(a));
+  const files = args.filter(fileOf);
+  if (files.length && write) throw new Error(`--render --write takes pages, not grammar files (${files.join(", ")}); name the pages their rows cite`);
+  for (const a of files) printFileBlocks(fileOf(a)!, inventory);
+  const pages = args.filter((a) => !fileOf(a));
+  if (files.length && !pages.length) return true;
+  const byPage = pageBlocks(GRAMMAR_FILES, inventory);
   const names = pages.map((p) => p.split("/").pop()!);
   const unknown = names.filter((n) => !grammarPath(n));
   if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
@@ -310,6 +320,22 @@ function runRender(pages: string[], write: boolean): boolean {
   for (const p of stale) console.error(`  ${p}: grammar-rows blocks are stale`);
   console.error("Run `npm run grammar-rows -- --render --write` to refresh.");
   return false;
+}
+
+/**
+ * A grammar file's rows as the pages show them: each block's lines, under its anchor (a meta page's or no cite too),
+ * then its word rules, which no page block shows (`wordRuleLines`). One write, so a pipe to `head` takes it before it closes.
+ */
+function printFileBlocks(file: GrammarFile, inventory: Inventory): void {
+  const blocks = renderBlocks(file, inventory);
+  const out = [`grammar-rows --render ${file.file}: ${blocks.reduce((n, b) => n + b.rows, 0)} row(s) in ${blocks.length} block(s)`];
+  for (const b of blocks) {
+    const { page } = blockSite(b.anchor);
+    out.push("", `${b.anchor}${page && !grammarPath(page) ? " (on no grammar page)" : ""}`, ...b.lines.slice(1, -1).map((l) => `  ${l}`));
+  }
+  const rules = file.wordRules ?? [];
+  if (rules.length) out.push("", `word rules: ${rules.length}`, ...rules.flatMap(wordRuleLines).map((l) => `  ${l}`));
+  console.log(out.join("\n"));
 }
 
 function main(): void {
