@@ -1,6 +1,6 @@
 ---
 {
-  "status": "merging",
+  "status": "done",
   "epic": "optimization.md",
   "priority": 1.5,
   "after": [
