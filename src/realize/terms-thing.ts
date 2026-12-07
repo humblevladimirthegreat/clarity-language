@@ -18,7 +18,7 @@ const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overl
  * two relation words *after* the same first noun … put one before the noun with `gl-`"): all but the last, and the
  * last too when it ends the term and a `/ɡ/` word follows (`style.beforeG`).
  */
-function beforeNounRelations(details: readonly MeaningDetail[], style: ListStyle | undefined): MeaningDetail[] {
+export function beforeNounRelations(details: readonly MeaningDetail[], style: ListStyle | undefined): MeaningDetail[] {
   const hosting = details.filter(isHostingRelation);
   const last = hosting.at(-1);
   return last && style?.beforeG && details.at(-1) === last ? hosting : hosting.slice(0, -1);

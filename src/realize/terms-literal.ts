@@ -67,7 +67,7 @@ function spellsAs(gloss: string, word: string, tables: ClassifyTables): boolean 
  * `glegol z[zazozon vozuyel] gamezem.`) is written from those readings, as a quote's are (terms-quote.ts
  * `citeGloss`: `z-CITE[z-Azozon | v-sing]`); one with no `content` keeps its payload.
  */
-function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
+export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
   const details = ("details" in term ? (term.details as readonly MeaningDetail[] | undefined) : undefined) ?? [];
   const [mention, ...more] = details;
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");

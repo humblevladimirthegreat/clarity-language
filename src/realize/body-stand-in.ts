@@ -15,7 +15,7 @@ const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
  * A speech-act verb's surface (`vaorn`, stand-in-roles.md#speech-act-verbs) → its leaf gloss (`v-confirm`), from the
  * gloss index's closed forms, as act words' are (acts.ts).
  */
-function speechActGloss(surface: string, tables: ClassifyTables): string | undefined {
+export function speechActGloss(surface: string, tables: ClassifyTables): string | undefined {
   let map = speechActGlosses.get(tables);
   if (!map) {
     map = new Map();

@@ -192,7 +192,7 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  * gap is found in; each other position is a piece that reads the context, and the positions join in the order
  * body-order.ts gives.
  */
-function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
+export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
   const { style, tags } = said;
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).

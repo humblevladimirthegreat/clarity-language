@@ -190,7 +190,7 @@ export function hostsClause(frame: MeaningFrame): boolean {
  * (`thebam bleyel blar`, *according to some person*) has the join word on `bl-` too, which `b-` would read as a
  * recipient.
  */
-function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, clause?: ClauseWriter): string {
+export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, clause?: ClauseWriter): string {
   // Grounds (evidentiality.md#evidence-clause: "Each one takes `blarl` as its `/b/`") are the clause's stand-in word.
   if (hosted.kind === "clause") {
     if (!clause) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");

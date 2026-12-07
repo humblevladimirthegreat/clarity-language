@@ -167,7 +167,7 @@ function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean 
  * of its own, and only the `joinSeries:u` frame the reader marks `values.from` = `linker`. The linker word says it,
  * so the list writes its member alone, with no `vul`.
  */
-function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
+export function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const frames = term.frames ?? [];
   return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:u" && frames[0]!.values.from === "linker" && !term.sharedDetails?.length && !term.bound;
 }

@@ -426,7 +426,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 }
 
 /** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `b-` word. */
-function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
+export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const label = EXTRA_NOUN[`${detail.values.series ?? "?"}${detail.values.ending ?? "?"}`];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, roleTerm(detail.hosted, "b", undefined, tables)]);
@@ -437,7 +437,7 @@ function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
  * would go, on the ending its `slot:bar` frame records. The frame's gloss names the stance; its word is whichever of the
  * two letters the gloss index has a form of that gloss for. A bar that hosts a `/b/` party or holds a frame is a gap.
  */
-function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
+export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
   if (frame?.key !== "slot:bar" || rest.length) return undefined;
   // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
@@ -537,7 +537,7 @@ export function verbTerm(term: MeaningTerm, tables: ClassifyTables, style: ListS
 }
 
 /** The verb's words. */
-function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
+export function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
   // A verb list (joins.md#and-lists-a): each verb, then the `/v/` join; one with no items (a reply's lone `vul`,
   // replies.ts) by the claim's style, standalone first, then listed.
   if (term.kind === "list") return listGloss(term, "v", undefined, listWriters((m) => verbTerm(m, tables), tables, style), term.members.length ? { ...style, standalone: true } : style);
@@ -596,7 +596,7 @@ const isBare = (detail: MeaningDetail): boolean => !detail.content && !detail.ho
  * its overlay row gives its job on `/ɡ/`, and its `bl-` word. With no `/b/` word the extra thing is left unstated
  * (join-relations.md: `zugedal gan`), so the word stands alone (`g-including`).
  */
-function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
+export function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
   const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "g") : detail.values.gloss;
   if (!gloss || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain relation word`);
   return detail.hosted ? unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]) : `g-${gloss}`;

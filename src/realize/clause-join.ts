@@ -30,7 +30,7 @@ const UNSPECIFIED: Record<string, string> = { a: "something", u: "something-else
  * happened*, `xual` *everything happened*): on **-l** and **-m** its standalone job (`xam` open, verb-and-stance-joins.md),
  * on **-r** an unspecified clause.
  */
-function clauseOfItsOwn(values: Record<string, string>): string {
+export function clauseOfItsOwn(values: Record<string, string>): string {
   if (values.ending !== "r") return joinLeaf(values, "x", true);
   const job = values.series ? UNSPECIFIED[values.series] : undefined;
   if (!job) throw noRule(`an unspecified clause of series ${values.series ?? "?"}`);

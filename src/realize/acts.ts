@@ -192,7 +192,7 @@ export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
  * is that citation, written bare (`cited`, terms.ts), and reading it makes the greeting again, so it has no word of
  * its own.
  */
-function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
+export function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   const { claim } = slots.view;
   const name = frame.hosted;
   if (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) return false;
