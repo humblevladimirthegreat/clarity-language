@@ -1,0 +1,72 @@
+# Solver fixture (shared-interpretation R1): which say word holds on an act, sayStands (row 6 of
+# docs/meta/solver.md#holders-and-say-words; permission-consent.md#say-words). The act asked about is W = Azozon walks.
+# Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# sayStands ranks, in order: a later say withdraws an earlier one; a tacit say counts only when no stated one fits;
+# a ban beats a permission or an e say; a requirement against a ban: the rules beat a person, between persons the ban.
+
+# p1 + p3 (either order): the rules' ban beats a person's grant -> forbidden (ban).
+@ p1
+zazozon vowurol hwuvul.
+= The rules forbid Azozon to walk.
+
+# p2 then p1: the rules' later ban withdraws their grant -> forbidden (withdrawn).
+@ p2
+zazozon vowurol hwuval.
+= The rules allow Azozon to walk.
+
+@ p3
+zazozon vowurol hwuvam blalazun.
+= Alazun lets Azozon walk.
+
+# p3 + p4: two persons, a grant and a ban -> forbidden (ban).
+@ p4
+zazozon vowurol hwuvum blahelan.
+= Ahelan does not let Azozon walk.
+
+# p5 then p6, and p6 then p5: the same person's later say holds (withdrawn).
+@ p5
+zazozon vowurol hwuvam.
+= I let Azozon walk.
+
+@ p6
+zazozon vowurol hwuvum.
+= I do not let Azozon walk.
+
+# p7 + p3: a tacit ban does not count beside a stated grant -> allowed (stated-over-tacit). p7 alone -> forbidden.
+@ p7
+zazozon vowurol hwuvur.
+= Nobody said Azozon may walk; the answer is no.
+
+# p8 + p4: an e say counts as a permission, so the ban beats it -> forbidden (ban). p8 + p13: unsettled.
+@ p8
+zazozon vowurol hwuvel blalazun.
+= Whether Azozon walks is Alazun's call.
+
+# p9 + p4: the rules' requirement beats a person's ban -> required (rule-over-person).
+@ p9
+zazozon vowurol hwuvol.
+= The rules require Azozon to walk.
+
+# p10 + p1: the rules' ban beats a person's requirement -> forbidden (rule-over-person). p10 + p4: the ban -> forbidden.
+@ p10
+zazozon vowurol hwuvom blalazun.
+= Alazun requires Azozon to walk.
+
+# p11 + p6: a standing grant and this episode's ban -> forbidden (ban).
+@ p11
+zazozon vowurol hwovam.
+= Azozon may walk any time; I allow it.
+
+# p12 + p1: the rules' standing requirement and their ban on this episode -> unsettled.
+@ p12
+zazozon vowurol hwovol.
+= The rules require Azozon to walk, any time.
+
+@ p13
+zazozon vowurol hwuvom blahelan.
+= Ahelan requires Azozon to walk.
+
+# p14 then p7: a tacit grant, then a tacit ban -> forbidden (withdrawn). p14 + p1: the stated ban -> forbidden.
+@ p14
+zazozon vowurol hwuvar.
+= Nobody said otherwise; Azozon may walk.
