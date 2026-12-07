@@ -34,7 +34,8 @@ import {
 import { enforceLocks, enforceSameRoleEndings, enforceThousandsGroups, enforceTones, enforceUnpicked, enforceWord, isUnpickedJoinHost } from "../parse/enforce-word.js";
 import { diagnoseParseError, enforceCitationSentences, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
 import { hookJob } from "../parse/hook-jobs.js";
-import { classifySharedRole, fillAnswers, isQuestionForce, resolveVisitor, verblessKind } from "../parse/resolve.js";
+import { classifySharedRole, fillAnswers, isQuestionForce, resolveVisitor } from "../parse/resolve.js";
+import { verblessKind } from "../parse/verbless.js";
 import { greetingHead, newMemberHead, orderPair } from "../parse/scope.js";
 import { doubledVerbSlot } from "../parse/verb-items.js";
 

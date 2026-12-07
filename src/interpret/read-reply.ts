@@ -23,7 +23,7 @@
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
  */
-import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/resolve.js";
+import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
 import type { LeftEdge, LexWord, ParseResult } from "../parse/types.js";

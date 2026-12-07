@@ -322,6 +322,7 @@ src/
     enforce-binding.ts           # binding checks on ResolveInfo, after Stage 4: tag, pointer, resume, as-of bound
     enforce-retired.ts           # RETIRED: retired shapes, one row per rejection id with its D-id
     resolve.ts                   # Stage 4
+    verbless.ts                  # Stage 4: what a body with no verb reads as (claim, kept, short reply)
     index.ts                     # parse(text)
     types.ts                     # MorphWord / LexWord / AST / ResolveInfo
     cli.ts                       # npm run parse
