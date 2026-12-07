@@ -3,7 +3,21 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
-import { checkLine, clashReply, closed, fillAnswerReply, fillFragmentDrafts, giveUpReply, listGroup, spell, stepRefusedDraft, whatIsItLikeDraft } from "./reply.js";
+import {
+  cascadeStopReply,
+  checkLine,
+  clashReply,
+  closed,
+  fillAnswerReply,
+  fillFragmentDrafts,
+  firingCapDraft,
+  giveUpReply,
+  listGroup,
+  spell,
+  standingLoopDraft,
+  stepRefusedDraft,
+  whatIsItLikeDraft,
+} from "./reply.js";
 import { emptyLog, readQuestion } from "./log.js";
 
 const tables = loadDefaultTables();
@@ -66,6 +80,16 @@ describe("shared shapes", () => {
     assert.match(draft.gloss, /\| \[v-pay \| v-not\] \| b-/);
     assert.equal(draft.english, "I didn't pay Azozon.");
     assert.ok(spell(draft, tables), draft.gloss);
+  });
+
+  it("a cascade's two stops spell, and name the orders by key (bounded-evaluator: standing orders, cascades)", () => {
+    for (const draft of [standingLoopDraft(tables), firingCapDraft(tables)]) assert.ok(spell(draft, tables), draft.gloss);
+    assert.deepEqual([standingLoopDraft(tables).english, firingCapDraft(tables).english], ["I stop the loop.", "I stop at the limit."]);
+    const loop = cascadeStopReply("standingLoop", ["user@0#0", "user@1#0"], tables);
+    assert.deepEqual([loop.shape, loop.because], ["standingLoop", ["user@0#0", "user@1#0"]]);
+    assert.ok(loop.ageben);
+    const cap = cascadeStopReply("firingCap", [], tables);
+    assert.deepEqual([cap.shape, Boolean(cap.ageben)], ["firingCap", true]);
   });
 });
 

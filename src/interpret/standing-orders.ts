@@ -15,14 +15,20 @@
  * `COMPOSES_DETAILS` in host.ts), which cite the grammar. The orders in force, and both withdrawals (a later *don't* of
  * the same act, the order said again under *no longer*), are `inForce`'s (in-force.ts), with the standing rows' frames
  * and details as its riders. The last answer per order, and the spent once-orders, live on the session
- * (`Session.standing`), not the log. An order given in a turn is first checked after the next one. One round of
- * firings per turn: what a firing does is first seen at the next turn's check.
+ * (`Session.standing`), not the log. An order given in a turn is first checked after the next one.
+ *
+ * Cascades (decision 6): after a round of firings the triggers are asked again within the same turn, so one order's
+ * effect can fire another; rounds go on until none fires. A bare `hual` (`always`) and `hual` with exceptions
+ * (`except`) run in the first round only, once per turn. Two stops bound a turn: an order about to fire again on the
+ * same referents (`plan`'s, through `refer` alone) stops it before that firing, with a `standingLoop` reply naming
+ * the orders in the cycle; and `MAX_FIRINGS` firings stop it with a `firingCap` reply. Either reply rides on the last
+ * firing run; the firings already run stay done.
  */
-import { evaluate, type StepResult } from "./evaluate.js";
+import { evaluate, plan, type PlanNode, type StepResult } from "./evaluate.js";
 import { composes, composesDetail, type Effect, type Session, type StandingState, type StandingTrigger } from "./host.js";
 import { inForce, type Riders } from "./in-force.js";
 import type { LogEntry } from "./log.js";
-import type { Reply } from "./reply.js";
+import { cascadeStopReply, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading } from "./types.js";
 
@@ -118,23 +124,52 @@ function occasionReading(order: Reading, occasion: Detail, i: number): Reading {
   return { ...rest, id: `${order.id}/h${i}`, frames: [], order: [], unordered: [], links: [], unread: [], claim: { roles: {}, predicate: [], details: [occasion] } };
 }
 
+/** The most firings one turn runs (decision 6): a const no host changes. */
+export const MAX_FIRINGS = 32;
+
 /**
- * Check each standing order in force after a turn, and run the body of each that fires, in log order. `given` is the
- * `at` of the turn just logged: its orders are not checked until the next turn.
+ * A firing's referents, from its `plan`: each step's path and the referent of each of its roles, an entity named by
+ * the number it was first seen as in the turn (`ids`), so the same entity is the same number.
  */
-export async function checkStanding<E>(session: Session<E>, options: { given?: number } = {}): Promise<Firing<E>[]> {
-  const state = (session.standing ??= emptyStanding());
+function referentsOf<E>(node: PlanNode<E>, ids: Map<unknown, number>): string {
+  const id = (entity: unknown): number => {
+    if (!ids.has(entity)) ids.set(entity, ids.size);
+    return ids.get(entity)!;
+  };
+  const parts: string[] = [];
+  const nodes: PlanNode<E>[] = [node];
+  for (let n = nodes.pop(); n; n = nodes.pop()) {
+    if (n.kind === "condition") nodes.push(n.yes);
+    else if (n.kind !== "step") nodes.push(...n.members);
+    else {
+      for (const [role, r] of Object.entries(n.roles)) {
+        const to = r.kind === "one" ? `${id(r.entity)}` : r.kind === "several" ? r.entities.map(id).join("+") : "none";
+        parts.push(`${n.path}:${role}=${to}`);
+      }
+    }
+  }
+  return parts.sort().join(" ");
+}
+
+/**
+ * The orders a round fires, in log order: each order in force asked for its trigger, and its answers kept on the
+ * session. `first`: the turn's first round, the only one `always` and `except` orders run in.
+ */
+async function dueOrders<E>(session: Session<E>, state: StandingState, first: boolean, given: number | undefined): Promise<StandingOrder[]> {
   const yes = async (reading: Reading): Promise<boolean | undefined> => {
     const { verdict } = await askVerdict(reading, session);
     return verdict.kind === "yes" ? true : verdict.kind === "no" ? false : undefined;
   };
   const due: StandingOrder[] = [];
   for (const order of standingOrders(session)) {
-    if (order.entry.at === options.given) continue;
+    if (order.entry.at === given) continue;
     const { trigger, key } = order;
-    if (trigger.kind === "always") {
-      due.push(order);
-      continue;
+    if (trigger.kind === "always" || trigger.kind === "except") {
+      if (!first) continue;
+      if (trigger.kind === "always") {
+        due.push(order);
+        continue;
+      }
     }
     const asked = "condition" in trigger ? [trigger.condition] : trigger.occasions.map((d, i) => occasionReading(order.reading, d, i));
     const answers: (boolean | undefined)[] = [];
@@ -145,23 +180,56 @@ export async function checkStanding<E>(session: Session<E>, options: { given?: n
     const fires = trigger.kind === "except" ? answers.every((a) => a === false) : answers.some((a, i) => a === true && !before?.[i]);
     if (fires) due.push(order);
   }
+  return due;
+}
+
+/** Run one order's body through the evaluator; a once-order is then spent. */
+async function fire<E>(order: StandingOrder, session: Session<E>, state: StandingState): Promise<Firing<E>> {
+  const done = await evaluate<E>(order.reading, session);
+  if (order.trigger.kind === "once") {
+    state.spent.add(order.key);
+    state.last.delete(order.key);
+  }
+  return {
+    order: order.reading,
+    key: order.key,
+    trigger: order.trigger.kind,
+    outcome: done.outcome,
+    ...(done.refused !== undefined ? { refused: done.refused } : {}),
+    steps: done.steps,
+    effects: done.effects,
+    replies: done.replies,
+  };
+}
+
+/**
+ * Check each standing order in force after a turn, and run the body of each that fires, in log order, round after
+ * round until none fires. `given` is the `at` of the turn just logged: its orders are not checked until the next turn.
+ * A stop (a repeated order and referents, or `MAX_FIRINGS`) ends the check before that firing, and its reply is added
+ * to the last firing's `replies`; orders still due in that round do not run.
+ */
+export async function checkStanding<E>(session: Session<E>, options: { given?: number } = {}): Promise<Firing<E>[]> {
+  const state = (session.standing ??= emptyStanding());
   const out: Firing<E>[] = [];
-  for (const order of due) {
-    const done = await evaluate<E>(order.reading, session);
-    if (order.trigger.kind === "once") {
-      state.spent.add(order.key);
-      state.last.delete(order.key);
+  /** Each (order, referents) pair fired this turn: its key, and the index of its firing in `out`. */
+  const fired = new Map<string, number>();
+  const ids = new Map<unknown, number>();
+  const stop = (shape: "standingLoop" | "firingCap", orders: string[]): Firing<E>[] => {
+    out.at(-1)!.replies.push(cascadeStopReply(shape, orders, session.tables));
+    return out;
+  };
+  // Each round but the last fires at least once, so MAX_FIRINGS + 1 rounds reach the cap.
+  for (let round = 0; round <= MAX_FIRINGS; round++) {
+    const due = await dueOrders(session, state, round === 0, options.given);
+    if (!due.length) break;
+    for (const order of due) {
+      const pair = `${order.key} ${referentsOf(plan<E>(order.reading, session), ids)}`;
+      const first = fired.get(pair);
+      if (first !== undefined) return stop("standingLoop", [...new Set(out.slice(first).map((f) => f.key))]);
+      if (out.length >= MAX_FIRINGS) return stop("firingCap", []);
+      fired.set(pair, out.length);
+      out.push(await fire(order, session, state));
     }
-    out.push({
-      order: order.reading,
-      key: order.key,
-      trigger: order.trigger.kind,
-      outcome: done.outcome,
-      ...(done.refused !== undefined ? { refused: done.refused } : {}),
-      steps: done.steps,
-      effects: done.effects,
-      replies: done.replies,
-    });
   }
   return out;
 }

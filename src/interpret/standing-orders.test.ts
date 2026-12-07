@@ -8,7 +8,7 @@ import type { Host, Referent } from "./host.js";
 import { emptyLog, readQuestion } from "./log.js";
 import { throughAntecedent } from "./match.js";
 import { createSession, run, type TurnResult } from "./run.js";
-import { standingOrders } from "./standing-orders.js";
+import { MAX_FIRINGS, standingOrders } from "./standing-orders.js";
 import type { Term } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -194,4 +194,109 @@ describe("standing orders: plan", () => {
       assert.deepEqual([t.calls.length, holds], [0, 0]);
     });
   }
+});
+
+// owuro walk, ehohe sit (chair), ara pay (money), ohe open (door): the handler roots.
+const SIT_IF_PAYS = "yol vehohel hual thohem blarl zalazun varal."; // Sit whenever Alazun pays.
+const OPEN_IF_SITS = "yol vohel dubogal hual thohem blarl zazozon vehohel."; // Open the box whenever Azozon sits.
+const OPEN_IF_PAYS = "yol vohel dubogal hual thohem blarl zalazun varal."; // Open the box whenever Alazun pays.
+const QUIET = "zazozon vowurol."; // Azozon walks: a turn that asks or says nothing the orders ask about.
+
+const BOX = "uboga"; // dubogal, the box
+
+type Facts = { sits: boolean; pays: boolean; box: number };
+
+/**
+ * A toy host for cascades: *X sits* holds when `sits`, *X pays* when `pays`; people refer to themselves, *the box* to
+ * the newest box, `box<n>`, and nothing else refers. Each handler records its call (the root, and the box it opened) and then runs
+ * `on[root]`, which may change the facts.
+ */
+function cascade(on: Record<string, (f: Facts) => void>) {
+  const facts: Facts = { sits: false, pays: false, box: 0 };
+  const calls: string[] = [];
+  const host: Host = {
+    refer: (term: Term): Referent<string> => {
+      const end = throughAntecedent(term);
+      if (end.kind !== "thing") return { kind: "none" };
+      if (PEOPLE.has(end.root)) return { kind: "one", entity: end.root };
+      return end.root === BOX ? { kind: "one", entity: `box${facts.box}` } : { kind: "none" };
+    },
+    handler: (root) => (action) => {
+      calls.push(action.roles.d ? `${root} ${action.roles.d}` : root);
+      on[root]?.(facts);
+      return { ok: true, effects: [] };
+    },
+    told: () => [],
+    holds: (claim) => {
+      const root = claim.verb?.kind === "thing" ? claim.verb.root : "";
+      return [{ holds: root === "ehohe" ? facts.sits : root === "ara" ? facts.pays : false, source: "world" }];
+    },
+  };
+  const session = createSession(host, tables);
+  return { facts, calls, session, say: (text: string): Promise<TurnResult> => run(text, session) };
+}
+
+/** Opening a box makes the next one, and while `until` allows, turns sitting into paying and paying into sitting. */
+const toggleOpen = (until: number) => (f: Facts) => {
+  if (f.box < until) [f.sits, f.pays] = [!f.sits, !f.pays];
+  f.box++;
+};
+
+const stops = (r: TurnResult): string[] => r.firings.flatMap((f) => f.replies.filter((x) => x.shape === "standingLoop" || x.shape === "firingCap").map((x) => x.shape));
+
+describe("standing orders: cascades (bounded-evaluator.md#standing-orders, decision 6)", () => {
+  it("two orders that chain: the first's step makes the second's trigger true, and it fires in the same turn", async () => {
+    const t = cascade({ owuro: (f) => void (f.pays = true) });
+    await t.say(IF_SITS);
+    await t.say(SIT_IF_PAYS);
+    t.facts.sits = true;
+    const r = await t.say(QUIET);
+    const keys = standingOrders(t.session).map((o) => o.key);
+    assert.deepEqual(r.firings.map((f) => f.key), keys);
+    assert.deepEqual(t.calls, ["owuro", "ehohe"]);
+    assert.deepEqual(stops(r), []);
+  });
+
+  it("a toggle pair is stopped as a loop before the repeat runs, naming both orders; the steps before the stop stay done", async () => {
+    const t = cascade({
+      owuro: (f) => void ([f.sits, f.pays] = [false, true]),
+      ehohe: (f) => void ([f.sits, f.pays] = [true, false]),
+    });
+    await t.say(IF_SITS);
+    await t.say(SIT_IF_PAYS);
+    t.facts.sits = true;
+    const r = await t.say(QUIET);
+    const keys = standingOrders(t.session).map((o) => o.key);
+    assert.equal(r.outcome, "ok");
+    assert.deepEqual(r.firings.map((f) => [f.key, f.outcome, f.steps.length]), keys.map((k) => [k, "ok", 1]));
+    assert.deepEqual(t.calls, ["owuro", "ehohe"]);
+    const loop = r.firings.at(-1)!.replies.at(-1)!;
+    assert.deepEqual([loop.shape, loop.because], ["standingLoop", keys]);
+    assert.deepEqual(stops(r), ["standingLoop"]);
+  });
+
+  it(`an order that makes a new referent each firing is stopped by the cap, MAX_FIRINGS (${MAX_FIRINGS})`, async () => {
+    const t = cascade({ ohe: toggleOpen(Infinity) });
+    await t.say(OPEN_IF_SITS);
+    await t.say(OPEN_IF_PAYS);
+    t.facts.sits = true;
+    const r = await t.say(QUIET);
+    assert.equal(r.firings.length, MAX_FIRINGS);
+    assert.equal(t.calls.length, MAX_FIRINGS);
+    assert.deepEqual(stops(r), ["firingCap"]);
+    assert.equal(r.firings.at(-1)!.replies.at(-1)!.shape, "firingCap");
+  });
+
+  it("one order firing for three referents in a turn is not a loop", async () => {
+    const t = cascade({ ohe: toggleOpen(4) });
+    await t.say(OPEN_IF_SITS);
+    await t.say(OPEN_IF_PAYS);
+    t.facts.sits = true;
+    const r = await t.say(QUIET);
+    const [first] = standingOrders(t.session);
+    const opened = r.firings.filter((f) => f.key === first!.key).map((f) => f.steps[0]!.roles.d);
+    assert.deepEqual(opened, ["box0", "box2", "box4"]);
+    assert.equal(r.firings.length, 5);
+    assert.deepEqual(stops(r), []);
+  });
 });
