@@ -367,3 +367,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a plan that, without the applied trial, misjudges a move or a size and gives a `PARTIAL` phase or a revision
 - **Status:** deferred: a later retro finds another planner that applied its story's change in the worktree and restored it, or another check a conductor or worker spent on a count that a planner's trial got wrong
 - **Runs:**
+
+### OPT-019 Workers read again after a Bash edit, and read ranges with Read
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `5bbb8361c`, `tips-from_runner-parallel-slots.md` #1
+- **Cause:** eleven Edit calls in 5 of 13 workers were refused, each followed by a Read and the same Edits again: two workers ran a scratch script or a python edit on `run-queue.ts` after their Read, and three read the file only with `sed -n` or `outline` (about 100k weighted tokens, 85k avoidable)
+- **Change:** `.claude/agents/worker.md`: Edit also refuses a file a Bash command changed after the last Read, so Read a few lines of it in the response that runs the command; read the ranges of a file to Edit with the Read tool, not `sed -n`
+- **Expected:** about 85k weighted tokens per run of this size, about 7k for each worker that would have hit it
+- **Watch:** tool results that hold *modified since read* or *has not been read yet* in each worker's transcript
+- **Harm:** workers that spend extra Read calls on files they never Edit, or a refused Edit count that does not drop
+- **Status:** trial
+- **Runs:**
