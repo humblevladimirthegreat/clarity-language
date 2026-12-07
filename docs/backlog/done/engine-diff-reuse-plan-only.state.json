@@ -57,8 +57,6 @@
   "phases": [
     "P1"
   ],
-  "phase": "P1",
-  "rest": true,
   "small": true,
   "costs": [
     {
@@ -66,9 +64,5 @@
       "units": 1,
       "delta": 1
     }
-  ],
-  "stop": {
-    "reason": "git branch -d run/engine-diff-reuse-plan-only refused: warning: not deleting branch 'run/engine-diff-reuse-plan-only' that is not yet merged to\n         'refs/remotes/origin/run/engine-diff-reuse-plan-only', even though it is merged to HEAD\nerror: the branch 'run/engine-diff-reuse-plan-only' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D run/engine-diff-reuse-plan-only'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"",
-    "at": "2026-12-07T19:41:11.091Z"
-  }
+  ]
 }
