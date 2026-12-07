@@ -15,14 +15,14 @@ A belief, goal and plan agent in which every internal state is a reading. It can
 
 **The cycle:**
 
-1. **Goal.** The reader turns a command or a sake into a goal. Frames stay data: an ought for a sake is a goal plus its reason, a fallback is an ordered alternative.
-2. **Beliefs.** The log holds what the agent was told and what it observed, each with its channel and source. *Ana says the shop is open* never becomes *the shop is open*; trusting a source is a stated rule.
+1. **Goal.** A reading whose `statementKind` is `task`, or a sake, becomes a goal. Frames stay data: an ought for a sake is a goal plus its reason, a fallback is an ordered alternative.
+2. **Beliefs.** The log holds what the agent was told and what it observed, each with the channel and source `evidenceOf` reads. *Ana says the shop is open* never becomes *the shop is open*, since `commitment` gives the agent no `yes` for it; trusting a source is a stated rule.
 3. **Plan.** The solver finds a sequence of tool calls that reaches the goal from the beliefs, preferring a plan that survives both outcomes of every MAY fact, or one that observes first.
 4. **Check.** Before acting: every sake is served, no two steps defeat each other, and the permission gate allows each call.
 5. **Act and observe.** Run one step. Log the result as an observed reading. Each step was a dated prediction, so a mismatch is an *it turns out*.
 6. **Recover.** On a mismatch, list the smallest explanations, give up the smallest set of beliefs, and plan again.
 7. **Ask.** With no plan, or plans that differ on an unknown, ask the one question that splits them best, as a fill question.
-8. **Report.** A parser-checked Ageben reply taken from the derivation: what was done, what is believed only by hearsay, which sake is met or unmet.
+8. **Report.** A parser-checked Ageben reply taken from the derivation: what was done, what is believed only by hearsay (the channel from `evidenceOf`), which sake is met or unmet.
 
 **Most parts are blurbs in `various-interpreter-applications.md`:**
 
@@ -32,7 +32,7 @@ A belief, goal and plan agent in which every internal state is a reading. It can
 | ask | next-question finder |
 | say why no plan exists | missing-premise finder (*doable only if also …*) |
 | diagnose a failed step | hypothesis generator, necessity and sufficiency |
-| revise beliefs | dependency tracking |
+| revise beliefs | dependency tracking; `inForce` gives the beliefs not withdrawn |
 | reuse a past plan | analogy finder |
 | plan what to tell a person | perspective simulation |
 | choose among plans | preference consistency |

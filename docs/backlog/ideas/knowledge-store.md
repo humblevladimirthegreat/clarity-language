@@ -21,7 +21,7 @@ One store for everything the agent knows and knows how to do. The text is the on
 |-------|-----------|
 | fact | kind `fact` whose `commitment` is `yes` for the store's speaker; a claim told by a source or held by a holder is kept as that owner's |
 | rule | kind `fact` with a `scoped` step: an open universal, or a *usually* claim |
-| tool | an action description, read by `readActions`: the call and the kind each role takes, needs (a condition hinge), gives (CAUSE) and yields (a fill question) |
+| tool | an action description, read by `readActions`: the call and the kind each role takes, needs (the *only if* hinge `thebem`), gives (CAUSE) and yields (a fill question) |
 | method | a sake over a clause sequence (open in `ageben-agent.md`, question 2) |
 | policy | kind `requirement` (a say word, as a permission) or `norm` (`yol yal`) |
 
@@ -46,7 +46,7 @@ One store for everything the agent knows and knows how to do. The text is the on
 **Updating:**
 
 - **Append only.** An entry is withdrawn by a later one, never deleted, so the explanation of a past run still resolves. The live store is what `inForce` returns.
-- **Admission gate.** The matcher refuses a duplicate and flags the same claim under denial. The solver then checks the entry against the store: a clash reports its core and asks; an entry that already follows is not stored.
+- **Admission gate.** An entry whose reading `sameReadings` finds already stored is refused, and one whose `commitment` is `denial` for a claim already stored is flagged. The solver then checks the entry against the store: a clash reports its core and asks; an entry that already follows is not stored.
 - **Methods carry their tests.** Each keeps the goals it has solved. An entry that makes one unsolvable is refused.
 - **Repair by exception.** A method that fails gains a *not when Y* clause; it is not dropped.
 - **Gap ledger.** Each *I have no method for this* is logged by root. The ledger says what to write next.

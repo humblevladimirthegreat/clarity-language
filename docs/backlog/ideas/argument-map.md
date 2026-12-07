@@ -22,11 +22,11 @@ A page where two or more people write short Ageben passages in turn, and each re
 | Move | Target on the map | In English |
 |------|-------------------|------------|
 | Deny a premise | a hinge's content | *That didn't happen.* |
-| Challenge the evidence | an evidence badge | *You heard that; you didn't see it.* |
+| Challenge the evidence | an evidence badge: an item `evidenceOf` reads, its text from `frameLabel` | *You heard that; you didn't see it.* |
 | Deny the link | a hinge badge | *True, but that isn't why.* |
 | Counter-case | a condition or a whole-kind claim | *Here is one where it fails.* |
 | Different sake | a sake | *Agreed on the facts; I want something else.* |
-| Ask | any node | *What kind? How do you know?* |
+| Ask (a reply whose `statementKind` is `question`) | any node | *What kind? How do you know?* |
 
 A reply with no target (a feeling about the passage as a whole) is allowed and is shown beside the exchange, not inside it.
 

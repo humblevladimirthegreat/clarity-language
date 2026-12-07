@@ -15,12 +15,12 @@ Ageben marks all of this in its grammar, and each sentence has one parse. The ex
 
 ## Sketch
 
-A search over any Ageben text where the query is itself an Ageben sentence, and a match is a match of parse trees, not of words. No AI takes part in matching, so every result can be explained by pointing at the two trees.
+A search over any Ageben text where the query is itself an Ageben sentence, and a match is a match of readings, not of words. No AI takes part in matching, so every result can be explained by pointing at the two readings.
 
 **Each clause is a reading**, built by the interpreter, not here:
 
 - the **claim**: the bare clause, with each role filled and pronouns resolved;
-- the **standing** around it, which says how the clause is put forward: `standingOf` reads the frame path into steps, outermost first. An owner step hands the rest to a source that told it (a sourced report, a quote) or a holder whose view it is; a mode step says it is denied, asked, directed, supposed (a condition, *as if*), conditional (an outcome of *if*), possible, aimed (wanted, planned, decided, tried), former, ruled (a say word) or scoped. `commitment` says whether an owner commits to the bare clause: `yes`, `denial` or `no`. The evidence channel and date, when stated, ride beside it;
+- the **standing** around it, which says how the clause is put forward: `standingOf` reads the frame path into steps, outermost first. An owner step hands the rest to a source that told it (a sourced report, a quote) or a holder whose view it is; a mode step says it is denied, asked, directed, supposed (a condition, *as if*), conditional (an outcome of *if*), possible, aimed (wanted, planned, decided, tried), former, ruled (a say word) or scoped. `commitment` says whether an owner commits to the bare clause: `yes`, `denial` or `no`. `evidenceOf` reads the stated evidence beside it: each item's channel, strength, source and hand;
 - list closure and whether a universal allows exceptions, on the list and binder;
 - numbers and measures as values, not digit strings.
 
@@ -33,12 +33,12 @@ A field the sentence does not state stays empty and is shown as *not stated*. Th
 - **Group results by how the match holds.** The same clause comes back under separate headings, one per standing: *asserted* when `commitment` gives the speaker `yes`, *denied* when it gives `denial`, and otherwise the step that holds it back (asked, supposed, told by a source, held by a holder, aimed). A path with an unsettled pair or a frame no row holds goes under *not settled*, never *asserted*. This is the main feature; no word search offers it.
 - **Match roles, not word order.** *Sam paid Ana* never matches *Ana paid Sam*, however either sentence is arranged.
 - **Find what is not named.** A sentence that refers to the dog by pronoun, or sits inside a stretch whose topic is the dog, matches a query about the dog.
-- **Filter by source and holder.** *Only what someone saw first-hand* is a filter on the channel; *only what Ana believes* asks `commitment` with Ana's holder as the owner. Both are exact.
+- **Filter by source and holder.** *Only what someone saw first-hand* is a filter on the channel and hand that `evidenceOf` gives; *only what Ana believes* asks `commitment` with Ana's holder as the owner. Both are exact.
 - **Search by shape.** Every condition whose result is X; every plan with no stated sake; every open list that contains Y. This is the construction search, widened from rule names to rule contents.
 - **Compare numbers as values.** A query for *more than 5 km* matches a sentence that says 7 km.
 - **Skip stemming.** One root serves every part of speech, and a compound splits at its joins, so a root query finds the root wherever it sits.
 - **Answer, not just locate.** A fill question as the query returns the phrase that fills its blank, with the sentence as evidence. A yes/no question returns whether a match exists and under which heading.
-- **Count.** Because each match is a record, results can be tallied: who holds this claim, how many hold it first-hand against by report, when each started or stopped.
+- **Count.** Because each match is a record, results can be tallied: who holds this claim, how many hold it first-hand against by report (the hand from `evidenceOf`), and which still stand (`inForce`) and which are `former`.
 
 **Worked example** (shown in English; the real query and text are Ageben). Query: *who paid Ana?* over this text:
 
@@ -51,7 +51,7 @@ A field the sentence does not state stays empty and is shown as *not stated*. Th
 | Heading | Steps | Answer | From |
 |---------|-------|--------|------|
 | Asserted | none | Sam | 1 |
-| Asserted, by hearsay | none (an unsourced channel is no step) | Sam | 4 (*her* resolved to Ana) |
+| Asserted, by hearsay (the channel from `evidenceOf`) | none (an unsourced channel is no step) | Sam | 4 (*her* resolved to Ana) |
 | Denied, told by Ana | owner Ana, then `denied` | Lee | 2 |
 | Supposed | `supposed` | Kim | 3 |
 

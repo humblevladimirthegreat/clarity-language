@@ -99,8 +99,8 @@ A detective subsystem for the language's bias-awareness theme: the player works 
 - **Biased witnesses.** Some witnesses have a stake in the outcome (their [sakes](/for-a-sake#whose-stake)), and the case gives the player a way to find that out. Learning that a witness has a reason to blame someone, without assuming they are lying, is the lesson.
 - **Accusations are sentences.** To close a case the player states what caused what, with [*because*](/iff-fault#only-because) and [fault](/fault#fault), and marks how they know it. The engine checks the claim against the case's hidden facts. A true claim stated with too much certainty from weak evidence is accepted, but a character points out the overreach.
 - **Wrong accusations cost story, not grammar.** An accused innocent is hurt and says so, and the case continues; the player apologizes and keeps going. This keeps the [no penalty for language errors](#learning-principles) rule: the cost is for a wrong judgment, not a wrong sentence.
-- **Generated cases.** A case is a small hidden event graph (who did what, who saw, heard or inferred which part), and witnesses' lines come from it through the same generator as narration. In the interpreter's terms the hidden events are logged claims, each witness holds the part of that log they saw or were told, and a witness's line is one of those claims under the evidence frame for how they came by it. An interview is a question matched against one witness's log; checking an accusation is a match against the hidden claims, and overreach is a stance on the player's sentence stronger than the evidence frames behind it. Authored cases carry the main thread; generated ones are errands that review what is due.
-- **The journal holds the evidence**, each claim with its witness and source marking, so the player reasons from a record rather than memory.
+- **Generated cases.** A case is a small hidden event graph (who did what, who saw, heard or inferred which part), and witnesses' lines come from it through the same generator as narration. In the interpreter's terms the hidden events are logged claims, each witness holds the part of that log they saw or were told, and a witness's line is one of those claims under the evidence `evidenceOf` reads for how they came by it. An interview is a question matched against one witness's log; checking an accusation is a match against the hidden claims, and overreach is a stance on the player's sentence stronger than the evidence `evidenceOf` finds behind it. Authored cases carry the main thread; generated ones are errands that review what is due.
+- **The journal holds the evidence**, each claim with its witness and the channel and source `evidenceOf` reads, so the player reasons from a record rather than memory.
 
 ### Mediations {#mediations}
 
@@ -178,6 +178,8 @@ The first 20 meet three rules: the root is a first-area core root (or a spell ve
 | Spells | grow (seedling), burn (the fire root), make / unmake |
 | Three-party | give, built as in the give / get recipe in [`say-people-places.md`](../../grammar/say-people-places.md#give-get) |
 
+Ten of these handlers are piloted as action descriptions in [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt), which `readActions` reads into one record per verb: the kind each role takes, its needs, gives and yields.
+
 Give and buy have no root of their own; the first handlers still cover giving, because handing things over is central to mundane play. The turn log picks the handlers after these.
 
 ### Grammar in play
@@ -218,7 +220,7 @@ Impossible quests come from **dead ends**: the player burns the only key or driv
 
 1. **No dead ends, enforced by the engine.** Quest-critical objects and characters are tagged and cannot be lost for good: a burned key turns up in the ashes, a scared character comes back. Experiment must never be punished in a language game.
 2. **Walkthrough tests in `npm test`.** Every quest has a script of Ageben sentences that must reach its goal. These double as the sandbox's finish line ([sandbox](#sandbox)).
-3. **Reachability check.** Each quest's preconditions and effects are data, and a search confirms the goal is reachable from the start and from every reachable state. It searches the quest's abstract state, not the whole world, so it needs no planner library.
+3. **Reachability check.** Each quest's preconditions and effects are data, built from the needs and gives of the action records `readActions` reads, and a search confirms the goal is reachable from the start and from every reachable state. It searches the quest's abstract state, not the whole world, so it needs no planner library.
 
 The first and third do most of the work; the walkthroughs catch drift between the engine's real behavior and the quest data.
 
@@ -226,15 +228,15 @@ The first and third do most of the work; the walkthroughs catch drift between th
 
 Proposed 2026-11-16. Each takes a part the shared interpreter or the solver (`clingo-solver.md`) already plans, named in brackets as in `various-interpreter-applications.md`. Each arrives with the area whose grammar it needs; none changes the milestones' order.
 
-- **Feedback by reading** [reader, matcher]. A sentence that parses but says something other than what the scene called for is still carried out, and a character then names the frame that differs (*you made the door the one who opens*). Today such a sentence gets only its gloss. Repetition is graded per construction in the sentence, not per sentence.
-- **Solver-built mysteries** [solver]. A generated case has exactly one solution at a chosen difficulty, with the puzzle generator of `logic-grids.md`. Each witness concludes only from what they saw or were told, so a witness can be honestly wrong and can mark a claim as inferred. A fault accusation is checked by switching the named cause off and solving again.
+- **Feedback by reading** [reader, matcher]. A sentence that parses but says something other than what the scene called for is still carried out, and a character then names the frame that differs, found by `diffCanonical` and named by `frameLabel` (*you made the door the one who opens*). Today such a sentence gets only its gloss. Repetition is graded per construction in the sentence, not per sentence.
+- **Solver-built mysteries** [solver]. A generated case has exactly one solution at a chosen difficulty, with the puzzle generator of `logic-grids.md`. Each witness concludes only from what they saw or were told (their evidence as `evidenceOf` reads it), so a witness can be honestly wrong and can mark a claim as inferred. A fault accusation is checked by switching the named cause off and solving again.
 - **A familiar that hints with a question** [solver]. When the player is stuck in an interview or an information gap, the familiar asks the question whose answer would narrow things most, in Ageben within the player's reach. The hint is input the player can reuse. The same measure lets a character remark on how much the player's own question settled.
-- **The journal keeps the quest log** [log, matcher]. It lists the questions nobody has answered and what the player and each character planned, promised or consented to, taken from the conversation itself. A bargain then matters with no authored quest text.
+- **The journal keeps the quest log** [log, matcher]. It lists the questions nobody has answered and what the player and each character planned, promised or consented to, taken from the conversation itself: the readings `statementKind` sorts by kind, kept while `inForce` holds them. A bargain then matters with no authored quest text.
 - **Divination class scored on calibration** [log]. The player states a prediction with a likelihood number, and a later *it turns out* resolves it. The reward is for being well calibrated over many predictions, not for being right once. It opens with [numbers](/numbers) and [knowing](/knowing).
 - **Spell proofreading** [solver]. Before a trap or lasting enchantment is cast, the spellbook names the case it does not cover (*this fires if the door opens, and you named no fallback if the guard opens it*). The familiar can also take standing orders, with what it may do and on whose say, as in `agent-tool-permissions.md`.
 - **The familiar's orders and say words** [log, solver]. The engine's turn is async (`Engine.turn` returns a promise, so a host's verdict can await the solver). A familiar's standing orders and the say words it acts on, when built, read [`inForce`](../../../src/interpret/in-force.ts) for what no later turn withdrew and [`sayStands`](../../../src/interpret/solve-say.ts) for which say word holds ([say precedence](/permission-consent#say-precedence)), never a rule of the game's own.
-- **Characters who push back on reasoning** [solver]. A character answers an argument with *that follows only if also …*, and can say which of their own beliefs rest only on what someone told them. The puzzle of freeing a character from a belief with no evidence ([themes](#abstract-senses-and-the-languages-themes)) can then be generated.
-- **Reading preview in the input box** [reader]. Before sending, the player sees the claim, its frames, and where each pronoun points. It is a [fading scaffold](#learning-principles): on in the first wing, optional later.
+- **Characters who push back on reasoning** [solver]. A character answers an argument with *that follows only if also …*, and can say which of their own beliefs rest only on what someone told them (no first-hand item in `evidenceOf`). The puzzle of freeing a character from a belief with no evidence ([themes](#abstract-senses-and-the-languages-themes)) can then be generated.
+- **Reading preview in the input box** [reader]. Before sending, the player sees the claim, its frames as `frameLabel` names them, and where each pronoun points. It is a [fading scaffold](#learning-principles): on in the first wing, optional later.
 
 Open: whether feedback by reading should speak when the player may have meant the odd result. Options: always; only when the result fails the scene's current goal; only on request. **Recommendation:** only when it fails the current goal, so experiment is never corrected.
 
@@ -260,7 +262,7 @@ How the game uses them:
 4. **Doc examples as a sentence pool.** Inscriptions, overheard speech and errand requests come from doc examples with one root swapped, then re-parsed and re-glossed to confirm. New doc examples become new game lines. Some `kind` values are mixed (`counting` holds dash, walk, coin, bell and guitar), so a swap must pass four rules:
    - both roots are in a physical `kind` (creature, food, tool, nature, place, body), the same one, with the same `size`; `mind`, `doing`, `counting`, `title` and `sign` roots are never swapped;
    - neither root has its own `english_by_pos` reading (eye → see, cutlery → eat, chair → sit), since swapping one changes the verb;
-   - the new root is accepted by every handler the sentence's verb uses (a mango can stand in for bread under *eat*, a hammer cannot);
+   - the new root fits the kind its role takes in the verb's action record, as `readActions` reads it (a mango can stand in for bread under *eat*, a hammer cannot);
    - the sentence has no house cast or `named` roots.
 
    A deny list starts empty and takes only the pairs the sandbox turn log surfaces.
@@ -269,7 +271,7 @@ How the game uses them:
 What stays hand-made:
 
 - **Story, characters and puzzle design.** The docs say what forms mean, not what makes a good quest.
-- **What verbs do in the world, and what the world holds.** A handler is game code, and so is the host's answer to *does this claim hold here?* When the docs change what a construction *means*, not just how it is spelled, the walkthroughs catch the break. Once the game ships, the rule that parser changes ship with grammar changes extends to game handlers.
+- **What verbs do in the world, and what the world holds.** A handler's needs and gives are described in Ageben and read by `readActions`; its effects still run in game code, as does the host's answer to *does this claim hold here?* When the docs change what a construction *means*, not just how it is spelled, the walkthroughs catch the break. Once the game ships, the rule that parser changes ship with grammar changes extends to game handlers.
 - **Removed or renamed construction ids.** The build fails and a person fixes the content.
 - **The sentence generator.** Building new sentences beyond the example pool is a second implementation of the grammar that can drift. Keep it small: it produces glosses, every result goes through gloss-inverse and the parser, so it can never show an unparsed line (only an odd one).
 

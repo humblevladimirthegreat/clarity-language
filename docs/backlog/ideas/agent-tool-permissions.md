@@ -16,7 +16,7 @@ Ageben already draws the distinctions a permission system needs, in one closed w
 
 ## Sketch
 
-**The conversation is the log; the state is its replay.** The interpreter reads every sentence into a reading and keeps them in its log, each with who said it. A reading with a `say` frame ([say word](/permission-consent#say-words)) is one permission record. The current permissions are those readings in order. The same text always gives the same state.
+**The conversation is the log; the state is its replay.** The interpreter reads every sentence into a reading and keeps them in its log, each with who said it. A reading with a `say` frame ([say word](/permission-consent#say-words)) is one permission record. The current permissions are the say words `inForce` keeps, ranked by `sayStands`. The same text always gives the same state.
 
 One record, with the piece of the reading it comes from:
 
