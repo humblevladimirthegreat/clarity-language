@@ -71,8 +71,22 @@ function writeJson(key: string, value: unknown): void {
   }
 }
 
+/**
+ * Turns run one at a time: a replay or a send waits until the one before it is done, and each turn is awaited before the
+ * next is read, so a replay never interleaves with a send and the log stays a function of its turns.
+ */
+let queue: Promise<void> = Promise.resolve()
+function serial(job: () => Promise<void>): Promise<void> {
+  queue = queue.then(job).catch((error: unknown) => console.error(error))
+  return queue
+}
+
 /** A fresh engine for the current name and progress, with earlier inputs replayed. */
-function start(replay: string[]): void {
+function start(replay: string[]): Promise<void> {
+  return serial(() => replayInto(replay))
+}
+
+async function replayInto(replay: string[]): Promise<void> {
   if (!tables.value) return
   const position = settings.value.position === 'everything' ? Number.POSITIVE_INFINITY : settings.value.position
   const next = createEngine(tables.value, gameData, { playerRoot: learnerRoot.value, progress: { position } })
@@ -80,7 +94,7 @@ function start(replay: string[]): void {
   const replayed: Turn[] = []
   const entries: LogEntry[] = []
   for (const text of replay) {
-    const result = next.turn(text)
+    const result = await next.turn(text)
     replayed.push({ id: nextTurn++, lines: result.lines, outcome: result.outcome })
     entries.push(logEntry(result, next.world.turn))
   }
@@ -99,7 +113,7 @@ function boot(): void {
   if (stored) settings.value = { ...settings.value, ...stored }
   const inputs = (readJson<LogEntry[]>(LOG_KEY) ?? []).map((entry) => entry.input)
   // Let the loading note paint before the parser is built.
-  window.setTimeout(() => start(inputs), 30)
+  window.setTimeout(() => void start(inputs), 30)
 }
 
 onMounted(boot)
@@ -110,7 +124,7 @@ watch(
   () => {
     if (!engine.value) return
     writeJson(SETTINGS_KEY, settings.value)
-    start(log.value.map((entry) => entry.input))
+    void start(log.value.map((entry) => entry.input))
   },
 )
 
@@ -124,10 +138,14 @@ async function scrollDown(): Promise<void> {
   transcript.value?.scrollTo({ top: transcript.value.scrollHeight })
 }
 
-function send(text: string = input.value): void {
+function send(text: string = input.value): Promise<void> {
+  return serial(() => sendNow(text))
+}
+
+async function sendNow(text: string): Promise<void> {
   const current = engine.value
   if (!current || !text.trim()) return
-  const result = current.turn(text)
+  const result = await current.turn(text)
   turns.value.push({ id: nextTurn++, lines: result.lines, outcome: result.outcome })
   log.value.push(logEntry(result, current.world.turn))
   writeJson(LOG_KEY, log.value)
@@ -139,7 +157,7 @@ function send(text: string = input.value): void {
 
 function restart(): void {
   writeJson(LOG_KEY, null)
-  start([])
+  void start([])
 }
 
 function exportLog(): void {
@@ -246,7 +264,7 @@ function grammarLink(anchor: string): string {
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Enter') {
     event.preventDefault()
-    send()
+    void send()
   }
 }
 </script>

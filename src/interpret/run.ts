@@ -248,11 +248,11 @@ function boundOf<E>(reading: Reading, session: Session<E>): Bound<E> {
 }
 
 /** A question: ask the log, then live state, then the verdict, then replies. */
-function question<E>(reading: Reading, text: string, session: Session<E>): ReadingResult {
+async function question<E>(reading: Reading, text: string, session: Session<E>): Promise<ReadingResult> {
   const { host, tables } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
   const held = host.holds?.(reading.claim, boundOf(reading, session)) ?? [];
-  const verdict = host.verdict ? host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
+  const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
   const base = { reading, force: "question" as const, effects: [], matches, held, verdict };
   if (verdict.kind === "refused") return { ...base, outcome: "refused", refused: verdict.reason, replies: [] };
   const replies: Reply[] = [];
@@ -284,8 +284,11 @@ function question<E>(reading: Reading, text: string, session: Session<E>): Readi
   return { ...base, outcome: "ok", replies };
 }
 
-/** Read one user turn against the session and act on it. Updates `session.log` and `session.at` for a turn with a statement none refused. */
-export function run<E>(text: string, session: Session<E>): TurnResult {
+/**
+ * Read one user turn against the session and act on it. Updates `session.log` and `session.at` for a turn with a statement
+ * none refused. Await each turn before sending the next, so the log stays a function of its turns.
+ */
+export async function run<E>(text: string, session: Session<E>): Promise<TurnResult> {
   const { host, tables } = session;
   const empty = { beyond: [], readings: [], effects: [], replies: [] };
   let read: Reading[];
@@ -324,16 +327,16 @@ export function run<E>(text: string, session: Session<E>): TurnResult {
   }
 
   const late: BeyondPart[] = [];
-  readings.forEach((reading, i) => {
+  for (const [i, reading] of readings.entries()) {
     const force = forceOf(reading)!;
-    if (force === "statement" || force === "said") return;
-    if (force === "question") results[i] = question(reading, text, session);
+    if (force === "statement" || force === "said") continue;
+    if (force === "question") results[i] = await question(reading, text, session);
     else {
       const out = command(reading, force, text, session);
       if (Array.isArray(out)) late.push(...out);
       else results[i] = out;
     }
-  });
+  }
   const done = results.filter((r): r is ReadingResult => r !== undefined);
   const effects = done.flatMap((r) => r.effects);
   const replies = done.flatMap((r) => r.replies);
