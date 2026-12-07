@@ -1,12 +1,35 @@
 {
   "sessions": [
-    "27d5e504-65fa-45b4-9772-ad7e295aa042"
+    "27d5e504-65fa-45b4-9772-ad7e295aa042",
+    "cec97942-b421-4083-b255-b18609616c59"
   ],
   "spent": [
     {
       "step": "planning",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "planning",
+      "points": 0,
+      "shared": true
     }
-  ]
+  ],
+  "takenUp": "2026-12-07T21:50:18.016Z",
+  "held": {
+    "by": "ending-grades-principle",
+    "paths": [
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/",
+      "docs/grammar/cheat-sheets/"
+    ],
+    "why": "overlaps",
+    "at": "2026-12-07"
+  },
+  "phases": [
+    "1"
+  ],
+  "phase": "1",
+  "rest": false,
+  "small": true
 }
