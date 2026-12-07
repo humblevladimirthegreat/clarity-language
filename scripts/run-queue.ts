@@ -115,6 +115,7 @@ import {
 } from "./lib/run-queue-settings.ts";
 import { Mutex, slotBlock, workersLine } from "./lib/run-queue-slots.ts";
 import { refillStory } from "./lib/run-queue-standing.ts";
+import { cloudRecords, inCloud } from "./lib/run-story-record.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
@@ -564,10 +565,14 @@ export class QueueRun {
     }
     const busy = this.busy.map((s) => s.story.spec);
     const inSlot = new Set(busy.map((s) => s.id));
+    // A story in the cloud is never taken up here, and counts as under way for the slot checks, a slot busy or not.
+    const cloud = inCloud(this.deps.root);
+    const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
+    const underWay = [...busy, ...inCloudNow];
     const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id)).map((s) => storyRun(this.deps.root, s));
-    const under = runs.find((r) => (r.spec.status !== "todo" || r.stop) && !r.stop?.parked);
+    const under = runs.find((r) => (r.spec.status !== "todo" || r.stop) && !r.stop?.parked && cloud(r.spec) === null);
     if (under) return under;
-    const held = (s: Story): string | null => (inSlot.has(s.id) ? "under way in the other slot" : slotBlock(backlog, s, busy));
+    const held = (s: Story): string | null => cloud(s) ?? (inSlot.has(s.id) ? "under way in the other slot" : slotBlock(backlog, s, underWay));
     const back = this.resume ? runs.find((r) => r.stop?.parked && !this.parkedNow.has(r.id) && held(r.spec) === null && this.settled(r)) : undefined;
     if (back) return back;
     const result = next(backlog, { exclude: held, refill: busy.length ? "a story is under way" : null });
@@ -614,7 +619,10 @@ export class QueueRun {
     if (!commit.ok) await this.stop(story, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
   }
 
-  /** With no ready story: exits 3 printing each parked story and why each open story waits, or 0 when none is open. */
+  /**
+   * With no ready story: exits 3 printing each parked story and why each open story waits, or 0 when none is open or
+   * each open one is in the cloud or, ready otherwise, held back beside one (`slotBlock`).
+   */
   noneReady(backlog: Backlog): number {
     if (!backlog.stories.some((s) => s.status !== "done")) {
       this.deps.log("run-queue: the backlog is done, no open story");
@@ -624,9 +632,17 @@ export class QueueRun {
     const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => storyRun(this.deps.root, s)).filter((r) => r.stop?.parked);
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.spec.status}): ${r.stop!.reason}`);
     if (parked.some((r) => r.spec.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, then launch with --resume (runs.md#resuming-a-stopped-run)`);
-    this.deps.log("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):");
-    for (const line of explainNext(next(backlog)).split("\n")) this.deps.log(`run-queue:   ${line}`);
-    return 3;
+    // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
+    const cloud = inCloud(this.deps.root);
+    const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
+    const beside = (s: Story): string | null => (inCloudNow.length ? slotBlock(backlog, s, inCloudNow) : null);
+    const exclude = (s: Story): string | null => cloud(s) ?? beside(s);
+    // A story in the cloud lands by itself: when every open story is there or waits only on one, nothing waits on the user.
+    const cloudOnly = !parked.length && backlog.stories.every((s) => s.status === "done" || cloud(s) !== null || (beside(s) !== null && readiness(backlog, s).ready));
+    if (cloudOnly) this.deps.log("run-queue: open stories, but each is in the cloud or waits on one; launch again once it lands:");
+    else this.deps.log("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):");
+    for (const line of explainNext(next(backlog, { exclude })).split("\n")) this.deps.log(`run-queue:   ${line}`);
+    return cloudOnly ? 0 : 3;
   }
 
   /** The usage over every story's state file. */

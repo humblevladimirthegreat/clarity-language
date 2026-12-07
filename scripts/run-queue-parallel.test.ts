@@ -7,7 +7,8 @@ import { dirname, join } from "node:path";
 import { writeStory } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./lib/plan-paths.ts";
 import { QueueRun } from "./run-queue.ts";
-import { addLone, limitsOf, planWith, storyOf, world, type World, type WorldOptions } from "./lib/run-queue-world.ts";
+import { writeCloudRecord } from "./lib/run-story-record.ts";
+import { addLone,limitsOf, planWith, storyOf, world, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -72,6 +73,11 @@ async function heldRun(paths: Record<"one" | "two", string[]>, result: Record<st
   const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
   assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase P1 of 1 starts")), w.lines.join("\n"));
   return { w, why };
+}
+
+/** Gives story `id` a cloud record, as a launch would. */
+function toCloud(w: World, id: string): void {
+  writeCloudRecord(w.root, id, { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: "2026-12-07T00:00:00Z", watcher: null });
 }
 
 /** A standing epic due a refill, at priority 2 so a world's own stories come first. */
@@ -333,5 +339,42 @@ describe("run-queue parallel slots", () => {
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);
     assert.ok(alone.story("alpha").spent!.length > 0 && alone.story("alpha").spent!.every((e) => e.shared === undefined));
+  });
+
+  it("passes over a story in the cloud and runs the next ready one", async () => {
+    const w = parallelWorld(["one", "two"]);
+    toCloud(w, "one");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["two"]);
+    assert.ok(!w.started.some((s) => s.startsWith("one:")), "one stays in the cloud");
+    assert.ok(w.lines.some((l) => /one +blocked in cloud/.test(l)), w.lines.join("\n"));
+  });
+
+  it("holds a story of the same epic as one in the cloud, with no slot busy", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    writeStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
+    toCloud(w, "alpha");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.started, []);
+    assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
+  });
+
+  it("ends with 0 when the only open story is in the cloud", async () => {
+    const w = world(["alpha"]);
+    toCloud(w, "alpha");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.started, []);
+    assert.ok(w.lines.some((l) => /alpha +blocked in cloud/.test(l)), w.lines.join("\n"));
+  });
+
+  it("does not take up a story past todo that is in the cloud", async () => {
+    const w = parallelWorld(["one"]);
+    writeStory(w.root, storyOf("one", { epic: null, status: "planned", priority: 1, body: "Do one.\n\n**Design authority:** `docs/meta/one.md`\n" }));
+    toCloud(w, "one");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.started, []);
+    assert.deepEqual(w.agents, []);
+    assert.equal(w.story("one").status, "planned");
   });
 });
