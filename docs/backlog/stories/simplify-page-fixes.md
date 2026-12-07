@@ -6,7 +6,8 @@
   "after": [],
   "related": [],
   "size": 1,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 Page errors the grammar-simplification audit found (the idea `grammar-simplification.md`, section *Page errors found*): places where a grammar page disagrees with the parser, with its owning page, or with itself. Each is a fix that brings pages and tools in line, or adds the owner's sentence where another page leaves it out ([decision classes](../../meta/procedures/conducting.md#decision-classes), *Stated by an owner* and *Pages and tools in line*: autonomous). The audit describes the pages as of 2026-12-07, so each item is checked first, with one batched `node scripts/parse.mjs` call for its forms; an item already fixed is dropped, and one that turns out to need a reading no page states is written up and skipped, not settled.

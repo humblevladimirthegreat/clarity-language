@@ -9,7 +9,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The time and carry readings, `simplify-hooks-relations.md#readings`, as settled in `simplify-hooks-relations.md#od-hook-time`, `#od-asof-carry` and `#od-likeness-l`: hook + `barl` (or `blarl`) time readings and the reworded *Hooked joins* time bullet; the as-of resume window and its recorded reason; `hewel` kept or respelled. Each parser change lands with the grammar-doc edit that teaches it.

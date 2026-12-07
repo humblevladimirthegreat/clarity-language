@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 Teach bars and comparison sizes once, with no reading change: `simplify-feelings-sakes.md#bars-once` (the bar rule and its owner rule stated on `bars.md#bars`; the channel-bar and sake-bar sections, `vague-amounts` and `stance-bars` keep their vocabulary and cite it; the channel bar's ending table becomes a gloss of the grade principle; the `barKind` and `barCount` rows cite the restated sentences) and `#sizing` (one "sizing a comparison" table on `comparative-arity`, with the D-83 reason once).

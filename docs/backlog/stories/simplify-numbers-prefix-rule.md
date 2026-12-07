@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 3,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 One numeric-prefix rule on one page, `simplify-numbers.md#prefix-rule` (audit S10, S9; decisions 2 and 3). `advanced/numeric-derivation.md#numeric-derivation` states *any free number body may precede `x`; the word is the kind the root names at that value; `-` is privative*, and keeps tables only for the limit bodies, the privative `-N` and `#0e`. Per decision 2, `advanced/more-numeric-prefixes.md` folds in as examples of the rule (its sections and anchors move onto numeric-derivation, the page is removed, every link to it retargets, and `scripts/site-redirects.json` gains a `pageMoves` row per `docs/meta/site-redirects.md`). The *kind twin of free X* reservations in `src/grammar/numeric-prefixes.ts` and `docs/meta/unassigned-reserved.md` are reworded as the rule's named gaps. Per decision 3, `#scalar-digit-morphs-n-n` reads `+N` as *N parts*, and the per-digit senses move to the coined words' lexicon entries (`data/` lexicon, through the lexicon tools). The `unassigned-reserved.md` and any `design-decisions.md` edits are batched at the story's end.

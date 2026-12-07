@@ -9,7 +9,8 @@
   ],
   "related": [],
   "size": 3,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 Landmark marking and hosting, `simplify-hooks-relations.md#landmarks`, as settled in `simplify-hooks-relations.md#od-landmark-marking` and `#od-relation-grid`. Whatever is settled, it teaches the one host rule (S10) on locative-relations, citing the attachment rule that `simplify-clause-words-attachment` states on `clause.md`. If `bl-` for every landmark is accepted, its first phase counts the hook-landmark examples with `node scripts/find.mjs` and probes each collision (`el blar`, `ul blarl`, a hook after a `/y/` call); the later phases respell, reduce `hookJob` to its right-side / left-side questions in `src/parse/hook-jobs.ts`, drop `endsInLandmark` and the recipient branch of `genitiveHost`, and add the rejected plain-`/b/` spelling with its reason.

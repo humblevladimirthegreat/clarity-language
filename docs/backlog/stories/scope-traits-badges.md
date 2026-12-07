@@ -11,7 +11,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 Roll the learner badge out (`scope-traits.md#badges`) under every heading that teaches a scope-taking word, as a fenced automated rewrite: commit before, run the generator's `--write`, commit, then hand fixes. Adjust the wording from the trial in `scope-traits-row-fields` first if the user asked for changes. The generated badge blocks are tool-owned; no page edits them by hand afterwards.

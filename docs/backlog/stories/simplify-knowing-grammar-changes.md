@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 Carry out the user's rulings on the epic's open decisions D1 to D5 (`simplify-knowing.md#grammar-changes`): the intention stack order on `intermediate/want-and-decide.md` (and `beginner/intention.md` if it states one); LIVE with a zero offset on `intermediate/dated-channel.md`; MIRATIVE and `wemem` on `intermediate/mirative.md` and `advanced/universality.md`; `uom` + a speaker attitude on `intermediate/contrary-to.md`; and the universality page name. Each ruling lands with its grammar-page edit and its rows in `src/grammar/knowing/`, `src/grammar/residue/`, `src/grammar/intention/`.

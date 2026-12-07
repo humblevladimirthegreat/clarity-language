@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 3,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The join endings, `-n` and the readings with one item or none, as glosses of one rule each, with no reading change: `simplify-joins.md#endings`. An *Endings on a join* box on joins.md glosses `ending-grades.md`'s traits for joins (pinned = exact and exhaustive, open = either dropped and the one to say when unsure, displaced = one unnamed member on one-vowel joins, designated = a fixed unit), with the per-vowel glosses as worked cells and plain `zem` / standalone `zuem` named as the two `-m` exceptions; the repeated "unsure → `-m`" and "`-r` one vowel only" lines elsewhere become links. `-n` is stated once on join-limits#allowed-joins-by-pos as *a fixed unit of its letter's kind*, with `x` + `-n` sequence the one override and `th` taking none; list-verbs, join-relations, clause-sequence and named-phrases keep a one-line gloss and a link. The arity rule goes on joins#standalone-phrase, and the cells come from one source in the join rows, rendered per page in that page's vowels, with the whole grid on join-limits#rare-arities-and-edge-readings.

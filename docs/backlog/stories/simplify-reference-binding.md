@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The binding model of `simplify-reference.md#binding`, with the cells that open decisions 1 to 3 settle (`simplify-reference.md#od-reset`, `#od-fallback`, `#od-windows`): the key / selector / window / fallback table of every pointing word, each reference page's own row stated in one sentence, the one fallback rule, the windows for resume and role pointers at a goodbye and in a quote, and the role-pointer reset retired or given its reason.

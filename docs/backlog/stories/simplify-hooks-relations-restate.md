@@ -6,7 +6,8 @@
   "after": [],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The restatement part, `simplify-hooks-relations.md#restate`, with no reading change: the between-pair box (S7), the hook `-r` as one rule with `aor` named (S4), the hook `-m` as loose / indirect with `om` named (S3), the extra-noun, range and restrictor vowels as glosses of `vowel-series.md`, each ending table as a gloss of `ending-grades.md`, one landmark test that the other pages link, `closesFromTo` as a corollary on ranges, one carry rule for point-back, and here-there as hook grid × join grid. Before writing the between-pair box and the carry rule, probe that the A rules and the place / time registers agree; on a difference, stop and report it rather than unify.

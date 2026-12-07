@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The tag, pseudonym and group changes of `simplify-reference.md#groups`, each as its open decision settles it (`simplify-reference.md#od-zwalx`, `#od-pseudonym`, `#od-drop`, `#od-apiece`): `zwalx` as a placeholder group or a rewritten rejection note; pseudonym `-n` assigned like `-l` (retiring D-70, D-74 and the pair-on-`-n` table) or labelled as an exception; the inner-subject drop after `dorl` / `durl` restated as one control rule, dropped or widened; the counted-object apiece default kept with its reason or left open. A decision settled as *keep* is a restatement only.

@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The grammar changes the user picks in `simplify-joins.md` decisions 2 to 4 (`simplify-joins.md#grammar-changes`); an option left as it is needs no work. Decision 2(b): plain `zem` and standalone `zuem` read by the open grade, the opt-out taught as an island empty item (`zazozon dedudal {dal} del vayebel.`), on set-joins, rank-joins and joins, and `ending-grades.md`'s exception list on its home page loses the entry. Decision 3(b): no `e`-vowel clause join opens a sentence, extending the `choiceJoinOpens` check (`src/grammar/dependents/linkers.ts`) and D-90, taught on joins#clause-joins and `intermediate/sentence-linkers.md` (outside the cluster). Decision 4(b): an island may hold a clause group, on `intermediate/scope-islands.md` (outside the cluster) and joins#clause-joins, with the parser's island and clause-join code.

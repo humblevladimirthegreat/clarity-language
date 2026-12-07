@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 Carry out the user's rulings on the epic's open decisions: `simplify-feelings-sakes.md#decided-changes`. If decision 2 is (a), a speaker attitude goes through the holder seam like every `/th/` mind word: rewrite `feelings.md#speaker-attitude` (drop "never `theguyom`; make hope the verb"), drop `escapes: holder` from the attitude row in `src/grammar/feelings/more.ts`, and fix the parser and reader to match. If decision 1 is (a), `thahul` reads *only because* and fault moves to the form the user settles, on `fault.md#fault`, `because-and-iff.md#closed-hinges` and `hingeStack` in `src/grammar/causation/because.ts`. Decisions 4 (b) and 5 (b) change `permission-consent.md#say-reach` and `cause.md#make`. Every decision, adopted or rejected with a reason, gets its `docs/meta/design-decisions.md` entry, batched at the story's end with any `docs/meta/unassigned-reserved.md` line a newly rejected spelling needs.

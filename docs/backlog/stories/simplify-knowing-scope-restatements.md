@@ -8,7 +8,8 @@
   ],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 One statement each for the holder fence on expectation words (S5), the offset sign as one time rule (S6, LIVE's wording left until D2), `/w/` narrowing of mood words (S7, no MIRATIVE change), frame carry in two named behaviors (S9), and one *against expectation* contrast table (S10): `simplify-knowing.md#scope-restatements`. No reading change. Scope statements cite `scope-traits.md`'s glossary sections in `intermediate/word-reach.md` and add no trait value.

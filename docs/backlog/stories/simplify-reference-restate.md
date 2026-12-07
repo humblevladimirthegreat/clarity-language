@@ -6,7 +6,8 @@
   "after": [],
   "related": [],
   "size": 3,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The restatements of `simplify-reference.md#restate`, with no reading change: the reference pages' ending tables as glosses of the ending-grade principle and their pointer-vowel cues in the vowel-series labels; `-x` taught once on plurality#associative with collectives#where-x-sits as the one host table and the irreducible cases labelled; the participant-slot rule stated once; "stand-in goes last" stated once from direction on dependents#dependent-clauses with the backward contrast on stand-in-vowels#stand-in-back; linker `-r` as an ordinary resume; the note on tag-pronouns that `zalen` behaves as a tag recall.

@@ -6,7 +6,8 @@
   "after": [],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The join mechanics restated once, with no reading change: `simplify-joins.md#one-join`. One grouping rule (a join takes every item back to the last fence, a closed fence counts as one item, groups sit on the left), the two letter traits (role-filling `z d b v` against stacking `ɡ h th`, and head side), the two SHARED rules with their three named exceptions, the one `/w/`-before-a-join slot (`wubam`, `wohevem`), and join-limits' Constraints turned into a trait legend plus the list of irreducible exceptions. The joins#right-close sentence "back to the last word of another role" is brought in line with the `/h/` / `/th/` transparency join-limits states. Scope statements cite `scope-traits.md`'s glossary in the intermediate `word-reach.md`; each trait value is stated on the first page that teaches a letter with it, and new learner-facing trait names go in `docs/grammar/terminology.md`.

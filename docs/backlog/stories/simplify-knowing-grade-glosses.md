@@ -6,7 +6,8 @@
   "after": [],
   "related": [],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The stance-frame ending tables restated as glosses of the ending-grade principle, and the ability vowels tied to the scale (`simplify-knowing.md#grade-glosses`, audit candidates S1 for these pages and S3). No reading change.
