@@ -1,7 +1,7 @@
 # A knowledge store: one library of facts, rules, tools and methods, in Ageben
 
-**Status:** IDEA, 2026-11-16.  
-**Related:** the agent that reads and writes it (`ageben-agent.md`); the solver that reasons over it (`clingo-solver.md`); the search surface over the same readings (`structural-search.md`); the graph store, memory server and calibration blurbs in `various-interpreter-applications.md`; the interpreter's reader, log and matcher ([interpreter.md](../../meta/interpreter.md), `src/interpret/`); wizard content as morph gloss ([wizard-game.md](../../meta/wizard-game.md)); the English helper ([english-helper.md](../../meta/procedures/english-helper.md)); the WordNet link ([src/wordnet.ts](../../../src/wordnet.ts)) over the roots in [lexicon-published.csv](../../../data/lexicon-published.csv).
+**Status:** IDEA, 2026-11-16. Decided 2026-12-02 in `shared-interpretation.md` (user, decision 3): an entry is withdrawn by the same forms as an order or a grant (question 2).  
+**Related:** the agent that reads and writes it (`ageben-agent.md`); the solver that reasons over it (`clingo-solver.md`); the search surface over the same readings (`structural-search.md`); the graph store, memory server and calibration blurbs in `various-interpreter-applications.md`; the interpreter's reader, log and matcher ([interpreter.md](../../meta/interpreter.md), `src/interpret/`); the shared readers it types and withdraws entries by ([kinds.ts](../../../src/interpret/kinds.ts), [standing.ts](../../../src/interpret/standing.ts), [in-force.ts](../../../src/interpret/in-force.ts)) and the action descriptions of `shared-interpretation.md` (`readActions`, its pilot in [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt)); wizard content as morph gloss ([wizard-game.md](../../meta/wizard-game.md)); the English helper ([english-helper.md](../../meta/procedures/english-helper.md)); the WordNet link ([src/wordnet.ts](../../../src/wordnet.ts)) over the roots in [lexicon-published.csv](../../../data/lexicon-published.csv).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
 
@@ -13,17 +13,17 @@ The agent's sketch names a log, a tool catalogue and a method library, and says 
 
 One store for everything the agent knows and knows how to do. The text is the only authority; whatever the agent runs on is rebuilt from it.
 
-**An entry** is one sentence or short paragraph, plus a sidecar: status (proposed, confirmed, former), the entries it was derived from, a count of uses and successes, and for an import its batch. What the sentence can state stays in the sentence: holder, channel and date are frames, not sidecar fields.
+**An entry** is one sentence or short paragraph, plus a sidecar: status (proposed or confirmed), the entries it was derived from, a count of uses and successes, and for an import its batch. What the sentence can state stays in the sentence: holder, channel and date are frames, not sidecar fields, and whether an entry is still in force is read from the text (*Updating*).
 
-**The grammar types the entry.** There is no schema language. The frame family in the classification table says what an entry is:
+**The grammar types the entry.** There is no schema language. The entry's statement kind (`statementKind`) and its standing (`standingOf`, `commitment`) say what it is:
 
 | Entry | Read from |
 |-------|-----------|
-| fact | a plain claim, with its channel and holder |
-| rule | a universal, or a *usually* claim |
-| tool | a condition hinge, a cause, and an ability claim |
+| fact | kind `fact` whose `commitment` is `yes` for the store's speaker; a claim told by a source or held by a holder is kept as that owner's |
+| rule | kind `fact` with a `scoped` step: an open universal, or a *usually* claim |
+| tool | an action description, read by `readActions`: the call and the kind each role takes, needs (the *only if* hinge `thebem`), gives (CAUSE) and yields (a fill question) |
 | method | a sake over a clause sequence (open in `ageben-agent.md`, question 2) |
-| policy | an ought, a permission |
+| policy | kind `requirement` (a say word, as a permission) or `norm` (`yol yal`) |
 
 **Stored as morph gloss**, as wizard content is, in plain files under git. A respelled root never breaks the store, and every change is a diff a person can review. Spellings, readings and solver rules are generated.
 
@@ -31,8 +31,8 @@ One store for everything the agent knows and knows how to do. The text is the on
 
 **Finding entries is the interpreter's matcher.** The store is a set of interpreter logs, so it has no index of its own, and `structural-search.md` works over it unchanged:
 
-- *Methods whose sake is X* and *tools whose result is Y* are searches by shape.
-- A match comes back under its frame path (asserted, denied, supposed, reported), so hearsay is never used as a fact, and a trust rule is a source filter.
+- *Methods whose sake is X* is a search by shape. *Tools whose result is Y* searches the gives and yields of the records `readActions` returns, each a reading.
+- A match comes back with its standing, and only a reading whose `commitment` is `yes` is used as a fact. A claim a named source told hands its standing to that source, so it is never used as a fact; unsourced hearsay is no step, so it stays asserted with its channel, and a trust rule is a filter on source and channel.
 - A method for a compound's head serves the compound, by the matcher's compound-to-head switch. The most specific match wins.
 
 **What the store adds to the matcher:**
@@ -45,15 +45,15 @@ One store for everything the agent knows and knows how to do. The text is the on
 
 **Updating:**
 
-- **Append only.** A withdrawn entry becomes former and is never deleted, so the explanation of a past run still resolves.
-- **Admission gate.** The matcher refuses a duplicate and flags the same claim under denial. The solver then checks the entry against the store: a clash reports its core and asks; an entry that already follows is not stored.
+- **Append only.** An entry is withdrawn by a later one, never deleted, so the explanation of a past run still resolves. The live store is what `inForce` returns.
+- **Admission gate.** An entry whose reading `sameReadings` finds already stored is refused, and one whose `commitment` is `denial` for a claim already stored is flagged. The solver then checks the entry against the store: a clash reports its core and asks; an entry that already follows is not stored.
 - **Methods carry their tests.** Each keeps the goals it has solved. An entry that makes one unsolvable is refused.
 - **Repair by exception.** A method that fails gains a *not when Y* clause; it is not dropped.
 - **Gap ledger.** Each *I have no method for this* is logged by root. The ledger says what to write next.
 
 **First entries, in order:**
 
-1. The wizard pack, generated from the engine: verb handlers become tools, the world model becomes facts.
+1. The wizard pack, generated from the engine: each verb handler becomes a tool through its action description (the pilot covers the first ten), the world model becomes facts.
 2. A taxonomy over published roots from the WordNet link, which method inheritance needs.
 3. Core rules written by hand, a few sentences per root (what it requires, what follows from it), only for roots the first pack uses, then by the gap ledger.
 4. Methods, written by hand or generalised from successful wizard runs.
@@ -74,7 +74,7 @@ The format is universal from the start; coverage grows from what the agent fails
 
 1. **Where the widening switches live.** Settled in `clingo-solver.md` (user, 2026-11-18): the conditions for each step stay TypeScript functions that the matcher and the solver's translator both call, so the two agree by construction; `structural-search.md` keeps them as matcher switches.
 
-2. **Marking an entry withdrawn.** (a) Sidecar status only. (b) In Ageben, with a former or *no longer* form, so it is searchable under its own heading (`structural-search.md`, question 4). Which form would carry it is a grammar question for the user. **Recommendation:** (b) if an existing form fits without strain, else (a).
+2. **Marking an entry withdrawn.** Settled in `shared-interpretation.md` (user, 2026-12-02, decision 3): in Ageben, by the forms that withdraw an order or a grant. A later entry withdraws an earlier one when it is the opposite of the same act, or the same reading said again under *no longer*, which is searchable under its own `former` heading (`structural-search.md`). `inForce` lists the entries no later one withdraws, so the sidecar keeps no withdrawn status.
 
 3. **Saying a claim was translated by a model.** (a) Sidecar only. (b) In Ageben, perhaps through the holder seam. A grammar question for the user. **Recommendation:** none; (a) works meanwhile.
 

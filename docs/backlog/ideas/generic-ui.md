@@ -1,7 +1,7 @@
 # A generic UI: Ageben text that calls any application's functions
 
-**Status:** IDEA, 2026-11-14. Decided 2026-11-14: each application describes its functions in a manifest written in Ageben; a solver composes several calls into one plan; what the grammar's own composition constructs do when run is defined once, in the interpreter, not per application. Decided 2026-12-02: that evaluator is its own idea, `bounded-evaluator.md`, and questions 3 to 6 and 8 moved there.  
-**Related:** the interpreter's reader, matcher, host, loop and replies ([interpreter.md](../../meta/interpreter.md), `src/interpret/`, made by `ageben-interpreter.md`, all its phases); the solver (`clingo-solver.md`); `agent-tool-permissions.md` (the same host with the say pointed the other way); `ageben-spec.md` (statement kinds a manifest could reuse); the published parser bundle ([ageben.ts](../../../src/agent/ageben.ts)); grammar pages [clause](/clause), [questions](/questions), [fill-ask roles](/fill-ask-roles), [causation](/causation), [ability](/can-and-cant#ability), [everything](/joins#everything-ua), [clause sequence](/clause-sequence), [try](/try), [restrictors](/restrictors), [spans](/spans), [say words](/permission-consent#say-words).
+**Status:** IDEA, 2026-11-14. Decided 2026-11-14: each application describes its functions in a manifest written in Ageben; a solver composes several calls into one plan; what the grammar's own composition constructs do when run is defined once, in the interpreter, not per application. Decided 2026-12-02: that evaluator is its own idea, `bounded-evaluator.md`, and questions 3 to 6 and 8 moved there. Decided 2026-12-02 in `shared-interpretation.md` (user, its decision 4, this idea's former question 1): a manifest's needs, gives and yields use the statement kinds `statementKind` names (`src/interpret/kinds.ts`) where they fit and a convention for the rest (a condition hinge for needs, CAUSE for gives, a fill question for yields), never a new form. Shipped: the convention, piloted on ten of the wizard's handlers in [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt), and its reader `readActions` in `src/interpret/actions.ts`.  
+**Related:** the interpreter's reader, matcher, host, loop and replies ([interpreter.md](../../meta/interpreter.md), `src/interpret/`, made by `ageben-interpreter.md`, all its phases); the solver (`clingo-solver.md`); `agent-tool-permissions.md` (the same host with the say pointed the other way); `statementKind` in `src/interpret/kinds.ts` (the statement kinds a manifest reuses); the published parser bundle ([ageben.ts](../../../src/agent/ageben.ts)); grammar pages [clause](/clause), [questions](/questions), [fill-ask roles](/fill-ask-roles), [causation](/causation), [ability](/can-and-cant#ability), [everything](/joins#everything-ua), [clause sequence](/clause-sequence), [try](/try), [restrictors](/restrictors), [spans](/spans), [say words](/permission-consent#say-words).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading. Where it needs a meaning the grammar pages do not state, that is an open question for the user.
 
@@ -13,18 +13,18 @@ Ageben has what both lack: one parse per sentence, roles marked by letter and no
 
 ## Sketch
 
-**One host, many manifests.** The generic host loads a manifest per application. Its handlers come from the manifests; it has no verbs of its own. The three forces map to three kinds of function:
+**One host, many manifests.** The generic host loads a manifest per application: a set of action descriptions, which `readActions` reads into one record per verb. Its handlers come from those records; it has no verbs of its own. `statementKind` names each turn's kind, and the kind picks the kind of function:
 
-| Ageben | Calls | Comes back as |
+| Kind | Calls | Comes back as |
 |--------|-------|---------------|
-| command | an action | an outcome: `ok`, `refused`, `beyond` |
-| fill question | a query; the blank is the return value | a fragment answer, or *which one?* |
-| yes/no question | a check | yes, no, cannot say |
-| statement | a setting or a preference | a log entry |
+| task | an action | an outcome: `ok`, `refused`, `beyond` |
+| question, with a blank | a query; the blank is the return value | a fragment answer, or *which one?* |
+| question, yes/no | a check | yes, no, cannot say |
+| fact or wish | a setting or a preference | a log entry |
 
 Role letters are the parameter names, so word order never matters. A number word is a value, and a literal span is a string.
 
-**A manifest is an Ageben text**, read by the same reader, so it is parser-checked, searchable, and readable by the person who grants permissions. Per function it states five things, shown here in English:
+**A manifest is an Ageben text**, read by the same reader, so it is parser-checked, searchable, and readable by the person who grants permissions. Per function it holds an action description in the shared convention: the call shape as a scenario (`theyul`), needs as an only-if hinge, gives as CAUSE, yields as a fill question. `readActions` gives the first four parts as a record (the verb root, the kind each role takes, and each part a reading); the binding is the host's own. The wizard pilot ([actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt)) is a worked example. The five parts, shown here in English:
 
 | Part | Example | Becomes |
 |------|---------|---------|
@@ -41,9 +41,9 @@ Published roots are the shared vocabulary: two applications that both say *file*
 **Composition by solver.** *Send Ana the file Lee shared yesterday* names a thing it does not identify.
 
 1. The reader gives the claim. The host resolves Ana and cannot resolve the file, so its description becomes a subgoal.
-2. The matcher compares the description with every *yields* shape. The share query fits.
-3. The solver takes the manifests' needs and gives as actions, and the command as the goal. It picks one action per step so that each step's needs are met by earlier steps, and prefers fewer steps and read-only steps.
-4. The plan is shown as Ageben sentences built from the manifest's own call shapes, and is run one step at a time, each step through the permission check.
+2. The matcher compares the description with the *yields* reading of every action record. The share query fits.
+3. The solver takes the records' needs and gives as actions, and the command as the goal. It picks one action per step so that each step's needs are met by earlier steps, and prefers fewer steps and read-only steps.
+4. The plan is shown as Ageben sentences built from the records' own call shapes, and is run one step at a time, each step checked by `sayStands` before it runs.
 
 The solver plans over kinds, since no value exists yet: *step 1 yields a file; step 2 sends it*. When step 1 returns one file the plan continues; several, the reply is *which one?*; none, the turn is `refused` and names the description; a result that breaks a later step, the solver plans again from the new facts. When no plan exists, the solver's core names the gap (*nothing yields a file from a person and a day*).
 
@@ -51,9 +51,8 @@ The solver plans over kinds, since no value exists yet: *step 1 yields a file; s
 
 ## Open questions
 
-1. **Which constructions carry needs, gives, and yields in a manifest?** Options: (a) the statement kinds of `ageben-spec.md`, so a manifest is a spec of an application; (b) a manifest convention of its own (a condition hinge for needs, CAUSE for gives, a fill question for yields); (c) new forms. **Recommendation:** (a) where its kinds fit, (b) for the rest, never (c). It needs a pilot manifest for one small application, checked against the grammar pages.
-2. **How is a function with no fitting root named?** Applications have thousands of functions. Options: (a) only functions a published root fits; (b) a compound, matched on its head; (c) a generic *do* verb with the function's name in a literal span; (d) a named phrase per function. **Recommendation:** (a) and (b) first, since they read as Ageben; (c) as the fallback that keeps every function reachable. Which roots to add is a lexicon choice per application.
-3. **Which steps of a composed plan pause for a yes?** Options: (a) every step that changes anything; (b) only steps the user's say words do not already cover; (c) none. **Recommendation:** (b), with (a) when no say word applies.
+1. **How is a function with no fitting root named?** Applications have thousands of functions. Options: (a) only functions a published root fits; (b) a compound, matched on its head; (c) a generic *do* verb with the function's name in a literal span; (d) a named phrase per function. **Recommendation:** (a) and (b) first, since they read as Ageben; (c) as the fallback that keeps every function reachable. Which roots to add is a lexicon choice per application.
+2. **Which steps of a composed plan pause for a yes?** Options: (a) every step that changes anything; (b) only steps for which `sayStands` gives the verdict `none` over the user's say words; (c) none. **Recommendation:** (b), with (a) when no say word applies.
 
 ## Non-goals
 
@@ -64,4 +63,4 @@ The solver plans over kinds, since no value exists yet: *step 1 yields a file; s
 
 ## Not checked
 
-The grammar pages for question 1; whether MCP tool descriptions carry enough to draft a manifest from; solve time with many applications loaded.
+The convention on an application outside the wizard (the pilot left gaps where no form says a need, such as *the door between here and E*); whether MCP tool descriptions carry enough to draft a manifest from; solve time with many applications loaded.

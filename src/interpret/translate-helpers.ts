@@ -16,7 +16,8 @@ export const RESERVED = new Set([
   "listener", "blank", "not", "view", "say", "via", "to", "grp", "sp", "rules", "unsaid", "interlocutors", "generic", "against",
   "requires", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
   "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "grounds", "place", "notional", "while",
-  "sake", "then", "px", "ap", "although", "kind",
+  "sake", "then", "px", "ap", "although", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
+  "beats", "beaten", "ban", "ask", "later",
 ]);
 
 /**
@@ -374,3 +375,64 @@ export function existenceClaim(reading: Reading): Claim | undefined {
   const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && f.hosted === z);
   return fresh || every ? { roles: { z }, predicate: [], details: [] } : undefined;
 }
+
+/**
+ * Say rows 6 to 8 (R2-7, R2-8): which say words clash, a requirement's permission, a ban's denial. `w` wraps each
+ * term: plain in every program; R4a-13 runs them inside a holder's view, `view(V, say(..))`, where one is held.
+ */
+export function sayRules(w: (t: string) => string): string[] {
+  return [
+    "% Say words (R2-7): the same party, part, reach and ending, allow or require against forbid; e clashes with nothing.",
+    ...["", ", X"].flatMap((x) => [
+      `clash(${w(`say(W, P, R, u, E, T${x})`)}) :- holds(${w(`say(W, P, R, a, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, T${x})`)}).`,
+      `clash(${w(`say(W, P, R, u, E, T${x})`)}) :- holds(${w(`say(W, P, R, o, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, T${x})`)}).`,
+      `clash(${w(`say(W, P, R, u, E, Q${x})`)}) :- holds(${w(`say(W, P, R, a, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, Q${x})`)}), fits(Q, T).`,
+      `clash(${w(`say(W, P, R, u, E, Q${x})`)}) :- holds(${w(`say(W, P, R, o, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, Q${x})`)}), fits(Q, T).`,
+    ]),
+    "% A requirement gives permission (R2-8).",
+    ...["", ", X"].flatMap((x) => {
+      const body = `holds(${w(`say(W, P, R, o, E, T${x})`)})`;
+      const head = w(`say(W, P, R, a, E, T${x})`);
+      return [`holds(${head}) :- ${body}.`, `fired(requires, ${head}) :- ${body}.`, `used(requires, ${head}, ${w(`say(W, P, R, o, E, T${x})`)}) :- ${body}.`];
+    }),
+    "% A ban denies the matching permission (permission-consent.md#requirement).",
+    ...["", ", X"].flatMap((x) =>
+      [["T", ""], ["Q", ", fits(T, Q)"]].flatMap(([q, fit]) => {
+        const body = `holds(${w(`say(W, P, R, u, E, T${x})`)})${fit}`;
+        const head = w(`neg(say(W, P, R, a, E, ${q}${x}))`);
+        return [`holds(${head}) :- ${body}.`, `fired(bans, ${head}) :- ${body}.`, `used(bans, ${head}, ${w(`say(W, P, R, u, E, T${x})`)}) :- ${body}.`];
+      }),
+    ),
+  ];
+}
+
+/**
+ * Say row 6, which say word holds on an act (docs/meta/solver.md#holders-and-say-words). Every program carries the
+ * rules; only `sayStands` (solve-say.ts) gives the facts they need: `ask(T)` for each act that fits the one it asks
+ * about, `later(J, I)` for the log's order. In that order: a later say withdraws an earlier one (the opposite answer,
+ * or the same say under *no longer*); a tacit say counts only when no stated one fits; a ban beats a permission or an
+ * `e`; where a requirement meets a ban, the rules beat a person, and between persons the ban holds.
+ */
+export const SAY_RANK = [
+  "% Which say word holds on an act (row 6): withdrawal, then tacit after stated, then the ban, then the rules over a person.",
+  "sayAt(I, W, k(P, R), A, E, T) :- fired(I, say(W, P, R, A, E, T)), on(I).",
+  "sayAt(I, W, k(P, R, X), A, E, T) :- fired(I, say(W, P, R, A, E, T, X)), on(I).",
+  "stops(J, W, k(P, R), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T))), on(J).",
+  "stops(J, W, k(P, R, X), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T, X))), on(J).",
+  "withdrawn(I, J) :- sayAt(I, W, K, u, E, T), sayAt(J, W, K, B, E, T), later(J, I), B != u, B != e.",
+  "withdrawn(I, J) :- sayAt(I, W, K, A, E, T), sayAt(J, W, K, u, E, T), later(J, I), A != u, A != e.",
+  "withdrawn(I, J) :- sayAt(I, W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).",
+  "lifted(I) :- withdrawn(I, J).",
+  "live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).",
+  "stated(I) :- live(I, W, A, l).",
+  "stated(I) :- live(I, W, A, m).",
+  "anyStated :- stated(I).",
+  "cand(I, W, A) :- live(I, W, A, E), stated(I).",
+  "cand(I, W, A) :- live(I, W, A, r), not anyStated.",
+  "beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.",
+  "beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.",
+  "beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.",
+  "beats(J, I, ban) :- cand(J, V, u), cand(I, W, o), V != rules, W != rules.",
+  "beaten(I) :- beats(J, I, X).",
+  "sayHolds(I) :- cand(I, W, A), not beaten(I).",
+];

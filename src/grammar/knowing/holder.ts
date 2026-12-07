@@ -420,6 +420,7 @@ export const grammar = {
     { family: "residue", ref: "residue" },
     { family: "occasion", ref: "occasion" },
     { family: "force", ref: "force" },
+    { family: "phase", ref: "phase" },
   ],
   prose: {
     judged: ["holder.md"],

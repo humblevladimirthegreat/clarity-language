@@ -1,5 +1,5 @@
 // The solver's pair guards for the holder, MAY, the say words, the hinges and the residue frames (residue, notional,
-// contrary to, MIRATIVE), read from the rows (src/grammar/): a frame is named by the frame → `FrameRef` mapping
+// contrary to, MIRATIVE) and *no longer* over a say word, read from the rows (src/grammar/): a frame is named by the frame → `FrameRef` mapping
 // (`frameRefs`, a hinge by its member); a pair exception gives the pair its own rules, data or no row; else the pair
 // composes when either side's row lists the other in `composesWith`; any other pair has no row (an allow list). Which
 // order a pair is in is the reading's scope order.
@@ -9,12 +9,13 @@ import { grammar as may } from "../grammar/knowing/may.js";
 import { grammar as say } from "../grammar/knowing/say.js";
 import { grammar as contrary } from "../grammar/residue/contrary.js";
 import { grammar as residue } from "../grammar/residue/core.js";
+import { grammar as phase } from "../grammar/residue/phase.js";
 import type { FamilyRow, FrameRef, FrameRefRow, GrammarFile, PairException, PairSide } from "../grammar/types.js";
 import type { Frames } from "./translate-types.js";
 import { over } from "./translate-helpers.js";
 import type { Frame, Reading } from "./types.js";
 
-const FILES: GrammarFile[] = [holder, may, say, hinge, residue, contrary];
+const FILES: GrammarFile[] = [holder, may, say, hinge, residue, contrary, phase];
 const PAIRS: PairException[] = FILES.flatMap((f) => f.pairExceptions ?? []);
 const FAMILIES: FamilyRow[] = FILES.flatMap((f) => f.families ?? []);
 const REFS: FrameRefRow[] = FILES.flatMap((f) => f.frameRefs ?? []);

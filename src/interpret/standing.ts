@@ -1,0 +1,335 @@
+/**
+ * Standing (the epic `shared-interpretation.md`, *Standing*): what a frame path does to the bare claim at its end.
+ * {@link standingOf} lists the steps of a path, outermost first; {@link commitment} says whether an owner commits to the
+ * bare claim: `yes`, `denial` or `no`. {@link plain} is a match with no step, no switch and no unsettled pair.
+ *
+ * Reads the path's readings, their frames and the claim's verb term, never the parse tree (interpreter.md#reader-rules).
+ * {@link STANDING} is the one table of what a frame does, each row citing its grammar section, as `PASS_THROUGH` in
+ * `host.ts`; no host widens it. A frame no row holds is `unclassified`, and never asserted. Browser-safe: no Node APIs.
+ */
+import { crosses, type BoundaryColumn } from "../parse/boundaries.js";
+import { FRAME_KEYS, type FrameFamily } from "../parse/scope.js";
+import type { Match } from "./ask.js";
+import type { FramePath } from "./match.js";
+import { nestedKinds } from "./read-context.js";
+import { universalInstance } from "./steps.js";
+import type { Detail, Frame, Reading, Term } from "./types.js";
+
+/** What a frame does to the claim it governs: the claim is not the speaker's plain statement (`denied` flips it). */
+export type Mode = "denied" | "asked" | "directed" | "supposed" | "conditional" | "possible" | "aimed" | "former" | "ruled" | "scoped";
+
+/** Whose the rest of the path is: a source (`told`: REPORTED with a source, a quote) or a holder (`view`). */
+export type OwnerKind = "told" | "view";
+
+/**
+ * Where the claim stands to a frame: on the frame's own reading (`own`: the outcome of a hinge, the claim under a
+ * stance), or inside the clause the frame hosts (`content`: a hinge's condition, a quote's words).
+ */
+export type Place = "own" | "content";
+
+export type StandingRow = {
+  /** The row's name, unique in the table. */
+  name: string;
+  family: FrameFamily;
+  /** The classification key; any key of the family when absent. */
+  key?: string;
+  /** Where the claim stands to the frame; `own` when absent. */
+  place?: Place;
+  /** A condition on the frame, read from its values and its reading's other frames. */
+  when?: (frame: Frame, reading: Reading) => boolean;
+  /** What the frame does: a mode, a hand-off to an owner, or nothing (`transparent`). */
+  does: Mode | OwnerKind | "transparent";
+  anchors: readonly string[];
+  why: string;
+};
+
+/** One step of a path, outermost first. */
+export type Step =
+  | { kind: "mode"; mode: Mode; frame: Frame; reading: Reading; row: StandingRow }
+  | { kind: "owner"; owner: OwnerKind; party?: Term; frame: Frame; reading: Reading; row: StandingRow }
+  /** A frame no row holds in this place: never asserted. */
+  | { kind: "unclassified"; frame: Frame; reading: Reading; place: Place }
+  /** A pair no rule orders (`FramePath.unsettled`): never asserted. */
+  | { kind: "unsettled"; pair: [Frame, Frame] };
+
+/** An owner to ask {@link commitment} about: by its frame when given, else by kind and party. */
+export type Owner = { kind: OwnerKind; party?: Term; frame?: Frame };
+
+export type Commitment =
+  | { value: "yes" }
+  /** The claim is denied: an odd number of `denied` steps and nothing else in the owner's reach. */
+  | { value: "denial"; by: Step[] }
+  /**
+   * Not committed: a mode other than `denied` (`mode`), a hand-off to another owner (`owner`), a pair no rule orders
+   * (`unsettled`, with the pair), a frame no row holds (`unclassified`), or an owner the path never names (`absent`).
+   */
+  | { value: "no"; why: "mode" | "owner" | "unsettled" | "unclassified" | "absent"; step?: Step; pair?: [Frame, Frame] };
+
+// ── Row conditions ──────────────────────────────────────────────────────────
+
+const glossBase = (frame: Frame): string => (frame.values.gloss ?? "").split(".")[0]!;
+const isNumber = (d: Detail): boolean => d.key.startsWith("lexReading:number") || d.key === "xFamily:numeric" || d.hosted?.kind === "number";
+
+/** The first act word of its reading: the act you do; a later one only says how it sounds (more-turn-words.md#stacked-acts). */
+const firstForce = (frame: Frame, reading: Reading): boolean => reading.frames.find((f) => f.key === "edge:force") === frame;
+
+/** Another hinge of the reading sharing this one's `/b/`, with the given gloss base: a stacked hinge (because-and-iff.md). */
+const stackedWith = (frame: Frame, reading: Reading, base: string): boolean =>
+  !!frame.hosted && reading.frames.some((f) => f !== frame && f.family === "hinge" && f.hosted === frame.hosted && glossBase(f) === base);
+
+/** *Even if*: `thezem thohem`, the *although* hinge right before the *if* hinge (because-and-iff.md#unless-and-even-if). */
+const evenIf = (frame: Frame, reading: Reading): boolean =>
+  (glossBase(frame) === "if" && stackedWith(frame, reading, "although")) || (glossBase(frame) === "although" && stackedWith(frame, reading, "if"));
+
+/** *Only because*: `thebem thahum`, the *only if* hinge right before the *because* hinge (because-and-iff.md#choosing-a-hinge). */
+const onlyBecause = (frame: Frame, reading: Reading): boolean =>
+  (glossBase(frame) === "only-if" && stackedWith(frame, reading, "because")) || (frame.values.gloss === "because" && stackedWith(frame, reading, "only-if"));
+
+const lone = (frame: Frame, reading: Reading): boolean => !evenIf(frame, reading) && !onlyBecause(frame, reading);
+const hinge = (...glosses: string[]) => (frame: Frame, reading: Reading): boolean => glosses.includes(glossBase(frame)) && lone(frame, reading);
+
+/** A first-mention noun for one thing: one noun, no number on it, not plural (joins.md#new-member-in-a-statement). */
+const singular = (frame: Frame): boolean => {
+  const noun = frame.hosted;
+  return !!noun && noun.kind === "thing" && !noun.values?.plural && !noun.details.some(isNumber);
+};
+
+/** A closed `zual` bounded by a hook, with no items (`zexual blezahol`, hooked-joins.md#hooked-joins). */
+const hookedClosed = (frame: Frame): boolean => {
+  const list = frame.hosted;
+  return list?.kind === "list" && list.values.series === "ua" && list.values.ending === "l" && !!list.bound && !list.members.length && !list.frames?.length;
+};
+
+const restrictor = (series: string, ending: string) => (frame: Frame): boolean =>
+  frame.values.series === series && frame.values.ending === ending && !frame.occasions?.length;
+
+/** A sourced REPORTED: a channel with its own `/b/` source, not a holder's seam host (evidentiality.md#source). */
+const sourced = (frame: Frame): boolean => glossBase(frame) === "REPORTED" && !!frame.hosted && !frame.holderHost;
+
+const contraryToStance = (frame: Frame): boolean => {
+  const inner = frame.inner ?? [];
+  return inner.length > 0 && inner.every((f) => f.family === "stance" || f.family === "intention");
+};
+
+// ── The table ───────────────────────────────────────────────────────────────
+
+const ACTS = "speech-moves.md#speech-act-statement-question-command";
+const PHASE = "already-still-yet.md#stage-of-change";
+const UNIVERSALS = "universals-domains.md#universals-domains-generics";
+const NEW_MEMBER = "joins.md#new-member-in-a-statement";
+
+export const STANDING: readonly StandingRow[] = [
+  // force
+  { name: "force.statement", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values.series === "a", does: "transparent", anchors: [ACTS], why: "`yal` makes a statement: the claim is said as so." },
+  { name: "force.question", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values.series === "e", does: "asked", anchors: [ACTS], why: "`yel` asks a question (yes/no and fill-in ask): it claims nothing." },
+  { name: "force.bare-question", family: "force", key: "reading:bareQuestion", does: "asked", anchors: ["questions.md#question"], why: "A question with no act word asks; it claims nothing." },
+  { name: "force.command", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && (f.values.series === "o" || f.values.series === "u"), does: "directed", anchors: [ACTS], why: "`yol` commands and `yul` prohibits: they ask for the act and claim nothing." },
+  { name: "force.later", family: "force", key: "edge:force", when: (f, r) => !firstForce(f, r), does: "transparent", anchors: ["more-turn-words.md#stacked-acts", "more-turn-words.md#doubled-act"], why: "In two act words the first is what you really do; the second only says how it sounds, and a doubled one grows more insistent." },
+  // polarity
+  { name: "polarity.negation", family: "polarity", key: "joinSeries:u", does: "denied", anchors: ["joins.md#negation-u"], why: "To deny the event, the `u` join goes on the verb; on a list it denies its items." },
+  { name: "polarity.standalone", family: "polarity", key: "joinSeries:u:standalone", does: "transparent", anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], why: "A standalone `/th/` join (`thul`) closes the stance words before it; it does not deny the claim." },
+  // say
+  { name: "say", family: "say", key: "wordFamily:say", does: "ruled", anchors: ["permission-consent.md#say-words"], why: "A say word tells who has a say over an act and what they say, not that the act happens." },
+  // stance
+  { name: "stance.may", family: "stance", key: "overlay:may:th", does: "possible", anchors: ["knowing.md#may"], why: "MAY says the claim could be so, not that it is." },
+  { name: "stance.sourced", family: "stance", key: "overlay:evidential:th", when: sourced, does: "told", anchors: ["evidentiality.md#source"], why: "REPORTED with a `bl-` source passes the claim on from that source: it is the source's." },
+  { name: "stance.channel", family: "stance", key: "overlay:evidential:th", when: (f) => !sourced(f), does: "transparent", anchors: ["evidentiality.md#evidentiality"], why: "A channel says how you know the claim, which you still make." },
+  // holder
+  { name: "holder", family: "holder", key: "xFamily:holder", does: "view", anchors: ["holder.md#naming-a-holder", "holder.md#what-the-holder-covers"], why: "A named holder makes what it covers the holder's view." },
+  // hinge: the outcome (own) and the condition (content), per gloss
+  { name: "hinge.if.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: hinge("if"), does: "conditional", anchors: ["causation.md#if"], why: "Whenever the condition holds, the outcome holds too; neither is claimed." },
+  { name: "hinge.if.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("if"), does: "supposed", anchors: ["causation.md#if"], why: "*If* does not claim that the condition is a fact." },
+  { name: "hinge.only-if-iff.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: hinge("only-if", "iff"), does: "conditional", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "*Only if* and *iff* tie the outcome to the condition; neither is claimed." },
+  { name: "hinge.only-if-iff.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("only-if", "iff"), does: "supposed", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "None of *if*, *only if* and *iff* claims that the condition is a fact." },
+  { name: "hinge.because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => f.values.gloss === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Because* states the outcome and gives its reason." },
+  { name: "hinge.because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => f.values.gloss === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "`thahum` claims the condition as the reason, a fact." },
+  { name: "hinge.only-because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* narrows the reason, not the outcome: the outcome is stated." },
+  { name: "hinge.only-because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* says the outcome needs the condition, and the condition is a fact." },
+  { name: "hinge.although.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "*Although* states the outcome against the obstacle." },
+  { name: "hinge.although.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "`thezem blarl` alone takes the obstacle as a fact." },
+  { name: "hinge.even-if.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: evenIf, does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With *even if* the outcome holds either way." },
+  { name: "hinge.even-if.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: evenIf, does: "supposed", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With `thohem` after `thezem`, you don't claim the condition." },
+  { name: "hinge.so-that.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f) => f.values.gloss === "so-that", does: "transparent", anchors: ["dependents.md#hinges"], why: "*So that* states the act and names what it aims at." },
+  { name: "hinge.so-that.aim", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f) => f.values.gloss === "so-that", does: "aimed", anchors: ["dependents.md#hinges"], why: "Unlike *because*, *so that* doesn't claim the aimed outcome happened." },
+  // intention
+  { name: "intention.want", family: "intention", key: "overlay:want:th", does: "aimed", anchors: ["want-and-decide.md#want"], why: "WANT says the act is wanted, not that it happens." },
+  { name: "intention.plan", family: "intention", key: "overlay:plan:th", does: "aimed", anchors: ["intention.md#plan"], why: "PLAN says what you intend and doesn't claim that the act happens." },
+  { name: "intention.decision", family: "intention", key: "overlay:decision:th", does: "aimed", anchors: ["want-and-decide.md#decision-revisability"], why: "A decision says a choice is made, not that the act happens." },
+  { name: "intention.attempt", family: "intention", key: "overlay:attempt:h", does: "aimed", anchors: ["try.md#trying"], why: "An attempt does not claim the act succeeds." },
+  // ability
+  { name: "ability.clause", family: "ability", key: "lexReading:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability word claims neither that the act happens nor why." },
+  { name: "ability.verb", family: "ability", key: "xFamily:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability built into the verb says what can be done, not that it is." },
+  { name: "ability.fallback", family: "ability", key: "overlay:ability:h", does: "possible", anchors: ["can-and-cant.md#ability-fallback"], why: "The ability fallback word says the same as an ability word." },
+  // phase
+  { name: "phase.already-still", family: "phase", key: "overlay:phasal:h", when: (f) => glossBase(f) === "already" || glossBase(f) === "still", does: "transparent", anchors: [PHASE], why: "*Already* and *still* place a state that holds on its stage of change." },
+  { name: "phase.no-longer", family: "phase", key: "overlay:phasal:h", when: (f) => glossBase(f) === "no-longer", does: "former", anchors: [PHASE], why: "*No longer*: the state has stopped." },
+  { name: "phase.not-yet", family: "phase", key: "overlay:phasal:th", when: (f) => glossBase(f) === "not-yet", does: "denied", anchors: [PHASE], why: "*Not yet*: the change is expected but has not come." },
+  // residue
+  { name: "residue.former", family: "residue", key: "overlay:former_climate:h", does: "former", anchors: ["residue-and-former.md#former-climate"], why: "FORMER: you are not claiming the pattern holds now." },
+  { name: "residue.residue", family: "residue", key: "overlay:residue:h", does: "transparent", anchors: ["residue-and-former.md#residue"], why: "RESIDUE says what is still in effect." },
+  // notional, mirative, contrary
+  { name: "notional", family: "notional", key: "overlay:notional:th", does: "supposed", anchors: ["notional.md#notional-as-if-framing"], why: "NOTIONAL frames the act as if, and makes no claim that it happens." },
+  { name: "mirative", family: "mirative", key: "overlay:mirative:th", does: "transparent", anchors: ["mirative.md#mirative"], why: "MIRATIVE says the claim surprises you; you still make it." },
+  { name: "contrary.stance", family: "contrary", key: "hookJob:zone", when: contraryToStance, does: "transparent", anchors: ["contrary-to.md#contrary-to-stance"], why: "`uom` and a stance: the event goes against the stance, and the claim is unchanged." },
+  // occasion
+  { name: "occasion.never", family: "occasion", key: "lexReading:restrictor", when: restrictor("a", "l"), does: "denied", anchors: ["restrictors.md#only-when-never-hal"], why: "No occasion: an empty closed list, *never*." },
+  { name: "occasion.always", family: "occasion", key: "lexReading:restrictor", when: restrictor("ua", "l"), does: "transparent", anchors: ["restrictors.md#always-hual"], why: "A bare `hual` (*always*) holds on every occasion." },
+  { name: "occasion.other", family: "occasion", key: "lexReading:restrictor", when: (f) => !restrictor("a", "l")(f) && !restrictor("ua", "l")(f), does: "scoped", anchors: ["restrictors.md#restrictors"], why: "Any other restrictor (`ham` as far as I know among them) limits the claim to some occasions." },
+  // sake, attitude, call
+  { name: "sake.clause", family: "sake", when: (f) => FRAME_KEYS[f.key]?.reach === "clause", does: "transparent", anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"], why: "A sake word on the clause is your own remark on what the act serves." },
+  { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "speech-manner.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
+  { name: "call", family: "call", does: "transparent", anchors: ["speech-moves.md#vocative"], why: "A call names who the turn is for and does not change what it claims." },
+  // quote
+  { name: "quote.telling", family: "quote", key: "unit:writingSpan", does: "transparent", anchors: ["spans.md#writing"], why: "A clause that quotes claims the telling; the quoted words stay the quoted speaker's." },
+  { name: "quote.words", family: "quote", key: "unit:writingSpan", place: "content", does: "told", anchors: ["spans.md#writing"], why: "The words inside a quote are the quoted speaker's, not yours." },
+  // binder
+  { name: "binder.new-member", family: "binder", key: "slot:newMember", when: singular, does: "transparent", anchors: [NEW_MEMBER], why: "A noun mentioned for the first time says the claim holds of one such thing." },
+  { name: "binder.new-members", family: "binder", key: "slot:newMember", when: (f) => !singular(f), does: "scoped", anchors: [NEW_MEMBER], why: "A plural or numbered first-mention noun binds several, and the claim is about them." },
+  { name: "binder.every-kind", family: "binder", key: "joinSeries:ua", when: (f) => !!f.hosted && !!universalInstance(f.hosted), does: "transparent", anchors: [UNIVERSALS], why: "*Every K*, closed with no leftovers, holds of each K in the situation." },
+  { name: "binder.hooked-every", family: "binder", key: "joinSeries:ua", when: hookedClosed, does: "transparent", anchors: ["hooked-joins.md#hooked-joins"], why: "A closed `zual` bounded by a hook covers everything the hook bounds." },
+  { name: "binder.everything", family: "binder", key: "joinSeries:ua", when: (f) => !(f.hosted && universalInstance(f.hosted)) && !hookedClosed(f), does: "scoped", anchors: ["joins.md#everything-ua"], why: "An open `zuam`, or `zual` with items, leaves exceptions open: the claim is about a scope." },
+  { name: "binder.no-kind", family: "binder", key: "joinSeries:u:kind", does: "denied", anchors: [UNIVERSALS], why: "*No K* is `zul` and a kind: it denies the claim of each K." },
+  { name: "binder.but", family: "binder", key: "joinSeries:uo", does: "scoped", anchors: ["rank-joins.md#invert-u-stacks"], why: "A `uo` binder ranks who counts: the claim is about a scope." },
+];
+
+/**
+ * Families with no row: what such a frame does is not stated, so it is `unclassified`. `unknown` is a word with no
+ * reading; `bar` waits for a page to say what a bar does to the claim.
+ */
+export const NO_ROW: Readonly<Partial<Record<FrameFamily, string>>> = {
+  unknown: "a word with no reading: never asserted",
+  bar: "no page states what a bar does to the claim it sits in",
+};
+
+/** The standing row that holds a frame in a place, if one does. */
+export function standingRow(frame: Frame, reading: Reading, place: Place = "own"): StandingRow | undefined {
+  return STANDING.find(
+    (row) => row.family === frame.family && (row.key === undefined || row.key === frame.key) && (row.place ?? "own") === place && (!row.when || row.when(frame, reading)),
+  );
+}
+
+// ── Steps ───────────────────────────────────────────────────────────────────
+
+const depthOf = (reading: Reading): number => reading.id.split("/").length - 1;
+
+/** Frames in scope order (`reading.order`), outer first; frames no pair orders keep their path order. */
+function scopeOrder(frames: readonly Frame[], reading: Reading): Frame[] {
+  const rest = [...frames];
+  const out: Frame[] = [];
+  while (rest.length) {
+    const at = rest.findIndex((f) => !reading.order.some((o) => o.under === f && o.over !== f && rest.includes(o.over)));
+    out.push(rest.splice(Math.max(at, 0), 1)[0]!);
+  }
+  return out;
+}
+
+/** The frames on the claim's verb term: a `u` verb list's denial first, then what each verb word carries (an ability). */
+function verbFrames(reading: Reading): Frame[] {
+  const verb = reading.claim.verb;
+  if (!verb) return [];
+  const own = "frames" in verb ? (verb.frames ?? []) : [];
+  const members = verb.kind === "list" ? verb.members.flatMap((m) => ("frames" in m ? (m.frames ?? []) : [])) : [];
+  return [...own, ...members];
+}
+
+function stepOf(frame: Frame, reading: Reading, place: Place): Step | undefined {
+  const row = standingRow(frame, reading, place);
+  if (!row) return { kind: "unclassified", frame, reading, place };
+  if (row.does === "transparent") return undefined;
+  if (row.does === "told" || row.does === "view") {
+    const party = row.does === "view" ? frame.party : place === "own" ? frame.hosted : undefined;
+    return { kind: "owner", owner: row.does, ...(party ? { party } : {}), frame, reading, row };
+  }
+  return { kind: "mode", mode: row.does, frame, reading, row };
+}
+
+/**
+ * The steps of a frame path, outermost first: each pair no rule orders, then for each reading on the path the frames
+ * that govern the claim at its end, in scope order. The claim's own reading gives every frame on it (its own, carried,
+ * list and island frames) and the frames on its verb term (a `vul` verb list is denied, an ability built into the verb
+ * possible). An outer reading gives the frame the next reading hangs from, in its `content` place, and its other frames
+ * only where every boundary down to the claim passes them by nesting (interpreter.md#boundaries: `outerFrames`, and
+ * `holder` for a holder). A transparent frame gives no step; a frame no row holds gives an `unclassified` step.
+ */
+export function standingOf(path: FramePath): Step[] {
+  const claim = path.readings[path.readings.length - 1];
+  const steps: Step[] = path.unsettled.map((pair): Step => ({ kind: "unsettled", pair }));
+  if (!claim) return steps;
+  const outer = new Set(path.readings.slice(0, -1));
+  const byId = new Map([...path.readings, ...path.frames.map((pf) => pf.reading)].map((r) => [r.id, r]));
+  const kinds = nestedKinds(claim, byId);
+  const reaches = (reading: Reading, column: BoundaryColumn): boolean => kinds.slice(depthOf(reading)).every((kind) => crosses(kind, column, "nesting"));
+  const groups = new Map<Reading, Frame[]>();
+  for (const pf of path.frames) groups.set(pf.reading, [...(groups.get(pf.reading) ?? []), pf.frame]);
+  path.readings.forEach((reading, i) => {
+    if (outer.has(reading)) {
+      const via = path.via[i]?.frame;
+      for (const frame of scopeOrder(groups.get(reading) ?? [], reading)) {
+        if (frame === via) push(stepOf(frame, reading, "content"));
+        else if (reaches(reading, frame.family === "holder" ? "holder" : "outerFrames")) push(stepOf(frame, reading, "own"));
+      }
+      return;
+    }
+    const own = groups.get(reading) ?? [];
+    const verb = verbFrames(reading).filter((f) => !own.includes(f));
+    for (const frame of [...scopeOrder(own, reading), ...verb]) push(stepOf(frame, reading, "own"));
+  });
+  for (const [reading, frames] of groups) {
+    if (path.readings.includes(reading)) continue;
+    for (const frame of scopeOrder(frames, reading)) push(stepOf(frame, reading, "own"));
+  }
+  return steps;
+
+  function push(step: Step | undefined): void {
+    if (step) steps.push(step);
+  }
+}
+
+// ── Commitment ──────────────────────────────────────────────────────────────
+
+/** Two parties are the same: one term, or two things with the same root. */
+function sameParty(a: Term | undefined, b: Term | undefined): boolean {
+  if (a === b) return true;
+  return !!a && !!b && a.kind === "thing" && b.kind === "thing" && a.root === b.root;
+}
+
+function isOwner(step: Step, owner: Owner): boolean {
+  if (step.kind !== "owner") return false;
+  if (owner.frame) return step.frame === owner.frame;
+  return step.owner === owner.kind && (owner.party === undefined || sameParty(step.party, owner.party));
+}
+
+/**
+ * Whether an owner commits to the bare claim, from the steps of its path (the speaker when `owner` is absent). An
+ * unsettled pair or an unclassified frame gives `no` for anyone. The speaker's reach starts at the first step; another
+ * owner's at its own owner step, and only when nothing but other owner steps comes before it. In the owner's reach an
+ * owner step hands the rest on and gives `no`, `denied` flips, and any other mode gives `no`; with none of these the
+ * answer is `yes`, or `denial` after an odd number of flips.
+ */
+export function commitment(steps: readonly Step[], owner?: Owner): Commitment {
+  for (const step of steps) if (step.kind === "unsettled") return { value: "no", why: "unsettled", step, pair: step.pair };
+  for (const step of steps) if (step.kind === "unclassified") return { value: "no", why: "unclassified", step };
+  if (owner && !steps.some((step) => isOwner(step, owner))) return { value: "no", why: "absent" };
+  let active = owner === undefined;
+  const flips: Step[] = [];
+  for (const step of steps) {
+    if (!active) {
+      if (isOwner(step, owner!)) active = true;
+      else if (step.kind === "mode") return { value: "no", why: "mode", step };
+      continue;
+    }
+    if (step.kind === "owner") return { value: "no", why: "owner", step };
+    if (step.kind === "mode" && step.mode === "denied") flips.push(step);
+    else if (step.kind === "mode") return { value: "no", why: "mode", step };
+  }
+  if (!active) return { value: "no", why: "absent" };
+  return flips.length % 2 ? { value: "denial", by: flips } : { value: "yes" };
+}
+
+/**
+ * A plain match: its path has no step (every frame on it is transparent, no unsettled pair), and it went through no
+ * switch (an `infer` or `widen` match is not the claim as said). The loop's default verdict counts only these.
+ */
+export function plain(match: Match): boolean {
+  return match.switches.length === 0 && match.unsettled.length === 0 && standingOf(match.path).length === 0;
+}

@@ -121,8 +121,11 @@ export type Host<E = string> = {
    * `refused`, and the turn then leaves the log as it was.
    */
   told?: (reading: Reading, session: Session<E>) => Effect[] | Refusal;
-  /** Which frames count, and who wins. Unset: the loop's default verdict (run.ts). */
-  verdict?: (question: Reading, matches: Match[], held: Held[]) => Verdict;
+  /**
+   * Which frames count, and who wins. Unset: the loop's default verdict (run.ts). It may answer later (a promise); the
+   * loop awaits it before the turn's next reading.
+   */
+  verdict?: (question: Reading, matches: Match[], held: Held[]) => Verdict | Promise<Verdict>;
   /** Parts of a reading this host cannot act on yet: each makes the turn `beyond`. Narrows only. */
   accepts?: (reading: Reading) => string[];
   /** How many earlier turns are parsed with each new one (decision 5). Unset: the whole transcript. */

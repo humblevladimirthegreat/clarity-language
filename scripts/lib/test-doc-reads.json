@@ -1481,6 +1481,17 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/actions.test.ts": {
+    "hash": "cc6b40f6abf4",
+    "reads": [
+      "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/intermediate/cause.md",
+      "docs/grammar/intermediate/fill-ask-roles.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/tag-pronouns.md"
+    ]
+  },
   "src/interpret/ask.test.ts": {
     "hash": "fbe15eac9596",
     "reads": []
@@ -1505,11 +1516,38 @@
     "hash": "35a3205079ff",
     "reads": []
   },
+  "src/interpret/evidence.test.ts": {
+    "hash": "924d43ecbef7",
+    "reads": []
+  },
+  "src/interpret/in-force.test.ts": {
+    "hash": "f2b2d1afc92e",
+    "reads": []
+  },
   "src/interpret/inspect-notes.test.ts": {
     "hash": "af3ed2edde39",
     "reads": [
       "docs/grammar/terminology.md"
     ]
+  },
+  "src/interpret/kinds.test.ts": {
+    "hash": "4c46112400ed",
+    "reads": [
+      "docs/grammar/beginner/intention.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/more-turn-words.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/permission-consent.md",
+      "docs/grammar/intermediate/try.md",
+      "docs/grammar/intermediate/want-and-decide.md"
+    ]
+  },
+  "src/interpret/labels.test.ts": {
+    "hash": "5d33c8c4b4dc",
+    "reads": []
   },
   "src/interpret/log.test.ts": {
     "hash": "648cf31ab94f",
@@ -1591,9 +1629,20 @@
     "hash": "1353aabaf817",
     "reads": []
   },
+  "src/interpret/solve-say.test.ts": {
+    "hash": "80c567c6e645",
+    "reads": []
+  },
   "src/interpret/solve.test.ts": {
     "hash": "d773ab55dca6",
     "reads": []
+  },
+  "src/interpret/standing.test.ts": {
+    "hash": "8cb74cfbe8d1",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
   },
   "src/interpret/steps.test.ts": {
     "hash": "5c7a5770f706",

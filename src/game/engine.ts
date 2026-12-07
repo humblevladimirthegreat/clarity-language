@@ -50,7 +50,8 @@ export type Engine = {
   gen: Generator;
   voice: Voice;
   quests: Quest[];
-  turn(input: string): TurnResult;
+  /** Play one line. Await it before the next, so the world and the log stay a function of the turns. */
+  turn(input: string): Promise<TurnResult>;
   /** Where the player starts and what they see. */
   opening(): Line[];
   reset(): Line[];
@@ -159,7 +160,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     return { spoken: { ageben, gloss, english: "", constructions: result.constructions ?? [], roots }, result };
   }
 
-  function runTurn(input: string): TurnResult {
+  async function runTurn(input: string): Promise<TurnResult> {
     const text = input.trim();
     const lines: Line[] = [];
     const ctx = ctxFor(lines);
@@ -178,7 +179,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
 
     if (tried.ok && tried.unknown.length === 0) {
       constructions = tried.result.constructions;
-      outcome = perform(ctx, text);
+      outcome = await perform(ctx, text);
     } else {
       const card: ErrorCard = tried.ok
         ? { kind: "unknown-root", message: `The lexicon has no root for ${tried.unknown.join(", ")}.` }
@@ -211,7 +212,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
         });
         ran = fit.spoken.ageben;
         constructions = fit.result.constructions;
-        outcome = perform(ctx, fit.spoken.ageben);
+        outcome = await perform(ctx, fit.spoken.ageben);
       } else if (fits.length > 1) {
         lines.push({ kind: "choice", ...(listener ? { speaker: listener } : {}), options: fits.map((f) => f.spoken) });
         outcome = "parse";
@@ -250,10 +251,10 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   }
 
   /** Run a line through the interpreter loop with this turn's lines, and write what it did. */
-  function perform(ctx: Ctx, text: string): Outcome {
+  async function perform(ctx: Ctx, text: string): Promise<Outcome> {
     current = ctx;
     const before = ctx.lines.length;
-    const turn = run(text, session);
+    const turn = await run(text, session);
     if (turn.outcome === "parse") {
       ctx.lines.push({ kind: "confused", card: { kind: "sentence", message: turn.error ?? "The sentence did not read." } });
       return "parse";

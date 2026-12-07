@@ -47,9 +47,10 @@ function rangeDetail(term: Term | undefined): Detail | undefined {
 /**
  * Whether a stated claim answers the question: {@link match}, with a range on a question noun decided by
  * {@link inRange} against the target noun's count (row 12) and left out of the match. A speaker or listener term fits
- * only its own turn's, from the translation's sites (a question has no turn).
+ * only its own turn's, from the translation's sites (a question has no turn). `sayStands` (solve-say.ts) fits a say
+ * word's act to the act it asks about the same way.
  */
-function fitsQuestion(question: Claim, target: Claim, options: SolveOptions, sites: { querySite: TermSite; targetSite: TermSite }): SolveSwitch[] | undefined {
+export function fitsQuestion(question: Claim, target: Claim, options: SolveOptions, sites: { querySite: TermSite; targetSite: TermSite }): SolveSwitch[] | undefined {
   let q = question;
   let t = target;
   for (const r of ["z", "d", "b"] as const) {

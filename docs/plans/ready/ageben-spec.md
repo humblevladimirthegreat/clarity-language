@@ -31,23 +31,23 @@ Write a small reference system in English (book lending: members, loans, due dat
 
 **T1 File reader and IR.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/spec/file.ts` reads a spec file with `parseProbe` as one case: ids, English lines, the log. Build the log as `runProbeCase` does, without its questions. `src/spec/types.ts` and `src/spec/ir.ts` build the records of the IR (`ageben-spec.md#the-ir`): id, topic, kind, English, gloss, meaning view (`project`), and trip (`tripEntry`, whose `CorpusEntry` takes `ageben`, `source`, `readings`, `meanings`). They also hold the frame lookups by family. Tests beside the source, on `src/spec/fixtures/ir.spec.ab`: about 12 sentences, one per statement kind, written from the mapping's shapes with house-cast stand-ins and each checked with `--check-lexicon`.
-**May edit:** `src/spec/**` except `src/spec/fixtures/lending.*`.
+`src/spec/file.ts` reads a spec file with `parseProbe` as one case: ids, English lines, the log. Build the log as `runProbeCase` does, without its questions. `src/spec/types.ts` and `src/spec/ir.ts` build the records of the IR (`ageben-spec.md#the-ir`): id, topic, kind, English, gloss, meaning view (`project`), and trip (`tripEntry`, whose `CorpusEntry` takes `ageben`, `source`, `readings`, `meanings`). They hold no frame lookups of their own: the kinds come from `statementKind` (`src/interpret/kinds.ts`, every kind it gives, so a say word over `yol yal` is both a norm and a requirement), and channel, strength, source and hand from `evidenceOf` (`src/interpret/evidence.ts`). A value neither gives is a reader finding to report, never a local lookup. Tests beside the source, on `src/spec/fixtures/ir.spec.ab`: about 12 sentences, one per statement kind and one with a say word over `yol yal`, written from the mapping's shapes with house-cast stand-ins and each checked with `--check-lexicon`.
+**May edit:** `src/spec/**` except `src/spec/fixtures/lending.*`; it imports from `src/interpret/` and edits none of it.
 
 **P2 Gap audit.**
 Agent `proposal-worker` (fresh, has not seen P1), `model: opus`, effort `high`.
-Read P1's findings and fixture. Classify each workaround as a parser bug, a reader gap (a field the IR needs that no reading carries), a grammar gap, or a convention. Write each grammar gap as an open decision in the proposal (`ageben-spec.md#open-decisions`), with options and a **Recommendation:**, each tested against [feature-criteria.md](../../meta/feature-criteria.md). Settle SHOULD as a recommendation from P1's sentences. Answer the cross-source tension question from the gaps (`ageben-spec.md#gaps-the-pilot-should-test`). List the vocabulary counts by layer, and propose lexicon rows (English concept, concrete seed, uses in the pilot) for concepts needed more than once. Spot-check ten `= English` lines against `--llm-prompt` in one batch; a mismatch is a finding. A parser bug or reader gap is a stop-and-alert finding, not a decision.
+Read P1's findings and fixture. Classify each workaround as a parser bug, a reader gap (a field the IR needs that no reading carries), a grammar gap, or a convention. Write each grammar gap as an open decision in the proposal (`ageben-spec.md#open-decisions`), with options and a **Recommendation:**, each tested against [feature-criteria.md](../../meta/feature-criteria.md). Settle SHOULD as a recommendation from P1's sentences. List the vocabulary counts by layer, and propose lexicon rows (English concept, concrete seed, uses in the pilot) for concepts needed more than once. Spot-check ten `= English` lines against `--llm-prompt` in one batch; a mismatch is a finding. A parser bug or reader gap is a stop-and-alert finding, not a decision.
 **May edit:** this plan (Findings), the proposal `ageben-spec.md` (Open decisions).
 
 **T2 Checks.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/spec/check.ts`: each row of the checks (`ageben-spec.md#checks`) as a query over the spec's log, or a solver job (`clashes`, `giveUp`) imported from `src/interpret/solve.ts`. The tension check uses `match` from `src/interpret/match.ts` and the `say` frames' `values` and `party`. Write tests in `src/spec/check.test.ts`, with one fixture per check (`src/spec/fixtures/check-*.spec.ab`, each sentence checked with `--check-lexicon`). Add a smoke test that runs every check on `lending.spec.ab` without asserting counts, and report the counts it prints. Notes cite no grammar path; if one does, also edit `scripts/page-readers.ts` per [read-by blocks](../../meta/grammar-docs.md#read-by-blocks).
-**May edit:** `src/spec/check.ts`, `src/spec/check.test.ts`, `src/spec/fixtures/check-*.spec.ab`, `scripts/page-readers.ts`.
+`src/spec/check.ts`: each row of the checks (`ageben-spec.md#checks`) as a query over the spec's log, or a solver job: `clashes` and `giveUp` from `src/interpret/solve.ts`, and `sayStands` (async) from `src/interpret/solve-say.ts` for the say-word half of the clash check (an `unsettled` verdict) and for the tension check (the say word that holds, and the `SayTest` that set each other one aside). The weak-channel and no-channel checks read `evidenceOf` from `src/interpret/evidence.ts`. No check ranks say words or reads the `say` frames' `values` itself. Write tests in `src/spec/check.test.ts`, with one fixture per check (`src/spec/fixtures/check-*.spec.ab`, each sentence checked with `--check-lexicon`). Add a smoke test that runs every check on `lending.spec.ab` without asserting counts, and report the counts it prints. Notes cite no grammar path; if one does, also edit `scripts/page-readers.ts` per [read-by blocks](../../meta/grammar-docs.md#read-by-blocks).
+**May edit:** `src/spec/check.ts`, `src/spec/check.test.ts`, `src/spec/fixtures/check-*.spec.ab`, `scripts/page-readers.ts`; it imports from `src/interpret/` and edits none of it.
 
 **T4 Read-back library.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/spec/readback.ts`, per step 3 of implementation and read-back (`ageben-spec.md#implementation-and-read-back`). It pairs claims with `match`, diffs the paired meaning views frame by frame, lists missing and extra claims, and runs `clashes` over the two logs together. Tests in `src/spec/readback.test.ts`, with fixtures `src/spec/fixtures/readback-*.spec.ab`: a faithful summary, one that drops a condition, one that turns a ban into a permission, and one with an extra claim.
-**May edit:** `src/spec/readback.ts`, `src/spec/readback.test.ts`, `src/spec/fixtures/readback-*.spec.ab`.
+`src/spec/readback.ts`, per step 3 of implementation and read-back (`ageben-spec.md#implementation-and-read-back`). It pairs claims with `match`, diffs each pair with `diffCanonical` from `src/interpret/equal.ts` (on `canonicalReadings` of each side; no frame-by-frame diff of its own), lists missing and extra claims, and runs `clashes` over the two logs together. Tests in `src/spec/readback.test.ts`, with fixtures `src/spec/fixtures/readback-*.spec.ab`: a faithful summary, one that drops a condition, one that turns a ban into a permission, and one with an extra claim.
+**May edit:** `src/spec/readback.ts`, `src/spec/readback.test.ts`, `src/spec/fixtures/readback-*.spec.ab`; it imports from `src/interpret/` and edits none of it.
 
 **T3 CLI.**
 Agent `proposal-worker`, `model: sonnet`, effort `medium`.
@@ -66,7 +66,7 @@ Add the approved rows per [lexicon.md](../../meta/procedures/lexicon.md), spelli
 
 **C1 Conventions note.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-Write `docs/meta/ageben-spec.md`: the mapping (with the accepted forms), document shape, statement kinds, the SHOULD convention as decided, vocabulary layers, the checks, and the `npm run spec` commands as T3 built them. It points to `interpreter.md`, `solver.md` and `realizer.md` rather than restating them. The brief carries the proposal's design (`ageben-spec.md#design`), its decisions (`ageben-spec.md#decisions`) and T3's report. Report the `AGENTS.md` row (Editor notes: *owns the spec genre: mapping, document format, statement kinds, checks, `npm run spec`*; code `src/spec/`).
+Write `docs/meta/ageben-spec.md`: the mapping (with the accepted forms), document shape, statement kinds as `statementKind` in `src/interpret/kinds.ts` gives them (requirement and norm side by side; the note cites that table rather than restating it), the SHOULD convention as decided, vocabulary layers, the checks, and the `npm run spec` commands as T3 built them. It points to `interpreter.md`, `solver.md` and `realizer.md` rather than restating them. The brief carries the proposal's design (`ageben-spec.md#design`), its decisions (`ageben-spec.md#decisions`) and T3's report. Report the `AGENTS.md` row (Editor notes: *owns the spec genre: mapping, document format, statement kinds, checks, `npm run spec`*; code `src/spec/`).
 **May edit:** `docs/meta/ageben-spec.md`.
 
 **F1 Pilot refresh** (only when phase 3 ran a G or L unit).
@@ -94,11 +94,13 @@ After the last phase's gate, the orchestrator applies C1's `AGENTS.md` row and d
 - No new grammar outside a G unit. A sentence that needs a form the grammar lacks is logged with the
   sentence, the English, and the nearest workaround; then move on.
 - Code: TypeScript, Node >= 24, tests beside the source (*.test.ts), run with npm test -- FILE. Reuse
-  src/interpret/ (log, match, solve, probe), src/realize/meaning.ts (project) and src/round-trip/
-  (tripEntry). Never walk the parse tree in src/spec/; if a reading lacks a field the spec needs, stop and
+  src/interpret/ (log, match, solve, probe, and the shared answers: kinds.ts statementKind, evidence.ts
+  evidenceOf, solve-say.ts sayStands, equal.ts diffCanonical, standing.ts standingOf / commitment),
+  src/realize/meaning.ts (project) and src/round-trip/ (tripEntry). Never re-derive in src/spec/ what
+  one of these gives; import it. Never walk the parse tree in src/spec/; if a reading lacks a field the spec needs, stop and
   report: the fix is in the interpreter's classification table. Files: about 800 lines soft, 1500 ceiling.
 - A unit that touches src/parse/ or adds doc examples runs npm run round-trip -- --check before its report.
-- Never link to a file under docs/proposals/ or docs/plans/; name it in backticks.
+- Never link to a file under docs/backlog/ or docs/plans/; name it in backticks.
 - Read slices: grep -n '^#' (or npm run -s outline -- FILE) first, then the line ranges you need.
 - Edits that repeat go in a script file under tmp/scratch/, never inline.
 - Verify with npm run verify -- --changed --allow-generate; never run a full verify, build or npm test.

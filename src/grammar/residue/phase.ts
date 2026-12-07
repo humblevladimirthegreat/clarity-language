@@ -20,8 +20,32 @@ export const grammar = {
       // A short reply keeps a frame unless its word is `/th/` (read-reply.ts `carries`): ALREADY, STILL and NO LONGER
       // carry, NOT YET drops.
       inShortReply: "carried",
-      // No wrap and no composesWith: the solver has no row for the phase frame (`noRow overlay:phasal:h`), and the
-      // holder's and the seam's pairs over it are `noRow` in holder.ts.
+      // The members the solver's pair rows tell apart, by gloss (the first whose id is the gloss or its first part):
+      // *no longer* (`huvum`, `huvul` *never again*) and *paused* (`huvur`, gloss `no-longer.for-now`).
+      members: [
+        { id: "no-longer.for-now", anchor: "already-still-yet.md#stage-of-change" },
+        { id: "no-longer", anchor: "already-still-yet.md#stage-of-change" },
+      ],
+      // No wrap and no composesWith: the solver has no row for the phase frame (`noRow overlay:phasal:h`) but *no
+      // longer* over a say word (below), and the holder's and the seam's pairs over it are `noRow` in holder.ts.
+    },
+  ],
+  pairExceptions: [
+    {
+      // Row 6 (answer 2 of shared-interpretation): the say word repeated under *no longer* is data, the say term under
+      // `nolonger(..)`, which withdraws an earlier say with the same source, part, reach, answer and ending (`stops` in
+      // `SAY_RANK`). Say over phase has no row and withdraws nothing.
+      over: "phase.no-longer",
+      under: "say",
+      rules: [{ head: "holds(nolonger(S))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word)" },
+    },
+    {
+      // *Paused* (`huvur`) over a say word withdraws nothing: no row.
+      over: "phase.no-longer.for-now",
+      under: "say",
+      rules: "noRow",
+      cite: { anchor: "solver.md#holders-and-say-words", quote: "say over phase, and `huvur` (*paused*), withdraw nothing" },
     },
   ],
   constructions: [

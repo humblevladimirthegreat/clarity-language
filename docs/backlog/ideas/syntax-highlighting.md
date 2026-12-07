@@ -26,21 +26,22 @@ Rule for all of it: where the parser cannot resolve something, show nothing. A w
 
 ## Data source
 
-The parser already computes most of this.
+The interpreter's readings already carry all of it (`readParse` in [read.ts](../../../src/interpret/read.ts), types in [types.ts](../../../src/interpret/types.ts)). The highlighter reads readings only, never the parse tree or the resolve records, and where a reading states nothing it shows nothing.
 
-- `resolve.anaphors` ([resolve.ts](../../src/parse/resolve.ts)) lists each pronoun with its `kind` (`topic`, `pointer`, `role`, `tag`, `content`, `number`) and its `antecedent` word, absent when nothing matches. The resolver keeps topic state across sentences by the rules in pronouns.md (introduce and return set it; *next*, *by the way* and goodbye clear it; tags survive a topic change).
-- Each coordination in the tree has `parts: { items, join, … }` for noun, verb and adjective lists and bound `/b/` joins, so fence extents come from walking the tree. [ast-walk.ts](../../src/parse/ast-walk.ts) has a visitor for this.
-- Words carry `at`, their index in the input. Highlighting needs a mapping from word index to character range in the source text. Spans, multi-sentence input and any text the tokenizer reshapes are the cases to check.
+- **Fence extents** come from list terms (`kind: "list"`): each of a list term's `parts` holds its `members` and the `join` that closes them, so a fence runs from the first member's first word to that join word. A list nested in a member is a fence inside it. A reading's `stanceLists` hold the stance words a `/th/` join closes, and a clause join is a list term whose members are clause readings.
+- **Antecedents** come from links: an `anaphor` link carries the resolver's `bind` (`AnaphorBind`) with the pronoun's kind and its antecedent, absent when nothing matches; a `tag` link names the term the tag names.
+- **Topic stretches** come from the helper `src/interpret/topic-stretches.ts`, which the mind map adds (`mind-map-view.md`): it reads each sentence's `linker` link on its opening `/x/` word (introduce, return on `-r`, clear on *next* or *by the way*) and the topic-pronoun terms (`sort: "topic"`).
+- **Positions** come from each term's words: a term's `word` or `head`, a link's `words`, and a frame's `words` are `LexWord`s that carry `at`, their index in the input. Highlighting needs a mapping from word index to character range in the source text. Spans, multi-sentence input and any text the tokenizer reshapes are the cases to check.
 
-The CLI's nested JSON is not the right shape. The prototype should emit a flat list of `{ word index, text range, annotation }`.
+The reading CLI's nested output is not the right shape. The prototype should emit a flat list of `{ word index, text range, annotation }`.
 
 ## Which text is Ageben
 
-Examples on grammar pages are written as a blockquote: the Ageben line as an inline code span, then a morph-gloss line as plain text, then the English. Only a few fenced blocks exist. So eligibility comes from the build's own classification of code spans ([marking Ageben](../meta/grammar-docs.md#marking-ageben)), not from fence tags:
+Examples on grammar pages are written as a blockquote: the Ageben line as an inline code span, then a morph-gloss line as plain text, then the English. Only a few fenced blocks exist. So eligibility comes from the build's own classification of code spans ([marking Ageben](../../meta/grammar-docs.md#marking-ageben)), not from fence tags:
 
 | Class | Highlight |
 |-------|-----------|
-| sentence, phrase | yes, from a full parse |
+| sentence, phrase | yes, from a full parse and its readings |
 | word | no structure to show; at most nothing |
 | template, fragment | only if the build already parses it with sample context; otherwise leave plain |
 | English, unclassified | never |
@@ -49,7 +50,7 @@ Morph-gloss lines (`z-Azawan | v-walk`) are not Ageben and must never be tagged 
 
 ### Fence tags
 
-An audit found two fenced blocks tagged `ageben`, both in [say-people-places.md](../grammar/say-people-places.md) (the fence-glyph examples near *opaque spans*). Both are Ageben cites, not glosses, so the tag is correct there. No incorrectly tagged gloss exists today.
+An audit found two fenced blocks tagged `ageben`, both in [say-people-places.md](../../grammar/say-people-places.md) (the fence-glyph examples near *opaque spans*). Both are Ageben cites, not glosses, so the tag is correct there. No incorrectly tagged gloss exists today.
 
 Policy to keep:
 
@@ -66,10 +67,10 @@ Policy to keep:
 Build-time, not runtime. A markdown-it transform in the docs build:
 
 1. Take each code span the build classes as sentence or phrase, plus the surrounding sentences of the same example for topic and pronoun context.
-2. Run the parser, build the flat annotation list.
+2. Parse it, read the parse into readings (`readParse`), and build the flat annotation list from the readings.
 3. Emit spans with data attributes and CSS classes. Hover behaviour is a small script or pure CSS.
 
-This ships no parser to readers. [browser.ts](../../src/parse/browser.ts) suggests a client-side parser exists, but nothing here needs it.
+This ships no parser to readers. [browser.ts](../../../src/parse/browser.ts) suggests a client-side parser exists, but nothing here needs it.
 
 ## Design constraints
 
@@ -91,4 +92,4 @@ This ships no parser to readers. [browser.ts](../../src/parse/browser.ts) sugges
 1. Register the `ageben` language to silence the warning.
 2. Prototype: for a handful of doc examples, print the flat annotation list (fence extents, topic stretches, pronoun to antecedent) and check it by eye against the grammar pages.
 3. If the mapping holds, add the build-time transform and CSS.
-4. Fold the policy lines under *Fence tags* into [grammar-docs.md](../meta/grammar-docs.md) and drop this proposal.
+4. Fold the policy lines under *Fence tags* into [grammar-docs.md](../../meta/grammar-docs.md) and drop this proposal.

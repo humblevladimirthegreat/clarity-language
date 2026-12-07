@@ -128,6 +128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-ui 2026-12-06: not exercised, the run had no rows unit: its 9 units were code and docs units.
   - lint-line-index 2026-12-07: not exercised, its trigger did not happen: the run had no rows unit (1 unit, L1, a code change that first edited at call 3 of 11).
   - solve-clingo-questions-split 2026-12-07: not exercised, the run had 1 unit (V1, a move), no rows unit
+  - shared-interpretation 2026-12-07: not exercised, R1 (the run's one row unit, a solver row in a code unit) read engine code for 36 calls before its first edit and stopped at its cap, but its notes carried the conductor's probe output, so the trigger (a rows unit with no probe) was not met
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -265,6 +266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-ui 2026-12-06: not exercised, no Bash call of the 3 conductors ran to its timeout, and each conductor's process ended 0.3 to 0.4 s after its last call.
   - lint-line-index 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the start-of-phase `engine-diff --save --reuse`, took 104 s of a 600 s timeout), and the 1 conductor's process exited about 1 s after its last transcript line.
   - solve-clingo-questions-split 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the full verify, took 92 s), and the P1 conductor exited 0.4 s after its last call
+  - shared-interpretation 2026-12-07: not exercised, no Bash call of the 3 conductors ran to its timeout (the longest was P2's full verify, 112 s), and each process ended 0.3 s after its transcript's last entry
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -325,3 +327,27 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - blockers-on-main 2026-12-06: helped, both conductors listed the steps with `grep -no` in their first call (about 0.4k tokens of result with the outline, about 2.5k weighted of carry each, against about 25k each before), then read only the steps `conductor.md` names, by range, in one call; neither read `conducting.md` more widely later, except the *Consolidate* section when it reached that step.
   - runner-ui 2026-12-06: helped, all 3 conductors listed the steps with `grep -no` in their first call (about 1.5k characters of result with the outline, about 3k weighted of carry each), then read the steps `conductor.md` names by range once; none read `conducting.md` more widely later, except P3's 20 lines at the consolidation.
   - lint-line-index 2026-12-07: helped, the 1 conductor listed the steps with `grep -no` in its first call (1.8k characters of result with two outlines, about 3k weighted of carry, against about 25k before), read the steps `conductor.md` names by range in one call, and read `conducting.md` again only for 20 lines at the landing (call 33). That one range call printed 38k characters, over the inline limit, so its output was saved and took two more calls to read (calls 4 and 5, about 11k weighted): below the threshold, and not from the listing.
+
+### OPT-016 No second engine-diff save in a continuation
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `53d6e7e3`, `tips-from_shared-interpretation.md` #2
+- **Cause:** R1's second worker (P2 of `shared-interpretation.md`) ran `engine-diff --save --reuse` because its brief still said to; the conductor had committed the first worker's edits in the worktree, so `HEAD` was no longer the fork commit, the save ran 89 s and wrote a new record, `--diff` refused it, and the conductor copied the fork commit's record back
+- **Change:** `.claude/agents/conductor.md`
+- **Expected:** about 1.8 critical-path minutes per run with a continuation of a unit that runs `engine-diff`
+- **Watch:** continuation briefs and notes for units that run `engine-diff`: whether they tell the worker not to save, and whether any continuation worker runs `--save --reuse` or has `--diff` refuse its record
+- **Harm:** a continuation in a fresh worktree, or one whose record is missing, that runs `--diff` with no record and must save one late
+- **Status:** trial
+- **Runs:**
+
+### OPT-017 Check move targets and anchors where the plan states them
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `14d519f6`, `tips-from_shared-interpretation.md` #1
+- **Cause:** two first workers corrected facts their plan handed them, late and at 80k to 120k of context: R1 was told to move `sayRules` to a file that would close an import cycle (9 calls), and S1 found 8 of its 40 row anchors resolve to no page, one from K1's research table (8 calls); about 265k weighted tokens
+- **Change:** `.claude/agents/planner.md`: when a unit moves a declaration, the planner or its research unit runs `npm run -s deps` on the target first, and a research unit that reports a table of page anchors checks each one resolves before it reports
+- **Expected:** about 250k weighted tokens per run whose plan names a move target or an anchor table
+- **Watch:** units that spend 5 or more calls correcting a move target or an anchor their plan or a research table gave them
+- **Harm:** a planner or research unit that spends many calls checking targets and anchors that were fine
+- **Status:** deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it
+- **Runs:**

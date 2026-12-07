@@ -3,11 +3,12 @@ import { namedEnglish } from "../closed-roots.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading, Term } from "./types.js";
 import { wrapText, type Ctx, type Frames, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, str, termFrames } from "./translate-helpers.js";
+import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";
 import { thingKind } from "./translate-numeric.js";
+import { pairException, pairFrame } from "./translate-pairs.js";
 import { readingParts, type Translator } from "./translate.js";
-import { filledRules } from "./translate-rows.js";
+import { filledRules, fillRule } from "./translate-rows.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -54,6 +55,41 @@ export function sayData(tr: Translator, reading: Reading, frames: Frames, inner:
   tr.accounting.set(reading.id, { parts, used: tr.used });
   tr.wraps.set(reading.id, say);
   if (inner === frames.may) tr.notes.push({ reading: reading.id, frame: inner });
+  tr.readings.push(reading.id);
+  tr.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...out);
+}
+
+/**
+ * Row 6 (solver.md#holders-and-say-words): a phase word over a say word, by the phase rows' pair exceptions. *No longer*
+ * (`huvum`, `huvul`) writes the say term as data, `holds(nolonger(say(W, P, R, A, E, T))) :- on(Id).`, which withdraws
+ * an earlier say (`stops` in `SAY_RANK`). Any other phase word over a say word, a say word over the phase word, and a
+ * phase word beside any other frame have no row.
+ */
+export function sayNoLonger(tr: Translator, reading: Reading, phase: Frame): void {
+  const bad = { construction: phase.construction, key: phase.key, reason: "noRow" };
+  const frames = tr.readingFrames(reading, new Set([phase]));
+  const others = Object.entries(frames).filter(([k, v]) => k !== "say" && (Array.isArray(v) ? v.length : v));
+  if (!frames.say || others.length || reading.stanceLists?.length || reading.links.some((l) => l.kind === "carriedFrame")) return tr.leave(reading, bad);
+  if (!over(reading, phase, frames.say)) return tr.leave(reading, bad);
+  const rules = pairException(pairFrame(frames, phase), pairFrame(frames, frames.say))?.rules;
+  if (!Array.isArray(rules)) return tr.leave(reading, bad);
+  if (claimTerms(reading.claim).some((t) => t.kind === "list" || termFrames(t).length)) return tr.leave(reading, bad);
+  const out: string[] = [];
+  const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: false, out };
+  for (const f of reading.frames) if (f.key === "slot:newMember" && f.hosted?.kind === "thing") tr.newMembers.add(f.hosted);
+  const say = sayWrap(tr, reading, frames.say, ctx, true);
+  if ("reason" in say) return tr.leave(reading, say);
+  const term = wrapText(say, tr.claim(reading.claim, ctx));
+  for (const rule of rules) {
+    const r = fillRule(rule, { values: { S: term } });
+    tr.rule(ctx, r.head, r.body, r.kind);
+  }
+  tr.use(phase);
+  for (const v of tr.visited) tr.use(...v.frames.filter((f) => f.key === "slot:newMember"));
+  const parts = tr.visited.flatMap((v) => readingParts(v, v === reading));
+  const unused = parts.filter((p) => !tr.used.has(p.of));
+  if (unused.length) return tr.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
+  tr.accounting.set(reading.id, { parts, used: tr.used });
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...out);
 }
