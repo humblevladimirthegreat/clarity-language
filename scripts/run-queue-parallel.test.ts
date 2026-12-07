@@ -381,6 +381,44 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.story("three").held, undefined, "the hold is cleared");
   });
 
+  it("frees a held story's slot for the next story, and takes the held one up again once the story it waits for merges", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    const paths: Record<string, string[]> = { one: ["scripts/shared.ts"], two: ["scripts/shared.ts"], three: ["scripts/c.ts"] };
+    w.planHook = (launch) => ({ plan: planEditing(1, paths[launch.id]!) });
+    const releaseOne = w.gate("one", "P1");
+    const releaseThree = w.gate("three", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("three:P1"));
+    assert.deepEqual(w.story("two").held, { by: "one", paths: ["scripts/shared.ts"], why: "footprint", at: "2026-12-05" });
+    assert.equal(w.story("two").status, "planned");
+    assert.ok(w.lines.includes("run-queue: [two] two waits off its slot for one to merge, then goes on with the plan budget check; the slot is free for another story"), w.lines.join("\n"));
+    assert.ok(!w.started.includes("two:P1"), "two waits while one runs");
+    releaseOne();
+    await until(() => w.started.includes("two:P1"));
+    assert.equal(w.story("two").held, undefined, "the hold is cleared");
+    assert.ok(!w.phases.includes("three:P1"), "two comes back while three's phase still runs");
+    releaseThree();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.equal(w.merges[0], "one");
+    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
+  });
+
+  it("holds a story taken up after a held one for it when their plans overlap, so the held one keeps its turn", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    const paths: Record<string, string[]> = { one: ["scripts/a.ts"], two: ["scripts/a.ts", "scripts/b.ts"], three: ["scripts/b.ts"] };
+    w.planHook = (launch) => ({ plan: planEditing(1, paths[launch.id]!) });
+    const releaseOne = w.gate("one", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.story("three").held !== undefined);
+    assert.equal(w.story("two").held?.by, "one");
+    assert.deepEqual(w.story("three").held, { by: "two", paths: ["scripts/b.ts"], why: "footprint", at: "2026-12-05" });
+    assert.ok(w.agents.some((a) => a.id === "three" && a.role === "planner" && a.prompt.includes("`scripts/b.ts`")), "three's planner sees the held plan's footprint");
+    assert.deepEqual(w.started, ["one:P1"]);
+    releaseOne();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "two", "three"]);
+  });
+
   it("pauses the later story at its next phase when both run branches change one file, until the other merges", async () => {
     const w = parallelWorld(["one", "two"]);
     w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);

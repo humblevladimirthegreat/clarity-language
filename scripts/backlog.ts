@@ -45,6 +45,7 @@ import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, standingOf, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
+import { waitingStories } from "./lib/run-queue-slots.ts";
 import { inCloud } from "./lib/run-story-record.ts";
 
 export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
@@ -206,8 +207,13 @@ function underWayAt(backlog: Backlog): Story[] {
  */
 function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
   const out: string[] = [];
-  const busy = underWayAt(backlog);
-  let taken = busy;
+  const under = underWayAt(backlog);
+  // A held story that waits for another to merge takes no slot; it still counts as under way.
+  const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
+  const waiting = waitingStories(backlog, new Set(lock), (s) => readStoryState(backlog.root, s.id));
+  const busy = under.filter((s) => !waiting.has(s.id));
+  const heldOff = under.filter((s) => waiting.has(s.id));
+  let taken = under;
   if (args.slots) {
     let parallel: number = args.parallel ?? 1;
     let source = "--parallel";
@@ -221,15 +227,16 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
       }
     }
     out.push(`parallel ${parallel} (${source})`);
-    const slots = fillSlots(backlog, parallel, busy);
+    const slots = fillSlots(backlog, parallel, busy, heldOff);
     slots.forEach((slot, i) => {
       const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${pickText(slot)} under way` : `${pickText(slot)} next`;
       out.push(`slot ${i + 1}: ${what}`);
       if (args.explain) out.push(...explainLines(slot));
     });
-    taken = slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : []));
+    for (const story of heldOff) out.push(`off slot: ${pickText({ kind: "under-way", story })} held for ${waiting.get(story.id)}`);
+    taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...heldOff];
     if (slots.some((s) => s.kind === "refill")) return out;
-  } else for (const story of busy) out.push(`under way: ${pickText({ kind: "under-way", story })}`);
+  } else for (const story of under) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
   const ahead = queueAhead(backlog, args.count, taken);
   if (args.slots && ahead.length) out.push("then:");

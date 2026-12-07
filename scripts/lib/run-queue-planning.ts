@@ -100,10 +100,12 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
   await accept(tr, story, cwd, result);
 }
 
-/** The stories in slots that started before `story`'s, in the order they started: the plans this one keeps off. */
+/**
+ * The stories under way, in a slot or held off one, first taken up before `story`, in that order: the plans this one
+ * keeps off (`QueueRun.earlier`).
+ */
 function earlierSlots(tr: QueueRun, story: StoryRun): StoryRun[] {
-  const i = tr.busy.findIndex((s) => s.story.id === story.id);
-  return tr.busy.slice(0, Math.max(0, i)).map((s) => s.story).filter((s) => s.id !== story.id);
+  return tr.earlier(story);
 }
 
 /** The footprint of story `id`'s plan in its run worktree; empty while its plan is not written. */
@@ -156,28 +158,24 @@ export function hold(tr: QueueRun, story: StoryRun, by: string, paths: string[],
 }
 
 /**
- * A held story's wait (`runner-parallel-slots.md#3-the-footprint-check`): while story `by` is under way in a slot,
- * until that slot ends (a merge, or a stop, after which the next check ends this slot too); at once when `by` is not
- * in a slot (done, or not taken up in this process). When the hold lifts, the plan is checked again against the
- * stories still under way in earlier slots, and held for the first that overlaps it, until none does. Clears the hold
- * and returns true when there was one.
+ * A held story's wait (`queues.md#footprints`): while story `by` is under way (`QueueRun.waitsFor`), the story gives
+ * up its slot (`QueueRun.yieldSlot`), and the runner takes it up again once `by` merges; at once when `by` is not under
+ * way (done, or parked). When the hold lifts, the plan is checked again against the stories still under way and taken
+ * up earlier, and held for the first that overlaps it, until none does. Clears the hold and returns true when there
+ * was one.
  */
 export async function awaitHold(tr: QueueRun, story: StoryRun, next: string): Promise<boolean> {
   if (!story.held) return false;
   // Stories taken up together on --resume start in one synchronous `fill`: by the next turn, `by` is in its slot.
   await Promise.resolve();
-  // The stories already waited for: a slot that just ended stays in `busy` until the run loop takes it out.
+  // The stories whose hold has lifted: a slot that just ended stays in `busy` until the run loop takes it out.
   const passed = new Set<string>();
   for (let held: StoryRun["held"] = story.held; held; held = story.held) {
     const by = held.by;
+    // Holds point only to stories taken up earlier, so two stories held for each other were taken up together (both
+    // on --resume) and would wait forever: the one that gets here goes on.
+    if (!passed.has(by) && tr.waitsFor(story, by)) await tr.yieldSlot(story, by, next);
     passed.add(by);
-    const slot = tr.busy.find((s) => s.story.id === by);
-    // Holds point only to stories that started earlier, so two stories held for each other started together (both
-    // taken up on --resume) and would wait forever: the one that gets here goes on.
-    if (slot && slot.story.held?.by !== story.id) {
-      tr.deps.log(`run-queue: ${story.id} waits for ${by} to merge before ${next}`);
-      await slot.done;
-    }
     await tr.checkStop(story, next);
     delete story.held;
     tr.save(story);

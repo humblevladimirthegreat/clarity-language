@@ -44,6 +44,8 @@ type RunnerStatus = {
   pid: number | null;
   started: string | null;
   stories: RunnerSlot[];
+  /** Each held story that waits off a slot for another to merge. */
+  held: RunnerSlot[];
   settings: Record<string, unknown> | null;
   settingsError: string | null;
   merged: string[];
@@ -312,7 +314,8 @@ function slotPhase(slot: RunnerSlot): Child[] {
 
 /**
  * One card per slot while the runner runs: the slot's story, what it is doing, its epic, phase, stop and hold; a slot
- * that `parallel` allows and no story fills shows as free.
+ * that `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
+ * labelled `off slot`.
  */
 function slotCards(status: RunnerStatus): HTMLElement {
   const box = el("div", "slots");
@@ -325,19 +328,25 @@ function slotCards(status: RunnerStatus): HTMLElement {
       box.append(el("div", "slot free", el("div", "slot-head", label, el("span", "muted", "free"))));
       continue;
     }
-    const [step, tone] = slotStep(slot);
-    const rows: [string, Child | Child[]][] = [
-      ["epic", slot.epic ?? el("span", "muted", "lone story")],
-      ["status", slot.status ?? el("span", "muted", "unreadable")],
-      ["phase", slotPhase(slot)],
-    ];
-    if (slot.stop) rows.push(["stop", el("span", "warn", stopText(slot.stop))]);
-    if (slot.held) rows.push(["held", el("span", "warn", `for ${slot.held.by}: ${slot.held.paths.join(", ")}`)]);
-    const card = el("div", `slot${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
-    card.append(el("div", "slot-head", label, storyIdCell(slot.id), badge(step, tone)), fields(rows));
-    box.append(card);
+    box.append(storyCard(slot, label));
   }
+  for (const held of status.held ?? []) box.append(storyCard(held, el("span", "slot-label", "off slot")));
   return box;
+}
+
+/** A card for a story under way: `label`, its id and what it is doing, then its epic, status, phase, stop and hold. */
+function storyCard(slot: RunnerSlot, label: HTMLElement): HTMLElement {
+  const [step, tone] = slotStep(slot);
+  const rows: [string, Child | Child[]][] = [
+    ["epic", slot.epic ?? el("span", "muted", "lone story")],
+    ["status", slot.status ?? el("span", "muted", "unreadable")],
+    ["phase", slotPhase(slot)],
+  ];
+  if (slot.stop) rows.push(["stop", el("span", "warn", stopText(slot.stop))]);
+  if (slot.held) rows.push(["held", el("span", "warn", `for ${slot.held.by}: ${slot.held.paths.join(", ")}`)]);
+  const card = el("div", `slot${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
+  card.append(el("div", "slot-head", label, storyIdCell(slot.id), badge(step, tone)), fields(rows));
+  return card;
 }
 
 /** The stories under way, one per slot, or none when the runner is not running. */

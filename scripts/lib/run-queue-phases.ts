@@ -110,27 +110,26 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
 }
 
 /**
- * The drift check (`runner-parallel-slots.md#4-the-drift-check`), after a phase while another slot is busy: the
- * files this story's run branch changed since `main`, compared as footprints are with each other busy slot's. A new
- * overlap holds the story of the pair whose slot started later, which pauses at its next phase boundary
+ * The drift check (`queues.md#drift`), after a phase while another story is under way, in a slot or held off one:
+ * the files this story's run branch changed since `main`, compared as footprints are with each other story's. A new
+ * overlap holds the story of the pair first taken up later, which gives up its slot at its next phase boundary
  * (`awaitHold`) until the other merges. A story already held for a third one stays held for it: its next phase, once
  * that one merges, runs the check again.
  */
 function driftCheck(tr: QueueRun, story: StoryRun): void {
-  const mine = tr.busy.find((s) => s.story.id === story.id);
-  if (!mine) return;
+  const slot = tr.busy.find((s) => s.story.id === story.id);
+  if (!slot) return;
   const changed = (id: string): string[] => {
     const r = tr.deps.git(tr.deps.root, "diff", "--name-only", `main...run/${id}`);
     return r.ok ? r.out.split("\n").map((f) => f.trim()).filter(Boolean) : [];
   };
+  const mine = { story, seq: slot.seq };
   let own: string[] | null = null;
-  for (const other of tr.busy) {
-    if (other === mine) continue;
+  for (const other of tr.underWay()) {
+    if (other.story.id === story.id) continue;
     own ??= changed(story.id);
     const paths = overlapPaths(own, changed(other.story.id));
-    // Slots started at the same moment count in their order in `busy`, the order they started.
-    const gap = other.started.getTime() - mine.started.getTime() || tr.busy.indexOf(other) - tr.busy.indexOf(mine);
-    const [first, later] = gap < 0 ? [other, mine] : [mine, other];
+    const [first, later] = other.seq < mine.seq ? [other, mine] : [mine, other];
     const held = later.story.held;
     if (held && held.by !== first.story.id) continue;
     const known = held ? held.paths : [];

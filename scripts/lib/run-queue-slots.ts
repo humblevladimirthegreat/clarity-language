@@ -2,7 +2,7 @@
 // others are under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list); and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
-import { type Backlog, type Story, unblocks } from "./backlog.ts";
+import { type Backlog, type Story, type StoryState, unblocks } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { covers } from "./plan-check.ts";
@@ -126,6 +126,38 @@ export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly
   if (candidate.kind === REFILL_KIND) return "a refill";
   const refill = underWay.find((s) => s.kind === REFILL_KIND);
   return refill ? `refill ${refill.id} under way` : null;
+}
+
+// ── Held stories ──
+
+/**
+ * Whether story `by`, which `holder` is held for, keeps `holder` waiting while `by` is not in a slot: it is open, past
+ * `todo` or stopped, and not parked, so the runner carries it on before `holder` (`queues.md#footprints`). A story held
+ * for `holder` in turn does not: two stories held for each other (taken up together on `--resume`) would wait forever.
+ */
+export function underWayOutside(by: Story | undefined, state: StoryState, holder: string): boolean {
+  if (!by || by.status === "done" || state.stop?.parked) return false;
+  if (by.status === "todo" && !state.stop) return false;
+  return state.held?.by !== holder;
+}
+
+/**
+ * The held stories that wait, each mapped to the story it waits for: an open story not in a slot (`inSlot`), with no
+ * stop, whose state holds `held` for a story in a slot or one `underWayOutside` says is under way. A held story that
+ * waits takes no slot, and the runner takes it up again once the story it is held for merges.
+ */
+export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, stateOf: (s: Story) => StoryState): Map<string, string> {
+  const open = new Map(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
+  const out = new Map<string, string>();
+  for (const s of open.values()) {
+    if (inSlot.has(s.id)) continue;
+    const state = stateOf(s);
+    const by = state.held?.by;
+    if (!by || state.stop || by === s.id) continue;
+    const other = open.get(by);
+    if (inSlot.has(by) ? other !== undefined && stateOf(other).held?.by !== s.id : underWayOutside(other, other ? stateOf(other) : {}, s.id)) out.set(s.id, by);
+  }
+  return out;
 }
 
 /**

@@ -42,10 +42,11 @@ export function underWay(backlog: Backlog, lockStories: readonly string[], state
  * What each of the runner's `parallel` slots holds or would start now, as the runner fills them: the stories `busy`
  * first, one slot each (all of them, even past `parallel`), then for each free slot `next`'s pick with the slot
  * checks against every story in a slot (`slotBlock`), no refill while one is busy, and no story beside a refill.
+ * Each held story that waits off a slot (`heldOff`) takes no slot, but counts for the slot checks as one in a slot does.
  */
-export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Story[]): SlotPick[] {
+export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Story[], heldOff: readonly Story[] = []): SlotPick[] {
   const slots: SlotPick[] = busy.map((story) => ({ kind: "under-way", story }));
-  const held: Story[] = [...busy];
+  const held: Story[] = [...busy, ...heldOff];
   while (slots.length < parallel) {
     if (slots.some((s) => s.kind === "refill")) {
       slots.push({ kind: "none", result: null, reason: "no story starts beside a refill" });

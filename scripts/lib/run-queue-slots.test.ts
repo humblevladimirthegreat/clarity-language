@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { type Backlog, loadBacklog, type Story, writeStory } from "./backlog.ts";
+import { type Backlog, loadBacklog, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { footprint, globMatch, HUB_PATHS, Mutex, overlapPaths, slotBlock, touchesHub, workersLine } from "./run-queue-slots.ts";
+import { footprint, globMatch, HUB_PATHS, Mutex, overlapPaths, slotBlock, touchesHub, waitingStories, workersLine } from "./run-queue-slots.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -171,5 +171,31 @@ describe("run-queue-slots", () => {
       /sync/,
     );
     assert.equal(await lock.run(() => 1), 1);
+  });
+
+  it("waitingStories: a held story waits while the story it is held for is in a slot or under way off one", () => {
+    const backlog = checkout([
+      lone("one", { status: "running" }),
+      lone("two", { status: "planned" }),
+      lone("three", { status: "planned" }),
+      lone("four", { status: "planned" }),
+      lone("five", { status: "planned" }),
+      lone("parked", { status: "running" }),
+      lone("six", { status: "planned" }),
+    ]);
+    const held = (by: string): StoryState => ({ held: { by, paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } });
+    const states: Record<string, StoryState> = {
+      two: held("one"),
+      three: held("two"),
+      four: held("gone"),
+      five: { ...held("one"), stop: { reason: "x", at: "2026-12-07T00:00:00Z" } },
+      parked: { stop: { reason: "a decision", at: "2026-12-07T00:00:00Z", parked: true } },
+      six: held("parked"),
+    };
+    const waiting = waitingStories(backlog, new Set(["one"]), (s) => states[s.id] ?? {});
+    assert.deepEqual([...waiting].sort(), [["three", "two"], ["two", "one"]], "a missing, stopped or parked story keeps none waiting, nor does a stop of its own");
+    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})].sort(), [["three", "two"], ["two", "one"]], "one under way off a slot still keeps two waiting");
+    const mutual: Record<string, StoryState> = { ...states, one: held("two") };
+    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => mutual[s.id] ?? {})], [["three", "two"]], "two stories held for each other do not wait");
   });
 });
