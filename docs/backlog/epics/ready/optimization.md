@@ -1,6 +1,6 @@
 # Optimization
 
-**Status:** READY, 2026-12-05.
+**Status:** READY, 2026-12-05. Story `lint-line-index.md`: plan `lint-line-index.md` landed 2026-12-06 (`lineIndex` in `src/retie/tokens.ts`, used by `lintPage` and the morph-gloss lint; output unchanged).
 **Standing:** stories 5, back-off 7
 **Priority:** 0.75
 **Related:** [optimizations.md](../../../meta/procedures/optimizations.md), [optimization-ledger.md](../../../meta/optimization-ledger.md), [code layout](../../../meta/code-layout.md), [backlog.md](../../../meta/procedures/backlog.md)
