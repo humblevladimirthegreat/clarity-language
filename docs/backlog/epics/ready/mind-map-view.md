@@ -6,7 +6,7 @@
 
 **Related:** [Inspect](/inspect) and its viewer [`GlossViewer.vue`](../../../grammar/.vitepress/components/GlossViewer.vue); the interpreter's reader (`src/interpret/`, its types in [`types.ts`](../../../../src/interpret/types.ts) and its table in `docs/meta/interpreter.md`); parse tree types [`src/parse/types.ts`](../../../../src/parse/types.ts) and [`resolve.ts`](../../../../src/parse/resolve.ts), which the readings point back into; `InspectResult.parsed` in [`src/parse/inspect.ts`](../../../../src/parse/inspect.ts); grammar pages [topic](/topic), [pronouns](/pronouns), [joins](/joins), [list structure](/list-structure), [verb and stance joins](/verb-and-stance-joins), [dependents](/dependents), [causation](/causation), [knowing](/knowing), [residue and former](/residue-and-former), [questions](/questions), [feelings](/feelings).
 
-**Depends on:** `ageben-interpreter.md` (the reader; its classification table is in `docs/meta/interpreter.md`), landed. **Order:** Inspect already shows reader notes (`src/interpret/inspect-notes.ts`): the map reads `InspectResult.parsed`, the parse `inspectText` already made, so the page parses once. Shares topic-stretch detection with `syntax-highlighting.md`; whichever lands second reuses the first one's helper. Topic emoji follow `speed-reading-view.md` if it has landed.
+**Depends on:** `ageben-interpreter.md` (the reader; its classification table is in `docs/meta/interpreter.md`), landed. **Order:** Inspect already shows reader notes (`src/interpret/inspect-notes.ts`): the map reads `InspectResult.parsed`, the parse `inspectText` already made, so the page parses once. Topic stretches come from a helper of their own under `src/interpret/` ([topic stretches](#topic-stretches)), which `syntax-highlighting.md` reuses. Topic emoji follow `speed-reading-view.md` if it has landed.
 
 **Design authority:** *none*. Tooling only: no form or reading changes, and the parser's accept/reject behavior does not change.
 
@@ -38,7 +38,7 @@ A mind map shows it, but a full map of even five sentences is too big to read. A
 
 | Layer | Holds | Shown by default |
 |-------|-------|------------------|
-| Root | The passage's topic, or *passage* when there is none or there are several topic stretches | yes |
+| Root | The passage's topic, or *passage* when there is none or there are several [topic stretches](#topic-stretches) | yes |
 | 1 | One node per top-level reading (a main clause), labelled by its claim's verb or predicate. With several topic stretches, one node per stretch, its clauses below | yes |
 | 2 | The claim's roles, each link labelled by role letter | yes |
 | 3+ | Details, the nested readings in a frame's or detail's `content` (dependents, hinge clauses, islands, quotes, asides), a term's own details (adjectives, relations), compound parts | folded |
@@ -50,13 +50,17 @@ A mind map shows it, but a full map of even five sentences is too big to read. A
 - **Depth control.** Two layers below the root by default. A control sets one to three; the choice is kept per viewer in `localStorage` (wrapped in try/catch, falling back to two).
 - **Unparsed sentences** become one grey leaf holding the raw text, marked *doesn't parse*. The rest of the passage still maps.
 
+#### Topic stretches
+
+A topic stretch is the run of sentences one topic governs ([topic](/topic#topic)). The map reads it from the readings' own fields and walks no tree for it: each sentence's `linker` link (`unit:linker`) on the `/x/` word that opens it says whether that sentence introduces a topic (the word's `root`), returns to one (on `-r`, the `label` of the word it resumes), or clears it (`xevewom`, `xavedam`, by their `gloss`); a topic pronoun is a `pronoun` term with `sort: "topic"`, whose antecedent is the `bind` on its `anaphor` link. Every other sentence keeps the topic before it. One helper in `src/interpret/topic-stretches.ts` turns a passage's readings into its stretches, so the map and `syntax-highlighting.md` share it; the map draws a topic node per stretch, and *passage* where there is none.
+
 ### Lift and fold
 
 The interpreter's reader has already sorted every construction into a class, in the table that `docs/meta/interpreter.md` owns. The map draws each class one way and classifies nothing itself:
 
 | Reader class | Meaning | On the map |
 |--------------|---------|------------|
-| **frame** (*lift*) | Changes what the node claims: truth, force, or whose claim it is | A badge on the node it modifies, always visible. The badge names the frame's family and values (`if`, `although`, `reported`, `holder's belief`, `not`, `open list`); the frame's `content` may still fold as a child |
+| **frame** (*lift*) | Changes what the node claims: truth, force, or whose claim it is | A badge on the node it modifies, always visible. The badge text is the frame's `frameLabel` (`src/interpret/labels.ts`), from its family and values (`if`, `although`, `reported`, `not`, `open list`); the frame's `content` may still fold as a child |
 | **detail** (*fold*) | Narrows but does not change the claim (place, time, manner, degree, an extra argument, an aside) | A child node, folded below layer 2 |
 | **label** | Part of the node's own wording (the verb, a noun head, the ending that makes it a name) | Merged into the node's label |
 | **link** | Points at another reading | A cross-link marker ([tree, not graph](#tree-not-graph)) |
@@ -67,7 +71,7 @@ Rule of thumb: **lift the kind, fold the content.** A main clause with an *altho
 
 **An `unknown` frame is drawn as a badge, never folded.** The reader makes one for any construction with no table row. Showing too much clutters the map; hiding a stance misstates it.
 
-The map needs one thing the reader's table does not hold: the badge text for each frame family and value. That wording lives in `src/mind-map/badges.ts` and is described in `docs/meta/mind-map.md`.
+The badge text is not the map's own: `frameLabel` gives every frame its short English name, a family's name when its values give none, so an `unknown` frame and a new family get a badge with no change here. The map holds no wording table.
 
 ### Tree, not graph
 
@@ -110,7 +114,7 @@ Checked 2026-11-11: `d3-hierarchy` 3.1.3 is a repackaging of 3.1.2. Its bundled 
 
 ### Data flow
 
-`inspectText` already parses and resolves the passage in the browser and returns the parse as `InspectResult.parsed`. A new pure module `src/mind-map/` turns it into a `MapNode` tree: `mindMap(parsed)` in `src/mind-map/map.ts` runs the reader (`readParse` in `src/interpret/read.ts`), builds the tree from the readings (`build.ts`), works out the link layer from the readings' `links` (`links.ts`), and places the link layer on the tree. It holds the badge wording and the layer rules, and no grammar table. The Vue components only lay out and draw the tree; they have no grammar logic.
+`inspectText` already parses and resolves the passage in the browser and returns the parse as `InspectResult.parsed`. A new pure module `src/mind-map/` turns it into a `MapNode` tree: `mindMap(parsed)` in `src/mind-map/map.ts` runs the reader (`readParse` in `src/interpret/read.ts`), builds the tree from the readings (`build.ts`), works out the link layer from the readings' `links` (`links.ts`), and places the link layer on the tree. It holds the layer rules, and no grammar table or badge wording: badge text is `frameLabel`, and topic stretches come from `src/interpret/topic-stretches.ts`. The Vue components only lay out and draw the tree; they have no grammar logic.
 
 ## Open decisions
 

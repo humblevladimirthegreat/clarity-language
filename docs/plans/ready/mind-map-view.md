@@ -4,7 +4,7 @@
 
 **Epic:** `mind-map-view.md` (all of it).
 
-**Depends on:** `ageben-interpreter.md`, landed. **Order:** the proposal's (the topic-stretch helper of `syntax-highlighting.md` and the topic emoji of `speed-reading-view.md` are reused if those have landed when B1 runs).
+**Depends on:** `ageben-interpreter.md`, landed. **Order:** the proposal's (B1 builds the topic-stretch helper in `src/interpret/topic-stretches.ts`, which `syntax-highlighting.md` then reuses; the topic emoji of `speed-reading-view.md` are reused if it has landed when B1 runs).
 
 ## Implementation plan
 
@@ -12,10 +12,10 @@ The work runs through subagents in two phases, each one wave of units in their o
 
 ### Phases
 
-- **Phase 1, builder, layout and meta note.** Orchestrator [setup](#setup), committed before `unit-worktree add`; then the wave B1, B2, C1, M1; then the merge and registry steps; then the tail A1 (audit). Ownership: B1 holds `build.ts`, `badges.ts`, `map.ts`, `cli.ts` and `build.test.ts` under `src/mind-map/`; B2 holds `links.ts` and `links.test.ts`; C1 holds the three `MindMap*.vue` components and `GlossViewer.vue`; M1 holds `docs/meta/mind-map.md`. Setup holds every file two of them would share (`types.ts`, `package.json`, the lockfile, `scripts/mind-map.mjs`, the alias in `config.ts` and the VitePress `tsconfig.json`), so no file is shared. None needs another's output: B1 and B2 read only the readings and `types.ts`; C1 reads only `types.ts` and calls `mindMap` from the setup's stub `map.ts`, which B1 fills in; M1 writes from the proposal's Design section and the paths and CLI fixed here. A1 is the tail because it needs the merged builder. The phase ends here because A1's findings decide whether F1 runs, and may raise interpreter findings for the user. Budget: about 9 setup turns, 16 for the wave, 6 for merge, tail and gate, a little over the usual 20, accepted because the setup is what lets the three code units run at once.
-- **Phase 2, links, fixes, node card, access.** The wave B3, F1 (only when A1 reported builder failures), C2, C3; then the merge and registry steps; then the orchestrator's Inspect paragraph (INSPECT) and screen check; then the tail S1 (style gate); then the final gate, and the orchestrator lands the plan (below S1). Ownership: B3 holds `map.ts`, `cli.ts` and `map.test.ts`; F1 holds `build.ts`, `badges.ts` and `build.test.ts`; C2 holds `MindMapNode.vue`; C3 holds `MindMap.vue`, `MindMapOutline.vue` and `composables/useMapKeys.ts`. None needs another's output: B3 places the link layer through `BuiltMap`, whose shape F1's fixes keep; C2 and C3 meet only at the [component contract](#component-contract), which C1 implemented in phase 1.
+- **Phase 1, builder, layout and meta note.** Orchestrator [setup](#setup), committed before `unit-worktree add`; then the wave B1, B2, C1, M1; then the merge and registry steps; then the tail A1 (audit). Ownership: B1 holds `build.ts`, `map.ts`, `cli.ts` and `build.test.ts` under `src/mind-map/`, and `topic-stretches.ts` with its test under `src/interpret/`; B2 holds `links.ts` and `links.test.ts`; C1 holds the three `MindMap*.vue` components and `GlossViewer.vue`; M1 holds `docs/meta/mind-map.md`. Setup holds every file two of them would share (`types.ts`, `package.json`, the lockfile, `scripts/mind-map.mjs`, the alias in `config.ts` and the VitePress `tsconfig.json`), so no file is shared. None needs another's output: B1 and B2 read only the readings and `types.ts`; C1 reads only `types.ts` and calls `mindMap` from the setup's stub `map.ts`, which B1 fills in; M1 writes from the proposal's Design section and the paths and CLI fixed here. A1 is the tail because it needs the merged builder. The phase ends here because A1's findings decide whether F1 runs, and may raise interpreter findings for the user. Budget: about 9 setup turns, 16 for the wave, 6 for merge, tail and gate, a little over the usual 20, accepted because the setup is what lets the three code units run at once.
+- **Phase 2, links, fixes, node card, access.** The wave B3, F1 (only when A1 reported builder failures), C2, C3; then the merge and registry steps; then the orchestrator's Inspect paragraph (INSPECT) and screen check; then the tail S1 (style gate); then the final gate, and the orchestrator lands the plan (below S1). Ownership: B3 holds `map.ts`, `cli.ts` and `map.test.ts`; F1 holds `build.ts` and `build.test.ts`; C2 holds `MindMapNode.vue`; C3 holds `MindMap.vue`, `MindMapOutline.vue` and `composables/useMapKeys.ts`. None needs another's output: B3 places the link layer through `BuiltMap`, whose shape F1's fixes keep; C2 and C3 meet only at the [component contract](#component-contract), which C1 implemented in phase 1.
 
-No unit adds a file that names a grammar path, so `scripts/page-readers.ts` is on no list. No unit edits `say-*.md`, `english.md` or `src/english-helper/` (no recall gate), or `src/realize/` (no round-trip check).
+Only B1 adds a file that names a grammar path (`topic-stretches.ts`, which cites the topic page), so `scripts/page-readers.ts` is on B1's list alone. No unit edits `say-*.md`, `english.md` or `src/english-helper/` (no recall gate), or `src/realize/` (no round-trip check).
 
 ### Contracts
 
@@ -28,7 +28,7 @@ import type { LinkKind, ReadingId } from "../interpret/types.js";
 export type Badge = {
   /** The frame family, or "unknown" for a frame with no table row. */
   family: string;
-  /** The badge text, from badges.ts. */
+  /** The badge text: the frame's `frameLabel` (src/interpret/labels.ts), never a wording of the map's own. */
   text: string;
 };
 
@@ -39,7 +39,7 @@ export type Bracket = {
   to: number;
   /** The join word as written. */
   join: string;
-  /** closed or open, set or rank; distribute or collective once a shared item sits on it. */
+  /** `frameLabel` of each of the list term's frames (`open list`), the join's `series` from its `values`; distribute or collective once a shared item sits on it. */
   badges: string[];
   /** Items shared by the members (SHARED, an argument of joined verbs), drawn once on the bracket. */
   shared: MapNode[];
@@ -66,6 +66,7 @@ export type MapNode = {
   role?: string;
   /** Topic nodes only: the root's emoji seed. */
   emoji?: string;
+  /** One per frame on the node's reading or term, in its path order, each worded by `frameLabel`. */
   badges: Badge[];
   /** Index pairs into `badges` whose order is not settled (a reading's `unordered`). */
   unordered: [number, number][];
@@ -96,6 +97,7 @@ export type LinkLayer = {
   /** Cross-links, in text order of `from`. */
   links: { kind: LinkKind; from: Source; to: Source }[];
   /** Shared items: the join they sit on, the items, and `distribute` or `collective`. */
+  /** `badge` is the `SharedRecord`'s own `role`, as the reader states it. */
   shared: { join: object; items: Source[]; badge: string }[];
   /** *Respectively* pairs: the members that carry one marker. */
   pairs: { marker: number; members: Source[] }[];
@@ -126,8 +128,8 @@ Every brief's **Reserved** list holds the files the other units of its wave may 
 
 **B1 Tree builder** (phase 1).
 Agent `proposal-worker`, `model: opus`, effort `high`.
-Add `src/mind-map/build.ts`: `buildMap(readings: Reading[]): BuiltMap` per layers (`mind-map-view.md#layers`) and lift and fold (`mind-map-view.md#lift-and-fold`). The root (the topic, or *passage*); one layer-1 node per top-level reading (grouped under topic stretches when there are several); role nodes labelled by role letter at layer 2; deeper nodes folded; a level with one child merges into its parent; children in text order; `count` on every node; the *doesn't parse* leaf for an unparsed sentence. Frames become badges, with the wording per frame family and value in `src/mind-map/badges.ts`; an `unknown` frame is a badge; a reading's `unordered` pairs fill `unordered`. Details become folded children; labels merge into the node's wording; topic nodes get their root's emoji seed. A join term draws its members as siblings with a `Bracket` over them (join word; closed or open, set or rank), recorded in `bracketOf`; a shared item stays where the text puts it, since B3 moves it. Fill `nodeOf` for every reading id, term and head word drawn. Reuse `readingTree` from `src/interpret/match.ts` for nesting, and `syntax-highlighting.md`'s topic-stretch helper if that proposal has landed. Make `mindMap` in `map.ts` call `readParse` and `buildMap`. Add `src/mind-map/cli.ts` per the CLI in [contracts](#contracts) (see `src/interpret/cli.ts` for how a CLI gets the classify tables). Tests in `src/mind-map/build.test.ts` for each rule above. Fields read: `Reading.frames`, `unordered`, `claim`, and the `content` of frames and details, all in `src/interpret/types.ts` (checked 2026-12-02).
-**May edit:** `src/mind-map/build.ts`, `badges.ts`, `map.ts`, `cli.ts`, `build.test.ts`.
+Add `src/mind-map/build.ts`: `buildMap(readings: Reading[]): BuiltMap` per layers (`mind-map-view.md#layers`) and lift and fold (`mind-map-view.md#lift-and-fold`). The root (the topic, or *passage*); one layer-1 node per top-level reading (grouped under topic stretches when there are several); role nodes labelled by role letter at layer 2; deeper nodes folded; a level with one child merges into its parent; children in text order; `count` on every node; the *doesn't parse* leaf for an unparsed sentence. Frames become badges, each with its `frameLabel` (`src/interpret/labels.ts`) as its text, so the map keeps no wording table; an `unknown` frame is a badge; a reading's `unordered` pairs fill `unordered`. Details become folded children; labels merge into the node's wording; topic nodes get their root's emoji seed. A join term draws its members as siblings with a `Bracket` over them (join word; closed or open, set or rank), recorded in `bracketOf`; a shared item stays where the text puts it, since B3 moves it. Fill `nodeOf` for every reading id, term and head word drawn. Reuse `readingTree` from `src/interpret/match.ts` for nesting. Add the topic-stretch helper as a module of its own, `src/interpret/topic-stretches.ts`, per topic stretches (`mind-map-view.md#topic-stretches`): it takes a passage's readings and returns its stretches from each sentence's `linker` link (`unit:linker`: introduce, return on `-r`, clear) and its topic-pronoun terms (`sort: "topic"`), never from the parse tree or the resolve records, browser-safe, with tests in `src/interpret/topic-stretches.test.ts`; `syntax-highlighting.md` reuses it. Make `mindMap` in `map.ts` call `readParse` and `buildMap`. Add `src/mind-map/cli.ts` per the CLI in [contracts](#contracts) (see `src/interpret/cli.ts` for how a CLI gets the classify tables). Tests in `src/mind-map/build.test.ts` for each rule above. Fields read: `Reading.frames`, `unordered`, `claim`, `links` (`linker`, `anaphor`), terms' `sort`, and the `content` of frames and details, all in `src/interpret/types.ts` (checked 2026-12-02; links and `sort` 2026-12-07).
+**May edit:** `src/mind-map/build.ts`, `map.ts`, `cli.ts`, `build.test.ts`, `src/interpret/topic-stretches.ts`, `topic-stretches.test.ts`, `scripts/page-readers.ts`.
 
 **B2 Link layer** (phase 1).
 Agent `proposal-worker`, `model: opus`, effort `high`.
@@ -141,7 +143,7 @@ Write the three components per the [component contract](#component-contract) and
 
 **M1 Meta note** (phase 1).
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-Write `docs/meta/mind-map.md`: the drawing rules (layers, merge-single-child, text order, frames as badges and the rest by reader class, brackets, shared items, pair markers, cross-links, the unparsed leaf), what the map never does (classify, follow cross-links when building, merge nodes), the module's files and what each holds (per data flow (`mind-map-view.md#data-flow`) and [contracts](#contracts)), the component contract, and the `mind-map` CLI. It points to `docs/meta/interpreter.md` for the classes and names `src/mind-map/badges.ts` for the badge wording rather than copying it. Briefed with the proposal's design (`mind-map-view.md#design`) and this plan's [contracts](#contracts), copied into the brief. Report the `AGENTS.md` editor-notes row as exact text.
+Write `docs/meta/mind-map.md`: the drawing rules (layers, merge-single-child, text order, frames as badges and the rest by reader class, brackets, shared items, pair markers, cross-links, the unparsed leaf), what the map never does (classify, follow cross-links when building, merge nodes), the module's files and what each holds (per data flow (`mind-map-view.md#data-flow`) and [contracts](#contracts)), the component contract, and the `mind-map` CLI. It points to `docs/meta/interpreter.md` for the classes, and names `frameLabel` in `src/interpret/labels.ts` for the badge wording and `src/interpret/topic-stretches.ts` for topic stretches, rather than copying either. Briefed with the proposal's design (`mind-map-view.md#design`) and this plan's [contracts](#contracts), copied into the brief. Report the `AGENTS.md` editor-notes row as exact text.
 **May edit:** `docs/meta/mind-map.md`.
 
 **A1 Audit** (phase 1 tail, after the merge, in the main checkout).
@@ -159,7 +161,7 @@ In `map.ts`, place `linkLayer`'s output on `buildMap`'s tree through `nodeOf` an
 **F1 Builder fixes** (phase 2, only when A1 reported builder failures).
 Agent `proposal-worker` (fresh), `model: opus`, effort `high`.
 Fix the drawing failures A1 listed, briefed with the failing passages and their collapsed views. Keep `BuiltMap`'s shape: B3 works against it at the same time. Add each passage as a test that fails before the fix.
-**May edit:** `src/mind-map/build.ts`, `badges.ts`, `build.test.ts`.
+**May edit:** `src/mind-map/build.ts`, `build.test.ts`.
 
 **C2 Node card** (phase 2).
 Agent `proposal-worker`, `model: opus`, effort `medium`.
@@ -189,7 +191,7 @@ In this order, per [commits](../../meta/procedures/conducting.md#commits): `npm 
 ### Rule digest (pasted into every brief)
 
 > - This is tooling: never change a form, a reading, or what the parser accepts.
-> - The map is built from the interpreter's readings (`src/interpret/`; classes in `docs/meta/interpreter.md`), never from its own walk of the parse tree. A **frame** is a badge on the node it modifies, always visible; a **detail** is a child below layer 2; a **label** is part of the node's wording; a **link** is a cross-link marker. Lift the kind, fold the content. An `unknown` frame is a badge, never folded.
+> - The map is built from the interpreter's readings (`src/interpret/`; classes in `docs/meta/interpreter.md`), never from its own walk of the parse tree. A **frame** is a badge on the node it modifies, always visible, its text the frame's `frameLabel` (`src/interpret/labels.ts`), never a wording of the map's own; a **detail** is a child below layer 2; a **label** is part of the node's wording; a **link** is a cross-link marker. Lift the kind, fold the content. An `unknown` frame is a badge, never folded.
 > - Do not classify here. If a reading puts a construction in the wrong class, or lacks what the map needs, stop and report it under **reader findings**; the fix is a row in the interpreter's table. See readings with `npm run -s reading -- '<text>'`; use `node scripts/parse.mjs --llm-prompt` only when the readings leave a sentence's meaning in doubt.
 > - Layers: root, then main clauses, then roles; deeper folds. A single child merges into its parent. Joins are brackets, not layers. Children keep text order.
 > - The map is always a tree built from the reading nesting. Every other link (pronouns, answers, stand-ins) is a cross-link marker; shared items sit once on their bracket; *respectively* pairs get matching markers. Nodes never merge and never get a second parent. Where a reading states nothing, the map shows nothing.
