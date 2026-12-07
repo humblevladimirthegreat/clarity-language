@@ -1,22 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables, createClassifyTablesFromRows } from "./classify.js";
-import { parse } from "./index.js";
+import { createClassifyTablesFromRows } from "./classify.js";
+import { loadDefaultTables, parse } from "./index.js";
 import { parseWord } from "./word.js";
 import { classifyHits } from "./classify.js";
 import { collectAmbiguity, morphConflictMemo } from "./ambiguity.js";
 import type { AmbiguityConflict } from "./types.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 describe("checkAmbiguity", () => {
   it("is off by default (no ambiguity field)", () => {

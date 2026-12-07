@@ -1,21 +1,15 @@
 /** Solver tests: a short reply's carried person terms keep the people of their own turn (fill-ask-jobs.md#short-replies). */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
 import { buildLog } from "./log.js";
 import { clashes, type SolveOptions } from "./solve.js";
+import { loadDefaultTables } from "../parse/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rootDir = join(here, "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const base: SolveOptions = { lexicon: tables };
 const turns = (...pairs: [string, string][]) => buildLog(pairs.map(([speaker, text], at) => ({ speaker, at, text })), tables);
 const clashSets = async (l: ReturnType<typeof turns>) => (await clashes(l, base)).clashes.map((c) => c.readings);

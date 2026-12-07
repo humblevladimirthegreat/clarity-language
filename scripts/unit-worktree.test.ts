@@ -1,8 +1,10 @@
-// Runs unit-worktree against a throwaway repository made with `git init` in the OS temp
-// directory, never against this repo's own worktrees.
+// Runs unit-worktree against a throwaway repository in the OS temp directory, never against this
+// repo's own worktrees: each test gets a fresh copy of one fixture made with `git init` (makeRepo).
+// The CLI tests call main() in-process, except the ones that run the script itself through tsx.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  cpSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -17,8 +19,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
 import { fileURLToPath } from "node:url";
+import { format } from "node:util";
 
 import { unitOwner } from "./lib/heavy-lock.mjs";
 import {
@@ -29,6 +32,7 @@ import {
   engineDiffWarning,
   generatorCommand,
   listUnits,
+  main,
   mergeUnits,
   parseArgs,
   pendingCommits,
@@ -40,7 +44,8 @@ import {
 } from "./unit-worktree.ts";
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
-const TSX = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules", ".bin", "tsx");
+/** tsx's loader, so a script run is one node process rather than the tsx CLI's two. */
+const TSX_LOADER = import.meta.resolve("tsx");
 
 let repo = "";
 
@@ -68,21 +73,36 @@ function commit(cwd: string, file: string, text: string, message = `edit ${file}
   git(cwd, "commit", "--quiet", "-m", message);
 }
 
+let fixture = "";
+
+/** The repository each test starts from, made once on first use; makeRepo copies it, which costs far less than its git calls. */
+function makeFixture(): string {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-fixture-")));
+  git(dir, "init", "--quiet", "-b", "main");
+  git(dir, "config", "user.name", "test");
+  git(dir, "config", "user.email", "test@example.com");
+  git(dir, "config", "commit.gpgsign", "false");
+  commit(dir, ".gitignore", "node_modules\n.venv\ntmp/\n");
+  commit(dir, "a.txt", "one\n");
+  mkdirSync(join(dir, "node_modules", "pkg"), { recursive: true });
+  write(join(dir, "tmp", "cache", "eslint"), "cache");
+  write(join(dir, "tmp", "state", "verify-baseline.json"), "{}");
+  write(join(dir, "tmp", "state", "full-runs.jsonl"), "");
+  write(join(dir, "tmp", "state", "full-runs", "x.json"), "{}");
+  return dir;
+}
+
+after(() => {
+  if (fixture) rmSync(fixture, { recursive: true, force: true });
+});
+
 // Registered inside each describe that needs the repo, never at the top level: `npm test` runs a shard's
 // files in one process (--test-isolation=none), where a top-level hook runs around every test of every file.
+// The copy is a repository of its own: the fixture has no worktrees, so its `.git` holds no absolute path.
 function makeRepo(): void {
+  fixture ||= makeFixture();
   repo = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-")));
-  git(repo, "init", "--quiet", "-b", "main");
-  git(repo, "config", "user.name", "test");
-  git(repo, "config", "user.email", "test@example.com");
-  git(repo, "config", "commit.gpgsign", "false");
-  commit(repo, ".gitignore", "node_modules\n.venv\ntmp/\n");
-  commit(repo, "a.txt", "one\n");
-  mkdirSync(join(repo, "node_modules", "pkg"), { recursive: true });
-  write(join(repo, "tmp", "cache", "eslint"), "cache");
-  write(join(repo, "tmp", "state", "verify-baseline.json"), "{}");
-  write(join(repo, "tmp", "state", "full-runs.jsonl"), "");
-  write(join(repo, "tmp", "state", "full-runs", "x.json"), "{}");
+  cpSync(fixture, repo, { recursive: true });
 }
 
 function dropRepo(): void {
@@ -432,34 +452,60 @@ describe("unit-worktree CLI", () => {
   beforeEach(makeRepo);
   afterEach(dropRepo);
 
-  it("prints absolute paths and exits non-zero on a refusal", () => {
-    const run = (...args: string[]) => spawnSync(TSX, [SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
-    const path = run("path", "U1", "U2");
-    assert.equal(path.status, 0, path.stderr);
-    assert.equal(path.stdout, ["U1", "U2"].map((id) => join(repo, "tmp", "worktrees", id) + "\n").join(""));
-    const add = run("add", "U1");
+  /** Runs the script itself, as `npm run unit-worktree` does. */
+  const script = (...args: string[]) => spawnSync(process.execPath, ["--import", TSX_LOADER, SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
+
+  /**
+   * main() in-process, with what it prints. Only for commands that take no lock: `add` re-runs the
+   * process under flock. main() reaches no await before it returns for these, so the console is
+   * mocked only while it runs.
+   */
+  async function cli(...argv: string[]): Promise<{ status: number; stdout: string; stderr: string }> {
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const log = mock.method(console, "log", (...args: unknown[]) => stdout.push(`${format(...args)}\n`));
+    const error = mock.method(console, "error", (...args: unknown[]) => stderr.push(`${format(...args)}\n`));
+    let status: Promise<number>;
+    try {
+      status = main(argv, repo);
+    } finally {
+      log.mock.restore();
+      error.mock.restore();
+    }
+    return { status: await status, stdout: stdout.join(""), stderr: stderr.join("") };
+  }
+
+  it("runs as a script: add prints the absolute path, warns about the baseline and an engine-diff record from another tree, and goes on; a refusal exits 1", () => {
+    write(join(repo, "tmp", "state", "engine-diff.json"), JSON.stringify({ head: "b".repeat(40) }));
+    const add = script("add", "U1");
     assert.equal(add.status, 0, add.stderr);
-    assert.equal(add.stdout.trim(), join(repo, "tmp", "worktrees", "U1"));
+    assert.equal(add.stdout, join(repo, "tmp", "worktrees", "U1") + "\n");
     assert.match(add.stderr, /^warning: baseline has no head: run verify -- --baseline --reuse first$/m);
-    const list = run("list");
-    assert.match(list.stdout, /^U1\tunit\/U1\t0 ahead\t0 files\t\//m);
+    assert.match(add.stderr, new RegExp(`^unit-worktree: the engine-diff record ran on ${"b".repeat(12)}, not HEAD `, "m"));
     commit(join(repo, "tmp", "worktrees", "U1"), "b.txt", "b\n");
-    const refused = run("remove", "U1");
+    const refused = script("remove", "U1");
     assert.equal(refused.status, 1);
     assert.match(refused.stderr, /not on the current branch/);
-    assert.equal(run("remove", "--force", "U1").status, 0);
-    assert.equal(run("bogus").status, 2);
-    const noPlan = run("merge", "U1", "--generate");
-    assert.equal(noPlan.status, 2);
-    assert.match(noPlan.stderr, /--generate needs a value/);
   });
 
-  it("warns at add when the engine-diff record is from another tree, and goes on", () => {
-    const run = (...args: string[]) => spawnSync(TSX, [SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
-    write(join(repo, "tmp", "state", "engine-diff.json"), JSON.stringify({ head: "b".repeat(40) }));
-    const add = run("add", "U1");
-    assert.equal(add.status, 0, add.stderr);
-    assert.match(add.stderr, new RegExp(`^unit-worktree: the engine-diff record ran on ${"b".repeat(12)}, not HEAD `, "m"));
+  it("prints absolute paths and list rows, and exits non-zero on a refusal or a usage error", async () => {
+    const path = await cli("path", "U1", "U2");
+    assert.equal(path.status, 0, path.stderr);
+    assert.equal(path.stdout, ["U1", "U2"].map((id) => join(repo, "tmp", "worktrees", id) + "\n").join(""));
+    const [u1] = add(repo, "U1");
+    const list = await cli("list");
+    assert.match(list.stdout, /^U1\tunit\/U1\t0 ahead\t0 files\t\//m);
+    commit(u1, "b.txt", "b\n");
+    const refused = await cli("remove", "U1");
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /not on the current branch/);
+    const removed = await cli("remove", "--force", "U1");
+    assert.equal(removed.status, 0, removed.stderr);
+    assert.equal(removed.stdout, `removed ${u1}\n`);
+    assert.equal((await cli("bogus")).status, 2);
+    const noPlan = await cli("merge", "U1", "--generate");
+    assert.equal(noPlan.status, 2);
+    assert.match(noPlan.stderr, /--generate needs a value/);
   });
 });
 

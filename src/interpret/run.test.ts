@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
 import { fullGlossIndex } from "../game/build.js";
-import { createClassifyTables } from "../parse/classify.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { FRAME_KEYS } from "../parse/scope.js";
 import { questionFilters } from "./ask.js";
@@ -14,13 +10,9 @@ import { blankSites, PASS_THROUGH, passThrough, type Effect, type Held, type Hos
 import { throughAntecedent } from "./match.js";
 import { createSession, run, type TurnResult } from "./run.js";
 import type { Term } from "./types.js";
+import { loadDefaultTables } from "../parse/index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const index = fullGlossIndex(tables);
 const spell = (gloss: string): string => glossToAgeben(gloss, tables, index);
 

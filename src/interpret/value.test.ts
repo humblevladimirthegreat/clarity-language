@@ -1,20 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
 import { readText } from "./read.js";
 import type { Term } from "./types.js";
 import { compareValues, measureValue, numberValue, samePayload, termValue, type NumberValue } from "./value.js";
+import { loadDefaultTables } from "../parse/index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 /** The value of the one number in `zogozel <number>.` (a count on *cat*). */
 const count = (number: string): NumberValue | undefined => {
   const term = readText(`zogozel ${number}.`, tables)[0]!.claim.predicate[0]!;

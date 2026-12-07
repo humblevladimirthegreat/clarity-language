@@ -3,24 +3,15 @@
  * the parser counts, on islands parsed from the sentences of scope-islands.md.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import type { ConstructionRow, Count } from "../grammar/types.js";
-import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { COUNTED_SCOPES, enforceCount, readCountRow, SITED_SCOPES } from "./enforce-rows.js";
-import { parse } from "./index.js";
+import { loadDefaultTables, parse } from "./index.js";
 import type { IslandUnit, Unit } from "./types.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 /** The first island of a parsed sentence, found anywhere in its tree. */
 function islandOf(text: string): IslandUnit {

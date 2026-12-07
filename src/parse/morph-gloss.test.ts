@@ -4,16 +4,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "./classify.js";
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, morphRedundantWithLoose, normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
+import { loadDefaultTables } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 function expectLine(ageben: string, morph: string): void {
   assert.equal(morphGlossLine(ageben, tables), normalizeMorphLine(morph), ageben);

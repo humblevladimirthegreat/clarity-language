@@ -5,21 +5,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
 import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, stands, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
+import { loadDefaultTables } from "../parse/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rootDir = join(here, "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 /** A solver fixture's Ageben lines by label. */
 function fixture(name: string): Map<string, string> {

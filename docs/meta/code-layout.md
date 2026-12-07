@@ -16,7 +16,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 
 - **Register `beforeEach` and `afterEach` inside a `describe`.** When several `describe` blocks share the setup, name the functions at the top level and register them in each block.
 - **The lint** (`scripts/lint-test-hooks.ts`, run by the build as `npm run lint:test-hooks`) fails on a top-level `beforeEach` or `afterEach` in a test file. A top-level `before` or `after` runs once and is allowed.
-- **Shard balance.** `npm test` packs the files into shards by the times in `scripts/lib/test-times.tsv`. After adding or speeding up a slow test file, run a full `npm test`, then `npm run test-times -- --write`. The file merges by union, and a stale row costs only balance.
+- **Shard balance.** `npm test` packs the files into shards by the times in `scripts/lib/test-times.tsv`. After adding or speeding up a slow test file, run a full `npm test`, then `npm run test-times -- --write`. The file merges by union, and a stale row costs only balance. To see where a slow file spends its time, `npm run test-times -- --tests [N]` lists the N slowest single tests of the last full run.
 
 ## Browser entries
 

@@ -8,18 +8,14 @@ import { describe, it } from "node:test";
 import { format } from "node:util";
 
 import { fullGlossIndex } from "../game/build.js";
-import { createClassifyTables } from "../parse/classify.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask } from "./ask.js";
 import { conversationLog, formatLog, formatMatch, formatReadings, main, parseConversation, readingsJson } from "./cli.js";
 import { readText } from "./read.js";
+import { loadDefaultTables } from "../parse/index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const index = fullGlossIndex(tables);
 const read = (gloss: string) => readText(glossToAgeben(gloss, tables, index), tables);
 

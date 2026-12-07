@@ -116,6 +116,15 @@ export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = [
   return index;
 }
 
+const bareIndexes = new WeakMap<ClassifyTables, GlossIndex>();
+
+/** {@link buildGlossIndex} with no extra lines, built once per tables object and shared by every caller; read it, never add to it. */
+export function bareGlossIndex(tables: ClassifyTables): GlossIndex {
+  let index = bareIndexes.get(tables);
+  if (!index) bareIndexes.set(tables, (index = buildGlossIndex(tables)));
+  return index;
+}
+
 /** Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. */
 export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
   const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };

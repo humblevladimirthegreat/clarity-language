@@ -18,10 +18,8 @@ https://discord.gg/CAMGw2Akhc
 -English to abegen cards
 -consider yael vs yaerl vs yaern
 -wordnet/wikidata equivalent
--refactoring template
 -goal-oriented queue
--reduce test time
--stories can be marked to force reload at completion
+-grammar simplification
 
 grammar tables order (suggested 2026-12-03; why it goes there):
 1. grammar-tables-first-families: done 2026-12-04 (position field, hooks and joins in rows), deleted; its leftovers are in 2 and 4. (executable-grammar-tables is the finished pilot; its plan is deleted, the epic and the run-state folder kept as its record)

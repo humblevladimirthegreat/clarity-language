@@ -3,25 +3,17 @@
 // wrong is written as the right expectation and marked `todo`, so it reports without failing the run. Pairs touched by a
 // decision say which. A question is read against the log (`readQuestion`), as the log reads a new turn.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { fullGlossIndex } from "../game/build.js";
-import { createClassifyTables } from "../parse/classify.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask, type Match } from "./ask.js";
 import { buildLog, readQuestion, type Turn } from "./log.js";
 import { throughAntecedent, type PathFrame } from "./match.js";
 import type { Reading, Term } from "./types.js";
+import { loadDefaultTables } from "../parse/index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const index = fullGlossIndex(tables);
 
 /** A morph gloss (it has a `|` or opens with a role letter) is spelled with gloss-inverse; anything else is doc text. */

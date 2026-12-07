@@ -1,21 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import type { Letter, SlotTemplate } from "../grammar/types.js";
-import { createClassifyTables } from "./classify.js";
 import { inspectErrorFrom, inspectText } from "./inspect.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
+import { loadDefaultTables } from "./index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 // Roots are picked from the lexicon, so a retie that respells them leaves these cases standing.
 const FIVE = /^[aeou][^aeou][aeou][^aeou][aeou]$/;

@@ -1,25 +1,19 @@
 /** Solver tests: existence with `vuzuvem` (predication.md#existence; docs/meta/solver.md row 14, row 9). */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
+import { loadDefaultTables } from "../parse/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rootDir = join(here, "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const q = (text: string): Reading => readText(text, tables)[0]!;
 const base: SolveOptions = { lexicon: tables };
 const named = (text: string, at: number) => ({ speaker: "a", at, text });

@@ -5,7 +5,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { checkLine, spell } from "../interpret/reply.js";
-import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { claimGloss } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
 import { collecting, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
@@ -84,8 +84,6 @@ function spelledWithBefore(view: MeaningReading, tables: ClassifyTables): string
   return before === undefined ? out.ageben : `${before} ${out.ageben}`;
 }
 
-const indexes = new WeakMap<ClassifyTables, GlossIndex>();
-
 /**
  * A morph gloss spelled with `spell` (reply.ts), as a realized line; when it does not spell, a `noSpell` gap, and when the
  * spelling does not parse to one tree, a `noParse` gap, each filed under `key`. With `phrase`, the line has no end mark.
@@ -98,8 +96,7 @@ export function spellGloss(gloss: string, key: string, tables: ClassifyTables, o
     ? (inContext(gloss, tables, options) ?? spell({ gloss, english: "" }, tables, options))
     : (spell({ gloss, english: "" }, tables, options) ?? inContext(gloss, tables, options));
   if (ageben) return { gloss, ageben };
-  let index = indexes.get(tables);
-  if (!index) indexes.set(tables, (index = buildGlossIndex(tables)));
+  const index = bareGlossIndex(tables);
   let line: string;
   try {
     line = glossToAgeben(gloss, tables, index);
@@ -180,8 +177,7 @@ function spellsAlone(word: string, tables: ClassifyTables): boolean {
   if (!seen) spelled.set(tables, (seen = new Map()));
   const known = seen.get(word);
   if (known !== undefined) return known;
-  let index = indexes.get(tables);
-  if (!index) indexes.set(tables, (index = buildGlossIndex(tables)));
+  const index = bareGlossIndex(tables);
   let ok = true;
   try {
     glossToAgeben(word, tables, index);

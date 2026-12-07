@@ -502,7 +502,8 @@ export function parseArgs(command: string | undefined, rest: readonly string[]):
   return args;
 }
 
-async function main(argv: string[]): Promise<number> {
+/** The CLI: runs the command in `argv` from the checkout `cwd` is in, printing to the console; resolves to the exit code. */
+export async function main(argv: string[], cwd = process.cwd()): Promise<number> {
   const [command, ...rest] = argv;
   const parsed = parseArgs(command, rest);
   if (typeof parsed === "string") {
@@ -510,7 +511,6 @@ async function main(argv: string[]): Promise<number> {
     return 2;
   }
   const { ids, force, generate, trailer } = parsed;
-  const cwd = process.cwd();
   try {
     if (command === "add") {
       await holdHeavyLock(checkoutRoot(cwd), { shared: true });

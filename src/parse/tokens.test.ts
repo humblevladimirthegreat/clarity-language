@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { scanChunks } from "./span-scan.js";
-import { createClassifyTables } from "./classify.js";
 import { segmentUtterance, tokenizeUtterance } from "./tokenize.js";
 import {
   classifyToTokenType,
@@ -19,13 +15,9 @@ import {
 } from "./tokens.js";
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
+import { loadDefaultTables } from "./index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 function lex(text: string) {
   return classify(parseWord(text), tables);

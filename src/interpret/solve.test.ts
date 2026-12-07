@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { fullGlossIndex } from "../game/build.js";
-import { createClassifyTables } from "../parse/classify.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildLog } from "./log.js";
 import { match } from "./match.js";
@@ -16,14 +15,10 @@ import { couldBe, follows } from "./solve-questions.js";
 import { splitAtom } from "./solve-clingo.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
+import { loadDefaultTables } from "../parse/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rootDir = join(here, "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const index = fullGlossIndex(tables);
 
 /** A solver fixture's Ageben lines by label. */

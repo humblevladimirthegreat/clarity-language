@@ -3,6 +3,7 @@
  *
  * Run: npm run test-times              what the last full `npm test` would change, and how the shards would pack
  *      npm run test-times -- --write   write scripts/lib/test-times.tsv
+ *      npm run test-times -- --tests [N]   the N slowest single tests of the last full run (default 30)
  *
  * Reads the per-file seconds the last full `npm test` (or full build) left in tmp/logs/test-times-*.json.
  * A row changes only when its file's time moved by more than about a third, so a run on a busy
@@ -19,6 +20,9 @@ import { formatTimes, packShards, parseTimes, updateTimes } from "./lib/test-sha
 const TIMES_FILE = join(REPO_ROOT, "scripts", "lib", "test-times.tsv");
 const SHARDS = 4;
 
+/** What scripts/lib/test-times-reporter.mjs writes: seconds per test file, and per test as `<file> :: <name>`. */
+type RunTimes = { files: Record<string, number>; tests: Record<string, number> };
+
 function main(): void {
   const write = process.argv.includes("--write");
   const logs = globSync("test-times-*.json", { cwd: tmpPath("logs") });
@@ -27,8 +31,21 @@ function main(): void {
     process.exit(1);
   }
   const measured = new Map<string, number>();
+  const tests = new Map<string, number>();
   for (const log of logs) {
-    for (const [path, seconds] of Object.entries(JSON.parse(readFileSync(tmpPath("logs", log), "utf8")) as Record<string, number>)) measured.set(path, seconds);
+    const times = JSON.parse(readFileSync(tmpPath("logs", log), "utf8")) as RunTimes | Record<string, number>;
+    // A log from before the reporter recorded single tests is the files object itself.
+    const run: RunTimes = "files" in times && typeof times.files === "object" ? (times as RunTimes) : { files: times as Record<string, number>, tests: {} };
+    for (const [path, seconds] of Object.entries(run.files)) measured.set(path, seconds);
+    for (const [key, seconds] of Object.entries(run.tests)) tests.set(key, seconds);
+  }
+  const listAt = process.argv.indexOf("--tests");
+  if (listAt !== -1) {
+    const count = Number(process.argv[listAt + 1]) || 30;
+    const slowest = [...tests].sort((a, b) => b[1] - a[1]).slice(0, count);
+    for (const [key, seconds] of slowest) console.log(`${seconds.toFixed(1).padStart(6)} s  ${key}`);
+    console.log(`${slowest.length} of ${tests.size} tests, slowest first (seconds on the last full run, so contended)`);
+    return;
   }
   const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const known = new Set(files);

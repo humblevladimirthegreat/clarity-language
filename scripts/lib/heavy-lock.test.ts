@@ -1,11 +1,12 @@
 // Runs a short script under scripts/lib/heavy-lock.mjs, never a build. Each test points
 // HEAVY_LOCK_PATH and RECALL_LOCK_PATH at temp files, so it never contends with a real build's locks.
+// A holder keeps its lock until the test releases it, so the order the tests check never rests on timing.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { after, before, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { heavyLockPath, recallLockPath, recordUnitOwner, unitOwner } from "./heavy-lock.mjs";
@@ -13,13 +14,14 @@ import { heavyLockPath, recallLockPath, recordUnitOwner, unitOwner } from "./hea
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
-// Takes the heavy lock, or the recall lock when RECALL is set (shared when SHARED is set), logs `<name> start`, sleeps for argv[3] ms, logs `<name> end`.
+// Takes the heavy lock, or the recall lock when RECALL is set (shared when SHARED is set), logs `<name> start`,
+// waits for its stdin to close when argv[3] is `hold` (the test's release()), logs `<name> end`.
 const HOLDER = `import { appendFileSync } from "node:fs";
 import { holdHeavyLock, holdRecallLock } from ${JSON.stringify(MODULE)};
 await (process.env.RECALL ? holdRecallLock : holdHeavyLock)(process.cwd(), { shared: Boolean(process.env.SHARED) });
-const [, , name, ms] = process.argv;
+const [, , name, mode] = process.argv;
 appendFileSync(process.env.LOG, name + " start\\n");
-await new Promise((r) => setTimeout(r, Number(ms)));
+if (mode === "hold") await new Promise((r) => process.stdin.on("end", r).resume());
 appendFileSync(process.env.LOG, name + " end\\n");
 `;
 
@@ -27,10 +29,28 @@ let dir = "";
 const logPath = () => join(dir, "log.txt");
 const lines = () => (existsSync(logPath()) ? readFileSync(logPath(), "utf8").trim().split("\n") : []);
 
-function holder(name: string, ms: number, env: Record<string, string> = {}): { child: ChildProcess; done: Promise<{ code: number | null; out: string }> } {
-  const child = spawn(process.execPath, [join(dir, "holder.mjs"), name, String(ms)], {
+interface Holder {
+  child: ChildProcess;
+  /** What the holder has printed so far, stdout and stderr. */
+  out: () => string;
+  /** Whether the holder has exited. */
+  finished: () => boolean;
+  /** Lets a `hold` holder end: closes its stdin, which the script under the lock inherits. */
+  release: () => void;
+  done: Promise<{ code: number | null; out: string }>;
+}
+
+/** Every holder a test started, so a failed test leaves none running. */
+const started: Holder[] = [];
+
+/**
+ * Runs HOLDER as `name`. A `hold` holder keeps its lock until release(), so no assertion depends on
+ * how fast a child starts: a test waits for the log line or the waiting line it needs, never a set time.
+ */
+function holder(name: string, mode: "hold" | "go", env: Record<string, string> = {}): Holder {
+  const child = spawn(process.execPath, [join(dir, "holder.mjs"), name, mode], {
     cwd: dir,
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe"],
     env: {
       ...process.env,
       HEAVY_LOCK_HELD: "",
@@ -42,13 +62,22 @@ function holder(name: string, ms: number, env: Record<string, string> = {}): { c
     },
   });
   let out = "";
+  let finished = false;
   child.stdout?.on("data", (d) => (out += d));
   child.stderr?.on("data", (d) => (out += d));
-  const done = new Promise<{ code: number | null; out: string }>((resolve) => child.on("close", (code) => resolve({ code, out })));
-  return { child, done };
+  child.stdin?.on("error", () => {}); // a killed holder's pipe
+  const done = new Promise<{ code: number | null; out: string }>((resolve) =>
+    child.on("close", (code) => {
+      finished = true;
+      resolve({ code, out });
+    }),
+  );
+  const held: Holder = { child, out: () => out, finished: () => finished, release: () => child.stdin?.end(), done };
+  started.push(held);
+  return held;
 }
 
-async function until(test: () => boolean, ms = 10_000): Promise<void> {
+async function until(test: () => boolean, ms = 20_000): Promise<void> {
   const end = Date.now() + ms;
   while (!test()) {
     if (Date.now() > end) throw new Error(`timed out; log: ${lines().join(" | ")}`);
@@ -56,18 +85,31 @@ async function until(test: () => boolean, ms = 10_000): Promise<void> {
   }
 }
 
+/** Until `h` has printed its waiting line, or has exited (when it never waited, so the test fails at once on its log). */
+const waiting = (h: Holder) => () => /waiting/.test(h.out()) || h.finished();
+
 describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "heavy-lock-"));
     writeFileSync(join(dir, "holder.mjs"), HOLDER);
   });
+  beforeEach(() => rmSync(logPath(), { force: true }));
+  afterEach(async () => {
+    const left = started.splice(0);
+    for (const h of left) {
+      h.release();
+      if (!h.finished()) h.child.kill("SIGTERM");
+    }
+    await Promise.all(left.map((h) => h.done));
+  });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   it("a second holder waits for the first, then runs", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 800);
+    const a = holder("a", "hold");
     await until(() => lines().includes("a start"));
-    const b = holder("b", 0);
+    const b = holder("b", "go");
+    await until(waiting(b));
+    a.release();
     const [ra, rb] = await Promise.all([a.done, b.done]);
     assert.equal(ra.code, 0);
     assert.equal(rb.code, 0);
@@ -77,24 +119,28 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
   });
 
   it("two shared holders run side by side", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 800, { SHARED: "1" });
+    const a = holder("a", "hold", { SHARED: "1" });
     await until(() => lines().includes("a start"));
-    const b = holder("b", 0, { SHARED: "1" });
+    const b = holder("b", "go", { SHARED: "1" });
+    await until(b.finished);
     const rb = await b.done;
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
     assert.doesNotMatch(rb.out, /waiting/);
+    a.release();
     await a.done;
   });
 
   it("a heavy run waits for a shared holder, and a shared holder waits for a heavy run", async () => {
-    rmSync(logPath(), { force: true });
-    const check = holder("check", 800, { SHARED: "1" });
+    const check = holder("check", "hold", { SHARED: "1" });
     await until(() => lines().includes("check start"));
-    const build = holder("build", 800);
+    const build = holder("build", "hold");
+    await until(waiting(build));
+    check.release();
     await until(() => lines().includes("build start"));
-    const late = holder("late", 0, { SHARED: "1" });
+    const late = holder("late", "go", { SHARED: "1" });
+    await until(waiting(late));
+    build.release();
     const [, rb, rl] = await Promise.all([check.done, build.done, late.done]);
     assert.deepEqual(lines(), ["check start", "check end", "build start", "build end", "late start", "late end"]);
     assert.match(rb.out, /^waiting for a build or checks on this lock to finish/m);
@@ -102,36 +148,37 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
   });
 
   it("HEAVY_LOCK_HELD=1 takes no lock", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 800);
+    const a = holder("a", "hold");
     await until(() => lines().includes("a start"));
-    const b = holder("b", 0, { HEAVY_LOCK_HELD: "1" });
+    const b = holder("b", "go", { HEAVY_LOCK_HELD: "1" });
+    await until(b.finished);
     const rb = await b.done;
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
     assert.doesNotMatch(rb.out, /waiting/);
+    a.release();
     await a.done;
   });
 
   it("a killed holder frees the lock and stops the script under it", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 30_000);
+    const a = holder("a", "hold");
     await until(() => lines().includes("a start"));
     a.child.kill("SIGTERM");
     const ra = await a.done;
     assert.notEqual(ra.code, 0);
     const start = Date.now();
-    const rb = await holder("b", 0).done;
+    const rb = await holder("b", "go").done;
     assert.equal(rb.code, 0);
     assert.ok(Date.now() - start < 5000, "the second holder got the lock at once");
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
   });
 
   it("the recall lock: an exclusive holder makes a second taker wait", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 800, { RECALL: "1" });
+    const a = holder("a", "hold", { RECALL: "1" });
     await until(() => lines().includes("a start"));
-    const b = holder("b", 0, { RECALL: "1", SHARED: "1" });
+    const b = holder("b", "go", { RECALL: "1", SHARED: "1" });
+    await until(waiting(b));
+    a.release();
     const [ra, rb] = await Promise.all([a.done, b.done]);
     assert.equal(ra.code, 0);
     assert.equal(rb.code, 0);
@@ -140,25 +187,27 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
   });
 
   it("the recall lock: a heavy holder does not make a recall taker wait", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 800);
+    const a = holder("a", "hold");
     await until(() => lines().includes("a start"));
-    const b = holder("b", 0, { RECALL: "1" });
+    const b = holder("b", "go", { RECALL: "1" });
+    await until(b.finished);
     const rb = await b.done;
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
     assert.doesNotMatch(rb.out, /waiting/);
+    a.release();
     await a.done;
   });
 
   it("outside git, with no HEAVY_LOCK_PATH, runs unlocked", async () => {
-    rmSync(logPath(), { force: true });
-    const a = holder("a", 800);
+    const a = holder("a", "hold");
     await until(() => lines().includes("a start"));
-    const b = holder("b", 0, { HEAVY_LOCK_PATH: "", GIT_CEILING_DIRECTORIES: dirname(dir) });
+    const b = holder("b", "go", { HEAVY_LOCK_PATH: "", GIT_CEILING_DIRECTORIES: dirname(dir) });
+    await until(b.finished);
     const rb = await b.done;
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
+    a.release();
     await a.done;
   });
 });

@@ -3,26 +3,20 @@
  * say word's filler is a first mention, an adjective on a named thing goes into a holder's view, an empty verb list is left.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
+import { loadDefaultTables } from "../parse/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rootDir = join(here, "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 const q = (text: string): Reading => readText(text, tables)[0]!;
 const base: SolveOptions = { lexicon: tables };
 const said = (texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "Bea", at, text })), tables);

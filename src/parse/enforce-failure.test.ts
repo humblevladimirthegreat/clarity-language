@@ -3,27 +3,19 @@
  * stream of a sentence that does not parse, the tokens as `diagnoseParseError` reads them.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import type { IToken } from "chevrotain";
 
 import type { ConstructionRow, FailurePattern } from "../grammar/types.js";
-import { createClassifyTables } from "./classify.js";
 import { failureRow, readFailureRows } from "./enforce-failure.js";
 import { enforceTones } from "./enforce-word.js";
 import { markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { parseSentenceTokensWithCst } from "./sentence-parser.js";
 import { tokenizeUtterance } from "./tokenize.js";
+import { loadDefaultTables } from "./index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 /** A failed parse as `diagnoseParseError` reads it: the context-marked tokens and the index of the token the parser stopped on (-1: none). */
 function failed(text: string): { tokens: IToken[]; at: number } {

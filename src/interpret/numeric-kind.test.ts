@@ -1,19 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
 import { bodyKeepsKind, keepsKind, samePrefix } from "./numeric-kind.js";
 import { readText } from "./read.js";
+import { loadDefaultTables } from "../parse/index.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 /** The values on the subject of a one-word-subject sentence (`zNUMxROOTl vayebel.`). */
 const subject = (text: string): Record<string, string> | undefined => {
   const z = readText(text, tables)[0]!.claim.roles.z;

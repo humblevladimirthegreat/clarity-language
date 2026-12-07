@@ -1,22 +1,14 @@
 /** Reader tests for short replies and replies of `/w/` words alone (fill-ask-jobs.md#short-replies), split from read.test.ts. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "../parse/classify.js";
-import { parse } from "../parse/index.js";
+import { loadDefaultTables, parse } from "../parse/index.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import type { Detail, Reading, Term } from "./types.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 describe("reader: a reply of /w/ words alone", () => {
   /** The reply's reading (the second sentence), with its parse covered: every word placed once. */

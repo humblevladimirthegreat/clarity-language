@@ -10,7 +10,7 @@
  */
 import { CLOSED, namedEnglish } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { throughAntecedent } from "./match.js";
@@ -27,13 +27,6 @@ export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClau
 /** A line the interpreter shows: spelled and parsed. A *why* reply carries `because` and no line. */
 export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss?: string; because?: string[] };
 
-const indexes = new WeakMap<ClassifyTables, GlossIndex>();
-
-function indexFor(tables: ClassifyTables): GlossIndex {
-  let index = indexes.get(tables);
-  if (!index) indexes.set(tables, (index = buildGlossIndex(tables)));
-  return index;
-}
 
 /** A spelled line, parsed: `ok` when it reads as one tree; otherwise why not, with the parse when it read several ways. */
 export type LineCheck = { ok: true; result: ParseResult } | { ok: false; why: string; result?: ParseResult };
@@ -67,7 +60,7 @@ export type SpellOptions = { phrase?: boolean; before?: string };
 export function spell(draft: Draft, tables: ClassifyTables, options: SpellOptions = {}): string | undefined {
   let ageben: string;
   try {
-    const line = glossToAgeben(draft.gloss, tables, indexFor(tables));
+    const line = glossToAgeben(draft.gloss, tables, bareGlossIndex(tables));
     ageben = options.phrase ? line : closed(line);
   } catch {
     return undefined;

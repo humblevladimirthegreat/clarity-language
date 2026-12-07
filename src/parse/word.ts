@@ -30,16 +30,31 @@ function readResumeSense(word: MorphWord): MorphWord {
   return { ...word, ending: "r", resumeSense: word.ending === "rl" ? "l" : "m" };
 }
 
-/** Parse one Ageben word from surface text (Stage 1 Peggy grammar). */
+// Parsed words by lowered surface, which is all a parse depends on; a word that does not parse keeps its Peggy error.
+// Cleared past the cap, for the long-lived browser game and editor.
+const wordMemo = new Map<string, MorphWord | PeggySyntaxError>();
+const WORD_MEMO_CAP = 50_000;
+
+/**
+ * Parse one Ageben word from surface text (Stage 1 Peggy grammar). The result is memoized by the lowered surface and
+ * shared between callers, so a caller must not mutate it; a word that does not parse throws a fresh {@link WordParseError}.
+ */
 export function parseWord(input: string): MorphWord {
-  try {
-    return readResumeSense(peggyParse(lowerNative(input.trim())) as MorphWord);
-  } catch (error) {
-    if (error instanceof PeggySyntaxError) {
-      throw new WordParseError(error, input.trim());
+  const surface = input.trim();
+  const key = lowerNative(surface);
+  let parsed = wordMemo.get(key);
+  if (parsed === undefined) {
+    try {
+      parsed = readResumeSense(peggyParse(key) as MorphWord);
+    } catch (error) {
+      if (!(error instanceof PeggySyntaxError)) throw error;
+      parsed = error;
     }
-    throw error;
+    if (wordMemo.size >= WORD_MEMO_CAP) wordMemo.clear();
+    wordMemo.set(key, parsed);
   }
+  if (parsed instanceof PeggySyntaxError) throw new WordParseError(parsed, surface);
+  return parsed;
 }
 
 /** Parse a pre-segmented word list (writing spans already one token). */

@@ -1,22 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-import { createClassifyTables } from "./classify.js";
 import { fullGlossIndex } from "../game/build.js";
 import { glossToAgeben } from "./gloss-inverse.js";
-import { parse } from "./index.js";
+import { loadDefaultTables, parse } from "./index.js";
 import { FRAME_KEYS, PAIR_ROWS, pairRow, type ClauseScope } from "./scope.js";
 import { addReadingConstructions } from "./construction-trace.js";
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 /** Every root and closed form, plus the grammar docs' own words (numbers, sake words, holders). */
 const index = fullGlossIndex(tables);
 

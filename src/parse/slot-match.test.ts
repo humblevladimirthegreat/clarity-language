@@ -1,14 +1,13 @@
 /** The slot reader (slot-match.ts): which words a row's slot picks out, field by field, on words given whole. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { createClassifyTables, overlayKey } from "./classify.js";
+import { overlayKey } from "./classify.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "./tokenize.js";
 import type { LexWord } from "./types.js";
+import { loadDefaultTables } from "./index.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {
@@ -236,12 +235,7 @@ describe("slot-match: a unit's kind and what it hosts", () => {
   });
 });
 
-const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tables = createClassifyTables(
-  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
-  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
-);
+const tables = loadDefaultTables();
 
 /** One word as the classifier gives it (no sentence rules run). */
 const lex = (raw: string): LexWord => (tokenizeUtterance(raw, tables)[0]!.payload as LexWord);
