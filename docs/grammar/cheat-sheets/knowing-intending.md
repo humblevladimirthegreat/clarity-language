@@ -182,7 +182,7 @@ A want, a plan, and a decision are three steps, and they stack in that order. Al
 | `thalom` | want mood these days (a want that holds through this stretch of life) | [Want](/want-and-decide#want) | I |
 | `thalor` | want mood passing (a whim that fades) | [Want](/want-and-decide#want) | I |
 | `thogel` | decision mood irreversible changeability (settled pick; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
-| `thogem` | decision mood modifiable changeability (open to revision; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
+| `thogem` | decision mood unstated changeability (how final is left unsaid; suggests it can still change; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 | `thoger` | decision mood temporary changeability (pick for now; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 <!-- /generated -->
 

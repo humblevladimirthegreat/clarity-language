@@ -262,7 +262,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `theyur` | notional mood suppose follow-up (toying with a possibility or assumption for now) | [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) | I |
 | `thezem` | ALTHOUGH clause hinge (concession; the speaker's expectation; NP despite) | [Because, although (hinges)](/dependents#hinges) | B |
 | `thogel` | decision mood irreversible changeability (settled pick; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
-| `thogem` | decision mood modifiable changeability (open to revision; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
+| `thogem` | decision mood unstated changeability (how final is left unsaid; suggests it can still change; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 | `thoger` | decision mood temporary changeability (pick for now; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 | `thohel` | IF clause hinge closed (B is enough and B is the only route: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 <!-- /generated -->
