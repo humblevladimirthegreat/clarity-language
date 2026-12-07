@@ -94,6 +94,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `interpreter.md` | Interpreter (`src/interpret/`): reading terms, frame families, family profiles, boundaries, discourse slots, classification table, pair table, reader rules, matcher rules, standing, statement kinds, evidence and labels, in force, action descriptions, host contract, the loop and its pass-through list, which tools read readings and which the parse. |
 | `solver.md` | Solver (`src/interpret/solve.ts`, `translate.ts`): encoding, translation table, jobs and options, what stands, CLI. |
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, round trip, all-gaps report, variants, realizer gaps; `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |
+| `ageben-spec.md` | Ageben Spec: software specs written in Ageben, the mapping, the `*.spec.ab` format, statement kinds, checks, `npm run spec` (`src/spec/`). |
 | `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds, the families with rows, statuses, cites and verdicts, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `engine-diff`), and how a change to a family with rows is made. |
 | `code-layout.md` | Source file size limit and its lint, test hooks and shard balance, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
