@@ -79,6 +79,19 @@ describe("run-queue single story", () => {
     assert.equal(w.story("alpha").status, "merging");
   });
 
+  it("writes no other story's state file when it orders the stories under way", async () => {
+    const w = world(["alpha", "beta", "gamma"]);
+    writeStory(w.root, storyOf("beta", { status: "planned" }));
+    writeStory(w.root, storyOf("gamma", { status: "running" }));
+    writeStoryState(w.root, "beta", { held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
+    writeStoryState(w.root, "gamma", { phases: ["P1"], phase: "P1" });
+    const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
+    assert.equal(exit, 0);
+    assert.equal(w.story("beta").takenUp, undefined, "a held story waiting elsewhere gets no takenUp here");
+    assert.equal(w.story("gamma").takenUp, undefined);
+    assert.notEqual(w.story("alpha").takenUp, undefined, "its own story is stamped");
+  });
+
   it("runs only its story, passing over another ready story", async () => {
     const w = world(["alpha", "beta"]);
     const exit = await new QueueRun(w.deps, { resume: false, single: "beta" }).run();

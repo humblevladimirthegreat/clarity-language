@@ -741,7 +741,8 @@ export class QueueRun {
   /**
    * The order story `id` was first taken up: its state file's `takenUp`, in milliseconds, kept across a reload and
    * `--resume`. A story with none is given one now and saved, through `story` when the caller holds its run, so a
-   * later save of that run keeps it.
+   * later save of that run keeps it. The single-story mode saves only its own story's: its checkout is the run's,
+   * where another story's state file left changed would block the run as dirty.
    */
   seqOf(id: string, story?: StoryRun): number {
     const known = this.seqs.get(id);
@@ -755,7 +756,7 @@ export class QueueRun {
       if (run) {
         run.takenUp = takenUp;
         this.save(run);
-      } else writeStoryState(this.deps.root, id, { ...state, takenUp });
+      } else if (this.single === null || id === this.single) writeStoryState(this.deps.root, id, { ...state, takenUp });
     } else if (this.lastTakenUp !== null) this.lastTakenUp = Math.max(this.lastTakenUp, seq);
     this.seqs.set(id, seq);
     return seq;
