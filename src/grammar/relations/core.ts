@@ -155,6 +155,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.exchange", root: "eham" }],
       reads: { class: "detail:relation", classKey: "overlay:exchange:h" },
+      // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
+      prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
@@ -180,6 +182,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.proxy", root: "anem" }],
       reads: { class: "detail:relation", classKey: "overlay:proxy:h" },
+      // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
+      prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#proxy", quote: "The subject still does the act." },

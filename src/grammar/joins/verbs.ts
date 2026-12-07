@@ -49,6 +49,8 @@ export const grammar = {
       summary: "/d/ phrase inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["d"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
+      // The realizer writes a clause in a verb list as its `/d/` item word and verb (`clauseVerb`, src/realize/terms-clause-verb.ts).
+      prefer: { realize: "clauseVerb" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "So an object or a `/b/` party between two verbs goes only with the second verb:" },
       accept: ["zazozon vowurol dahelan vayebel val.", "dabedal vugudol daledel vozedal val."],
@@ -122,6 +124,8 @@ export const grammar = {
         classAnchor: "clause.md#adverbs-h",
         classNote: "Default for a plain `/h/` word. An `/h/` word with a restrictor, ability, or overlay reading takes that word's row first, except on a restrictor's occasion list, where it is this row whatever its reading (`residue-and-former.md#former-climate`). A plain `/h/` resume the resolver binds (`hazuror`, *on that day*) hosts its pronoun term, with the antecedent it names (`pronouns.md#resume-r`)",
       },
+      // The realizer writes a plain `/h/` word by its read gloss, a resume by its root's label (`plainWord`, src/realize/terms.ts).
+      prefer: { realize: "plainWord" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An adverb after the join is shared the same way:" },
       accept: ["zazozon vowurol veruvol val hahunom."],
@@ -259,6 +263,8 @@ export const grammar = {
       at: ["listLast"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
+      // The realizer writes a stance list last in the body, its join right after its stance words (`slots.stanceList`, src/realize/claim.ts bodyPieces).
+      prefer: { preferSlot: "stanceList" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join works only on the stance words right before it, with nothing between them and the join." },
       accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thomam thul."],

@@ -208,12 +208,14 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewem" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
+      // The realizer writes `h-like` and its landmark right before the verb (`likenessDetail`, src/realize/details-likeness.ts).
+      prefer: { preferSlot: "detailsBefore", realize: "likenessDetail" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps" },
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
       ],
-      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon"],
+      accept: ["zodozel vezuvel hewem blazozon.", "welazem hewem blazozon", "zazozon hewem bladozal vowurol."],
       reject: [],
     },
 

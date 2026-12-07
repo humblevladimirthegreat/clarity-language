@@ -63,6 +63,8 @@ export const grammar = {
         classKey: "slot:w",
         classNote: "A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#resuming-in-a-different-role`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending",
       },
+      // The realizer writes a plain `/w/` word by its read gloss, a resume by its root's label (`plainWord`, src/realize/terms.ts).
+      prefer: { realize: "plainWord" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#adjective-detail-w", quote: "put a word marked with `/w/` immediately before the adjective." },
@@ -157,12 +159,14 @@ export const grammar = {
       summary: "/h/ or /th/ word",
       placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
+      // The realizer writes a plain `/h/` word by its read gloss, an `/h/` name as the name (`plainWord`, src/realize/terms.ts).
+      prefer: { realize: "plainWord" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#adverbs-h", quote: "Mark it with `/h/`." },
         { anchor: "clause.md#adverbs-h", quote: "Use `/h/` when the word says how the action happens." },
       ],
-      accept: ["zodozel hadurom vowurol.", "zazozon thevemem vowurol."],
+      accept: ["zodozel hadurom vowurol.", "zazozon thevemem vowurol.", "zazozon huronon vowurol."],
       reject: [],
       differ: [["zodozel hadurom vowurol.", "zodozel gadurom vowurol."]],
     },
@@ -199,6 +203,8 @@ export const grammar = {
         ],
       },
       reads: { class: "frame:call", classKey: "edge:vocative" },
+      // The realizer writes a call's `gl-` words right before the `/y/` word (`described`, src/realize/acts.ts).
+      prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#vocative", quote: "The call can be the whole turn or come before a clause." },

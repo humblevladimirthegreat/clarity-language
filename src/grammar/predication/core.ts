@@ -103,7 +103,8 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.identity" }],
       reads: { class: "structure", classKey: "overlay:identity:g", classNote: "fills `claim.predicate`" },
-      prefer: { realize: "beforeNounRelations" },
+      // The realizer writes the `/ɡ/` word right after the noun it describes (`relationWord`, src/realize/details-likeness.ts).
+      prefer: { preferSlot: "afterHost", realize: "beforeNounRelations" },
       status: "allowed",
       cite: [
         {

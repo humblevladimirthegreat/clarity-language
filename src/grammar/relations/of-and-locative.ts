@@ -39,9 +39,11 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "obom" }],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
+      // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
+      prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
-      accept: ["zazozon vudurol hobom bleguval."],
+      accept: ["zazozon vudurol hobom bleguval.", "zazozon hobom bleguval vudurol."],
       reject: [],
     },
     {
@@ -96,8 +98,9 @@ export const grammar = {
       eachMember: true,
       memberId: "overlay.{member}.h",
       reads: { class: "detail:place", classKey: "overlay:locative:h" },
-      // The realizer writes a list landmark's members each as a `bl-` word and its join as a `b-` word.
-      prefer: { realize: "landmark" },
+      // The realizer writes a list landmark's members each as a `bl-` word and its join as a `b-` word, and the relation
+      // right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
+      prefer: { preferSlot: "detailsBefore", realize: "landmark" },
       status: "allowed",
       cite: [
         { anchor: "locative-relations.md#locative-relations", quote: "Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a noun:" },

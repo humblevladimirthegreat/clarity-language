@@ -213,6 +213,8 @@ export const grammar = {
       summary: "/z/ subject phrase",
       slots: [{ letters: ["z"] }],
       placement: { scope: "clause", positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1 }] },
+      // The realizer writes the roles before the verb (`before`, src/realize/claim.ts bodyPieces).
+      prefer: { preferSlot: "before" },
       status: "allowed",
       cite: { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
       accept: ["zazozon vowurol.", "zazozon zalazun zal vowurol."],
