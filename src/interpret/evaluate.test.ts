@@ -93,12 +93,16 @@ describe("evaluate: a condition (causation.md#if)", () => {
     assert.equal(t.calls.length, 0);
   });
 
-  it("a time hinge (`herom blarl …`) is beyond, its detail named, until standing orders run it", async () => {
+  it("a time hinge (`herom blarl …`) is a standing order, not run when given; other time hinges are beyond, their detail named", async () => {
     const t = toy();
     const r = await turns(t, "yol vowurol herom blarl zazozon vehohel.");
-    assert.equal(r.outcome, "beyond");
-    assert.deepEqual(r.beyond.map((p) => [p.kind, p.name]), [["detail", "time:overlay:clause_hinge:*:while"]]);
+    assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
     assert.equal(t.calls.length, 0);
+    for (const [text, sense] of [["yol vowurol halam blarl zazozon vehohel.", "after"], ["yol vowurol habam blarl zazozon vehohel.", "before"]] as const) {
+      const b = await turns(toy(), text);
+      assert.equal(b.outcome, "beyond", text);
+      assert.deepEqual(b.beyond.map((p) => [p.kind, p.name]), [["detail", `time:overlay:clause_hinge:*:${sense}`]]);
+    }
   });
 });
 

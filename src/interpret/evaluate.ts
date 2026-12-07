@@ -106,7 +106,9 @@ export type ConditionHinge = { frame: Frame; sense: string; condition: Reading |
 export function conditionHinges(reading: Reading, turn: readonly Reading[] = []): ConditionHinge[] {
   const frames = commandFrames(reading);
   return frames.flatMap((frame) => {
-    if (frame.family !== "hinge" || !composes(frame, frames, reading)) return [];
+    // A standing hinge (*if* under `hual`) is the order's trigger, which the loop asks (standing-orders.ts), not the walk.
+    const row = frame.family === "hinge" ? composes(frame, frames, reading) : undefined;
+    if (!row || row.standing) return [];
     const c = conditionOf(frame, reading, turn);
     return c ? [{ frame, sense: hingeGloss(frame) ?? "", condition: c.reading, ...(c.grounds ? { grounds: c.grounds } : {}) }] : [];
   });

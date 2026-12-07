@@ -91,6 +91,8 @@ describe("run: statements", () => {
       session.speaker = "other";
       const told = await run(spell(PAID), session);
       assert.equal(told.outcome, "ok", told.error ?? "");
+      // The first two entries as they were read then: later turns are logged too, and a window empties the earlier ones.
+      const entries = session.log.entries;
       session.speaker = "user";
       const asked = await run(spell("y-question | z-Alazun | b-Azozon | v-pay"), session);
       assert.equal(asked.outcome, "ok", asked.error ?? "");
@@ -102,8 +104,7 @@ describe("run: statements", () => {
       const done = await run(spell("y-command | b-Azozon | v-pay"), session);
       assert.equal(done.outcome, "ok", done.error ?? "");
       assert.equal(t.calls.length, 1);
-      const { entries } = session.log;
-      assert.deepEqual(entries.map((e) => e.speaker), ["user", "other"]);
+      assert.deepEqual(session.log.entries.map((e) => e.speaker), ["user", "other", "user", "user"]);
       assert.deepEqual(entries.map((e) => e.readings.length), [1, 1]);
       assert.ok(entries[0]!.readings[0]!.frames.some((f) => f.family === "call"));
       assert.ok(entries[1]!.readings[0]!.claim.roles.z);
@@ -220,7 +221,7 @@ describe("run: questions and shared replies", () => {
     const done = await run(spell("y-command | b-Azozon | v-pay"), session);
     assert.equal(done.outcome, "ok", done.error ?? "");
     assert.equal(t.calls.length, 1);
-    assert.equal(session.log.entries.length, 1);
+    assert.equal(session.log.entries.length, 2);
     assert.equal(session.log.rejected.length, 0);
   });
 
@@ -321,9 +322,9 @@ describe("run: questions and shared replies", () => {
     for (const text of texts) results.push(await run(text, session));
     assert.deepEqual(results.map((r) => r.outcome), ["ok", "ok", "ok"]);
     assert.deepEqual(shapes(results[1]!), ["yes", "why"]);
-    assert.deepEqual(session.log.entries.map((e) => e.text), [texts[0], texts[2]]);
-    assert.deepEqual(session.log.entries.map((e) => e.at), [0, 1]);
-    assert.equal(session.at, 2);
+    assert.deepEqual(session.log.entries.map((e) => e.text), texts);
+    assert.deepEqual(session.log.entries.map((e) => e.at), [0, 1, 2]);
+    assert.equal(session.at, 3);
   });
 });
 
@@ -514,7 +515,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["residue", "y-command | h-RESIDUE | v-walk"],
     ["residue", "y-command | h-always | v-walk | h-FORMER"],
     ["notional", "y-command | th-NOTIONAL | v-walk"],
-    ["occasion", "y-command | h-always | v-walk"],
+    ["occasion", "y-command | v-walk | h-never"],
     ["binder", "y-command | b-cat | v-pay | d-box"],
     ["bar", "y-command | [z-listener | th-plan-itinerary | z-rank/more | b-later] | v-departure"],
     ["quote", "y-command | d-CITE[flaw]# | v-tell"],
