@@ -3,12 +3,14 @@
  * shared-interpretation epic; the say rows of solver.md#holders-and-say-words, item 6).
  *
  * A later reading withdraws an earlier one in two forms, and only when its frames are the withdrawing move and nothing
- * else ({@link WITHDRAWALS}):
+ * else ({@link WITHDRAWALS}), but for the frames a caller lets ride with it ({@link Riders}):
  * - **opposite**: the same move with the opposite answer: a `yul` (*don't*) after a `yol` of the same act, either way
  *   round; a say word with the opposite answer and the same source, part, reach and ending (a later grant withdraws the
  *   same source's ban as a later ban withdraws its grant).
  * - **no longer**: the same say said again under `huvum` / `huvul` (*no longer*), the phase word over the say word
  *   (`zazozon huvum vowurol hwuvam.`). Say over phase (`zazozon vowurol hwuvam huvum.`) and `huvur` (*paused*) do not.
+ *   A command's force is an edge, always ordered over the phase, so the same command under `huvum` withdraws it
+ *   (`yol huvum vowurol.` after `yol vowurol.`).
  *
  * *The same act* is `match()` both ways on the two claims, and *the same source* is `match()` both ways on the say
  * words' parties, each read in its own turn's persons, as the matcher's sites give them; never a rule of its own. No link
@@ -19,7 +21,7 @@
  */
 import { turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { match, type MatchOptions, type TermSite } from "./match.js";
-import type { Claim, Frame, Reading, Term } from "./types.js";
+import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 
 // ── The table ───────────────────────────────────────────────────────────────
 
@@ -80,9 +82,12 @@ const noLongerRow = (frame: Frame) =>
 /** A reading's move: its move frame, and the phase frame over it when it says the move no longer holds. */
 type Move = { frame: Frame; row: Extract<WithdrawalRow, { role: "move" }>; noLonger?: Frame };
 
-/** The reading's move, when its frames are one move frame alone, or a `noLonger` phase frame over one; else undefined. */
-function moveOf(reading: Reading): Move | undefined {
-  const frames = reading.frames;
+/**
+ * The reading's move, when its frames are one move frame alone, or a `noLonger` phase frame over one (under it, for the
+ * force edge, which the reader always orders outermost), besides the frames `riders` lets ride with them; else undefined.
+ */
+function moveOf(reading: Reading, riders: Riders = {}): Move | undefined {
+  const frames = reading.frames.filter((f) => !riders.frame?.(f, reading.frames));
   if (frames.length === 1) {
     const row = moveRow(frames[0]!);
     return row ? { frame: frames[0]!, row } : undefined;
@@ -92,18 +97,30 @@ function moveOf(reading: Reading): Move | undefined {
   const frame = frames.find((f) => f !== phase);
   const row = frame && moveRow(frame);
   if (!phase || !frame || !row) return undefined;
-  const over = reading.order.some((o) => o.over === phase && o.under === frame);
+  const over = reading.order.some((o) => (o.over === phase && o.under === frame) || (row.key === "edge:force" && o.over === frame && o.under === phase));
   return over ? { frame, row, noLonger: phase } : undefined;
 }
 
-/** One picked or withdrawing reading in log order, with its turn and the matcher's site for it. */
-type Placed = { reading: Reading; entry: LogEntry; turn: number; site: TermSite; move?: Move };
+/**
+ * The claim with the riders' details left out: those a riding frame lists as its `occasions`, and those `riders.detail`
+ * takes. The same claim when nothing rides.
+ */
+function actOf(reading: Reading, riders: Riders = {}): Claim {
+  const riding = reading.frames.filter((f) => riders.frame?.(f, reading.frames));
+  const occasions = new Set(riding.flatMap((f) => f.occasions ?? []));
+  const details = reading.claim.details.filter((d) => !occasions.has(d) && !riders.detail?.(d));
+  return details.length === reading.claim.details.length ? reading.claim : { ...reading.claim, details };
+}
 
-function placed(log: Log): Placed[] {
+/** One picked or withdrawing reading in log order, with its turn, the matcher's site for it, and its act without the riders' details. */
+type Placed = { reading: Reading; entry: LogEntry; turn: number; site: TermSite; act: Claim; move?: Move };
+
+function placed(log: Log, riders?: Riders): Placed[] {
   return log.entries.flatMap((entry, turn) =>
     entry.readings.map((reading) => {
-      const move = moveOf(reading);
-      return { reading, entry, turn, site: { reading, ...turnPersons(entry, turn), person: youOf(reading, turn) }, ...(move ? { move } : {}) };
+      const move = moveOf(reading, riders);
+      const site = { reading, ...turnPersons(entry, turn), person: youOf(reading, turn) };
+      return { reading, entry, turn, site, act: actOf(reading, riders), ...(move ? { move } : {}) };
     }),
   );
 }
@@ -164,14 +181,29 @@ function withdrawsBy(earlier: Placed, later: Placed, options: InForceOptions): W
   if (target.row.key === "edge:force" && !sameTalk(earlier.site, later.site)) return undefined;
   if (!presence(target.frame.party, by.frame.party) || !presence(target.frame.hosted, by.frame.hosted)) return undefined;
   if (!both(whoClaim(target.frame), whoClaim(by.frame), earlier.site, later.site, options)) return undefined;
-  return both(earlier.reading.claim, later.reading.claim, earlier.site, later.site, options) ? form : undefined;
+  return both(earlier.act, later.act, earlier.site, later.site, options) ? form : undefined;
 }
 
 // ── In force ────────────────────────────────────────────────────────────────
 
+/**
+ * What may ride with a move frame without leaving the reading unplaced: a standing order's restrictor, its hinge, its
+ * time-hinge detail (decision 1 of the bounded evaluator, option (a)). The caller fills it, from the standing rows of
+ * `COMPOSES` in `host.ts`. A riding frame does not count among the reading's frames, and the act is compared with the
+ * riders' details left out on both sides, so a later *don't* of the act withdraws the order whatever its occasions.
+ */
+export type Riders = {
+  /** Does this frame ride? `all` is every frame of the reading. A riding frame's `occasions` details ride with it. */
+  frame?: (frame: Frame, all: readonly Frame[]) => boolean;
+  /** Does this claim detail ride (a time hinge, `overlay:clause_hinge:*:while`)? */
+  detail?: (detail: Detail) => boolean;
+};
+
 export type InForceOptions = {
   /** The host's referent for a term, as the matcher takes it; unset, terms match by root. */
   referent?: MatchOptions["referent"];
+  /** The frames and claim details that may ride with a move frame; unset, a reading with any other frame is unplaced. */
+  riders?: Riders;
 };
 
 /** One picked reading a later reading withdraws, the first such in log order. */
@@ -182,7 +214,7 @@ export type InForceReport = {
   inForce: Reading[];
   withdrawn: Withdrawal[];
   /**
-   * Picked readings whose frames are not one move frame alone ({@link WITHDRAWALS}): nothing can withdraw them, so they
+   * Picked readings whose frames are not one move frame alone, riders aside ({@link WITHDRAWALS}): nothing can withdraw them, so they
    * are in force; listed so a caller can see which.
    */
   unplaced: Reading[];
@@ -193,7 +225,7 @@ export type InForceReport = {
  * into those in force and those a later reading withdraws.
  */
 export function inForceReport(log: Log, pick: (reading: Reading, entry: LogEntry) => boolean, options: InForceOptions = {}): InForceReport {
-  const all = placed(log);
+  const all = placed(log, options.riders);
   const report: InForceReport = { inForce: [], withdrawn: [], unplaced: [] };
   all.forEach((p, i) => {
     if (!pick(p.reading, p.entry)) return;

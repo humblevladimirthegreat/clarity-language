@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
-import { inForce, inForceReport, WITHDRAWALS } from "./in-force.js";
+import { inForce, inForceReport, WITHDRAWALS, type InForceOptions, type Riders } from "./in-force.js";
 import { buildLog, type LogEntry } from "./log.js";
 import type { Reading } from "./types.js";
 
@@ -67,6 +67,13 @@ describe("in force", () => {
     assert.deepEqual(standing("yol vowurol.", "b: yul vowurol."), ["a: yol vowurol.", "b: yul vowurol."]);
   });
 
+  it("a command is withdrawn by the same command under no longer, the force edge over the phase", () => {
+    // Decided by agent: the reader orders the force edge over `huvum`, so a command's no longer sits under its force frame.
+    assert.deepEqual(standing("yol vowurol.", "yol huvum vowurol."), ["a: yol huvum vowurol."]);
+    assert.deepEqual(standing("yol vowurol.", "yol huvum vezuvel."), ["a: yol vowurol.", "a: yol huvum vezuvel."]);
+    assert.deepEqual(standing("yol vowurol.", "yol huvur vowurol."), ["a: yol vowurol.", "a: yol huvur vowurol."]);
+  });
+
   it("a withdrawal is withdrawn in turn, and still withdraws what came before it", () => {
     const log = buildLog(["zazozon vowurol hwuvam.", "zazozon vowurol hwuvum.", "zazozon vowurol hwuvam."].map((text, at) => ({ speaker: "a", at, text })), tables);
     const report = inForceReport(log, saysOrOrders);
@@ -84,5 +91,63 @@ describe("in force", () => {
 
   it("every row cites an anchor", () => {
     for (const row of WITHDRAWALS) assert.ok(row.anchors.length > 0 && row.anchors.every((a) => /^[a-z-]+\.md#[a-z-]+$/.test(a)), row.key);
+  });
+});
+
+describe("in force, with riders", () => {
+  /** The test's riders: the restrictor frame (its occasions ride with it), the `/th/` hinge frame, and the time-hinge detail. */
+  const riders: Riders = {
+    frame: (f) => f.key === "lexReading:restrictor" || f.key === "overlay:clause_hinge:th",
+    detail: (d) => d.key === "overlay:clause_hinge:*:while",
+  };
+
+  /** The report on the turns, each said by `a`, as `[turn, byTurn, form]` withdrawals and texts in force and unplaced. */
+  function report(turns: string[], options: InForceOptions) {
+    const log = buildLog(turns.map((text, at) => ({ speaker: "a", at, text })), tables);
+    assert.deepEqual(log.rejected, []);
+    const textOf = new Map<Reading, string>(log.entries.flatMap((e: LogEntry) => e.readings.map((r) => [r, e.text] as const)));
+    const r = inForceReport(log, saysOrOrders, options);
+    return {
+      inForce: r.inForce.map((x) => textOf.get(x)!),
+      withdrawn: r.withdrawn.map((w) => [w.turn, w.byTurn, w.form]),
+      unplaced: r.unplaced.map((x) => textOf.get(x)!),
+    };
+  }
+
+  it("a standing order is in force and placed", () => {
+    assert.deepEqual(report(["yol vowurol hual."], { riders }), { inForce: ["yol vowurol hual."], withdrawn: [], unplaced: [] });
+  });
+
+  it("a standing order is withdrawn by a later don't of the same act", () => {
+    assert.deepEqual(report(["yol vowurol hual.", "yul vowurol."], { riders }), { inForce: ["yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] });
+    // Decided by agent: the occasions ride, so a don't without them withdraws the order (open decision 1, option (a)).
+    assert.deepEqual(report(["yol vowurol herulal hal.", "yul vowurol."], { riders }).withdrawn, [[0, 1, "opposite"]]);
+    assert.deepEqual(report(["yol vowurol hual thohem blarl zazozon vehohel.", "yul vowurol."], { riders }).withdrawn, [[0, 1, "opposite"]]);
+    assert.deepEqual(report(["yol vowurol herom blarl zazozon vehohel.", "yul vowurol."], { riders }).withdrawn, [[0, 1, "opposite"]]);
+  });
+
+  it("a standing order is withdrawn by the same order under no longer", () => {
+    assert.deepEqual(report(["yol vowurol hual.", "yol huvum vowurol hual."], { riders }), {
+      inForce: ["yol huvum vowurol hual."],
+      withdrawn: [[0, 1, "noLonger"]],
+      // A withdrawal under no longer is itself a target nothing withdraws, as for a say word.
+      unplaced: ["yol huvum vowurol hual."],
+    });
+    assert.deepEqual(report(["yol vowurol hual.", "yol huvum vezuvel hual."], { riders }).withdrawn, []);
+  });
+
+  it("a standing order of another act is not withdrawn", () => {
+    assert.deepEqual(report(["yol vowurol hual.", "yul vezuvel."], { riders }), { inForce: ["yol vowurol hual.", "yul vezuvel."], withdrawn: [], unplaced: [] });
+    assert.deepEqual(report(["yol vowurol herulal hal.", "yul vezuvel."], { riders }).withdrawn, []);
+  });
+
+  it("without riders, the same logs are unplaced and nothing is withdrawn", () => {
+    assert.deepEqual(report(["yol vowurol hual.", "yul vowurol."], {}), { inForce: ["yol vowurol hual.", "yul vowurol."], withdrawn: [], unplaced: ["yol vowurol hual."] });
+    assert.deepEqual(report(["yol vowurol hual.", "yol huvum vowurol hual."], {}), {
+      inForce: ["yol vowurol hual.", "yol huvum vowurol hual."],
+      withdrawn: [],
+      unplaced: ["yol vowurol hual.", "yol huvum vowurol hual."],
+    });
+    assert.deepEqual(report(["yol vowurol herulal hal.", "yul vowurol."], {}).unplaced, ["yol vowurol herulal hal."]);
   });
 });
