@@ -16,14 +16,6 @@
     }
   ],
   "takenUp": "2026-12-07T21:50:18.016Z",
-  "held": {
-    "by": "ending-grades-principle",
-    "paths": [
-      "docs/grammar/cheat-sheets/"
-    ],
-    "why": "overlaps",
-    "at": "2026-12-07"
-  },
   "phases": [
     "1"
   ],

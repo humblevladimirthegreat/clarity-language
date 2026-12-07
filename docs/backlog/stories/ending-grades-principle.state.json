@@ -1,6 +1,7 @@
 {
   "sessions": [
-    "cacce0dc-b1f6-4526-8d0b-0ec713031c6b"
+    "cacce0dc-b1f6-4526-8d0b-0ec713031c6b",
+    "afa544d2-46e4-4fdc-9e92-df6429b2a228"
   ],
   "spent": [
     {
@@ -12,13 +13,33 @@
       "step": "rebase before phase 1",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "phase 1",
+      "points": 2,
+      "shared": true
+    },
+    {
+      "step": "rebase before phase 2",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
     "1",
     "2"
   ],
-  "phase": "1",
+  "phase": "2",
   "rest": false,
-  "takenUp": "2026-12-07T21:46:38.101Z"
+  "takenUp": "2026-12-07T21:46:38.101Z",
+  "costs": [
+    {
+      "phase": "1",
+      "units": 5,
+      "delta": 2
+    }
+  ],
+  "finished": [
+    "1"
+  ]
 }

@@ -67,6 +67,11 @@
       "step": "phase P4",
       "points": 2,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 2,
+      "shared": true
     }
   ],
   "phases": [
