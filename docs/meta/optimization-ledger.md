@@ -459,3 +459,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a test file that passes but is cut off by the limit and rerun, or a worker that reports a hang for a slow but healthy file
 - **Status:** trial
 - **Runs:**
+
+### OPT-023 brief --phase names an empty phase
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `9b57a597e`, `tips-from_parse-cli-rejection-id.md` #1
+- **Cause:** a phase line whose prose held *no unit* parsed as no wave, so `brief --phase P1 --write DIR` briefed nothing, printed nothing and exited 0; the planner spent 7 calls finding out why (about 77k weighted tokens, 65k avoidable, and 0.4 minutes)
+- **Change:** `scripts/brief.ts`: when `--phase` gives no job, print `phase <id>: no units to brief` on stderr, with the reason when the phase's line reads as no wave, and still exit 0
+- **Expected:** about 65k weighted tokens and 0.4 planning minutes for each plan whose phase line trips the no-wave pattern
+- **Watch:** planner or conductor transcripts where `brief --phase` printed *no units to brief*, and how many calls went on the phase line after it
+- **Harm:** the line on a phase meant to have no units that makes a conductor halt or question it, or a caller that reads `brief`'s stderr and breaks on it
+- **Status:** trial
+- **Runs:**
