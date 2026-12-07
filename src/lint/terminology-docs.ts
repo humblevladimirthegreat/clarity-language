@@ -27,6 +27,21 @@ export function glossLabels(overlays: Iterable<{ gloss: string }>): Set<string> 
   return out;
 }
 
+/**
+ * The page map {@link lintTerminology} needs: the run's `loaded` pages, plus each of the
+ * `sitting` pages it did not load, read with `read`. A scoped run loads only its own files,
+ * and terminology.md links pages outside them.
+ */
+export function terminologyPages(
+  loaded: ReadonlyMap<string, string>,
+  sitting: Iterable<string>,
+  read: (page: string) => string,
+): Map<string, string> {
+  const out = new Map(loaded);
+  for (const page of sitting) if (!out.has(page)) out.set(page, read(page));
+  return out;
+}
+
 function hasLabel(gloss: string, label: string): boolean {
   return new RegExp(`(?<![A-Za-z])${label}(?![A-Za-z])`).test(gloss);
 }
