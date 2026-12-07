@@ -53,6 +53,30 @@ export function rowIdKeys(rows: readonly ConstructionRowIn[] = ROWS): Map<string
 }
 
 /**
+ * The classification keys whose construction rows say `reads.named: false`: a word read by one of them takes no
+ * `(named)` mark from its `-n` / `-ln` ending (`Term.named`). A row's key is its `reads.classKey`, else its `idKey`;
+ * two rows of one key that disagree are an error.
+ */
+export function unnamedKeys(rows: readonly ConstructionRowIn[] = ROWS): Set<string> {
+  const marks = new Map<string, boolean>();
+  for (const { row } of rows) {
+    const key = row.reads?.classKey ?? row.idKey;
+    if (key === undefined || !row.reads) continue;
+    const named = row.reads.named !== false;
+    if (marks.get(key) === !named) throw new Error(`class key ${key}: its grammar rows disagree on reads.named (row ${row.id})`);
+    marks.set(key, named);
+  }
+  return new Set([...marks].filter(([, named]) => !named).map(([key]) => key));
+}
+
+let UNNAMED: Set<string> | undefined;
+
+/** Whether a word read by `key` takes no `(named)` mark from its ending: its rows' `reads.named`, indexed on the first call. */
+export function namesNothing(key: string): boolean {
+  return (UNNAMED ??= unnamedKeys()).has(key);
+}
+
+/**
  * The classification note of each key, from the construction rows' `reads.classNote` and the family forms' `note`
  * (scope-rows.ts `frameKeyNotes`). A set row's members repeat its note; two different notes for one key are an error.
  */

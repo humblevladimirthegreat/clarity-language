@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { expandRows } from "../grammar/expand.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
-import { classNotes, rowClasses, rowIdKeys, type ConstructionRowIn } from "./read-rows.js";
+import { classNotes, rowClasses, rowIdKeys, unnamedKeys, type ConstructionRowIn } from "./read-rows.js";
 
 const file: GrammarFile = { file: "src/grammar/fixture.ts" };
 const base: ConstructionRow = { id: "fixture", shape: "word", status: "allowed", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
@@ -45,5 +45,18 @@ describe("read-rows class fields", () => {
     assert.equal(classNotes(rowsIn(noted("a", "Same"), noted("b", "Same")), new Map()).get("unit:fixture"), "Same");
     assert.throws(() => classNotes(rowsIn(noted("a", "One"), noted("b", "Two")), new Map()), /unit:fixture: the grammar rows give it two notes/);
     assert.throws(() => classNotes(rowsIn(noted("a", "One")), new Map([["unit:fixture", ["Two"]]])), /two notes/);
+  });
+
+  it("gives the keys whose rows say reads.named: false, and fails when two rows of one key disagree", () => {
+    const unnamed: ConstructionRow = { ...base, id: "a", reads: { ...reads, named: false } };
+    const plain: ConstructionRow = { ...base, id: "b", reads: { ...reads, classKey: "unit:plain" } };
+    assert.deepEqual([...unnamedKeys(rowsIn(unnamed, { ...unnamed, id: "a2" }, plain))], ["unit:fixture"]);
+    assert.throws(() => unnamedKeys(rowsIn(unnamed, { ...base, id: "c", reads })), /unit:fixture: its grammar rows disagree on reads.named/);
+  });
+
+  it("marks the join-relation keys of the grammar rows as naming nothing", () => {
+    const keys = unnamedKeys();
+    for (const key of ["lexReading:joinRelation", "overlay:join_relation:g", "overlay:join_relation:h"]) assert.ok(keys.has(key), key);
+    assert.equal(keys.has("lexReading:ordinary"), false);
   });
 });
