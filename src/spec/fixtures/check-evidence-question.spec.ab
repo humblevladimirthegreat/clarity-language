@@ -1,0 +1,18 @@
+# Spec fixture for the `question` check (src/spec/check-evidence.test.ts): q* ask, s* do not.
+# Lines starting with # are comments: a label line "@ <id>", then one Ageben sentence, then "= <English>".
+
+@ q1
+yel dar zahelan vayebel.
+= What does Ahelan see?
+
+@ q2
+zahelan vowurol thomal.
+= Ahelan may walk; I will find out.
+
+@ s1
+zahelan vowurol thomam.
+= Ahelan may walk.
+
+@ s2
+zahelan thugem vowurol.
+= I see Ahelan walk.

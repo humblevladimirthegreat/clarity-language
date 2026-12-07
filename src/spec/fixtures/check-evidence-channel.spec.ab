@@ -1,0 +1,19 @@
+# Spec fixture for the `noChannel` check (src/spec/check-evidence.test.ts): c* are facts with no channel; s* are
+# not (a channel, a question, a task).
+# Lines starting with # are comments: a label line "@ <id>", then one Ageben sentence, then "= <English>".
+
+@ c1
+zahelan vowurol.
+= Ahelan walks.
+
+@ s1
+zahelan thugem vowurol.
+= I see Ahelan walk.
+
+@ s2
+yel dar zahelan vayebel.
+= What does Ahelan see?
+
+@ s3
+yol veruvol zawan.
+= Run.

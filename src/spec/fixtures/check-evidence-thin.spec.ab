@@ -1,0 +1,23 @@
+# Spec fixture for the `thinEvidence` check (src/spec/check-evidence.test.ts): t* are closed universals on weak
+# evidence only; s* are not (no channel, strong, or open).
+# Lines starting with # are comments: a label line "@ <id>", then one Ageben sentence, then "= <English>".
+
+@ s1
+zual gogozel vezuvel.
+= Every cat sleeps.
+
+@ t1
+thubor zazozon hual vowurol.
+= Azozon always walks, as far as I can tell from a pattern.
+
+@ t2
+zual gogozel zwal vezuvel hual thubor.
+= Every cat always sleeps, from a weak pattern.
+
+@ s2
+thubol zazozon hual vowurol.
+= Azozon always walks, from a strong pattern.
+
+@ s3
+thubor zazozon huam vowurol.
+= Azozon usually walks, from a weak pattern.
