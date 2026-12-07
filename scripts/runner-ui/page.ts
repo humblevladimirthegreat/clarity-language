@@ -63,8 +63,8 @@ type StoryView = { path: string; front: Record<string, unknown>; body: string };
 const STATUS_MS = 3000;
 const BACKLOG_MS = 15000;
 const LOG_MS = 2000;
-/** The most text the tail keeps; older text is dropped from the front. */
-const TAIL_KEEP = 2 * 1024 * 1024;
+/** The most lines the tail keeps; older lines are dropped from the front. */
+const TAIL_LINES = 100;
 
 // ---- DOM helpers ----
 
@@ -514,6 +514,17 @@ const tail = byId<HTMLPreElement>("log-tail");
 let logName: string | null = null;
 let logFrom = 0;
 
+/** The last `count` lines of `text`, a final newline not counting as the start of another line. */
+function lastLines(text: string, count: number): string {
+  let cut = text.endsWith("\n") ? text.length - 1 : text.length;
+  for (let k = 0; k < count; k++) {
+    if (cut <= 0) return text;
+    cut = text.lastIndexOf("\n", cut - 1);
+    if (cut < 0) return text;
+  }
+  return text.slice(cut + 1);
+}
+
 function atEnd(): boolean {
   return tail.scrollTop + tail.clientHeight >= tail.scrollHeight - 4;
 }
@@ -551,12 +562,8 @@ async function pollLog(): Promise<void> {
   const chunk = await getJson<LogChunk>(`/api/log?name=${encodeURIComponent(name)}&from=${from}`);
   if (!chunk || name !== logName || from !== logFrom) return;
   const follow = atEnd();
-  if (chunk.from !== from) tail.textContent = chunk.text;
-  else if (chunk.text) tail.append(chunk.text);
-  if (chunk.from !== from || chunk.text) {
-    const text = tail.textContent ?? "";
-    if (text.length > TAIL_KEEP) tail.textContent = text.slice(text.length - TAIL_KEEP);
-  }
+  if (chunk.from !== from) tail.textContent = lastLines(chunk.text, TAIL_LINES);
+  else if (chunk.text) tail.textContent = lastLines((tail.textContent ?? "") + chunk.text, TAIL_LINES);
   logFrom = chunk.size;
   logInfo.textContent = `${bytes(chunk.size)}${follow ? "" : ", scrolled up: not following"}`;
   if (follow) tail.scrollTop = tail.scrollHeight;
