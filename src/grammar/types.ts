@@ -10,6 +10,8 @@ import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
 import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePart, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
 import type { OverlayKind } from "../lexicon-search.js";
+import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
+import type { GapKind } from "../realize/realize.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -100,8 +102,8 @@ export type Shape = "word" | "partner" | "placement" | "reach" | "predicate";
  * that a clause join follows; `listFirst` a list's first part, before any item; `listLast` right before a list's join
  * word, and the list's last item; `afterListJoin` what follows a list's join word; `hosted` the `/b/` right after a
  * host; `anywhere` (the default) any unit of a unit list, with its neighbours. A position says nothing of a hook's
- * job: that is `job` on the {@link Slot}. `beforeVerb` and `afterVerb` are the same sites as in {@link PREFER_SLOTS},
- * which stays a list of its own (where a form goes, not where a rule runs).
+ * job: that is `job` on the {@link Slot}. Where a form goes is another list: `preferSlot` ({@link Preference}) names a
+ * position of the realizer's clause order (`body-order.ts`) or one of the {@link HOST_SLOTS}, not where a rule runs.
  */
 export const POSITIONS = [
   "turn",
@@ -536,6 +538,11 @@ export type Reads = {
   values?: Partial<Record<string, string>>;
   /** The label the realizer and the glosser give the word's body (a digitless body's `quasi`, `grain`). */
   label?: string;
+  /**
+   * `false`: the word's `-n` / `-ln` ending marks no name, so the reader gives it no `(named)` mark (`Term.named`): a
+   * join relation's `-n` is its adjective or adverb ending.
+   */
+  named?: false;
 };
 
 /** Where a detail attaches (`Reads.attaches`). */
@@ -548,23 +555,33 @@ export type Compare = "byRoot" | "byReferent" | "exactPayload" | "byValue" | "sa
 export type ReadsAs = { left: string; right: string; cite: Cite };
 
 /**
- * The places `preferSlot` may name (a closed list): the row's own `hook` position; `first` or `last` in the body;
- * after the first phrase a word joins; after the roles; right before or after the verb; right before or after the
- * word that hosts it; on its host's seam.
+ * The places beside a host word that `preferSlot` may name, where no clause position says it (a closed list): right
+ * before or after the word that hosts it, on its host's seam, after the first phrase a word joins.
  */
-export const PREFER_SLOTS = ["hook", "first", "afterFirstPhrase", "afterRoles", "beforeVerb", "afterVerb", "last", "beforeHost", "afterHost", "onSeam"] as const;
-export type PreferSlot = (typeof PREFER_SLOTS)[number];
+export const HOST_SLOTS = ["beforeHost", "afterHost", "onSeam", "afterFirstPhrase"] as const;
+export type HostSlot = (typeof HOST_SLOTS)[number];
+
+/**
+ * A construction the realizer does not write yet: the kind of gap it throws (`GapKind`, realize.ts) and, in one
+ * sentence, why.
+ */
+export type RealizerGap = { kind: GapKind; why: string };
 
 /** Which form is preferred where several mean the same. */
 export type Preference = {
-  /** The default one of the positions a template allows. */
-  preferSlot?: PreferSlot;
+  /**
+   * The default one of the positions a template allows: a body or opening position of the realizer's clause order
+   * (`BODY_POSITIONS`, `OPENING_POSITIONS` in body-order.ts), or a place beside the host ({@link HOST_SLOTS}).
+   */
+  preferSlot?: BodyPosition | OpeningPosition | HostSlot;
   /** A member implied when absent. */
   implied?: string;
   /** The marked spelling among those that share a job. */
   preferSpelling?: string;
   /** A realizer function for a choice with a condition or a rewrite. */
   realize?: FnName;
+  /** The realizer does not write the construction yet. */
+  gap?: RealizerGap;
 };
 
 /** A rejected witness: the text, and the rejection id when it is not the row's own. */

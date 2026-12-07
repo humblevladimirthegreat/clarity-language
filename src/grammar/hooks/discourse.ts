@@ -7,7 +7,7 @@ export const grammar = {
     // The left-edge slot, as the parser takes it: calls and hooks (each hook with any `/w/` details before it) in any
     // order, then either one answer word among them and no act word, or up to two act words and more hooks after
     // them; then the body. An act word is a turn or stance word, or `yem` (in the polar set); a call is any other
-    // `/y/` word (`kind: "act"` is the act words). `preferSlot: "hook"` is where the realizer puts the hook.
+    // `/y/` word (`kind: "act"` is the act words). `preferSlot: "front"` is where the realizer puts the hook.
     {
       id: "sentence.leftEdge.Hook",
       shape: "placement",
@@ -81,7 +81,7 @@ export const grammar = {
           cite: { anchor: "discourse-hooks.md#discourse-placements", quote: "`al yal zalazun vowurol` and `yal al zalazun vowurol` are both `al zalazun vowurol` with its `yal` written out" },
         },
       ],
-      prefer: { preferSlot: "hook" },
+      prefer: { preferSlot: "front" },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "Ageben puts a hook at the front of the sentence, and a hook in that place is called *glue*." },

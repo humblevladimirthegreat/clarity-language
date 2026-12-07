@@ -244,6 +244,7 @@ function readsString(r: Reads): string {
         .map(([member, to]) => `${member}:${to}`)
         .join(", ")}`,
     );
+  if (r.named === false) parts.push("-n / -ln marks no name");
   return parts.join(" | ");
 }
 
@@ -253,6 +254,7 @@ function preferString(p: Preference): string {
   if (p.implied) parts.push(`implied when absent: ${p.implied}`);
   if (p.preferSpelling) parts.push(`spelling ${p.preferSpelling}`);
   if (p.realize) parts.push(`realizer ${p.realize}`);
+  if (p.gap) parts.push(`realizer gap ${p.gap.kind}: ${p.gap.why}`);
   return parts.join(" | ");
 }
 

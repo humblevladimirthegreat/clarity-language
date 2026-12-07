@@ -22,7 +22,7 @@ export const grammar = {
       compare: ["byReferent", "byRoot"],
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
       // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
-      prefer: { preferSlot: "afterRoles", implied: "carried" },
+      prefer: { preferSlot: "late", implied: "carried" },
       solve: [
         {
           takes: ["xFamily:holder", "carry:holder"],
