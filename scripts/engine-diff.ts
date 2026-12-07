@@ -41,6 +41,10 @@
  * parent parses, builds the substitution list, reads, builds the round-trip corpora, and deals each kind's sentences round robin;
  * the values come back in serial order, so the record and the diff do not change. The default is 6,
  * and 2 during a wave or inside a unit worktree; `--jobs 1` runs in one process.
+ *
+ * A run of the engines (not a reuse, nor a refusal) is a heavy run (scripts/lib/heavy-lock.mjs): it takes
+ * its checkout's lock, shared with a unit worktree's owner, and a heavy-build slot, so it waits for a build
+ * or a full `npm test` anywhere in the clone, and they wait for it.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -84,6 +88,7 @@ import {
   type TreeState,
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
@@ -392,6 +397,8 @@ async function main(): Promise<void> {
     console.error(provenance.refuse);
     process.exit(2);
   }
+  // A run of the engines is a heavy run: it re-runs this script under the checkout lock and a heavy-build slot.
+  await holdHeavyLock(ROOT);
   const start = performance.now();
   const run = await runEngines(kinds, docExamples(), jobs);
   const total = ((performance.now() - start) / 1000).toFixed(1);

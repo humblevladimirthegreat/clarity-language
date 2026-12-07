@@ -1,5 +1,5 @@
-// Heavy runs, one per checkout and at most HEAVY_SLOTS on the machine: `build.mjs` and a full
-// `npm test` call holdHeavyLock() before their first job. A scoped check (`verify --changed` or
+// Heavy runs, one per checkout and at most HEAVY_SLOTS on the machine: `build.mjs`, a full
+// `npm test` and an `engine-diff` that runs the engines call holdHeavyLock() before their first job. A scoped check (`verify --changed` or
 // `--since`) takes the checkout's lock shared: any number of scoped checks run together, but a heavy
 // run waits for them to finish, and they wait for it, so a full run's four test shards never share
 // the machine's memory with a check in the same checkout.
@@ -7,8 +7,8 @@
 // checkout, `.git/worktrees/<name>/` for a run checkout. A unit worktree shares the lock of the
 // checkout that made it: `unit-worktree add` writes UNIT_OWNER_FILE into the unit's git directory
 // (recordUnitOwner). Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
-// slots (default 2), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
-// machine runs at most that many full verifies at once, whatever the number of run worktrees.
+// slots (default 1), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
+// machine runs at most that many heavy runs at once, whatever the number of run worktrees.
 // The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no slot.
 // It cannot deadlock: a process waiting for a slot holds only its own checkout lock, which no slot
 // holder ever waits for (a slot holder's jobs run with HEAVY_LOCK_HELD=1 and take nothing), and the
@@ -40,8 +40,8 @@ const LOCK_FILE = "heavy.lock";
 const RECALL_LOCK_FILE = "recall.lock";
 const SLOTS_DIR = "heavy-slots";
 const RUN_LOG_FILE = "heavy-runs.jsonl";
-/** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies fit the machine's memory. */
-const DEFAULT_SLOTS = 2;
+/** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies beside four phases overran 31 GB. */
+const DEFAULT_SLOTS = 1;
 /** Milliseconds between rounds of tries while every slot is taken; HEAVY_SLOT_POLL_MS overrides it (tests). */
 const DEFAULT_POLL_MS = 3000;
 /** Set in the re-run under the checkout lock, which still has a slot to take; dropped from the run under the slot. */
@@ -105,7 +105,7 @@ export function mainCheckoutRoot(root) {
   return common && dirname(common);
 }
 
-/** How many heavy runs the machine holds at once: HEAVY_SLOTS when it is a whole number ≥ 1, else 2. */
+/** How many heavy runs the machine holds at once: HEAVY_SLOTS when it is a whole number ≥ 1, else 1. */
 export function heavySlotCount(env = process.env) {
   const value = String(env.HEAVY_SLOTS ?? "").trim();
   return /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : DEFAULT_SLOTS;

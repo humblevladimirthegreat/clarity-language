@@ -358,11 +358,11 @@ describe("heavy lock path", () => {
     assert.equal(heavyRunLogPath(a, { HEAVY_RUN_LOG: "/z.jsonl" }), "/z.jsonl");
   });
 
-  it("reads HEAVY_SLOTS as a whole number of at least 1, else 2", () => {
-    assert.equal(heavySlotCount({}), 2);
+  it("reads HEAVY_SLOTS as a whole number of at least 1, else 1", () => {
+    assert.equal(heavySlotCount({}), 1);
     assert.equal(heavySlotCount({ HEAVY_SLOTS: "3" }), 3);
-    assert.equal(heavySlotCount({ HEAVY_SLOTS: "1" }), 1);
-    for (const bad of ["0", "-1", "1.5", "two", ""]) assert.equal(heavySlotCount({ HEAVY_SLOTS: bad }), 2, bad);
+    assert.equal(heavySlotCount({ HEAVY_SLOTS: "2" }), 2);
+    for (const bad of ["0", "-1", "1.5", "two", ""]) assert.equal(heavySlotCount({ HEAVY_SLOTS: bad }), 1, bad);
   });
 
   it("a unit worktree shares the lock of the checkout that made it, through a unit made from a unit", () => {
