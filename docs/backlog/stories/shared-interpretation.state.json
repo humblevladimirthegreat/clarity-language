@@ -15,6 +15,10 @@
     {
       "step": "phase P1",
       "points": 1
+    },
+    {
+      "step": "rebase before phase P1, the user's decisions",
+      "points": 0
     }
   ],
   "phases": [
@@ -32,8 +36,7 @@
     }
   ],
   "stop": {
-    "reason": "phase P1 BLOCKED; read its report in docs/plans/run-state/shared-interpretation/ on run/shared-interpretation",
-    "at": "2026-12-07T07:29:44.337Z",
-    "parked": true
+    "reason": "the plan has no phase P1 any more",
+    "at": "2026-12-07T12:16:42.687Z"
   }
 }
