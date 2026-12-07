@@ -1,0 +1,16 @@
+{
+  "sessions": [
+    "658d15e1-48fa-43bd-81a3-7da86a1848f8"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 0
+    }
+  ],
+  "stop": {
+    "reason": "blocking decision before the first phase, in the Open decisions of `docs/backlog/epics/refining/after-the-tables.md` on main: after-the-tables.md, Open decision 1: the paid check's plain side is not stored. Summaries decision 3 makes the 2026-12-01 batch's stored drafts the plain side, so that only the with-summaries side is paid for (about $0.35 to $0.50). Those drafts no longer exist: every results.jsonl in tmp/state/english-helper-eval/, in the main checkout and in each worktree, is the 2026-11-04 run, and no stored file holds any item of the 2026-12-01 sample. Spending is the user's call, even in an audited epic. Options: (A) pay for both sides, running the same 20 items (the first 20 of the 2026-12-01 sample) plain and with summaries under today's prompt, paired with --compare, about $0.70 in all; (B) pay for the summaries side only, about $0.35, and compare it with the batch's published 36% miss rate, which is not paired item by item and was made with an older prompt; (C) leave the paid check out of this story and run it later as a story of its own. Recommendation (high): A, the only option whose result can be put down to the summaries; it costs about $0.20 to $0.35 more than the approved estimate, on the same 20 items.",
+    "at": "2026-12-07T06:56:18.250Z",
+    "parked": true
+  }
+}
