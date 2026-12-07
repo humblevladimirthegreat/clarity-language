@@ -7,6 +7,8 @@
  * - **said**: the turn's speaker.
  * - **addressed**: each of the turn's addressees, from `LogEntry.addressees` (D16 in log.ts), never the call frames.
  * - **heard** / **saw**: the host's `Turn.witnesses`.
+ * - **told**, and `said` / `saw` of one reading: what the text states, the narrated shapes of view-told.ts, read with
+ *   `ViewOptions.actions`; with no records, none.
  *
  * A turn that names no addressee is its speaker's alone, but for witnesses. A group call (`yazozonx`) reaches the named
  * party only; its associates have the turn when the host lists them as witnesses. Access is kept per turn by its log
@@ -17,22 +19,23 @@
 import { ask, type AskOptions, type Host, type Match } from "./ask.js";
 import type { ActionRecord } from "./actions.js";
 import { evidenceOf } from "./evidence.js";
-import type { Addressee, Log } from "./log.js";
+import type { Addressee, Log, LogEntry } from "./log.js";
 import { throughAntecedent } from "./steps.js";
 import type { Reading, Term } from "./types.js";
+import { textAccess } from "./view-told.js";
 
 /** A party: a log speaker key. By default a speaker key that spells a name word (`alazun`) is called by that name. */
 export type Party = string;
 
 /** How a party has a turn, strongest first. */
-export type Access = "said" | "addressed" | "heard" | "saw";
+export type Access = "said" | "addressed" | "heard" | "saw" | "told";
 
 /** One turn a party has. */
 export type ViewEntry = {
   /** The turn's index in the log (`Log.entries`). */
   turn: number;
   access: Access;
-  /** The speaker the turn came from. */
+  /** Who the party has it from: the turn's speaker; for an entry of one reading, the teller (`told`) or the party (`said`). */
   from: Party;
   /** The one reading of the turn this access reaches; absent when it reaches the whole turn. */
   reading?: Reading;
@@ -47,7 +50,7 @@ export type ViewOptions = {
    * (`yalazun`, root `alazu`, reaches `alazun`), and any other term reaches no one.
    */
   calledAs?: (term: Term) => string | undefined;
-  /** The host's action descriptions (actions.ts), for narrated tellings; the view's core reads none. */
+  /** The host's action descriptions (actions.ts): the verbs of the narrated shapes (view-told.ts). Unset: no text access. */
   actions?: ActionRecord[];
 };
 
@@ -66,7 +69,7 @@ export type PartyEvidence =
 /** A match the party has, with how they have its turn and the evidence they would mark for it. */
 export type ViewMatch = Match & { turn: number; access: Access; from: Party; evidence: PartyEvidence };
 
-const RANK: Record<Access, number> = { said: 0, addressed: 1, heard: 2, saw: 3 };
+const RANK: Record<Access, number> = { said: 0, addressed: 1, heard: 2, saw: 3, told: 4 };
 
 /** The speaker key that spells a name term's name word (`azozo` → `azozon`), through its antecedent; else undefined. */
 export function nameKey(term: Term): Party | undefined {
@@ -80,20 +83,51 @@ function addresseeParty(a: Addressee, options: ViewOptions): Party | undefined {
   return options.calledAs ? options.calledAs(throughAntecedent(a.party)) : nameKey(a.party);
 }
 
-/** The turns `party` has in the log, in log order, each with its strongest access. */
+/**
+ * The speaker key a term of a turn names, through its antecedent: a name by `calledAs` or its name word, *I* the turn's
+ * speaker, singular *you* the turn's one addressee; else undefined.
+ */
+function termParty(term: Term, entry: LogEntry, options: ViewOptions): Party | undefined {
+  const t = throughAntecedent(term);
+  if (t.kind === "speaker") return entry.speaker;
+  if (t.kind === "listener") {
+    const to = entry.addressees?.to ?? [];
+    return to.length === 1 && !t.values?.plural ? addresseeParty(to[0]!, options) : undefined;
+  }
+  if (t.kind !== "thing") return undefined;
+  return options.calledAs ? options.calledAs(t) : nameKey(t);
+}
+
+/**
+ * The turns `party` has in the log, in log order: each turn they have whole with its strongest access, and after it each
+ * reading of a turn they do not have whole that the text gives them (view-told.ts), once per reading, the strongest.
+ */
 export function view(log: Log, party: Party, options: ViewOptions = {}): View {
+  const text = options.actions?.length ? textAccess(log, options.actions, (term, entry) => termParty(term, entry, options)) : [];
   const entries: ViewEntry[] = [];
   log.entries.forEach((entry, turn) => {
     const access: Access[] = [];
     if (entry.speaker === party) access.push("said");
     if ((entry.addressees?.to ?? []).some((a) => addresseeParty(a, options) === party)) access.push("addressed");
     for (const w of entry.witnesses ?? []) if (w.party === party) access.push(w.how);
-    if (!access.length) return;
-    const best = access.reduce((a, b) => (RANK[b] < RANK[a] ? b : a));
-    entries.push({ turn, access: best, from: entry.speaker });
+    if (access.length) {
+      const best = access.reduce((a, b) => (RANK[b] < RANK[a] ? b : a));
+      entries.push({ turn, access: best, from: entry.speaker });
+      return;
+    }
+    const byReading = new Map<Reading, ViewEntry>();
+    for (const t of text) {
+      if (t.turn !== turn || t.party !== party) continue;
+      const had = byReading.get(t.reading);
+      if (!had || RANK[t.access] < RANK[had.access]) byReading.set(t.reading, { turn, access: t.access, from: t.from, reading: t.reading });
+    }
+    entries.push(...byReading.values());
   });
   return { party, entries };
 }
+
+/** A reading is the given one or sits inside it, by reading id. */
+const within = (inner: Reading, outer: Reading): boolean => inner === outer || inner.id.startsWith(`${outer.id}/`);
 
 /** The digits of an `Evidence.hand` (`"#2"` → 2); undefined when it has none. */
 const handNumber = (hand: string | undefined): number | undefined => {
@@ -111,14 +145,17 @@ const handNumber = (hand: string | undefined): number | undefined => {
  *   last row: a channel under a holder is the holder's (holder.md#what-the-holder-covers), and the speaker's seam word
  *   says how they know the holder's view, not the claim.
  * - `saw`: MEMORY, the party's own memory of the event.
+ * - `told`: as `addressed`, source the teller, the channel read only from `told`, the content the entry reaches and
+ *   what it holds: the teller's channel for what they told, never the narrator's for the telling.
  *
  * The speaker's channel is the last `whose: "speaker"` entry with a channel, the one nearest the matched claim.
  */
-export function partyEvidence(match: Pick<Match, "path">, access: Access, from: Party): PartyEvidence {
+export function partyEvidence(match: Pick<Match, "path">, access: Access, from: Party, told?: Reading): PartyEvidence {
   if (access === "said") return { kind: "own" };
   if (access === "saw") return { kind: "added", channel: "MEMORY" };
   const reported = { kind: "added", channel: "REPORTED", source: from } as const;
-  const evidence = evidenceOf(match.path);
+  const all = evidenceOf(match.path);
+  const evidence = access === "told" && told ? all.filter((e) => within(e.at.reading, told)) : all;
   if (evidence.some((e) => e.whose === "holder" || e.seam)) return reported;
   const mine = evidence.filter((e) => e.whose === "speaker" && e.channel).at(-1);
   if (mine?.channel === "LIVE" || mine?.channel === "MEMORY") return { ...reported, hand: 2 };
@@ -129,8 +166,9 @@ export function partyEvidence(match: Pick<Match, "path">, access: Access, from: 
 /**
  * Ask over a party's view: `ask` over the whole log (the question read against the whole log with `readQuestion`, since
  * it is the asker's question about the party), kept to the matches whose top reading's turn the party has, each with its
- * access and evidence. The verdict does not change; a consumer hands these matches to the default verdict or its own.
- * Pronouns keep the log's binding.
+ * access and evidence. For a match's turn it takes the party's whole-turn entry first, else the strongest entry whose
+ * reading is on the match's path (the matched reading or one that holds it). The verdict does not change; a consumer
+ * hands these matches to the default verdict or its own. Pronouns keep the log's binding.
  */
 export function askView<E>(question: Reading, view: View, log: Log, host: Host<E> = {}, options: AskOptions = {}): ViewMatch[] {
   const byTurn = new Map<number, ViewEntry[]>();
@@ -139,11 +177,11 @@ export function askView<E>(question: Reading, view: View, log: Log, host: Host<E
   for (const m of ask(question, log, host, options)) {
     if (!m.entry) continue;
     const turn = log.entries.indexOf(m.entry);
-    const top = m.path.readings[0];
     const held = byTurn.get(turn) ?? [];
-    const has = held.find((e) => !e.reading) ?? held.find((e) => e.reading === top);
+    const onPath = held.filter((e) => e.reading && m.path.readings.includes(e.reading)).sort((a, b) => RANK[a.access] - RANK[b.access]);
+    const has = held.find((e) => !e.reading) ?? onPath[0];
     if (!has) continue;
-    out.push({ ...m, turn, access: has.access, from: has.from, evidence: partyEvidence(m, has.access, has.from) });
+    out.push({ ...m, turn, access: has.access, from: has.from, evidence: partyEvidence(m, has.access, has.from, has.reading) });
   }
   return out;
 }
