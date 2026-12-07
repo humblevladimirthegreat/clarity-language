@@ -28,6 +28,7 @@ form uor = (no English: a parser set member) | no job | set parser.RANGE_MEMBER_
 row hookJob.span | word | allowed
   slot: hook vowels oe|ue|ua|uo|ao job span
   reads: detail:range | key hookJob:span
+  prefer: slot afterFirstPhrase | realizer liftRanges
   also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one
   accept: zazozon oel zahelan vowurol.
 row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS

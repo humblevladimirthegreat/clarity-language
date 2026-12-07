@@ -30,6 +30,7 @@ row token.joinRelationG | word | allowed
   partner: after b [optional, adjacent, max 1]
   reads: detail:relation | edge lexReading:joinRelation | job from the word's row | attaches to the noun | -n / -ln marks no name
   compare: bySpelling
+  prefer: realizer joinRelationWord
   solve: takes lexReading:joinRelation | no rule of its own
   also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zugedal gan bluwedal.

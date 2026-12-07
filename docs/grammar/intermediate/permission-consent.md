@@ -30,6 +30,7 @@ family say | seat body | order text | forms wordFamily:say/clause
 row word.family.say | word | allowed
   slot: h root say {parser.WORD_FAMILY_CONSTRUCTIONS} -l|m|r
   reads: frame:say | family say | reach clause | key wordFamily:say
+  prefer: slot says | implied when absent: speaker
   also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent
   accept: zazozon vowurol hwuvam.
 row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot

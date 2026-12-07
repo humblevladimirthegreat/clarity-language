@@ -17,6 +17,7 @@ Inbound links: npm run page-refs -- scope-islands.md
 rows: 10 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
+  prefer: slot detailsBefore | realizer islandGloss
   also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, review-intermediate.md#intermediate-pick-one
   accept: zazozon { hogugem zodozel gerulol } vayebel.
 row sentence.islandUnit.IslandOpen | placement | allowed

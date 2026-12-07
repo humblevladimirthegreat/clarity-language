@@ -49,6 +49,7 @@ row sentence.unit.hookUnit | placement | allowed
   slot: hook
   template: [clause] detail:w* hook:hook
   reads: structure | key unit:hook
+  prefer: slot afterHost | realizer termHook
   accept: zuvayal al zazozon vowurol.
 row hookSameRole | partner | open | rejects hookSameRole
   slot: hook job clause

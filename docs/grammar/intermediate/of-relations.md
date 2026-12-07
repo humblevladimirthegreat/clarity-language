@@ -26,6 +26,7 @@ form gehugom = about | no job | set overlay.ofRelation
 row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:g
+  prefer: slot afterHost | realizer relationWord
   also cites: of-relations.md#of-relations
   accept: zazozon dahebal gobom blalazun vayebel.
 row overlay.obom.h | word | allowed

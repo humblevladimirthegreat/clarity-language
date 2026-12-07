@@ -54,6 +54,7 @@ form thaber = INTUITION.weak | no job | set overlay.evidential
 row overlay.evidential.th | word | allowed | each member of overlay.evidential
   slot: th {overlay.evidential}
   reads: frame:stance | family stance | reach clause | key overlay:evidential:th
+  prefer: implied when absent: carried | realizer sourceOf
   solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
   solve: fn groundsOf
   solve: takes overlay:evidential:th | no rule of its own
@@ -481,6 +482,7 @@ form thaber = INTUITION.weak | no job | set overlay.evidential
 row stance.channel.grounds | predicate | allowed
   slot: th {overlay.evidential} ; b standIn
   reads: link | key slot:grounds
+  prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
   also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
   accept: zalazun vabuvul theyom blarl zazozon vozumul.

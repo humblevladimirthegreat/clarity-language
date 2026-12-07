@@ -38,12 +38,14 @@ row resolve.content.bound | reach | allowed
   slot: -r
   reach: antecedent
   reads: link | key anaphor:content
+  prefer: realizer pronounLeaf
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
   accept: zazozon vowurol. zazozor vehohel.
 row resolve.content.unbound | reach | allowed
   slot: -r
   reach: none
   reads: link | key anaphor:content
+  prefer: realizer pronounLeaf
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
   accept: zodozer vowurol.
 row resumeUnbound | predicate | allowed | rejects resumeUnbound
@@ -148,6 +150,7 @@ row word.xFamily.pointer | word | allowed
 row resolve.pointer.bound | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: link | key anaphor:pointer
+  prefer: realizer pronounLeaf
   also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuder veruvol.
 row pointer.scope.u | word | allowed
@@ -405,6 +408,7 @@ rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
+  prefer: realizer pronounLeaf
   also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid

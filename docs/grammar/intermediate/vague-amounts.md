@@ -22,6 +22,7 @@ row reading.amountScale | partner | allowed
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   reads: detail:degree | key reading:amountScale
+  prefer: slot afterHost | realizer sharedNumberLeaf
   also cites: comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale
   accept: zogozelx zodozelx zol gral vuzuvem.
 -->

@@ -35,6 +35,7 @@ family unknown | seat body | order text | forms lexReading:unknown/nested
 row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
+  prefer: realizer quoteRoleWord
   also cites: spans.md#writing
   accept: zazozon d[azozon] vezuyol.
 row token.writingSpan | word | allowed
@@ -319,11 +320,13 @@ A one-word comment needs no aside. Write a plain word with that role letter: `za
 rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h
+  prefer: slot detailsAfter | realizer asideDetail
   also cites: spans.md#pos, spans.md#asides-th
   accept: zazozon vowurol th(zemem gelazem).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
+  prefer: slot restrictors | realizer quoteVerbWord
   also cites: spans.md#pos, spans.md#pos, span-nesting.md#nesting
   accept: zazozon d[azozon] vezuyol.
   reject: zazozon vezuvel th[odoze].

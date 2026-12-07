@@ -36,6 +36,7 @@ row sentence.unit.unit | placement | allowed
 row sentence.unit.vpCoord | placement | allowed
   template: [clause] verb:v
   reads: structure | key unit:vp
+  prefer: slot verb
   solve: fn Translator.body | holds(T) :- on(Id).
   accept: zodozel vowurol.
 row sentence.vpCoordPart.V | placement | allowed
@@ -90,6 +91,7 @@ rows: 2 (src/grammar/clause/core.ts)
 row sentence.unit.dCoord | placement | allowed
   template: [clause] object:d+
   reads: structure | key unit:np
+  prefer: slot before
   accept: zodozel dogozel vayebel.
 row sentence.npPackage.D | placement | allowed
   template: [clause] object:d
@@ -230,6 +232,7 @@ rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:h
+  prefer: slot detailsBefore
   also cites: clause.md#adverbs-h
   accept: zodozel hadurom vowurol.
 row sentence.hCoordPart.hUnitRule | placement | allowed
@@ -339,6 +342,7 @@ form hewem = like | no job | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
   template: [clause] extra:(b !bl)+
   reads: structure | key unit:np
+  prefer: slot after
   accept: zazozon vezuyol balazun.
 row sentence.npPackage.B | placement | allowed
   template: [clause] receiver:(b !bl)
@@ -348,6 +352,7 @@ row sentence.npPackage.B | placement | allowed
 row sentence.hUnitRule.B | placement | allowed
   template: [word] host:h|th hosted:b
   reads: structure | key slot:hosted
+  prefer: realizer plainWord
   also cites: clause.md#extra-nouns
   accept: zodozel vezuvel hewem blazozon.
 row word.bl | partner | allowed
@@ -413,6 +418,7 @@ form hewel = exactly-like | no job | set overlay.likeness
 row overlay.ewel.h | word | allowed
   slot: h root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
+  prefer: slot detailsBefore | realizer likenessDetail
   also cites: exactly-like.md#exactly-like
   accept: zazozon hewel bladozal vowurol.
 -->

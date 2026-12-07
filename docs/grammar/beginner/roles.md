@@ -130,6 +130,7 @@ rows: 1 (src/grammar/roles/core.ts)
 form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.instance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS} -r
+  prefer: realizer plainWord
   accept: zazozon veduyol. zwuzeduyor vezuvel.
 -->
 

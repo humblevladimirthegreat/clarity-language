@@ -139,6 +139,7 @@ row sentence.unit.zCoord | placement | allowed
   accept: zazozon vowurol.
 row reading.greeting | predicate | allowed
   reads: frame:force | reach clause | key reading:greeting
+  prefer: realizer isGreeting
   predicate: greetingHead (kept as code)
   also cites: word-endings.md#greeting
   accept: azozon.

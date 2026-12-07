@@ -60,6 +60,7 @@ row overlay.egon.g | word | allowed
 row word.reading.mention | word | allowed
   slot: g {overlay.mention}
   reads: structure | key lexReading:mention
+  prefer: realizer literalRoleWord
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.

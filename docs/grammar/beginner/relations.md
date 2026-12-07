@@ -28,6 +28,7 @@ form wewel / gewel = exactly-like | no job | set overlay.likeness
 row overlay.ewem.g | word | allowed
   slot: g root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
+  prefer: slot afterHost | realizer relationWord
   also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness
   accept: zohahal gewem blazozon
 row overlay.ewem.w | word | allowed
@@ -63,6 +64,7 @@ row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduce
 row overlay.ewel.g | word | allowed
   slot: g root ewel {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:g
+  prefer: slot afterHost | realizer relationWord
   also cites: exactly-like.md#exactly-like
   accept: zohahal gewel blazozon
 row overlay.ewel.w | word | allowed

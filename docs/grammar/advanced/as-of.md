@@ -48,6 +48,7 @@ form hahom = so-result | no job | set overlay.clauseHinge
 row sentence.asOfWPair.W | placement | allowed
   template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
   reads: detail:time | key slot:asOf
+  prefer: slot beforeHost
   accept: zalazun wenam b_#22,7 gamahum vudurul.
 row sentence.asOfWPair.B | placement | allowed
   template: [clause] snapshot:b
@@ -66,6 +67,7 @@ row overlay.enam.h | word | allowed
 row overlay.enam.g | word | allowed
   slot: g root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
+  prefer: slot afterHost
   also cites: as-of.md#as-of
   accept: zalazun dohahal genam bl_#22,7 vudurul.
 row overlay.enam.w | word | allowed

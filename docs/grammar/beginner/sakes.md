@@ -275,6 +275,7 @@ row word.xFamily.sake | word | allowed
 row word.reading.sake | word | allowed
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key lexReading:sake
+  prefer: slot late
   solve: fn motiveRow
   also cites: sakes.md#sake-inventory, sakes.md#personal-possession
   accept: zazozon vezuyol thuwatham.
