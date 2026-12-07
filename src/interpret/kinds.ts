@@ -31,8 +31,10 @@ const REHEARSE = "NOTIONAL-rehearse";
 /** The first act word's series (`a` statement, `e` question, `o` command, `u` prohibition): the act you really make. */
 const firstAct = (input: KindInput): string | undefined => input.forces[0]?.values.series;
 const has = (input: KindInput, key: string): boolean => input.frames.some((frame) => frame.key === key);
+/** A command (`o`) or a prohibition (`u`) as the act you really make. */
+const directed = (input: KindInput): boolean => firstAct(input) === "o" || firstAct(input) === "u";
 const isNorm = (input: KindInput): boolean =>
-  input.forces.length === 2 && input.forces[0]!.values.series === "o" && input.forces[1]!.values.series === "a";
+  input.forces.length === 2 && directed(input) && input.forces[1]!.values.series === "a";
 
 export const NOT_STATED: readonly NotStatedRow[] = [
   {
@@ -78,13 +80,13 @@ export const KIND_ROWS: readonly KindRow[] = [
     kind: "norm",
     fits: isNorm,
     anchors: ["more-turn-words.md#stacked-acts"],
-    why: "`yol yal` gives an order and sounds like a statement of fact (`yor yal`, a rule for now, too).",
+    why: "`yol yal` gives an order and `yul yal` a prohibition, each sounding like a statement of fact: a standing rule (`yor yal`, a rule for now, too).",
   },
   {
     kind: "task",
-    fits: (input) => firstAct(input) === "o" && !isNorm(input),
+    fits: (input) => directed(input) && !isNorm(input),
     anchors: ["speech-moves.md#act-word-order", "more-turn-words.md#stacked-acts"],
-    why: "`yol` is a command or instruction; of two act words the first is the act you really make.",
+    why: "`yol` is a command or instruction, `yul` a prohibition; of two act words the first is the act you really make.",
   },
   {
     kind: "requirement",

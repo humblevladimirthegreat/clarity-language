@@ -28,13 +28,15 @@ describe("statementKind", () => {
     // Decision 2: a say word and a stacked act give two kinds, force first.
     ["yol yal vowurol zawan hwovol.", ["norm", "requirement"]],
     ["yel zazozon vowurol hwovol.", ["question", "requirement"]],
-    // Answer 11: MAY, plan, attempt, `theyur` and `theyum` fit no kind; nor does a lone prohibition.
+    // Answer 11: MAY, plan, attempt, `theyur` and `theyum` fit no kind.
     ["zalazun thomam dahelan vudurul.", ["other"]],
     ["zuwen thagom vowurol.", ["other"]],
     ["zazozon howam varuyol.", ["other"]],
     ["zahelan theyur vozuyel.", ["other"]],
     ["zazozon theyum vowurol.", ["other"]],
-    ["yul vowurol zawan.", ["other"]],
+    // Decided by agent: a lone prohibition is a task, and `yul yal` a norm (more-turn-words.md#stacked-acts).
+    ["yul vowurol zawan.", ["task"]],
+    ["yul yal zayan dubogal vabuvul.", ["norm"]],
   ];
   for (const [text, expected] of cases) it(text, () => assert.deepEqual(kinds(text), expected));
 });
