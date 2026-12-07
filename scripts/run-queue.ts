@@ -113,7 +113,7 @@ import {
   type QueueSettings,
   type RunnerSettings,
 } from "./lib/run-queue-settings.ts";
-import { Mutex, slotBlock, workersLine } from "./lib/run-queue-slots.ts";
+import { Mutex, heldReason, slotBlock, workersLine } from "./lib/run-queue-slots.ts";
 import { refillStory } from "./lib/run-queue-standing.ts";
 import { cloudRecords, inCloud } from "./lib/run-story-record.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
@@ -240,6 +240,8 @@ export class QueueRun {
   readonly busy: Slot[] = [];
   /** True once a stop in one slot ends the run: every other slot ends at its next boundary with no stop recorded. */
   stopping = false;
+  /** The last line `logHold` wrote, so a hold is logged once; cleared once a free slot may take a story again. */
+  held: string | null = null;
   /**
    * The single-story mode of a cloud session: the one story's id, which `pick` takes up once whatever its status; the
    * run ends after it, each step is pushed (`pushRun`), and `merging` ends in `cloudFinish` instead of a merge. Null
@@ -493,7 +495,12 @@ export class QueueRun {
       const busy = this.busy.length;
       if (busy) {
         const { plans, stop, reload } = this.refreshLimits();
-        if (busy >= this.settings.parallel || (plans !== null && plans <= busy) || stop || reload || this.reloadAfter) return null;
+        const full = busy >= this.settings.parallel;
+        if (full || (plans !== null && plans <= busy) || stop || reload || this.reloadAfter) {
+          if (!full) this.logHold(heldReason(stop, reload, this.reloadAfter, plans));
+          return null;
+        }
+        this.held = null;
       }
       const backlog = loadBacklog(this.deps.root);
       const story = this.pick(backlog);
@@ -534,6 +541,17 @@ export class QueueRun {
       }
       this.start(story, resumed, unblocked);
     }
+  }
+
+  /**
+   * Logs why a free slot starts no story, naming the stories under way, once per reason: the same reason at the next
+   * `fill` logs nothing, so the log does not stop silently after a merge and does not repeat itself either.
+   */
+  logHold(reason: string): void {
+    const line = `run-queue: a slot is free, but no story starts beside ${this.busy.map((s) => s.story.id).join(", ")}: ${reason}`;
+    if (line === this.held) return;
+    this.held = line;
+    this.deps.log(line);
   }
 
   /** Starts `story`'s `advance` in a new slot, its log lines prefixed with its id (`slotLine`). */

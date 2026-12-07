@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 
 import { writeStory } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./lib/plan-paths.ts";
-import { QueueRun } from "./run-queue.ts";
+import { QueueRun, RELOAD_EXIT } from "./run-queue.ts";
 import { writeCloudRecord } from "./lib/run-story-record.ts";
 import { addLone,limitsOf, planWith, storyOf, world, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
@@ -248,6 +248,22 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.storiesMarks.some((m) => m.length === 2), "one and two ran at once before the change");
     for (const mark of w.storiesMarks) if (mark.includes("three")) assert.deepEqual(mark, ["three"], `three ran beside another: ${JSON.stringify(w.storiesMarks)}`);
     assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
+  });
+
+  it("logs once why a free slot starts no story while a merge's reload waits for the other slot", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    w.gitHook = (_cwd, args) =>
+      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\n" } : null;
+    const releaseTwo = w.gate("two", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.merges.includes("one"));
+    const hold = "run-queue: a slot is free, but no story starts beside two: reload after one (the merge changed scripts/lib/runner-lock.ts); the runner reloads at their next phase";
+    await until(() => w.lines.includes(hold));
+    assert.ok(await pending(run), "the run waits for two's running phase");
+    releaseTwo();
+    assert.equal(await run, RELOAD_EXIT);
+    assert.equal(w.lines.filter((l) => l === hold).length, 1, "the hold is logged once");
+    assert.equal(w.story("three").status, "todo", "three never started");
   });
 
   it("stops the runner on a stop in one slot, holds the other at its next phase, and resumes both", async () => {
