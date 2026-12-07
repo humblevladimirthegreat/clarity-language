@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": "follow-ups.md",
   "priority": 2,
   "after": [],
