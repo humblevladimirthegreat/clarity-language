@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+import { grammarHeadings } from "../lint/grammar-anchors.js";
+import { loadDefaultTables } from "../parse/index.js";
+import { grammarFile } from "../repo-paths.js";
+import { KIND_ROWS, NOT_STATED, statementKind, type StatementKind } from "./kinds.js";
+import { readText } from "./read.js";
+
+const tables = loadDefaultTables();
+
+/** The kinds of the text's first reading. */
+const kinds = (text: string): StatementKind[] => statementKind(readText(text, tables)[0]!);
+
+describe("statementKind", () => {
+  const cases: [string, StatementKind[]][] = [
+    ["yel dar zazozon vayebel.", ["question"]],
+    ["yol yal vowurol zawan.", ["norm"]],
+    ["yor yal vowurol zawan.", ["norm"]],
+    ["yol vowurol zawan.", ["task"]],
+    ["zazozon vowurol hwovol.", ["requirement"]],
+    ["zuwen thogem vozuyel.", ["decision"]],
+    ["zazozon thalom vowurol.", ["wish"]],
+    ["zahelan theyul vozuyel.", ["scenario"]],
+    ["zalazun thugem vozuyel.", ["fact"]],
+    ["zazozon vowurol.", ["fact"]],
+    // Decision 2: a say word and a stacked act give two kinds, force first.
+    ["yol yal vowurol zawan hwovol.", ["norm", "requirement"]],
+    ["yel zazozon vowurol hwovol.", ["question", "requirement"]],
+    // Answer 11: MAY, plan, attempt, `theyur` and `theyum` fit no kind; nor does a lone prohibition.
+    ["zalazun thomam dahelan vudurul.", ["other"]],
+    ["zuwen thagom vowurol.", ["other"]],
+    ["zazozon howam varuyol.", ["other"]],
+    ["zahelan theyur vozuyel.", ["other"]],
+    ["zazozon theyum vowurol.", ["other"]],
+    ["yul vowurol zawan.", ["other"]],
+  ];
+  for (const [text, expected] of cases) it(text, () => assert.deepEqual(kinds(text), expected));
+});
+
+describe("kind tables", () => {
+  it("cite grammar heading ids", () => {
+    const broken: string[] = [];
+    for (const row of [...KIND_ROWS, ...NOT_STATED]) {
+      assert.ok(row.anchors.length > 0, row.why);
+      for (const anchor of row.anchors) {
+        const [page, id] = anchor.split("#");
+        const path = grammarFile(page!);
+        if (!id || !existsSync(path) || !grammarHeadings(readFileSync(path, "utf8")).some((h) => h.id === id)) broken.push(anchor);
+      }
+    }
+    assert.deepEqual(broken, []);
+  });
+});
