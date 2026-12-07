@@ -32,19 +32,11 @@ Below the threshold, so no finding: Y1 ran `verify` twice (178 s and 132 s) beca
 1. **Checked facts in a plan** (finding 1). A sentence in [planner.md](../../../../.claude/agents/planner.md): when a unit moves a declaration, the planner or its research unit runs `npm run -s deps` on the target first; and a research unit that reports a table of page anchors checks that each one resolves before it reports. Confidence **medium**: one case of each.
    **Tier:** deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it
 
-2. **No second save in a continuation** (finding 2, the second worker). A sentence in [conductor.md](../../../../.claude/agents/conductor.md), where it covers briefs: *A continuation's notes say not to run `engine-diff --save --reuse`. Once you commit the first worker's edits in the worktree, `HEAD` is no longer the fork commit, so the command saves a new record and `--diff` refuses it (R1 of `shared-interpretation.md`, 89 s).* Confidence **high**.
-   **Tier:** unattended
-
-3. **A cap stop checks with `verify --changed` only** (finding 2, the first workers). A sentence in the *Stop* section of [worker.md](../../../../.claude/agents/worker.md): at a stop with items left, run `verify --changed` and report its line; leave `engine-diff --diff` and `round-trip --check` to the worker that finishes the unit, and say in **left:** that they are still to run. Confidence **medium**.
+2. **A cap stop checks with `verify --changed` only** (finding 2, the first workers). A sentence in the *Stop* section of [worker.md](../../../../.claude/agents/worker.md): at a stop with items left, run `verify --changed` and report its line; leave `engine-diff --diff` and `round-trip --check` to the worker that finishes the unit, and say in **left:** that they are still to run. Confidence **medium**.
    **Tier:** needs-user: it moves two checks from every stop to the unit's end, so a difference the first worker caused is found by a worker that did not write it
 
 ## Open questions
 
-1. **Should a stopped worker skip the engine diff?** The options are: `verify --changed` only at a stop (sketch 3); keep all three checks, as today; or keep the engine diff only when the stopped worker edited rules that go into every program, as R1's first worker did. **Recommendation:** `verify --changed` only, confidence **medium**. The first R1 worker's diff came back with 0 differences, and the conductor's phase-end diff covers the merged tree either way.
+1. **Should a stopped worker skip the engine diff?** The options are: `verify --changed` only at a stop (sketch 2); keep all three checks, as today; or keep the engine diff only when the stopped worker edited rules that go into every program, as R1's first worker did. **Recommendation:** `verify --changed` only, confidence **medium**. The first R1 worker's diff came back with 0 differences, and the conductor's phase-end diff covers the merged tree either way.
 
 2. **What should a conductor do when its own added item makes `brief` warn `split`?** At launch the P2 conductor added item 3 to R1 (the pair row from the user's answer 2), the brief line showed `[split]`, and R1 was launched as one unit. The third R1 worker then spent 10.5 critical-path minutes on that item. The options are: launch as is, and let a continuation take the item (today); make the item its own unit of the phase; or report `BLOCKED`. Item 3 edits `translate.ts` and the goldens, as items 1 and 2 do, so the rule that units share no file would have put it after R1 in any case, and a continuation is what that order costs. **Recommendation:** no change, confidence **low**: this run gives no basis to prefer another option.
-
-## Ledger watch
-
-- OPT-003: not exercised, R1 (the run's one row unit, a solver row in a code unit) read engine code for 36 calls before its first edit and stopped at its cap, but its notes carried the conductor's probe output, so the trigger (a rows unit with no probe) was not met
-- OPT-011: not exercised, no Bash call of the 3 conductors ran to its timeout (the longest was P2's full verify, 112 s), and each process ended 0.3 s after its transcript's last entry
