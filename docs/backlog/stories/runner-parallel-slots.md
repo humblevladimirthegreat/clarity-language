@@ -69,12 +69,9 @@ The unit cap (`docs/meta/procedures/planning.md#the-unit-cap`) is how many units
 
 With two slots, **each slot gets the whole cap**, the same as a lone story: a phase in one slot may run up to `MAX_WORKERS` units while a phase in the other slot also runs up to `MAX_WORKERS`. Nothing about the cap changes per plan: the planner sizes waves to the full cap whichever slot the story lands in, the plan check and the over-cap stop read the same number, and neither slot waits on the other's units. A plan written for one slot runs unchanged in the other, and a story held for an overlap runs at its planned width when it starts.
 
-What this means for the machine: up to twice `MAX_WORKERS` workers at once, and two phase-end full verifies that do not wait on each other, since each slot's run worktree is its own checkout. The cap is set by memory (one full verify peaks at about 4.8 GB, a scoped check at about 1 GB a unit), so two slots can need about twice a lone run's peak. The runner does not lower the cap on its own. Instead, at launch and whenever `parallel` changes to `2`, it logs the cap and the worst case, for example `run-queue: parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)`, and `--status` and the UI show the same line. Lowering `MAX_WORKERS` in `.env` is the user's lever when the machine is short of memory; the runner reads it again at the next plan, as now.
+What this means for the machine: up to twice `MAX_WORKERS` workers at once, and two phase-end full verifies that do not wait on each other, since each slot's run worktree is its own checkout. The cap is set by memory (one full verify peaks at about 4.8 GB, a scoped check at about 1 GB a unit), so two slots can need about twice a lone run's peak. The runner does not lower the cap on its own. Instead, at launch and whenever `parallel` changes to `2`, it logs the cap and the worst case, for example `run-queue: parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)`, and `--status` and the UI show the same line. Lowering `MAX_WORKERS` in `.env` is the user's lever when the machine is short of memory.
 
 ### 8. Stops and parks
-
-
-### 7. Stops and parks
 
 A stop in one slot (the window, a failed phase, a merge that needs a choice) stops the whole runner as today, after the other slot's running step finishes, and records the stop on the story that stopped; the other story's state file holds it at its next phase, so `--resume` takes up both. A park in one slot leaves the other running, and the freed slot asks `next` again. A graceful stop with `after-plan` lowers `plans` to the number of stories under way, not to `1`.
 
@@ -86,12 +83,12 @@ A stop in one slot (the window, a failed phase, a merge that needs a choice) sto
    **User decision (2026-12-07):** the retro in both slots; the optimize only for a story that merges when no other story is under way.
 3. **Holding vs. picking another.** When the second slot's plan overlaps, recommended: hold it and wait, as above. The alternative is to keep the plan, try the next eligible story with the second slot, and run the held one later. That keeps both slots busy but plans stories that may go stale.
    **User decision (2026-12-07):** hold the overlapping plan and wait for the other story to merge.
-4. **The unit cap with two slots.** Recommended: each slot's phases count against one shared cap (a phase waits to start while the units running in the other slot plus its own would pass it). The alternative is to give each slot half the cap, which a plan written for the whole cap could not run.
-   **User decision (2026-12-07):** one shared cap across both slots.
+4. **The unit cap with two slots.** One cap shared across both slots (a phase waits while the other slot's units plus its own would pass it), half the cap per slot, or the whole cap per slot.
+   **User decision (2026-12-07):** the whole cap per slot: both stories may use the same `MAX_WORKERS`, as section 7 says.
 
 ## Docs
 
-`docs/meta/procedures/queues.md`: the launch command and flag list (`--parallel N`), the settings file (the `parallel` key and its default), the loop (a new paragraph on slots, the eligibility checks, the footprint and drift checks, the merge mutex), the window (the in-flight forecasts and `shared`), stops (one slot's stop stops both, `after-plan`), the runner UI (the control and the per-slot status), and *When to use one* (two stories at once only when they share no code). `docs/meta/procedures/backlog.md#story-state-files`: `held` and `shared`. The header comment of `scripts/run-queue.ts`.
+`docs/meta/procedures/queues.md`: the launch command and flag list (`--parallel N`), the settings file (the `parallel` key and its default), the loop (a new paragraph on slots, the eligibility checks, the footprint and drift checks, the merge mutex), the window (the in-flight forecasts and `shared`), stops (one slot's stop stops both, `after-plan`), the runner UI (the control and the per-slot status), and *When to use one* (two stories at once only when they share no code). `docs/meta/procedures/backlog.md#story-state-files`: `held` and `shared`. `docs/meta/procedures/planning.md#the-unit-cap`: a line that with `parallel` `2` each slot gets the whole cap, so the machine may run twice it. The header comment of `scripts/run-queue.ts`.
 
 ## Files
 
@@ -99,6 +96,6 @@ A stop in one slot (the window, a failed phase, a merge that needs a choice) sto
 
 ## Tests
 
-With the existing fake deps in `scripts/run-queue.test.ts`: with `parallel` `2`, two eligible stories with disjoint footprints run at once and merge one at a time; a second story of the same epic, one linked by `after`, and a refill are each passed over; an overlapping footprint holds the second plan until the first merges, then it rebases and runs; a drift overlap after a phase pauses the later story; lowering `parallel` to `1` mid-run starts no new story; a stop in one slot stops the runner with both state files resumable. In `scripts/lib/run-queue-slots.test.ts`: the overlap rule (file vs. folder vs. glob, hub paths). In `scripts/lib/run-queue-settings.test.ts`: `parallel` parses `1`, `2`, `null` and refuses `3` and `"2"`. The runner UI test covers the new control.
+With the existing fake deps in `scripts/run-queue.test.ts`: with `parallel` `2`, two eligible stories with disjoint footprints run at once and merge one at a time; a second story of the same epic, one linked by `after`, and a refill are each passed over; an overlapping footprint holds the second plan until the first merges, then it rebases and runs; a drift overlap after a phase pauses the later story; lowering `parallel` to `1` mid-run starts no new story; a stop in one slot stops the runner with both state files resumable; with `MAX_WORKERS` 4, two phases of 4 units each start together and neither waits on the other, and the launch log carries the `up to 8 workers` line. In `scripts/lib/run-queue-slots.test.ts`: the overlap rule (file vs. folder vs. glob, hub paths). In `scripts/lib/run-queue-settings.test.ts`: `parallel` parses `1`, `2`, `null` and refuses `3` and `"2"`. The runner UI test covers the new control.
 
 **Definition of Done:** `npm test -- scripts/run-queue.test.ts`, `npm test -- scripts/lib/run-queue-slots.test.ts`, `npm test -- scripts/lib/run-queue-settings.test.ts` and `npm test -- scripts/runner-ui.test.ts` pass; `npm run verify -- --changed` passes with no new errors.

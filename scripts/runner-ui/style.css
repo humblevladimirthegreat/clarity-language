@@ -245,6 +245,19 @@ input[type="number"] {
   width: 6rem;
 }
 
+/* A priority in the backlog: small, so it sits in a heading or a table cell. */
+input.priority {
+  width: 4rem;
+  font-size: 0.8rem;
+  padding: 0.05rem 0.3rem;
+}
+
+.priority-label {
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+
 .group-label {
   color: var(--muted);
 }

@@ -1,12 +1,13 @@
 // `npm run runner-ui [-- --port N]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
 // status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys, stops, reloads,
-// starts and resumes the runner with the runner's own checks and messages. A `node:http` server on 127.0.0.1 only
+// starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
+// `node:http` server on 127.0.0.1 only
 // (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
-// writes as `POST /api/control/{settings,stop,reload,start,resume}`, each answering `{ ok, message }` (200, or 409 for
-// a refusal). Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// writes as `POST /api/control/{settings,stop,reload,start,resume,priority}`, each answering `{ ok, message }` (200, or
+// 409 for a refusal); `priority` sets a story's or an epic's priority in its file. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -16,8 +17,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog, readStory } from "./lib/backlog.ts";
-import { storyFile } from "./lib/plan-paths.ts";
+import { loadBacklog, priorityProblem, readStory, setEpicPriority, setStoryPriority } from "./lib/backlog.ts";
+import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { limitsLine, setRunKeys, settingsPath, STOP_WHENS, type StopWhen } from "./lib/run-queue-settings.ts";
@@ -31,8 +32,10 @@ const HOST = "127.0.0.1";
 const PAGE_DIR = fileURLToPath(new URL("./runner-ui/", import.meta.url));
 /** A write's body is a few keys; a longer one is refused as not JSON. */
 const MAX_BODY = 64 * 1024;
-/** A story id `/api/story` reads: a file name without `.md`, so no path can leave the story folders. */
+/** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
+/** The write routes, `POST /api/control/<action>`. */
+const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority"];
 
 type Asset = { type: string; body: string };
 type Answer = { status: number; body: unknown };
@@ -85,12 +88,38 @@ function control(root: string, action: string, body: Record<string, unknown>, la
       const asked = askReload(root);
       return replied(running ? asked : { ok: false, message: asked.message });
     }
+    case "priority":
+      return priority(root, body);
     case "start":
       return replied(launch(root, { resume: false }));
     case "resume":
       return replied(launch(root, { resume: true }));
     default:
       return null;
+  }
+}
+
+/**
+ * Sets the priority of the story or epic the body names (`{ kind: "story" | "epic", name, priority }`, a null
+ * priority for none), rewriting only that value in its file, as `docs/meta/procedures/backlog.md#who-sets-a-priority`
+ * lets the user do by hand.
+ */
+function priority(root: string, body: Record<string, unknown>): Answer {
+  const { kind, name } = body;
+  const value = body.priority ?? null;
+  if (kind !== "story" && kind !== "epic") return refused(400, "kind must be story or epic");
+  if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, `name must be a ${kind}'s file name`);
+  const problem = priorityProblem(value);
+  if (problem) return replied({ ok: false, message: problem });
+  const file = kind === "story" ? storyFile(root, name) : epicFile(root, name);
+  if (file === null || !existsSync(file)) return refused(404, `no ${kind} named ${JSON.stringify(name)}`);
+  const set = kind === "story" ? setStoryPriority : setEpicPriority;
+  const p = (n: number | null): string => (n === null ? "none" : String(n));
+  try {
+    const was = set(root, name, value as number | null);
+    return replied({ ok: true, message: `runner-ui: set the priority of ${kind} ${name} to ${p(value as number | null)} (was ${p(was)}) in ${relative(root, file)}` });
+  } catch (e) {
+    return replied({ ok: false, message: (e as Error).message });
   }
 }
 
@@ -169,7 +198,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
   const type = (req.headers["content-type"] ?? "").split(";")[0]!.trim().toLowerCase();
   if (type !== "application/json") return sendJson(res, refused(415, "a write needs Content-Type: application/json"));
   const action = url.pathname.startsWith("/api/control/") ? url.pathname.slice("/api/control/".length) : null;
-  if (action === null || !["settings", "stop", "reload", "start", "resume"].includes(action)) return sendJson(res, refused(404, "not found"));
+  if (action === null || !ACTIONS.includes(action)) return sendJson(res, refused(404, "not found"));
   const body = jsonObject(await bodyText(req));
   if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
   sendJson(res, control(root, action, body, launch) ?? refused(404, "not found"));

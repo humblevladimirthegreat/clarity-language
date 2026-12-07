@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, storyText } from "./lib/backlog.ts";
-import { STORIES_DIR } from "./lib/plan-paths.ts";
+import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 
@@ -148,6 +148,41 @@ describe("runner-ui server", () => {
       assert.equal(got.status, 409);
       assert.deepEqual(JSON.parse(got.text), { ok: false, message: "run-queue: the runner is not running" });
     }
+  });
+
+  it("sets a story's priority, rewriting only that value", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    const file = join(root, STORIES_DIR, "lone.md");
+    writeFileSync(file, storyText(lone));
+    const set = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1.5 }));
+    assert.equal(set.status, 200);
+    assert.match(JSON.parse(set.text).message, /to 1\.5 \(was none\)/);
+    assert.equal(readFileSync(file, "utf8"), storyText({ ...lone, priority: 1.5 }));
+    assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: null }))).status, 200);
+    assert.equal(readFileSync(file, "utf8"), storyText(lone));
+    const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
+    assert.equal(bad.status, 409);
+    assert.equal(readFileSync(file, "utf8"), storyText(lone));
+    assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "missing", priority: 1 }))).status, 404);
+    assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "../x", priority: 1 }))).status, 400);
+    assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
+  });
+
+  it("sets an epic's priority on its Priority line, adding or removing the line", async () => {
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    const file = join(root, EPICS_READY_DIR, "e.md");
+    const bare = "# E\n\n**Status:** READY.\nMore status.\n\n**Related:** none.\n";
+    const withLine = (p: string): string => `# E\n\n**Status:** READY.\nMore status.\n\n**Priority:** ${p}\n\n**Related:** none.\n`;
+    writeFileSync(file, bare);
+    const post = (priority: number | null): Promise<Got> => send("POST", "/api/control/priority", JSON.stringify({ kind: "epic", name: "e.md", priority }));
+    assert.equal((await post(3)).status, 200);
+    assert.equal(readFileSync(file, "utf8"), withLine("3"));
+    writeFileSync(file, withLine("3 (after the pilot)"));
+    assert.match(JSON.parse((await post(0.5)).text).message, /to 0\.5 \(was 3\)/);
+    assert.equal(readFileSync(file, "utf8"), withLine("0.5 (after the pilot)"));
+    assert.equal((await post(null)).status, 200);
+    assert.equal(readFileSync(file, "utf8"), bare);
   });
 
   it("starts and resumes through the launch it is given", async () => {

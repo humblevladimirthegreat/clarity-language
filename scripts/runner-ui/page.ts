@@ -2,7 +2,8 @@
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
  * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
  * it polls `/api/status` every 3 s, `/api/backlog` and `/api/logs` every 15 s and the chosen log
- * every 2 s, and writes through `POST /api/control/*`. The story viewer reads `/api/story` when a
+ * every 2 s, and writes through `POST /api/control/*`, a priority input in the backlog included
+ * (a poll waits while one has focus). The story viewer reads `/api/story` when a
  * story is opened and again with each backlog poll. The DOM is built with `textContent`, never
  * `innerHTML` from data, but for a story's Markdown body, which `marked` renders with its raw HTML
  * escaped and its links kept only for http(s). Every write sends JSON and shows the answer's
@@ -222,16 +223,55 @@ async function pollStatus(): Promise<void> {
 
 const backlogBox = byId<HTMLDivElement>("backlog");
 
+/** True while a priority input in the backlog has focus: a poll then waits, so it does not wipe what is being typed. */
+function editingPriority(): boolean {
+  return document.activeElement instanceof HTMLInputElement && backlogBox.contains(document.activeElement);
+}
+
+/**
+ * An input that sets the priority of story or epic `name` when it changes (Enter or leaving it): empty is none, which
+ * makes the item not ready. Escape puts the saved value back.
+ */
+function priorityInput(kind: "story" | "epic", name: string, priority: number | null): HTMLInputElement {
+  const input = el("input", "priority");
+  input.type = "number";
+  input.step = "any";
+  input.placeholder = "none";
+  input.value = priority === null ? "" : String(priority);
+  input.title = `The priority of ${kind} ${name}, lower first; empty for none (not ready)`;
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    input.value = priority === null ? "" : String(priority);
+    input.blur();
+  });
+  // A poll skipped while this had focus is drawn once focus has left the backlog.
+  input.addEventListener("blur", () => setTimeout(() => lastBacklog && renderBacklog(lastBacklog)));
+  input.addEventListener("change", () => {
+    const value = numberOrNull(input);
+    if (value === priority) return;
+    void post("priority", { kind, name, priority: value }).then(() => {
+      input.blur();
+      void pollBacklog();
+    });
+  });
+  return input;
+}
+
 function renderBacklog(view: BacklogView): void {
+  if (editingPriority()) return;
   const parts: Node[] = [];
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
   for (const item of view.items) {
-    const facts = [item.kind, item.notReady || item.priority === null ? "not ready" : `priority ${item.priority}`];
+    const facts: string[] = [item.kind];
+    if (item.notReady || item.priority === null) facts.push("not ready");
     if (item.standing) facts.push("standing");
     if (item.refill) facts.push(`refill ${item.refill}`);
-    parts.push(el("h3", undefined, item.name, " ", el("span", "muted", `(${facts.join(", ")})`)));
+    const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
+    parts.push(el("h3", undefined, item.name, " ", label, " ", el("span", "muted", `(${facts.join(", ")})`)));
+    const epic = item.kind === "epic";
     const table = el("table");
-    table.append(el("tr", undefined, el("th", undefined, "story"), el("th", undefined, "status"), el("th", undefined, "phase"), el("th", undefined, "spend"), el("th", undefined, "stop")));
+    const heads = ["story", ...(epic ? ["priority"] : []), "status", "phase", "spend", "stop"];
+    table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       const phase = el("td");
       phase.append(...(phaseText(story.phase, story.rest).filter(Boolean) as (Node | string)[]));
@@ -240,6 +280,7 @@ function renderBacklog(view: BacklogView): void {
           "tr",
           story.id === shownStory ? "shown" : undefined,
           el("td", undefined, storyIdCell(story.id)),
+          epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", undefined, story.status),
           phase,
           el("td", undefined, spend(story.spent)),
@@ -248,7 +289,7 @@ function renderBacklog(view: BacklogView): void {
       );
       if (!story.ready && story.blocks.length > 0) {
         const cell = el("td", "blocks", story.blocks.join("\n"));
-        cell.colSpan = 5;
+        cell.colSpan = heads.length;
         table.append(el("tr", undefined, cell));
       }
     }

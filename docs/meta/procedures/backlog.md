@@ -83,7 +83,7 @@ An epic with no **Priority:** line, or a story with `"priority": null`, is not r
 
 A story is ready only with a priority, and the priority is the user's word that the story is to be built. It stands in for the user asking for each plan ([Definition of Ready](planning.md#definition-of-ready)), so the planner writes the plan with no one there to ask. Only these set one:
 
-- **the user**, in refinement, with `npm run backlog -- new --priority`, or by hand;
+- **the user**, in refinement, with `npm run backlog -- new --priority`, in [the runner UI](queues.md#the-runner-ui), or by hand;
 - **the runner**, for a [carryover](#carryover-stories) (its parent's: the user's word on the parent covers the rest of the part) and for a [refill](#refill) (`0`: the user's priority on the standing epic covers its refills);
 - **the [auditor](#auditor)**, for an `auto` story it passes (the user's priority on the standing epic covers what its charter labels `auto`).
 

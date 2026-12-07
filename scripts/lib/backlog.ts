@@ -220,6 +220,36 @@ export function setStoryStatus(root: string, id: string, status: StoryStatus): s
   return rehome(root, id, status);
 }
 
+/** A priority as a file writes it: a plain decimal (`2`, `1.5`, `-1`), the only shape an epic's **Priority:** line reads. */
+const PRIORITY_TEXT = /^-?\d+(?:\.\d+)?$/;
+
+/** The problem with `priority` as a value to write, or null when it is null or a plain decimal number. */
+export function priorityProblem(priority: unknown): string | null {
+  if (priority === null) return null;
+  return typeof priority === "number" && Number.isFinite(priority) && PRIORITY_TEXT.test(String(priority)) ? null : "priority must be a plain decimal number, such as 2 or 1.5, or null";
+}
+
+/**
+ * Sets story `id`'s priority (a number or null), rewriting only the `priority` value in its file; returns the
+ * priority it had. Throws an Error naming the problem for a bad value or a file with no single `priority` key.
+ */
+export function setStoryPriority(root: string, id: string, priority: number | null): number | null {
+  const problem = priorityProblem(priority);
+  if (problem) throw new Error(`story \`${id}\`: ${problem}`);
+  const file = storyFile(root, id);
+  const text = readFileSync(file, "utf8");
+  const was = storyFromText(id, text).priority;
+  const end = text.indexOf("\n---", 3);
+  const head = text.slice(0, end);
+  const field = /("priority"\s*:\s*)(?:null|-?[\d.eE+-]+)/g;
+  const count = head.match(field)?.length ?? 0;
+  if (count !== 1) throw new Error(`story \`${id}\`: frontmatter has ${count} \`priority\` keys, not one`);
+  const next = head.replace(field, `$1${priority === null ? "null" : String(priority)}`) + text.slice(end);
+  storyFromText(id, next);
+  writeFileSync(file, next);
+  return was;
+}
+
 function storyFromText(id: string, text: string): Story {
   const { front, body } = parseStoryText(text);
   return { ...storyFront(front), id, body };
@@ -261,6 +291,37 @@ export function epicDependencies(root: string, epic: string): string[] {
 export function epicPriority(root: string, epic: string): number | null {
   const m = headerLine(epicText(root, epic) ?? "", "Priority")?.match(/^\s*(-?\d+(?:\.\d+)?)\b/);
   return m ? Number(m[1]) : null;
+}
+
+/**
+ * Sets epic `epic`'s priority, returning the one it had. A number replaces the number on its **Priority:** line, keeping
+ * any words after it, or adds the line after the **Status:** paragraph (after the title when there is none); null
+ * removes the line. Throws an Error for a bad value or an epic with no file.
+ */
+export function setEpicPriority(root: string, epic: string, priority: number | null): number | null {
+  const problem = priorityProblem(priority);
+  if (problem) throw new Error(`epic \`${epic}\`: ${problem}`);
+  const file = epicFile(root, epic);
+  if (file === null) throw new Error(`epic \`${epic}\`: no file in the epic folders`);
+  const text = readFileSync(file, "utf8");
+  const was = epicPriority(root, epic);
+  const lines = text.split("\n");
+  const at = lines.findIndex((l) => l.startsWith("**Priority:**"));
+  if (priority === null) {
+    // The line goes with the blank line after it, so the paragraphs around it keep one blank line between them.
+    if (at >= 0) lines.splice(at, lines[at + 1]?.trim() === "" ? 2 : 1);
+  } else if (at >= 0) {
+    const tail = lines[at]!.slice("**Priority:**".length).replace(/^\s*(?:-?\d+(?:\.\d+)?\b)?/, "");
+    lines[at] = `**Priority:** ${priority}${tail && !/^\s/.test(tail) ? " " : ""}${tail}`;
+  } else {
+    const status = lines.findIndex((l) => l.startsWith("**Status:**"));
+    let end = status >= 0 ? status : lines.findIndex((l) => l.startsWith("# "));
+    while (end >= 0 && end + 1 < lines.length && lines[end + 1]!.trim() !== "") end++;
+    if (end < 0) lines.unshift(`**Priority:** ${priority}`, "");
+    else lines.splice(end + 1, 0, "", `**Priority:** ${priority}`);
+  }
+  writeFileSync(file, lines.join("\n"));
+  return was;
 }
 
 /** Whether epic `epic` has landed: deleted, so no epic folder and not `rejected/` holds a file of that name. */
