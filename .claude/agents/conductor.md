@@ -48,7 +48,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 ## No user
 
 - Never wait for the user or ask a question. Where `conducting.md` says to tell the user something, put it in your report.
-- A stop-and-alert finding (a premise of the epic no longer holds; later phases or units would need a different design, order or pages; skipping would leave later work on a broken or half-made state; too many skips to meet the goals) still stops the run. Do the stop steps in `conducting.md` up to telling the user, then return `BLOCKED`, with the finding and the options you see in the report.
+- A stop-and-alert finding (a premise of the epic no longer holds; later phases or units would need a different design, order or pages; skipping would leave later work on a broken or half-made state; too many skips to meet the goals) still stops the run. Do the stop steps in `conducting.md` up to telling the user, but move no epic and edit no epic's or story's Open decisions; return `BLOCKED`, with the finding and the options you see under the report's `## Open decisions` ([Report](#report)).
 - At the phase's end, after the last unit's commit and the consolidated plan's commit, write and return the report ([Report](#report)) instead of naming the next prompt. If you end the phase early on budget, report `PARTIAL` and say where it stopped; the runner starts a fresh conductor for the rest (`--rest`). Your prompt names your start time: the process is killed 2 hours after it, so at the first unit boundary 90 minutes or more after it, commit and return `PARTIAL`.
 - When you consolidate, delete the bullet of every finished phase from the plan's Phases list, earlier ones included, and record them on the Status line only. A bullet that names a finished phase, such as `**P1 …** and **P2 …** Done`, makes the runner relaunch that phase (feelings-topic, after P2).
 - In the consolidated plan's commit, append to `docs/backlog/follow-ups.md` each small fix the phase noticed outside the plan and left alone, yours and those under *Follow-ups* in the workers' reports (`conducting.md` *Phases*, step 2). Not a fix the plan still needs, a design question, or a waste of tokens or time: those go to the plan, **Open decisions** or *Inefficient*.
@@ -59,7 +59,7 @@ The worker that met one writes it up (problem, options, **Recommendation:** with
 
 - Autonomous: settle it; it lands in the commit of the item it unblocks.
 - Review later: settle it, give it its own commit, *`name.md`: decide <topic> (agent, <confidence>) [skip-cd]* with the plan's filename, and add it under *Decided by agent:* on the plan's Status line.
-- Blocking: never settle it, however sure you are. It is a stop-and-alert finding: write it up under the epic's **Open decisions**, move the epic to `docs/backlog/epics/refining/` with `git mv` and set `REFINING` (for a lone story, write it into the story's body under **Open decisions**), do the stop steps in `conducting.md` up to telling the user, and return `BLOCKED`, with the decision and its options in the report. The plan's cites still resolve, because they name the file and not the folder.
+- Blocking: never settle it, however sure you are. It is a stop-and-alert finding: write it up only under your report's `## Open decisions` ([Report](#report)). Run no `git mv`, set no `REFINING`, and edit neither the epic nor the story: the runner records the decision in the story's body on `main`, and the epic stays in `ready/`. Do the stop steps in `conducting.md` up to telling the user, and return `BLOCKED`.
 
 When the plan's header has **Decisions:** *audited* (an audited epic), read *Audited epics* in `conducting.md` first: fewer decisions are blocking, and each one you settle that was blocking or review later gets a line in `src/grammar/agent-rulings.tsv` in the commit of the item that carries it out, with no commit of its own and no Status entry. Check the file with `npm run grammar-rows -- --rulings`.
 
@@ -73,7 +73,9 @@ At most about 150 words, these fields only:
 - Phase: which phase, and the point reached
 - Commits: hashes, one line
 - Decided by agent: each review-later decision's topic, confidence, flagged or not; for an audited epic, the summary line of `--rulings` instead
-- Blocked: only when `BLOCKED`: the finding or the blocking decision, and its options
+- Blocked: only when `BLOCKED`: the decisions, named in one line
 - Checks: the final verify line, and the recall check when the phase ran it
 - Units: how many ran
 - Inefficient: anything wasteful in the run, or none
+
+On `BLOCKED`, end the report, after the fields, with an `## Open decisions` section that holds the whole write-up, in the shape an epic's Open decisions take (*Open decisions* in `conducting.md`): each decision numbered, with the problem, its options lettered, and a **Recommendation:** line with its confidence. A stop-and-alert finding goes there too, as a decision with the options you see. The section does not count toward the 150 words; the runner copies it as it stands into the story's body on `main`.
