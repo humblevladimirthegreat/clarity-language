@@ -6,7 +6,8 @@ import { actWord, isDigitless, isScaleStem } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";
-import { numberMarkerIdentity, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
+import { numberMarkerIdentity } from "./resolve.js";
+import { sentenceBeforeReply, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */

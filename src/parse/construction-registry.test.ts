@@ -9,7 +9,7 @@ import { ConstructionError } from "./enforce.js";
 import { wReplyHost } from "./enforce-structure.js";
 import { loadDefaultTables, parse } from "./index.js";
 import { buildExampleIndex, constructionReaders } from "./llm-examples.js";
-import { verblessKind } from "./resolve.js";
+import { verblessKind } from "./verbless.js";
 import { grammarFile, GRAMMAR_DIR } from "../repo-paths.js";
 
 const CONSTRUCTIONS = constructionRegistry(loadDefaultTables().overlays.values());

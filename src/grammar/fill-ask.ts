@@ -25,7 +25,7 @@ export const grammar = {
       reject: [],
     },
 
-    // ---- short replies (resolve.ts `verblessKind`, `sentenceBeforeReply`; enforce-structure.ts `enforceVerbless`) ----
+    // ---- short replies (verbless.ts `verblessKind`, `sentenceBeforeReply`; enforce-structure.ts `enforceVerbless`) ----
     // A verbless body that is not a claim and not a kept reading; no slot or shape states that body kind (run-state R4,
     // Fields).
     {
