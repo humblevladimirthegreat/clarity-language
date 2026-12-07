@@ -2,7 +2,8 @@
   "sessions": [
     "3aa023c0-01d9-4611-8356-7c63e4f2bb30",
     "2ea14474-1a24-4854-8caf-3716d834d89c",
-    "01d70e02-5847-43bd-8fc1-b90695126a1e"
+    "01d70e02-5847-43bd-8fc1-b90695126a1e",
+    "b2f2516d-ab6b-4969-8d46-20d4a49358a3"
   ],
   "spent": [
     {
@@ -44,6 +45,16 @@
       "step": "phase P2",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "rebase before phase P3",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase P3",
+      "points": 1,
+      "shared": true
     }
   ],
   "phases": [
@@ -52,7 +63,7 @@
     "P3",
     "P4"
   ],
-  "phase": "P3",
+  "phase": "P4",
   "rest": false,
   "costs": [
     {
@@ -64,24 +75,29 @@
       "phase": "P2",
       "units": 3,
       "delta": 1
+    },
+    {
+      "phase": "P3",
+      "units": 3,
+      "delta": 1
     }
   ],
   "finished": [
     "P1",
-    "P2"
+    "P2",
+    "P3"
   ],
+  "takenUp": "2026-12-07T21:46:38.108Z",
   "held": {
-    "by": "ageben-spec",
+    "by": "who-knows-what",
     "paths": [
-      "AGENTS.md",
-      "docs/backlog/follow-ups.md",
-      "scripts/lib/test-doc-reads.json"
+      "docs/meta/interpreter.md"
     ],
     "why": "drift",
     "at": "2026-12-07"
   },
   "stop": {
-    "reason": "stopped on request (stop in the settings file), before phase P3",
-    "at": "2026-12-07T21:35:55.851Z"
+    "reason": "stopped on request (stop in the settings file), before phase P4",
+    "at": "2026-12-07T22:24:31.463Z"
   }
 }
