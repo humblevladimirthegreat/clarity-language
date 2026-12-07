@@ -1,5 +1,5 @@
 // The runner's settings file (docs/meta/procedures/queues.md#the-settings-file): the standing settings (planner,
-// checker, phase price), which carry over from one launch to the next, and the run's limits (the ceiling, the plans
+// checker, phase price, parallel), which carry over from one launch to the next, and the run's limits (the ceiling, the plans
 // left, a stop, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -32,6 +32,8 @@ export type QueueSettings = {
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost; `DEFAULT_PHASE_PRICE` when the file leaves it out. */
   phasePrice: number;
+  /** How many stories may be under way at once, 1 or 2; `DEFAULT_PARALLEL` when the file leaves it out. */
+  parallel: 1 | 2;
 };
 
 /** The standing keys as the file holds them: null uses the default. */
@@ -41,11 +43,12 @@ export type StandingKeys = { [K in keyof QueueSettings]: QueueSettings[K] | null
 export type RunnerSettings = StandingKeys & RunLimits;
 
 export const DEFAULT_PHASE_PRICE = 1;
-export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null };
+export const DEFAULT_PARALLEL = 1;
+export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null, parallel: null };
 
 /** The standing settings `keys` set, each left-out one its default. */
 export function standingOf(keys: StandingKeys): QueueSettings {
-  return { planner: keys.planner ?? { ...DEFAULT_PLANNER }, checker: keys.checker ?? { ...DEFAULT_CHECKER }, phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE };
+  return { planner: keys.planner ?? { ...DEFAULT_PLANNER }, checker: keys.checker ?? { ...DEFAULT_CHECKER }, phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE, parallel: keys.parallel ?? DEFAULT_PARALLEL };
 }
 
 /** The run keys of `settings` alone. */
@@ -56,8 +59,8 @@ export function runKeys(settings: RunLimits): RunLimits {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { planner, checker, phasePrice } = settings;
-  return { planner, checker, phasePrice };
+  const { planner, checker, phasePrice, parallel } = settings;
+  return { planner, checker, phasePrice, parallel };
 }
 
 /** The settings `--stop <when>` writes over `settings`: `now` sets `stop`; the others lower `plans` to 0 or 1, never raise it; `clear` sets `stop` off and leaves `plans`. */
@@ -106,6 +109,8 @@ export function parseSettings(text: string): RunnerSettings | string {
   if (checker !== null && !isAgentSetting(checker)) return "checker must be null or { \"model\": …, \"effort\": … }";
   const phasePrice = o.phasePrice ?? null;
   if (phasePrice !== null && !(typeof phasePrice === "number" && Number.isFinite(phasePrice) && phasePrice > 0)) return "phasePrice must be null or a positive number";
+  const parallel = o.parallel ?? null;
+  if (parallel !== null && parallel !== 1 && parallel !== 2) return "parallel must be null, 1 or 2";
   const ceiling = o.ceiling ?? null;
   if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
   const plans = o.plans ?? null;
@@ -118,7 +123,7 @@ export function parseSettings(text: string): RunnerSettings | string {
   const skipRetro = o.skipRetro ?? false;
   if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
   if (ceiling === null && plans === null) return "set ceiling or plans: a run needs a limit";
-  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, ceiling, plans, stop, reload, skipRetro };
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel: parallel as 1 | 2 | null, ceiling, plans, stop, reload, skipRetro };
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
@@ -126,8 +131,8 @@ export function formatSettings(settings: RunnerSettings): string {
   return `${JSON.stringify({ ...standingKeys(settings), ...runKeys(settings) }, null, 2)}\n`;
 }
 
-/** What a launch's flags set: the run keys' `--ceiling`, `--plans` and `--skip-retro`, and the standing keys' `--phase-price`, `--planner` and `--checker`. */
-export type LaunchFlags = { ceiling?: number; plans?: number; skipRetro?: boolean; phasePrice?: number; planner?: AgentSetting; checker?: AgentSetting };
+/** What a launch's flags set: the run keys' `--ceiling`, `--plans` and `--skip-retro`, and the standing keys' `--phase-price`, `--parallel`, `--planner` and `--checker`. */
+export type LaunchFlags = { ceiling?: number; plans?: number; skipRetro?: boolean; phasePrice?: number; parallel?: 1 | 2; planner?: AgentSetting; checker?: AgentSetting };
 
 /**
  * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--plans`
@@ -141,6 +146,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     planner: flags.planner ?? existing?.planner ?? null,
     checker: flags.checker ?? existing?.checker ?? null,
     phasePrice: flags.phasePrice ?? existing?.phasePrice ?? null,
+    parallel: flags.parallel ?? existing?.parallel ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
   if (flags.ceiling !== undefined || flags.plans !== undefined) return { ...standing, ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, stop: false, reload: false, skipRetro };
@@ -205,6 +211,22 @@ export function setRunKeys(root: string, keys: { ceiling: number | null; plans: 
 }
 
 /**
+ * Sets the standing keys `keys` gives in the settings file, leaving the others, making the file (all defaults) when
+ * there is none. The settings the file then holds, or the message naming why they are refused (nothing is written then).
+ */
+export function setStandingKeys(root: string, keys: Partial<StandingKeys>): RunnerSettings | string {
+  const file = settingsPath(root);
+  const existing = readSettings(file);
+  if (typeof existing === "string") return existing;
+  const base: RunnerSettings = existing ?? { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
+  const given = Object.fromEntries(Object.entries(keys).filter(([k, v]) => k in NO_STANDING && v !== undefined));
+  const checked = parseSettings(formatSettings({ ...base, ...given }));
+  if (typeof checked === "string") return checked;
+  writeAtomic(file, formatSettings(checked));
+  return checked;
+}
+
+/**
  * One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, retro skipped`, `, stop asked` and
  * `, reload asked` when they are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
  */
@@ -214,9 +236,9 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
   return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.stop ? ", stop asked" : ""}${limits.reload ? ", reload asked" : ""}`;
 }
 
-/** One line for the log and `--status`: `planner opus/high (default), checker fable/high (default), phase price 2`. */
+/** One line for the log and `--status`: `planner opus/high (default), checker fable/high (default), phase price 2, parallel 1 (default)`. */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
-  return `planner ${s.planner.model}/${s.planner.effort}${dflt("planner")}, checker ${s.checker.model}/${s.checker.effort}${dflt("checker")}, phase price ${s.phasePrice}${dflt("phasePrice")}`;
+  return `planner ${s.planner.model}/${s.planner.effort}${dflt("planner")}, checker ${s.checker.model}/${s.checker.effort}${dflt("checker")}, phase price ${s.phasePrice}${dflt("phasePrice")}, parallel ${s.parallel}${dflt("parallel")}`;
 }

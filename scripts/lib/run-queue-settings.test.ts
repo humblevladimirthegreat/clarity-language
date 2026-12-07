@@ -16,6 +16,7 @@ import {
   readSettings,
   settingsPath,
   setRunKeys,
+  setStandingKeys,
   settingsStatusLines,
   standingLine,
   standingOf,
@@ -66,17 +67,17 @@ describe("run-queue settings file", () => {
     assert.match(parseSettings('{"plans": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ planner: { model: "opus", effort: "max" }, phasePrice: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "ceiling", "plans", "stop", "reload", "skipRetro"]);
+    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "ceiling", "plans", "stop", "reload", "skipRetro"]);
   });
 
   it("reads the standing keys, each null or missing one its default", () => {
     const s = parseSettings('{"plans": 1, "checker": {"model": "opus", "effort": "medium"}, "phasePrice": 2}') as RunnerSettings;
     assert.deepEqual([s.planner, s.checker, s.phasePrice], [null, { model: "opus", effort: "medium" }, 2]);
-    assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2 });
-    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "fable", effort: "high" }, phasePrice: 1 });
+    assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2, parallel: 1 });
+    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "fable", effort: "high" }, phasePrice: 1, parallel: 1 });
     assert.match(parseSettings('{"plans": 1, "phasePrice": 0}') as string, /phasePrice must be null or a positive number/);
     assert.match(parseSettings('{"plans": 1, "checker": {"model": "fable"}}') as string, /checker must be null or/);
-    assert.equal(standingLine(s), "planner opus/high (default), checker opus/medium, phase price 2");
+    assert.equal(standingLine(s), "planner opus/high (default), checker opus/medium, phase price 2, parallel 1 (default)");
     assert.deepEqual(parseAgentSetting("fable/high"), { model: "fable", effort: "high" });
     assert.equal(parseAgentSetting("fable"), null);
   });
@@ -123,7 +124,7 @@ describe("run-queue settings file", () => {
   it("a launch writes its settings, and --status and --stop read and write them in place", () => {
     checkout();
     writeSettings(root, settingsOf({ phasePrice: 2, ceiling: 75 }));
-    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 2", "limits: ceiling 75%, plans no cap"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 2, parallel 1 (default)", "limits: ceiling 75%, plans no cap"]);
     const asked = askRunner(root, (s) => stopLimits(s, "after-plan"));
     assert.equal(asked.file, settingsPath(root));
     assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ phasePrice: 2, ceiling: 75, plans: 1 }), "the stop keeps the standing keys");
@@ -131,7 +132,7 @@ describe("run-queue settings file", () => {
 
   it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
     checkout();
-    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 1 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 1 (default), parallel 1 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
     assert.deepEqual(askRunner(root, (s) => stopLimits(s, "now")), { file: settingsPath(root), settings: null });
     assert.equal(existsSync(settingsPath(root)), false);
   });
@@ -161,6 +162,28 @@ describe("run-queue settings file", () => {
     const before = readFileSync(settingsPath(root), "utf8");
     assert.match(setRunKeys(root, { ceiling: 0, plans: 1 }) as string, /ceiling must be/);
     assert.match(setRunKeys(root, { ceiling: null, plans: null }) as string, /needs a limit/);
+    assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
+  });
+
+  it("parallel reads 1, 2 or null, defaults to 1, and refuses anything else", () => {
+    for (const v of [1, 2] as const) assert.equal((parseSettings(`{"plans": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
+    const unset = parseSettings('{"plans": 1, "parallel": null}') as RunnerSettings;
+    assert.equal(unset.parallel, null);
+    assert.equal(standingOf(unset).parallel, 1);
+    assert.match(standingLine({ ...NO_STANDING, parallel: 2 }), /, parallel 2$/);
+    assert.match(parseSettings('{"plans": 1, "parallel": 3}') as string, /parallel must be null, 1 or 2/);
+    assert.match(parseSettings('{"plans": 1, "parallel": "2"}') as string, /parallel must be null, 1 or 2/);
+    const file = settingsOf({ phasePrice: 3, ceiling: 90, plans: 2 });
+    assert.deepEqual(launchSettings(file, { parallel: 2 }), { ...file, parallel: 2 });
+  });
+
+  it("setStandingKeys writes only the keys given, and refuses a bad value without writing", () => {
+    checkout();
+    writeSettings(root, settingsOf({ plans: 2, phasePrice: 3, stop: true }));
+    assert.deepEqual(setStandingKeys(root, { parallel: 2 }), settingsOf({ plans: 2, phasePrice: 3, stop: true, parallel: 2 }));
+    assert.equal(readSettings(settingsPath(root)) && (readSettings(settingsPath(root)) as RunnerSettings).parallel, 2);
+    const before = readFileSync(settingsPath(root), "utf8");
+    assert.match(setStandingKeys(root, { parallel: 3 as 2 }) as string, /parallel must be null, 1 or 2/);
     assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
   });
 

@@ -29,6 +29,7 @@ export type QueueArgs = {
   plans?: number;
   skipRetro?: boolean;
   phasePrice?: number;
+  parallel?: 1 | 2;
   planner?: { model: string; effort: string };
   checker?: { model: string; effort: string };
   when?: StopWhen;
@@ -59,6 +60,10 @@ export function parseArgs(argv: string[]): QueueArgs {
       const n = Number(argv[++i]);
       if (!(Number.isFinite(n) && n > 0)) throw new Error(`--phase-price needs a positive number of 7-day window points\n${USAGE}`);
       out.phasePrice = n;
+    } else if (arg === "--parallel") {
+      const word = argv[++i];
+      if (word !== "1" && word !== "2") throw new Error(`--parallel needs 1 or 2\n${USAGE}`);
+      out.parallel = word === "1" ? 1 : 2;
     } else if (arg === "--planner" || arg === "--checker") {
       const setting = parseAgentSetting(argv[++i] ?? "");
       if (!setting) throw new Error(`${arg} needs MODEL/EFFORT, such as opus/high\n${USAGE}`);
