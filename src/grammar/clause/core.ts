@@ -33,6 +33,7 @@ export const grammar = {
         positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:vp" },
+      prefer: { preferSlot: "verb" },
       solve: {
         fn: "Translator.body",
         rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds" }],
@@ -102,6 +103,7 @@ export const grammar = {
         positions: [{ name: "object", slot: { letters: ["d"] }, min: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
+      prefer: { preferSlot: "before" },
       status: "allowed",
       cite: { anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." },
       accept: ["zodozel dogozel vayebel.", "dogozel zodozel vayebel."],
@@ -134,9 +136,10 @@ export const grammar = {
         positions: [{ name: "extra", slot: { letters: ["b"], notBl: true }, min: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
+      prefer: { preferSlot: "after" },
       status: "allowed",
       cite: { anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." },
-      accept: ["zazozon vezuyol balazun.", "zazozon daral varal balazun."],
+      accept: ["zazozon vezuyol balazun.", "zazozon daral varal balazun.", "zazozon hadurom balazun varal.", "zazozon vezuyol val bahelan.", "zazozon bahelan vezuyol val."],
       reject: [],
     },
     {
@@ -170,6 +173,7 @@ export const grammar = {
         ],
       },
       reads: { class: "structure", classKey: "slot:hosted", classNote: "The hosted `/b/`: its host's landmark or content" },
+      prefer: { realize: "plainWord" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation." },

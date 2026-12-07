@@ -25,6 +25,7 @@ export const grammar = {
         ],
       },
       reads: { class: "structure", classKey: "unit:predicate", classNote: "Clause-level `/ɡ/`: fills `claim.predicate`" },
+      prefer: { preferSlot: "predicate" },
       status: "allowed",
       cite: [
         { anchor: "predication.md#identity", quote: "On `/ɡ/` it puts Azozon in the kind:" },
@@ -65,6 +66,7 @@ export const grammar = {
       reader: "`v-exist` says that something exists: `z-bird | v-exist` = *There is a bird*; with a count on the subject, how many there are (`[z-bird-x | g-three] | v-exist` = *There are three birds*). A noun alone with no verb is never *there is*: it is a short reply to the sentence before.",
       slots: [{ letters: ["v"], root: "uzuve", endings: ["m"] }],
       reads: { class: "structure", classKey: "reading:existence", classNote: "A clause whose verb is `vuzuvem`" },
+      prefer: { preferSpelling: "vuzuvem" },
       status: "allowed",
       cite: [
         {
@@ -101,6 +103,7 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.identity" }],
       reads: { class: "structure", classKey: "overlay:identity:g", classNote: "fills `claim.predicate`" },
+      prefer: { realize: "beforeNounRelations" },
       status: "allowed",
       cite: [
         {
@@ -110,7 +113,7 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name." },
         { anchor: "predication.md#identity", quote: "With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*." },
       ],
-      accept: ["zalazun gorel blazozon.", "zagayul gorel blazozon.", "zagayul gorel blebayol.", "zagayul gorel bluwen.", "zalazun danal gorel varuyol."],
+      accept: ["zalazun gorel blazozon.", "zagayul gorel blazozon.", "zagayul gorel blebayol.", "zagayul gorel bluwen.", "zalazun danal gorel varuyol.", "glorel blazozon zagayul gorel blebayol."],
       reject: [],
       differ: [["zazozon gebayol.", "zazozon gorel blebayol."]],
     },

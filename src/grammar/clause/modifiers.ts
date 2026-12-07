@@ -130,12 +130,13 @@ export const grammar = {
       summary: "/h/ or stance /th/ unit",
       placement: { scope: "clause", positions: [{ name: "adverbs", slot: { letters: ["h", "th"] }, min: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
+      prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#adverbs-h", quote: "It describes the action whichever word it's next to, so you can put it anywhere in the sentence." },
         { anchor: "clause.md#adverbs-h", quote: "Several adverbs can sit together, as in `hadurom halozum` (*hastily and quietly*)." },
       ],
-      accept: ["zodozel hadurom vowurol.", "zodozel vowurol hadurom.", "zodozel hadurom halozum vowurol."],
+      accept: ["zodozel hadurom vowurol.", "zodozel vowurol hadurom.", "zodozel hadurom halozum vowurol.", "zazozon honuhothel blohel vowurol.", "zazozon vowurol honuhothel blohel."],
       reject: [],
       same: [["zodozel hadurom vowurol.", "zodozel vowurol hadurom."]],
     },
@@ -174,6 +175,7 @@ export const grammar = {
       summary: "gl- left-bound adjective",
       slots: [{ letters: ["g"] }],
       reads: { class: "detail:adjective", classKey: "slot:gl" },
+      prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: [
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "add `l` as the second letter (`/ɡ/` + `l` + root + ending), and the adjective describes the *next* noun instead of the one before it." },
