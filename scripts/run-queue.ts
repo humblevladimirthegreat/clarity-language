@@ -856,13 +856,25 @@ export class QueueRun {
     return { after, points: used };
   }
 
-  /** Commits the story's file and its state file alone in the main checkout, with `also` when given. */
+  /**
+   * Commits the story's file and its state file alone in the main checkout, with `also` when given. A path neither on
+   * disk nor tracked is left out: a pathspec matching nothing makes `git add` and `git commit` refuse every path, so
+   * the move to `done` of a cloud story, whose state file in `stories/` was never tracked, would commit nothing. A
+   * refusal other than an empty commit is logged.
+   */
   commitStory(story: StoryRun, message: string, also: string[] = []): Promise<void> {
     const { root } = this.deps;
-    const paths = [relative(root, storyFile(root, story.id)), relative(root, storyStateFile(root, story.id)), ...also];
+    const listed = [relative(root, storyFile(root, story.id)), relative(root, storyStateFile(root, story.id)), ...also];
     return this.onMain(() => {
-      this.gitMain("add", "--", ...paths);
-      this.gitMain("commit", "-m", `${story.id}: ${message}`, "--", ...paths);
+      const missing = listed.filter((p) => !existsSync(join(root, p)));
+      const tracked = new Set(missing.length ? this.gitMain("ls-files", "--", ...missing).out.split("\n").map((l) => l.trim()) : []);
+      const paths = listed.filter((p) => !missing.includes(p) || tracked.has(p));
+      if (!paths.length) return;
+      const add = this.gitMain("add", "--", ...paths);
+      const commit = add.ok ? this.gitMain("commit", "-m", `${story.id}: ${message}`, "--", ...paths) : add;
+      if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) {
+        this.deps.log(`run-queue: ${story.id} commit "${message}" failed, its files are left uncommitted: ${commit.out.trim()}`);
+      }
     });
   }
 

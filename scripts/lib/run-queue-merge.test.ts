@@ -54,6 +54,23 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(existsSync(mergeLockPath(w.root)), false);
   });
 
+  it("commits the move to done without the state file's old path when that path was never tracked (a cloud story)", async () => {
+    const { w, run } = merging();
+    // Only the story file is tracked in stories/: git ls-files names it alone.
+    w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "ls-files" ? { ok: true, out: args.filter((a) => a === "docs/backlog/stories/alpha.md").join("\n") } : null);
+    await run();
+    const done = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged")!;
+    assert.deepEqual(done.slice(done.indexOf("--") + 1).sort(), ["docs/backlog/done/alpha.md", "docs/backlog/done/alpha.state.json", "docs/backlog/stories/alpha.md"]);
+    assert.ok(!w.lines.some((l) => l.includes("left uncommitted")));
+  });
+
+  it("logs a commit git refuses instead of dropping it", async () => {
+    const { w, run } = merging();
+    w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "commit" && args[2] === "alpha: merged" ? { ok: false, out: "error: something refused" } : null);
+    await run();
+    assert.ok(w.lines.some((l) => l === 'run-queue: alpha commit "merged" failed, its files are left uncommitted: error: something refused'));
+  });
+
   it("waits while the lock names another live pid, and merges once it is removed", async () => {
     const { w, run } = merging();
     const file = lockNaming(w, process.ppid);

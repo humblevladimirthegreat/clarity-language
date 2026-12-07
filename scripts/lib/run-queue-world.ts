@@ -200,6 +200,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       if (cwd === root) w.mainGit.push(args);
       if (args[0] === "commit") w.commits.push(args[2]!);
       if (args[0] === "merge") w.commits.push(args.join(" "));
+      // Every path asked about is tracked, as a local story's files are.
+      if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
       return { ok: true, out: "" };
     },
     npm: async () => true,
