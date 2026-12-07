@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": null,
   "priority": 1.2,
   "after": [],
