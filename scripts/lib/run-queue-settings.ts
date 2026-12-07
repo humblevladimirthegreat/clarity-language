@@ -15,6 +15,28 @@ import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT
 export const STOP_WHENS = ["now", "after-phase", "after-plan", "clear"] as const;
 export type StopWhen = (typeof STOP_WHENS)[number];
 
+/** The values `parallel` may take: how many stories may be under way at once. */
+export const PARALLEL_VALUES = [1, 2, 3, 4] as const;
+export type Parallel = (typeof PARALLEL_VALUES)[number];
+
+/** Whether `value` is one of `PARALLEL_VALUES`. */
+export function isParallel(value: unknown): value is Parallel {
+  return (PARALLEL_VALUES as readonly unknown[]).includes(value);
+}
+
+/**
+ * The message that refuses `value` as `parallel`, the same from the settings file, `--parallel`, `backlog next` and
+ * the runner UI. The value shows as JSON, so a string `"2"` is told from the number; a missing one shows as `nothing`.
+ */
+export function parallelRefusal(value: unknown): string {
+  return `parallel must be 1, 2, 3 or 4, not ${value === undefined ? "nothing" : JSON.stringify(value)}`;
+}
+
+/** A command-line word as a `parallel` value: a whole number as that number, any other word as itself. */
+export function parallelWord(word: string | undefined): unknown {
+  return word !== undefined && /^\d+$/.test(word) ? Number(word) : word;
+}
+
 /**
  * The run keys; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
  * many more plans this run may merge, the running one included: the runner lowers it by one at each merge, 1 lets the
@@ -32,8 +54,8 @@ export type QueueSettings = {
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost; `DEFAULT_PHASE_PRICE` when the file leaves it out. */
   phasePrice: number;
-  /** How many stories may be under way at once, 1 or 2; `DEFAULT_PARALLEL` when the file leaves it out. */
-  parallel: 1 | 2;
+  /** How many stories may be under way at once, 1 to 4; `DEFAULT_PARALLEL` when the file leaves it out. */
+  parallel: Parallel;
 };
 
 /** The standing keys as the file holds them: null uses the default. */
@@ -114,7 +136,7 @@ export function parseSettings(text: string): RunnerSettings | string {
   const phasePrice = o.phasePrice ?? null;
   if (phasePrice !== null && !(typeof phasePrice === "number" && Number.isFinite(phasePrice) && phasePrice > 0)) return "phasePrice must be null or a positive number";
   const parallel = o.parallel ?? null;
-  if (parallel !== null && parallel !== 1 && parallel !== 2) return "parallel must be null, 1 or 2";
+  if (parallel !== null && !isParallel(parallel)) return parallelRefusal(parallel);
   const ceiling = o.ceiling ?? null;
   if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
   const plans = o.plans ?? null;
@@ -127,7 +149,7 @@ export function parseSettings(text: string): RunnerSettings | string {
   const skipRetro = o.skipRetro ?? false;
   if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
   if (ceiling === null && plans === null) return "set ceiling or plans: a run needs a limit";
-  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel: parallel as 1 | 2 | null, ceiling, plans, stop, reload, skipRetro };
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, plans, stop, reload, skipRetro };
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
@@ -136,7 +158,7 @@ export function formatSettings(settings: RunnerSettings): string {
 }
 
 /** What a launch's flags set: the run keys' `--ceiling`, `--plans` and `--skip-retro`, and the standing keys' `--phase-price`, `--parallel`, `--planner` and `--checker`. */
-export type LaunchFlags = { ceiling?: number; plans?: number; skipRetro?: boolean; phasePrice?: number; parallel?: 1 | 2; planner?: AgentSetting; checker?: AgentSetting };
+export type LaunchFlags = { ceiling?: number; plans?: number; skipRetro?: boolean; phasePrice?: number; parallel?: Parallel; planner?: AgentSetting; checker?: AgentSetting };
 
 /**
  * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--plans`

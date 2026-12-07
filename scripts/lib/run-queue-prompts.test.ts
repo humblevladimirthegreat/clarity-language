@@ -14,19 +14,28 @@ const args: PlannerPromptArgs = {
 };
 
 const other = { id: "first", plan: "/wt-first/docs/plans/active/first.md", footprint: ["scripts/lib/a.ts", "docs/meta/"] };
+const third = { id: "third", plan: "/wt-third/docs/plans/ready/third.md", footprint: ["scripts/lib/b.ts"] };
 
 describe("plannerPrompt beside a story under way", () => {
   it("names the other story, its plan and its footprint, and the overlaps result", () => {
-    const prompt = plannerPrompt({ ...args, other });
-    assert.match(prompt, /Story `first` is under way in the other slot, with its plan at `\/wt-first\/docs\/plans\/active\/first\.md`/);
+    const prompt = plannerPrompt({ ...args, others: [other] });
+    assert.match(prompt, /Story `first` is under way in another slot, with its plan at `\/wt-first\/docs\/plans\/active\/first\.md`/);
     assert.match(prompt, /its footprint `scripts\/lib\/a\.ts`, `docs\/meta\/`\./);
     assert.match(prompt, /Keep this plan's \*\*May edit\*\* lines off those paths and off the hub list/);
     assert.match(prompt, /"overlaps": true, "paths": \[/);
+    assert.match(prompt, /holds the plan until `first` merges\./);
+  });
+
+  it("names each plan under way when two are", () => {
+    const prompt = plannerPrompt({ ...args, others: [other, third] });
+    assert.match(prompt, /Story `first` is under way in another slot, with its plan at `\/wt-first\/docs\/plans\/active\/first\.md` and its footprint `scripts\/lib\/a\.ts`, `docs\/meta\/`\. Story `third` is under way in another slot, with its plan at `\/wt-third\/docs\/plans\/ready\/third\.md` and its footprint `scripts\/lib\/b\.ts`\. Keep this plan's/);
+    assert.match(prompt, /holds the plan until the first story under way whose plan they touch merges\./);
+    assert.equal(prompt.match(/Keep this plan's/g)?.length, 1);
   });
 
   it("leaves the prompt unchanged without it", () => {
     const plain = plannerPrompt(args);
-    assert.equal(plannerPrompt({ ...args, other: null }), plain);
+    assert.equal(plannerPrompt({ ...args, others: [] }), plain);
     assert.doesNotMatch(plain, /other slot|overlaps/);
   });
 
@@ -36,6 +45,6 @@ describe("plannerPrompt beside a story under way", () => {
       { mode: "revise", maxPhases: 3, fresh: false, issues: ["x"], resumed: true },
       { mode: "trim", maxPhases: 3, fresh: false, issues: ["x"] },
     ];
-    for (const ask of asks) assert.equal(plannerPrompt({ ...args, ask, other }), plannerPrompt({ ...args, ask }));
+    for (const ask of asks) assert.equal(plannerPrompt({ ...args, ask, others: [other, third] }), plannerPrompt({ ...args, ask }));
   });
 });

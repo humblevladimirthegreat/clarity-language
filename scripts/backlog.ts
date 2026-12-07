@@ -5,7 +5,7 @@
  *                                         the story to run next; `--explain` logs each item passed over and why;
  *                                         `--count N` the next N in the order the runner takes them, each counted as
  *                                         merged before the next; `--slots` what each runner slot holds or would start
- *                                         now, `--parallel N` (1 or 2) in place of the settings file's (`scripts/lib/backlog-queue.ts`)
+ *                                         now, `--parallel N` (1 to 4) in place of the settings file's (`scripts/lib/backlog-queue.ts`)
  *   ready [--epic E]                      the ready stories, in an epic or all
  *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
  *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
@@ -43,7 +43,7 @@ import { epicKinds, type Kind, REFILL_KIND } from "./lib/backlog-standing.ts";
 import { EPICS_READY_DIR, epicFile, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
-import { readSettings, settingsPath, standingOf } from "./lib/run-queue-settings.ts";
+import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, standingOf, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { inCloud } from "./lib/run-story-record.ts";
 
@@ -56,7 +56,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- refine`;
 
 export type BacklogArgs =
-  | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: 1 | 2 | null }
+  | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }
   | { command: "ready"; epic: string | null }
   | { command: "show"; id: string }
   | { command: "graph"; epic: string | null; mermaid: boolean }
@@ -111,9 +111,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       const count = typeof c === "string" ? Number(c) : null;
       if (count !== null && !(Number.isInteger(count) && count > 0)) throw new Error(`\`--count\` must be a whole number above 0, not \`${String(c)}\``);
       const n = flags.get("--parallel");
-      if (n !== undefined && n !== "1" && n !== "2") throw new Error(`\`--parallel\` must be 1 or 2, not \`${String(n)}\``);
+      const parallel = typeof n === "string" ? parallelWord(n) : null;
+      if (parallel !== null && !isParallel(parallel)) throw new Error(parallelRefusal(parallel));
       if (n !== undefined && !flags.has("--slots")) throw new Error("`--parallel` goes with `--slots`");
-      return { command, explain: flags.has("--explain"), count, slots: flags.has("--slots"), parallel: n === undefined ? null : (Number(n) as 1 | 2) };
+      return { command, explain: flags.has("--explain"), count, slots: flags.has("--slots"), parallel };
     }
     case "ready":
       allow("--epic");
@@ -203,7 +204,7 @@ function underWayAt(backlog: Backlog): Story[] {
  * file) and what each holds or would start; then, with `--count N`, the next N stories after those (after the stories
  * under way when there is no `--slots`), each counted as merged before the next.
  */
-function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: 1 | 2 | null }): string[] {
+function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
   const out: string[] = [];
   const busy = underWayAt(backlog);
   let taken = busy;

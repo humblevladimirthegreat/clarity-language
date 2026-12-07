@@ -65,7 +65,7 @@ export const mergeLockPoll = { ms: 2000 };
 /** A lock file this young with no pid yet is still being written by its taker, and counts as held. */
 const MERGE_LOCK_WRITING_MS = 5000;
 
-/** Wakes the waits of this process on the merge lock, so a slot waiting on the other slot's merge goes on at once. */
+/** Wakes the waits of this process on the merge lock, so a slot waiting on another slot's merge goes on at once. */
 const mergeLockWakers = new Set<() => void>();
 
 /** Waits `ms`, or less when this process releases the merge lock meanwhile. */
@@ -92,8 +92,8 @@ function mergeLockHolder(file: string): number | null {
 
 /**
  * Runs `fn` holding the merge lock under `root` (`mergeLockPath`), for holder `pid` (default this process's). While
- * the lock names a live pid, it logs that once and waits, polling every `pollMs`: two slots of one process share a
- * pid, so the second waits too, and is woken as soon as the first releases it. A lock whose pid is dead is logged and taken over. The lock is removed after `fn`
+ * the lock names a live pid, it logs that once and waits, polling every `pollMs`: the slots of one process share a
+ * pid, so each other slot waits too, and is woken as soon as the holder releases it. A lock whose pid is dead is logged and taken over. The lock is removed after `fn`
  * only while it still names `pid`.
  */
 export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number }): Promise<T> {

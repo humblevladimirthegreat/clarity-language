@@ -1,8 +1,9 @@
 // What the runner would take beyond the one story `next` names (`docs/meta/procedures/backlog.md#commands-and-checks`):
-// the runner's slots now (`fillSlots`, the stories under way and what each free slot would start, with the second
-// slot's checks) and the queue after them (`queueAhead`, each story taken counted as merged before the next is
-// chosen). Pure functions over a loaded backlog; `next --slots` and `next --count` print them. The runner's own pick
-// (`QueueRun.pick` in `scripts/run-queue.ts`) does not call this file, so a change to it reloads no runner.
+// the runner's slots now (`fillSlots`, the stories under way and what each free slot would start, with the slot
+// checks against the stories in the other slots) and the queue after them (`queueAhead`, each story taken counted as
+// merged before the next is chosen). Pure functions over a loaded backlog; `next --slots` and `next --count` print
+// them. The runner's own pick (`QueueRun.pick` in `scripts/run-queue.ts`) does not call this file, so a change to it
+// reloads no runner.
 import { type Backlog, next, type NextResult, type Story, type StoryState } from "./backlog.ts";
 import { slotBlock } from "./run-queue-slots.ts";
 
@@ -39,8 +40,8 @@ export function underWay(backlog: Backlog, lockStories: readonly string[], state
 
 /**
  * What each of the runner's `parallel` slots holds or would start now, as the runner fills them: the stories `busy`
- * first, one slot each (all of them, even past `parallel`), then for each free slot `next`'s pick with the second
- * slot's checks against every story in a slot (`slotBlock`), no refill while one is busy, and no story beside a refill.
+ * first, one slot each (all of them, even past `parallel`), then for each free slot `next`'s pick with the slot
+ * checks against every story in a slot (`slotBlock`), no refill while one is busy, and no story beside a refill.
  */
 export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Story[]): SlotPick[] {
   const slots: SlotPick[] = busy.map((story) => ({ kind: "under-way", story }));
@@ -52,14 +53,14 @@ export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Sto
     }
     const inSlot = new Set(held.map((s) => s.id));
     const result = next(backlog, {
-      exclude: (s) => (inSlot.has(s.id) ? "under way in the other slot" : slotBlock(backlog, s, held)),
+      exclude: (s) => (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, held)),
       refill: held.length ? "a story is under way" : null,
     });
     if (result.story) {
       slots.push({ kind: "story", story: result.story, result });
       held.push(result.story);
     } else if (result.refill) slots.push({ kind: "refill", refill: result.refill, result });
-    else slots.push({ kind: "none", result, reason: held.length ? "no story passes the second slot's checks" : "no story is ready" });
+    else slots.push({ kind: "none", result, reason: held.length ? "no story passes the slot checks" : "no story is ready" });
   }
   return slots;
 }

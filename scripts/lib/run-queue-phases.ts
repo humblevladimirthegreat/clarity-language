@@ -38,7 +38,7 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     if (capped) await tr.stop(story, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phase.wave}, or replan the phase`);
     // A graceful stop lets a partial phase finish its rest: only a new phase waits.
     if (!partial) await tr.checkStop(story, `phase ${phase.name}`, true);
-    // A story the drift check held waits here for the other story's merge; the rebase below then takes it in.
+    // A story the drift check held waits here for the merge of the story it is held for; the rebase below then takes it in.
     if (!partial) await awaitHold(tr, story, `phase ${phase.name}`);
     partial = false;
     await rebaseBeforePhase(tr, story, cwd, phase.name);
@@ -47,7 +47,7 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     const forecast = phaseForecast(phase.units, story.costs ?? [], earlierCosts(tr, story));
     // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
     const { ceiling } = tr.limits;
-    // A phase running in the other slot spends from the same window.
+    // A phase running in any other slot spends from the same window.
     const elsewhere = [...tr.running].filter(([id]) => id !== story.id);
     const used = before.used + elsewhere.reduce((sum, [, f]) => sum + f, 0);
     const over = used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
@@ -111,25 +111,33 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
 
 /**
  * The drift check (`runner-parallel-slots.md#4-the-drift-check`), after a phase while another slot is busy: the
- * files each run branch changed since `main`, compared as footprints are. A new overlap holds the story whose slot
- * started later, which pauses at its next phase boundary (`awaitHold`) until the other merges.
+ * files this story's run branch changed since `main`, compared as footprints are with each other busy slot's. A new
+ * overlap holds the story of the pair whose slot started later, which pauses at its next phase boundary
+ * (`awaitHold`) until the other merges. A story already held for a third one stays held for it: its next phase, once
+ * that one merges, runs the check again.
  */
 function driftCheck(tr: QueueRun, story: StoryRun): void {
-  const other = tr.otherSlot(story);
   const mine = tr.busy.find((s) => s.story.id === story.id);
-  if (!other || !mine) return;
+  if (!mine) return;
   const changed = (id: string): string[] => {
     const r = tr.deps.git(tr.deps.root, "diff", "--name-only", `main...run/${id}`);
     return r.ok ? r.out.split("\n").map((f) => f.trim()).filter(Boolean) : [];
   };
-  const paths = overlapPaths(changed(story.id), changed(other.story.id));
-  // Slots started at the same moment count in their order in `busy`, the order they started.
-  const gap = other.started.getTime() - mine.started.getTime() || tr.busy.indexOf(other) - tr.busy.indexOf(mine);
-  const [first, later] = gap < 0 ? [other, mine] : [mine, other];
-  const known = later.story.held?.by === first.story.id ? later.story.held.paths : [];
-  if (!paths.some((p) => !known.includes(p))) return;
-  hold(tr, later.story, first.story.id, [...new Set([...known, ...paths])].sort(), "drift");
-  tr.deps.log(`run-queue: drift: ${story.id} and ${other.story.id} both change ${paths.join(", ")}; ${later.story.id} waits for ${first.story.id}`);
+  let own: string[] | null = null;
+  for (const other of tr.busy) {
+    if (other === mine) continue;
+    own ??= changed(story.id);
+    const paths = overlapPaths(own, changed(other.story.id));
+    // Slots started at the same moment count in their order in `busy`, the order they started.
+    const gap = other.started.getTime() - mine.started.getTime() || tr.busy.indexOf(other) - tr.busy.indexOf(mine);
+    const [first, later] = gap < 0 ? [other, mine] : [mine, other];
+    const held = later.story.held;
+    if (held && held.by !== first.story.id) continue;
+    const known = held ? held.paths : [];
+    if (!paths.some((p) => !known.includes(p))) continue;
+    hold(tr, later.story, first.story.id, [...new Set([...known, ...paths])].sort(), "drift");
+    tr.deps.log(`run-queue: drift: ${story.id} and ${other.story.id} both change ${paths.join(", ")}; ${later.story.id} waits for ${first.story.id}`);
+  }
 }
 
 /** Adds `name` to the phases `story` has finished, once. */
@@ -192,7 +200,7 @@ function plansLimitNote(tr: QueueRun, story: StoryRun): string {
  */
 export async function mergePrep(tr: QueueRun, story: StoryRun): Promise<void> {
   const cwd = tr.deps.worktree(story.id);
-  // A story the drift check held after its last phase waits for the other story's merge; the rebase below takes it in.
+  // A story the drift check held after its last phase waits for the merge of the story it is held for; the rebase below takes it in.
   await awaitHold(tr, story, "the merge");
   // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
   if (story.spec.kind === REFILL_KIND) await audit(tr, story, cwd);
@@ -225,7 +233,7 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
   const branch = `run/${story.id}`;
   await mergePrep(tr, story);
   tr.deps.step(story.id, "merge");
-  // One held section from the rebase to the status commit: the other slot writes nothing on main in between, and a
+  // One held section from the rebase to the status commit: no other slot writes anything on main in between, and a
   // write made inside it (a stop, the status) runs as part of it (`onMain`).
   await withMergeLock(root, () => tr.onMain(async () => {
     if (mainMoved(tr, story)) {
@@ -281,7 +289,7 @@ function reloadCheck(tr: QueueRun, story: StoryRun): void {
   const reason = reloadReason(story.spec.reload === true, files, tr.runnerFiles);
   if (reason === null) return;
   tr.reloadAfter = { id: story.id, reason };
-  // A story under way in the other slot reloads at its next phase.
+  // Each story under way in another slot reloads at its next phase.
   for (const s of tr.busy) if (s.story.id !== story.id) tr.reloadSlots.add(s.story.id);
 }
 
@@ -397,10 +405,10 @@ async function retro(tr: QueueRun, story: StoryRun, cwd: string): Promise<number
  */
 async function optimize(tr: QueueRun, story: StoryRun, cwd: string, retroExit: number | null): Promise<void> {
   if (stepDone(tr, story, "optimize") || (retroExit !== null && retroExit !== 0) || tr.refreshLimits().skipRetro) return;
-  // While the other slot is busy no optimize runs here: the next optimize, after a later merge, takes the idea up.
-  const other = tr.busy.find((s) => s.story.id !== story.id);
-  if (other) {
-    tr.deps.log(`run-queue: ${story.id} optimize skipped: ${other.story.id} is under way; the retro's idea waits for the next optimize`);
+  // While another slot is busy no optimize runs here: the next optimize, after a later merge, takes the idea up.
+  const others = tr.busy.filter((s) => s.story.id !== story.id).map((s) => s.story.id);
+  if (others.length) {
+    tr.deps.log(`run-queue: ${story.id} optimize skipped: ${others.join(", ")} ${others.length > 1 ? "are" : "is"} under way; the retro's idea waits for the next optimize`);
     return;
   }
   const { root } = tr.deps;

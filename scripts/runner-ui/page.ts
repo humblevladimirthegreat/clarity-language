@@ -52,6 +52,7 @@ type RunnerStatus = {
   stops: ({ id: string } & Stop)[];
   canResume: boolean;
   cloud: CloudView[];
+  load: { at: string; line: string; overloaded: string[] } | null;
 };
 
 type BacklogStoryView = {
@@ -227,6 +228,7 @@ function renderStatus(status: RunnerStatus): void {
   const head = fields(rows);
   const after: [string, Child | Child[]][] = [];
   after.push(["workers", status.workers]);
+  after.push(["load", loadEntry(status.load)]);
   after.push(["settings", settings]);
   after.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
   const stops = el("ul");
@@ -236,6 +238,14 @@ function renderStatus(status: RunnerStatus): void {
   for (const record of status.cloud) cloud.append(cloudEntry(record));
   after.push(["cloud", status.cloud.length === 0 ? el("span", "muted", "none") : cloud]);
   statusBox.replaceChildren(head, slotCards(status), fields(after));
+}
+
+/** The machine load row: the last sample's time and line, marked when a signal tripped; muted with no sample. */
+function loadEntry(load: RunnerStatus["load"]): HTMLElement {
+  if (load === null) return el("span", "muted", "no sample");
+  const date = new Date(load.at);
+  const at = Number.isNaN(date.getTime()) ? load.at : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return el("span", load.overloaded.length ? "overloaded" : undefined, `at ${at}: ${load.line}`);
 }
 
 /** A link to a cloud session, opened in a new tab. */
@@ -795,7 +805,7 @@ function renderControls(status: RunnerStatus): void {
   if (!formDirty) {
     ceilingInput.value = runKey(status.settings?.ceiling);
     plansInput.value = runKey(status.settings?.plans);
-    parallelSelect.value = status.settings?.parallel === 2 ? "2" : "1";
+    parallelSelect.value = String(status.settings?.parallel ?? 1);
   }
 }
 

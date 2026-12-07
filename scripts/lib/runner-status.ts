@@ -11,6 +11,8 @@ import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLock, runnerLogPath, type EndStep } from "./runner-lock.ts";
 import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
+import { mainCheckoutRoot } from "./heavy-lock.mjs";
+import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
 export type StoryStop = { reason: string; parked: boolean };
@@ -42,7 +44,9 @@ export type RunnerSlot = {
  * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
  * the parser's message). `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
- * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive.
+ * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
+ * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
+ * with no sample.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -57,7 +61,17 @@ export type RunnerStatus = {
   stops: ({ id: string } & StoryStop)[];
   canResume: boolean;
   cloud: CloudView[];
+  load: RunnerLoad | null;
 };
+
+/** The machine load in the runner's status: the last sample's ISO time, its status line and the signals it tripped. */
+export type RunnerLoad = { at: string; line: string; overloaded: string[] };
+
+/** The last load sample of the main checkout's load log (`root` itself outside git), or null with none. */
+function loadOf(root: string): RunnerLoad | null {
+  const sample = latestSample(machineLoadLog(mainCheckoutRoot(root) ?? root));
+  return sample ? { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])] } : null;
+}
 
 function stopOf(state: StoryState): StoryStop | null {
   return state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null;
@@ -97,6 +111,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     stops,
     canResume: stops.length > 0,
     cloud: cloudViews(root),
+    load: loadOf(root),
   };
 }
 
@@ -112,16 +127,23 @@ function cap(env: NodeJS.ProcessEnv): number {
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
  * slot's story (`merging: retro` and the like once its phases are done; with
- * `, held for <by>: <paths>` on a held one), the plans merged in this run, and, when `parallel` is 2, the workers line.
- * When stories are in the cloud, one line for each follows (`cloudLines`).
+ * `, held for <by>: <paths>` on a held one), the plans merged in this run, and, when `parallel` is above 1, the workers
+ * line. The machine load follows on its own line (`load at HH:MM: …`, ending with the signals when overloaded), then,
+ * when stories are in the cloud, one line for each (`cloudLines`).
  */
 export function runnerLine(status: RunnerStatus): string {
+  const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  return `${lockLine(status)}${cloud}`;
+  return `${lockLine(status)}${load}${cloud}`;
+}
+
+/** An ISO time's `HH:MM` in the machine's local time zone, as the log stamp gives it. */
+function clock(iso: string): string {
+  return logStamp(new Date(iso)).split(" ")[1]!;
 }
 
 function lockLine(status: RunnerStatus): string {
-  const workers = status.parallel === 2 ? `; ${status.workers}` : "";
+  const workers = status.parallel > 1 ? `; ${status.workers}` : "";
   if (!status.running) return `not running${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
   const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}${s.step ? `: ${s.step}` : ""}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");

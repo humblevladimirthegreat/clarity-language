@@ -24,7 +24,7 @@ import { loadBacklog, priorityProblem, readStory, setEpicPriority, setStoryPrior
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
-import { limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type StopWhen } from "./lib/run-queue-settings.ts";
+import { limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type Parallel, type StopWhen } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
@@ -133,7 +133,7 @@ function settings(root: string, body: Record<string, unknown>): Answer {
     limits = limitsLine(set);
   }
   if (!hasParallel) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
-  const standing = setStandingKeys(root, { parallel: (body.parallel ?? null) as 1 | 2 | null });
+  const standing = setStandingKeys(root, { parallel: (body.parallel ?? null) as Parallel | null });
   if (typeof standing === "string") return replied({ ok: false, message: standing });
   const parallel = `parallel ${standing.parallel ?? "1 (default)"}`;
   return replied({ ok: true, message: `runner-ui: set ${limits ? "the run keys and parallel" : "parallel"} in ${file}: ${limits ? `${limits}, ` : ""}${parallel}` });

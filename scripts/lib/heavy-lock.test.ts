@@ -1,5 +1,6 @@
 // Runs a short script under scripts/lib/heavy-lock.mjs, never a build. Each test points
-// HEAVY_LOCK_PATH and RECALL_LOCK_PATH at temp files, so it never contends with a real build's locks.
+// HEAVY_LOCK_PATH and RECALL_LOCK_PATH at temp files, and its slots and run log into a temp folder
+// (beside the lock, or HEAVY_SLOTS_DIR), so it never contends with a real build's locks or slots.
 // A holder keeps its lock until the test releases it, so the order the tests check never rests on timing.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
@@ -9,7 +10,17 @@ import { dirname, join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { heavyLockPath, recallLockPath, recordUnitOwner, unitOwner } from "./heavy-lock.mjs";
+import {
+  heavyLockPath,
+  heavyRunLogPath,
+  heavySlotCount,
+  heavySlotsDir,
+  heldHeavySlots,
+  mainCheckoutRoot,
+  recallLockPath,
+  recordUnitOwner,
+  unitOwner,
+} from "./heavy-lock.mjs";
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
@@ -54,7 +65,12 @@ function holder(name: string, mode: "hold" | "go", env: Record<string, string> =
     env: {
       ...process.env,
       HEAVY_LOCK_HELD: "",
+      HEAVY_CHECKOUT_HELD: "",
       HEAVY_LOCK_PATH: join(dir, "heavy.lock"),
+      HEAVY_SLOTS: "",
+      HEAVY_SLOTS_DIR: "",
+      HEAVY_RUN_LOG: "",
+      HEAVY_SLOT_POLL_MS: "50",
       RECALL_LOCK_HELD: "",
       RECALL_LOCK_PATH: join(dir, "recall.lock"),
       LOG: logPath(),
@@ -210,6 +226,92 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     a.release();
     await a.done;
   });
+
+  // Machine slots: each simulated checkout has a lock file of its own, and they share one temp slots directory.
+  let slotsDir = "";
+  /** The env of a heavy run in checkout `name`, sharing slotsDir with `slots` slots. */
+  const checkout = (name: string, slots = 2): Record<string, string> => ({
+    HEAVY_LOCK_PATH: join(dir, `${name}.lock`),
+    HEAVY_SLOTS_DIR: slotsDir,
+    HEAVY_SLOTS: String(slots),
+  });
+  /** The heavy-run log's lines, in slotsDir since HEAVY_SLOTS_DIR is set. */
+  const runLog = (): { command: string; waitedMs: number; slotsHeld: number; slots: number; exit: number }[] => {
+    const file = join(slotsDir, "heavy-runs.jsonl");
+    return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
+  };
+  const held = (slots = 2) => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: String(slots) });
+
+  describe("machine slots", () => {
+    beforeEach(() => {
+      slotsDir = mkdtempSync(join(dir, "slots-"));
+    });
+
+    it("two checkouts' heavy runs share two slots; a third takes the slot that frees first", async () => {
+      assert.equal(held(), 0);
+      const a = holder("a", "hold", checkout("a"));
+      await until(() => lines().includes("a start"));
+      assert.equal(held(), 1);
+      const b = holder("b", "hold", checkout("b"));
+      await until(() => lines().includes("b start"));
+      assert.equal(held(), 2);
+      const c = holder("c", "go", checkout("c"));
+      await until(waiting(c));
+      assert.match(c.out(), /^waiting for a heavy-build slot \(2 of 2 in use, .*slots-.*\)$/m);
+      b.release();
+      const rc = await c.done;
+      assert.equal(rc.code, 0);
+      assert.deepEqual(lines(), ["a start", "b start", "b end", "c start", "c end"]);
+      const run = runLog().find((r) => r.command === "holder.mjs c go");
+      assert.ok(run, `no log line for c: ${JSON.stringify(runLog())}`);
+      assert.ok(run.waitedMs > 0, `waitedMs ${run.waitedMs}`);
+      assert.equal(run.slotsHeld, 2);
+      assert.equal(run.slots, 2);
+      assert.equal(run.exit, 0);
+      a.release();
+      await a.done;
+      assert.equal(held(), 0);
+    });
+
+    it("with one slot, two checkouts' heavy runs go one at a time", async () => {
+      const a = holder("a", "hold", checkout("a", 1));
+      await until(() => lines().includes("a start"));
+      const b = holder("b", "go", checkout("b", 1));
+      await until(waiting(b));
+      a.release();
+      const [ra, rb] = await Promise.all([a.done, b.done]);
+      assert.equal(ra.code, 0);
+      assert.equal(rb.code, 0);
+      assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
+      assert.match(rb.out, /^waiting for a heavy-build slot \(1 of 1 in use, /m);
+    });
+
+    it("a scoped check runs while every slot is held", async () => {
+      const a = holder("a", "hold", checkout("a"));
+      await until(() => lines().includes("a start"));
+      const b = holder("b", "hold", checkout("b"));
+      await until(() => lines().includes("b start"));
+      const check = holder("check", "go", { ...checkout("c"), SHARED: "1" });
+      const rc = await check.done;
+      assert.equal(rc.code, 0);
+      assert.doesNotMatch(rc.out, /waiting/);
+      assert.deepEqual(lines(), ["a start", "b start", "check start", "check end"]);
+      assert.equal(held(), 2);
+    });
+
+    it("HEAVY_LOCK_HELD=1 takes no slot", async () => {
+      const x = holder("x", "hold", { ...checkout("x", 1), HEAVY_LOCK_HELD: "1" });
+      await until(() => lines().includes("x start"));
+      assert.equal(held(1), 0);
+      const y = holder("y", "go", checkout("y", 1));
+      const ry = await y.done;
+      assert.equal(ry.code, 0);
+      assert.doesNotMatch(ry.out, /waiting/);
+      assert.deepEqual(lines(), ["x start", "y start", "y end"]);
+      x.release();
+      await x.done;
+    });
+  });
 });
 
 // A throwaway repository in the OS temp directory; the env `{}` keeps a HEAVY_LOCK_PATH set around the test out.
@@ -240,6 +342,27 @@ describe("heavy lock path", () => {
     assert.equal(heavyLockPath(b, {}), join(repo, ".git", "worktrees", "run-b", "heavy.lock"));
     assert.equal(recallLockPath(repo, {}), join(repo, ".git", "recall.lock"));
     assert.equal(recallLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "recall.lock"));
+  });
+
+  it("gives every checkout the main checkout, one slots folder and one run log", () => {
+    const a = worktree(repo, "run/d", join(repo, "run-d"));
+    const unit = worktree(a, "unit/run-d.U1", join(repo, "tmp", "worktrees", "run-d.U1"));
+    for (const root of [repo, a, unit]) {
+      assert.equal(mainCheckoutRoot(root), repo);
+      assert.equal(heavySlotsDir(root, {}), join(repo, ".git", "heavy-slots"));
+      assert.equal(heavyRunLogPath(root, {}), join(repo, "tmp", "state", "heavy-runs.jsonl"));
+    }
+    assert.equal(heavySlotsDir(a, { HEAVY_LOCK_PATH: "/x/heavy.lock" }), "/x/heavy-slots");
+    assert.equal(heavyRunLogPath(a, { HEAVY_LOCK_PATH: "/x/heavy.lock" }), "/x/heavy-slots/heavy-runs.jsonl");
+    assert.equal(heavyRunLogPath(a, { HEAVY_SLOTS_DIR: "/y", HEAVY_LOCK_PATH: "/x/heavy.lock" }), "/y/heavy-runs.jsonl");
+    assert.equal(heavyRunLogPath(a, { HEAVY_RUN_LOG: "/z.jsonl" }), "/z.jsonl");
+  });
+
+  it("reads HEAVY_SLOTS as a whole number of at least 1, else 2", () => {
+    assert.equal(heavySlotCount({}), 2);
+    assert.equal(heavySlotCount({ HEAVY_SLOTS: "3" }), 3);
+    assert.equal(heavySlotCount({ HEAVY_SLOTS: "1" }), 1);
+    for (const bad of ["0", "-1", "1.5", "two", ""]) assert.equal(heavySlotCount({ HEAVY_SLOTS: bad }), 2, bad);
   });
 
   it("a unit worktree shares the lock of the checkout that made it, through a unit made from a unit", () => {
