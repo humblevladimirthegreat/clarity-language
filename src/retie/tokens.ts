@@ -314,3 +314,20 @@ export function lineNumberAt(text: string, index: number): number {
   }
   return line;
 }
+
+/** Answers what `lineNumberAt(text, index)` answers, from line starts built once. */
+export function lineIndex(text: string): (index: number) => number {
+  const starts = [0];
+  for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
+  return (index) => {
+    const end = Math.min(index, text.length);
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid]! <= end) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
+}

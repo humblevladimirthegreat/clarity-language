@@ -17,7 +17,7 @@ import { rewriteSourceLiterals, sourceLiterals } from "./source.js";
 import { rewriteParsedWord } from "./rebuild.js";
 import { parseWord } from "../parse/word.js";
 import { followProse } from "./follow.js";
-import { lineNumberAt, peelChunk, retieCore } from "./tokens.js";
+import { lineIndex, lineNumberAt, peelChunk, retieCore } from "./tokens.js";
 import { retieTables as bridgeTables } from "./tables.js";
 import { verifyRetiedSpans } from "./verify.js";
 
@@ -395,6 +395,13 @@ describe("lineNumberAt", () => {
     assert.equal(lineNumberAt("a\nb\nc", 0), 1);
     assert.equal(lineNumberAt("a\nb\nc", 2), 2);
     assert.equal(lineNumberAt("a\nb\nc", 4), 3);
+  });
+
+  it("matches lineIndex at every index, past the end too", () => {
+    for (const text of ["a\n\n\nb\r\nc\n\nd", "x\n\ny\n"]) {
+      const lineOf = lineIndex(text);
+      for (let i = 0; i <= text.length + 1; i++) assert.equal(lineOf(i), lineNumberAt(text, i), `${JSON.stringify(text)} at ${i}`);
+    }
   });
 });
 

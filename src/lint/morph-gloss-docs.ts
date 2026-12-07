@@ -1,7 +1,7 @@
 import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, looksLikeMorphLine, morphRedundantWithLoose } from "../parse/morph-gloss-blocks.js";
-import { lineNumberAt } from "../retie/tokens.js";
+import { lineIndex } from "../retie/tokens.js";
 import type { AmbiguityConflict } from "../parse/types.js";
 import { SPEECH_MARK } from "./number-speech-docs.js";
 import { isPracticeBoundary, practiceRanges } from "./practice-sections.js";
@@ -111,6 +111,7 @@ export function lintMorphGlossMarkdown(
   text: string,
   tables: ClassifyTables,
 ): MorphGlossLintResult {
+  const lineOf = lineIndex(text);
   const findings: MorphGlossFinding[] = [];
   const pairs = extractMorphPairs(text);
 
@@ -121,7 +122,7 @@ export function lintMorphGlossMarkdown(
   for (const block of extractTeachBlocks(text)) {
     if (block.loose == null) continue;
     withLooseEnglish += 1;
-    const line = lineNumberAt(text, lineIndexToCharIndex(text, block.agebenIndex));
+    const line = lineOf(lineIndexToCharIndex(text, block.agebenIndex));
     if (block.morph != null) {
       comparedWithLoose += 1;
     } else if (morphRedundantWithLoose(block.ageben, block.loose, tables)) {
@@ -139,7 +140,7 @@ export function lintMorphGlossMarkdown(
   for (const item of extractTranslationExercises(text)) {
     if (item.loose == null) continue;
     withLooseEnglish += 1;
-    const line = lineNumberAt(text, item.index);
+    const line = lineOf(item.index);
     if (item.morph != null) {
       comparedWithLoose += 1;
     } else if (morphRedundantWithLoose(item.ageben, item.loose, tables)) {
@@ -163,7 +164,7 @@ export function lintMorphGlossMarkdown(
   }
 
   for (const pair of pairs) {
-    const line = lineNumberAt(text, pair.index);
+    const line = lineOf(pair.index);
     const compare = compareMorphGloss(pair.ageben, pair.morph, tables);
     if (compare.parseError) {
       findings.push({ kind: "parse-error", line, ageben: pair.ageben, message: compare.parseError });
@@ -242,8 +243,9 @@ export function extractTranslationExercises(markdown: string): TranslationExerci
 function convertedExercises(markdown: string): TranslationExercise[] {
   const lines = markdown.split(/\r?\n/);
   const out: TranslationExercise[] = [];
+  const lineOf = lineIndex(markdown);
   for (const item of practiceItems(markdown).items) {
-    const firstLine = lineNumberAt(markdown, item.index) - 1;
+    const firstLine = lineOf(item.index) - 1;
     const itemLines: string[] = [];
     for (let i = firstLine; i < lines.length; i++) {
       if (i > firstLine && (ITEM_START_RE.test(lines[i]!) || /^#{2,4} /.test(lines[i]!))) break;
