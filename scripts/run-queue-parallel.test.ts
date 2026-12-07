@@ -150,6 +150,29 @@ describe("run-queue parallel slots", () => {
     }
   });
 
+  it("runs three unrelated stories' phases at once with parallel 3 and merges them one at a time", async () => {
+    const ids = ["one", "two", "three"];
+    const w = parallelWorld(ids, { settings: { parallel: 3 } });
+    const releases = ids.map((id) => w.gate(id, "P1"));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => ids.every((id) => w.started.includes(`${id}:P1`)));
+    assert.deepEqual(w.phases, [], "no gated phase has ended");
+    assert.ok(w.storiesMarks.some((m) => m.length === 3), `the three ran at once: ${JSON.stringify(w.storiesMarks)}`);
+    for (const release of releases) release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
+    for (const id of ids) {
+      const from = w.mainGit.findIndex((a) => a[0] === "merge" && a.some((x) => x.startsWith(`${id}: merge`)));
+      const to = w.mainGit.findIndex((a, i) => i > from && a[0] === "commit" && a.some((x) => x.startsWith(`${id}: merged`)));
+      assert.ok(from >= 0 && to > from, `${id}'s merge and its merged commit:\n${w.mainGit.map((a) => a.join(" ")).join("\n")}`);
+      for (const other of ids.filter((o) => o !== id)) {
+        const mention = new RegExp(`\\b${other}\\b`);
+        assert.deepEqual(w.mainGit.slice(from, to + 1).filter((a) => a.some((x) => mention.test(x))), [], `${other} wrote on main inside ${id}'s merge`);
+      }
+      assert.ok(w.lines.includes(`run-queue: [${id}] ${id} phase P1 DONE`), w.lines.join("\n"));
+    }
+  });
+
   it("passes over a second story of the same epic as the one under way", async () => {
     const w = world(["alpha"], { settings: { parallel: 2 } });
     w.usage = [10];
@@ -254,6 +277,18 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.lines.filter((l) => l.includes("up to 8 workers at once")).length, 1, w.lines.join("\n"));
   });
 
+  it("logs the workers line again when parallel changes to 3 mid-run", async () => {
+    const w = parallelWorld(["one", "two", "three"], { unitCap: 4 });
+    w.afterPhase = (count) => {
+      if (count === 1) w.limits = limitsOf({ ceiling: 98 }, { parallel: 3 });
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(
+      w.lines.filter((l) => l.includes("workers at once")).map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: ")),
+      ["run-queue: parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)", "run-queue: parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)"],
+    );
+  });
+
   it("holds a second plan whose footprint overlaps the first's, and starts it after the first merges and a rebase", async () => {
     const { w, why } = await heldRun({ one: ["scripts/a.ts", "scripts/shared.ts"], two: ["scripts/shared.ts"] });
     assert.equal(why, "footprint");
@@ -293,7 +328,7 @@ describe("run-queue parallel slots", () => {
     assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase P2 of 2 starts")), w.lines.join("\n"));
   });
 
-  it("adds the other slot's remaining phases to the plan budget check, and trims where the plan alone would fit", async () => {
+  it("adds another slot's remaining phases to the plan budget check, and trims where the plan alone would fit", async () => {
     const w = parallelWorld(["one", "two"]);
     w.limits = limitsOf({ ceiling: 13 }, { parallel: 2 });
     const { agent } = w.deps;
@@ -315,7 +350,7 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.story("two").trimmed, true);
   });
 
-  it("adds a phase running in the other slot to the phase budget check", async () => {
+  it("adds a phase running in another slot to the phase budget check", async () => {
     const w = parallelWorld(["one", "two"], { planPhases: 1, small: true });
     w.limits = limitsOf({ ceiling: 11 }, { parallel: 2 });
     const release = w.gate("one", "P1");
