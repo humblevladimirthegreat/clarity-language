@@ -51,8 +51,14 @@ describe("link entries", () => {
   });
 
   it("keep a carried frame, with or without an attitude over it", () => {
-    assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame" }).done, true);
-    assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", coveredBy: [{}] }).done, true);
+    for (const key of ["carry:channel", "carry:notional", "carry:holder"]) {
+      assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", key }).done, true);
+      assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", key, coveredBy: [{}] }).done, true);
+    }
+  });
+
+  it("write a carried frame whose row implies no carried member", () => {
+    assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", key: "carry:other" }).done, false);
   });
 
   it("leave a stand-in to its word whenever it names one, with or without a clause in its sentence", () => {

@@ -11,6 +11,10 @@ import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { frameEntry } from "./entries.js";
+import { preferOf } from "./rows.js";
+
+/** The say words' grammar row: its `implied` is the party a say word leaves unwritten. */
+const SAY_ROW = "word.family.say";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -38,7 +42,9 @@ function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
 export function sayGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const word = sayWord(frame, tables);
   if (frame.party && frame.hosted) throw noRule("a say word with both a party and a hosted phrase");
-  const named = frame.party?.kind === "speaker" && !frame.party.values ? undefined : (frame.party ?? frame.hosted);
+  // The party left unwritten is the row's `implied` one (`word.family.say`), with no ending of its own.
+  const implied = preferOf(SAY_ROW).implied;
+  const named = implied !== undefined && frame.party?.kind === implied && !("values" in frame.party && frame.party.values) ? undefined : (frame.party ?? frame.hosted);
   return named ? unit([word, landmarkOf(named, tables)]) : word;
 }
 
