@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +9,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
+import { readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 
 type Got = { status: number; type: string; text: string };
@@ -15,16 +17,33 @@ type Got = { status: number; type: string; text: string };
 let root = "";
 let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
 let launches: { resume: boolean }[] = [];
+let cloudLaunches: { id: string; again: boolean }[] = [];
+/** What the stub cloud launch answers next. */
+let cloudAnswer = { code: 0, out: "" };
+let watchers: string[] = [];
 
 async function setUp(): Promise<void> {
   root = mkdtempSync(join(tmpdir(), "runner-ui-"));
   launches = [];
+  cloudLaunches = [];
+  cloudAnswer = { code: 0, out: "run-story: fired lone: https://claude.ai/code/session_1" };
+  watchers = [];
   ui = await createRunnerUi({
     root,
     port: 0,
     launch: (_root, o) => {
       launches.push({ resume: o.resume });
       return { ok: true, message: "stub launched" };
+    },
+    cloudLaunch: async (_root, id, again) => {
+      cloudLaunches.push({ id, again });
+      return cloudAnswer;
+    },
+    startWatcher: (r, id) => {
+      watchers.push(id);
+      const record = readCloudRecord(r, id);
+      if (record) writeCloudRecord(r, id, { ...record, watcher: process.pid });
+      return process.pid;
     },
   });
 }
@@ -207,5 +226,55 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(start.text), { ok: true, message: "stub launched" });
     assert.equal((await send("POST", "/api/control/resume", "{}")).status, 200);
     assert.deepEqual(launches, [{ resume: false }, { resume: true }]);
+  });
+
+  it("runs the cloud launch with the id, passing again, and answers with its output", async () => {
+    const got = await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone" }));
+    assert.equal(got.status, 200);
+    assert.deepEqual(JSON.parse(got.text), { ok: true, message: cloudAnswer.out });
+    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone", again: true }))).status, 200);
+    assert.deepEqual(cloudLaunches, [{ id: "lone", again: false }, { id: "lone", again: true }]);
+  });
+
+  it("answers a refused cloud launch with 409 and its message", async () => {
+    cloudAnswer = { code: 2, out: "run-story: lone is not ready: blocked" };
+    const got = await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone" }));
+    assert.equal(got.status, 409);
+    assert.deepEqual(JSON.parse(got.text), { ok: false, message: "run-story: lone is not ready: blocked" });
+  });
+
+  it("refuses a cloud launch for a bad id or again, running nothing", async () => {
+    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "../x" }))).status, 400);
+    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({}))).status, 400);
+    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone", again: "yes" }))).status, 400);
+    assert.equal((await send("POST", "/api/control/cloud", JSON.stringify({ id: "lone" }), { Origin: "http://evil.example" })).status, 403);
+    assert.deepEqual(cloudLaunches, []);
+  });
+
+  it("shows a cloud record in the status and the backlog", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText(lone));
+    const record: CloudRecord = { session: "session_1", url: "https://claude.ai/code/session_1", fired: "2026-12-07T10:00:00Z", watcher: process.pid };
+    writeCloudRecord(root, "lone", record);
+    const status = JSON.parse((await send("GET", "/api/status")).text);
+    assert.deepEqual(status.cloud, [{ ...record, id: "lone", watching: true }]);
+    const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
+    assert.equal(await storyCloud(), "running");
+    writeCloudRecord(root, "lone", { ...record, stop: "the branch stopped" });
+    assert.equal(await storyCloud(), "stopped");
+    assert.deepEqual(watchers, []);
+  });
+
+  it("starts a watcher on a status poll for a record whose watcher is dead, and not for one with a stop", async () => {
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    const record: CloudRecord = { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead };
+    writeCloudRecord(root, "a", record);
+    writeCloudRecord(root, "b", { ...record, stop: "the branch stopped" });
+    const status = JSON.parse((await send("GET", "/api/status")).text);
+    assert.deepEqual(watchers, ["a"]);
+    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false]]);
+    await send("GET", "/api/status");
+    assert.deepEqual(watchers, ["a"]);
   });
 });
