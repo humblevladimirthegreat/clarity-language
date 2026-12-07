@@ -37,6 +37,24 @@ export type ProbeResult = {
 
 const SPEAKER = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/;
 
+/**
+ * A witness line, `+ alazun heard, ahelan saw`: who else has the turn just before it (`Turn.witnesses`, view.ts), each
+ * a speaker key and `heard` or `saw`. `line` is the file line, for the error a malformed one throws.
+ */
+export function parseWitnesses(text: string, line: number): NonNullable<Turn["witnesses"]> {
+  return text.replace(/^\+/, "").split(",").map((part) => {
+    const m = /^\s*([A-Za-z][A-Za-z0-9_-]*)\s+(heard|saw)\s*$/.exec(part);
+    if (!m) throw new Error(`line ${line}: a witness line is \`+ party heard|saw, ...\`: ${text}`);
+    return { party: m[1]!, how: m[2] as "heard" | "saw" };
+  });
+}
+
+/** Add a witness line's witnesses to the turn before it; throws when there is none. */
+export function addWitnesses(turn: Turn | undefined, text: string, line: number): void {
+  if (!turn) throw new Error(`line ${line}: a witness line needs a turn before it: ${text}`);
+  turn.witnesses = [...(turn.witnesses ?? []), ...parseWitnesses(text, line)];
+}
+
 /** What `--program` prints: the case's own lines, or every line with `full`; `terms` keeps only lines naming one of those predicates. */
 export type ProgramView = { full?: boolean; terms?: string[] };
 
@@ -55,7 +73,8 @@ export function programView(program: string, view: ProgramView): string {
  * The cases of a probe file. A line starting `---` starts a case (the rest of the line is its label); `#` lines and
  * blanks are skipped; `Name:` sets the speaker for the case's later turns; `? text` and `?~ text` are questions.
  * A solve fixture's lines read too: `@ id` tags the next turn, `= English` is skipped, so a fixture file is one case,
- * one log, as `translate.test.ts` reads it.
+ * one log, as `translate.test.ts` reads it. A `+` line gives the case's last turn its witnesses (`parseWitnesses`); a
+ * malformed one, or one before the case's first turn, throws.
  */
 export function parseProbe(text: string, possible = false): ProbeCase[] {
   const cases: ProbeCase[] = [];
@@ -75,6 +94,7 @@ export function parseProbe(text: string, possible = false): ProbeCase[] {
     if (!line || line.startsWith("#") || line.startsWith("=")) return;
     const c = current ?? open("", i + 1);
     if (line.startsWith("@")) return void (tag = line.slice(1).trim());
+    if (line.startsWith("+")) return addWitnesses(c.turns.at(-1), line, i + 1);
     if (line.startsWith("?")) {
       const couldBeAsked = line.startsWith("?~");
       const q = line.slice(couldBeAsked ? 2 : 1).trim();
@@ -99,7 +119,7 @@ const firstLine = (error: unknown): string => (error instanceof Error ? error.me
 export async function runProbeCase(c: ProbeCase, tables: ClassifyTables, options: SolveOptions, program?: ProgramView): Promise<ProbeResult> {
   const result: ProbeResult = { label: c.label, line: c.line, turns: [], rejected: [], left: [], notes: [], questions: [] };
   try {
-    const log = buildLog(c.turns.map(({ speaker, at, text }) => ({ speaker, at, text })), tables);
+    const log = buildLog(c.turns.map(({ speaker, at, text, witnesses }) => ({ speaker, at, text, ...(witnesses ? { witnesses } : {}) })), tables);
     result.log = log;
     result.turns = log.entries.map((e) => ({ at: e.at, speaker: e.speaker, text: e.text, ...(c.turns[e.at]?.tag ? { tag: c.turns[e.at]!.tag } : {}), readings: e.readings.map((r) => r.id) }));
     result.rejected = log.rejected.map((r) => ({ line: c.turns[r.at]!.line, text: r.text, error: r.error.split("\n")[0]! }));

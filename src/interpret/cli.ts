@@ -8,9 +8,10 @@ import { loadDefaultTables } from "../parse/index.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import type { LexWord } from "../parse/types.js";
 import { ask, type Match } from "./ask.js";
-import { buildLog, readQuestion, type Log, type Turn } from "./log.js";
+import { actionsFile, viewCommand, viewMatchLines } from "./cli-view.js";
+import { buildLog, readQuestion, type Addressee, type Log, type LogEntry, type Turn } from "./log.js";
 import { throughAntecedent } from "./match.js";
-import { formatProbe, isFillAsk, parseProbe, probeJson, runProbeCase, type ProgramView } from "./probe.js";
+import { addWitnesses, formatProbe, isFillAsk, parseProbe, probeJson, runProbeCase, type ProgramView } from "./probe.js";
 import { readText } from "./read.js";
 import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
@@ -18,6 +19,7 @@ import { clashes, fill, giveUp, stands, type Answer, type Clash, type FillAnswer
 import { couldBe, follows } from "./solve-questions.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
+import { askView, nameKey, view, type ViewMatch } from "./view.js";
 
 const USAGE = [
   "Usage: node scripts/reading.mjs [--json] '<Ageben text>' ['<Ageben text>' ...]",
@@ -27,10 +29,18 @@ const USAGE = [
   "  --json  print the readings as JSON, each LexWord reduced to its position and text",
   "       node scripts/reading.mjs log [--json] [--window N] FILE",
   "  Reads FILE as a conversation (one turn per line, an optional `Name:` sets the speaker, `#` lines and blanks skipped);",
-  "  prints each turn with its speaker, text, gloss, and readings. A line that does not parse goes to stderr and is skipped.",
-  "       node scripts/reading.mjs ask [--json] [--widen] [--infer] [--window N] FILE '<question>'",
+  "  prints each turn with its speaker, text, gloss, whom it is addressed to and by what (`call`, `lastCall`, `otherSpeaker`),",
+  "  its witnesses, and readings. A line that does not parse goes to stderr and is skipped. A line `+ alazun heard, ahelan saw`",
+  "  right after a turn gives that turn its witnesses (who overheard it, who saw what it reports); every command and `probe` read it.",
+  "       node scripts/reading.mjs ask [--json] [--widen] [--infer] [--window N] [--as PARTY [--actions FILE]] FILE '<question>'",
   "  Prints each reading in the FILE's log that answers the question: speaker, bound blanks, frame path (outermost first),",
   "  unsettled pairs, switches used, then the glosses of the question and of the sentence. No match prints `no match`.",
+  "  --as PARTY  asks over that speaker key's view only, and adds each match's access and the evidence the party would mark;",
+  "  --actions FILE  the action descriptions (actions-wizard.txt format) a view reads narrated tellings by.",
+  "       node scripts/reading.mjs view [--json] [--case N|LABEL] [--actions FILE] FILE PARTY [PARTY ...]",
+  "  FILE read as `probe` reads it (no `---` line: one case). Per case and party: each turn the party has, as",
+  "  `[turn] access from speaker: text`, then each `?` question answered over that party's view: each match's turn, access,",
+  "  evidence and any unseen antecedent turns. --json prints one JSON object per line per case.",
   "       node scripts/reading.mjs solve [--json] [--possible] [--defaults] [--closed] [--window N] FILE '<question>'",
   "  Asks the solver whether the question follows from the FILE's log (--possible: whether it could be so): the verdict,",
   "  the reply, why (each deciding reading with its turn), switches used, and readings left out of the program. A fill",
@@ -248,13 +258,18 @@ function circularJson(value: unknown): string {
   );
 }
 
-/** The turns of a conversation file: one per line, `Name:` sets the speaker, which carries to the lines after it. */
+/**
+ * The turns of a conversation file: one per line, `Name:` sets the speaker, which carries to the lines after it. A `+`
+ * line gives the turn before it its witnesses (`parseWitnesses` in probe.ts); a malformed one, or one before any turn,
+ * throws.
+ */
 export function parseConversation(text: string): { turns: (Turn & { line: number })[] } {
   const turns: (Turn & { line: number })[] = [];
   let speaker = "speaker";
   text.split("\n").forEach((raw, i) => {
     let line = raw.trim();
     if (!line || line.startsWith("#")) return;
+    if (line.startsWith("+")) return addWitnesses(turns.at(-1), line, i + 1);
     const named = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/.exec(line);
     if (named) {
       speaker = named[1]!;
@@ -275,17 +290,34 @@ const glossOf = (text: string, tables: ClassifyTables): string => {
 
 /** Build the log of a conversation file; a turn that does not parse is reported on stderr with its line and skipped. */
 export function conversationLog(file: string, tables: ClassifyTables, window?: number): Log {
-  const { turns } = parseConversation(readFileSync(file, "utf8"));
+  let turns: (Turn & { line: number })[];
+  try {
+    turns = parseConversation(readFileSync(file, "utf8")).turns;
+  } catch (error) {
+    console.error(`${file}: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+    process.exit(1);
+  }
   const log = buildLog(turns, tables, window === undefined ? {} : { window });
   for (const r of log.rejected) console.error(`${file}:${(turns[r.at] as { line: number }).line}: skipped: ${r.error.split("\n")[0]}`);
   return log;
 }
 
-/** Text for `log`: each turn, then its readings. */
+/** An addressee as a speaker key: a call's party by the name word it spells (view.ts `nameKey`), else its term. */
+const addresseeName = (a: Addressee): string => (a.kind === "speaker" ? a.speaker : (nameKey(a.party) ?? formatTerm(throughAntecedent(a.party))));
+
+/** A turn's addressees and witnesses as JSON: each call's party by `addresseeName`, with the turn that made the call. */
+function turnJson(e: LogEntry): object {
+  const to = e.addressees?.to.map((a) => (a.kind === "speaker" ? a : { kind: a.kind, party: addresseeName(a), turn: a.turn }));
+  return { speaker: e.speaker, at: e.at, text: e.text, ...(e.addressees ? { addressees: { by: e.addressees.by, to } } : {}), ...(e.witnesses ? { witnesses: e.witnesses } : {}) };
+}
+
+/** Text for `log`: each turn, its addressees and witnesses, then its readings. */
 export function formatLog(log: Log, tables: ClassifyTables): string[] {
   const out: string[] = [];
   for (const e of log.entries) {
     out.push(`[${e.at}] ${e.speaker}: ${e.text}`, `  gloss ${glossOf(e.text, tables)}`);
+    if (e.addressees) out.push(`  addressed by ${e.addressees.by}: ${e.addressees.to.map(addresseeName).join(", ")}`);
+    if (e.witnesses?.length) out.push(`  witnesses ${e.witnesses.map((w) => `${w.party} ${w.how}`).join(", ")}`);
     out.push(...formatReadings(e.readings).map((l) => `  ${l}`));
   }
   return out;
@@ -313,11 +345,18 @@ function conversation(command: "log" | "ask", raw: string[]): void {
   let widen = false;
   let infer = false;
   let window: number | undefined;
+  let as: string | undefined;
+  let actionsPath: string | undefined;
   const args: string[] = [];
   for (let i = 0; i < raw.length; i++) {
     const arg = raw[i]!;
     if (arg === "--json") json = true;
-    else if (arg === "--widen" && command === "ask") widen = true;
+    else if ((arg === "--as" || arg === "--actions") && command === "ask") {
+      const value = raw[++i];
+      if (!value) (console.error(`${arg} needs a value\n${USAGE}`), process.exit(1));
+      if (arg === "--as") as = value;
+      else actionsPath = value;
+    } else if (arg === "--widen" && command === "ask") widen = true;
     else if (arg === "--infer" && command === "ask") infer = true;
     else if (arg === "--window") {
       window = Number(raw[++i]);
@@ -326,11 +365,12 @@ function conversation(command: "log" | "ask", raw: string[]): void {
     else args.push(arg);
   }
   if (args.length !== (command === "log" ? 1 : 2)) (console.error(USAGE), process.exit(1));
+  if (actionsPath !== undefined && as === undefined) (console.error(`--actions needs --as\n${USAGE}`), process.exit(1));
   const tables = loadDefaultTables();
   const log = conversationLog(args[0]!, tables, window);
-  const plain = (e: Turn): Turn => ({ speaker: e.speaker, at: e.at, text: e.text });
+  const plain = (e: Turn): Turn => ({ speaker: e.speaker, at: e.at, text: e.text, ...(e.witnesses ? { witnesses: e.witnesses } : {}) });
   if (command === "log") {
-    if (json) console.log(circularJson({ turns: log.entries.map((e) => ({ ...plain(e), readings: e.readings })), rejected: log.rejected }));
+    if (json) console.log(circularJson({ turns: log.entries.map((e) => ({ ...turnJson(e), readings: e.readings })), rejected: log.rejected }));
     else for (const l of formatLog(log, tables)) console.log(l);
     return;
   }
@@ -343,10 +383,16 @@ function conversation(command: "log" | "ask", raw: string[]): void {
     process.exit(1);
   }
   if (!question) (console.error("query: holds no sentence"), process.exit(1));
-  const matches = ask(question, log, { lexicon: tables, switches: { widen, infer } });
+  const host = { lexicon: tables, switches: { widen, infer } };
+  let matches: Match[];
+  if (as === undefined) matches = ask(question, log, host);
+  else {
+    const actions = actionsPath === undefined ? undefined : actionsFile(actionsPath, tables);
+    matches = askView(question, view(log, as, actions ? { actions } : {}), log, host);
+  }
   if (json) console.log(circularJson(matches.map((m) => ({ ...m, entry: m.entry ? plain(m.entry) : undefined }))));
   else if (matches.length === 0) console.log("no match");
-  else for (const m of matches) for (const l of formatMatch(m, query, tables)) console.log(l);
+  else for (const m of matches) for (const l of [...formatMatch(m, query, tables), ...(as === undefined ? [] : viewMatchLines(m as ViewMatch))]) console.log(l);
 }
 
 /** The solver's options a solve or clashes command names. */
@@ -546,6 +592,7 @@ async function probeCommand(flags: SolveFlags): Promise<void> {
 /** The CLI on its arguments; the tests call it in-process with their own. */
 export async function main(raw: string[] = process.argv.slice(2)): Promise<void> {
   if (raw[0] === "log" || raw[0] === "ask") return conversation(raw[0], raw.slice(1));
+  if (raw[0] === "view") return viewCommand(raw.slice(1), USAGE);
   if (raw[0] === "solve" || raw[0] === "clashes" || raw[0] === "stands" || raw[0] === "probe") return solveCommand(raw[0], raw.slice(1));
   let json = false;
   let file: string | undefined;
