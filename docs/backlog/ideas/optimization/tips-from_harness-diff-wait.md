@@ -26,12 +26,3 @@ The run took 17.7 minutes of work for 2.0 points of the 7-day window: planning 3
 
 - **Where should the fix for finding 1 go?** The options are: (a) `seqOf` writes no other story's state file in a cloud run, as sketched; (b) `blockingDirtyPaths` passes over every `docs/backlog/stories/*.state.json`, a one-line change that also changes the test at `scripts/run-queue.test.ts` line 107, but leaves the two `unit-worktree` refusals and would hide an agent's stray edit to a state file; (c) the runner commits the state files it writes, which puts another story's state on the run branch and can clash with `main`'s copy at the merge. **Recommendation:** (a), confidence **medium**: it removes the write at its source and fixes the stop and the refusals together. (b) can be added to it, at low cost, if a second writer shows up.
 - **How should a retro measure a cloud run whose sessions ended before it started?** `tips-from_engine-diff-reuse-plan-only.md` asks this and lists the options; this run is its second case, again after a stop at the dirty check. No new recommendation: with finding 1 fixed, a cloud run that never stops keeps one session, and its retro has the transcripts.
-
-## Ledger watch
-
-- OPT-003: not exercised, the run's one unit (W1) is a tooling unit, not a rows unit
-- OPT-011: not exercised, conductor transcript absent, so Bash timeouts were not counted; the conductor's process ended 10 s after its last commit (22:13:46 to 22:13:56), and the one hang the report names is W1's test run
-- OPT-016: not exercised, the phase report names 1 unit and no continuation, and the plan's digest forbids W1 to run `engine-diff` on the corpus
-- OPT-017: not exercised, the plan names no move target and no anchor table, and neither *Inefficient* line is a corrected target
-- OPT-018: not exercised, planner transcript absent; planning took 3.0 minutes, its commit holds only the 60-line plan, and the plan gives no count from a trial
-- OPT-019: not exercised, not measurable: W1's transcript is absent, so refused Edits were not counted
