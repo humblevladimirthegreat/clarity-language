@@ -30,7 +30,7 @@ A mind map shows it, but a full map of even five sentences is too big to read. A
 - Maps on grammar pages, in examples, or in the Claritish journal. Grammar examples are mostly one sentence, where a map adds little; revisit once the A1 audit shows how longer passages come out.
 - A graph view centred on one entity, with every sentence that mentions it around it. Cross-link markers cover this for now ([tree, not graph](#tree-not-graph)).
 - Export to mind-map apps (OPML, Markdown outline). Easy to add later from the same tree.
-- Any change to what the parser accepts or how it reads a form, and any walk of the parse tree for meaning inside `src/mind-map/`. If the builder needs something a reading does not carry, that is a [stop-and-alert](../../../meta/procedures/proposals.md#stop-and-alert) finding for the interpreter's table, not a local fix.
+- Any change to what the parser accepts or how it reads a form, and any walk of the parse tree for meaning inside `src/mind-map/`. If the builder needs something a reading does not carry, that is a [stop-and-alert](../../../meta/procedures/conducting.md#stop-and-alert) finding for the interpreter's table, not a local fix.
 
 ## Design
 
