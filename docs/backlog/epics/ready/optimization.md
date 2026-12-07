@@ -2,6 +2,7 @@
 
 **Status:** READY, 2026-12-05.
 **Standing:** stories 5, back-off 7
+**Priority:** 0.75
 **Related:** [optimizations.md](../../../meta/procedures/optimizations.md), [optimization-ledger.md](../../../meta/optimization-ledger.md), [code layout](../../../meta/code-layout.md), [backlog.md](../../../meta/procedures/backlog.md)
 **Design authority:** none (code and tooling only; output unchanged)
 
