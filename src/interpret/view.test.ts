@@ -249,3 +249,28 @@ describe("view: the access the text states (interpreter.md#narrated-shapes)", ()
     );
   });
 });
+
+describe("askView: a pronoun bound into a turn the party missed", () => {
+  // Azozon, calling Ahelan: *Alazun's cat is here.* Azozon, calling Alazun: *It is black.*
+  const log = buildLog(turns(["azozon", "yahelan. zogozel om balazun vuzuvem."], ["azozon", "yalazun. zogozer vubulel."]), tables);
+  const black = readQuestion(log, "yel zogozel om balazun vubulel.", tables)[0]!;
+
+  it("the match stands on the log's binding, marked unseen with the antecedent's turn", () => {
+    assert.deepEqual(
+      askView(black, view(log, "alazun"), log).map((m) => [m.turn, m.access, m.unseen]),
+      [[1, "addressed", [0]]],
+    );
+  });
+
+  it("an antecedent the party has gives no mark", () => {
+    const [match] = askView(black, view(log, "azozon"), log);
+    assert.equal(match?.turn, 1);
+    assert.ok(!("unseen" in match!));
+    const witnessed = buildLog(turns(["azozon", "yahelan. zogozel om balazun vuzuvem.", [{ party: "alazun", how: "heard" }]], ["azozon", "yalazun. zogozer vubulel."]), tables);
+    const heard = askView(readQuestion(witnessed, "yel zogozel om balazun vubulel.", tables)[0]!, view(witnessed, "alazun"), witnessed);
+    assert.deepEqual(
+      heard.map((m) => [m.turn, m.unseen]),
+      [[1, undefined]],
+    );
+  });
+});

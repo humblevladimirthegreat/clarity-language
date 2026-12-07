@@ -19,7 +19,7 @@
 import { ask, type AskOptions, type Host, type Match } from "./ask.js";
 import type { ActionRecord } from "./actions.js";
 import { evidenceOf } from "./evidence.js";
-import type { Addressee, Log, LogEntry } from "./log.js";
+import { antecedentTurns, type Addressee, type Log, type LogEntry } from "./log.js";
 import { throughAntecedent } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { textAccess } from "./view-told.js";
@@ -66,8 +66,12 @@ export type PartyEvidence =
       hand?: number;
     };
 
-/** A match the party has, with how they have its turn and the evidence they would mark for it. */
-export type ViewMatch = Match & { turn: number; access: Access; from: Party; evidence: PartyEvidence };
+/**
+ * A match the party has, with how they have its turn and the evidence they would mark for it. `unseen`: the turns outside
+ * the view that hold an antecedent of a pronoun in the matched reading (log indices, ascending, distinct); unset when
+ * there are none. The match stands on the log's binding; the mark lets a verdict or consumer treat it as unknown.
+ */
+export type ViewMatch = Match & { turn: number; access: Access; from: Party; evidence: PartyEvidence; unseen?: number[] };
 
 const RANK: Record<Access, number> = { said: 0, addressed: 1, heard: 2, saw: 3, told: 4 };
 
@@ -168,12 +172,14 @@ export function partyEvidence(match: Pick<Match, "path">, access: Access, from: 
  * it is the asker's question about the party), kept to the matches whose top reading's turn the party has, each with its
  * access and evidence. For a match's turn it takes the party's whole-turn entry first, else the strongest entry whose
  * reading is on the match's path (the matched reading or one that holds it). The verdict does not change; a consumer
- * hands these matches to the default verdict or its own. Pronouns keep the log's binding.
+ * hands these matches to the default verdict or its own. Pronouns keep the log's binding: a match whose matched reading
+ * holds a pronoun bound into a turn the party does not have carries that turn in `unseen` (`antecedentTurns` in log.ts).
  */
 export function askView<E>(question: Reading, view: View, log: Log, host: Host<E> = {}, options: AskOptions = {}): ViewMatch[] {
   const byTurn = new Map<number, ViewEntry[]>();
   for (const e of view.entries) byTurn.set(e.turn, [...(byTurn.get(e.turn) ?? []), e]);
   const out: ViewMatch[] = [];
+  const unseenOf = (reading: Reading): number[] => antecedentTurns(log, reading).filter((t) => !byTurn.has(t));
   for (const m of ask(question, log, host, options)) {
     if (!m.entry) continue;
     const turn = log.entries.indexOf(m.entry);
@@ -181,7 +187,8 @@ export function askView<E>(question: Reading, view: View, log: Log, host: Host<E
     const onPath = held.filter((e) => e.reading && m.path.readings.includes(e.reading)).sort((a, b) => RANK[a.access] - RANK[b.access]);
     const has = held.find((e) => !e.reading) ?? onPath[0];
     if (!has) continue;
-    out.push({ ...m, turn, access: has.access, from: has.from, evidence: partyEvidence(m, has.access, has.from, has.reading) });
+    const unseen = unseenOf(m.reading);
+    out.push({ ...m, turn, access: has.access, from: has.from, evidence: partyEvidence(m, has.access, has.from, has.reading), ...(unseen.length ? { unseen } : {}) });
   }
   return out;
 }
