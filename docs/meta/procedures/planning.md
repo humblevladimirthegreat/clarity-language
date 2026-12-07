@@ -145,6 +145,8 @@ Never cut inside a unit or where the tree is not green.
 
 A phase's wave holds at most the machine's **unit cap**: the `MAX_WORKERS` environment variable, or the tools' default when it is unset or empty. `npm run -s unit-cap` prints the cap the tools will use, so check it with that, not by reading the variable. A tail does not count, because it runs after the merge. The cap is set by memory. One full `verify` peaked at about 4.8 GB with the build's tests in one shard, and a scoped check (`verify --changed`) stays under 1 GB. The heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of 4.8 GB and about 1 GB a unit. Two [run worktrees](runs.md#running-in-a-worktree) never wait on each other, so two phases at once add up.
 
+A runner with `parallel` `2` ([the settings file](queues.md#the-settings-file)) gives each slot the whole cap, so the machine may run twice it at once, with two full verifies that do not wait on each other; it logs that worst case, and lowering `MAX_WORKERS` in `.env` is the lever when memory is short.
+
 | Machine | Memory | Cap | Why |
 |---------|--------|-----|-----|
 | Cloud | 14.3 GB | 4 | One full verify and four scoped checks at once peaked at 11.35 GB. |

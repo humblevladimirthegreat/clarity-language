@@ -8,10 +8,11 @@ import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP
 
 /**
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `started <ISO time>`, the
- * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id>`, while the runner works
- * on a story. `started` is null and `merged` empty in a lock that has no such line.
+ * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
+ * under way, one per slot, while the runner works on any. `started` is null and `merged` and `stories` empty in a lock
+ * that has no such line.
  */
-export type RunnerLock = { pid: number; started: string | null; merged: string[]; story: string | null };
+export type RunnerLock = { pid: number; started: string | null; merged: string[]; stories: string[] };
 
 /** The runner's lock: its pid, then its `started`, `merged` and `story` lines (`RunnerLock`). */
 export function lockPath(root = REPO_ROOT): string {
@@ -42,7 +43,7 @@ export function alive(pid: number): boolean {
 }
 
 export const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--parallel 2] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
   ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /**
@@ -53,11 +54,11 @@ export function readLock(root: string): RunnerLock | null {
   const file = lockPath(root);
   if (!existsSync(file)) return null;
   const [pidLine = "", ...rest] = readFileSync(file, "utf8").split("\n");
-  const lock: RunnerLock = { pid: Number(pidLine.trim()) || 0, started: null, merged: [], story: null };
+  const lock: RunnerLock = { pid: Number(pidLine.trim()) || 0, started: null, merged: [], stories: [] };
   for (const line of rest) {
     const [key = "", ...values] = line.trim().split(/\s+/);
     if (key === "started" && values[0]) lock.started = values[0];
-    else if (key === "story" && values[0]) lock.story = values[0];
+    else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
   }
   return lock;
@@ -68,7 +69,7 @@ export function lockText(lock: RunnerLock): string {
   const lines = [String(lock.pid)];
   if (lock.started) lines.push(`started ${lock.started}`);
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
-  if (lock.story) lines.push(`story ${lock.story}`);
+  if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -84,8 +85,8 @@ export type HeldLock = {
   lock: RunnerLock;
   /** Adds story `id` to the merged ids. */
   merged(id: string): void;
-  /** Records the story the runner works on, or null for none. */
-  story(id: string | null): void;
+  /** Records the stories under way, one per slot; empty for none. */
+  stories(ids: string[]): void;
   /** Leaves the lock to the launcher `ppid` on a reload, keeping the start and the merged ids. */
   handOver(ppid: number): void;
 };
@@ -96,7 +97,7 @@ export type HeldLock = {
  */
 export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date()): HeldLock {
   const held = reloaded ? readLock(root) : null;
-  const lock: RunnerLock = { pid, started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], story: null };
+  const lock: RunnerLock = { pid, started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [] };
   writeLock(root, lock);
   return {
     lock,
@@ -104,11 +105,11 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
       lock.merged.push(id);
       writeLock(root, lock);
     },
-    story: (id) => {
-      lock.story = id;
+    stories: (ids) => {
+      lock.stories = [...ids];
       writeLock(root, lock);
     },
-    handOver: (ppid) => writeLock(root, { ...lock, pid: ppid, story: null }),
+    handOver: (ppid) => writeLock(root, { ...lock, pid: ppid, stories: [] }),
   };
 }
 
@@ -151,7 +152,9 @@ export function askStop(root: string, when: StopWhen): { ok: boolean; message: s
   const { running, pid } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
   const clear = String(when) === "clear";
-  const asked = askRunner(root, (s) => stopLimits(s, when));
+  // `after-plan` lets each story under way merge: the lock lists one per slot.
+  const underWay = readLock(root)?.stories.length ?? 0;
+  const asked = askRunner(root, (s) => stopLimits(s, when, underWay));
   const rel = relative(root, asked.file);
   if (asked.settings === null) {
     if (clear) return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings file, so it has no stop to clear` };

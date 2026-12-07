@@ -11,13 +11,18 @@ import { parseStoryText, writeStory, readStory, loadBacklog, readiness } from ".
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan-paths.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
-import { type PlanAsk, plannerPrompt } from "./run-queue-prompts.ts";
+import { rebaseOntoMain } from "./run-queue-phases.ts";
+import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
+import { footprint, overlapPaths } from "./run-queue-slots.ts";
 import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
-import { type Carryover, type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck } from "./run-queue-state.ts";
+import { type Carryover, type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { overCap } from "./unit-cap.ts";
 
-/** `small`: the planner judged the whole ticket one phase of units that need no order between them. */
-type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; small?: boolean; blocking?: string };
+/**
+ * `small`: the planner judged the whole ticket one phase of units that need no order between them. `overlaps`: the
+ * story cannot keep off the other slot's footprint, on `paths` (`runner-parallel-slots.md#3-the-footprint-check`).
+ */
+type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; small?: boolean; blocking?: string; overlaps?: boolean; paths?: string[] };
 
 /** The plan's text in a worktree, ready or active; null once it was deleted. */
 export function planText(cwd: string, id: string): string | null {
@@ -26,7 +31,7 @@ export function planText(cwd: string, id: string): string | null {
 }
 
 /** One planner launch; `resume` goes on with the planner session that wrote the plan (a revision). */
-function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd: string, tag?: string, resume?: string): Promise<AgentRun> {
+function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd: string, tag?: string, resume?: string, other?: PlannerPromptArgs["other"]): Promise<AgentRun> {
   const s = tr.settings;
   const prompt = plannerPrompt({
     story: story.spec,
@@ -36,6 +41,7 @@ function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd
     ask,
     cwd,
     result: resultPath(cwd, { id: story.id, role: "planner", tag }),
+    other,
   });
   return tr.deps.agent({ role: "planner", id: story.id, tag, model, effort: s.planner.effort, prompt, cwd, ...(resume ? { resume } : {}) });
 }
@@ -55,40 +61,99 @@ function queueRunPlanned(tr: QueueRun, run: AgentRun, cwd: string, id: string): 
   const r = run.result as PlannerResult | null;
   if (!r || (r.outcome !== "planned" && r.outcome !== "blocked")) return null;
   if (r.outcome === "planned" && planText(cwd, id) === null) return null;
-  return r;
+  const paths = Array.isArray(r.paths) ? r.paths.filter((p): p is string => typeof p === "string") : undefined;
+  return { ...r, overlaps: r.overlaps === true ? true : undefined, paths };
 }
 
 /** Plans the story: the planner, then the plan check with one revision, then the carryover story. */
 export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
   if (story.spec.kind === REFILL_KIND) return planRefill(tr, story);
-  tr.checkStop(story, "planning");
-  checkReady(tr, story);
+  await tr.checkStop(story, "planning");
+  await checkReady(tr, story);
   const since = tr.deps.now();
-  const made = tr.deps.makeWorktree(story.id);
-  if (!made.ok) tr.stop(story, `could not make the run worktree: ${made.out}`);
+  const made = await tr.onMain(() => tr.deps.makeWorktree(story.id));
+  if (!made.ok) await tr.stop(story, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(story.id);
   tr.deps.log(`run-queue: ${story.id} planning starts; run worktree ${relative(tr.deps.root, cwd)}`);
   // A worktree kept from a blocked stop carries no commits, so it catches up with the user's answer on main.
   // One whose branch has commits of its own refuses the fast-forward and stays as it was.
   tr.deps.git(cwd, "merge", "--ff-only", "main");
   const reading = tr.deps.usage(cwd, `before ${story.id}.md planning`);
-  if (!reading) tr.stop(story, "the usage reading failed before planning");
+  if (!reading) return tr.stop(story, "the usage reading failed before planning");
   tr.begin(story, cwd, "planning", reading, since);
   const budget = plannerBudget(reading.used, tr.limits);
   tr.deps.log(`run-queue: ${story.id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s) of at most ${tr.deps.unitCap} unit(s)`);
   const ask: PlanAsk = { mode: "plan", ...budget };
-  const run = await planner(tr, story, ask, tr.settings.planner.model, cwd);
+  const run = await planner(tr, story, ask, tr.settings.planner.model, cwd, undefined, undefined, otherPlan(tr, story));
   queueRunSession(tr, story, run.session);
   const planned = queueRunPlanned(tr, run, cwd, story.id);
-  if (!planned) tr.stop(story, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
+  if (!planned) return tr.stop(story, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
   if (planned.outcome === "blocked") {
-    const where = story.spec.epic === null ? decisionOnMain(tr, story, cwd) : refiningOnMain(tr, story, story.spec.epic, cwd);
-    tr.stop(story, `blocking decision before the first phase, in the Open decisions of \`${where}\` on main: ${planned.blocking ?? "see the planner's log"}`, true);
+    const where = story.spec.epic === null ? await decisionOnMain(tr, story, cwd) : await refiningOnMain(tr, story, story.spec.epic, cwd);
+    await tr.stop(story, `blocking decision before the first phase, in the Open decisions of \`${where}\` on main: ${planned.blocking ?? "see the planner's log"}`, true);
   }
   const result = await queueRunChecked(tr, story, cwd, ask, planned, run.session);
-  // Before `accept`, whose status commit then carries what planning used.
-  tr.spend();
-  accept(tr, story, cwd, result);
+  // Before `accept`, whose status commit then carries what planning used, and the hold.
+  tr.spend(story);
+  holdOnFootprint(tr, story, cwd, result);
+  await accept(tr, story, cwd, result);
+}
+
+/** The story in a slot that started before `story`'s, whose plan this one keeps off; undefined when none did. */
+function earlierSlot(tr: QueueRun, story: StoryRun): StoryRun | undefined {
+  const i = tr.busy.findIndex((s) => s.story.id === story.id);
+  return tr.busy.slice(0, Math.max(0, i)).find((s) => s.story.id !== story.id)?.story;
+}
+
+/** The plan under way in the other slot, for the planner's prompt; null when no other slot is busy or its plan is not written yet. */
+function otherPlan(tr: QueueRun, story: StoryRun): PlannerPromptArgs["other"] {
+  const other = earlierSlot(tr, story);
+  if (!other) return null;
+  const cwd = tr.deps.worktree(other.id);
+  const file = planFile(cwd, other.id);
+  return file === null ? null : { id: other.id, plan: file, footprint: footprint(readFileSync(file, "utf8")) };
+}
+
+/**
+ * The footprint check (`runner-parallel-slots.md#3-the-footprint-check`): when another slot is busy and this checked
+ * plan's footprint overlaps the plan under way there, or the planner reported `overlaps`, the story is held for it.
+ */
+function holdOnFootprint(tr: QueueRun, story: StoryRun, cwd: string, result: PlannerResult): void {
+  const other = earlierSlot(tr, story);
+  if (!other) return;
+  const paths = result.overlaps ? (result.paths ?? []) : overlapPaths(footprint(planText(cwd, story.id) ?? ""), footprint(planText(tr.deps.worktree(other.id), other.id) ?? ""));
+  if (!result.overlaps && !paths.length) return;
+  hold(tr, story, other.id, paths, result.overlaps ? "overlaps" : "footprint");
+}
+
+/** Holds `story` for story `by`, on `paths`, and saves it. */
+export function hold(tr: QueueRun, story: StoryRun, by: string, paths: string[], why: NonNullable<StoryRun["held"]>["why"]): void {
+  story.held = { by, paths, why, at: tr.deps.now().toISOString().slice(0, 10) };
+  tr.save(story);
+  if (why !== "drift") tr.deps.log(`run-queue: ${story.id} held for ${by}: ${paths.join(", ") || "the planner named no path"}`);
+}
+
+/**
+ * A held story's wait (`runner-parallel-slots.md#3-the-footprint-check`): while story `by` is under way in a slot,
+ * until that slot ends (a merge, or a stop, after which the next check ends this slot too); at once when `by` is not
+ * in a slot (done, or not taken up in this process). Clears the hold and returns true when there was one.
+ */
+export async function awaitHold(tr: QueueRun, story: StoryRun, next: string): Promise<boolean> {
+  const held = story.held;
+  if (!held) return false;
+  // Stories taken up together on --resume start in one synchronous `fill`: by the next turn, `by` is in its slot.
+  await Promise.resolve();
+  const slot = tr.busy.find((s) => s.story.id === held.by);
+  // Two stories held for each other would wait forever: the one that gets here goes on.
+  if (slot && slot.story.held?.by !== story.id) {
+    tr.deps.log(`run-queue: ${story.id} waits for ${held.by} to merge before ${next}`);
+    await slot.done;
+  }
+  await tr.checkStop(story, next);
+  delete story.held;
+  tr.save(story);
+  tr.deps.log(`run-queue: ${story.id} no longer held for ${held.by}; going on with ${next}`);
+  return true;
 }
 
 /**
@@ -96,18 +161,20 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
  * worktree, in one commit of those two paths alone; the run branch carries neither, so the planner's edit is
  * undone there. Returns the epic's new path.
  */
-function refiningOnMain(tr: QueueRun, story: StoryRun, epic: string, cwd: string): string {
+async function refiningOnMain(tr: QueueRun, story: StoryRun, epic: string, cwd: string): Promise<string> {
   const name = epic.endsWith(".md") ? epic : `${epic}.md`;
   const from = `${EPICS_READY_DIR}/${name}`;
   const to = `${EPICS_REFINING_DIR}/${name}`;
   const edited = join(cwd, from);
-  if (!existsSync(edited)) tr.stop(story, `the planner reported a blocking decision but \`${from}\` is not in the run worktree; read the planner's log`);
+  if (!existsSync(edited)) await tr.stop(story, `the planner reported a blocking decision but \`${from}\` is not in the run worktree; read the planner's log`);
   const root = tr.deps.root;
-  mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
-  writeFileSync(join(root, to), readFileSync(edited, "utf8"));
-  rmSync(join(root, from));
-  tr.gitMain("add", "--", from, to);
-  tr.gitMain("commit", "-m", `${story.id}: ${name} waits on a user decision, moved to refining`, "--", from, to);
+  await tr.onMain(() => {
+    mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
+    writeFileSync(join(root, to), readFileSync(edited, "utf8"));
+    rmSync(join(root, from));
+    tr.gitMain("add", "--", from, to);
+    tr.gitMain("commit", "-m", `${story.id}: ${name} waits on a user decision, moved to refining`, "--", from, to);
+  });
   tr.deps.git(cwd, "checkout", "--", from);
   return to;
 }
@@ -117,7 +184,7 @@ function refiningOnMain(tr: QueueRun, story: StoryRun, epic: string, cwd: string
  * into the story's body on main, in a commit of that file alone, where it keeps the story from being ready; the run
  * branch's copy is undone. Returns the story file's path.
  */
-function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): string {
+async function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): Promise<string> {
   const root = tr.deps.root;
   const rel = relative(root, storyFile(root, story.id));
   const edited = join(cwd, rel);
@@ -127,11 +194,13 @@ function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): string {
   } catch {
     body = null;
   }
-  if (body === null || body === story.spec.body) tr.stop(story, `the planner reported a blocking decision but did not write it into \`${rel}\` in the run worktree; read the planner's log`);
-  writeStory(root, { ...readStory(root, story.id), body });
-  story.spec.body = body;
-  tr.gitMain("add", "--", rel);
-  tr.gitMain("commit", "-m", `${story.id}: waits on a user decision, in its body`, "--", rel);
+  if (body === null || body === story.spec.body) return tr.stop(story, `the planner reported a blocking decision but did not write it into \`${rel}\` in the run worktree; read the planner's log`);
+  await tr.onMain(() => {
+    writeStory(root, { ...readStory(root, story.id), body });
+    story.spec.body = body;
+    tr.gitMain("add", "--", rel);
+    tr.gitMain("commit", "-m", `${story.id}: waits on a user decision, in its body`, "--", rel);
+  });
   tr.deps.git(cwd, "checkout", "--", rel);
   return rel;
 }
@@ -140,11 +209,11 @@ function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): string {
  * The story is ready to plan (`docs/meta/procedures/backlog.md#ready-and-next`): a resumed story whose epic is still in
  * refining/, or whose decision is still open, stops here with its blocks.
  */
-function checkReady(tr: QueueRun, story: StoryRun): void {
+async function checkReady(tr: QueueRun, story: StoryRun): Promise<void> {
   const backlog = loadBacklog(tr.deps.root);
   const spec = backlog.stories.find((s) => s.id === story.id) ?? story.spec;
   const r = readiness(backlog, spec);
-  if (!r.ready) tr.stop(story, `the story is not ready to plan: ${r.blocks.join("; ")}`, true);
+  if (!r.ready) await tr.stop(story, `the story is not ready to plan: ${r.blocks.join("; ")}`, true);
 }
 
 /**
@@ -152,29 +221,32 @@ function checkReady(tr: QueueRun, story: StoryRun): void {
  * when it starts; the run worktree; its plan from the epic's `## Refill` section, committed there; no planner and no
  * plan check. The story is then `planned` as any other.
  */
-function planRefill(tr: QueueRun, story: StoryRun): void {
-  const written = writeRefillStory(tr.deps.root, story.spec);
-  if (written) {
-    tr.gitMain("add", "--", written.file);
-    tr.gitMain("commit", "-m", written.message, "--", written.file);
-    tr.deps.log(`run-queue: refill story ${story.id} written for ${story.spec.epic}`);
-  }
-  tr.checkStop(story, "planning");
-  checkReady(tr, story);
-  const made = tr.deps.makeWorktree(story.id);
-  if (!made.ok) tr.stop(story, `could not make the run worktree: ${made.out}`);
+async function planRefill(tr: QueueRun, story: StoryRun): Promise<void> {
+  const written = await tr.onMain(() => {
+    const w = writeRefillStory(tr.deps.root, story.spec);
+    if (w) {
+      tr.gitMain("add", "--", w.file);
+      tr.gitMain("commit", "-m", w.message, "--", w.file);
+    }
+    return w;
+  });
+  if (written) tr.deps.log(`run-queue: refill story ${story.id} written for ${story.spec.epic}`);
+  await tr.checkStop(story, "planning");
+  await checkReady(tr, story);
+  const made = await tr.onMain(() => tr.deps.makeWorktree(story.id));
+  if (!made.ok) await tr.stop(story, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(story.id);
   tr.deps.git(cwd, "merge", "--ff-only", "main");
   let plan: { file: string; message: string };
   try {
     plan = writeRefillPlan(cwd, story.spec, tr.deps.now().toISOString().slice(0, 10));
   } catch (e) {
-    tr.stop(story, `could not write the refill plan: ${(e as Error).message}`);
+    return tr.stop(story, `could not write the refill plan: ${(e as Error).message}`);
   }
   tr.deps.git(cwd, "add", "--", plan.file);
   tr.deps.git(cwd, "commit", "-m", plan.message, "--", plan.file);
   tr.deps.log(`run-queue: ${story.id} refill plan written from ${story.spec.epic}; no planner, no plan check`);
-  accept(tr, story, cwd, { outcome: "planned", carryover: null }, ", refill plan from the epic");
+  await accept(tr, story, cwd, { outcome: "planned", carryover: null }, ", refill plan from the epic");
 }
 
 /**
@@ -185,21 +257,21 @@ function planRefill(tr: QueueRun, story: StoryRun): void {
 async function queueRunChecked(tr: QueueRun, story: StoryRun, cwd: string, ask: PlanAsk, first: PlannerResult, session: string): Promise<PlannerResult> {
   let result = first;
   for (let round = 0; ; round++) {
-    tr.checkStop(story, "the plan check");
+    await tr.checkStop(story, "the plan check");
     const found = planCheck(tr, cwd, story.id, ask.maxPhases);
     tr.deps.log(`run-queue: ${story.id} plan check round ${round + 1}: ${found.issues.length ? `revise (${found.issues.length} issue(s))` : "pass"}${found.notes.length ? `, ${found.notes.length} note(s)` : ""}`);
     if (!found.issues.length) {
       for (const note of found.notes) tr.deps.log(`run-queue: ${story.id} plan check note: ${note}`);
       return result;
     }
-    if (round >= 1) tr.stop(story, `the plan still fails the plan check after one revision: ${found.issues.join("; ")}`);
+    if (round >= 1) await tr.stop(story, `the plan still fails the plan check after one revision: ${found.issues.join("; ")}`);
     tr.deps.log(`run-queue: ${story.id} planner revising the plan`);
     const revise: PlanAsk = { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: [...found.issues, ...found.notes], resumed: !!session };
     const run = await planner(tr, story, revise, tr.settings.planner.model, cwd, "revise", session || undefined);
     queueRunSession(tr, story, run.session);
     const r = queueRunPlanned(tr, run, cwd, story.id);
-    if (!r || r.outcome !== "planned") tr.stop(story, `the planner's revision failed (log ${run.log})`);
-    result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover, small: r.small === undefined ? result.small : r.small };
+    if (!r || r.outcome !== "planned") return tr.stop(story, `the planner's revision failed (log ${run.log})`);
+    result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover, small: r.small === undefined ? result.small : r.small, overlaps: r.overlaps ?? result.overlaps, paths: r.paths ?? result.paths };
   }
 }
 
@@ -215,22 +287,25 @@ function planCheck(tr: QueueRun, cwd: string, id: string, maxPhases: number): Pl
  * Takes a checked plan: its phases, and its carryover story, written beside the story and committed with it. A
  * plan the planner calls small counts as small only when it is one phase with nothing handed back.
  */
-function accept(tr: QueueRun, story: StoryRun, cwd: string, result: PlannerResult, what = ""): void {
+async function accept(tr: QueueRun, story: StoryRun, cwd: string, result: PlannerResult, what = ""): Promise<void> {
   const phases = planPhases(planText(cwd, story.id) ?? "");
-  if (!phases.length) tr.stop(story, "the plan has no phase list `npm run brief` can read");
+  if (!phases.length) await tr.stop(story, "the plan has no phase list `npm run brief` can read");
   story.phases = phases.map((p) => p.name);
   story.phase = story.phases[0];
   story.rest = false;
   if (result.small && phases.length === 1 && !result.carryover) story.small = true;
   else delete story.small;
   let note = `${phases.length} phase(s)${what}${story.small ? ", a small story" : ""}`;
-  let also: string[] = [];
-  if (result.carryover?.id && result.carryover.part) {
-    const added = writeCarryover(tr.deps.root, story.spec, result.carryover);
-    note += `, carryover story written as ${added.story.id}`;
-    also = added.files;
-  }
-  tr.setStatus(story, "planned", `planned: ${note}`, also);
+  // The carryover story is written on main and lands in the status commit, so both take the lock as one.
+  await tr.onMain(async () => {
+    let also: string[] = [];
+    if (result.carryover?.id && result.carryover.part) {
+      const added = writeCarryover(tr.deps.root, story.spec, result.carryover);
+      note += `, carryover story written as ${added.story.id}`;
+      also = added.files;
+    }
+    await tr.setStatus(story, "planned", `planned: ${note}`, also);
+  });
   tr.deps.log(`run-queue: planned ${story.id}: ${note}`);
 }
 
@@ -240,33 +315,38 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
   if (resumed && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       tr.deps.git(cwd, "rebase", "--abort");
-      tr.stop(story, "main moved while the runner was stopped, and the plan does not rebase onto it cleanly");
+      await tr.stop(story, "main moved while the runner was stopped, and the plan does not rebase onto it cleanly");
     }
-    const before = tr.deps.usage(cwd, `before ${story.id}.md plan check`);
-    tr.begin(story, cwd, "plan check", before);
-    const budget = plannerBudget(before?.used ?? 0, tr.limits);
-    // The planner's session read the tree before main moved, so a revision here starts a fresh one.
-    const r = await queueRunChecked(tr, story, cwd, { mode: "plan", ...budget }, { outcome: "planned", small: story.small }, "");
-    tr.spend();
-    accept(tr, story, cwd, r);
+    await recheck(tr, story, cwd);
+  }
+  // A held plan waits for the story it overlaps to merge, then takes main's changes in and passes the plan check again.
+  if (await awaitHold(tr, story, "the plan budget check")) {
+    await rebaseOntoMain(tr, story, cwd, "rebase after the hold");
+    tr.spend(story);
+    tr.save(story);
+    await recheck(tr, story, cwd);
   }
   // A small story's one phase starts at once: the phase budget check before it is the only window check it gets.
   if (story.small) {
-    tr.checkStop(story, "the run", true);
+    await tr.checkStop(story, "the run", true);
     tr.deps.log(`run-queue: ${story.id} is a small story: its one phase runs with no plan budget check`);
   }
   for (; !story.small; ) {
-    tr.checkStop(story, "the run", true);
+    await tr.checkStop(story, "the run", true);
     const reading = tr.deps.usage(cwd, `before ${story.id}.md run`);
-    if (!reading) tr.stop(story, "the usage reading failed before the run");
+    if (!reading) return tr.stop(story, "the usage reading failed before the run");
     const phases = story.phases ?? [];
-    const g = planBudgetCheck(reading.used, phases.length, tr.limits);
+    // The plan under way in the other slot will spend its remaining phases in the same window.
+    const other = tr.otherSlot(story)?.story;
+    const left = other ? (other.phases ?? []).filter((p) => !(other.finished ?? []).includes(p)).length * tr.limits.phasePrice : 0;
+    const also = left ? ` plus ${points(left)} points left in ${other!.id}'s plan` : "";
+    const g = planBudgetCheck(reading.used + left, phases.length, tr.limits);
     if (g.fits) {
-      tr.deps.log(`run-queue: ${story.id} plan budget ok: ${phases.length} phase(s) forecast at ${g.forecast} points; 7d ${reading.used}%, ceiling ${tr.limits.ceiling}%`);
+      tr.deps.log(`run-queue: ${story.id} plan budget ok: ${phases.length} phase(s) forecast at ${g.forecast} points; 7d ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`);
       break;
     }
-    const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%, ceiling ${tr.limits.ceiling}%`;
-    if (g.room < 1 || story.trimmed) tr.stop(story, `window: ${why}. The plan is kept; resume after the window frees up`);
+    const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`;
+    if (g.room < 1 || story.trimmed) await tr.stop(story, `window: ${why}. The plan is kept; resume after the window frees up`);
     story.trimmed = true;
     tr.save(story);
     tr.deps.log(`run-queue: ${story.id} plan over budget (${why}); trimming to ${g.room} phase(s)`);
@@ -274,12 +354,23 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
     const run = await planner(tr, story, { mode: "trim", maxPhases: g.room, fresh: false, issues: [why] }, tr.settings.planner.model, cwd, "trim");
     queueRunSession(tr, story, run.session);
     const r = queueRunPlanned(tr, run, cwd, story.id);
-    if (!r || r.outcome !== "planned") tr.stop(story, `the planner could not trim the plan (log ${run.log})`);
+    if (!r || r.outcome !== "planned") return tr.stop(story, `the planner could not trim the plan (log ${run.log})`);
     const checked = await queueRunChecked(tr, story, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r, run.session);
-    tr.spend();
-    accept(tr, story, cwd, checked);
+    tr.spend(story);
+    await accept(tr, story, cwd, checked);
   }
-  tr.setStatus(story, "running", "running");
+  await tr.setStatus(story, "running", "running");
+}
+
+/** The plan check again, after main moved under a planned story. */
+async function recheck(tr: QueueRun, story: StoryRun, cwd: string): Promise<void> {
+  const before = tr.deps.usage(cwd, `before ${story.id}.md plan check`);
+  tr.begin(story, cwd, "plan check", before);
+  const budget = plannerBudget(before?.used ?? 0, tr.limits);
+  // The planner's session read the tree before main moved, so a revision here starts a fresh one.
+  const r = await queueRunChecked(tr, story, cwd, { mode: "plan", ...budget }, { outcome: "planned", small: story.small }, "");
+  tr.spend(story);
+  await accept(tr, story, cwd, r);
 }
 
 export function earlierCosts(tr: QueueRun, story: StoryRun) {

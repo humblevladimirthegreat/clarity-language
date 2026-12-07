@@ -54,7 +54,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 ### Story state files
 <a id="story-state-files"></a>
 
-What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, the phases the story has finished, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent`, the session ids, and a `stop` with its reason. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
+What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, the phases the story has finished, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent` (with `shared: true` on a step taken while another story ran beside it in a second [slot](queues.md#slots)), the session ids, a `held` naming the story and the paths it waits on ([footprints](queues.md#footprints)), and a `stop` with its reason. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
 
 The script commits a story's file and its state file alone, one story per commit. Every other story and every epic stay yours to edit while the runner runs.
 

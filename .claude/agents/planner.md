@@ -35,6 +35,7 @@ A story whose part is one file or one short section needs no research units: rea
 - The phase list and units keep the shape `npm run brief` parses. Check it: for each phase, `npm run -s brief -- docs/plans/ready/<id>.md --phase <ID> --write tmp/scratch/<id>-briefs`, and read only the summary lines; a `cite` warning is a cite to fix.
 - Before you commit, run the runner's plan check yourself, `npm run -s plan-check -- docs/plans/ready/<id>.md`, and fix every issue it prints: the runner runs the same script on your commit, sends an issue back to you once, and stops on one that is still there. For each *note* (a path the plan names that is not in the worktree), either correct the path or put the file on the **May edit** line of the unit that creates it; a file the conductor itself creates may stay a note. No other agent reads the plan before its first phase runs, so the counts, paths and line numbers in it are yours to get right.
 - **A small story.** When the whole of the story's part is one phase of units, within the unit cap, that need no order between them, write a one-phase plan and report `"small": true`: the runner starts that phase at once, with no plan budget check. Keep the plan to what the phase's conductor and workers read: the header lines, the one phase, its units with their agent lines, items and **May edit** lists, the rule digest, and an Open decisions section only when there is one to log. A story that needs a second phase, an order between its units, or a carryover is not small.
+- **Beside a busy slot.** When your prompt names a plan under way in the other slot and its footprint, keep your plan's **May edit** lines off those paths and off the hub list (`HUB_PATHS` in `scripts/lib/run-queue-slots.ts`) where the story allows it. When the story cannot be done without them, plan it anyway and report `"overlaps": true` with those paths: the runner holds the plan until the other story merges.
 - A decision you would leave open of the conductor's classes (*Decision classes* in `docs/meta/procedures/conducting.md`, and *Audited epics* for an audited epic) goes under the plan's Open decisions with its **Recommendation:**. A decision the user must settle goes into the epic's **Open decisions** instead, with its options and your recommendation, in the file where it is in `docs/backlog/epics/ready/`; for a lone story, into the story's body under **Open decisions**. Leave that edit uncommitted, write no plan, and report `blocked`: the runner moves the epic to `docs/backlog/epics/refining/` on `main` itself (for a lone story, it commits the decision in the story's body there).
 - Commit the plan alone: `git add <path>` and `git commit -m "<id>.md: planned by the run queue" -- <path>`, with the attribution line. Never edit a story file, never move the plan to `docs/plans/active/`, never start a phase.
 
@@ -48,10 +49,10 @@ A story whose part is one file or one short section needs no research units: rea
 Write the result file as your last tool call, one JSON object:
 
 ```json
-{ "outcome": "planned", "carryover": { "id": "next-plan-name", "part": "the part of the epic left to plan" }, "small": false }
+{ "outcome": "planned", "carryover": { "id": "next-plan-name", "part": "the part of the epic left to plan" }, "small": false, "overlaps": false, "paths": [] }
 ```
 
-`carryover` is `null` when the plan covers the whole story. `small` is `true` only for a small story's one-phase plan, which has no carryover. For a decision the user must settle: `{ "outcome": "blocked", "blocking": "the decision, its options and your recommendation" }`.
+`carryover` is `null` when the plan covers the whole story. `small` is `true` only for a small story's one-phase plan, which has no carryover. `overlaps` is `true` only beside a busy slot, when the plan cannot keep off the other plan's footprint or the hub list; `paths` then lists the paths it shares, and is `[]` otherwise. For a decision the user must settle: `{ "outcome": "blocked", "blocking": "the decision, its options and your recommendation" }`.
 
 ## Repo rules
 

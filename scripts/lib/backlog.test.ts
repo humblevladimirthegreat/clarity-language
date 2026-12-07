@@ -374,6 +374,34 @@ describe("backlog: next", () => {
     );
     assert.deepEqual(validate(b), []);
   });
+
+  it("passes over a story the exclusion holds, chooses the next ready one, and logs the reason", () => {
+    const b = checkout([story("aa"), story("bb"), lone("l", { priority: 2 })]);
+    assert.equal(next(b, {}).story?.id, "aa");
+    const held = next(b, { exclude: (s) => (s.epic === "e.md" ? "epic e.md under way" : null) });
+    assert.equal(held.story?.id, "l");
+    assert.equal(
+      explainNext(held),
+      [
+        "epic e.md (p1): 2 open, passed over",
+        "  aa                               blocked epic e.md under way",
+        "  bb                               blocked epic e.md under way",
+        "story l (p2):",
+        "  l                                ready   p2  unblocks 0   <- next",
+      ].join("\n"),
+    );
+    assert.equal(next(b, { exclude: (s) => (s.id === "aa" ? "after aa-parent under way" : null) }).story?.id, "bb");
+  });
+
+  it("passes over a due refill with the refill reason", () => {
+    const b = checkout([], [epic("opt.md", "**Priority:** 1\n**Standing:** stories 5, back-off 7\n")]);
+    assert.equal(next(b).refill?.epic, "opt.md");
+    const n = next(b, { refill: "a story is under way" });
+    assert.equal(n.refill, null);
+    assert.equal(n.story, null);
+    assert.equal(explainNext(n).split("\n")[0], "epic opt.md (p1, standing): passed over, a story is under way");
+    assert.equal(next(b, { refill: null }).refill?.epic, "opt.md");
+  });
 });
 
 describe("backlog: validate", () => {

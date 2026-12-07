@@ -130,6 +130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solve-clingo-questions-split 2026-12-07: not exercised, the run had 1 unit (V1, a move), no rows unit
   - shared-interpretation 2026-12-07: not exercised, R1 (the run's one row unit, a solver row in a code unit) read engine code for 36 calls before its first edit and stopped at its cap, but its notes carried the conductor's probe output, so the trigger (a rows unit with no probe) was not met
   - split-run-queue 2026-12-07: not exercised, 0 workers and no rows unit; the conductor did the one unit itself
+  - runner-parallel-slots 2026-12-07: not exercised, no rows unit: all 13 units edited runner scripts or procedure pages
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -269,6 +270,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solve-clingo-questions-split 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the full verify, took 92 s), and the P1 conductor exited 0.4 s after its last call
   - shared-interpretation 2026-12-07: not exercised, no Bash call of the 3 conductors ran to its timeout (the longest was P2's full verify, 112 s), and each process ended 0.3 s after its transcript's last entry
   - split-run-queue 2026-12-07: not exercised, none of the conductor's 29 Bash calls ran to its timeout (the longest took 96 s), its one background task (the 83 s baseline) had finished, and the process exited 0.3 s after its final report
+  - runner-parallel-slots 2026-12-07: not exercised, no Bash call ran to its timeout (the longest was the full verify, 75 s), and the 4 conductors exited within 6 s of their last call
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -342,6 +344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - split-run-queue 2026-12-07: not exercised, no `engine-diff` call and no continuation in either transcript
+  - runner-parallel-slots 2026-12-07: not exercised, the one continuation (C1, P3) belongs to a unit that runs no `engine-diff`: 0 `engine-diff` calls in either C1 worker
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -355,6 +358,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it
 - **Runs:**
   - split-run-queue 2026-12-07: not exercised, 0 workers; the conductor ran the plan's three moves with 0 calls spent correcting a target (the planner had tried each target first)
+  - runner-parallel-slots 2026-12-07: not exercised, no phase report names a move target or an anchor that a worker had to correct, and the page units D1 and D2 finished in 23 and 16 calls
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -366,4 +370,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planners that apply their story's change in the worktree and restore it, and conductor or worker calls spent on a count a planner's trial got wrong
 - **Harm:** a plan that, without the applied trial, misjudges a move or a size and gives a `PARTIAL` phase or a revision
 - **Status:** deferred: a later retro finds another planner that applied its story's change in the worktree and restored it, or another check a conductor or worker spent on a count that a planner's trial got wrong
+- **Runs:**
+  - runner-parallel-slots 2026-12-07: not exercised, the planner wrote only the plan and its state file in 31 calls, and applied nothing under `scripts/`
+
+### OPT-019 Workers read again after a Bash edit, and read ranges with Read
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `5bbb8361c`, `tips-from_runner-parallel-slots.md` #1
+- **Cause:** eleven Edit calls in 5 of 13 workers were refused, each followed by a Read and the same Edits again: two workers ran a scratch script or a python edit on `run-queue.ts` after their Read, and three read the file only with `sed -n` or `outline` (about 100k weighted tokens, 85k avoidable)
+- **Change:** `.claude/agents/worker.md`: Edit also refuses a file a Bash command changed after the last Read, so Read a few lines of it in the response that runs the command; read the ranges of a file to Edit with the Read tool, not `sed -n`
+- **Expected:** about 85k weighted tokens per run of this size, about 7k for each worker that would have hit it
+- **Watch:** tool results that hold *modified since read* or *has not been read yet* in each worker's transcript
+- **Harm:** workers that spend extra Read calls on files they never Edit, or a refused Edit count that does not drop
+- **Status:** trial
 - **Runs:**

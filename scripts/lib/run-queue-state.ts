@@ -21,7 +21,12 @@ export type PhaseCost = { phase: string; units: number; delta: number };
  * What one step of a story used of the 7-day window (planning, a plan check's revision, a trim, a phase, a rebase, the retro),
  * in points; null when a reading failed or the window reset between the two readings, so the step went unmeasured.
  */
-export type StepCost = { step: string; points: number | null };
+export type StepCost = {
+  step: string;
+  points: number | null;
+  /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
+  shared?: true;
+};
 
 /**
  * A story the runner works on: its id, its story file as last read (`spec`) and the fields of its state file
@@ -151,11 +156,16 @@ function totalText(steps: StepCost[]): string {
   return `${points(t.points)} points${t.unmeasured ? ` (${t.unmeasured} step(s) unmeasured, so at least that)` : ""}`;
 }
 
-/** One story's usage: its total, then each step's points, `?` for an unmeasured one. */
+/**
+ * One story's usage: its total, then each step's points, `?` for an unmeasured one; when some steps ran beside another
+ * slot's work, how many of the points those steps' readings hold.
+ */
 export function storySpentLine(run: { id: string; spent?: StepCost[] }): string {
   const steps = run.spent ?? [];
   if (!steps.length) return `${run.id} has no usage measured`;
-  return `${run.id} used ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.points === null ? "?" : points(s.points)}`).join(", ")}`;
+  const shared = steps.filter((s) => s.shared);
+  const tail = shared.length ? `, ${points(spentTotal(shared).points)} of it shared` : "";
+  return `${run.id} used ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.points === null ? "?" : points(s.points)}`).join(", ")}${tail}`;
 }
 
 const storiesWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;

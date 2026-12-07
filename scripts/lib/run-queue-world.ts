@@ -22,6 +22,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     planner: { model: "opus", effort: "high" },
     checker: { model: "opus", effort: "high" },
     phasePrice: 1,
+    parallel: 1,
     ...extra,
   };
 }
@@ -49,12 +50,20 @@ export type World = {
   root: string;
   usage: number[];
   phases: string[];
+  /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
+  started: string[];
   agents: AgentLaunch[];
   commits: string[];
   /** Every git call in the main checkout, as its arguments. */
   mainGit: string[][];
   stopAfterPhase: number | null;
   outcomes: string[];
+  /** Per-story phase outcomes, read before the shared `outcomes` queue. */
+  outcomesBy: Record<string, string[]>;
+  /** Answers a usage reading by its label (`before <id>.md phase X`) before the shared `usage` queue; null to fall through. */
+  usageAt: ((label: string) => Reading | null) | null;
+  /** Makes story `id`'s `phase` call await until the returned release runs. */
+  gate(id: string, phase: string): () => void;
   /** Appended to each phase report the fake conductor writes, as its `## Open decisions` section. */
   reportBody: string;
   /** The logged processes run: `cwd log command args…`. */
@@ -70,12 +79,14 @@ export type World = {
   afterPhase: ((count: number) => void) | null;
   /** The story ids the run reported after each merge. */
   merges: string[];
-  /** Each story the run said it works on, and null each time it was done with one. */
-  storyMarks: (string | null)[];
+  /** Each list of stories under way the run reported, empty each time it was done with them. */
+  storiesMarks: string[][];
   /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
   checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
   /** How often the plan check ran. */
   checks: number;
+  /** Answers a planner launch with its own plan text and fields added to its result, before the default plan; null to fall through. */
+  planHook: ((launch: AgentLaunch) => { plan?: string; result?: Record<string, unknown> } | null) | null;
   lines: string[];
   /** Story `id`'s file and its state file, as one object. */
   story(id: string): Story & StoryState;
@@ -97,16 +108,25 @@ export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?:
 export function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(ids.map((id) => storyOf(id)));
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
+  const gates = new Map<string, Promise<void>>();
   const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
   const w: World = {
     root,
     usage: [],
     phases: [],
+    started: [],
     agents: [],
     commits: [],
     mainGit: [],
     stopAfterPhase: null,
     outcomes: [],
+    outcomesBy: {},
+    usageAt: null,
+    gate: (id, phase) => {
+      let release!: () => void;
+      gates.set(`${id}:${phase}`, new Promise<void>((resolve) => (release = resolve)));
+      return release;
+    },
     reportBody: "",
     detached: [],
     pauses: [],
@@ -115,9 +135,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     limits: limitsOf({ ceiling: 98 }, opts.settings),
     afterPhase: null,
     merges: [],
-    storyMarks: [],
+    storiesMarks: [],
     checkHook: null,
     checks: 0,
+    planHook: null,
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
@@ -133,7 +154,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     subagents: (): SubagentSpan[] => [],
     now: () => new Date("2026-12-05T00:00:00Z"),
     log: (line) => w.lines.push(line),
-    usage: (): Reading => ({ used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 }),
+    usage: (_cwd, label): Reading | null => w.usageAt?.(label) ?? { used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 },
     worktree,
     makeWorktree: (id) => {
       mkdirSync(worktree(id), { recursive: true });
@@ -145,17 +166,20 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       if (launch.role === "planner") {
         mkdirSync(dirname(plan(launch.cwd, launch.id)), { recursive: true });
         const n = launch.prompt.includes("Trim your plan") ? 1 : (opts.planPhases ?? 2);
-        writeFileSync(plan(launch.cwd, launch.id), planWith(n));
+        const hooked = w.planHook?.(launch);
+        writeFileSync(plan(launch.cwd, launch.id), hooked?.plan ?? planWith(n));
         // Only the first story hands back a carryover story, so a test backlog ends.
         const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
-        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}) };
+        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}), ...hooked?.result };
       }
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
+      w.started.push(`${id}:${phase}`);
+      await gates.get(`${id}:${phase}`);
       w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
-      const outcome = w.outcomes.shift() ?? "DONE";
+      const outcome = w.outcomesBy[id]?.shift() ?? w.outcomes.shift() ?? "DONE";
       const names = planPhases(readFileSync(plan(cwd, id), "utf8")).map((p) => p.name);
       // Like a conductor's consolidation: the last phase deletes the plan, any other drops its own bullet.
       if (outcome === "DONE" && phase === names[names.length - 1]) rmSync(plan(cwd, id));
@@ -187,7 +211,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       w.limits = text;
     },
     merged: (id) => w.merges.push(id),
-    story: (id) => w.storyMarks.push(id),
+    stories: (ids) => w.storiesMarks.push([...ids]),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;

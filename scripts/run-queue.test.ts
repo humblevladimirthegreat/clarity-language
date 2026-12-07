@@ -417,7 +417,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1"), w.lines.join("\n"));
   });
 
   it("the settings file's ceiling is the run's ceiling", async () => {
@@ -873,7 +873,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), plans 2 left"));
     // alpha's merge wrote plans 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), plans 1 left; planner opus\/high, checker opus\/high, phase price 1$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), plans 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1$/.test(l)));
     assert.equal(w.limits, "{ plans: 3 ");
   });
 
@@ -1244,7 +1244,7 @@ describe("run-queue lock and launch checks", () => {
   /** A temp root with a lock held by `pid` (none when null) and the settings file's `text` (none when null). */
   function lockRoot(pid: number | null, text: string | null): { root: string; rel: string } {
     const root = mkdtempSync(join(tmpdir(), "run-queue-lock-"));
-    if (pid !== null) writeLock(root, { pid, started: null, merged: [], story: null });
+    if (pid !== null) writeLock(root, { pid, started: null, merged: [], stories: [] });
     if (text !== null) {
       mkdirSync(dirname(settingsPath(root)), { recursive: true });
       writeFileSync(settingsPath(root), text);
@@ -1252,23 +1252,25 @@ describe("run-queue lock and launch checks", () => {
     return { root, rel: relative(root, settingsPath(root)) };
   }
 
-  it("the lock holds the run's start, the story while the runner works on it, and each merged id, through a reload", async () => {
+  it("the lock holds the run's start, the stories under way, and each merged id, through a reload", async () => {
     const w = world(["alpha", "beta"]);
     const held = takeLock(w.root, false, 4242, new Date("2026-12-05T01:00:00Z"));
     w.deps.merged = held.merged;
-    w.deps.story = held.story;
-    const seen: (string | null)[] = [];
-    w.afterPhase = () => seen.push(readLock(w.root)!.story);
+    w.deps.stories = held.stories;
+    const seen: string[][] = [];
+    w.afterPhase = () => seen.push(readLock(w.root)!.stories);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(seen, ["alpha", "alpha", "beta", "beta"]);
+    assert.deepEqual(seen, [["alpha"], ["alpha"], ["beta"], ["beta"]]);
     assert.equal(readFileSync(lockPath(w.root), "utf8"), "4242\nstarted 2026-12-05T01:00:00.000Z\nmerged alpha beta\n", "the story line is dropped once it finishes");
-    held.story("gamma");
+    held.stories(["gamma", "delta"]);
+    assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\n$/, "one story line holds every slot's story");
+    assert.deepEqual(readLock(w.root)!.stories, ["gamma", "delta"]);
     held.handOver(77);
-    assert.deepEqual(readLock(w.root), { pid: 77, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], story: null });
+    assert.deepEqual(readLock(w.root), { pid: 77, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] });
     const reloaded = takeLock(w.root, true, 88, new Date("2026-12-06T00:00:00Z"));
-    assert.deepEqual(reloaded.lock, { pid: 88, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], story: null }, "a reload's child keeps the start and the ids");
+    assert.deepEqual(reloaded.lock, { pid: 88, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] }, "a reload's child keeps the start and the ids");
     const fresh = takeLock(w.root, false, 99, new Date("2026-12-06T00:00:00Z"));
-    assert.deepEqual(fresh.lock, { pid: 99, started: "2026-12-06T00:00:00.000Z", merged: [], story: null });
+    assert.deepEqual(fresh.lock, { pid: 99, started: "2026-12-06T00:00:00.000Z", merged: [], stories: [] });
   });
 
   it("reads a lock with a merged count and no ids, and none when there is no lock", () => {
@@ -1276,7 +1278,7 @@ describe("run-queue lock and launch checks", () => {
     assert.equal(readLock(root), null);
     mkdirSync(dirname(lockPath(root)), { recursive: true });
     writeFileSync(lockPath(root), "123\nmerged 2\n");
-    assert.deepEqual(readLock(root), { pid: 123, started: null, merged: [], story: null });
+    assert.deepEqual(readLock(root), { pid: 123, started: null, merged: [], stories: [] });
   });
 
   it("launchRefusal gives the runner's launch refusals, and null when it may start", () => {
