@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { type Backlog, loadBacklog, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, slotBlock, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, slotBlock, slotBlockers, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -41,6 +41,8 @@ describe("run-queue-slots", () => {
 
   const get = (b: Backlog, id: string): Story => b.stories.find((s) => s.id === id)!;
   const block = (b: Backlog, id: string, ...underWay: string[]): string | null => slotBlock(b, get(b, id), underWay.map((u) => get(b, u)));
+
+  const blockers = (b: Backlog, id: string, ...underWay: string[]) => slotBlockers(b, get(b, id), underWay.map((u) => get(b, u)));
 
   afterEach(() => {
     if (root) rmSync(root, { recursive: true, force: true });
@@ -191,6 +193,36 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "x", "r"), "refill r under way");
     assert.equal(block(b, "x", "y"), null);
     assert.equal(block(b, "x"), null);
+  });
+
+  it("slotBlockers names every sibling under way, with slotBlock's reason", () => {
+    const b = checkout([story("e1"), story("e2"), story("e3"), lone("x")]);
+    assert.deepEqual(blockers(b, "e3", "e1", "x", "e2"), { why: "same epic as e1", by: ["e1", "e2"] });
+    assert.equal(blockers(b, "x", "e1", "e2"), null);
+    assert.equal(blockers(b, "x"), null);
+  });
+
+  it("slotBlockers names each story with an after path either way", () => {
+    const b = checkout([lone("a"), lone("b", { after: ["a"] }), lone("c", { after: ["b"] }), lone("d")]);
+    assert.deepEqual(blockers(b, "b", "d", "a", "c"), { why: "after path to a", by: ["a", "c"] });
+    assert.deepEqual(blockers(b, "a", "c"), { why: "after path from c", by: ["c"] });
+  });
+
+  it("slotBlockers names the refill under way, and every story under way for a refill", () => {
+    const b = checkout([lone("r", { kind: REFILL_KIND }), lone("x"), lone("y"), story("e1"), story("e2")]);
+    assert.deepEqual(blockers(b, "x", "y", "r"), { why: "refill r under way", by: ["r"] });
+    assert.deepEqual(blockers(b, "r", "x", "y"), { why: "a refill", by: ["x", "y"] });
+    assert.deepEqual(blockers(b, "e2", "r", "e1"), { why: "same epic as e1", by: ["r", "e1"] });
+  });
+
+  it("exceptCloudHolders drops a held record only for a story its by names", () => {
+    const b = checkout([story("e1"), story("e2"), story("e3"), lone("x")]);
+    const held = new Map([["e2", ["e1"]]]);
+    const underWay = [get(b, "x"), get(b, "e2")];
+    assert.deepEqual(exceptCloudHolders(underWay, held, get(b, "e1")).map((s) => s.id), ["x"]);
+    assert.deepEqual(exceptCloudHolders(underWay, held, get(b, "e3")).map((s) => s.id), ["x", "e2"]);
+    assert.equal(slotBlock(b, get(b, "e1"), exceptCloudHolders(underWay, held, get(b, "e1"))), null);
+    assert.equal(slotBlock(b, get(b, "e3"), exceptCloudHolders(underWay, held, get(b, "e3"))), "same epic as e2");
   });
 
   it("Mutex runs its calls one at a time, in the order they came", async () => {
