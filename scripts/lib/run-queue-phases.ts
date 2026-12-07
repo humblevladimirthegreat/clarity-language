@@ -12,7 +12,7 @@ import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type StoryRun, planPhases, nextPhase, phaseForecast, PHASE_LIMIT, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type StoryRun, planPhases, nextPhase, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
 import { overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
@@ -50,12 +50,12 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     // A phase running in any other slot spends from the same window.
     const elsewhere = [...tr.running].filter(([id]) => id !== story.id);
     const used = before.used + elsewhere.reduce((sum, [, f]) => sum + f, 0);
-    const over = used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
+    const over = used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
     const also = elsewhere.map(([id, f]) => `, plus ${f.toFixed(1)} points forecast for ${id}'s running phase`).join("");
     if (over) await tr.stop(story, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
     // The total is the accepted plan's: consolidation drops finished phases from the plan file.
     const total = Math.max(story.phases?.length ?? 0, phases.length);
-    tr.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
+    tr.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
     tr.begin(story, cwd, `phase ${phase.name}`, before);
     tr.running.set(story.id, forecast);
     const run = await tr.deps.phase(cwd, story.id, phase.name, story.rest ?? false).finally(() => tr.running.delete(story.id));

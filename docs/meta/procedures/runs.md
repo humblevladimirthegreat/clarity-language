@@ -51,16 +51,9 @@ The 7-day usage window is account-wide: every session, subagent, and claude.ai c
 
 **Forecast.** The next phase's cost is its unit count times the cost of a unit, plus a quarter for margin. The cost of a unit is the median of (phase delta ÷ the phase's units) over this run's finished phases, or over earlier runs in `--deltas` when this run has none. A delta marked *window reset* doesn't count. With no history at all, assume a phase costs 1 point of the 7-day window.
 
-**Limit.** Start the phase only when current use plus the forecast stays under **99%** of the 7-day window.
+**No limit of its own.** The check reads the window and forecasts the phase; it sets no limit. The only limit is the queue runner's ceiling ([the window](queues.md#the-window)), which stops a queue run before a phase whose forecast would pass it, or whose reading fails or has no windows. A one-session run started by hand has no window limit: it takes the readings so the forecast keeps its history.
 
-When the limit would be crossed:
-
-| Case | Runner |
-|------|--------|
-| 7-day limit | Stops the run and tells the user. |
-| The reading fails or has no windows | Stops the run before the phase. A guess near the limit is the overrun the check exists to prevent. |
-
-When it stops, the runner tells the user the reading, the forecast, the phases left, and the prompt that resumes the run: *Continue the run of `name.md`*. It also does the [stopping early](#stopping-early) move.
+When the ceiling stops a run, the runner tells the user the reading, the forecast, the phases left, and the prompt that resumes the run: *Continue the run of `name.md`*. It also does the [stopping early](#stopping-early) move.
 
 ## Conductor
 <a id="conductor"></a>

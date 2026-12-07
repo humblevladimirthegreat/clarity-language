@@ -106,9 +106,6 @@ export function planBudgetCheck(used: number, phases: number, settings: Limits):
   return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
 }
 
-/** The per-phase limit of the phase budget check (docs/meta/procedures/runs.md#phase-budget-check). */
-export const PHASE_LIMIT = 99;
-
 /** The cost of a unit over the finished phases given: their deltas summed over their units summed; 0 with none. */
 function pooledUnitCost(costs: PhaseCost[]): number {
   const usable = costs.filter((c) => c.units > 0);
