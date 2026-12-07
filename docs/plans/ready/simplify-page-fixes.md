@@ -1,65 +1,26 @@
 # Simplify: page fixes from the grammar-simplification audit
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** READY, 2026-12-07, planned by the run queue. P1 done 2026-12-07 (units A–D: items 1, 3, 4, 7, 8, 9, 10 fixed; item 7 skips WANT, since no page states WANT's offset or sign, and MAY, a pending engine difference against evidentiality's forecast rule; D-56 updated for the hooked-join close). P1 settled its three open decisions as the plan recommended (autonomous). P2 next.
 
 **Story:** `simplify-page-fixes.md` (all twelve items).
 
 ## Implementation plan
 
-Two phases of four worker units each. The last phase ends with a style tail. Every unit brings a grammar page in line with the parser and with the page that owns the rule. No form or reading changes (design authority *none*). Each item is checked first with one batched `node scripts/parse.mjs` call for its forms. An item that is already fixed is dropped, and the report gives the reason. An item that turns out to need a reading no page states is written up under **skips** and left alone, not settled. At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+One phase left, of four worker units and a style tail. Every unit brings a grammar page in line with the parser and with the page that owns the rule. No form or reading changes (design authority *none*). Each item is checked first with one batched `node scripts/parse.mjs` call for its forms. An item that is already fixed is dropped, and the report gives the reason. An item that turns out to need a reading no page states is written up under **skips** and left alone, not settled. At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 Line numbers below are from the survey on 2026-12-07. A worker confirms each one before it edits.
 
 ### Phases
 
-- **P1, names, word edges, knowing, joins.** Units: A, B, C, D. Here is what each unit edits:
-  - A: `proper-names.md`, `root-tails.md` (lines 18 and 64 only), `place-name-roots.md`, and the sheet `word-shape-clause.md` if needed.
-  - B: `phonology.md`, `phonotactics.md`, `singability.md` (the word-shape section only), and the sheet `sounds-spelling.md` if needed.
-  - C: `dated-channel.md` and `contrary-to.md`.
-  - D: `list-structure.md` and `join-limits.md`.
-
-  No file is on two lists, and each unit works from the tree as it stands, without another's output.
 - **P2, tails, dependents, degree words, tone, polar.** Units: E, F, G, H. Tail: S. Here is what each unit edits:
   - E: `root-tails.md` (line 43), `consonants.md` and `dependents.md`.
   - F: `very-and-slightly.md`, `label-reach.md` and `word-shape-clause.md`.
   - G: `tone-marks.md`, `questions.md`, `talking.md`, `singability.md` (one row), and the row file `src/grammar/questions/core.ts`.
   - H: `polar-inventory.md` and `data/closed-words.csv`.
 
-  No file is on two lists. The cut from P1 falls where it does for three reasons: the unit cap is 4, P1 and P2 share files (`root-tails.md` for A and E, `singability.md` for B and G, `word-shape-clause.md` for A and F), and P2 starts on a tree with P1 merged. P2 needs no outcome of P1 beyond that. The tail S reviews the style of every section either phase changed.
+  No file is on two lists. P1 (merged) changed `proper-names.md`, `phonology.md`, `phonotactics.md` (now the one table of word edges, `#phonotactics`), `singability.md` (its word-shape lists now link there), `sounds-spelling.md`, `dated-channel.md`, `contrary-to.md`, `list-structure.md` and `join-limits.md`. The tail S reviews the style of every section P1 or P2 changed, those included.
 
 ### Units
-
-**A Family-first names and the country spelling.**
-Agent `worker`, `model: opus`, effort `medium`. `docs/meta/procedures/read-ageben.md` (*Parsing*); `docs/meta/grammar-docs.md` (*Agent summaries*, *Cheat sheets*).
-(1) Item 1 of `simplify-page-fixes.md#items`. Reproduction: `node scripts/parse.mjs 'golowon zalon vowurol.'` → `ERROR golowon: a plain /ɡ/ word describes the noun before it … use gl-`. `glolowon zalon vowurol.` parses as `[gl-Olowon | z-Alon] | v-walk`. In `docs/grammar/intermediate/proper-names.md` § *Multipart names* (`{#multipart-names}`, line 292), two lines teach the rejected form: the agent summary (line 293) and the prose (line 313). Change both to `glolowon zalon`, and say in a few words that the family name comes first through `gl-`. Link the earlier page that teaches `gl-` only if its position is before proper-names in `docs/grammar/.vitepress/lib/reading-order.ts`. The page's other `golowon` lines (155, 165, 297, 308–310, 315–319, 332, 339) put the family name after the noun. Leave them alone. The table under `<!-- cheat-sheet: word-shape-clause -->` (line 305) opts in to the sheet `docs/grammar/cheat-sheets/word-shape-clause.md`. If you change a form in that table, change the sheet's matching row (lines 50–55) as well. (2) Item 4 of `simplify-page-fixes.md#items`. Country names are stated on three pages:
-  - `docs/grammar/beginner/root-tails.md` (reading order 9) says a country name has no tail, in the agent summary (line 18) and in the prose (line 64). That is one statement plus its summary. If a second prose statement turns up, fold it into one.
-  - `docs/grammar/intermediate/proper-names.md` § *Countries and traditions* (`{#countries-traditions}`, line 187) gives the spelling in one line (238): spelled from the English sound (`azabanan`).
-  - `docs/grammar/intermediate/place-name-roots.md` § *Place-name roots* (line 15) teaches the root shape (lines 16–20: a kept cluster, or at least seven letters ending in `n` + vowel). It already links back to `/proper-names#countries-traditions` for the endings (line 22).
-  Proper-names (45) comes before place-name-roots (46), so proper-names cannot link forward. Let place-name-roots own the spelling, and cut proper-names' line 238 to a lead-in with no link that does not restate the shape, or drop it if the section reads well without it. Keep root-tails' one statement (it is beginner, with no link to either). Run `npm run -s lint:forward-links` and `npm run verify -- --changed`.
-**May edit:** `docs/grammar/intermediate/proper-names.md`, `docs/grammar/beginner/root-tails.md`, `docs/grammar/intermediate/place-name-roots.md`, `docs/grammar/cheat-sheets/word-shape-clause.md`.
-
-**B One table of word edges.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/read-ageben.md` (*Parsing*); `docs/meta/grammar-docs.md` (*Agent summaries*, *Cheat sheets*, *Intermediate and Advanced stage shape*).
-(1) Item 3 of `simplify-page-fixes.md#items`. The three lists disagree:
-  - `docs/grammar/beginner/phonology.md` § *Word edges* (lines 99–107; phonotactics line 101 links to it as `#word-edges`). Word-final: `-l -m -n -r` (line 102). Mid-word codas: none except place names (lines 102, 106).
-  - `docs/grammar/intermediate/phonotactics.md` § *Phonotactics (word shape)* (`<a id="phonotactics">`, lines 15–67). The shape table (lines 22–33) gives final `-l -m -n -r`, `-lx -mx -nx -rx -lnx`, and the stand-ins `-rl -rm`. It has no `-ln`, no `-rth`, and no mid-word coda (line 49: "A syllable ends with a consonant only at the end of the word"). § *Syllabic `l`* (line 101) says the same.
-  - `docs/grammar/advanced/singability.md` § *Word shapes that are easy to sing* (lines 13–60). The constraint table (lines 18–27) and the cluster table (lines 35–47) give final `-l -m -n -ln -r -rl -rm` with an optional `-x`, and the stand-ins `-rl -rm -rth`. They give four mid-word exceptions: `m` before `x` on a hook prefix or an approximate numeric prefix (D-57); `m` or `r` before `x` on a hooked join (`docs/meta/design-decisions.md` § *Hooked joins*, line 201); syllabic `l` of `blr` / `blw`, a held beat (D-51); place-name consonant runs (line 47). Line 49 says `m` or `r` before `x` is the only syllable-final consonant inside an ordinary word.
-  Check every edge and coda with one batched `parse.mjs` call, on examples taken from the pages. Then make phonotactics hold the one full table: word-final edges and permitted mid-word codas, one row per exception. For a D-id, see the plan's Open decisions. Phonology keeps the beginner subset (the four final consonants and no mid-word coda in an ordinary word) and points to nothing later. Singability replaces its own lists with a link back to `/phonotactics#phonotactics` (singability comes later, so this is not a forward link). It keeps only what is about singing. Phonotactics is intermediate #1, and the pages that teach most exceptions come later (place-name-roots, hooked joins, numeric prefixes), so name each one in words with no link unless its page comes earlier in `docs/grammar/.vitepress/lib/reading-order.ts`. (2) Phonotactics' agent summary (line 17) and table row (line 29) call mid-word `th` only a "stance seam (sake + stance vowel)". `docs/grammar/intermediate/compound-families.md` § *Left and right of `x`* (`{#families-by-shape}`, lines 30–32) gives three `th` seam families: sake + `th` + vowel (`guwathal`), label reach (other root + `th` + vowel or stack), and viewpoint lateral (direction root + `th` + facing person, `gewuhothazozon`). Name the three in the row and the summary, with no link (compound-families is #91, later). Also check whether phonotactics' table opts in to the sheet `docs/grammar/cheat-sheets/sounds-spelling.md` (marker at line 21). If you change a form in that table, change the sheet's row as well. (3) D-56 in `docs/meta/design-decisions.md` (line 54) says the singable shape allows a mid-word close only "for the `m` before a prefix's `x`". That is stale since hooked joins allow `rx`. Do not edit it: give the old and new text in the report, and the conductor applies it. Run `npm run -s lint:forward-links` and `npm run verify -- --changed`.
-**May edit:** `docs/grammar/beginner/phonology.md`, `docs/grammar/intermediate/phonotactics.md`, `docs/grammar/advanced/singability.md`, `docs/grammar/cheat-sheets/sounds-spelling.md`.
-
-**C The dated-channel offset rows and contrary-to's channel list.**
-Agent `worker`, `model: opus`, effort `medium`. `docs/meta/procedures/read-ageben.md` (*Parsing*).
-(1) Item 7 of `simplify-page-fixes.md#items`. The offset table of `docs/grammar/intermediate/dated-channel.md` § *Counting from now* (`#counting-from-now`, lines 126–134, mirrored in the agent summary at line 18) has these rows: MEMORY `thevum` `-` only; LIVE `thugem` no offset; PATTERN `thubom`, CLUES `theyom`, REPORTED `thebam` and INTUITION `thabem` `-` or `+`; PLAN `thagom` `+` only. It has no row for DEDUCED `thanam`, MAY `thomam` or WANT `thalom`. The parser accepts both signs on all three: `zalazun thanam blugorum grugel vudurul.` and the same with `gragel`, `thomam` and `thalom`. The sign checks (`src/parse/enforce-structure.ts` lines 177–198, rows in `src/grammar/knowing/core.ts` lines 86–140) cover only MEMORY, LIVE and PLAN. Handle the three like this:
-  - **DEDUCED.** It is a reasoned channel, and `docs/grammar/intermediate/evidentiality.md` § *Forecast* (a channel plus an offset) covers it. Add its row with `-` or `+`.
-  - **WANT.** `intentionHost` (`src/grammar/intention/core.ts` lines 128–160) accepts an offset, as in `zazozon thalom blugorum grugel vowurol.`. Add the row only if that row's cite, or a section of `want-and-decide.md`, states that WANT takes an offset and with which sign.
-  - **MAY.** `src/grammar/knowing/channels.ts` lines 270–272 list as *pending* that the engine accepts a forecast offset on MAY, which is not a channel, against evidentiality's rule that a forecast needs a channel. That needs a reading no page states, so skip MAY and write it up under **skips** with that reason.
-  Keep the agent summary in step with the table. (2) Item 8 of `simplify-page-fixes.md#items`. The channel table of `docs/grammar/intermediate/contrary-to.md` § `#channel-zone` (lines 174–181, and the agent summary at line 145) lists six channels after `uom` and has no row for DEDUCED. `zazozon vowurol uom thanam.` parses as `z-Azozon | v-walk | [contrary-to | th-DEDUCED]`. Add the DEDUCED row in the table's shape, take its English from evidentiality § *Deduction*, and add it to the summary. Run `npm run verify -- --changed`.
-**May edit:** `docs/grammar/intermediate/dated-channel.md`, `docs/grammar/intermediate/contrary-to.md`.
-
-**D Clause-join grouping and one-item joins.**
-Agent `worker`, `model: opus`, effort `medium`. `docs/meta/procedures/read-ageben.md` (*Parsing*).
-(1) Item 9 of `simplify-page-fixes.md#items`. `docs/grammar/intermediate/list-structure.md` line 337 says: "Clause joins sit between their clauses, so they group by position instead: a different join word closes everything before it as one group". The agent summary at line 308 has the short form, "Clause joins group by position instead". The page's own fence-nesting rule (`#fence-nesting`, lines 307–335, line 310) groups from the left: a join closes everything before it. Clause joins group the same way (`docs/grammar/beginner/joins.md` line 892, § clause joins). Reword both lines so that clause joins follow the same left grouping, and say only what differs, which is where the join word sits. Parse one clause-join example from joins.md to confirm. (2) Item 10 of `simplify-page-fixes.md#items`. `docs/grammar/advanced/join-limits.md` § `#rare-arities-and-edge-readings` (line 231) says at line 234, and in its summary at line 232: "Most other phrase joins need two or more items". The owner, `docs/grammar/beginner/joins.md` § `#standalone-phrase` (line 345, line 365), says: "A join can close a list of one item, or of none". `zazozon dogozel dal vayebel.` parses as `z-Azozon | [d-cat | d-and] | v-see`. Bring line 234 and the summary in line with the owner: drop the claim, or replace it with what joins.md says, with a link to `/joins#standalone-phrase`. Keep any part of the paragraph that is still true (rare arities). Run `npm run verify -- --changed`.
-**May edit:** `docs/grammar/intermediate/list-structure.md`, `docs/grammar/advanced/join-limits.md`.
 
 **E The `w` root-tail echo, and the dependents example.**
 Agent `worker`, `model: opus`, effort `medium`. `docs/meta/procedures/read-ageben.md` (*Parsing*, *Translating to English*); `docs/meta/grammar-docs.md` (*Cheat sheets*, *Beginner stage shape*).
@@ -77,7 +38,7 @@ Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/read-ageben.
   - **In tone-marks.** Define `?` once, in the table row and the summary: rising voice, open and not settled. On a claim it sounds unsure. Under a question word it is how asking sounds.
   - **In questions.** It is beginner and may not link forward. Say that `?` is the rising voice of a question, and that it is optional. Drop or soften the recommendation so that it does not contradict tone-marks line 104. Keep the placement table (lines 288–291) and the examples.
   - **The row's cite.** If a quoted sentence changes, update the quote in `src/grammar/questions/core.ts` so that it still matches the page. Add a tone-marks cite only if the row's shape takes a second one.
-  - **Other descriptions of `?`.** Bring them in line, by hand: the sheet `docs/grammar/cheat-sheets/talking.md` lines 87 and 98 ("unsure"; "`?` only sounds unsure"), and `docs/grammar/advanced/singability.md` line 219 ("Raised, tentative") only if it now contradicts the definition.
+  - **Other descriptions of `?`.** Bring them in line, by hand: the sheet `docs/grammar/cheat-sheets/talking.md` lines 87 and 98 ("unsure"; "`?` only sounds unsure"), and `docs/grammar/advanced/singability.md` line 212 (after P1) ("Raised, tentative") only if it now contradicts the definition.
   - **If this needs a reading no page states,** write it up under **skips** and stop.
   Run `npm run -s grammar-rows -- --check` (expect 0 findings; a stale block is expected), `npm run -s lint:forward-links` and `npm run verify -- --changed`.
 **May edit:** `docs/grammar/intermediate/tone-marks.md`, `docs/grammar/beginner/questions.md`, `docs/grammar/cheat-sheets/talking.md`, `docs/grammar/advanced/singability.md`, `src/grammar/questions/core.ts`.
@@ -114,7 +75,7 @@ Agent `style-editor`, `model: fable`, effort `high`. `docs/meta/doc-style.md` (*
 
 - At the start of each phase, `npm run verify -- --baseline --reuse`, before `npm run unit-worktree -- add`.
 - **Each unit:** the scoped check `npm run verify -- --changed`. For a unit that adds or moves a link, also `npm run -s lint:forward-links`. For G, also `npm run -s grammar-rows -- --check`.
-- **After each phase's merge:** the conductor runs the generators (`grammar-rows -- --render --write`, `page-readers -- --write`, `cheat-sheet-blocks -- --write`), each committed alone ([fence automated rewrites](../../meta/procedures/conducting.md#fence-automated-rewrites)). It applies any reserved-file edit a report gave (B's D-56 text in `docs/meta/design-decisions.md`) in its own commit. Then it runs `npm run -s lint:forward-links` (nothing new), one `npm test`, and one full `npm run verify` against the phase's baseline.
+- **After each phase's merge:** the conductor runs the generators (`grammar-rows -- --render --write`, `page-readers -- --write`, `cheat-sheet-blocks -- --write`), each committed alone ([fence automated rewrites](../../meta/procedures/conducting.md#fence-automated-rewrites)). It applies any reserved-file edit a report gives in its own commit. Then it runs `npm run -s lint:forward-links` (nothing new), one `npm test`, and one full `npm run verify` against the phase's baseline.
 - **The story's Definition of Done, at the end of P2, after S:**
   - Each of the twelve items is fixed, or dropped with its reason, in the phase reports.
   - `npm run -s lint:forward-links` reports nothing new.
@@ -125,13 +86,10 @@ Agent `style-editor`, `model: fable`, effort `high`. `docs/meta/doc-style.md` (*
 ### Commits
 
 The conductor makes one commit per unit after its checks, named for the unit:
-- **P1:** `simplify-page-fixes A: family-first names, country spelling`, `simplify-page-fixes B: one table of word edges`, `simplify-page-fixes C: offset and contrary-to channel rows`, `simplify-page-fixes D: join grouping and one-item joins`.
 - **P2:** `simplify-page-fixes E: w tail echo, dependents example`, `simplify-page-fixes F: waburom among the degree words`, `simplify-page-fixes G: one definition of ?`, `simplify-page-fixes H: polar cues by family and target`, `simplify-page-fixes S: style tail`.
 
-Each generator that writes is committed alone as `simplify-page-fixes: npm run <tool>`. A D-56 edit gets its own commit. Each phase ends with the consolidation commit. Every commit ends with the co-author line.
+Each generator that writes is committed alone as `simplify-page-fixes: npm run <tool>`. Each phase ends with the consolidation commit. Every commit ends with the co-author line.
 
 ## Open decisions
 
-- **B: D-ids in the word-edge table.** (autonomous, *Writing*) The story asks for each mid-word exception "with its D-id". Grammar pages are learner text and never link `docs/meta/`, and D-ids appear on them only inside generated row blocks. **Recommendation:** each row names its exception in learner words. The D-id goes in an HTML comment beside the row (`<!-- D-57 -->`, `<!-- design-decisions: Hooked joins -->`), so editors can trace it and the reader never sees it.
-- **A: which page owns the country spelling.** (autonomous, *Stated by an owner*) Place-name-roots teaches the root shape in full, and proper-names comes one sitting earlier, so it cannot link to it. **Recommendation:** place-name-roots owns it. Proper-names keeps at most a lead-in sentence with no link, and root-tails keeps its one beginner statement.
-- **C: WANT and MAY offsets.** (autonomous, *Pages and tools in line*, split per the decision-classes rule) **Recommendation:** add WANT only if a page or its row's cite states its offset. Skip MAY, which is a pending difference (`src/grammar/knowing/channels.ts` line 271) against evidentiality's rule that a forecast needs a channel.
+None open. P1's three (D-ids as HTML comments, place-name-roots owns the country spelling, WANT and MAY offsets) were settled as recommended.
