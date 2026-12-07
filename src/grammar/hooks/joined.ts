@@ -316,6 +316,9 @@ export const grammar = {
         ],
       },
       reads: { class: "label", classKey: "wordFamily:hookCompound" },
+      // The realizer labels a listed hook compound's stem by the compound's own row, also under a hook prefix
+      // (`guoxowurolul`, `g-against-x-leave`).
+      prefer: { realize: "stemLabel" },
       status: "allowed",
       cite: [
         { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is always a five-letter root from the dictionary." },
@@ -327,7 +330,7 @@ export const grammar = {
         { anchor: "hook-compounds.md#hook-compounds", quote: "They are always separate hook words." },
         { anchor: "review-advanced.md#advanced-what-changes", quote: "With **`um`**, Azozon only recedes from it, moving away without leaving it behind." },
       ],
-      accept: ["zazozon dezahol vowurolul.", "zazozon dezahol vowurolum.", "zazozon vowurolul."],
+      accept: ["zazozon dezahol vowurolul.", "zazozon dezahol vowurolum.", "zazozon vowurolul.", "zalazun guoxowurolul."],
       reject: [],
     },
     // ---- hook prefixes (hook-compounds.md#hook-prefixes) ----

@@ -68,9 +68,11 @@ export const grammar = {
         ],
       },
       reads: { class: "structure", classKey: "unit:hook", classNote: "Read by its `hookJob` row" },
+      // A hook on a term: the realizer writes the hook's label and its `b-` phrase right after the noun, in one unit.
+      prefer: { preferSlot: "afterHost", realize: "termHook" },
       status: "allowed",
       cite: [{ anchor: "hooks.md#including-am-al", quote: "You've named something, A, and you want to add what English adds with *including B*." }],
-      accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
+      accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun.", "zodozel om bazozor zal vowurol."],
       reject: [],
     },
     // An in-clause hook (job `clause`) pairs two phrases in the same role: the word before it and the word after it,
@@ -153,6 +155,10 @@ export const grammar = {
         classKey: "hookJob:extraNoun",
         classNote: "On, through, using, near: a landmark for the clause or a hosted landmark; `hooks.md#since` is the time case. Right after a landmark `/b/` it describes that landmark (`extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m`), so it is a detail of the landmark's term, with `values.onLeft`. On `-n` it titles the unit before it together with its landmark (`proper-names.md#titled-phrases`), named by `values.titleLeft`: that unit's role letter, `v` a verb, `g` a predicate, `h` a stance",
       },
+      // The realizer writes an extra-noun hook and its landmark after the verb, after any plain extra noun; a from-to
+      // pair as one bracket; on `-n` the hook, its landmark and the unit before it as one name. Of two hooks the first
+      // goes after the subject and object, and a titled `-n` hook right after its unit: second places (run-state R2).
+      prefer: { preferSlot: "detailsAfter", realize: "extraNounDetail" },
       status: "allowed",
       cite: [
         {
@@ -179,6 +185,9 @@ export const grammar = {
         "al bohahal zazozon vowurol.",
         "zazozon vowurol al bohahal em buwen.",
         "zazozon al bohahal vowurol em buwen.",
+        "zazozon vowurol ul b_9 oel b_17.",
+        "zazozon ul b_9 oel b_17 vowurol.",
+        "zazozon vozuyel aon bedudal.",
       ],
       reject: [{ text: "zazozon vowurol al blohahal.", rejection: "blNoHost" }],
       differ: [

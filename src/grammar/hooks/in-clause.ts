@@ -40,6 +40,8 @@ export const grammar = {
           { name: "body", rest: true, min: 0 },
         ],
       },
+      // The realizer writes the `/w/` word right before the hook's label, in one unit with it.
+      prefer: { preferSlot: "beforeHost" },
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#hook-w", quote: "put a `/w/` word right before the hook" },
@@ -47,7 +49,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-w", quote: "There, `/w/` goes before the hook and `/b/` still comes right after it." },
         { anchor: "in-clause-hooks.md#hook-w", quote: "A `/w/` word always describes the word *right after* it, and a hook takes one the same way a `/ɡ/` or `/h/` word does." },
       ],
-      accept: ["zuvayal wuzugom ul zazozon vuguyol.", "zalazun wemem al zazozon vowurol.", "zodozel vezuvel wal al bohahal.", "wal al bohahal zodozel vezuvel."],
+      accept: ["zuvayal wuzugom ul zazozon vuguyol.", "zalazun wemem al zazozon vowurol.", "zodozel vezuvel wal al bohahal.", "wal al bohahal zodozel vezuvel.", "zuvayal wal ul zazozon vuguyol."],
       reject: [],
       differ: [
         ["zuvayal wuzugom ul zazozon vuguyol.", "zuvayal ul zazozon huzugom vuguyol."],
