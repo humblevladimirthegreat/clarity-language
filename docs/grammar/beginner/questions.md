@@ -381,9 +381,9 @@ After a *yes* / *no* question, you often answer with a short word that means *ye
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`yaol`** / soft **`yaom`** | the claim matches, or *got it* | *yes* / *true* · *I think so* / *yeah* | `a` ≈ add + `o` ≈ command (the claim lines up) |
-| **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` ≈ not + `o` ≈ command (the claim does not line up) |
-| **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` ≈ add + `e` ≈ question (this option) |
+| **`yaol`** / soft **`yaom`** | the claim matches, or *got it* | *yes* / *true* · *I think so* / *yeah* | `a` add + `o` the claim or order (the claim lines up) |
+| **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` not + `o` the claim or order (the claim does not line up) |
+| **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` add + `e` this option |
 
 The two vowels are the part to learn, and the Cue column explains them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form:
 
