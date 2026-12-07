@@ -114,7 +114,7 @@ When the lexicon has a matching root, write the ordinary word, not a span. An as
 <!-- cheat-sheet: restrictors-spans -->
 | Mark | Use | English | Example | Stage |
 |------|-----|---------|---------|-------|
-| [*(none)*](/spans#exact-approximate-proper) | exact | verbatim wording | `d[azozon]` | B |
+| [*(none)*](/spans#exact-approximate-proper) | exact | verbatim wording | `d[zazozon vozuyel]` | B |
 | [`~`](/spans#exact-approximate-proper) | approximate | roughly the words | `d~[zazozon vozuyel]` | B |
 | [`@`](/spans#exact-approximate-proper) | proper | a work known by that title | `d@[onuren alazun]` | B |
 | [`~@`](/spans#exact-approximate-proper) | proper, loosely remembered | *something like that title* | `d~@[onuren alazun]` | B |

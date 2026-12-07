@@ -41,7 +41,7 @@ To apologize, replace `tha` with `thu`, which says a sake went unmet, and then a
 You don't always need the drop-in. When your English already says what the act did for you, as in *thanks for the ride, I'd have been soaked*, the English names the sake, so a plain thanks is enough.
 
 ## Whose sake it is {#whose-sake}
-<!-- Agent summary: thanks names your own met sake, and saying it to the helper makes it a thanks; sorry names the listener's unmet sake via `blawan`. A lone `thu` word (`thawethum`) says your own sake went unmet: a cost to you, not an apology. Being helped never serves your `ewa`: the helper's beneficence is theirs; thank with whichever of your sakes the help met (`thobatham`, `thawetham`). -->
+<!-- Agent summary: thanks names your own met sake, and saying it to the helper makes it a thanks; sorry names the listener's unmet sake via `blawan`. A lone `thu` word (`thawethum`) says your own sake went unmet: a cost to you, not an apology. Being helped never serves your beneficence: the helper's beneficence is theirs; thank with whichever of your sakes the help met (`thobatham`, `thawetham`). -->
 
 A thanks and a sorry are about different people's sakes. A thanks names your sake, meaning what the other person's act did for you, and saying it to the person who helped is what makes it a thanks. A sorry names theirs, meaning what your act cost them.
 

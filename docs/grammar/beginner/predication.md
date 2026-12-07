@@ -21,7 +21,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
-<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* takes a closing `gal` (joins.md). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
@@ -77,7 +77,7 @@ To say someone belongs to a country or tradition (*Japanese*), use the `-m` endi
 > "Azozon is Japanese."
 
 ### Kind / role {#classification}
-<!-- Agent summary: *X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is* (`zazozon godozel.` = Azozon is a dog; `zazozon gagayul.` = Azozon is a guard). With a quality after it, the quality is the predicate: `zazozon godozel gelazem.` = Azozon the dog is big (*Azozon is a big dog* takes a closing `gal`). Called classification: it puts someone in a category. The same root on `/z/` is the one who acts, in a sentence with a verb (`zodozel vowurol.` = a dog walks). -->
+<!-- Agent summary: *X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is* (`zazozon godozel.` = Azozon is a dog; `zazozon gagayul.` = Azozon is a guard). With a quality after it, the quality is the predicate: `zazozon godozel gelazem.` = Azozon the dog is big (not *Azozon is a big dog*). Called classification: it puts someone in a category. The same root on `/z/` is the one who acts, in a sentence with a verb (`zodozel vowurol.` = a dog walks). -->
 
 To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun. It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*. This use is called **classification**, because it puts someone in a category instead of describing a quality.
 
