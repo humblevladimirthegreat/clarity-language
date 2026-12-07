@@ -1804,6 +1804,10 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/topic-stretches.test.ts": {
+    "hash": "529acec46b2a",
+    "reads": []
+  },
   "src/interpret/translate-acts.test.ts": {
     "hash": "39675e2c21a6",
     "reads": []
@@ -1990,6 +1994,14 @@
   },
   "src/lint/word-order.test.ts": {
     "hash": "e8f44f53d063",
+    "reads": []
+  },
+  "src/mind-map/build.test.ts": {
+    "hash": "3912211a8fda",
+    "reads": []
+  },
+  "src/mind-map/links.test.ts": {
+    "hash": "3f7341477357",
     "reads": []
   },
   "src/name-respell.test.ts": {
