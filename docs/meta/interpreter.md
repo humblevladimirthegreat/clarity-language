@@ -744,6 +744,60 @@ The probe is the last describe block of `src/interpret/run.test.ts`. It builds a
 
 The wizard's engine is a host: `createGameHost` in `src/game/host.ts`. A call sets the addressee and wakes them, and a call that finds no one is refused, with or without a body. A command to someone other than the one called is refused (*A command goes to the one you called.*). A statement whose subject is the speaker runs that verb's handler.
 
+## Knowledge views
+
+A **knowledge view** is what one party of a conversation has access to in the log, and the evidence that party would mark for each claim (`src/interpret/view.ts`). It changes no reading and no verdict. It only selects turns from the whole log and adds evidence to them.
+
+**Parties.** A party (`Party`) is a log speaker key, such as `alazun`. A call's party reaches a speaker key through `ViewOptions.calledAs(term)`, which a host fills. The term it gets has already gone through `throughAntecedent`. When `calledAs` is set, its answer is final, and `undefined` means the call reaches no one. When it is unset, `nameKey(term)` maps a `thing` to the name word its root spells (`yalazun` reads with root `alazu`, so it maps to `alazun`), and any other term to no one. `calledAs` sits on the view's options, not on `Host`: the loop never calls the view. A group call (`yazozonx`) reaches the named party only.
+
+**Access.** `view(log, party, options): View` gives one `ViewEntry` per turn the party has, in log order, as `{ turn, access, from, reading? }`. `turn` is the turn's index in `Log.entries`, so turn persons and `listener(N)` ids stay as the whole log gives them. `from` is the turn's speaker. `reading` is set only for an access that reaches one reading of a turn rather than all of it. A turn with more than one access keeps the strongest, in the table's order.
+
+| Access | Who | From |
+|--------|-----|------|
+| `said` | the turn's speaker | the log |
+| `addressed` | each of the turn's addressees | `LogEntry.addressees`: the turn's own calls, else the speaker's last call, else the other of two speakers (D16 in `log.ts`; [past a period](/sentence-linkers#past-a-period)) |
+| `heard` | a bystander who overheard the speech | the host: `Turn.witnesses`, `{ party, how: "heard" }` |
+| `saw` | someone who saw what the turn reports (a narration line, a game event) | the host: `Turn.witnesses`, `{ party, how: "saw" }` |
+| `told` | the receiver of a narrated telling | the text: one of the [narrated shapes](#narrated-shapes) below |
+
+A turn with no addressee belongs only to its speaker, unless the host lists witnesses. D16 counts only the speakers so far. So the log's first turn has no addressee, and the second speaker's first turn, if it has no call, goes to the first speaker. In a log of three speakers with no call, a turn belongs only to its speaker from the third speaker's first turn on.
+
+**Evidence.** `partyEvidence(match, access, from): PartyEvidence` gives the evidence the party would mark, by the [evidentiality](/evidentiality#evidentiality) rules. It is `{ kind: "own" }` for `said`, else `{ kind: "added"; channel: "REPORTED" | "MEMORY"; source?; hand? }`, where `source` is a speaker key and `hand` is the number of `th#N`. It reads the speaker's channel with `evidenceOf` (carried entries included, [carrying a channel forward](/evidentiality#carry-forward)): the last entry whose `whose` is `speaker` and that has a channel. It never reads a channel or number frame itself.
+
+| Access | The speaker's channel (`evidenceOf`) | The party's evidence |
+|--------|--------------------------------------|----------------------|
+| `said` | any | `own`: the reading's own frames, nothing added |
+| `addressed`, `heard` | LIVE or MEMORY | REPORTED, source the speaker, hand 2 ([second-hand](/evidentiality#hand-depth)) |
+| `addressed`, `heard` | REPORTED with `th#N` | REPORTED, source the speaker, hand N+1 |
+| `addressed`, `heard` | any other channel, or none | REPORTED, source the speaker, no hand |
+| `saw` | (the turn's words report the event) | MEMORY |
+
+A channel under a holder seam belongs to the holder, not the speaker ([holder](/holder#what-the-holder-covers)). So a path with any `whose: "holder"` or `seam` entry takes the *any other channel* row. A hand with no channel (`zalazun throdol vudurul.`) takes the *none* row. A carried REPORTED has no hand on the path, so it gets no hand number.
+
+**Asking a view.** `askView(question, view, log, host, options): ViewMatch[]` runs `ask` over the whole log and keeps the matches whose top reading's turn is in the view. Each match has its `turn`, `access`, `from` and `evidence`. For a match's turn, it takes the turn's whole-turn entry first, else an entry whose `reading` is the match's top reading. The question is read against the whole log, because it is the asker's question about the party, not the party's own. The verdict does not change: a consumer hands the view's matches to the [default verdict](#the-default-verdict) or to its own.
+
+- **Frames are never stripped.** A claim Azozon passed on from Ahelan keeps its REPORTED frame, with Ahelan as source, in Alazun's view, one remove deeper by the evidence table.
+- **Stated belief stays apart.** What the text says someone believes ([holder](/holder)) is a claim in the log like any other, and `ask` with a holder filter finds it. When a holder claim differs from what that holder's view answers, that is the false-belief case. The view supplies both sides and decides nothing.
+- **Pronouns keep the log's binding.** A turn the party has may resume a term from a turn they do not have. The match stays, marked `unseen` with the turn the antecedent sits in, so a verdict or a consumer can treat it as unknown.
+
+Worked case (`view.test.ts`): Azozon says `yalazun. zanal el bubogal.`, then `yahelan. zanal el bedohel.` Asked `yel zanal el bar.`, the whole log answers both turns. Alazun's view answers turn 0, `addressed`, REPORTED from `azozon` with no hand, and Ahelan's view answers turn 1. `yel zanal theyomalazun el bar.` (*where does Alazun think the book is?*) answers nothing in Alazun's view: no holder claim says it, and the view is evidence for a belief, not a reading of one.
+
+### Narrated shapes
+<a id="narrated-shapes"></a>
+
+`told` access comes from the text only for this closed list of shapes. Each row was probed with the reader and checked against the wizard's action descriptions (`src/interpret/fixtures/actions-wizard.txt`). The view reads its verbs and receiving roles from `ViewOptions.actions`, never from a list of roots. The roots today are `ezuy` (tell) and `ayeb` (see).
+
+| Shape | Example | Who gains access | Channel | Grammar | Action entry |
+|-------|---------|------------------|---------|---------|--------------|
+| tell, `b` receiver, `darl` content | `zazozon vezuyol balazun darl zodozel veruvol.` | the `b` receiver (`told`); the `z` teller has it as `said` | REPORTED, source the teller, hand from the content's channel | [dependent clauses](/dependents#dependent-clauses) | `tell.call-that`, `tell.gives` |
+| tell, `b` receiver, quoted content | `zazozon d[zodozel veruvol] vezuyol balazun.` | as above | as above | [cite](/spans#writing) | `tell.call`, `tell.gives` |
+| REPORTED source | `zalazun thebam blazozon vudurul.` | the `bl-` source, who said it | none stated | [source](/evidentiality#source) | none (no verb) |
+| see, `darl` content | `zazozon vayebel darl zalazun vowurol.` | the `z` seer | MEMORY | [dependent clauses](/dependents#dependent-clauses) | `see.call` |
+
+The view reaches a telling's content through the telling, never by `plain` on the content: a `darl` content has no standing step of its own. A telling counts only when `plain(match)` holds for it. So a telling that is denied, under MAY, under a holder, NOTIONAL, in a question or a command, or in a condition gives no access. A REPORTED source counts only when `commitment(standingOf(path), { kind: "told", party })` is `yes` for it, and no `view` step comes before its `told` step. So `zalazun theyomahelan thebam blazozon vudurul.` gives Azozon nothing, because the text states only Ahelan's view. A quote's `told` step names no party, so the parties of a quoted telling come from the telling's `z` and `b` roles.
+
+These shapes give no access. Writing (`aruy`), hearing (`eb`) and attesting (`ug`) have no action entry. A telling with no receiver gives only the teller's `said`. The [evidence clause](/evidentiality#evidence-clause) states the speaker's own grounds. A REPORTED source with a hand (`thebam blazozon throdol`) also gives none: `th#N` has no standing row, so its `commitment` is not `yes`.
+
 ## Parse or reading
 
 A tool that needs what a sentence says reads readings; a tool that needs how it is written reads the parse. Word order, spelling, brackets, construction ids and morph glosses are form. Roles, frames, what covers what, and what a pronoun or carried frame points to are meaning.
