@@ -772,14 +772,38 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: 3 plan(s) merged, no plan left in the plans limit; gamma is next"));
   });
 
-  it("a BLOCKED phase stops the queue, and --resume runs the rest of it", async () => {
-    const w = world(["alpha"]);
+  it("a BLOCKED phase parks its story and the runner goes on with the next; --resume runs the rest once the answer is in the run worktree", async () => {
+    const w = world(["alpha", "beta"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
     w.usage = [10];
     w.outcomes = ["BLOCKED"];
+    // Like the conductor: the epic moves to refining/ on the run branch, with the decision.
+    const refining = join(w.deps.worktree("alpha"), EPICS_REFINING_DIR);
+    w.afterPhase = (count) => {
+      if (count !== 1) return;
+      mkdirSync(refining, { recursive: true });
+      writeFileSync(join(refining, "alpha-epic.md"), "# Epic\n\n**Priority:** 1\n\n## Open decisions\n\nwhich spelling\n");
+    };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, /phase P1 BLOCKED/);
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
+    const alpha = w.story("alpha");
+    assert.match(alpha.stop!.reason, /phase P1 BLOCKED/);
+    assert.equal(alpha.stop!.parked, true);
+    assert.equal(alpha.status, "running");
+    assert.equal(w.story("beta").status, "done");
+    assert.ok(w.commits.some((c) => /^alpha: parked: phase P1 BLOCKED/.test(c)));
+    assert.ok(lines.includes("run-queue: going on with the next story; record the answer, then launch with --resume to take it up again"));
+    assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
+    // With the decision still open in the run worktree, --resume leaves it parked.
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
+    // The answer is recorded: the epic is back in ready/ on the run branch.
+    rmSync(join(refining, "alpha-epic.md"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a parked story waits for --resume");
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
+    assert.equal(w.story("alpha").status, "done");
   });
 
   it("with one epic in refining/, exits 3 with no stop, saying why its story waits, and plans it once the epic is ready", async () => {
@@ -958,7 +982,7 @@ describe("run-queue loop", () => {
     assert.equal(w.limits, "{ plans: 3 ");
   });
 
-  it("a planner that meets a user decision moves the epic to refining/ on main and stops before the plan check", async () => {
+  it("a planner that meets a user decision moves the epic to refining/ on main and parks the story before the plan check", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const agent = w.deps.agent;
@@ -970,7 +994,9 @@ describe("run-queue loop", () => {
       return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, /blocking decision .*refining\/alpha-epic\.md` on main.*which spelling/);
+    const reason = /blocking decision .*refining\/alpha-epic\.md` on main.*which spelling/;
+    assert.match(w.story("alpha").stop!.reason, reason);
+    assert.equal(w.story("alpha").stop!.parked, true);
     assert.deepEqual(
       w.agents.map((a) => a.role),
       [],
@@ -980,9 +1006,15 @@ describe("run-queue loop", () => {
     assert.match(readFileSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), "utf8"), /Open decisions\n\nwhich spelling/);
     const moved = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: alpha-epic.md waits on a user decision, moved to refining [skip-cd]")!;
     assert.deepEqual(moved.slice(moved.indexOf("--") + 1), [`${EPICS_READY_DIR}/alpha-epic.md`, `${EPICS_REFINING_DIR}/alpha-epic.md`]);
-    // The resumed run refuses to plan it again until the user moves it back.
+    // A resumed run leaves it parked until the user moves the epic back; then a plain launch plans it.
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, /^the story is not ready to plan: epic in refining\/$/);
+    assert.match(w.story("alpha").stop!.reason, reason);
+    assert.equal(w.agents.length, 0);
+    renameSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), join(w.root, EPICS_READY_DIR, "alpha-epic.md"));
+    w.deps.agent = agent;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(w.story("alpha").stop, undefined);
   });
 
   it("a planner that meets a user decision on a lone story writes it into the story's body on main, which keeps it from being ready", async () => {
@@ -1002,7 +1034,8 @@ describe("run-queue loop", () => {
     const written = w.mainGit.find((a) => a[0] === "commit" && a[2] === "solo: waits on a user decision, in its body [skip-cd]")!;
     assert.deepEqual(written.slice(written.indexOf("--") + 1), [`${STORIES_DIR}/solo.md`]);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.story("solo").stop!.reason, /^the story is not ready to plan: user decision open$/);
+    assert.match(w.story("solo").stop!.reason, /blocking decision .*stories\/solo\.md` on main.*which spelling/);
+    assert.equal(w.story("solo").stop!.parked, true);
   });
 
   it("issues that outlast the one revision stop the runner; a note alone holds nothing back", async () => {

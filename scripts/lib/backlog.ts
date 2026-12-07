@@ -62,8 +62,11 @@ export type StoryState = {
   spent?: StepCost[];
   /** Every claude session the story started. */
   sessions?: string[];
-  /** Why the runner stopped on this story; cleared by `--resume`. */
-  stop?: { reason: string; at: string };
+  /**
+   * Why the runner stopped on this story; cleared when the story goes on. `parked`: a blocking decision, which the
+   * runner passes over to run the other stories until the decision is settled.
+   */
+  stop?: { reason: string; at: string; parked?: boolean };
   /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
   refill?: { at: string; written: number; auto: number };
 };
@@ -344,6 +347,16 @@ function hasOpenDecision(body: string): boolean {
     if (text && text !== "none") return true;
   }
   return false;
+}
+
+/**
+ * Whether the checkout at `root` holds no open user decision for `story`: its epic is not in refining/, or a lone
+ * story's body there has no open decision. Read in a run worktree, where a conductor that returned `BLOCKED` wrote it.
+ */
+export function decisionSettled(root: string, story: Story): boolean {
+  if (story.epic !== null) return epicInfo(root, story.epic).folder !== "refining";
+  const file = storyFile(root, story.id);
+  return !existsSync(file) || !hasOpenDecision(storyFromText(story.id, readFileSync(file, "utf8")).body);
 }
 
 /**

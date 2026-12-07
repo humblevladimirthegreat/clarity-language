@@ -69,7 +69,7 @@ function refillState(backlog: Backlog, item: Item): string | null {
 function storyLine(backlog: Backlog, story: Story): string {
   const state = readStoryState(backlog.root, story.id);
   const phase = state.phase ? ` at phase ${state.phase}${state.rest ? " (rest)" : ""}` : "";
-  const stop = state.stop ? `, stopped: ${state.stop.reason}` : "";
+  const stop = state.stop ? `, ${state.stop.parked ? "parked" : "stopped"}: ${state.stop.reason}` : "";
   const r = readiness(backlog, story);
   return `  ${story.id}: ${story.status}${phase}${stop}; ${r.ready ? "ready" : `blocked ${r.blocks.join("; ")}`}`;
 }

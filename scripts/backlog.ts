@@ -197,7 +197,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   }
   if (state?.phase) out.push(`  phase    ${state.phase}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.join(", ")}` : ""}`);
   if (state?.costs?.length) out.push(`  spent    ${new Set(state.costs.map((c) => c.phase)).size} phases`);
-  if (state?.stop) out.push(`  stopped  ${state.stop.reason} (${state.stop.at})`);
+  if (state?.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);
   return out;
 }
 

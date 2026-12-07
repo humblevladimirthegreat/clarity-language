@@ -53,6 +53,7 @@
   ],
   "stop": {
     "reason": "phase P3 BLOCKED; read its report in docs/plans/run-state/word-rejection-ids/",
-    "at": "2026-12-06T13:55:38.599Z"
+    "at": "2026-12-06T13:55:38.599Z",
+    "parked": true
   }
 }

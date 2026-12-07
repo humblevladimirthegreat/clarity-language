@@ -7,7 +7,8 @@
 //      npm run run-queue -- --stop [now|after-phase|after-plan]   ask the running runner to stop (default now)
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
 //      npm run run-queue -- --status      print the product backlog by top-level item, any stop, and the limits
-//   --resume   clear the stop recorded on the stopped story and carry on with it before asking `next` again
+//   --resume   clear the stop recorded on the stopped story and carry on with it, then with each parked story whose
+//              decision is settled, before asking `next` again
 //   --ceiling  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
 //              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
 //              The only ceiling: `queue.json` holds none.
@@ -23,7 +24,7 @@
 // takes effect there; a file that does not parse is logged and the last good limits stand. A run needs a limit in
 // the file or a flag; with only plans the ceiling is the 7-day use at launch plus 20, at most 98.
 //
-// Before each story the runner carries on a story already under way (a stopped one only with --resume), else asks
+// Before each story the runner carries on a story already under way (a stopped one only with --resume, a parked one never), else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
 // with none open it exits 0. For each story, under `queue.json`'s settings: make the run worktree, plan the story
 // (the planner agent), check the plan with a script, run the plan budget check on the 7-day window (a small
@@ -32,7 +33,10 @@
 // retro that exits 0 `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge
 // carries both. Each status change commits the story file and its state file alone in the main checkout; git writes
 // there retry while the launcher holds its index.lock. Any stop records its reason in the story's state file, commits
-// it, and exits 3; `--resume` clears the stop and carries on from where the story stood. `--status`, and the runner
+// it, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (the
+// planner's, or a phase's `BLOCKED`) parks the story instead: the stop is recorded as parked, and the runner goes on
+// with the next story. A story parked before planning comes back through `next` once its decision is settled on main;
+// one parked mid-run, with `--resume` once its run worktree holds the answer. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
 // Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or `stop` true in the limits file, lets the running phase or agent
@@ -51,7 +55,7 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
-import { explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, writeStory, writeStoryState, type Backlog, type NextResult, type QueueSettings, type StoryStatus } from "./lib/backlog.ts";
+import { decisionSettled, explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, writeStory, writeStoryState, type Backlog, type NextResult, type QueueSettings, type StoryStatus } from "./lib/backlog.ts";
 import { BACKLOG_QUEUE_FILE, epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, planFile, RUN_STATE_DIR, runStateDir, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { REFILL_KIND } from "./lib/backlog-standing.ts";
 import { planIssues, type PlanCheck } from "./lib/plan-check.ts";
@@ -159,6 +163,8 @@ type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | n
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
+/** Thrown when a story waits on a user decision: the story is parked and the runner goes on with the next one. */
+class Parked extends Error {}
 /** Thrown at a phase boundary when the limits file asks for a reload: nothing is half done and no stop is recorded. */
 class Reload extends Error {}
 /** Thrown at a phase boundary when the limits file has no plan left: the run ends there, and no stop is recorded. */
@@ -192,6 +198,8 @@ export class QueueRun {
   /** The story this process ran last, for the next planner. */
   private previous: string | null = null;
   private resume: boolean;
+  /** The stories parked in this process: none goes on again before the next launch. */
+  private readonly parkedNow = new Set<string>();
   /** The last good limits read from the limits file, and the text they were read from. */
   private current: RunLimits = { ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
   /**
@@ -209,7 +217,8 @@ export class QueueRun {
   private open: { story: StoryRun; cwd: string; step: string; since: Date; before: Reading | null } | null = null;
 
   /**
-   * The limits come from `base.limits()`, read again at each check; `resume` clears the current story's stop;
+   * The limits come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
+   * each parked story's whose decision is settled;
    * `merged` is the plans this run merged before a reload; `defaultCeiling` is the ceiling while the limits file sets
    * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given.
    */
@@ -326,13 +335,13 @@ export class QueueRun {
       }
       let resumed = false;
       if (story.stop) {
-        if (!this.resume) {
+        // A story parked before planning comes back through `next` once its decision is settled, like any ready story.
+        if (!this.resume && !(story.stop.parked && story.spec.status === "todo")) {
           this.deps.log(`run-queue: ${story.id} is stopped (${story.stop.reason}); answer it, then run again with --resume`);
           return 3;
         }
         this.deps.log(`run-queue: resuming ${story.id} at status ${story.spec.status} (was: ${story.stop.reason})`);
         delete story.stop;
-        this.resume = false;
         resumed = true;
         this.save(story);
       }
@@ -346,6 +355,7 @@ export class QueueRun {
           this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
           return 3;
         }
+        if (e instanceof Parked) continue;
         if (e instanceof Reload) return RELOAD_EXIT;
         if (e instanceof NoPlansLeft) {
           this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
@@ -358,12 +368,15 @@ export class QueueRun {
 
   /**
    * The story to run: one already under way (past `todo`, or stopped) first, so a stop or a reload carries on where it
-   * was; else `next`'s, after logging each item it passed over with its blocks. Null when no story is ready.
+   * was; then, with `--resume`, a parked story whose decision is settled; else `next`'s, after logging each item it
+   * passed over with its blocks. A parked story is never under way. Null when no story is ready.
    */
   private pick(backlog: Backlog): StoryRun | null {
     const runs = backlog.stories.filter((s) => s.status !== "done").map((s) => storyRun(this.deps.root, s));
-    const under = runs.find((r) => r.spec.status !== "todo" || r.stop);
+    const under = runs.find((r) => (r.spec.status !== "todo" || r.stop) && !r.stop?.parked);
     if (under) return under;
+    const back = this.resume ? runs.find((r) => r.stop?.parked && !this.parkedNow.has(r.id) && this.settled(r)) : undefined;
+    if (back) return back;
     const result = next(backlog);
     // With none ready, `noneReady` logs the whole explanation, the passed-over items included.
     if (result.story || result.refill) for (const line of passedOverLines(result)) this.deps.log(`run-queue: ${line}`);
@@ -372,13 +385,25 @@ export class QueueRun {
     return result.story ? runs.find((r) => r.id === result.story!.id)! : null;
   }
 
-  /** With no ready story: exits 3 printing why each open story waits, or 0 when none is open. */
+  /**
+   * Whether a parked story's decision is settled: on main for a story parked before planning, in its run worktree
+   * for one a phase's `BLOCKED` parked, where the conductor wrote it.
+   */
+  private settled(r: StoryRun): boolean {
+    if (r.spec.status === "todo") return readiness(loadBacklog(this.deps.root), r.spec).ready;
+    return decisionSettled(this.deps.worktree(r.id), r.spec);
+  }
+
+  /** With no ready story: exits 3 printing each parked story and why each open story waits, or 0 when none is open. */
   private noneReady(backlog: Backlog): number {
     if (!backlog.stories.some((s) => s.status !== "done")) {
       this.deps.log("run-queue: the backlog is done, no open story");
       this.deps.log(`run-queue: the backlog used ${this.spentLine()} in all`);
       return 0;
     }
+    const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => storyRun(this.deps.root, s)).filter((r) => r.stop?.parked);
+    for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.spec.status}): ${r.stop!.reason}`);
+    if (parked.some((r) => r.spec.status !== "todo")) this.deps.log("run-queue: a story parked mid-run goes on with --resume once its answer is recorded (runs.md#resuming-a-stopped-run)");
     this.deps.log("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):");
     for (const line of explainNext(next(backlog)).split("\n")) this.deps.log(`run-queue:   ${line}`);
     return 3;
@@ -399,7 +424,7 @@ export class QueueRun {
   /** The open stories the runner would take after `story`: those under way, then those ready. */
   private after(story: StoryRun): StoryRun[] {
     const backlog = loadBacklog(this.deps.root);
-    return this.others(story).filter((r) => r.spec.status !== "done" && (r.spec.status !== "todo" || readiness(backlog, r.spec).ready));
+    return this.others(story).filter((r) => r.spec.status !== "done" && !r.stop?.parked && (r.spec.status !== "todo" || readiness(backlog, r.spec).ready));
   }
 
   private save(story: StoryRun): void {
@@ -460,18 +485,28 @@ export class QueueRun {
     }
   }
 
-  /** Records a stop, moves a started run's state into git, commits the story's state file and ends the loop. */
-  private stop(story: StoryRun, reason: string): never {
+  /**
+   * Records a stop, moves a started run's state into git, commits the story's state file and ends the loop; a
+   * `parked` stop (a blocking decision) ends only this story, and the loop goes on with the next.
+   */
+  private stop(story: StoryRun, reason: string, parked = false): never {
     // The step the stop ends still used the window: record it, so the commit below carries it.
     if (this.open?.story === story) this.spend();
-    story.stop = { reason, at: this.deps.now().toISOString() };
+    story.stop = { reason, at: this.deps.now().toISOString(), ...(parked ? { parked: true } : {}) };
     // A merging story is already consolidated, so its run state would land on main: only a running one moves.
     if (story.spec.status === "running") this.moveRunState(story);
     this.save(story);
-    this.commitStory(story, `stopped: ${reason}`);
-    this.deps.log(`run-queue: STOPPED at ${story.id} (${story.spec.status}): ${reason}`);
-    this.deps.log("run-queue: resume with npm run run-queue -- --resume");
-    throw new Stop(reason);
+    this.commitStory(story, `${parked ? "parked" : "stopped"}: ${reason}`);
+    if (!parked) {
+      this.deps.log(`run-queue: STOPPED at ${story.id} (${story.spec.status}): ${reason}`);
+      this.deps.log("run-queue: resume with npm run run-queue -- --resume");
+      throw new Stop(reason);
+    }
+    this.parkedNow.add(story.id);
+    this.deps.log(`run-queue: PARKED ${story.id} (${story.spec.status}): ${reason}`);
+    const back = story.spec.status === "todo" ? "it is taken up again once its decision is settled" : "record the answer, then launch with --resume to take it up again";
+    this.deps.log(`run-queue: going on with the next story; ${back}`);
+    throw new Parked(reason);
   }
 
   /**
@@ -591,7 +626,7 @@ export class QueueRun {
     if (!planned) this.stop(story, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
     if (planned.outcome === "blocked") {
       const where = story.spec.epic === null ? this.decisionOnMain(story, cwd) : this.refiningOnMain(story, story.spec.epic, cwd);
-      this.stop(story, `blocking decision before the first phase, in the Open decisions of \`${where}\` on main: ${planned.blocking ?? "see the planner's log"}`);
+      this.stop(story, `blocking decision before the first phase, in the Open decisions of \`${where}\` on main: ${planned.blocking ?? "see the planner's log"}`, true);
     }
     const result = await this.checked(story, cwd, ask, planned, run.session);
     // Before `accept`, whose status commit then carries what planning used.
@@ -652,7 +687,7 @@ export class QueueRun {
     const backlog = loadBacklog(this.deps.root);
     const spec = backlog.stories.find((s) => s.id === story.id) ?? story.spec;
     const r = readiness(backlog, spec);
-    if (!r.ready) this.stop(story, `the story is not ready to plan: ${r.blocks.join("; ")}`);
+    if (!r.ready) this.stop(story, `the story is not ready to plan: ${r.blocks.join("; ")}`, true);
   }
 
   /**
@@ -839,7 +874,7 @@ export class QueueRun {
       if (dirty.length) this.stop(story, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
       const outcome = reportOutcome(run.report);
       if (outcome === null) this.stop(story, `the report of phase ${phase.name} has no Outcome`);
-      if (outcome === "BLOCKED") this.stop(story, `phase ${phase.name} BLOCKED; read its report in ${RUN_STATE_DIR}/${story.id}/`);
+      if (outcome === "BLOCKED") this.stop(story, `phase ${phase.name} BLOCKED; read its report in ${RUN_STATE_DIR}/${story.id}/ on run/${story.id}`, true);
       this.deps.log(`run-queue: ${story.id} phase ${phase.name} ${outcome}`);
       const now = planText(cwd, story.id);
       const next = now === null ? [] : planPhases(now);
