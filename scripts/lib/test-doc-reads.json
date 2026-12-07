@@ -1711,7 +1711,7 @@
     "reads": []
   },
   "src/interpret/read-carried.test.ts": {
-    "hash": "1f63ebeefccb",
+    "hash": "d0c0fbf1853c",
     "reads": []
   },
   "src/interpret/read-clauses.test.ts": {
@@ -2099,7 +2099,7 @@
     ]
   },
   "src/parse/overlay-grade.test.ts": {
-    "hash": "cdd2c70dbbcd",
+    "hash": "221b9d05523b",
     "reads": []
   },
   "src/parse/parse.test.ts": {
