@@ -40,14 +40,17 @@
       "step": "rebase",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
     "P1",
     "P2"
   ],
-  "phase": "P2",
-  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -63,9 +66,5 @@
   "finished": [
     "P1",
     "P2"
-  ],
-  "stop": {
-    "reason": "main moved past run/heavy-build-machine-cap after the rebase; resume to rebase again",
-    "at": "2026-12-07T17:21:11.884Z"
-  }
+  ]
 }
