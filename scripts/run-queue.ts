@@ -690,11 +690,6 @@ export class QueueRun {
     this.open.set(story.id, { story, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${story.id}.md ${step}`) : before, shared: this.otherSlots(story).length > 0 });
   }
 
-  /** The slot busy with a story other than `story`, the first to start; undefined when none is. */
-  otherSlot(story: StoryRun): Slot | undefined {
-    return this.busy.find((s) => s.story.id !== story.id);
-  }
-
   /** Every slot busy with a story other than `story`, in the order they started; empty when none is. */
   otherSlots(story: StoryRun): Slot[] {
     return this.busy.filter((s) => s.story.id !== story.id);

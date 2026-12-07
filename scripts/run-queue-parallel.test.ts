@@ -75,6 +75,32 @@ async function heldRun(paths: Record<"one" | "two", string[]>, result: Record<st
   return { w, why };
 }
 
+/**
+ * Makes story `id`'s first planner launch wait until `ready` holds, so the plans of the stories started before it are
+ * written and their phases under way when it plans.
+ */
+function planWhen(w: World, id: string, ready: () => boolean): void {
+  const { agent } = w.deps;
+  w.deps.agent = async (launch) => {
+    if (launch.id === id && launch.role === "planner" && !launch.tag) await until(ready);
+    return agent(launch);
+  };
+}
+
+/**
+ * Starts a `parallel` 3 run of `one`, `two` and `three`, each planning one phase that may edit its own paths, with
+ * `one`'s and `two`'s phases gated and `three` planning once both run. Returns the world, the run and the releases.
+ */
+function threeSlots(paths: Record<"one" | "two" | "three", string[]>): { w: World; run: Promise<number>; releaseOne: () => void; releaseTwo: () => void } {
+  const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
+  w.planHook = (launch) => ({ plan: planEditing(1, paths[launch.id as "one" | "two" | "three"]) });
+  planWhen(w, "three", () => w.started.includes("one:P1") && w.started.includes("two:P1"));
+  const releaseOne = w.gate("one", "P1");
+  const releaseTwo = w.gate("two", "P1");
+  const run = new QueueRun(w.deps, { resume: false }).run();
+  return { w, run, releaseOne, releaseTwo };
+}
+
 /** Gives story `id` a cloud record, as a launch would. */
 function toCloud(w: World, id: string): void {
   writeCloudRecord(w.root, id, { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: "2026-12-07T00:00:00Z", watcher: null });
@@ -307,6 +333,38 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.includes("run-queue: [two] two held for one: scripts/a.ts"), w.lines.join("\n"));
   });
 
+  it("holds a third plan for the first story when its footprint overlaps the first's alone, while the second runs on", async () => {
+    const { w, run, releaseOne, releaseTwo } = threeSlots({ one: ["scripts/a.ts"], two: ["scripts/b.ts"], three: ["scripts/a.ts", "scripts/c.ts"] });
+    await until(() => w.story("three").held !== undefined);
+    assert.deepEqual(w.story("three").held, { by: "one", paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-05" });
+    assert.ok(w.lines.includes("run-queue: [three] three held for one: scripts/a.ts"), w.lines.join("\n"));
+    assert.ok(w.agents.some((a) => a.id === "three" && a.role === "planner" && a.prompt.includes("`scripts/a.ts`") && a.prompt.includes("`scripts/b.ts`")), "three's planner sees both earlier footprints");
+    releaseOne();
+    await until(() => w.started.includes("three:P1"));
+    assert.ok(w.lines.includes("run-queue: [three] three no longer held for one; going on with the plan budget check"), w.lines.join("\n"));
+    assert.ok(!w.phases.includes("two:P1"), "three starts while two's phase still runs");
+    releaseTwo();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.equal(w.merges[0], "one");
+    assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
+  });
+
+  it("holds a third plan again for the second story once the first merges, when it overlaps both", async () => {
+    const { w, run, releaseOne, releaseTwo } = threeSlots({ one: ["scripts/a.ts"], two: ["scripts/b.ts"], three: ["scripts/a.ts", "scripts/b.ts"] });
+    await until(() => w.story("three").held !== undefined);
+    assert.equal(w.story("three").held?.by, "one");
+    releaseOne();
+    await until(() => w.story("three").held?.by === "two");
+    assert.deepEqual(w.story("three").held, { by: "two", paths: ["scripts/b.ts"], why: "footprint", at: "2026-12-05" });
+    assert.ok(w.lines.includes("run-queue: [three] three no longer held for one; two is still under way"), w.lines.join("\n"));
+    assert.ok(await pending(run));
+    assert.ok(!w.started.includes("three:P1"), "three waits for two");
+    releaseTwo();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "two", "three"]);
+    assert.equal(w.story("three").held, undefined, "the hold is cleared");
+  });
+
   it("pauses the later story at its next phase when both run branches change one file, until the other merges", async () => {
     const w = parallelWorld(["one", "two"]);
     w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
@@ -326,6 +384,29 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "one's phases find the overlap already recorded");
     const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
     assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase P2 of 2 starts")), w.lines.join("\n"));
+  });
+
+  it("pauses the later of two overlapping run branches while a third slot runs on", async () => {
+    const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
+    const changes: Record<string, string> = { one: "scripts/shared.ts\n", two: "scripts/other.ts\n", three: "scripts/shared.ts\n" };
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: changes[args[2].slice("main...run/".length)] ?? "" } : null);
+    const releases = Object.fromEntries(["one", "two", "three"].map((id) => [id, w.gate(id, "P1")]));
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => ["one", "two", "three"].every((id) => w.started.includes(`${id}:P1`)));
+    releases.three!();
+    await until(() => w.story("three").held !== undefined);
+    assert.deepEqual(w.story("three").held, { by: "one", paths: ["scripts/shared.ts"], why: "drift", at: "2026-12-05" });
+    assert.ok(w.lines.includes("run-queue: [three] drift: three and one both change scripts/shared.ts; three waits for one"), w.lines.join("\n"));
+    assert.equal(w.story("two").held, undefined, "two overlaps neither");
+    releases.two!();
+    await until(() => w.merges.includes("two"));
+    assert.ok(w.started.includes("two:P2"), "two runs on to its next phase and merges");
+    assert.ok(!w.started.includes("three:P2"), "three pauses before its next phase");
+    assert.ok(await pending(run));
+    releases.one!();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["two", "one", "three"]);
+    assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "the other phases find the overlap already recorded, and two none");
   });
 
   it("adds another slot's remaining phases to the plan budget check, and trims where the plan alone would fit", async () => {
@@ -348,6 +429,25 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 2 phase(s) forecast at 2 points; 7d 10%, ceiling 13%"), w.lines.join("\n"));
     assert.ok(w.lines.includes("run-queue: [two] two plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan, ceiling 13%); trimming to 1 phase(s)"), w.lines.join("\n"));
     assert.equal(w.story("two").trimmed, true);
+  });
+
+  it("adds both other slots' remaining phases to the third story's plan budget check", async () => {
+    const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
+    w.limits = limitsOf({ ceiling: 15 }, { parallel: 3 });
+    planWhen(w, "two", () => w.started.includes("one:P1"));
+    planWhen(w, "three", () => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    const releases = [w.gate("one", "P1"), w.gate("two", "P1")];
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.lines.some((l) => l.includes("three plan over budget")));
+    for (const release of releases) release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two plan budget ok: 2 phase(s) forecast at 2 points; 7d 10% plus 2.0 points left in one's plan, ceiling 15%"), w.lines.join("\n"));
+    assert.ok(
+      w.lines.includes("run-queue: [three] three plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan plus 2.0 points left in two's plan, ceiling 15%); trimming to 1 phase(s)"),
+      w.lines.join("\n"),
+    );
+    assert.equal(w.story("three").trimmed, true);
+    assert.equal(w.story("two").trimmed, undefined);
   });
 
   it("adds a phase running in another slot to the phase budget check", async () => {
