@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./changed-scope.ts";
+import { jobKeys } from "./verify.ts";
 
 /** The three fields the earlier tests compare. */
 const core = (s: ChangedScope) => ({ pages: s.pages, tests: s.tests, corpus: s.corpus });
@@ -201,6 +202,76 @@ describe("regeneratedBlockKeys: grammar-rows blocks", () => {
   it("keeps a check finding when the blocks are explained", () => {
     const finding = "grammar rows | findings: | src/grammar/knowing/holder.ts x [cite] y";
     assert.ok(!regeneratedBlockKeys([summary, finding, head, holder, foot], ["data/closed-words.csv"]).has(finding));
+  });
+});
+
+describe("regeneratedBlockKeys: read-by blocks and --prose lines, keyed as verify keys them", () => {
+  const readersFoot = "Fix: run `npm run page-readers -- --write` for a missing or stale block; fix a registry or anchor problem at its source.";
+  const readers = (...pages: string[]) =>
+    jobKeys({ label: "page readers", ok: false, lines: [`Read-by blocks (${pages.length}):`, ...pages.map((p) => `  ${p}`), readersFoot] });
+  const proseLines = (n: number) => [
+    `grammar-rows --prose: ${n} judged page(s); entries: 3 noise, 1 pending`,
+    // Page names differ in letters, as real ones do: digits fold to N in a key.
+    ...Array.from({ length: n }, (_, i) => `grammar-rows --prose intermediate/page-${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}.md (judged): 4 sentence(s) with an absolute; 4 backed, 0 noise, 0 pending; 0 with no verdict (0 …, 0 …, 0 …)`),
+    "list in tmp/logs/grammar-rows-prose.txt",
+  ];
+  const rows = (pages: string[], extra: string[] = []) =>
+    jobKeys({
+      label: "grammar rows",
+      ok: false,
+      lines: [
+        `Grammar row blocks (${pages.length}):`,
+        ...pages.map((p) => `  ${p}: grammar-rows blocks are stale`),
+        "Run `npm run grammar-rows -- --render --write` to refresh.",
+        ...proseLines(45),
+        ...extra,
+      ],
+    });
+  const x = "docs/grammar/intermediate/x.md";
+  const y = "docs/grammar/advanced/y.md";
+  const anchors = "lint anchors | docs/grammar/z.md | #gone lands nowhere";
+  // R6 call 43 of the speech-dependents run: a src/grammar/ change, stale blocks on pages it left alone.
+  const r6 = () => [...readers(`${x}: read-by block stale`, `${y}: read-by block stale`), ...rows([x, y]), anchors];
+
+  it("explains every stale-block key and frame line of a src/grammar/ change but the unrelated key (R6 call 43)", () => {
+    const keys = r6();
+    assert.equal(keys.filter((k) => k.includes("(judged)")).length, 45);
+    const got = regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts"]);
+    assert.deepEqual(keys.filter((k) => !got.has(k)), [anchors]);
+  });
+
+  it("does not explain the read-by block of a page the change edited, nor its job's frame", () => {
+    const keys = r6();
+    const got = regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts", x]);
+    const left = keys.filter((k) => k.startsWith("page readers | ") && !got.has(k));
+    assert.deepEqual(left.sort(), ["page readers | Fix", "page readers | Read-by blocks (N)", `page readers | Read-by blocks (N) | ${x}: read-by block stale`].sort());
+    assert.ok(got.has(`page readers | Read-by blocks (N) | ${y}: read-by block stale`));
+  });
+
+  it("explains no read-by key for a change with no src/ path", () => {
+    const got = regeneratedBlockKeys(r6(), ["docs/meta/interpreter.md"]);
+    assert.ok(![...got].some((k) => k.startsWith("page readers | ")));
+  });
+
+  it("keeps a missing block and a prose finding, and their jobs' frames", () => {
+    const keys = [
+      ...readers(`${x}: read-by block stale`, `${y}: read-by block missing`),
+      ...rows([x], ["no verdict on a judged page (back it by a row's cite, or add a prose.noise or prose.pending entry):", `  ${x}:12 #holder [unquoted] It always holds.`]),
+    ];
+    const got = regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts"]);
+    const left = keys.filter((k) => !got.has(k));
+    assert.ok(left.includes(`page readers | Read-by blocks (N) | ${y}: read-by block missing`));
+    assert.ok(left.includes("page readers | Read-by blocks (N)") && left.includes("page readers | Fix"));
+    assert.ok(left.some((k) => k.startsWith("grammar rows | no verdict on a judged page") && k.endsWith("It always holds.")));
+    assert.ok(left.includes("grammar rows | Grammar row blocks (N)") && left.includes("grammar rows | grammar-rows --prose"));
+  });
+
+  it("explains the list-past-the-cap line unless a changed grammar page could be among the unprinted ones", () => {
+    const more = "  … 12 more; full list in tmp/logs/page-readers.log";
+    const keys = jobKeys({ label: "page readers", ok: false, lines: ["Read-by blocks (13):", `  ${x}: read-by block stale`, more, readersFoot] });
+    const moreKey = keys.find((k) => k.includes(" more; "))!;
+    assert.ok(regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts"]).has(moreKey));
+    assert.ok(!regeneratedBlockKeys(keys, ["src/grammar/dependents/hinges.ts", y]).has(moreKey));
   });
 });
 

@@ -45,7 +45,8 @@
  * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
  * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
  * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
- * A stale generated cheat-sheet block whose inputs the change touches counts as expected: the
+ * A stale generated block whose inputs the change touches counts as expected (a cheat-sheet block,
+ * a grammar page's read-by block, or its grammar-rows blocks, with the job's frame lines): the
  * orchestrator refreshes the blocks after the merge (`regeneratedBlockKeys`).
  * Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count as not checked.
  * It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank
