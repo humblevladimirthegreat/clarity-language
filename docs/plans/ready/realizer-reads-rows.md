@@ -1,6 +1,6 @@
 # The realizer reads the rows
 
-**Status:** READY, 2026-12-07; planned by the run queue. P1 done 2026-12-07 (F1, F2, D1, W1 merged; the realizer's import rule takes the grammar rows and `prefer-witnesses.ts` moved to `src/round-trip/`, ledger line flagged); next: P2. Drift, not this plan's: `npm run round-trip -- --variants --check` already reports the variant ratchet rose on the phase's base commit (ok 5690 → 6251, `overlay:evidential:th` 18 → 73, new `slot:listener`); judge variant rises against that.
+**Status:** READY, 2026-12-07; planned by the run queue. P1 done 2026-12-07 (F1, F2, D1, W1 merged; the realizer's import rule takes the grammar rows and `prefer-witnesses.ts` moved to `src/round-trip/`, ledger line flagged). P2 done 2026-12-07 (R1 to R8 merged, R2, R4, R5 and R7 each with one continuation; the **No row** lines stated by the conductor, `NR.md`; 153 rows with a `prefer`, 0 failing; Open decisions 2 and 4 settled (a), two ledger lines); next: P3. Drift, not this plan's: `npm run round-trip -- --variants --check` reports the variant ratchet rose on P1's base commit and still does, unchanged (ok 5690 → 6251, `overlay:evidential:th` 18 → 73, new `slot:listener`); judge variant rises against that.
 **Epic:** `after-the-tables.md`, part 3, the realizer reads the rows (`after-the-tables.md#realizer`), all of it: the 131 canonical choices stated on their rows, the realizer reading them at load, `preferSlot` naming the positions of `body-order.ts`, the realizer-gap field and the `(named)` mark, and a generated witness per field. Nothing is handed back.
 **Related:** [realizer.md](../../meta/realizer.md) ([canonical choices](../../meta/realizer.md#canonical-choices), [code](../../meta/realizer.md#code), [round trip](../../meta/realizer.md#round-trip)), [grammar tables](../../meta/grammar-tables.md) ([batch template](../../meta/grammar-tables.md#batch-template), [functions that stay](../../meta/grammar-tables.md#functions-that-stay)), [`types.ts`](../../../src/grammar/types.ts), [`check.ts`](../../../src/grammar/check.ts), [`render.ts`](../../../src/grammar/render.ts), [`body-order.ts`](../../../src/realize/body-order.ts), [`claim.ts`](../../../src/realize/claim.ts), [`engine-diff.ts`](../../../scripts/engine-diff.ts), [`round-trip.ts`](../../../scripts/round-trip.ts)
 **Depends on:** none; parts 1 and 2 of the epic have landed.
@@ -23,26 +23,13 @@ From the last runs: the conductor builds a phase's briefs after `npm run unit-wo
 
 Measured 2026-12-07 on `4a468cd96`.
 
-- **The rows' preferences.** `src/realize/rows.ts` (P1) reads them (`preferOf(id)`, `preferRows()`, `withPreferRows`); no realizer code calls it yet. Three rows set `prefer`: `token.joinRelationH` (`joins/relations.ts`, `preferSlot: "detailsBefore"`), `word.xFamily.holder` (`knowing/holder.ts`, `late`, `implied: "carried"`), `sentence.leftEdge.Hook` (`hooks/discourse.ts`, `front`). `render.ts` (`preferString`) prints `prefer` into the page blocks, so a `prefer` edit moves generated blocks under `docs/grammar/`. The realizer's import rule (`realizer.md#meaning-view`, the allowlist in `src/realize/meaning.test.ts`) takes `GRAMMAR_FILES`, `expandFiles` and the grammar types, for `rows.ts`; any other realizer file reads rows through `rows.ts`.
+- **The rows' preferences.** `src/realize/rows.ts` (P1) reads them (`preferOf(id)`, `preferRows()`, `withPreferRows`); no realizer code calls it yet. Since P2, 153 rows set `prefer` ([settled in P2](#settled-p2)). `render.ts` (`preferString`) prints `prefer` into the page blocks, so a `prefer` edit moves generated blocks under `docs/grammar/`. The realizer's import rule (`realizer.md#meaning-view`, the allowlist in `src/realize/meaning.test.ts`) takes `GRAMMAR_FILES`, `expandFiles` and the grammar types, for `rows.ts`; any other realizer file reads rows through `rows.ts`.
 - **The 131 choices** (`realizer.md` 48 to 178), by kind: 63 place a word (P), 38 write a part as a label (L), 12 rewrite (R), 10 have a condition (C), 8 leave a member out (O). The pilot's survey (`docs/plans/run-state/executable-grammar-tables/m4-matcher-realizer.md` 64 to 199) gives each line its kind and a field; its *Notes for later units* (200 to 213) name the condition functions (`prefersNumberShorthand`, `linkerDenial`, `actGloss`, `spellGloss`, `standInWords`, `isStatementAct`) and the rewrite (`pronounLeaf` / `referent`).
 - **Anchors no row cites:** `comparative-arity.md#comparative-arity`, `evidentiality.md#source`, `evidentiality.md#deduced`, `extra-noun-hooks.md#extra-noun-hooks`, `fill-ask-jobs.md#when`, `fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list`, `intention.md#plan-predict`, `joins.md#set-joins-and-rank-joins`, `number-markers.md#writing-style-numeric-vs-spelled`, `say-amounts.md#per-unit`, and the meta anchors `glosses.md#house-cast`, `glosses.md#round-trip`, `grammar-docs.md#marking-ageben`, `interpreter.md#pair-table` (Open decision 4).
 - **The `(named)` mark** is the reader's `Term.named` (`src/interpret/types.ts` 145). `thing()` (`src/interpret/read-context.ts` 510 to 519) sets it on `-n` / `-ln` unless the word's overlay kind is `join_relation` (518), a hand-written exception; `read.ts` 193 sets it on `n|ln|r` with no such check. The rows now say it: `reads.named: false` on `token.joinRelationG`, `token.joinRelationH`, `overlay.joinRelation.g`, `overlay.joinRelation.h` (P1); N1 makes the reader read it.
 - **Realizer gaps** are thrown at run time (`Unrealized`, `src/realize/gaps.ts` 8; `GapKind`, `src/realize/realize.ts` 19), and listed by reading key in the ratchets (`src/round-trip/round-trip-ratchet.json`, `variant-ratchet.json`). A row states one as `prefer.gap` (P1); `round-trip --prefer` skips such a row.
 - **No realizer function is registered.** `FnName` is a string (`types.ts` 20); `PREDICATE_FNS` (`src/interpret/predicate-fns.ts` 61) and `SOLVE_FNS` (`src/interpret/solve-fns.ts` 25), each with a test that holds rows and keys to each other, are the patterns for K1.
 - **The table stays readable.** `scripts/page-readers.ts` 257 to 275 (`canonicalChoiceRows`) reads the Anchor column of the canonical choices table for the read-by blocks of 57 pages, so the table keeps its heading and three columns (Open decision 3).
-
-**The choices by row unit**, each `realizer.md` line given to the unit that owns its first anchor's family:
-
-| Unit | Families (row files) | `realizer.md` lines |
-|------|------|------|
-| R1 | clause, predication | 48, 49, 50, 66, 71, 77, 79, 85, 90, 91, 100, 126, 134, 147, 153, 156, 169, 173, 174 |
-| R2 | hooks, relations | 59, 60, 61, 62, 64, 65, 84, 86, 98, 99, 102, 103, 105, 117, 123, 124, 125, 133 |
-| R3 | joins, `plurality.ts` | 58, 80, 95, 107, 120, 145, 148, 149, 150, 161, 164, 170, 175, 176, 178 |
-| R4 | speech, spans | 51, 52, 53, 54, 55, 89, 109, 110, 139, 140, 141, 142, 143, 165, 166, 167, 168, 177 |
-| R5 | knowing, residue, intention, causation, restrictors, sakes | 67, 72, 73, 74, 75, 76, 78, 81, 82, 87, 88, 106, 116, 118, 130, 154, 158, 159 |
-| R6 | numbers, comparatives, roles, `endings.ts` | 68, 101, 104, 108, 111, 112, 113, 128, 132, 135, 136, 137, 138, 160, 162, 171, 172 |
-| R7 | dependents, questions, `fill-ask.ts` | 69, 70, 83, 92, 93, 94, 96, 97, 121, 122, 127, 129, 131, 146, 151, 155, 157 |
-| R8 | pronouns, `topic.ts` | 56, 57, 63, 114, 115, 119, 144, 152, 163 |
 
 ### Settled in P1
 <a id="settled-p1"></a>
@@ -54,13 +41,16 @@ The fields a row unit writes (`docs/plans/run-state/realizer-reads-rows/F1.md` l
 - `reads.named: false`: the row's `-n` / `-ln` ending marks no name; only on a row with a slot that may end in `-n` or `-ln`.
 - The checks: `npm run -s round-trip -- --prefer [FILE…]` (`src/round-trip/prefer-witnesses.ts`; log `tmp/logs/round-trip-prefer.txt`), 3 rows, 0 failing at the end of P1. `npm run engine-diff` has the kind `realize` (9299 texts, about 27 s), in the saved record from the end of P1.
 
+### Settled in P2
+<a id="settled-p2"></a>
+
+- **Rows:** 153 rows carry a `prefer` (`npm run -s round-trip -- --prefer`: 153 rows, 0 failing), stated by R1 to R8 and, for the **No row** lines whose row was in another unit's files, by the conductor (`NR.md`). The run-state files `R1.md` to `R8.md` and `NR.md` hold every **Choices**, **No row**, **Fields**, **Differences** and (`NR.md`) **Stays** line; P4's end reads them.
+- **By site unit:** `docs/plans/run-state/realizer-reads-rows/P2-by-site.md` groups every **Choices** line by the P3 unit whose **May edit** list holds its code site (E1 15, E2 14, E3 16, E4 35, E5 25, E6 14); brief each E unit from its section. A line whose site is outside `src/realize/` (line 68, `prefersNumberShorthand` in `src/parse/morph-gloss-labels.ts`; line 91, `vuzuvem` chosen by the reader's view) keeps its code: its row names it.
+- **Notes for the site units:** a `realize` value names a function as the code spells it, but some are locals, not top-level functions (line 176, `itemOrder` inside `bodyPieces`); K1 registers only exported names. Line 159's hinge choice sits on `overlay.ohem.th` (its class row is in `src/grammar/dependents/hinges.ts`); line 86 on `overlay.alam.g`; line 149 on `word.reading.standIn`; `token.linker` carries the topic word's values (`topic`, `topicLeaf`) and not the linker's own place. Line 71's stance frames stay code (family forms; `NR.md` **Stays**).
+- **Differences logged** (for the rulings idea): R2 1, R4 2, R7 2, R8 1. Lines 146 and 155 (`askedFirst`) were not stated: the named rows are not the asked word (`NR.md`).
+
 ### The three steps
 <a id="steps"></a>
-
-#### A row unit
-<a id="row-step"></a>
-
-A row unit states its choices on rows and touches no engine. For each `realizer.md` line its item names: (a) find the row that carries it, the row whose first cite is the choice's anchor and whose construction the choice writes (`npm run -s grammar-rows -- --page PAGE.md`; `npm run -s class-row -- KEY` for the choice's key). An anchor no row cites goes on the row of its key's class in your files; with none there, list the choice under **No row** (Open decision 4). A row in another unit's files: list it under **No row** with that row's id, and the conductor states it after the merge. (b) Read the code site the realizer uses today (start from the pilot's table line, `m4-matcher-realizer.md` 73 to 199, and grep the anchor in `src/realize/`), and probe one example with `npm run -s realize -- view '<text>'`, all of the unit's probes in one call. (c) State it in the fields F1 laid (its run-state file gives the values): a placement as `prefer.preferSlot`, the position where the realizer writes the word today; a member left out as `prefer.implied`; one spelling among those sharing a job as `prefer.preferSpelling`; a label, a condition or a rewrite as `prefer.realize`, the name of the function that makes the choice, spelled as in the code (Open decision 2); a part the realizer leaves as a gap as `prefer.gap`. Two choices of one kind on one row that need two values: list the second under **Fields**. (d) Witnesses: where none of the row's accept witnesses is in the preferred form, add one; add one in each other form the choice's anchor teaches for the same meaning, taken from that section's examples (`node scripts/find.mjs`). Never change or delete a witness. Check: `npm run -s round-trip -- --prefer FILE` (W1) at 0 failures for each file you edited, `npm run grammar-rows -- --check FILE` and `--lint FILE` at 0, then `npm run verify -- --changed`. A row whose witnesses trip to another form than the one you stated: the realizer's form is the preferred one (the row follows the engine); restate it, and log the page's form under **Differences** when the page prefers another. Your run-state file's **Choices** list, one line per choice: the `realizer.md` line, the row id and file, the field and its value, the code site (`file:function:line`) that makes the choice today, and the probe line with what it printed.
 
 #### A site unit
 <a id="site-step"></a>
@@ -69,51 +59,10 @@ A site unit switches realizer code to the rows and edits no row. Your notes carr
 
 ### Phases
 
-- **P2 The choices on their rows.** Units: R1, R2, R3, R4, R5, R6, R7, R8. Each holds the row files of its families ([findings](#findings)) and no other unit's, so no file is shared, and each needs only P1's fields. *After the merge*: the rows listed under **No row** with another unit's row id, stated by the conductor in one commit; `npm run grammar-rows -- --render --write` alone in a commit (every `prefer` line moves a page block); *Settled in P2*: the **Choices** lines grouped by the site unit whose files hold their code site. Cut: the site units read the rows as stated and checked.
 - **P3 The realizer reads the rows.** Units: E1, E2, E3, E4, E5, E6, N1. E1 to E6 split the realizer's files with none in two lists; N1 edits the reader and `src/realize/meaning.ts`, which no E unit lists. Each needs only P2's rows and F2's reader.
 - **P4 The registry, the notes and the end.** Units: K1, N2. K1 edits a new realizer file and adds `export` where a function it registers lacks one; N2 the meta notes. No file is shared: N2 describes the registry from K1's item text, not its diff. *After the merge* the conductor does [the end](#the-end). This is the last phase.
 
 ### Units
-
-**R1 Rows: clause and predication.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 48, 49, 50, 66, 71, 77, 79, 85, 90, 91, 100, 126, 134, 147, 153, 156, 169, 173, 174 ([findings](#findings)). The clause order itself stays in `body-order.ts` (`after-the-tables.md#realizer-decisions`): a role's row states the position its word takes, not the order.
-**May edit:** `src/grammar/clause/`, `src/grammar/predication/`, `docs/plans/run-state/realizer-reads-rows/R1.md`.
-
-**R2 Rows: hooks and relations.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 59, 60, 61, 62, 64, 65, 84, 86, 98, 99, 102, 103, 105, 117, 123, 124, 125, 133 ([findings](#findings)).
-**May edit:** `src/grammar/hooks/`, `src/grammar/relations/`, `docs/plans/run-state/realizer-reads-rows/R2.md`.
-
-**R3 Rows: joins.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 58, 80, 95, 107, 120, 145, 148, 149, 150, 161, 164, 170, 175, 176, 178 ([findings](#findings)).
-**May edit:** `src/grammar/joins/`, `src/grammar/plurality.ts`, `docs/plans/run-state/realizer-reads-rows/R3.md`.
-
-**R4 Rows: speech and spans.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 51, 52, 53, 54, 55, 89, 109, 110, 139, 140, 141, 142, 143, 165, 166, 167, 168, 177 ([findings](#findings)). Line 51 (the statement act left out) is the `implied` of the pilot's table, read today by `isStatementAct` (`src/realize/acts.ts` 139).
-**May edit:** `src/grammar/speech/`, `src/grammar/spans/`, `docs/plans/run-state/realizer-reads-rows/R4.md`.
-
-**R5 Rows: knowing, residue and the stance families.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 67, 72, 73, 74, 75, 76, 78, 81, 82, 87, 88, 106, 116, 118, 130, 154, 158, 159 ([findings](#findings)).
-**May edit:** `src/grammar/knowing/`, `src/grammar/residue/`, `src/grammar/intention/`, `src/grammar/causation/`, `src/grammar/restrictors/`, `src/grammar/sakes/`, `src/grammar/feelings/`, `docs/plans/run-state/realizer-reads-rows/R5.md`.
-
-**R6 Rows: numbers, comparatives, roles and endings.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 68, 101, 104, 108, 111, 112, 113, 128, 132, 135, 136, 137, 138, 160, 162, 171, 172 ([findings](#findings)). Line 68's condition is `prefersNumberShorthand` (`src/parse/morph-gloss-labels.ts` 643).
-**May edit:** `src/grammar/numbers/`, `src/grammar/comparatives/`, `src/grammar/roles/`, `src/grammar/endings.ts`, `docs/plans/run-state/realizer-reads-rows/R6.md`.
-
-**R7 Rows: dependents, questions and fill-ask.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 69, 70, 83, 92, 93, 94, 96, 97, 121, 122, 127, 129, 131, 146, 151, 155, 157 ([findings](#findings)).
-**May edit:** `src/grammar/dependents/`, `src/grammar/questions/`, `src/grammar/fill-ask.ts`, `docs/plans/run-state/realizer-reads-rows/R7.md`.
-
-**R8 Rows: pronouns and topic.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; [what a row holds](../../meta/grammar-tables.md#rows), [canonical choices](../../meta/realizer.md#canonical-choices).
-(1) [A row unit](#row-step) for `realizer.md` lines 56, 57, 63, 114, 115, 119, 144, 152, 163 ([findings](#findings)). The rewrite of lines 56 and 57 is `pronounLeaf` (`src/realize/terms-pronoun.ts`).
-**May edit:** `src/grammar/pronouns/`, `src/grammar/topic.ts`, `docs/plans/run-state/realizer-reads-rows/R8.md`.
 
 **E1 Sites: the body.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; [code](../../meta/realizer.md#code).
@@ -211,6 +160,6 @@ In P4, after K1 and N2 merge:
 Of the conductor's classes; the epic is audited, so each is settled by its recommendation unless a phase finds against it, and logged per [open decisions](../../meta/procedures/conducting.md#open-decisions).
 
 1. **The places beside a host.** Settled in P1 as (a): `preferSlot` also takes `HOST_SLOTS` (`src/grammar/agent-rulings.tsv`).
-2. **The label choices.** 38 choices write a part as a label, with no second form of the same meaning; the pilot's survey (`m4-matcher-realizer.md` 209) puts them with the inventories' gloss columns, not `prefer`. The epic states every choice on its row. Options: (a) `prefer.realize` names the function that writes the label, as for a condition or a rewrite; (b) leave them off the rows. **Recommendation:** (a), **medium** confidence: it states each choice on its row as the epic asks, with no new field; moving labels into the gloss columns stays with `grammar-tables-leftovers.md`.
+2. **The label choices.** Settled in P2 as (a) (`src/grammar/agent-rulings.tsv`). 38 choices write a part as a label, with no second form of the same meaning; the pilot's survey (`m4-matcher-realizer.md` 209) puts them with the inventories' gloss columns, not `prefer`. The epic states every choice on its row. Options: (a) `prefer.realize` names the function that writes the label, as for a condition or a rewrite; (b) leave them off the rows. **Recommendation:** (a), **medium** confidence: it states each choice on its row as the epic asks, with no new field; moving labels into the gloss columns stays with `grammar-tables-leftovers.md`.
 3. **The canonical choices table.** Options: (a) it stays as it is, the index of choices with their keys and anchors, its intro saying the rows state them; (b) generate it from the rows. **Recommendation:** (a), **high** confidence: `page-readers.ts` reads its Anchor column for 57 pages' read-by blocks, and generating it is not in the epic.
-4. **A choice whose anchor no row cites** (fourteen anchors, [findings](#findings)). Options: (a) the row of the choice's key's class in the same family carries it; with none, it is listed under **No row**, stays code and goes into the rulings idea; (b) add a row for it. **Recommendation:** (a), **high** confidence: a new row is a new construction id, which a batch does not add.
+4. **A choice whose anchor no row cites** Settled in P2 as (a) (`src/grammar/agent-rulings.tsv`). (fourteen anchors, [findings](#findings)). Options: (a) the row of the choice's key's class in the same family carries it; with none, it is listed under **No row**, stays code and goes into the rulings idea; (b) add a row for it. **Recommendation:** (a), **high** confidence: a new row is a new construction id, which a batch does not add.
