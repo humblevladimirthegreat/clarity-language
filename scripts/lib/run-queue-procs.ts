@@ -235,7 +235,9 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): Git {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
-  const added = git(root, "worktree", "add", "-b", branch, path, start);
+  // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`
+  // refuses a branch not merged to its upstream even once it is merged into main.
+  const added = git(root, "worktree", "add", "--no-track", "-b", branch, path, start);
   if (!added.ok) return added;
   for (const link of ["node_modules", ".venv"]) if (existsSync(join(root, link))) symlinkSync(join(root, link), join(path, link));
   for (const dir of ["cache", "state"]) {
