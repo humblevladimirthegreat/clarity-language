@@ -1,0 +1,28 @@
+{
+  "takenUp": "2026-12-07T21:57:02.649Z",
+  "sessions": [
+    "68bcc9b4-cc62-45c7-a1d9-17da46b09aca"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 0,
+      "shared": true
+    }
+  ],
+  "held": {
+    "by": "ending-grades-principle",
+    "paths": [
+      "docs/grammar/",
+      "docs/grammar/cheat-sheets/"
+    ],
+    "why": "overlaps",
+    "at": "2026-12-07"
+  },
+  "phases": [
+    "1"
+  ],
+  "phase": "1",
+  "rest": false,
+  "small": true
+}
