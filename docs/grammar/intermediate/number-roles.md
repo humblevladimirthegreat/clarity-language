@@ -20,6 +20,18 @@ You can use a number as the action (*add three*), as how often (*three times*), 
 
 On `/ɡ/`, `/z/`, `/d/`, and `/b/`, the number stays a plain amount, rank, or code ([marker vowel](number-markers.md#marker-vowel-referential-identity)).
 
+<a id="role-marker-grid"></a>
+In the other roles, the reading is the role's frame applied to the kind the marker gives the number. The grid below crosses the six roles with the four markers: a row is a role's frame, a column is a marker, and a cell says what the number means there. A cell marked † is an exception the grid alone would not predict; the sections below teach each one, and the end of the page lists them together.
+
+| Role | `+` add | `-` undo | `#` place | `_` label |
+|------|---------|----------|-----------|-----------|
+| `/v/` the act | add N, increase by N | remove N, decrease by N | come in Nth, rank as Nth | enter or dial the digits N |
+| `/h/` how often | N times, ×N | ÷N, into N parts, every Nth † | for the Nth time | a clock time or a date |
+| `/y/` a cheer | *N more!* | *N short!* | *Nth!*, a place cheer | *N!*, the digits read out |
+| `/x/` a list point | corroborating point N † | independent point N † | point N | cite label N, *item N* |
+| `/w/` a scale place | *not used* † | *not used* † | Nth place on the scale (from 2) | *not used* † |
+| `/th/` how likely | N percent likely † | *not used* with digits † | N-th hand (from 2) † | according to source N † |
+
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra` add N / increase by N (`vradol`), `ru` remove N / decrease by N (`vrudol`), `ro` take or assign rank N from the start (`vrogel`), `re` enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re` the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m` about that amount / code / rank, `-r` resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -39,14 +51,7 @@ row number.pos.v | word | allowed
 
 On `/v/`, the number is the verb, and the marker decides which action it names. To remember the four, think of what each marker means on a plain number: a count is added, a negative amount is taken away, a rank is taken or given, and a string of digits is typed in.
 
-| Marker | Verb sense |
-|--------|------------|
-| `ra` | **Add N / increase by N**: transitive *add N of (object)* / *increase (object) by N*; intransitive *grow by N* when what grows is clear from context. |
-| `ru` | **Remove N / decrease by N**: transitive *remove N of (object)* / *decrease (object) by N*; intransitive *shrink by N*. |
-| `ro` | **Take / assign rank N (from the start)**: intransitive *place Nth* / *come in Nth*; transitive *put (object) in Nth place* / *rank as Nth*. |
-| `re` | **Enter / dial / input that digit-string**: type the code, dial the phone number, key the ID. Object (if any) is the channel or device; the digits are in the verb. |
-
-With `ra` and `ru`, the object is the thing whose amount changes. Watch the marker vowel in the verb:
+With `ra` and `ru`, the object is the thing whose amount changes: *add N to it* or *take N off it*. Watch the marker vowel in the verb:
 
 > `zalazun dodoram vradol.`
 > z-Alazun | d-score | v-two
@@ -58,6 +63,8 @@ With `ra` and `ru`, the object is the thing whose amount changes. Watch the mark
 >
 > "Alazun takes two off the score."
 
+Without an object, `vradol` is *grow by two*, when what grows is clear from context, and `vrudol` is *shrink by two*.
+
 A rank verb with no object says where the subject places:
 
 > `zahelan vrogel.`
@@ -67,7 +74,7 @@ A rank verb with no object says where the subject places:
 
 Give it an object and the subject puts that object in the place: `zazozon dahelan vrogel.` is *Azozon ranks Ahelan third.*
 
-With `re`, the digits you enter are in the verb itself. If you add an object, it's the channel or device you enter them on.
+With `re`, the digits you enter are in the verb itself: you type the code, dial the phone number, or key in the ID. If you add an object, it's the channel or device you enter them on.
 
 > `zazozon v_12.`
 > z-Azozon | v-_12
@@ -83,21 +90,14 @@ The endings mean what they mean on any number word ([number endings](number-mark
 
 *Three times* and *for the third time* are both adverbs built on a number. In Ageben both are the number word on `/h/`, and the marker decides what kind of adverb it is.
 
-| Marker | Writing | Adverb sense |
-|--------|---------|--------------|
-| `ra` | `h+N` | **Multiplicative / factor**: *N times*; *×N*; *by a factor of N* (alone, or with ordinary *multiply*). |
-| `ru` | `h-N` | **Inverse / partition**: *÷N*; *into N parts*; *1/N as often*; *every Nth* (alone, or with ordinary *divide*). |
-| `ro` | `h#N` | **Nth occurrence of the event (from the start)**: *for the Nth time*; *on the Nth try* (clause-event ordinal, not discourse list independence). |
-| `re` | `h_…` | **Clock** and **date** (a calendar ordinal). Channel, frequency, and other codes use a host relation + `/b/` (or `/ɡ/` on a noun). |
-
-A count says how many times the event happens:
+A count (`h+N`) says how many times the event happens, *N times*, or the factor it is multiplied by, *×N* or *by a factor of N*:
 
 > `zalazun vowurol hragel.`
 > z-Alazun | v-walk | h-three
 >
 > "Alazun walks three times."
 
-A rank says which occurrence this one is, counted from the start:
+A rank (`h#N`) says which occurrence this one is, counted from the start (*for the Nth time*, *on the Nth try*):
 
 > `zalazun vowurol hrogel.`
 > z-Alazun | v-walk | h-3rd
@@ -108,7 +108,7 @@ The rank counts occurrences of the event in its own clause. It doesn't number th
 
 `ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. Relative %-change factors use `h+…` (e.g. ×1.5).
 
-With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A frequency code goes after a relation word: *on* (on `/h/`) + `b_101`.
+With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
 
 The endings still apply. `-m` is *about* that many times, or about that clock time or date (`hragem` *about three times*), and `-r` with a digit resumes an earlier number. With no digits, `hrar` *how many times?* and `hrer` *when?* are blanks.
 
@@ -124,16 +124,11 @@ row number.pos.y | word | allowed
 
 On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
 
-| Marker | Writing | Interjection sense |
-|--------|---------|-------------------|
-| `ra` | `y+N` | **Quantity addition**: *Three more!*; *Ten more!* (add N to the relevant count / tally / order). |
-| `ru` | `y-N` | **Deficit / shortfall call**: *Three short!*; *Three fewer!*; *Down by 2!*; *−3!* (mirror of `y+`). |
-| `ro` | `y#N` | **Place / rank cheer (from the start)**: *First!*; *Second!* (podium / place shout). |
-| `re` | `y_…` | **Digit-label / magnitude call-out**: *Three!*; *B-12!*; *five-five-five!*; score, bingo, code, or ID as a bare reading of the digits (not “N more”). |
+Watch the difference between adding to a count and reading one out. *Three more!* adds three to the tally, so the shout is `yragel`, with `ra` (`y+N` adds N to the count, tally, or order). English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
 
-Watch the difference between adding to a count and reading one out. *Three more!* adds three to the tally, so the shout is `yragel`, with `ra`. English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
+A `y_…` shout reads a bingo call (*B-12!*), a code, or an ID the same way: the digits as they stand, not *N more*.
 
-`ru` is the mirror of `ra`: it calls out a shortfall (`yrugel` *Three short!*). `ro` is a place shout, as on a podium (`yrobal` *First!*).
+`ru` (`y-N`) is the mirror of `ra`: it calls out a shortfall (`yrugel` *Three short!*, *Three fewer!*, *Down by three!*). `ro` (`y#N`) is a place shout from the start, as on a podium (`yrobal` *First!*).
 
 A clause may follow the shout: `yrobal zahelan vrobal.` is *First! Ahelan comes in first.* When the act word is written, the shout comes before it: `yrobal yel zahelan vrobal.` (*First! Did Ahelan come in first?*)
 
@@ -153,14 +148,7 @@ row number.pos.x | word | allowed
 
 To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before. The marker says how the point stands toward the other points: `#` is a plain numbered step, `+` backs up an earlier point, and `-` is a new, independent line of support. `_` cites a label instead. None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*.
 
-| Marker | Writing | Discourse sense |
-|--------|---------|-----------------|
-| `ro` | `x#N` | **Neutral point N**: numbered item from the start, no independence framing (*point N:*, *note N:*, bare *(N)*). |
-| `ra` | `x+N` | **Corroborating item N**: backs, restates, or same-directions an earlier item (*corroborating N:*, *echoing N:*). Legitimate for emphasis, clarity, teaching, or a related source, not a new line of support. |
-| `ru` | `x-N` | **Independent item N**: a new line of support or consideration (*independent N:*, *distinct N:*). Would still matter if other listed items were gone. |
-| `re` | `x_…` | **Cite a discourse label**: agenda item, section code, slide, ticket id (digits as label, not independence framing) (*regarding item 12; under 3.2*). |
-
-Ordinary *firstly* / *secondly* is `x#N`:
+Ordinary *firstly* / *secondly* is `x#N`, a neutral point counted from the start (*point N:*, *note N:*, a bare *(N)*):
 
 > `xrobal zalazun vowurol. xrodol zazozon veruvol.`
 > x-1st | z-Alazun | v-walk . x-2nd | z-Azozon | v-run
@@ -185,7 +173,7 @@ Use `x-N` when the item is a new line of support, one that would still matter if
 
 The glosses show the plain number, a count for `ra` and a negative amount for `ru`. The marker does not say whether a point argues for or against; say that in ordinary words (or with evidentiality on the claim).
 
-With `re`, the digits are a label you cite, such as an agenda item or a ticket id: `x_12` is *regarding item 12*.
+With `re`, the digits are a label you cite, such as an agenda item, a section code, a slide, or a ticket id: `x_12` is *regarding item 12*, and a section code reads *under 3.2*.
 
 The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *as in (N) above* (digitless `xror` is a blank). `-n` is a titled item name, and `-m` is *around item N*.
 
@@ -254,12 +242,7 @@ A number on `/th/` is your [stance](/clause#stance-th) on the whole claim: how l
 >
 > "Alazun is probably walking." (I'd put it at 70%)
 
-| Marker | Writing | Stance sense |
-|--------|---------|--------------|
-| `ra` | `th+N` | **Likelihood N percent**: `th+70` *70% likely*; `th+99` *99% likely*. The digits are already a percent, 0–100; do not add `%`. |
-| `ra` / `ru` | `th+` / `th-` | **likely** / **unlikely**, with no figure |
-| `re` | `th_N` | **According to source N**: a footnote, reference, or exhibit label (`th_3` *per [3]*). Digitless `th_` = *per a source* you do not name. |
-| `ro` | `th#N` | **N-th hand** (N from 2): how many hands stand between the event and you, on any channel that is not first-hand (`th#3` *third-hand*, a tertiary source). |
+With `ra`, `th+N` is a likelihood of N percent: `th+70` is *70% likely*, and `th+99` is *99% likely*. The digits are already a percent, from 0 to 100, so don't add `%`.
 
 When you have no figure to give, leave the digits out. `th+` is spelled `thral` and `th-` is spelled `thrul`:
 
@@ -282,16 +265,31 @@ The other two markers say where you have the claim from. `th_N` names a numbered
 >
 > "Alazun is walking, according to source 3."
 
+The source can also be a reference or an exhibit label: `th_3` reads *per [3]*.
+
 `th#N` counts how many hands stand between the event and you, on any channel that is not first-hand:
 
 > `zalazun vowurol throgel.`
 > z-Alazun | v-walk | th-3rd-hand
 >
-> "Alazun is walking, as I have it third-hand."
+> "Alazun is walking, as I have it third-hand." (from a tertiary source)
 
 The count starts at 2. `th#1` is not used. First-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`).
 
 The endings still apply. `-m` is *about* that likelihood (`th~+70` *roughly 70%*), `-n` is a named level (`th@+95` *at the 95% confidence level*), and `-r` is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
+
+<a id="grid-exceptions"></a>
+This table covers all six roles: it gathers the cells marked † in the [grid](#role-marker-grid), each with its form, its reading, why it is kept, and the section that teaches it.
+
+| Cell | Form | Reading | Why it is kept | Section |
+|------|------|---------|----------------|---------|
+| `/h/` `-` | `h-N` (`hrugel`) | *÷N*, *into N parts*, also *every Nth* | the inverse of the factor `h+N`: *every third* is *a third as often* | [how often](#number-as-adverb-by-marker) |
+| `/x/` `+` and `-` | `x+N` (`xradol`), `x-N` (`xrudol`) | corroborating point N, independent point N | they say whether a point backs up an earlier one or is a new line of support, which a plain point number leaves open | [list label](#number-as-discourse-marker-by-marker) |
+| `/w/` `+`, `-` and `_` | `w+3` | not used: `w#N` alone gives a reading | for *twice as big*, the factor is the `/h/` number `hradol`, after the adjective of an equative | [place on a scale](#number-as-degree) |
+| `/th/` `-` | `th-N` | not used with digits; `thrul` *unlikely* has none | for *30% unlikely*, give the likelihood of the claim itself (`th+70`) | [how likely](#number-as-stance-by-marker) |
+| `/th/` `+` | `th+N` (`th+70`) | N percent likely | the digits are already a percent, from 0 to 100, so `%` is left out | [how likely](#number-as-stance-by-marker) |
+| `/th/` `_` | `th_N` (`th_3`), `th_` | according to source N; per a source you do not name | the label says which source the claim rests on | [how likely](#number-as-stance-by-marker) |
+| `/th/` `#` | `th#N` (`throgel`) | N-th hand, counted from 2 | first-hand is a live look or a memory, each with its own channel word (`thugem`, `thevum`) | [how likely](#number-as-stance-by-marker) |
 
 ### Practice {#intermediate-practice}
 
