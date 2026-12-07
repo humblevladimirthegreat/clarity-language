@@ -108,6 +108,24 @@ function toCloud(w: World, id: string): void {
   writeCloudRecord(w.root, id, { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: "2026-12-07T00:00:00Z", watcher: null });
 }
 
+/**
+ * Gives story `id` a held cloud record, as a launch the slot checks held back would: not fired, waiting for `by`.
+ * This is the cloud record's `held`, not the story state file's.
+ */
+function toHeldCloud(w: World, id: string, by: string[]): void {
+  const held = { by, why: `same epic as ${by[0]}`, since: "2026-12-07T00:00:00Z", ceiling: null };
+  writeCloudRecord(w.root, id, { session: null, url: null, fired: null, watcher: null, held });
+}
+
+/** A world whose epic `alpha-epic.md` holds `alpha` and, after it in priority, `beta` and `gamma`. */
+function heldEpicWorld(): World {
+  const w = world(["alpha"]);
+  w.usage = [10];
+  writeStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
+  writeStory(w.root, storyOf("gamma", { epic: "alpha-epic.md", priority: 3 }));
+  return w;
+}
+
 /** A standing epic due a refill, at priority 2 so a world's own stories come first. */
 const STANDING_EPIC = [
   "# opt.md",
@@ -672,5 +690,49 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.started, []);
     assert.deepEqual(w.agents, []);
     assert.equal(w.story("one").status, "planned");
+  });
+
+  it("never takes up a held cloud story, past todo or not", () => {
+    const w = world(["alpha"]);
+    toHeldCloud(w, "alpha", ["beta"]);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root)), null);
+    writeStory(w.root, storyOf("alpha", { status: "planned" }));
+    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), null);
+  });
+
+  it("starts no other story of a held cloud story's epic", () => {
+    const w = heldEpicWorld();
+    writeStory(w.root, storyOf("alpha", { status: "done" }));
+    toHeldCloud(w, "beta", ["alpha"]);
+    addLone(w, "lone", 4);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root))?.id, "lone");
+    assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
+  });
+
+  it("with --resume, resumes a parked blocker a held cloud story waits for", () => {
+    const w = heldEpicWorld();
+    writeStoryState(w.root, "alpha", { stop: { reason: "waits on a user decision", at: "2026-12-07T00:00:00.000Z", parked: true } });
+    toHeldCloud(w, "beta", ["alpha"]);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root))?.id, "alpha");
+    // Not a story beside it that the record does not wait for.
+    writeStory(w.root, storyOf("alpha", { status: "done" }));
+    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), null);
+  });
+
+  it("carries on an unparked blocker a held cloud story waits for", () => {
+    const w = heldEpicWorld();
+    writeStory(w.root, storyOf("alpha", { status: "planned" }));
+    toHeldCloud(w, "beta", ["alpha"]);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root))?.id, "alpha");
+  });
+
+  it("ends with 0 when only a held cloud story and the stories it holds back are open", async () => {
+    const w = heldEpicWorld();
+    writeStory(w.root, storyOf("alpha", { status: "done" }));
+    toHeldCloud(w, "beta", ["alpha"]);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.started, []);
+    assert.ok(w.lines.some((l) => /each is in the cloud or waits on one/.test(l)), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 });
