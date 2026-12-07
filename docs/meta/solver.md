@@ -211,7 +211,7 @@ On 2026-11-21 `npm run sweep` counted 106 unused parts, led by `slot:adj` (34, n
 
 **Browser.** `solve-browser.ts` exports the same seven jobs (`fill` too, with its types), each loading `solve.ts` or `solve-questions.ts` on its first call; `browser.ts` re-exports them. A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await.
 
-The [loop](interpreter.md#the-loop) and host verdicts stay synchronous and never call the solver.
+The [loop](interpreter.md#the-loop) may await a job through a host's verdict: `Host.verdict` may return a promise, and `run` awaits it before the turn's next reading. The loop's default verdict stays synchronous and never calls the solver.
 
 ## CLI
 

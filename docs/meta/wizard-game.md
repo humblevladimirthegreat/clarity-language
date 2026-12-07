@@ -12,7 +12,7 @@ Built in Node by [`src/game/build.ts`](../../src/game/build.ts), for the page's 
 - **Error table**: one row per **Fix it** drill whose slip reduces to a role-letter swap, an ending swap, one word for another, or a turn word moved to the front, keyed by the parser's error for the wrong form. The seed rows (orthography, typed glosses, endings, `/b/` and `/d/`) are in [`recast.ts`](../../src/game/recast.ts).
 - **Fixed lines**: the glosses in `FIXED` ([`generate.ts`](../../src/game/generate.ts)), spelled with the bare gloss index (every root × role × ending, and the closed forms). A gloss that needs a form the index cannot generate, such as a mid-word `x` compound or a number, does not spell, and the content lint reports it.
 
-The engine is a host of the interpreter's loop: [`src/game/host.ts`](../../src/game/host.ts) supplies its members, and every turn goes through `run` ([the host](interpreter.md#the-host)).
+The engine is a host of the interpreter's loop: [`src/game/host.ts`](../../src/game/host.ts) supplies its members, and every turn goes through `run`, which is awaited: `Engine.turn(input)` returns a promise, and the sandbox queues each turn behind the one before ([the host](interpreter.md#the-host), [the loop](interpreter.md#the-loop)). The game host's own `verdict` answers at once.
 
 ## Writing game content
 

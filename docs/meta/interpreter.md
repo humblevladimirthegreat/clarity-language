@@ -611,6 +611,51 @@ Each frame on the question is a filter or not by this table; a later change is a
 - Neither infers with a collective verb or under a list frame.
 - Questions that take more than one step (a chain of hinges, a clash, what to give up) are the [solver](solver.md)'s, with its own switches.
 
+## Standing
+
+`src/interpret/standing.ts` says what a frame path does to the bare claim at its end. `standingOf(path)` lists its `Step`s outermost first; `commitment(steps, owner?)` says whether an owner commits to the claim; `plain(match)` is the [default verdict](#the-default-verdict)'s test. Every tool that asks *does this reading say the claim holds?* asks these, never a table of its own.
+
+**The table.** `STANDING` is the one const of what a frame does, a row per family (and key, place or condition where the family splits), each citing the grammar section that states it, as the [pass-through list](#pass-through-list) does; no host widens it. `standingRow(frame, reading, place)` finds a frame's row. A row's `does` is one of:
+
+- **transparent**: no step. The claim is as said: a statement's act, a later act word, a channel with no source, a call, an attitude, *because*, *still*, *always*, a closed *every K*, and the others the table names.
+- **a mode** (`Mode`): `denied` (polarity `u`, *not yet*, *never*, *no K*), `asked`, `directed`, `supposed` (an *if* condition, [notional](/notional#notional-as-if-framing)), `conditional` (an *if* outcome, [if](/causation#if)), `possible` ([MAY](/knowing#may), [ability](/can-and-cant#ability)), `aimed` ([want](/want-and-decide#want), [plan](/intention#plan), [trying](/try#trying), a *so that* aim), `former` ([stage of change](/already-still-yet#stage-of-change), [former](/residue-and-former#former-climate)), `ruled` ([say words](/permission-consent#say-words)), `scoped` (a restrictor, [restrictors](/restrictors#restrictors), or a binder over several).
+- **an owner** (`OwnerKind`): `told`, the rest is a source's (REPORTED with a source, [source](/evidentiality#source); a quote's words, [writing](/spans#writing)); `view`, the rest is a holder's ([naming a holder](/holder#naming-a-holder)).
+
+A row has a `place`: `own`, the claim on the frame's reading (a hinge's outcome, the claim under a stance), or `content`, the claim inside the clause the frame hosts (a hinge's condition, a quote's words). `NO_ROW` names the families no page gives a row (`unknown`, `bar`).
+
+**The steps.** An unsettled pair on the path is an `unsettled` step. The claim's own reading gives every frame on it, in scope order (`reading.order`), then the frames on its verb term: a `vul` verb list is denied, an ability built into the verb possible. An outer reading gives the frame the next reading hangs from, in its `content` place, and its other frames only by the **coverage rule**: a frame reaches the claim only when every boundary between them passes it by nesting ([boundaries](#boundaries)), a holder by the `holder` column, every other frame by `outerFrames`. A frame no row holds in its place is an `unclassified` step.
+
+**Commitment.** An unsettled or unclassified step gives `no` for anyone. The speaker's reach starts at the first step; another owner's (`Owner`, by frame or by kind and party) at its own owner step, and only when nothing but other owner steps comes before it. In the owner's reach, an owner step hands the rest on (`no`), `denied` flips, and any other mode gives `no`; with none of these the answer is `yes`, or `denial` after an odd number of flips. An owner the path never names is `no` (`absent`).
+
+**Gaps.** A clause nested in a claim's term or detail (an object or relative clause) gets no step; frames inside a list or a bar never reach the path; the keys with no row (greetings, `ask:*`, the `:w` overlays, `clause_hinge:g` / `:h`, `cause:th`, `lexReading:number:th`, the standalone stance joins other than `thul`, `polarity:joinSeries:ue`, CAUSE, *whereas*, the result hinge) stay `unclassified`. A row for one waits for its page to state what the frame does.
+
+## Statement kinds
+
+`statementKind(reading)` (`src/interpret/kinds.ts`) gives every `StatementKind` a reading fits, in this order, never empty: `question`, `norm`, `task`, `requirement`, `decision`, `wish`, `scenario`, `fact`, else `other`. It reads only the reading's own frames. `KIND_ROWS` holds one anchored row per kind: a question by its first act word ([question](/questions#question)); a norm by an order or prohibition sounding like a statement ([stacked acts](/more-turn-words#stacked-acts)); a task by a command or prohibition ([act-word order](/speech-moves#act-word-order)); a requirement by a say word ([say words](/permission-consent#say-words)); a decision and a wish by DECISION and WANT ([decision](/want-and-decide#decision-revisability), [want](/want-and-decide#want)); a scenario by `theyul` ([notional](/notional#follow-up-endings-notional)); a fact by a statement, with or without a channel ([evidentiality](/evidentiality#evidentiality)). `NOT_STATED` (`notStated(frame)`) lists the frames that keep a statement from being a `fact` and stop nothing else: MAY, a plan, an attempt, and NOTIONAL other than *rehearse*.
+
+## Evidence and labels
+
+`evidenceOf(path)` (`src/interpret/evidence.ts`) lists each channel on a frame path as `Evidence`: its channel, strength and source ([evidence strength](/evidentiality#evidence-strength), [source](/evidentiality#source)), the stance numbers that pair with it (the nearest channel of the same owner before them, [hand depth](/evidentiality#hand-depth)), whose it is (`speaker`, or `holder` with the holder), whether it is a holder's seam word ([naming a holder](/holder#naming-a-holder)), and whether it is carried ([carrying a channel forward](/evidentiality#carry-forward)). A holder's channel reaches a nested claim by the same [coverage rule](#standing) as standing. A carried channel's stance numbers are not on the path: the `carriedFrame` link carries only the channel and its source.
+
+`frameLabel(frame)` (`src/interpret/labels.ts`) gives a frame's short English name for a tool (*if*, *reported*, *not*), from its family and values; `FAMILY_LABELS` names all 21 [families](#frame-families), falling back on the learner term.
+
+## In force
+
+`inForce(log, pick, options?)` (`src/interpret/in-force.ts`) gives the readings `pick` selects that no later reading withdraws; `inForceReport` adds each `Withdrawal` (`opposite` or `noLonger`, with the reading and turn that withdrew it) and the targets it could not place (`unplaced`). `WITHDRAWALS` holds the anchored rows: a later `yul` after a `yol` of the same act, either way round ([speech acts](/speech-moves#speech-act-statement-question-command)); a say word with the opposite answer and the same source, part, reach and ending, or said again under *no longer* ([say precedence](/permission-consent#say-precedence), [stage of change](/already-still-yet#stage-of-change)). A withdrawing reading holds only its move's frames; one with more withdraws nothing. *The same act* and *the same source* are `match()` both ways, each in its own turn's persons. No link ties a withdrawal to what it withdraws, so every earlier move is tried. The solver's `sayStands` ranks the say words left standing ([holders and say words](solver.md#holders-and-say-words)).
+
+## Action descriptions
+
+A verb handler's behaviour is described in Ageben, so a tool can read what an act needs and does from readings. The pilot is `src/interpret/fixtures/actions-wizard.txt`: entries labelled `<verb>.<part>[-<what>]` for ten of the wizard's handlers, with placeholder tags for the roles (`zwal` the doer, `dwol` the thing acted on, `bwel` the one it goes to; a kind noun before a tag is the kind that role takes). Each part uses a [statement kind](#statement-kinds) where one fits:
+
+| Part | Shape |
+|------|-------|
+| call | a rehearsed scenario, `theyul` ([notional](/notional#follow-up-endings-notional)) |
+| needs | an *only if* hinge, `thebem blarl` ([only if](/causation#only-if)) |
+| gives | CAUSE before an *if* hinge, `thewom thohem blarl`: the act makes the result hold |
+| yields | a fill question, `yel` plus a blank ([question](/questions#question)) |
+
+Talk is described under Ageben's *tell* (`tell.*`), the talk handler's root. A part the grammar cannot say yet is left out, never invented.
+
 ## The host
 
 The contract is `Host<E>` in `src/interpret/host.ts`; `ask.ts` re-exports it, and no consumer defines a second one. `E` is the host's entity. Every member is optional: a host with none is a pure reader's client.
@@ -622,16 +667,16 @@ The contract is `Host<E>` in `src/interpret/host.ts`; `ask.ts` re-exports it, an
 | `holds(claim, bound)` | Live state about a question's claim: `Held` (`holds`, `source`, `answers` keyed by role letter or a blank's `at`) | the loop |
 | `handler(root)` | What a verb does, by root: `ok` with effects, or a `Refusal` | the loop, for a command |
 | `told(reading, session)` | What a statement does beyond being logged: effects, or a `Refusal` that makes it `refused` and keeps the turn out of the log | the loop, before logging |
-| `verdict(question, matches, held)` | Yes, no, unknown, fill answers, or refused. Unset: the [default verdict](#the-default-verdict) | the loop |
+| `verdict(question, matches, held)` | Yes, no, unknown, fill answers, or refused, now or as a promise, so a host may await a [solver](solver.md#jobs) job. Unset: the [default verdict](#the-default-verdict) | the loop, which awaits it |
 | `accepts(reading)` | Parts this host cannot act on yet; each makes the turn `beyond`. It only narrows | the loop |
 | `window` | How many earlier turns are parsed with each new one. Unset: the whole transcript | the log |
 | `switches`, `lexicon` | The [switches](#switches), and the tables `widen` reads | `ask` |
 
-Only `refer` is needed, and only for a command with roles: without it such a command is `beyond`.
+Only `refer` is needed, and only for a command with roles: without it such a command is `beyond`. Every member but `verdict` answers at once.
 
 ## The loop
 
-`createSession(host, tables, { speaker?, text? })` and `run(text, session) → TurnResult` in `src/interpret/run.ts`. `TurnResult` holds `outcome`, `beyond` (each part named), `readings` (one result per dispatched reading), `effects`, and `replies`.
+`createSession(host, tables, { speaker?, text? })` and `run(text, session) → Promise<TurnResult>` in `src/interpret/run.ts`. `run` is async because a host's `verdict` may be: it dispatches the turn's readings one at a time, in order, awaiting each question's verdict before the next reading, so a turn's results never depend on how long a verdict takes. `TurnResult` holds `outcome`, `beyond` (each part named), `readings` (one result per dispatched reading), `effects`, and `replies`.
 
 **Dispatch.** Each top-level reading is dispatched on its force frame:
 
@@ -668,11 +713,11 @@ Every other family makes a command `beyond` and names it. REPORTED on a command 
 
 ### The default verdict
 
-With no host `verdict`, the loop counts a match only when it is **plain**: every frame on its path passes the pass-through list, it has no unsettled pair, and it went through no switch. An `attitude` and a `slot:newMember` binder are ordered by text order ([speaker attitude](/feelings#speaker-attitude), settled 2026-11-19), and each frame passes through on its own, so a statement path with both is plain in either order: the attitude does not change what is claimed, and the noun says the claim holds of one such thing. A call does not change what a sentence claims ([vocative](/speech-moves#vocative)), and in a statement a first-mention noun says the claim holds of one such thing ([new member in a statement](/joins#new-member-in-a-statement)).
+With no host `verdict`, the loop's `defaultVerdict` (synchronous) counts a match only when it is **plain**, as `plain(match)` exported from `standing.ts` says: [standing](#standing) gives its path no step (every frame on it is transparent, and it has no unsettled pair), and it went through no switch. An `attitude` and a `slot:newMember` binder are ordered by text order ([speaker attitude](/feelings#speaker-attitude), settled 2026-11-19), and each frame passes through on its own, so a statement path with both is plain in either order: the attitude does not change what is claimed, and the noun says the claim holds of one such thing. A call does not change what a sentence claims ([vocative](/speech-moves#vocative)), and in a statement a first-mention noun says the claim holds of one such thing ([new member in a statement](/joins#new-member-in-a-statement)).
 
 - A fill question: the plain matches' bound blanks, then held answers that hold; none gives *unknown*.
 - A yes / no question: held state that does not hold, with nothing else, gives *no*; a held state that holds or a plain match gives *yes*; otherwise *unknown*.
-- `because` lists the deciding readings by id and held state by `source`; the loop adds a *why* reply. A framed match never decides by default; that is a host's own verdict.
+- `because` lists the deciding readings by id and held state by `source`; the loop adds a *why* reply. A framed match never decides by default; that is a host's own verdict, which may read the match's [standing](#standing) through `commitment`.
 
 ### What the loop probe settled
 
@@ -721,7 +766,7 @@ A tool that needs what a sentence says reads readings; a tool that needs how it 
 
 ### Equal readings
 
-`sameReadings(textA, textB, tables)` (`equal.ts`) says whether two texts say the same thing: `same`, `different`, or `unsettled`. It reads both texts, builds each side's canonical form with `canonicalReadings(readings, tables)`, and compares the two with `compareCanonical`. A text that does not parse is `different`, with the error. The canonical form is built on the [meaning view](realizer.md#meaning-view) (`project`), the view the realizer reads, so the comparison and the realizer share one definition of meaning: two texts compare by what the view keeps, never by their spelling. The rules:
+`sameReadings(textA, textB, tables)` (`equal.ts`) says whether two texts say the same thing: `same`, `different`, or `unsettled`. It reads both texts, builds each side's canonical form with `canonicalReadings(readings, tables)`, and compares the two with `compareCanonical`. `diffCanonical(a, b)` gives the same `verdict` and `pairs` with what differs: frames `missing` from `b`, `extra` in it, `changed` frames (same family and key, the differing `fields`), and `sentences` whose fields other than their frames differ. Sentences pair by position; frames pair as a multiset, exact matches first, then the rest by family and key, and a changed frame also shows as `order` in `sentences`. It is a view on the same comparison, not a third one. A text that does not parse is `different`, with the error. The canonical form is built on the [meaning view](realizer.md#meaning-view) (`project`), the view the realizer reads, so the comparison and the realizer share one definition of meaning: two texts compare by what the view keeps, never by their spelling. The rules:
 
 - **Form dropped.** The view holds no word, position, construction id or anchor, so none is compared, nor are reading ids, a link's `to` or an answer's question indexes. A word compares by what the view keeps of it: a thing by its stem's root senses, a name by its root spelling, every word by the `values` the reader gives it. A frame or detail compares by family or kind, key, values and what it holds.
 - **Numbers by value, not writing.** A number compares by its stem's value and its values, so its spelled and its shorthand writing (`gragel` / `g+3`, `grabadom` / `g~+12`) compare equal: "Both writings name the same word, so the choice changes only how the page looks, never what you say aloud" (`number-markers.md#writing-preferred-shorthand`). A thing whose head is a number word (`grodol` / `g#2`) has its writing for a stem; it compares by its values (`number`, `marker`, `ending`). A number word's plural `-x` is compared, so `bl_90x` and `bl_90` differ, as `digit-strings.md#plural-labels` gives them different meanings.
