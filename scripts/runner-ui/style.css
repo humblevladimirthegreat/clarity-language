@@ -137,6 +137,56 @@ dl.fields dd {
   overflow-wrap: anywhere;
 }
 
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.slots:empty {
+  display: none;
+}
+
+.slot {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 0.4rem 0.6rem 0.5rem;
+}
+
+.slot.live {
+  border-left-color: var(--ok);
+}
+
+.slot.waiting {
+  border-left-color: var(--warn);
+}
+
+.slot.free {
+  border-style: dashed;
+}
+
+.slot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.slot.free .slot-head {
+  margin-bottom: 0;
+}
+
+.slot-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 ul {
   margin: 0.25rem 0;
   padding-left: 1.25rem;

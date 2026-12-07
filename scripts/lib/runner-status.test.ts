@@ -26,7 +26,7 @@ function write(file: string, text: string): void {
 function setUp(): void {
   root = mkdtempSync(join(tmpdir(), "runner-status-"));
   writeStory(root, story("s-run", "running", "e.md"));
-  writeStoryState(root, "s-run", { phase: "P2", rest: true });
+  writeStoryState(root, "s-run", { phases: ["P1", "P2", "P3"], phase: "P2", rest: true });
   writeStory(root, story("s-stop", "planned", null));
   writeStoryState(root, "s-stop", { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } });
   writeStory(root, { ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
@@ -59,8 +59,8 @@ describe("runnerStatus", () => {
     assert.equal(s.started, "2026-12-06T10:00:00.000Z");
     assert.deepEqual(s.merged, ["a", "b"]);
     assert.deepEqual(s.stories, [
-      { id: "s-run", epic: "e.md", status: "running", phase: "P2", rest: true, stop: null, held: null },
-      { id: "s-stop", epic: null, status: "planned", phase: null, rest: false, stop: { reason: "a decision", parked: true }, held: null },
+      { id: "s-run", epic: "e.md", status: "running", phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null },
+      { id: "s-stop", epic: null, status: "planned", phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null },
     ]);
     assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 plan\\(s\\) merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);

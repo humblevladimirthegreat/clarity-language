@@ -15,7 +15,16 @@ import { Marked } from "marked";
 
 type Stop = { reason: string; parked: boolean };
 
-type RunnerSlot = { id: string; epic: string | null; status: string | null; phase: string | null; rest: boolean; stop: Stop | null; held: { by: string; paths: string[] } | null };
+type RunnerSlot = {
+  id: string;
+  epic: string | null;
+  status: string | null;
+  phase: string | null;
+  phases: string[];
+  rest: boolean;
+  stop: Stop | null;
+  held: { by: string; paths: string[] } | null;
+};
 
 type RunnerStatus = {
   running: boolean;
@@ -197,24 +206,73 @@ function renderStatus(status: RunnerStatus): void {
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
   ];
-  if (status.stories.length === 0) rows.push(["story", el("span", "muted", "none")]);
-  for (const story of status.stories) {
-    rows.push(
-      ["story", storyIdCell(story.id)],
-      ["epic", story.epic ?? el("span", "muted", "lone story")],
-      ["status", story.status ?? el("span", "muted", "unreadable")],
-      ["phase", phaseText(story.phase, story.rest)],
-    );
-    if (story.stop) rows.push(["stop", el("span", "warn", stopText(story.stop))]);
-    if (story.held) rows.push(["held", el("span", "warn", `for ${story.held.by}: ${story.held.paths.join(", ")}`)]);
-  }
-  rows.push(["workers", status.workers]);
-  rows.push(["settings", settings]);
-  rows.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
+  const head = fields(rows);
+  const after: [string, Child | Child[]][] = [];
+  after.push(["workers", status.workers]);
+  after.push(["settings", settings]);
+  after.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
   const stops = el("ul");
   for (const stop of status.stops) stops.append(el("li", undefined, `${stop.id}: `, el("span", "warn", stopText(stop))));
-  rows.push(["stops", status.stops.length === 0 ? el("span", "muted", "none") : stops]);
-  statusBox.replaceChildren(fields(rows));
+  after.push(["stops", status.stops.length === 0 ? el("span", "muted", "none") : stops]);
+  statusBox.replaceChildren(head, slotCards(status), fields(after));
+}
+
+/** What a slot's story is doing, from its file's status and its state: a word and the badge tone it shows in. */
+function slotStep(slot: RunnerSlot): [string, string | undefined] {
+  if (slot.stop) return [slot.stop.parked ? "parked" : "stopped", "warn"];
+  if (slot.held) return ["held", "warn"];
+  switch (slot.status) {
+    case "todo":
+      return ["planning", undefined];
+    case "planned":
+      return ["starting", undefined];
+    case "running":
+      return ["running", "ok"];
+    case "merging":
+      return ["merging", "ok"];
+    case null:
+      return ["unreadable", "warn"];
+    default:
+      return [slot.status, undefined];
+  }
+}
+
+/** A slot's phase with its place in the plan, `P2 (2 of 4)`, or none before the plan passes its check. */
+function slotPhase(slot: RunnerSlot): Child[] {
+  if (slot.phases.length === 0) return [el("span", "muted", slot.phase ?? "no plan yet"), slot.rest && el("span", "rest", " (rest)")];
+  const at = slot.phase === null ? -1 : slot.phases.indexOf(slot.phase);
+  const where = at < 0 ? ` of ${slot.phases.length}` : ` (${at + 1} of ${slot.phases.length})`;
+  return [...phaseText(slot.phase, slot.rest), el("span", "muted", where)];
+}
+
+/**
+ * One card per slot while the runner runs: the slot's story, what it is doing, its epic, phase, stop and hold; a slot
+ * that `parallel` allows and no story fills shows as free.
+ */
+function slotCards(status: RunnerStatus): HTMLElement {
+  const box = el("div", "slots");
+  if (!status.running) return box;
+  const count = Math.max(status.parallel, status.stories.length);
+  for (let i = 0; i < count; i++) {
+    const slot = status.stories[i];
+    const label = el("span", "slot-label", count > 1 ? `slot ${i + 1}` : "story");
+    if (!slot) {
+      box.append(el("div", "slot free", el("div", "slot-head", label, el("span", "muted", "free"))));
+      continue;
+    }
+    const [step, tone] = slotStep(slot);
+    const rows: [string, Child | Child[]][] = [
+      ["epic", slot.epic ?? el("span", "muted", "lone story")],
+      ["status", slot.status ?? el("span", "muted", "unreadable")],
+      ["phase", slotPhase(slot)],
+    ];
+    if (slot.stop) rows.push(["stop", el("span", "warn", stopText(slot.stop))]);
+    if (slot.held) rows.push(["held", el("span", "warn", `for ${slot.held.by}: ${slot.held.paths.join(", ")}`)]);
+    const card = el("div", `slot${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
+    card.append(el("div", "slot-head", label, storyIdCell(slot.id), badge(step, tone)), fields(rows));
+    box.append(card);
+  }
+  return box;
 }
 
 /** The stories under way, one per slot, or none when the runner is not running. */

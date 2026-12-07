@@ -19,9 +19,19 @@ export type StoryHeld = { by: string; paths: string[] };
 
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
- * null when its story file does not parse; `phase` is null before the first phase; `held` is null unless its state holds it.
+ * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
+ * before its plan passes the plan check; `held` is null unless its state holds it.
  */
-export type RunnerSlot = { id: string; epic: string | null; status: StoryStatus | null; phase: string | null; rest: boolean; stop: StoryStop | null; held: StoryHeld | null };
+export type RunnerSlot = {
+  id: string;
+  epic: string | null;
+  status: StoryStatus | null;
+  phase: string | null;
+  phases: string[];
+  rest: boolean;
+  stop: StoryStop | null;
+  held: StoryHeld | null;
+};
 
 /**
  * The runner's status. `pid`, `started`, `stories` and `merged` come from the lock, and only while the runner is
@@ -57,7 +67,8 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     const spec = backlog.stories.find((s) => s.id === id);
     const state = readStoryState(root, id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state), held };
+    const phases = [...(state.phases ?? [])];
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held };
   });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
