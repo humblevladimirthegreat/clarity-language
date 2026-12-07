@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -7,6 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   askRunner,
   formatSettings,
+  isStopWhen,
   launchSettings,
   limitsLine,
   NO_STANDING,
@@ -14,10 +15,12 @@ import {
   parseSettings,
   readSettings,
   settingsPath,
+  setRunKeys,
   settingsStatusLines,
   standingLine,
   standingOf,
   stopLimits,
+  writeAtomic,
   writeSettings,
   type RunLimits,
   type RunnerSettings,
@@ -131,6 +134,34 @@ describe("run-queue settings file", () => {
     assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 1 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
     assert.deepEqual(askRunner(root, (s) => stopLimits(s, "now")), { file: settingsPath(root), settings: null });
     assert.equal(existsSync(settingsPath(root)), false);
+  });
+
+  it("writeAtomic makes the folder and leaves no temp file", () => {
+    checkout();
+    const file = join(root, "a", "b", "x.json");
+    writeAtomic(file, "one");
+    writeAtomic(file, "two");
+    assert.equal(readFileSync(file, "utf8"), "two");
+    assert.deepEqual(readdirSync(dirname(file)), ["x.json"]);
+  });
+
+  it("--stop clear turns stop off and keeps plans", () => {
+    const s = settingsOf({ plans: 1, ceiling: 80, stop: true });
+    assert.equal(isStopWhen("clear"), true);
+    assert.deepEqual(stopLimits(s, "clear"), settingsOf({ plans: 1, ceiling: 80 }));
+  });
+
+  it("setRunKeys creates the file, changes only ceiling and plans, and refuses a bad set", () => {
+    checkout();
+    const made = setRunKeys(root, { ceiling: 85, plans: 2 });
+    assert.deepEqual(made, settingsOf({ ceiling: 85, plans: 2 }));
+    assert.deepEqual(readSettings(settingsPath(root)), made);
+    writeSettings(root, settingsOf({ ceiling: 85, plans: 2, phasePrice: 3, stop: true, reload: true, skipRetro: true }));
+    assert.deepEqual(setRunKeys(root, { ceiling: null, plans: 4 }), settingsOf({ plans: 4, phasePrice: 3, stop: true, reload: true, skipRetro: true }));
+    const before = readFileSync(settingsPath(root), "utf8");
+    assert.match(setRunKeys(root, { ceiling: 0, plans: 1 }) as string, /ceiling must be/);
+    assert.match(setRunKeys(root, { ceiling: null, plans: null }) as string, /needs a limit/);
+    assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
   });
 
   it("names a file that does not parse", () => {

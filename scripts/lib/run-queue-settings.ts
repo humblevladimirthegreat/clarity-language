@@ -2,7 +2,7 @@
 // checker, phase price), which carry over from one launch to the next, and the run's limits (the ceiling, the plans
 // left, a stop, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
@@ -10,9 +10,9 @@ import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT
 
 /**
  * When `--stop` asks a stop to take effect: between any two steps (the file's `stop`), before the next phase
- * (`plans` 0), or before the next plan (`plans` 1).
+ * (`plans` 0), before the next plan (`plans` 1), or `clear`, which turns the file's `stop` off.
  */
-export const STOP_WHENS = ["now", "after-phase", "after-plan"] as const;
+export const STOP_WHENS = ["now", "after-phase", "after-plan", "clear"] as const;
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /**
@@ -60,9 +60,10 @@ export function standingKeys(settings: StandingKeys): StandingKeys {
   return { planner, checker, phasePrice };
 }
 
-/** The settings `--stop <when>` writes over `settings`: `now` sets `stop`; the others lower `plans` to 0 or 1, never raise it. */
+/** The settings `--stop <when>` writes over `settings`: `now` sets `stop`; the others lower `plans` to 0 or 1, never raise it; `clear` sets `stop` off and leaves `plans`. */
 export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen): T {
   if (when === "now") return { ...settings, stop: true };
+  if (when === "clear") return { ...settings, stop: false };
   const cap = when === "after-phase" ? 0 : 1;
   return { ...settings, plans: settings.plans === null ? cap : Math.min(settings.plans, cap) };
 }
@@ -146,6 +147,14 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
   return existing ? { ...standing, ...runKeys(existing), stop: reloaded && existing.stop, reload: false, skipRetro } : null;
 }
 
+/** Writes `text` to `file` through a temp file beside it renamed over it, so a reader never sees half a file; makes the folder. */
+export function writeAtomic(file: string, text: string): void {
+  mkdirSync(dirname(file), { recursive: true });
+  const temp = `${file}.${process.pid}.tmp`;
+  writeFileSync(temp, text);
+  renameSync(temp, file);
+}
+
 /** The settings file's text at `file`, parsed; null when there is no file. */
 export function readSettings(file: string): RunnerSettings | string | null {
   return existsSync(file) ? parseSettings(readFileSync(file, "utf8")) : null;
@@ -161,7 +170,7 @@ export function askRunner(root: string, change: (settings: RunnerSettings) => Ru
   const existing = readSettings(file);
   if (existing === null || typeof existing === "string") return { file, settings: existing };
   const settings = change(existing);
-  writeFileSync(file, formatSettings(settings));
+  writeAtomic(file, formatSettings(settings));
   return { file, settings };
 }
 
@@ -177,9 +186,22 @@ export function settingsStatusLines(root: string): string[] {
 
 /** Writes `settings` to the settings file, making its folder. */
 export function writeSettings(root: string, settings: RunnerSettings): void {
+  writeAtomic(settingsPath(root), formatSettings(settings));
+}
+
+/**
+ * Sets the run keys `ceiling` and `plans` in the settings file, making the file (all defaults) when there is none.
+ * The settings the file then holds, or the message naming why they are refused (nothing is written then).
+ */
+export function setRunKeys(root: string, keys: { ceiling: number | null; plans: number | null }): RunnerSettings | string {
   const file = settingsPath(root);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, formatSettings(settings));
+  const existing = readSettings(file);
+  if (typeof existing === "string") return existing;
+  const base: RunnerSettings = existing ?? { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
+  const checked = parseSettings(formatSettings({ ...base, ceiling: keys.ceiling, plans: keys.plans }));
+  if (typeof checked === "string") return checked;
+  writeAtomic(file, formatSettings(checked));
+  return checked;
 }
 
 /**
