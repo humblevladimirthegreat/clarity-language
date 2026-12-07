@@ -1,34 +1,37 @@
 /**
- * Solver fixtures (`src/interpret/fixtures/*.txt`) hold Ageben one sentence to a line. The retie reads
+ * Solver fixtures (`src/interpret/fixtures/*.txt`) and Spec fixtures (`src/spec/fixtures/*.spec.ab`) hold Ageben
+ * one sentence to a line. The retie reads
  * one as a Markdown page: each Ageben line becomes a code span, so it is retied like a doc example, and
  * the comment and English lines stay prose, so house names follow. `fixtureFromMarkdown` undoes the view.
  *
  * Line kinds: `# comment` (Ageben in backticks, names in English), `@ label`, `= English`, blank, and
- * the rest Ageben, optionally after a `Speaker: ` label (`paid.txt`).
+ * the rest Ageben, optionally after a `Speaker: ` label (`paid.txt`) or a question's `? ` / `?~ `; a `---label`
+ * line (a probe case) is not Ageben. The format is `parseProbe`'s (`src/interpret/probe.ts`).
  */
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-/** The `.lp` golden beside a `solve-*.txt` fixture: `translate.test.ts` writes it when it is missing. */
+/** The `.lp` golden beside a `solve-*.txt` fixture: `translate.test.ts` writes it when it is missing. Any other fixture has none. */
 export function goldenOf(fixture: string): string | null {
   return /(^|\/)solve-[^/]*\.txt$/.test(fixture) ? fixture.replace(/\.txt$/, ".lp") : null;
 }
 
-export function listFixtures(dir: string): string[] {
+/** The fixtures in `dir` whose names end in `extension`, sorted; none when `dir` does not exist. */
+export function listFixtures(dir: string, extension = ".txt"): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
-    .filter((name) => name.endsWith(".txt"))
+    .filter((name) => name.endsWith(extension))
     .sort()
     .map((name) => join(dir, name));
 }
 
-const SPEAKER_RE = /^([A-Z][a-z]*: )?(.*)$/;
+const SPEAKER_RE = /^([A-Z][a-z]*: |\?~? *)?(.*)$/;
 
 type LineKind = "comment" | "ageben" | "other";
 
 function kindOf(line: string): LineKind {
   if (line.startsWith("#")) return "comment";
-  if (line.trim() === "" || line.startsWith("@") || line.startsWith("=")) return "other";
+  if (line.trim() === "" || line.startsWith("@") || line.startsWith("=") || line.startsWith("---")) return "other";
   return "ageben";
 }
 
