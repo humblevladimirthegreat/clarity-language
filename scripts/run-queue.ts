@@ -53,7 +53,7 @@
 // after-phase` and `--stop after-plan` write those). A second signal ends every child process group and exits at once.
 //
 // Reload: `reload` in the settings file ends the child where `plans` 0 would, or between stories, with no
-// stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the plans merged so
+// stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the plans merged so
 // far, for `--status`; the plans left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's stop.
 import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -62,7 +62,6 @@ import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { tmpRel } from "../src/tmp-paths.ts";
 import { explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, storyDecisionSettled, writeStory, writeStoryState, type Backlog, type NextResult, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { REFILL_KIND } from "./lib/backlog-standing.ts";
@@ -117,7 +116,6 @@ import {
   type StoryRun,
 } from "./lib/run-queue-state.ts";
 import {
-  askRunner,
   formatSettings,
   isStopWhen,
   launchSettings,
@@ -132,8 +130,6 @@ import {
   standingKeys,
   standingLine,
   standingOf,
-  STOP_WHENS,
-  stopLimits,
   writeSettings,
   type LaunchFlags,
   type QueueSettings,
@@ -143,6 +139,7 @@ import {
 import { auditLogLine, closeOpportunity, refillAdded, refillOutcome, refillStory, writeRefillPlan, writeRefillStory } from "./lib/run-queue-standing.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { UNIT_CAP_ENV, overCap, unitCap } from "./lib/unit-cap.ts";
+import { askReload, askStop, isRunning, launchRefusal, lockPath, optimizeLogPath, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, USAGE } from "./lib/runner-lock.ts";
 
 // ── Dependencies ──
 
@@ -169,8 +166,10 @@ export type Deps = {
   limits(): string | null;
   /** Writes the settings file: the runner does so only to count a merged plan off `plans`. */
   writeLimits(text: string): void;
-  /** Told the count each time this run merges a plan. */
-  merged(count: number): void;
+  /** Told the story's id each time this run merges a plan. */
+  merged(id: string): void;
+  /** Told the story the runner starts working on, and null once it finishes with it or stops it. */
+  story(id: string | null): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
@@ -368,11 +367,12 @@ export class QueueRun {
         resumed = true;
         this.save(story);
       }
+      this.deps.story(story.id);
       try {
         if (unblocked) await this.carryDecision(story);
         await this.advance(story, resumed);
         this.merged++;
-        this.deps.merged(this.merged);
+        this.deps.merged(story.id);
         this.countMerge();
       } catch (e) {
         if (e instanceof Stop) {
@@ -386,6 +386,8 @@ export class QueueRun {
           return 0;
         }
         throw e;
+      } finally {
+        this.deps.story(null);
       }
     }
   }
@@ -1135,10 +1137,11 @@ export class QueueRun {
   private async optimize(story: StoryRun, cwd: string): Promise<void> {
     if (this.stepDone(story, "optimize") || (this.retroExit !== null && this.retroExit !== 0) || this.refreshLimits().skipRetro) return;
     const { root } = this.deps;
-    const log = tmpRel("logs", "queue", `optimize-${story.id}.log`);
+    const logFile = optimizeLogPath(story.id, root);
+    const log = relative(root, logFile);
     this.begin(story, cwd, "optimize");
     this.deps.log(`run-queue: optimize for ${story.id} started in ${relative(root, cwd)}, log ${log}`);
-    const exit = await this.deps.runLogged(cwd, join(root, log), "npm", ["run", "-s", "optimize", "--", "--in-place", story.id]);
+    const exit = await this.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--in-place", story.id]);
     this.deps.log(exit === null ? `run-queue: optimize for ${story.id} did not start` : `run-queue: optimize for ${story.id} exit ${exit}, log ${log}`);
     this.spend();
     this.save(story);
@@ -1148,15 +1151,8 @@ export class QueueRun {
 
 // ── Command line ──
 
-/** The runner's lock: its pid, then `merged N` once this run has merged a plan. */
-function lockPath(): string {
-  return join(REPO_ROOT, tmpRel("state", "queues", "runner.lock"));
-}
-
 /** Set in the runner child's environment, so it runs the loop instead of starting another child. */
 const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
-/** Set in the environment of a child a reload started: the lock is its launcher's, and the settings file's stop stands. */
-const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
 /** The run's default ceiling, fixed by the launcher from its reading at launch, so every child, reloaded or not, keeps it. */
 const QUEUE_DEFAULT_CEILING_ENV = "RUN_QUEUE_DEFAULT_CEILING";
 
@@ -1166,11 +1162,6 @@ function launchCeiling(): { ceiling: number; why: string } {
   const ceiling = defaultCeiling(reading?.used ?? null);
   const why = reading ? `7d ${reading.used}% at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%` : `no usage reading at launch, so ${DEFAULT_CEILING_MAX}%`;
   return { ceiling, why };
-}
-
-/** The runner's log, which a run's output goes to: tmp/logs/queue/runner.log. */
-export function runnerLogPath(root = REPO_ROOT): string {
-  return join(root, tmpRel("logs", "queue", "runner.log"));
 }
 
 const STAMP_PARTS = new Intl.DateTimeFormat("en-US", {
@@ -1189,15 +1180,6 @@ export function logStamp(at = new Date()): string {
   return `${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute} ${part.timeZoneName}`;
 }
 
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export { opportunitySummary, statusLines };
 
 export type QueueArgs = {
@@ -1211,10 +1193,6 @@ export type QueueArgs = {
   checker?: { model: string; effort: string };
   when?: StopWhen;
 };
-
-const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
-  ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
@@ -1262,76 +1240,37 @@ async function main(): Promise<void> {
     process.exit(2);
   }
   const name = "the runner";
-  const lock = lockPath();
-  const [pidLine = "", mergedLine = ""] = existsSync(lock) ? readFileSync(lock, "utf8").split("\n") : [];
-  const holder = Number(pidLine.trim()) || 0;
-  // A child a reload started finds the lock still held by its launcher, which waits on it.
   const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
-  const running = holder > 0 && alive(holder) && !(reloaded && holder === process.ppid);
-  const mergedSoFar = Number(/^merged (\d+)$/.exec(mergedLine.trim())?.[1] ?? 0);
   if (args.mode === "status") {
     for (const line of statusLines(loadBacklog(REPO_ROOT))) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
-    console.log(running ? `running, pid ${holder}, ${mergedSoFar} plan(s) merged in this run` : "not running");
+    const { running, pid } = isRunning(REPO_ROOT);
+    const held = readLock(REPO_ROOT);
+    const since = held?.started ? ` since ${logStamp(new Date(held.started))}` : "";
+    const at = held?.story ? `, at ${held.story}` : "";
+    console.log(running ? `running, pid ${pid}${since}${at}, ${held?.merged.length ?? 0} plan(s) merged in this run` : "not running");
     return;
   }
-  if (args.mode === "reload") {
-    if (!running) {
-      console.log(`run-queue: ${name} is not running`);
-      return;
-    }
-    const asked = askRunner(REPO_ROOT, (s) => ({ ...s, reload: true }));
-    const rel = relative(REPO_ROOT, asked.file);
-    if (asked.settings === null || typeof asked.settings === "string") {
-      console.error(`run-queue: ${rel} is ${asked.settings === null ? "missing" : `not usable (${asked.settings})`}; the runner reloads only through it: fix it, or stop the runner and start it again`);
+  if (args.mode === "reload" || args.mode === "stop") {
+    const asked = args.mode === "reload" ? askReload(REPO_ROOT) : askStop(REPO_ROOT, args.when ?? "now");
+    if (!asked.ok) {
+      console.error(asked.message);
       process.exit(2);
     }
-    console.log(`run-queue: asked ${name} (pid ${holder}) to reload at its next phase or story, in ${rel}`);
+    console.log(asked.message);
     return;
   }
-  if (args.mode === "stop") {
-    const when = args.when ?? "now";
-    if (!running) {
-      console.log(`run-queue: ${name} is not running`);
-      return;
-    }
-    const asked = askRunner(REPO_ROOT, (s) => stopLimits(s, when));
-    const rel = relative(REPO_ROOT, asked.file);
-    if (asked.settings === null) {
-      // With no file to write the stop to, a signal stops it instead.
-      process.kill(holder, "SIGTERM");
-      console.log(`run-queue: ${name} (pid ${holder}) has no settings file; sent SIGTERM, so it stops after its running step`);
-      return;
-    }
-    if (typeof asked.settings === "string") {
-      console.error(`run-queue: ${rel} is not usable (${asked.settings}); fix it, then ask the stop again`);
-      process.exit(2);
-    }
-    console.log(`run-queue: asked ${name} (pid ${holder}) to stop ${when}, in ${rel}: ${limitsLine(asked.settings)}`);
-    return;
-  }
-  if (running) {
-    console.error(`run-queue: ${name} is already running, pid ${holder}`);
+  const flags: LaunchFlags = { ceiling: args.ceiling, plans: args.plans, skipRetro: args.skipRetro, phasePrice: args.phasePrice, planner: args.planner, checker: args.checker };
+  const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
+  if (refusal) {
+    console.error(refusal);
     process.exit(2);
   }
   const settingsFile = settingsPath(REPO_ROOT);
   const settingsRel = relative(REPO_ROOT, settingsFile);
   const existing = readSettings(settingsFile);
-  const flags: LaunchFlags = { ceiling: args.ceiling, plans: args.plans, skipRetro: args.skipRetro, phasePrice: args.phasePrice, planner: args.planner, checker: args.checker };
-  if (typeof existing === "string" && flags.ceiling === undefined && flags.plans === undefined) {
-    console.error(`run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`);
-    process.exit(2);
-  }
-  const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded, args.resume);
-  if (!limits) {
-    console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${settingsRel} to take them from)\n${USAGE}`);
-    process.exit(2);
-  }
-  // The last run merged every plan its limit allowed; a reload's child still starts, and ends at its next story.
-  if (limits.plans === 0 && !reloaded) {
-    console.error(`run-queue: ${settingsRel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`);
-    process.exit(2);
-  }
+  // launchRefusal passed, so there is a limit to run with.
+  const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded, args.resume)!;
   if (process.env[QUEUE_CHILD_ENV] !== "1") {
     // The runner runs in the foreground, in a child whose output (its children's included) this process copies to the
     // terminal and to the runner's log; the checks above already ran here. A child that exits RELOAD_EXIT is started
@@ -1380,9 +1319,9 @@ async function main(): Promise<void> {
     process.stdout.write(`run-queue: ${name} exited ${code}\n${logLine}`);
     process.exit(code);
   }
-  mkdirSync(dirname(lock), { recursive: true });
-  const mergedBefore = reloaded ? mergedSoFar : 0;
-  writeFileSync(lock, `${process.pid}\n${mergedBefore ? `merged ${mergedBefore}\n` : ""}`);
+  const lock = lockPath(REPO_ROOT);
+  const held = takeLock(REPO_ROOT, reloaded);
+  const mergedBefore = held.lock.merged.length;
   writeSettings(REPO_ROOT, limits);
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
@@ -1423,16 +1362,16 @@ async function main(): Promise<void> {
     stopRequested: () => asked,
     limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
     writeLimits: (text) => writeFileSync(settingsFile, text),
-    merged: (count) => writeFileSync(lock, `${process.pid}\nmerged ${count}\n`),
+    merged: held.merged,
+    story: held.story,
   };
   let code = 1;
   try {
     code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling }).run();
   } finally {
     if (code === RELOAD_EXIT) {
-      // The launcher holds the lock until the next child takes it, keeping the plans merged so far.
-      const kept = readFileSync(lock, "utf8").split("\n")[1] ?? "";
-      writeFileSync(lock, `${process.ppid}\n${kept ? `${kept}\n` : ""}`);
+      // The launcher holds the lock until the next child takes it, keeping the run's start and the plans merged so far.
+      held.handOver(process.ppid);
     } else {
       rmSync(lock, { force: true });
       for (const line of opportunitySummary()) console.log(line);

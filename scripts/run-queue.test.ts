@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -26,7 +27,8 @@ import {
   writeCarryover,
 } from "./lib/run-queue-state.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
-import { formatSettings, NO_STANDING, parseSettings, type QueueSettings, type RunLimits, type StandingKeys } from "./lib/run-queue-settings.ts";
+import { formatSettings, NO_STANDING, parseSettings, settingsPath, type QueueSettings, type RunLimits, type StandingKeys } from "./lib/run-queue-settings.ts";
+import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, RELOAD_EXIT, statusLines, type Deps } from "./run-queue.ts";
 
 function planWith(phases: number, prefix = "P"): string {
@@ -216,8 +218,10 @@ type World = {
   limits: string | null;
   /** Called after each phase with the count run so far, as the user editing the settings file mid-run. */
   afterPhase: ((count: number) => void) | null;
-  /** The counts the run reported after each merge. */
-  merges: number[];
+  /** The story ids the run reported after each merge. */
+  merges: string[];
+  /** Each story the run said it works on, and null each time it was done with one. */
+  storyMarks: (string | null)[];
   /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
   checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
   /** How often the plan check ran. */
@@ -261,6 +265,7 @@ function world(ids: string[], opts: WorldOptions = {}): World {
     limits: limitsOf({ ceiling: 98 }, opts.settings),
     afterPhase: null,
     merges: [],
+    storyMarks: [],
     checkHook: null,
     checks: 0,
     lines: [],
@@ -331,7 +336,8 @@ function world(ids: string[], opts: WorldOptions = {}): World {
     writeLimits: (text) => {
       w.limits = text;
     },
-    merged: (count) => w.merges.push(count),
+    merged: (id) => w.merges.push(id),
+    story: (id) => w.storyMarks.push(id),
   };
   return w;
 }
@@ -617,7 +623,7 @@ describe("run-queue loop", () => {
     assert.equal(alpha!.status, "done");
     assert.equal(beta!.status, "todo");
     assert.equal(beta!.stop, undefined);
-    assert.deepEqual(w.merges, [1]);
+    assert.deepEqual(w.merges, ["alpha"]);
     assert.equal((parseSettings(w.limits!) as RunLimits).plans, 0, "the merge is counted off the file");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "with no plan left the run ends at once");
     assert.equal(w.story("beta").status, "todo");
@@ -735,7 +741,7 @@ describe("run-queue loop", () => {
       w.stories().map((t) => t.status),
       ["done", "done", "todo"],
     );
-    assert.deepEqual(w.merges, [2, 3], "the merged count still runs on from before the reload");
+    assert.deepEqual(w.merges, ["alpha", "beta"], "each merge reports its story's id");
     assert.deepEqual(parseSettings(w.limits!), { ...settingsOf(), ceiling: 90, plans: 0, stop: false, reload: false, skipRetro: false }, "the standing settings stand too");
     assert.ok(lines.includes("run-queue: plans limit: 1 more plan(s) may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 plan(s) merged, no plan left in the plans limit; gamma is next"));
@@ -1339,5 +1345,84 @@ describe("run-queue prompts", () => {
     assert.match(prompt, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
     assert.match(prompt, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
     assert.doesNotMatch(prompt, /refining/);
+  });
+});
+
+describe("run-queue lock and launch checks", () => {
+  /** A temp root with a lock held by `pid` (none when null) and the settings file's `text` (none when null). */
+  function lockRoot(pid: number | null, text: string | null): { root: string; rel: string } {
+    const root = mkdtempSync(join(tmpdir(), "run-queue-lock-"));
+    if (pid !== null) writeLock(root, { pid, started: null, merged: [], story: null });
+    if (text !== null) {
+      mkdirSync(dirname(settingsPath(root)), { recursive: true });
+      writeFileSync(settingsPath(root), text);
+    }
+    return { root, rel: relative(root, settingsPath(root)) };
+  }
+
+  it("the lock holds the run's start, the story while the runner works on it, and each merged id, through a reload", async () => {
+    const w = world(["alpha", "beta"]);
+    const held = takeLock(w.root, false, 4242, new Date("2026-12-05T01:00:00Z"));
+    w.deps.merged = held.merged;
+    w.deps.story = held.story;
+    const seen: (string | null)[] = [];
+    w.afterPhase = () => seen.push(readLock(w.root)!.story);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(seen, ["alpha", "alpha", "beta", "beta"]);
+    assert.equal(readFileSync(lockPath(w.root), "utf8"), "4242\nstarted 2026-12-05T01:00:00.000Z\nmerged alpha beta\n", "the story line is dropped once it finishes");
+    held.story("gamma");
+    held.handOver(77);
+    assert.deepEqual(readLock(w.root), { pid: 77, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], story: null });
+    const reloaded = takeLock(w.root, true, 88, new Date("2026-12-06T00:00:00Z"));
+    assert.deepEqual(reloaded.lock, { pid: 88, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], story: null }, "a reload's child keeps the start and the ids");
+    const fresh = takeLock(w.root, false, 99, new Date("2026-12-06T00:00:00Z"));
+    assert.deepEqual(fresh.lock, { pid: 99, started: "2026-12-06T00:00:00.000Z", merged: [], story: null });
+  });
+
+  it("reads a lock with a merged count and no ids, and none when there is no lock", () => {
+    const { root } = lockRoot(null, null);
+    assert.equal(readLock(root), null);
+    mkdirSync(dirname(lockPath(root)), { recursive: true });
+    writeFileSync(lockPath(root), "123\nmerged 2\n");
+    assert.deepEqual(readLock(root), { pid: 123, started: null, merged: [], story: null });
+  });
+
+  it("launchRefusal gives the runner's launch refusals, and null when it may start", () => {
+    assert.equal(launchRefusal(lockRoot(process.pid, null).root, { plans: 1 }, false), `run-queue: the runner is already running, pid ${process.pid}`);
+    const none = lockRoot(null, null);
+    assert.equal(launchRefusal(none.root, {}, false), `run-queue: set a limit: --plans N or --ceiling PERCENT (no ${none.rel} to take them from)\n${USAGE}`);
+    assert.equal(launchRefusal(none.root, { plans: 1 }, false), null);
+    const bad = lockRoot(null, "{");
+    assert.match(launchRefusal(bad.root, {}, false)!, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); fix it, or pass --plans N or --ceiling PERCENT\\n`));
+    const spent = lockRoot(null, limitsOf({ plans: 0 }));
+    assert.equal(launchRefusal(spent.root, {}, false), `run-queue: ${spent.rel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`);
+    assert.equal(launchRefusal(spent.root, {}, true), null, "a reload's child still starts");
+  });
+
+  it("askStop and askReload write the ask to a running runner's settings file, or say why not", () => {
+    for (const ask of [askReload(lockRoot(null, null).root), askStop(lockRoot(null, null).root, "now")]) {
+      assert.deepEqual(ask, { ok: true, message: "run-queue: the runner is not running" });
+    }
+    const running = lockRoot(process.pid, limitsOf({ ceiling: 90 }));
+    const stop = askStop(running.root, "after-plan");
+    assert.equal(stop.ok, true);
+    assert.ok(stop.message.startsWith(`run-queue: asked the runner (pid ${process.pid}) to stop after-plan, in ${running.rel}: `), stop.message);
+    assert.equal((parseSettings(readFileSync(settingsPath(running.root), "utf8")) as RunLimits).plans, 1);
+    assert.deepEqual(askReload(running.root), { ok: true, message: `run-queue: asked the runner (pid ${process.pid}) to reload at its next phase or story, in ${running.rel}` });
+    assert.equal((parseSettings(readFileSync(settingsPath(running.root), "utf8")) as RunLimits).reload, true);
+    const bad = lockRoot(process.pid, "{");
+    assert.equal(askStop(bad.root, "now").ok, false);
+    assert.match(askStop(bad.root, "now").message, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); fix it, then ask the stop again$`));
+    assert.match(askReload(bad.root).message, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); the runner reloads only through it`));
+    const missing = lockRoot(process.pid, null);
+    assert.deepEqual(askReload(missing.root), { ok: false, message: `run-queue: ${missing.rel} is missing; the runner reloads only through it: fix it, or stop the runner and start it again` });
+  });
+
+  it("askStop with no settings file sends the runner SIGTERM", async () => {
+    const child = spawn("sleep", ["30"]);
+    const exited = new Promise<NodeJS.Signals | null>((done) => child.on("exit", (_code, signal) => done(signal)));
+    const { root } = lockRoot(child.pid!, null);
+    assert.deepEqual(askStop(root, "now"), { ok: true, message: `run-queue: the runner (pid ${child.pid}) has no settings file; sent SIGTERM, so it stops after its running step` });
+    assert.equal(await exited, "SIGTERM");
   });
 });
