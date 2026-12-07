@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "shared-interpretation.md",
   "priority": 1,
   "after": [],
