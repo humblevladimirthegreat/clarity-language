@@ -1,6 +1,6 @@
 ---
 {
-  "status": "merging",
+  "status": "done",
   "epic": "who-knows-what.md",
   "priority": 1,
   "after": [
