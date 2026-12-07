@@ -70,6 +70,27 @@ holds(against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R, u, E, Q
 fired(against, against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
 used(against, against(T, say(W, P, R, u, E, X)), T) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
 used(against, against(T, say(W, P, R, u, E, X)), say(W, P, R, u, E, Q, X)) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+% Which say word holds on an act (row 6): withdrawal, then tacit after stated, then the ban, then the rules over a person.
+sayAt(I, W, k(P, R), A, E, T) :- fired(I, say(W, P, R, A, E, T)), on(I).
+sayAt(I, W, k(P, R, X), A, E, T) :- fired(I, say(W, P, R, A, E, T, X)), on(I).
+stops(J, W, k(P, R), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T))), on(J).
+stops(J, W, k(P, R, X), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T, X))), on(J).
+withdrawn(I, J) :- sayAt(I, W, K, u, E, T), sayAt(J, W, K, B, E, T), later(J, I), B != u, B != e.
+withdrawn(I, J) :- sayAt(I, W, K, A, E, T), sayAt(J, W, K, u, E, T), later(J, I), A != u, A != e.
+withdrawn(I, J) :- sayAt(I, W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
+lifted(I) :- withdrawn(I, J).
+live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
+stated(I) :- live(I, W, A, l).
+stated(I) :- live(I, W, A, m).
+anyStated :- stated(I).
+cand(I, W, A) :- live(I, W, A, E), stated(I).
+cand(I, W, A) :- live(I, W, A, r), not anyStated.
+beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.
+beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.
+beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.
+beats(J, I, ban) :- cand(J, V, u), cand(I, W, o), V != rules, W != rules.
+beaten(I) :- beats(J, I, X).
+sayHolds(I) :- cand(I, W, A), not beaten(I).
 
 % t:0.0
 on("t:0.0").

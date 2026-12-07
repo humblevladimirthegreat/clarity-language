@@ -27,7 +27,7 @@ import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js"
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
@@ -47,36 +47,6 @@ import {
 
 // ── The program ─────────────────────────────────────────────────────────────
 
-
-/**
- * Say rows 6 to 8 (R2-7, R2-8): which say words clash, a requirement's permission, a ban's denial. `w` wraps each
- * term: plain in every program; R4a-13 runs them inside a holder's view, `view(V, say(..))`, where one is held.
- */
-function sayRules(w: (t: string) => string): string[] {
-  return [
-    "% Say words (R2-7): the same party, part, reach and ending, allow or require against forbid; e clashes with nothing.",
-    ...["", ", X"].flatMap((x) => [
-      `clash(${w(`say(W, P, R, u, E, T${x})`)}) :- holds(${w(`say(W, P, R, a, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, T${x})`)}).`,
-      `clash(${w(`say(W, P, R, u, E, T${x})`)}) :- holds(${w(`say(W, P, R, o, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, T${x})`)}).`,
-      `clash(${w(`say(W, P, R, u, E, Q${x})`)}) :- holds(${w(`say(W, P, R, a, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, Q${x})`)}), fits(Q, T).`,
-      `clash(${w(`say(W, P, R, u, E, Q${x})`)}) :- holds(${w(`say(W, P, R, o, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, Q${x})`)}), fits(Q, T).`,
-    ]),
-    "% A requirement gives permission (R2-8).",
-    ...["", ", X"].flatMap((x) => {
-      const body = `holds(${w(`say(W, P, R, o, E, T${x})`)})`;
-      const head = w(`say(W, P, R, a, E, T${x})`);
-      return [`holds(${head}) :- ${body}.`, `fired(requires, ${head}) :- ${body}.`, `used(requires, ${head}, ${w(`say(W, P, R, o, E, T${x})`)}) :- ${body}.`];
-    }),
-    "% A ban denies the matching permission (permission-consent.md#requirement).",
-    ...["", ", X"].flatMap((x) =>
-      [["T", ""], ["Q", ", fits(T, Q)"]].flatMap(([q, fit]) => {
-        const body = `holds(${w(`say(W, P, R, u, E, T${x})`)})${fit}`;
-        const head = w(`neg(say(W, P, R, a, E, ${q}${x}))`);
-        return [`holds(${head}) :- ${body}.`, `fired(bans, ${head}) :- ${body}.`, `used(bans, ${head}, ${w(`say(W, P, R, u, E, T${x})`)}) :- ${body}.`];
-      }),
-    ),
-  ];
-}
 
 /** R4a-13: say rows 6 to 8 inside a holder's view, written only when a reading holds a say word in a view. */
 const VIEW_SAY = sayRules(viewWrap("V")).filter((l) => !l.startsWith("%"));
@@ -110,6 +80,7 @@ const GENERIC = [
       return [`holds(${head}) :- ${body}.`, `fired(against, ${head}) :- ${body}.`, `used(against, ${head}, T) :- ${body}.`, `used(against, ${head}, say(W, P, R, u, E, ${q}${x})) :- ${body}.`];
     }),
   ),
+  ...SAY_RANK,
 ];
 
 /**

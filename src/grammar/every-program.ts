@@ -163,5 +163,105 @@ export const grammar = {
       rule: { head: "holds(against(T, say(W, P, R, u, E, X)))", body: ["holds(T)", "holds(say(W, P, R, u, E, Q, X))", "fits(Q, T)"], kind: "holds", trace: "against" },
       cite: { anchor: "solver.md#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
     },
+    {
+      id: "say.at",
+      rule: { head: "sayAt(I, W, k(P, R), A, E, T)", body: ["fired(I, say(W, P, R, A, E, T))", "on(I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.at.to",
+      rule: { head: "sayAt(I, W, k(P, R, X), A, E, T)", body: ["fired(I, say(W, P, R, A, E, T, X))", "on(I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.stops",
+      rule: { head: "stops(J, W, k(P, R), A, E, T)", body: ["fired(J, nolonger(say(W, P, R, A, E, T)))", "on(J)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.stops.to",
+      rule: { head: "stops(J, W, k(P, R, X), A, E, T)", body: ["fired(J, nolonger(say(W, P, R, A, E, T, X)))", "on(J)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.withdrawn.ban",
+      rule: { head: "withdrawn(I, J)", body: ["sayAt(I, W, K, u, E, T)", "sayAt(J, W, K, B, E, T)", "later(J, I)", "B != u", "B != e"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.withdrawn.grant",
+      rule: { head: "withdrawn(I, J)", body: ["sayAt(I, W, K, A, E, T)", "sayAt(J, W, K, u, E, T)", "later(J, I)", "A != u", "A != e"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.withdrawn.nolonger",
+      rule: { head: "withdrawn(I, J)", body: ["sayAt(I, W, K, A, E, T)", "stops(J, W, K, A, E, T)", "later(J, I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.lifted",
+      rule: { head: "lifted(I)", body: ["withdrawn(I, J)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.live",
+      rule: { head: "live(I, W, A, E)", body: ["sayAt(I, W, K, A, E, T)", "ask(T)", "not lifted(I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.stated.l",
+      rule: { head: "stated(I)", body: ["live(I, W, A, l)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.stated.m",
+      rule: { head: "stated(I)", body: ["live(I, W, A, m)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.anyStated",
+      rule: { head: "anyStated", body: ["stated(I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.cand.stated",
+      rule: { head: "cand(I, W, A)", body: ["live(I, W, A, E)", "stated(I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.cand.tacit",
+      rule: { head: "cand(I, W, A)", body: ["live(I, W, A, r)", "not anyStated"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.beats.ban",
+      rule: { head: "beats(J, I, ban)", body: ["cand(J, V, u)", "cand(I, W, A)", "A != u", "A != o"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.beats.rule.ban",
+      rule: { head: "beats(J, I, rules)", body: ["cand(J, rules, u)", "cand(I, W, o)", "W != rules"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.beats.rule.require",
+      rule: { head: "beats(J, I, rules)", body: ["cand(J, rules, o)", "cand(I, W, u)", "W != rules"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.beats.ban.require",
+      rule: { head: "beats(J, I, ban)", body: ["cand(J, V, u)", "cand(I, W, o)", "V != rules", "W != rules"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.beaten",
+      rule: { head: "beaten(I)", body: ["beats(J, I, X)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
+    {
+      id: "say.holds",
+      rule: { head: "sayHolds(I)", body: ["cand(I, W, A)", "not beaten(I)"], kind: "marker" },
+      cite: { anchor: "solver.md#holders-and-say-words" },
+    },
   ],
 } satisfies GrammarFile;
