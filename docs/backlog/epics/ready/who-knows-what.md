@@ -1,6 +1,6 @@
 # Who knows what: per-party knowledge views over the log
 
-**Status:** READY, 2026-12-02. Decided 2026-12-02 (user, recommendations applied): (1) the view gives `told` access from narration for the closed list of shapes the build's research finds, each with the channel its row names, counted only when the telling's reading is plain; (2) a said entry is a claim, never a belief; (3) a match bound through a pronoun into a turn outside the view is kept and marked `unseen`. When carried out, the rules live in a *Knowledge views* section of `docs/meta/interpreter.md` and this proposal is deleted.
+**Status:** READY, 2026-12-02. Decided 2026-12-02 (user, recommendations applied): (1) the view gives `told` access from narration for the closed list of shapes the build's research finds, each with the channel its row names, counted only when the telling's reading is plain; (2) a said entry is a claim, never a belief; (3) a match bound through a pronoun into a turn outside the view is kept and marked `unseen`. When carried out, the rules live in a *Knowledge views* section of `docs/meta/interpreter.md` and this proposal is deleted. Plan `who-knows-what.md` landed 2026-12-07 (three phases; `src/interpret/view.ts`, `view-told.ts`, `view-spell.ts`, the reading CLI's `view` and `ask --as`; [interpreter.md](../../../meta/interpreter.md#knowledge-views) owns the result). Nothing of it is left unplanned; it is deleted once its story is done.
 
 **Priority:** 4
 

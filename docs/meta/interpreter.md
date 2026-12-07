@@ -748,7 +748,7 @@ The wizard's engine is a host: `createGameHost` in `src/game/host.ts`. A call se
 
 A **knowledge view** is what one party of a conversation has access to in the log, and the evidence that party would mark for each claim (`src/interpret/view.ts`). It changes no reading and no verdict. It only selects turns from the whole log and adds evidence to them.
 
-**Parties.** A party (`Party`) is a log speaker key, such as `alazun`. A call's party reaches a speaker key through `ViewOptions.calledAs(term)`, which a host fills. The term it gets has already gone through `throughAntecedent`. When `calledAs` is set, its answer is final, and `undefined` means the call reaches no one. When it is unset, `nameKey(term)` maps a `thing` to the name word its root spells (`yalazun` reads with root `alazu`, so it maps to `alazun`), and any other term to no one. `calledAs` sits on the view's options, not on `Host`: the loop never calls the view. A group call (`yazozonx`) reaches the named party only.
+**Parties.** A party (`Party`) is a log speaker key, such as `alazun`. A call's party reaches a speaker key through `ViewOptions.calledAs(term)`, which a host fills. The term it gets has already gone through `throughAntecedent`. When `calledAs` is set, its answer is final, and `undefined` means the call reaches no one. When it is unset, `nameKey(term)` maps a `thing` to the name word its root spells (`yalazun` reads with root `alazu`, so it maps to `alazun`), and any other term to no one. `calledAs` sits on the view's options, not on `Host`: the loop never calls the view. A group call (`yazozonx`) reaches the named party only. Its associates have access only when the host lists them as witnesses.
 
 **Access.** `view(log, party, options): View` gives one `ViewEntry` per turn the party has, in log order, as `{ turn, access, from, reading? }`. `turn` is the turn's index in `Log.entries`, so turn persons and `listener(N)` ids stay as the whole log gives them. `from` is the turn's speaker. `reading` is set only for an access that reaches one reading of a turn rather than all of it. A turn with more than one access keeps the strongest, in the table's order.
 
@@ -789,7 +789,7 @@ Worked case (`view.test.ts`): Azozon says `yalazun. zanal el bubogal.`, then `ya
 ### Narrated shapes
 <a id="narrated-shapes"></a>
 
-`told` access comes from the text only for this closed list of shapes. Each row was probed with the reader and checked against the wizard's action descriptions (`src/interpret/fixtures/actions-wizard.txt`). The view reads its verbs and receiving roles from `ViewOptions.actions`, never from a list of roots (`src/interpret/view-told.ts`). The roots today are `ezuy` (tell) and `ayeb` (see).
+`told` access comes from the text only for this closed list of shapes. Each row was probed with the reader and checked against the wizard's action descriptions (`src/interpret/fixtures/actions-wizard.txt`). The view reads its verbs and receiving roles from `ViewOptions.actions`, never from a list of roots (`src/interpret/view-told.ts`). The roots today are `ezuy` (tell) and `ayeb` (see). Why a closed list: stories are mostly narrated, so without access from the text a view helps only dialogue logs, and a list with a grammar section behind each row keeps the view from guessing. Rejected: the telling verb alone, and no access from the text at all.
 
 - **A telling verb** is any record whose *gives* has the record's own verb as its act, with the result's `z` in an act role other than the doer and the result's `d` the doer (`tell.gives`: talking to E makes E hear A). That role is the receiver.
 - **A seeing verb** is the record labelled `see`, its seer the call's A role. No record yet says that a verb perceives, so this one shape reads the label. A `see.gives` would let the view read the rule.
@@ -832,6 +832,8 @@ It declines, checking in this order:
 | `holder` | an `evidenceOf` entry has `whose: "holder"` or `seam` (a holder seam with no channel under it), for `said` too |
 | `source` | the source key does not read as a name word in `bl<key>` (`narrator`), so there is no `bl-` word to spell |
 | `gap` | the realizer files a gap (`kind`, `key`, `detail`) |
+
+An entry from a narrated telling or seeing carries the content reading, which is nested. So every match a `told` entry, the teller's `said` or the seer's `saw` gives declines as `nested`. A REPORTED source's `said` entry is on the turn's top reading, so it spells: in Azozon's view, `zalazun thebam blazozon vudurul.` spells as itself. A host's `saw` witness has the whole turn, as in the table above.
 
 A claim with an `el` phrase does not spell today: `zanal thebam blazozon el bubogal.` parses the `el` phrase under `bl-Azozon` (`noSpell`), and with a hand number between them the realizer files `noRule slot:newMember`. So *The book is in the box* in Alazun's view declines with a gap.
 
