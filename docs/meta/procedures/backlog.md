@@ -100,7 +100,7 @@ A story is **ready** when all of these hold ([Definition of Ready](planning.md#d
 - in an epic: the epic is in `docs/backlog/epics/ready/` with a **Priority:** line, and every epic on its **Depends on:** line has landed;
 - a lone story: its body has a **Design authority:** line and no open decision.
 
-A story with a cloud record is not ready for `next` either, since it is already running in a [cloud session](queues.md#a-story-in-the-cloud). `next` passes it over with the block `in cloud`, and `--explain` prints that block beside its id.
+A story with a cloud record is not ready for `next` either, since it is already running in a [cloud session](queues.md#a-story-in-the-cloud) or waits for one: a [held launch](queues.md#a-held-launch) writes a cloud record too, before it fires. `next` passes either over with the block `in cloud`, and `--explain` prints that block beside its id.
 
 `npm run backlog -- next` names the story the runner takes next:
 
