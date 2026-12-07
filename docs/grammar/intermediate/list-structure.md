@@ -305,7 +305,7 @@ Inside such a list, a plain `/ɡ/` after an item's hosted `/b/` is the next item
 Take `wubam` and `gal` away, and the row is not a list. The `/ɡ/` after a noun join is SHARED, and the plain `/ɡ/` after its `/b/` describes that `/b/` ([complex chaining](longer-chains.md#complex-chaining)): `zazozon zalazun zal gewem blagayul guzemel.` is *both are like the sleepy guard*.
 
 ### Fence nesting {#fence-nesting}
-<!-- Agent summary: fence = a list together with the join word that closes it. One list inside another: inner items, their join, the outer item, the outer join. Each join sits after only the stretch it closes, so the order of the joins shows the grouping: `zedudal zogudal zel zowulal zal` = (tea or coffee) and water; `zedudal zogudal zal zowulal zel` = (tea and coffee) or water. A flat list = a single join after all its members (`zedudal zogudal zowulal zel`). Adjectives nest the same way (`gerulol gamezem gul gelazem gal` = big, and neither red nor small). Clause joins group by position instead. -->
+<!-- Agent summary: fence = a list together with the join word that closes it. One list inside another: inner items, their join, the outer item, the outer join. Each join sits after only the stretch it closes, so the order of the joins shows the grouping: `zedudal zogudal zel zowulal zal` = (tea or coffee) and water; `zedudal zogudal zal zowulal zel` = (tea and coffee) or water. A flat list = a single join after all its members (`zedudal zogudal zowulal zel`). Adjectives nest the same way (`gerulol gamezem gul gelazem gal` = big, and neither red nor small). Clause joins group the same way (a different join word closes everything before it); only the join word's place differs: between clauses, not after them. -->
 
 When one list sits inside another (*(tea or coffee) and water*), write the inner items, then their join, then the outer item, then the outer join. A list together with the join word that closes it is called a **fence**. Each join sits after only the stretch it closes, so the order of the joins shows which items group together. These two phrases have the same three drinks, with the two joins swapped:
 
@@ -333,7 +333,7 @@ A flat list still uses a single join after all its members. The table sets one b
 
 Adjectives nest the same way. In the last row, `gul` closes *red* and *small* as a denied pair, and `gal` then joins that pair with *big*.
 
-Clause joins sit between their clauses, so they group by position instead: a different join word closes everything before it as one group ([clause joins](/joins#clause-joins)).
+Clause joins group the same way, from the left: a different join word closes everything before it as one group. What differs is where the join word sits: between its clauses, not after them ([clause joins](/joins#clause-joins)).
 
 ### Practice {#intermediate-practice}
 
