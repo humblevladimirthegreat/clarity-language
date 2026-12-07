@@ -1303,7 +1303,7 @@
     "reads": []
   },
   "src/game/compose.test.ts": {
-    "hash": "483090ada533",
+    "hash": "14c984a1ab63",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -1666,7 +1666,7 @@
     "reads": []
   },
   "src/interpret/in-force.test.ts": {
-    "hash": "f2b2d1afc92e",
+    "hash": "9803091eef23",
     "reads": []
   },
   "src/interpret/inspect-notes.test.ts": {
@@ -1731,7 +1731,7 @@
     "reads": []
   },
   "src/interpret/reply.test.ts": {
-    "hash": "f4e550d0513a",
+    "hash": "95097b2f3a86",
     "reads": []
   },
   "src/interpret/run.test.ts": {
@@ -1783,7 +1783,7 @@
     "reads": []
   },
   "src/interpret/standing-orders.test.ts": {
-    "hash": "02447ff254f3",
+    "hash": "295ac41f9f3b",
     "reads": []
   },
   "src/interpret/standing.test.ts": {
