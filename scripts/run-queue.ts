@@ -55,6 +55,7 @@
 // Reload: `reload` in the settings file ends the child where `plans` 0 would, or between stories, with no
 // stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the plans merged so
 // far, for `--status`; the plans left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's stop.
+// A story's `"reload": true`, or a merge that changes a file in the runner's import closure, ends the child between stories the same way.
 import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
@@ -124,6 +125,7 @@ import { runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseOntoMain, runPhases, merge, skipGonePhase } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, parseArgs, logStamp } from "./lib/run-queue-args.ts";
+import { runnerCode } from "./lib/run-queue-reload.ts";
 
 // ── Dependencies ──
 
@@ -160,6 +162,8 @@ export type Deps = {
   planCheck(cwd: string, id: string): PlanCheck;
   /** The subagents an agent's session started since `since` (a planner's research units), for the log. */
   subagents(cwd: string, session: string, since: Date): SubagentSpan[];
+  /** The runner's own code, as paths relative to `root` (`runnerCode` of run-queue-reload.ts), read once at launch. */
+  runnerCode(): string[];
 };
 
 class Stop extends Error {}
@@ -207,6 +211,10 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   open: { story: StoryRun; cwd: string; step: string; since: Date; before: Reading | null } | null = null;
+  /** The runner's code as it stood at launch: a merge that changes one of these files reloads the runner. */
+  readonly runnerFiles: ReadonlySet<string>;
+  /** The merged story that asks for a reload before the next story, and why; null when none does. */
+  reloadAfter: { id: string; reason: string } | null = null;
 
   /**
    * The settings come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
@@ -219,6 +227,7 @@ export class QueueRun {
     this.resume = options.resume;
     this.merged = options.merged ?? 0;
     this.defaultCeiling = options.defaultCeiling ?? DEFAULT_CEILING_MAX;
+    this.runnerFiles = new Set(base.runnerCode());
     this.refreshLimits();
   }
 
@@ -323,8 +332,10 @@ export class QueueRun {
         return 0;
       }
       // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
-      if (reload && !story.stop) {
-        this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id}`);
+      // A merged story's flag, or a merge that changed the runner's code, reloads here too, so the next story runs on it.
+      if ((reload || this.reloadAfter) && !story.stop) {
+        if (this.reloadAfter) this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}`);
+        if (reload) this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id}`);
         return RELOAD_EXIT;
       }
       let resumed = false;
@@ -761,6 +772,7 @@ async function main(): Promise<void> {
     writeLimits: (text) => writeAtomic(settingsFile, text),
     merged: held.merged,
     story: held.story,
+    runnerCode: () => runnerCode(REPO_ROOT),
   };
   let code = 1;
   try {

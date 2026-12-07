@@ -143,6 +143,15 @@ describe("backlog: story files", () => {
     assert.doesNotMatch(readFileSync(storyFile(b.root, "b"), "utf8"), /kind|audit|opportunity/);
   });
 
+  it("writes a reload flag back in place, after defer_until", () => {
+    const b = checkout([story("a", { reload: true, kind: "move" })]);
+    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    assert.match(text, /"defer_until": null,\n {2}"reload": true,\n {2}"kind": "move"\n/);
+    const a = readStory(b.root, "a");
+    assert.equal(a.reload, true);
+    assert.equal(storyText(a), text);
+  });
+
   it("rejects a bad kind, audit or opportunity", () => {
     const b = checkout([]);
     mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
@@ -151,6 +160,7 @@ describe("backlog: story files", () => {
       ['"kind": 3', /`kind` must be a kind's name/],
       ['"audit": "later"', /`audit` must be one of auto, review/],
       ['"opportunity": "Not A Key"', /`opportunity` must be a ledger cause key/],
+      ['"reload": "yes"', /`reload` must be true or false/],
     ];
     for (const [field, re] of bad) {
       writeFileSync(storyFile(b.root, "x"), `---\n{ "status": "todo", "epic": null, "priority": 1, ${field} }\n---\n`);

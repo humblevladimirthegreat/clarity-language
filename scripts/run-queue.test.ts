@@ -2,14 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, next, readStory, readStoryState, writeStory, writeStoryState, type Story, type StoryState } from "./lib/backlog.ts";
+import { loadBacklog, next, readStory, writeStory, writeStoryState, type Story } from "./lib/backlog.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
-import type { PlanCheck } from "./lib/plan-check.ts";
-import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading, type SubagentSpan } from "./lib/run-queue-procs.ts";
+import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
   backlogSpentLine,
@@ -27,44 +26,11 @@ import {
   writeCarryover,
 } from "./lib/run-queue-state.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
-import { formatSettings, NO_STANDING, parseSettings, settingsPath, type QueueSettings, type RunLimits, type StandingKeys } from "./lib/run-queue-settings.ts";
+import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
-import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines, type Deps } from "./run-queue.ts";
+import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
-
-function planWith(phases: number, prefix = "P"): string {
-  const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
-  const units = Array.from({ length: phases }, (_, i) => `**U${i + 1}a one.** proposal-worker, opus, high.\n\n**U${i + 1}b two.** proposal-worker, opus, high.`);
-  return `# Plan\n\n**Status:** READY\n\n## Implementation plan\n\n### Phases\n\n${bullets.join("\n")}\n\n### Units\n\n${units.join("\n\n")}\n`;
-}
-
-/** The standing settings a test world's settings file holds. */
-function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
-  return {
-    planner: { model: "opus", effort: "high" },
-    checker: { model: "opus", effort: "high" },
-    phasePrice: 1,
-    ...extra,
-  };
-}
-
-/** A todo story in its own epic `<id>-epic.md`, priority 1, unless `front` says otherwise. */
-function storyOf(id: string, front: Partial<Story> = {}): Story {
-  return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n`, ...front };
-}
-
-/** A temp checkout holding the given stories. */
-function backlogRoot(stories: Story[]): string {
-  const root = mkdtempSync(join(tmpdir(), "run-queue-"));
-  for (const s of stories) writeStory(root, s);
-  return root;
-}
-
-/** Writes epic `name` in `dir`, with a **Priority:** line when `priority` is a number. */
-function writeEpic(root: string, name: string, priority: number | null, dir = EPICS_READY_DIR): void {
-  mkdirSync(join(root, dir), { recursive: true });
-  writeFileSync(join(root, dir, name), `# Epic\n\n**Status:** READY\n${priority === null ? "" : `**Priority:** ${priority}\n`}\n## Open decisions\n\nnone\n`);
-}
+import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
 describe("run-queue state", () => {
   it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
@@ -194,159 +160,6 @@ describe("run-queue arguments", () => {
     assert.throws(() => parseArgs(["--planner", "fable"]), /--planner needs MODEL\/EFFORT/);
   });
 });
-
-type World = {
-  deps: Deps;
-  root: string;
-  usage: number[];
-  phases: string[];
-  agents: AgentLaunch[];
-  commits: string[];
-  /** Every git call in the main checkout, as its arguments. */
-  mainGit: string[][];
-  stopAfterPhase: number | null;
-  outcomes: string[];
-  /** Appended to each phase report the fake conductor writes, as its `## Open decisions` section. */
-  reportBody: string;
-  /** The logged processes run: `cwd log command args…`. */
-  detached: string[];
-  pauses: number[];
-  /** The retro's exit code. */
-  retroExit: number;
-  /** Answers a git call before the default success, or null to fall through. */
-  gitHook: ((cwd: string, args: string[]) => Git | null) | null;
-  /** The settings file's text; null when there is none. */
-  limits: string | null;
-  /** Called after each phase with the count run so far, as the user editing the settings file mid-run. */
-  afterPhase: ((count: number) => void) | null;
-  /** The story ids the run reported after each merge. */
-  merges: string[];
-  /** Each story the run said it works on, and null each time it was done with one. */
-  storyMarks: (string | null)[];
-  /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
-  checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
-  /** How often the plan check ran. */
-  checks: number;
-  lines: string[];
-  /** Story `id`'s file and its state file, as one object. */
-  story(id: string): Story & StoryState;
-  /** Every story, by id, as `story` reads it. */
-  stories(): (Story & StoryState)[];
-};
-
-/** A settings file's text: the world's standing settings (`settingsOf(standing)`), and the limits given, unset limits as null. */
-function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): string {
-  return formatSettings({ ...settingsOf(), ...standing, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...limits });
-}
-
-type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<StandingKeys> };
-
-/**
- * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
- * i + 1); worktrees under it, agents that write plans, phases that write reports.
- */
-function world(ids: string[], opts: WorldOptions = {}): World {
-  const root = backlogRoot(ids.map((id) => storyOf(id)));
-  ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
-  const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
-  const w: World = {
-    root,
-    usage: [],
-    phases: [],
-    agents: [],
-    commits: [],
-    mainGit: [],
-    stopAfterPhase: null,
-    outcomes: [],
-    reportBody: "",
-    detached: [],
-    pauses: [],
-    retroExit: 0,
-    gitHook: null,
-    limits: limitsOf({ ceiling: 98 }, opts.settings),
-    afterPhase: null,
-    merges: [],
-    storyMarks: [],
-    checkHook: null,
-    checks: 0,
-    lines: [],
-    story: read,
-    stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
-    deps: undefined as unknown as Deps,
-  };
-  let stop = false;
-  const worktree = (id: string) => join(root, "wt", id);
-  const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
-  w.deps = {
-    root,
-    unitCap: opts.unitCap ?? 4,
-    planCheck: () => ({ issues: [], notes: [], ...w.checkHook?.(w.checks++) }),
-    subagents: (): SubagentSpan[] => [],
-    now: () => new Date("2026-12-05T00:00:00Z"),
-    log: (line) => w.lines.push(line),
-    usage: (): Reading => ({ used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 }),
-    worktree,
-    makeWorktree: (id) => {
-      mkdirSync(worktree(id), { recursive: true });
-      return { ok: true, out: "" };
-    },
-    agent: async (launch): Promise<AgentRun> => {
-      w.agents.push(launch);
-      let result: unknown = null;
-      if (launch.role === "planner") {
-        mkdirSync(dirname(plan(launch.cwd, launch.id)), { recursive: true });
-        const n = launch.prompt.includes("Trim your plan") ? 1 : (opts.planPhases ?? 2);
-        writeFileSync(plan(launch.cwd, launch.id), planWith(n));
-        // Only the first story hands back a carryover story, so a test backlog ends.
-        const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
-        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}) };
-      }
-      // A resumed launch keeps its session's id, as runAgent does.
-      return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
-    },
-    phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
-      w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
-      const outcome = w.outcomes.shift() ?? "DONE";
-      const names = planPhases(readFileSync(plan(cwd, id), "utf8")).map((p) => p.name);
-      // Like a conductor's consolidation: the last phase deletes the plan, any other drops its own bullet.
-      if (outcome === "DONE" && phase === names[names.length - 1]) rmSync(plan(cwd, id));
-      else if (outcome === "DONE") writeFileSync(plan(cwd, id), readFileSync(plan(cwd, id), "utf8").replace(new RegExp(`^- \\*\\*${phase},.*\\n`, "m"), ""));
-      const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
-      mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
-      writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n${w.reportBody}`);
-      if (w.stopAfterPhase !== null && w.phases.length >= w.stopAfterPhase) stop = true;
-      w.afterPhase?.(w.phases.length);
-      return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
-    },
-    git: (cwd, ...args) => {
-      const hooked = w.gitHook?.(cwd, args);
-      if (hooked) return hooked;
-      if (cwd === root) w.mainGit.push(args);
-      if (args[0] === "commit") w.commits.push(args[2]!);
-      if (args[0] === "merge") w.commits.push(args.join(" "));
-      return { ok: true, out: "" };
-    },
-    npm: async () => true,
-    runLogged: async (cwd, log, command, args) => {
-      w.detached.push([cwd, log, command, ...args].join(" "));
-      return 0;
-    },
-    pause: (ms) => w.pauses.push(ms),
-    stopRequested: () => stop,
-    limits: () => w.limits,
-    writeLimits: (text) => {
-      w.limits = text;
-    },
-    merged: (id) => w.merges.push(id),
-    story: (id) => w.storyMarks.push(id),
-  };
-  return w;
-}
-
-/** Adds lone story `id` to the world's backlog, with a Design authority line. */
-function addLone(w: World, id: string, priority: number | null): void {
-  writeStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n` }));
-}
 
 describe("run-queue loop", () => {
   it("plans, checks the plan budget, runs each phase and merges, then starts the retro", async () => {
@@ -726,6 +539,44 @@ describe("run-queue loop", () => {
     writeStoryState(s.root, "alpha", { stop: { reason: "window", at: "2026-12-05T00:00:00Z" } });
     s.limits = limitsOf({ ceiling: 98, reload: true });
     assert.equal(await new QueueRun(s.deps, { resume: false }).run(), 3);
+  });
+
+  it("a story's reload flag reloads after its merge, before the next story", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    writeStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(!w.phases.some((p) => p.startsWith("beta")));
+    assert.ok(w.lines.includes("run-queue: reload after alpha: story flag"));
+  });
+
+  it("a merge that changes the runner's code reloads, and one that changes only docs goes on", async () => {
+    const hook = (files: string) => (_cwd: string, args: string[]) =>
+      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" ? { ok: true, out: files } : null;
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    w.gitHook = hook("scripts/lib/runner-lock.ts\ndocs/meta/procedures/queues.md\n");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(w.lines.includes("run-queue: reload after alpha: the merge changed scripts/lib/runner-lock.ts"));
+    const d = world(["alpha", "beta"]);
+    d.usage = [10];
+    d.gitHook = hook("docs/meta/procedures/queues.md\n");
+    assert.equal(await new QueueRun(d.deps, { resume: false }).run(), 0);
+    assert.deepEqual(d.merges, ["alpha", "beta"]);
+    assert.ok(!d.lines.some((l) => l.includes("reload after")));
+  });
+
+  it("plans 1 ends the run after a flagged story's merge with no reload", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    writeStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
+    w.afterPhase = () => (w.limits = limitsOf({ ceiling: 98, plans: 1 }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
+    assert.ok(!w.lines.some((l) => l.includes("reload after")));
   });
 
   it("each merge counts down the file's plans, keeping the user's other limits, so a reload carries the count", async () => {
