@@ -98,7 +98,7 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 **Compare with:** ordinary `gehohel` is *chair* / *position* as a property, not *sitting*: the root's everyday sense is a chair, not an event, so it has no [in-progress](/predication#in-progress) reading. For *sitting*, use the role word `gwuzehohel`. [Restrictors](/restrictors) say when a *claim* counts (*never*, *only when it rains*), not which noun. Two hosted `/ɡ/` + `/b/` pairs on the *same* first noun still need another sentence ([complex chaining](/longer-chains#complex-chaining)).
 
 ### Stacked owners (*Azozon's dog's bone*) {#stacked-owners}
-<!-- Agent summary: Stacked possessives → one `om`, every owner in its `/b/`, closed by the route join `baol`. Nearest owner first: the first `/b/` uses the host, each later `/b/` keeps the one before it (`zobol om bodozel bazozon baol` = Azozon's dog's bone). Set join in the same slot (`zobol om bodozel bazozon bal`) = both use the bone directly. -->
+<!-- Agent summary: Stacked possessives → one `om`, every owner in its `/b/`, closed by the route join `baol`. Nearest owner first: the first `/b/` uses the host, each later `/b/` keeps the one before it (`zobol om bodozel bazozon baol` = Azozon's dog's bone). Set join in the same slot (`bodozel bazozon bal`) = both use the bone directly. -->
 
 **Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`](/rank-joins#route-ao)
 
@@ -1273,7 +1273,7 @@ Directions from a body are a different recipe. *Ahead*, *back*, *left* and *righ
 ### Literal content (fence words / fence marks)
 <a id="literal-content"></a>
 <a id="escape"></a>
-<!-- Agent summary: a fence glyph (`[` `]` `(` `)` `<` `>` `{` `}` `=` `|` `#`) or a tone mark (`!` `?`) as content = that one token alone in an opaque span, whose inside is taken exactly as spelled: `d[ varuyol d<]> ]` cites the word and a literal `]`; `d[ d<|> ]` cites a single `|`. The wrapper is packaging, not cited words. Inside a span `#` is an editorial closer only right before `]` `)` `>` `|`, so a cite ending in a literal `#` = `d[ vezuyol d<#> ]`. A hyphen before a closer = ordinary content. An opaque span closes on the first `>`; a blob containing `>` → a cite, which closes on the first `]` (`d[code > 1]`). `|` = close-all. Ordinals = number words with `#`. -->
+<!-- Agent summary: a fence glyph (`[` `]` `(` `)` `<` `>` `{` `}` `=` `|` `#`) or a tone mark (`!` `?`) as content = that one token alone in an opaque span, whose inside is taken exactly as spelled; so a cite of a word then a literal `]` wraps the `]` alone in its own opaque span inside the cite, and so does a cite of a single `|`. The wrapper is packaging, not cited words. Inside a span `#` is an editorial closer only right before `]` `)` `>` `|`, so a cite ending in a literal `#` = `d[ vezuyol d<#> ]`. A hyphen before a closer = ordinary content. An opaque span closes on the first `>`; a blob containing `>` → a cite, which closes on the first `]`. `|` = close-all. Ordinals = number words with `#`. -->
 
 **Needs:** [Opaque and loan words](/spans#loans)
 

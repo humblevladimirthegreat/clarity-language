@@ -72,7 +72,7 @@ English *two meters taller* still ranks two people on one quality, and it also n
 
 ### Snapshot on a shared scale
 <a id="as-of-scale"></a>
-<!-- Agent summary: a comparison scored as of a dated now = *as-of* on `/w/` (`wenam`) immediately before the shared `/ɡ/` adjective, with the date on `/b/` between them: `zazozon zalazun zol wenam b_#22,7 gamahum.` The snapshot covers that adjective and does not retarget the verb: an event that also scores against that now still needs `/h/` *as-of* on the clause (`zazozon henam bl_#22,7 vehohel al bohahal.`). -->
+<!-- Agent summary: a comparison scored as of a dated now = *as-of* on `/w/` (`wenam`) immediately before the shared `/ɡ/` adjective, with the date on `/b/` between them: `zazozon zalazun zol wenam b_#22,7 gamahum.` The snapshot covers that adjective and does not retarget the verb: an event that also scores against that now still needs `/h/` *as-of* on the clause (`zazozon henam bl_#22,7 vehohel al bohahal`). -->
 
 **Needs:** [Comparatives](/comparatives#comparatives) · [*as-of*](/as-of#as-of)
 
@@ -102,7 +102,7 @@ The unit and its amount go in whatever slot the relation needs: after the scale 
 ### Denominator (portion “of what”)
 <a id="percent-denominators"></a>
 <a id="percent-of-what"></a>
-<!-- Agent summary: *N% of the Xs* = the group noun, then the percent right after it as an adjective, a number with `yo` (written `%`): `zogozelx g+25%`; the same in any role (`dowalx g+95%`, `beyelx g+5%`). Noun = the whole the share is taken from; `yo` = a portion of it; no `yo` = a count (`zogozelx g+25 vehohel.` = 25 cats sit). A count out of a group already named = resume the group with `-r` + the count (`zogozelx vehohel. zogozerx gragel veruvol.`). The percent word takes the number endings (`-m` = about). `25%` and `0.25` = the same magnitude, `yo` = the percent-scale reading; `yu` = also ÷100, framed as points. -->
+<!-- Agent summary: *N% of the Xs* = the group noun, then the percent right after it as an adjective, a number with `yo` (written `%`): `zogozelx g+25%`; the same in any role (`dowalx g+95%`, `beyelx g+5%`). Noun = the whole the share is taken from; `yo` = a portion of it; no `yo` = a count (`zogozelx g+25 vehohel` = 25 cats sit). A count out of a group already named = resume the group with `-r` + the count (`zogozelx vehohel. zogozerx gragel veruvol.`). The percent word takes the number endings (`-m` = about). `25%` and `0.25` = the same magnitude, `yo` = the percent-scale reading; `yu` = also ÷100, framed as points. -->
 
 **Needs:** [Percent](/measures-and-percent#percent-and-percentage-points) · [Associative `-x`](/plurality#associative) · [Resume](/pronouns#resume-r)
 
@@ -482,7 +482,7 @@ The next three sentences all end in `zuol gabobem`. Watch the bar, which says wh
 **Compare with:** any stance that sets a value can be the bar ([every bar](/stance-bars#which-bar)). *More expensive than I expected* is INTUITION, `thabem zol guderem`, and *too expensive* is a sake bar, `thudatham zol guderem`. Bare *good* and *bad* have no root ([wrong, ugly](say-reasons.md#wrong-ugly)).
 
 ### Just, only, also, especially {#focus-words}
-<!-- Agent summary: *just* / *only* / *especially* = a join with one item in front of it: `zazozon zal` = just Azozon (the item is the whole list); `zazozon zom` = especially / mainly Azozon; `zazozon zol` = only Azozon matters. *Also* / *too* = no word on the item: open the next sentence with the discourse hook `al`, which adds a separate point (`zazozon vowurol. al zalazun vowurol.`). *Just now* = `blruwul` on a channel (`zazozon thevum blruwul vowurol.`), *just about to* = `blrawul` (`theyom blrawul verulal.`); these are not joins. Near misses: *only when* = the restrictor `hal`; *only if* = `thebem`. -->
+<!-- Agent summary: *just* / *only* / *especially* = a join with one item in front of it: `zazozon zal` = just Azozon (the item is the whole list); `zazozon zom` = especially / mainly Azozon; `zazozon zol` = only Azozon matters. *Also* / *too* = no word on the item: open the next sentence with the discourse hook `al`, which adds a separate point (`zazozon vowurol. al zalazun vowurol.`). *Just now* = `blruwul` on a channel, *just about to* = `blrawul` on a channel; these are not joins. Near misses: *only when* = the restrictor `hal`; *only if* = `thebem`. -->
 
 **Needs:** [One item or none](/joins#standalone-phrase) · [Join vowels and endings](/joins#join-type-vowel-series) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Dated channel](/dated-channel#now) · [Just and soon](/special-values#just-short)
 
@@ -587,7 +587,7 @@ Some derived units have an optional root of their own, which goes in a measure p
 
 ### *Until tomorrow*, *by tomorrow* {#hinge-from-now}
 <a id="until-tomorrow"></a>
-<!-- Agent summary: *until* / *by* / *before* / *after* a time counted from today, in a command or a plan = the time hinge with a signed measure in its `/b/`, which runs from now: `yol vuhamum zawan harum blazurom grabal.` = keep the secret until tomorrow. Hinges: `harum` until / till, `huvahum` by, `habam` before, `halam` after. A negative count runs back from now. The hinge's clause must be a command, a request, a prohibition or a plan, or carry a channel of its own (`zazozon thebam vowurol harum blazurom grabal.`). -->
+<!-- Agent summary: *until* / *by* / *before* / *after* a time counted from today, in a command or a plan = the time hinge with a signed measure in its `/b/`, which runs from now: `yol vuhamum zawan harum blazurom grabal.` = keep the secret until tomorrow. Hinges: `harum` until / till, `huvahum` by, `habam` before, `halam` after. A negative count runs back from now. The hinge's clause must be a command, a request, a prohibition or a plan, or carry a channel of its own (`zazozon thebam vowurol harum blazurom grabal`). -->
 
 **Needs:** [Time hinges](/dependents#dependent-clauses) · [Signed count from now](/dated-channel#counting-from-now) · [Dated channel](/dated-channel#counting-from-now)
 
@@ -605,7 +605,7 @@ The hinge's clause must already be a command, a request, a prohibition or a plan
 
 ### The two jobs of a date
 <a id="as-of-vs-clock"></a>
-<!-- Agent summary: an English date either says when the event happened or sets the “now” that a leftover, a climate, a plan or a forecast is scored against. Event-when = bare `h_#…` / `h_…`. Scoring “now” = *as-of* (`henam` / `hunom` plus `/b/`) with the date on that hinge (`henam bl_#22,7`); do not also write a spare `h_#22,7` for the same snapshot. A clock time, *before* or *after* may sit beside *as-of*: the two say different things (`zazozon henam bl_#22,7 habam bludurul vehohel al bohahal.`). -->
+<!-- Agent summary: an English date either says when the event happened or sets the “now” that a leftover, a climate, a plan or a forecast is scored against. Event-when = bare `h_#…` / `h_…`. Scoring “now” = *as-of* (`henam` / `hunom` plus `/b/`) with the date on that hinge (`henam bl_#22,7`); do not also write a spare `h_#22,7` for the same snapshot. A clock time, *before* or *after* may sit beside *as-of*: the two say different things (`zazozon henam bl_#22,7 habam bludurul vehohel al bohahal`). -->
 
 **Needs:** [Time](/digit-strings#time) · [*as-of*](/as-of#as-of)
 
