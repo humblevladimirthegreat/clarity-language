@@ -1,6 +1,7 @@
 # Follow-ups
 
 **Status:** READY, 2026-12-05.
+**Priority:** 1.5
 **Standing:** stories 5, auto 3, review 4, back-off 7
 **Source:** `docs/backlog/follow-ups.md`
 **Related:** [backlog.md](../../../meta/procedures/backlog.md), [conducting.md](../../../meta/procedures/conducting.md), [code layout](../../../meta/code-layout.md), [ideas.md](../../../meta/procedures/ideas.md)
