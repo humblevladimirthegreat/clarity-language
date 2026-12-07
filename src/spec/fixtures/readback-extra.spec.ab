@@ -1,0 +1,17 @@
+# Read-back summary fixture (src/spec/readback.test.ts): every claim of readback-spec.spec.ab, and one it does not make.
+
+@ s1
+zahelan vowurol hwovul.
+= Policy forbids Ahelan to walk.
+
+@ s2
+zanaxohahan begayaxeyel dunom voboham thohem blarl zegayaxeyel dageram vuravam.
+= If a member extends a loan, the library sends them a reminder.
+
+@ s3
+zalazun veruvol.
+= Alazun runs.
+
+@ s4
+zahelan vozuyel.
+= Ahelan sings.

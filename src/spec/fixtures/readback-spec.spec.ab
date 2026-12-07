@@ -1,0 +1,15 @@
+# Spec fixture for the read-back (src/spec/readback.test.ts): a ban, a rule with a condition, and a plain fact. The
+# summaries beside it are an implementer's read-back of it: faithful, one that drops the condition, one that turns the
+# ban into a permission, and one with an extra claim. Format: "@ <id>", one Ageben sentence, "= <English>".
+
+@ b1
+zahelan vowurol hwovul.
+= Policy forbids Ahelan to walk.
+
+@ c1
+zanaxohahan begayaxeyel dunom voboham thohem blarl zegayaxeyel dageram vuravam.
+= If a member extends a loan, the library sends them a reminder.
+
+@ f1
+zalazun veruvol.
+= Alazun runs.
