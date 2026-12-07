@@ -1,10 +1,14 @@
 # Scope traits: one vocabulary for reach, order, layer and carry
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open questions 1, 2, 4 and 5) and the audit `grammar-simplification/traits-scope.md`, with `clause-words.md` S9, `knowing-residue-intention.md` S4 and S9, `reference.md` S6, `speech-questions-spans.md` S6.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open questions 1, 2, 4 and 5) and the audit `grammar-simplification/traits-scope.md`, with `clause-words.md` S9, `knowing-residue-intention.md` S4 and S9, `reference.md` S6, `speech-questions-spans.md` S6. Decided 2026-12-07 (user, recommendations applied): (1) layer names *act / remark / ground / claim*, with the role pointers' skip lists stated positively on their own page; (2) generated badge lines plus the glossary, trialed on two or three pages before the rollout; (3) a channel commutes with a sake on the clause, after checking the sake pages for a stated order; (4) FORMER gains the text-order form `helam hual …` beside the fixed `hual … helam`; (5) D-44 is amended to add "and which of two scope-taking words covers the other"; (6) `traits` on family and member rows, checked against today's fields, derived from in `trait-tables.md`.
+
+**Priority:** 0
 
 **Related:** [word-reach](../../../grammar/intermediate/word-reach.md) ([reach sizes](../../../grammar/intermediate/word-reach.md#reach-sizes), [earlier covers later](../../../grammar/intermediate/word-reach.md#earlier-covers-later), [boxes](../../../grammar/intermediate/word-reach.md#boxes), [whose it is](../../../grammar/intermediate/word-reach.md#whose-it-is), [past the period](../../../grammar/intermediate/word-reach.md#past-the-period)), its [cheat sheet](../../../grammar/cheat-sheets/word-reach.md), [clause § which covers which](../../../grammar/beginner/clause.md), [contrary-to](../../../grammar/intermediate/contrary-to.md), [sakes](../../../grammar/beginner/sakes.md), [residue-and-former](../../../grammar/intermediate/residue-and-former.md), [evidentiality](../../../grammar/intermediate/evidentiality.md); [design-decisions](../../../meta/design-decisions.md) (D-44); [interpreter.md](../../../meta/interpreter.md) (frame families, family profiles, boundaries, discourse slots); [grammar-tables.md](../../../meta/grammar-tables.md); code [scope-profiles.ts](../../../../src/parse/scope-profiles.ts), [boundaries.ts](../../../../src/parse/boundaries.ts), [discourse-slots.ts](../../../../src/parse/discourse-slots.ts), [types.ts](../../../../src/grammar/types.ts), [render.ts](../../../../src/grammar/render.ts).
 
-**Depends on:** nothing unlanded. **Order:** wave 1 of the grammar-simplification epics, beside `ending-grades.md` and `vowel-series.md`. Its last story, `scope-traits-badges`, writes into every page with a scope-taking heading, so it runs after `ending-grades-principle` and `vowel-series-principle`. The cluster epics `simplify-*.md` that cite these traits wait for this one; the engine epic `trait-tables.md` builds on its row fields.
+**Depends on:** nothing unlanded.
+
+**Order:** wave 1 of the grammar-simplification epics, beside `ending-grades.md` and `vowel-series.md`. Its last story, `scope-traits-badges`, writes into every page with a scope-taking heading, so it runs after `ending-grades-principle` and `vowel-series-principle`. The cluster epics `simplify-*.md` that cite these traits wait for this one; the engine epic `trait-tables.md` builds on its row fields.
 
 **Design authority:** the learner-facing names and definitions of seven scope traits; restatements of four rules with no reading change ([restatements](#restatements)); two reading changes if [decisions 3 and 4](#open-decisions) accept them: a channel commutes with a sake on the clause, and FORMER gains a second, text-order form `helam hual …`; the wording of D-44.
 
@@ -73,6 +77,10 @@ A generated line under each heading that teaches a scope-taking word, rendered f
 - **FORMER's second form** ([decision 4](#open-decisions)): the occasion list holds only occasion words, so `helam hual …` is grammatical and follows text order; `hual … helam` keeps its fixed reading.
 
 ## Open decisions
+
+None open; all six were settled 2026-12-07 as recommended (Status line). A decision the user must settle that turns up later goes here, and this epic moves back to `refining/`.
+
+### Settled
 
 1. **Layer names and the pointer skip lists.** The audits name the layer three ways: *act / remark / ground / claim* (`traits-scope.md`), a tier *act > remark > warrant > claim* (`knowing-residue-intention.md` S4), and *event / frame / act* (`clause-words.md` S9), the last built to explain the role pointers' skip lists, which skip MAY (a `claim` word here). Options: (a) *act / remark / ground / claim*, with the pointer skip lists described positively on their own page ("a quality pointer reads only event words: manner, state, reason, extent"); (b) a second trait for the pointers' event / frame split; (c) the tier names.
    **Recommendation:** (medium) (a). One layer trait predicts the channel's cases, carry, asks and question behavior; the pointer rule is local to role pointers and reads more simply stated positively.

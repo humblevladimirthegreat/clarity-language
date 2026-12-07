@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "scope-traits.md",
-  "priority": null,
+  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,

@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "scope-traits.md",
-  "priority": null,
+  "priority": 3,
   "after": [
     "scope-traits-row-fields",
     "scope-traits-reading-changes",

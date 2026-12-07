@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "scope-traits.md",
-  "priority": null,
+  "priority": 2,
   "after": [
     "scope-traits-glossary"
   ],
