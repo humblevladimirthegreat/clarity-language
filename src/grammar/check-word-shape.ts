@@ -1,8 +1,9 @@
 /**
  * The field checks of a number body and of a rejection row's `wordShape` (check.ts runs them per row). A
  * `wordShape` is the `word` template the failed-word pass lays over a word the word grammar or the lexicon rejects:
- * its scope is `word`, each `spell` part names a spelling, each `body` part passes {@link checkBody}, and its slots
- * name `letters` only, since that matcher reads no other slot field. The witness check ({@link checkShapeWitnesses})
+ * its scope is `word`, each position has exactly one part, no item has an `except`, each `spell` part names a
+ * spelling, each `body` part passes {@link checkBody}, and its slots name `letters` (and only `letters`), since that
+ * matcher reads no other shape. The witness check ({@link checkShapeWitnesses})
  * lays the row's own shape and every other row's shape over each of the row's rejects; {@link wordShapeCoverage} lists
  * the `noWord` rows whose failing reject words no row's shape covers.
  */
@@ -47,13 +48,19 @@ export function checkBody(body: NumberBody, what: string, field: (message: strin
 /** A `wordShape` slot names `letters` only, and at least one. */
 function checkShapeSlot(slot: Slot, what: string, field: (message: string) => void): void {
   for (const key of Object.keys(slot)) if (key !== "letters") field(`${what} names ${key}; a wordShape slot names letters only`);
-  if (slot.letters?.length === 0) field(`${what} letters names no letter; omit the slot`);
+  if (slot.letters === undefined) field(`${what} names no letters: a slot reads only \`letters\``);
+  else if (slot.letters.length === 0) field(`${what} letters names no letter; omit the slot`);
 }
 
-/** Each position under a template item, with the slots of an `except`. */
+/** The parts a position may have, exactly one of which it has (as the matcher reads it, `positionEnds` in word-shape.ts). */
+const POSITION_PARTS = ["spell", "root", "body", "slot", "rest"] as const;
+
+/** Each position under a template item; an item with `except` is refused, since the matcher reads none. */
 function walkItem(item: TemplateItem, what: string, field: (message: string) => void): void {
   if ("name" in item) {
     const at = `${what} ${item.name}`;
+    const parts = POSITION_PARTS.filter((key) => item[key] !== undefined);
+    if (parts.length !== 1) field(`${at}: one of spell, root, body, slot, rest (has ${parts.join(", ") || "none"})`);
     if (item.slot) checkShapeSlot(item.slot, `${at} slot`, field);
     if (item.spell?.length === 0) field(`${at} spell names no spelling`);
     if (item.body) checkBody(item.body, `${at} body`, field);
@@ -62,8 +69,8 @@ function walkItem(item: TemplateItem, what: string, field: (message: string) => 
   else if ("optional" in item) walkItem(item.optional, what, field);
   else if ("repeat" in item) walkItem(item.repeat, what, field);
   else {
+    field(`${what}: a \`word\` template has no \`item\` with \`except\``);
     walkItem(item.item, what, field);
-    for (const slot of item.except) checkShapeSlot(slot, `${what} except slot`, field);
   }
 }
 
@@ -117,7 +124,7 @@ export function checkShapeWitnesses(
         for (const id of ids) add(`\`${reject}\`: its word \`${word}\` matches the wordShape of ${id}`);
       }
     } catch (error) {
-      // A shape `checkWordShape` passes and the matcher cannot read (a position with two parts, an `except`).
+      // A guard: `checkWordShape` refuses each shape the matcher cannot read, so a shape that passes it never lands here.
       add(`\`${reject}\`: the matcher cannot read a wordShape: ${error instanceof Error ? error.message : String(error)}`);
       return;
     }
