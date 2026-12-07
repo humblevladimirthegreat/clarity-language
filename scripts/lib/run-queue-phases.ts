@@ -1,3 +1,8 @@
+/**
+ * The runner's phase loop and the end of a story (docs/meta/procedures/runs.md#after-each-phase): the phases, the
+ * merge, the rebases onto `main`, the audit, the retro and the optimize step. `scripts/run-queue.ts` calls them,
+ * with its `QueueRun` passed as `tr`.
+ */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";

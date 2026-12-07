@@ -1,3 +1,7 @@
+/**
+ * The runner's command-line arguments: `parseArgs`, its `QueueArgs`, and the log stamp. `scripts/run-queue.ts`
+ * reads them at its entry point.
+ */
 import { type StopWhen, isStopWhen, parseAgentSetting } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { USAGE } from "./runner-lock.ts";

@@ -1,3 +1,8 @@
+/**
+ * The runner's planning steps (docs/meta/procedures/queues.md#the-loop): the planner's launch and its result, the
+ * readiness checks on `main`, the refill plan, and the plan checks and budget before a run. `scripts/run-queue.ts`
+ * calls them, with its `QueueRun` passed as `tr`.
+ */
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
