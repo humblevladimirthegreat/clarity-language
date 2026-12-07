@@ -168,6 +168,7 @@ Calls and the words that connect a sentence to the one before it use [`/y/`](/sp
 | | `wamezem` | *slightly* | I |
 | | `wadowem` | *quite* | I |
 | | `wuhuram` | *completely* | I |
+| | `waburom` | *sort of* | I |
 | [`/h/`](/very-and-slightly#grading-the-action), on the verb | `haburom` | *kind of* | I |
 | [`/h/`](/restrictors#again), on the verb | `herugom` | *again* | B |
 
