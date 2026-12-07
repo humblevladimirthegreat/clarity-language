@@ -25,6 +25,9 @@ const base: ConstructionRow = {
 const fileWith = (...constructions: ConstructionRow[]): GrammarFile => ({ file: "src/grammar/fixture.ts", constructions });
 const check = (...rows: ConstructionRow[]) => checkGrammarFiles([fileWith(...rows)], { tables, readPage });
 
+
+/** The coverage rule's finding on a `noWord` row whose failing reject words no row's shape matches. */
+const UNCOVERED = "no row's wordShape matches every word of its plain rejects that fails, so the failed-word pass names no row: give this row a wordShape";
 describe("grammar row check", () => {
   it("passes a row whose witnesses, pairs and cite hold", () => {
     const row: ConstructionRow = { ...base, same: [["zahelan dazozon vayebel.", "yal zahelan dazozon vayebel."]] };
@@ -188,18 +191,19 @@ describe("grammar row statuses", () => {
   it("holds a no-word row's witnesses to giving no word", () => {
     const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: ["zazozon dragemxezuyol vayebel."] };
     const run = (reject: string[]) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, reject }] }], { tables, readPage }).findings.map((f) => f.message);
-    assert.deepEqual(run(["zalazun zragelxezuyel vudurul."]), []);
+    // With no row's shape over its failing word, the coverage rule names the row.
+    assert.deepEqual(run(["zalazun zragelxezuyel vudurul."]), [UNCOVERED]);
     assert.match(run(["aor zazozon vowurol."])[0]!, /fails with hookDiscourseStack, not as no word/);
     assert.match(run(["zazozon dragemxezuyol vayebel."])[0]!, /parses; it should fail as no word/);
     const ruled = { id: "ruled", feature: "f", noWord: true as const, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: ["aor zazozon vowurol."] };
     const ruledRun = checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind} ${f.message}`);
-    assert.deepEqual(ruledRun.map((m) => m.split(" ")[0]), ["reject"]);
+    assert.deepEqual(ruledRun.map((m) => m.split(" ")[0]), ["reject", "reject"]);
   });
 
   it("counts a reject witness that parses only as an unlisted compound as rejected", () => {
     assert.deepEqual(check({ ...base, reject: [{ text: "zalazun theguyomazozon vudurul.", rejection: "holderHost" }] }).findings, []);
     const noWord = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun theguyomazozon vudurul."] };
-    assert.deepEqual(checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [noWord] }], { tables, readPage }).findings, []);
+    assert.deepEqual(checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [noWord] }], { tables, readPage }).findings.map((f) => f.message), [UNCOVERED]);
   });
 
   it("holds a wordShape to a word template of spellings, roots, bodies and letters", () => {
@@ -249,7 +253,7 @@ describe("grammar row statuses", () => {
     const miss = (fields: { wordShape?: SlotTemplate; wordShapeMiss: true }) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, ...fields }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     assert.deepEqual(miss({ wordShape: shape, wordShapeMiss: true }), []);
-    assert.deepEqual(miss({ wordShapeMiss: true }), ["field: wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one"]);
+    assert.deepEqual(miss({ wordShapeMiss: true }), ["field: wordShapeMiss without a wordShape: it says where a wordShape is laid, so give the row one", `reject: ${UNCOVERED}`]);
   });
 
   it("lays another row's wordShapeMiss shape only over a word that misses the lexicon", () => {
@@ -295,7 +299,14 @@ describe("grammar row statuses", () => {
       "ones reject: `zrawamoxolamal`: its word `zrawamoxolamal` matches the wordShape of twin",
       "twin reject: `zrawamoxolamal`: its word `zrawamoxolamal` matches the wordShape of ones",
     ]);
-    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: ["zrawamoxolamal"], noWord: true, wordShape: onesBand }, { id: "plain", reject: ["zrawamoxolamal"], noWord: true }, { id: "tagged", reject: [{ text: "x", rejection: "holderHost" }], noWord: true }, { id: "rejection", reject: ["zrawamoxolamal"] }]), ["plain"]);
+    // The coverage rule: a shapeless row is covered when some row's shape matches every failing word of its plain rejects.
+    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: ["zrawamoxolamal"], noWord: true, wordShape: onesBand }, { id: "shared", reject: ["zrawamoxolamal"], noWord: true }, { id: "plain", reject: ["zrawamoxolamal", "zragelxezuyel"], noWord: true }, { id: "tagged", reject: [{ text: "x", rejection: "holderHost" }], noWord: true }, { id: "rejection", reject: ["zragelxezuyel"] }]), ["plain"]);
+    const fails = (word: string) => (word === "zalazun" ? undefined : "grammar" as const);
+    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: ["zrawamoxolamal"], noWord: true, wordShape: onesBand }, { id: "sentence", reject: ["zalazun zrawamoxolamal."], noWord: true }, { id: "parses", reject: ["zalazun."], noWord: true }], fails), ["parses"]);
+    // A `wordShapeMiss` shape covers only a word that misses the lexicon.
+    const miss = [{ id: "miss", reject: ["zrawamoxolamal"], noWord: true as const, wordShape: onesBand, wordShapeMiss: true as const }, { id: "plain", reject: ["zrawamoxolamal"], noWord: true as const }];
+    assert.deepEqual(wordShapeCoverage(miss), ["plain"]);
+    assert.deepEqual(wordShapeCoverage(miss, () => "miss"), []);
   });
 
   it("lists each rejection id with the status a row gives it", () => {

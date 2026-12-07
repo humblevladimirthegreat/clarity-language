@@ -4,7 +4,7 @@
  * its scope is `word`, each `spell` part names a spelling, each `body` part passes {@link checkBody}, and its slots
  * name `letters` only, since that matcher reads no other slot field. The witness check ({@link checkShapeWitnesses})
  * lays the row's own shape and every other row's shape over each of the row's rejects; {@link wordShapeCoverage} lists
- * the `noWord` rows no shape covers yet.
+ * the `noWord` rows whose failing reject words no row's shape covers.
  */
 import { peelWordChunk } from "../parse/peel.js";
 import { matchWordTemplate, wordShapeMatches } from "../parse/word-shape.js";
@@ -124,9 +124,41 @@ export function checkShapeWitnesses(
   }
 }
 
-/** The ids of the `noWord` rows with a plain-string reject and no `wordShape`: the rows the failed-word pass cannot report yet. */
-export function wordShapeCoverage(rows: readonly ShapedRow[]): string[] {
-  return rows.filter((row) => row.noWord && !row.wordShape && row.reject.some((reject) => typeof reject === "string")).map((row) => row.id);
+/** How a word of a reject fails: in the word grammar (`grammar`), or after it, by missing the lexicon (`miss`). */
+export type WordFailure = "grammar" | "miss";
+
+/**
+ * The ids of the `noWord` rows with a plain-string reject and no `wordShape` that no shape covers: the rows whose
+ * rejected word the failed-word pass cannot report. Such a row is covered when each of its plain rejects has a word
+ * that fails, and some row of `rows` has a shape, its own or another's, that matches every word of it that fails, as
+ * the pass lays it (a `wordShapeMiss` shape over a lexicon miss only). `failure` says how a word fails (with none,
+ * every word fails in the word grammar); each shape is laid only when it passes {@link wordShapeOk}.
+ */
+export function wordShapeCoverage(rows: readonly ShapedRow[], failure: (word: string) => WordFailure | undefined = () => "grammar"): string[] {
+  const shaped = rows.filter((row) => row.wordShape && wordShapeOk(row.wordShape));
+  const grammarShapes = shaped.filter((row) => !row.wordShapeMiss);
+  const lays = (shape: SlotTemplate, word: string) => {
+    try {
+      return matchWordTemplate(shape, word);
+    } catch {
+      return false;
+    }
+  };
+  const covered = (word: string, how: WordFailure) => (how === "miss" ? shaped : grammarShapes).some((row) => lays(row.wordShape!, word));
+  const rejectCovered = (reject: string) => {
+    const failing = rejectWords(reject).flatMap((word) => {
+      const how = failure(word);
+      return how ? [{ word, how }] : [];
+    });
+    return failing.length > 0 && failing.every(({ word, how }) => covered(word, how));
+  };
+  return rows
+    .filter((row) => row.noWord && !row.wordShape)
+    .filter((row) => {
+      const plain = row.reject.filter((reject): reject is string => typeof reject === "string");
+      return plain.length > 0 && !plain.every(rejectCovered);
+    })
+    .map((row) => row.id);
 }
 
 /** Whether a `wordShape` passes {@link checkWordShape}, so the matcher can lay it over a word. */

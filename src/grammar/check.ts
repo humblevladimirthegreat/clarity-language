@@ -7,7 +7,7 @@
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
  * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
  * of its page; a `wordShape` is a `word` template whose slots name letters only, and each plain reject of its row has
- * a word that it matches and that no other row's shape matches (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
+ * a word that it matches and that no other row's shape matches, and a `noWord` row with no shape has its failing reject words covered by other rows' shapes (check-word-shape.ts); no two word rules share an id or a feature. A set row (`eachMember`) is checked as its member rows (expand.ts). The registry fields (`summary`,
  * `message` and the rest, registry.ts) are checked on the rows as written ({@link checkRegistryFields}), and so are the
  * class fields (`idKey`, `reads.classAnchor`, `reads.classNote`, a form's `note`: {@link checkClassFields}) and the
  * translation table's rows (a `solve` entry's or an every-program rule's `table`: {@link checkTableRows}).
@@ -56,7 +56,7 @@ import {
   type TranslationRow,
   type WordRule,
 } from "./types.js";
-import { checkBody, checkShapeFields, checkShapeWitnesses, wordShapeOk } from "./check-word-shape.js";
+import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";
 
 export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
@@ -87,6 +87,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
   // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
   const shaped = files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).filter((r) => r.wordShape && wordShapeOk(r.wordShape));
+  const uncovered = new Set(wordShapeCoverage(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]), (word) => wordFailure(word, deps.tables)));
   for (const [i, file] of files.entries()) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
     const constructions = expanded[i]!;
@@ -124,6 +125,10 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
       for (const solve of solvesOf(r)) checkSolve(r.id, solve, add);
+    }
+    // The coverage rule: a `noWord` row with a plain reject and no shape of its own is covered by another row's shape.
+    for (const id of uncovered) if (constructions.some((r) => r.id === id) || file.wordRules?.some((r) => r.id === id)) {
+      add(id, "reject", "no row's wordShape matches every word of its plain rejects that fails, so the failed-word pass names no row: give this row a wordShape");
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
     for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
@@ -613,6 +618,16 @@ function checkWitnesses(
     }
   }
   if (shaped.includes(row)) checkShapeWitnesses(row, shaped, (message) => add(row.id, "reject", message), (word) => missesLexicon(word, tables));
+}
+
+/** How a word fails, as the failed-word pass sees it: in the word grammar, by missing the lexicon, or not at all. */
+function wordFailure(word: string, tables: ClassifyTables): WordFailure | undefined {
+  try {
+    parseWord(word);
+  } catch {
+    return "grammar";
+  }
+  return missesLexicon(word, tables) ? "miss" : undefined;
 }
 
 /** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. */
