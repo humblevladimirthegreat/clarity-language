@@ -32,6 +32,7 @@ The script writes the block as JSON indented two spaces. Write it the same way b
 - **`priority`** is a number, lower first. Decimals are allowed, so `1.5` slots between `1` and `2` with no renumbering. In an epic it ranks the story among that epic's stories only; for a lone story it ranks the story among the epics and the other lone stories. `null` means the story is not ready yet ([no priority](#no-priority-not-ready)).
 - **`size`** is the forecast in phases. Refinement compares it with what the story spent.
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
+- **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise.
 - **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](#standing-epics)).
 
 A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it.
@@ -209,7 +210,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 | `ready [--epic E]` | Lists the ready stories, or those of one epic |
 | `show <id>` | Prints one story |
 | `graph [--epic E]` | Prints the top level, or one epic, as a tree or as a Mermaid block |
-| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), and `--kind`, `--audit` and `--opportunity` a standing epic's story fields |
+| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), `--kind`, `--audit` and `--opportunity` a standing epic's story fields, and `--reload` the `reload` flag |
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 
