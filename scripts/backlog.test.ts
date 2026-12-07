@@ -49,7 +49,8 @@ function cleanup(): void {
 
 describe("backlog: parseArgs", () => {
   it("reads each command's flags", () => {
-    assert.deepEqual(parseArgs(["next", "--explain"]), { command: "next", explain: true });
+    assert.deepEqual(parseArgs(["next", "--explain"]), { command: "next", explain: true, count: null, slots: false, parallel: null });
+    assert.deepEqual(parseArgs(["next", "--count", "3", "--slots", "--parallel", "2"]), { command: "next", explain: false, count: 3, slots: true, parallel: 2 });
     assert.deepEqual(parseArgs(["ready", "--epic", "e"]), { command: "ready", epic: "e.md" });
     assert.deepEqual(parseArgs(["graph", "--mermaid"]), { command: "graph", epic: null, mermaid: true });
     assert.deepEqual(parseArgs(["new", "s", "--priority", "1.5", "--after", "a, b", "--part", "The part."]), {
@@ -83,6 +84,9 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs(["bogus"]), /no command `bogus`/);
     assert.throws(() => parseArgs([]), /no command/);
     assert.throws(() => parseArgs(["next", "--epic", "e"]), /takes no `--epic`/);
+    assert.throws(() => parseArgs(["next", "--count", "0"]), /`--count` must be a whole number above 0/);
+    assert.throws(() => parseArgs(["next", "--slots", "--parallel", "3"]), /`--parallel` must be 1 or 2/);
+    assert.throws(() => parseArgs(["next", "--parallel", "2"]), /`--parallel` goes with `--slots`/);
     assert.throws(() => parseArgs(["show"]), /takes one story id/);
     assert.throws(() => parseArgs(["new", "s", "--part"]), /`--part` needs a value/);
     assert.throws(() => parseArgs(["new", "s", "--priority", "high"]), /must be a number/);
@@ -111,6 +115,37 @@ describe("backlog: next, ready, show", () => {
     checkout([]);
     assert.deepEqual(cli("next").lines, ["no story is open"]);
     assert.deepEqual(cli("next", "--explain"), { lines: ["no story is open"], code: 0 });
+  });
+
+  it("lists the next stories, each taken counted as merged before the next", () => {
+    checkout([story("a", { status: "running" }), story("b"), story("d", { after: ["b"] }), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
+    assert.deepEqual(cli("next", "--count", "4").lines, ["under way: a (e.md, p1)", "1. b (e.md, p1)", "2. d (e.md, p1)", "3. g (f.md, p1)", "4. c (lone, p5)"]);
+    assert.deepEqual(cli("next", "--count", "9").lines.slice(-2), ["4. c (lone, p5)", "then no story is ready"]);
+    assert.match(cli("next", "--count", "1", "--explain").lines.join("\n"), /^under way: a \(e\.md, p1\)\n1\. b \(e\.md, p1\)\n {4}epic e\.md \(p1\): 2 open/);
+  });
+
+  it("shows what each runner slot holds or would start, with the second slot's checks", () => {
+    checkout([story("a", { status: "running" }), story("b"), story("g", { epic: "f.md" }), lone("c", { priority: 5, after: ["g"] })]);
+    assert.deepEqual(cli("next", "--slots").lines, ["parallel 1 (default, no settings file)", "slot 1: a (e.md, p1) under way"]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "2").lines, [
+      "parallel 2 (--parallel)",
+      "slot 1: a (e.md, p1) under way",
+      "slot 2: g (f.md, p1) next",
+      "then:",
+      "1. b (e.md, p1)",
+      "2. c (lone, p5)",
+    ]);
+    assert.match(cli("next", "--slots", "--parallel", "2", "--explain").lines.join("\n"), /b +blocked same epic as a/);
+    const settings = join(root, "tmp/state/queues/runner.settings.json");
+    mkdirSync(join(settings, ".."), { recursive: true });
+    writeFileSync(settings, JSON.stringify({ plans: 1, parallel: 2 }));
+    assert.equal(cli("next", "--slots").lines[0], "parallel 2 (settings file)");
+    cleanup();
+    checkout([story("b"), lone("c", { priority: 5 })]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: c (lone, p5) next"]);
+    cleanup();
+    checkout([story("b"), story("d")]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: free: no story passes the second slot's checks"]);
   });
 
   it("lists the ready stories, all or in one epic", () => {

@@ -1,7 +1,11 @@
 /**
  * `npm run backlog -- <command>`: the product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`).
  *
- *   next [--explain]                      the story to run next; `--explain` logs each item passed over and why
+ *   next [--explain] [--count N] [--slots] [--parallel N]
+ *                                         the story to run next; `--explain` logs each item passed over and why;
+ *                                         `--count N` the next N in the order the runner takes them, each counted as
+ *                                         merged before the next; `--slots` what each runner slot holds or would start
+ *                                         now, `--parallel N` (1 or 2) in place of the settings file's (`scripts/lib/backlog-queue.ts`)
  *   ready [--epic E]                      the ready stories, in an epic or all
  *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
  *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
@@ -33,13 +37,16 @@ import {
   unblocks,
   writeStory,
 } from "./lib/backlog.ts";
+import { fillSlots, queueAhead, type QueuePick, type SlotPick, underWay } from "./lib/backlog-queue.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
 import { epicKinds, type Kind, REFILL_KIND } from "./lib/backlog-standing.ts";
 import { EPICS_READY_DIR, epicFile, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
+import { readSettings, settingsPath, standingOf } from "./lib/run-queue-settings.ts";
+import { isRunning, readLock } from "./lib/runner-lock.ts";
 
-export const USAGE = `Usage: npm run backlog -- next [--explain]
+export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
        npm run backlog -- ready [--epic E]
        npm run backlog -- show <id>
        npm run backlog -- graph [--epic E] [--mermaid]
@@ -48,7 +55,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain]
        npm run backlog -- refine`;
 
 export type BacklogArgs =
-  | { command: "next"; explain: boolean }
+  | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: 1 | 2 | null }
   | { command: "ready"; epic: string | null }
   | { command: "show"; id: string }
   | { command: "graph"; epic: string | null; mermaid: boolean }
@@ -74,7 +81,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
   const [command, ...rest] = argv;
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
-  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity"]);
+  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--count", "--parallel"]);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith("--")) positional.push(arg);
@@ -95,10 +102,17 @@ export function parseArgs(argv: string[]): BacklogArgs {
     return typeof value === "string" ? md(value) : null;
   };
   switch (command) {
-    case "next":
-      allow("--explain");
+    case "next": {
+      allow("--explain", "--count", "--slots", "--parallel");
       positionals(0);
-      return { command, explain: flags.has("--explain") };
+      const c = flags.get("--count");
+      const count = typeof c === "string" ? Number(c) : null;
+      if (count !== null && !(Number.isInteger(count) && count > 0)) throw new Error(`\`--count\` must be a whole number above 0, not \`${String(c)}\``);
+      const n = flags.get("--parallel");
+      if (n !== undefined && n !== "1" && n !== "2") throw new Error(`\`--parallel\` must be 1 or 2, not \`${String(n)}\``);
+      if (n !== undefined && !flags.has("--slots")) throw new Error("`--parallel` goes with `--slots`");
+      return { command, explain: flags.has("--explain"), count, slots: flags.has("--slots"), parallel: n === undefined ? null : (Number(n) as 1 | 2) };
+    }
     case "ready":
       allow("--epic");
       positionals(0);
@@ -164,6 +178,65 @@ function nextLines(backlog: Backlog, explain: boolean): string[] {
   if (result.refill) return [`${result.refill.id} (refill of ${result.refill.epic}, standing)`];
   if (!result.story) return ["no story is ready (`next --explain` says why)"];
   return [`${result.story.id} (${where(result.story)}, ${p(result.story.priority)})`];
+}
+
+/** The `next` view of a story the queue takes, as `nextLines` prints it, or a refill's. */
+function pickText(pick: QueuePick): string {
+  if (pick.kind === "refill") return `${pick.refill.id} (refill of ${pick.refill.epic}, standing)`;
+  return `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)})`;
+}
+
+/** A pick's `next --explain` walk, indented under its line. */
+const explainLines = (pick: SlotPick): string[] => ("result" in pick && pick.result ? explainNext(pick.result).split("\n").map((l) => `    ${l}`) : []);
+
+/** The stories under way at `root`: the running runner's lock first, then each story past `todo` or stopped and not parked. */
+function underWayAt(backlog: Backlog): Story[] {
+  const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
+  return underWay(backlog, lock, (s) => readStoryState(backlog.root, s.id));
+}
+
+/**
+ * `next --count` and `next --slots`: with `--slots`, the runner's slots (`parallel` from the flag, else the settings
+ * file) and what each holds or would start; then, with `--count N`, the next N stories after those (after the stories
+ * under way when there is no `--slots`), each counted as merged before the next.
+ */
+function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: 1 | 2 | null }): string[] {
+  const out: string[] = [];
+  const busy = underWayAt(backlog);
+  let taken = busy;
+  if (args.slots) {
+    let parallel: number = args.parallel ?? 1;
+    let source = "--parallel";
+    if (args.parallel === null) {
+      const settings = readSettings(settingsPath(backlog.root));
+      if (settings === null) source = "default, no settings file";
+      else if (typeof settings === "string") source = `default; the settings file does not parse: ${settings}`;
+      else {
+        parallel = standingOf(settings).parallel;
+        source = settings.parallel === null ? "default" : "settings file";
+      }
+    }
+    out.push(`parallel ${parallel} (${source})`);
+    const slots = fillSlots(backlog, parallel, busy);
+    slots.forEach((slot, i) => {
+      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${pickText(slot)} under way` : `${pickText(slot)} next`;
+      out.push(`slot ${i + 1}: ${what}`);
+      if (args.explain) out.push(...explainLines(slot));
+    });
+    taken = slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : []));
+    if (slots.some((s) => s.kind === "refill")) return out;
+  } else for (const story of busy) out.push(`under way: ${pickText({ kind: "under-way", story })}`);
+  if (args.count === null) return out;
+  const ahead = queueAhead(backlog, args.count, taken);
+  if (args.slots && ahead.length) out.push("then:");
+  ahead.forEach((pick, i) => {
+    out.push(`${i + 1}. ${pickText(pick)}`);
+    if (args.explain) out.push(...explainLines(pick));
+  });
+  const last = ahead.at(-1);
+  if (last?.kind === "refill") out.push("the list ends at the refill: its stories are not written yet");
+  else if (ahead.length < args.count) out.push(ahead.length ? "then no story is ready" : "no story is ready (`next --explain` says why)");
+  return out;
 }
 
 /** The ready stories, in the order `next` would take them within each item. */
@@ -394,6 +467,7 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
   try {
     switch (args.command) {
       case "next":
+        if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
         return { lines: nextLines(backlog, args.explain), code: 0 };
       case "ready":
         return { lines: readyLines(backlog, args.epic), code: 0 };

@@ -206,7 +206,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 
 | Command | Does |
 |---------|------|
-| `next [--explain]` | Names the next story ([ready and next](#ready-and-next)) |
+| `next [--explain] [--count N] [--slots] [--parallel N]` | Names the next story ([ready and next](#ready-and-next)). `--count N` lists the next N in the order the runner takes them, after the stories under way, each counted as merged before the next is chosen: a story `after` one of them comes up once it is taken, an epic is never counted as landed, and a refill ends the list. `--slots` shows what each of the runner's slots ([the loop](queues.md#the-loop)) holds or would start now: the stories under way (the running runner's lock, then any story past `todo` or stopped and not parked), then `next`'s pick for each free slot with the second slot's checks, at the settings file's `parallel`, or `--parallel 1` or `2`; with `--count`, the list goes on after the slots. `--explain` adds each pick's walk |
 | `ready [--epic E]` | Lists the ready stories, or those of one epic |
 | `show <id>` | Prints one story |
 | `graph [--epic E]` | Prints the top level, or one epic, as a tree or as a Mermaid block |
