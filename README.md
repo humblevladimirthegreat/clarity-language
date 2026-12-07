@@ -4,16 +4,21 @@ Design docs and tooling for [Ageben](https://www.reddit.com/r/ClarityLanguage), 
 
 ## Run queues
 
-A run queue plans and runs a series of plans one after another, unattended. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. The queue file is `docs/plans/queues/<queue>.json`, and [queues.md](docs/meta/procedures/queues.md) covers the rest.
+The runner plans and runs the product backlog's stories one after another, unattended, in priority order. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. Its settings are in `tmp/state/queues/runner.settings.json`, and [queues.md](docs/meta/procedures/queues.md) covers the rest.
 
 ```bash
-# Start; needs a limit: --ceiling (the share of the 7-day window this run may fill) or --plans (98% then).
-# Runs in the foreground, output to the terminal and tmp/logs/queue/<queue>.log
-npm run run-queue -- <queue> [--ceiling 90] [--plans 3]
+# Start with a limit: --plans (how many plans this run may merge) or --ceiling (the share of the 7-day window
+# it may fill); with neither, the limits the settings file holds.
+# Runs in the foreground, output to the terminal and tmp/logs/queue/runner.log
+npm run run-queue -- --plans 3
 
-npm run run-queue -- <queue> --status   # each ticket's status, any stop, whether it is running
-npm run run-queue -- <queue> --stop     # graceful stop: the running phase or planner finishes first
-npm run run-queue -- <queue> --resume   # carry on after a stop, once its cause is settled
+npm run run-queue -- --status   # the backlog, each story's status and any stop, the settings, whether it is running
+npm run run-queue -- --stop     # graceful stop: the running phase or planner finishes first
+npm run run-queue -- --resume   # carry on after a stop, once its cause is settled
+
+# A local page with the status, the backlog and the logs, live, and controls to set the limits,
+# stop, reload, start and resume; it prints its URL (http://127.0.0.1:4780/)
+npm run runner-ui
 ```
 
 ## Setup
@@ -47,7 +52,8 @@ The main ones; `package.json` lists every script.
 | `npm run engine-diff` | Record what the parser, reader and solver give for the doc examples, and compare a later run |
 | `npm run flashcards` | Generate the Anki flashcard packs |
 | `npm run conduct` | Run one phase of a plan (used by runs and run queues) |
-| `npm run run-queue` | Run a queue of plans (see [Run queues](#run-queues)) |
+| `npm run run-queue` | Run the backlog's stories one after another (see [Run queues](#run-queues)) |
+| `npm run runner-ui` | A local page that shows the runner and starts, stops and resumes it (see [Run queues](#run-queues)) |
 | `npm run usage-window`, `npm run token-report` | Usage of the 7-day window, and the token cost of sessions |
 | `npm run docs:publish` | Production site build, what Amplify runs |
 | `npm run docs:preview` | Preview the production build |
