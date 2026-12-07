@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, it } from "node:test";
+
+import { type Backlog, loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
+import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
+
+let root = "";
+
+type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
+
+/** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
+function story(id: string, spec: StorySpec = {}): Story {
+  const { body, ...front } = spec;
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+}
+
+const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
+
+function epic(name: string, header: string): [string, string] {
+  return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
+}
+
+/** An epic at p2 with a story on its first phase that spent some points and a story after it, and a lone story at p1. */
+function checkout(): Backlog {
+  root = mkdtempSync(join(tmpdir(), "run-queue-status-"));
+  for (const [rel, text] of [epic("e.md", "**Priority:** 2\n")]) {
+    mkdirSync(join(root, rel, ".."), { recursive: true });
+    writeFileSync(join(root, rel), text);
+  }
+  for (const s of [story("a"), story("b", { priority: 2, after: ["a"] }), lone("z")]) writeStory(root, s);
+  writeStoryState(root, "a", {
+    phase: "P1",
+    rest: true,
+    spent: [
+      { step: "plan", points: 1.5 },
+      { step: "P1", points: null },
+      { step: "check", points: 0.25 },
+    ],
+  });
+  const backlog = loadBacklog(root);
+  backlog.today = "2026-12-05";
+  return backlog;
+}
+
+const noLedger = (): string => join(root, "no-ledger.md");
+
+describe("run-queue status", () => {
+  afterEach(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = "";
+  });
+
+  it("orders the top-level items by priority, a lone story before a later epic", () => {
+    const view = backlogView(checkout(), noLedger());
+    assert.deepEqual(
+      view.items.map((i) => [i.kind, i.name, i.priority, i.stories.map((s) => s.id)]),
+      [
+        ["story", "z", 1, ["z"]],
+        ["epic", "e.md", 2, ["a", "b"]],
+      ],
+    );
+    assert.deepEqual(view.opportunities, []);
+    const e = view.items[1]!;
+    assert.deepEqual([e.standing, e.refill, e.notReady], [false, null, false]);
+  });
+
+  it("carries a story's state and spend, and a blocked story's blocks", () => {
+    const e = backlogView(checkout(), noLedger()).items[1]!;
+    const [a, b] = e.stories as [BacklogStoryView, BacklogStoryView];
+    assert.deepEqual(a, {
+      id: "a",
+      status: "todo",
+      priority: 1,
+      phase: "P1",
+      rest: true,
+      stop: null,
+      ready: true,
+      blocks: [],
+      spent: { points: 1.75, unmeasured: 1 },
+    });
+    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }]);
+  });
+
+  it("prints each top-level item and its open stories, then the opportunities", () => {
+    const b = checkout();
+    assert.deepEqual(statusLines(b, noLedger()), [
+      "story z (p1)",
+      "  z: todo; ready",
+      "epic e.md (p2): 2 open",
+      "  a: todo at phase P1 (rest); ready",
+      "  b: todo; blocked after a (todo)",
+      "opportunities: none",
+    ]);
+  });
+});
