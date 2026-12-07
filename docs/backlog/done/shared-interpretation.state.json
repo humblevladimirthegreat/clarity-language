@@ -45,6 +45,10 @@
     {
       "step": "rebase",
       "points": 0
+    },
+    {
+      "step": "rebase",
+      "points": 0
     }
   ],
   "phases": [
@@ -52,8 +56,6 @@
     "P2",
     "P3"
   ],
-  "phase": "P3",
-  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -70,9 +72,5 @@
       "units": 8,
       "delta": 1
     }
-  ],
-  "stop": {
-    "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree",
-    "at": "2026-12-07T13:42:54.251Z"
-  }
+  ]
 }
