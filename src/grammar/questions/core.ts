@@ -113,6 +113,8 @@ export const grammar = {
         ],
       },
       reads: { class: "structure", classKey: "reading:blankAnswer", classNote: "A verbless reply that fills the blank of the question before" },
+      // The realizer writes a blank answer as the parts it said, the question's carried parts left out (replies.ts `saidPart`).
+      prefer: { implied: "carried" },
       solve: {
         fn: "fill",
         table: {
