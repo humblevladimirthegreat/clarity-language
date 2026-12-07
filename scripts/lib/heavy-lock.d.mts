@@ -15,3 +15,8 @@ export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv): string |
 export function holdHeavyLock(root: string, options?: { shared?: boolean }): Promise<void>;
 export function recallLockPath(root: string, env?: NodeJS.ProcessEnv): string | null;
 export function holdRecallLock(root: string, options?: { shared?: boolean }): Promise<void>;
+export function harnessLockPath(root: string, name: string, env?: NodeJS.ProcessEnv): string | null;
+export function holdHarnessLock(root: string, name: string, options?: { shared?: boolean }): Promise<void>;
+export function recordHarnessRun(file: string, args?: string[]): void;
+export function harnessRunLine(name: string, file: string): string;
+export function waitHarnessRun(root: string, name: string, file: string): Promise<void>;

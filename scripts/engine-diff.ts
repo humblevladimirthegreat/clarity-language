@@ -4,6 +4,7 @@
  *
  *   npm run engine-diff -- --save [--reuse] [--only parse,sub,read,solve,realize] [--jobs N]
  *   npm run engine-diff -- --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]
+ *   npm run engine-diff -- --wait
  *
  * The sentences: every doc example (`exampleBlocks` over the Markdown under docs/grammar/, `SELF` filled,
  * deduplicated by text), and every same-letter substitution by the method of `pairings-probe.md`
@@ -48,7 +49,12 @@
  *
  * A run of the engines (not a reuse, nor a refusal) is a heavy run (scripts/lib/heavy-lock.mjs): it takes
  * its checkout's lock, shared with a unit worktree's owner, and a heavy-build slot, so it waits for a build
- * or a full `npm test` anywhere in the clone, and they wait for it.
+ * or a full `npm test` anywhere in the clone, and they wait for it. Before the heavy lock it takes this
+ * checkout's harness lock `engine-diff` (holdHarnessLock) and, once it runs, records itself in
+ * tmp/state/engine-diff-run.json (ENGINE_DIFF_RUN_PATH overrides it): its args and start, and on exit its
+ * code and the last line it printed. `--wait` takes no heavy lock: it blocks until a run holding the harness
+ * lock ends (at once when none does), prints `engine-diff exit <code> (<args>, ended <time>): <last line>`
+ * from the run file, and exits 0.
  */
 import { mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -94,13 +100,15 @@ import {
   type TreeState,
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
-import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
 const SAVED = tmpPath("state", "engine-diff.json");
 const FORK = tmpPath("state", "unit-fork.json");
 const LOG = tmpPath("logs", "engine-diff.txt");
+/** The last run of the engines: its args and start, and once it ends its exit code and last printed line. */
+const RUN_FILE = process.env.ENGINE_DIFF_RUN_PATH || tmpPath("state", "engine-diff-run.json");
 /** How many records the clone's shared store keeps, newest first: enough for the stories under way and main. */
 const SHARED_KEEP = 6;
 
@@ -400,7 +408,7 @@ function writeRecord(record: SavedRecords): void {
   writeShared(record);
 }
 
-const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]";
+const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N] | --wait";
 
 /** A flag's value, as `--flag value` or `--flag=value`. */
 function flagValue(args: string[], flag: string): string | undefined {
@@ -413,7 +421,12 @@ async function main(): Promise<void> {
   const save = args.includes("--save");
   const diff = args.includes("--diff");
   const reuse = args.includes("--reuse");
-  if ((!save && !diff) || (reuse && (!save || diff))) {
+  const wait = args.includes("--wait");
+  if (wait && args.length === 1) {
+    await waitHarnessRun(ROOT, "engine-diff", RUN_FILE);
+    return;
+  }
+  if (wait || (!save && !diff) || (reuse && (!save || diff))) {
     console.error(USAGE);
     process.exit(2);
   }
@@ -450,8 +463,11 @@ async function main(): Promise<void> {
     console.error(provenance.refuse);
     process.exit(2);
   }
-  // A run of the engines is a heavy run: it re-runs this script under the checkout lock and a heavy-build slot.
+  // A run of the engines holds the harness lock a `--wait` waits on, then is a heavy run: it re-runs this
+  // script under the harness lock, the checkout lock and a heavy-build slot, and records itself in the run file.
+  await holdHarnessLock(ROOT, "engine-diff");
   await holdHeavyLock(ROOT);
+  recordHarnessRun(RUN_FILE);
   const start = performance.now();
   const run = await runEngines(kinds, docExamples(), jobs);
   const total = ((performance.now() - start) / 1000).toFixed(1);

@@ -11,6 +11,8 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
+  harnessLockPath,
+  harnessRunLine,
   heavyLockPath,
   heavyRunLogPath,
   heavySlotCount,
@@ -380,5 +382,45 @@ describe("heavy lock path", () => {
     assert.equal(heavyLockPath(u2, {}), runLock);
     assert.equal(heavyLockPath(main, {}), join(repo, ".git", "heavy.lock"));
     assert.equal(recallLockPath(u2, {}), join(dirname(runLock!), "recall.lock"));
+    // The harness lock is the checkout's own, never its owner's.
+    assert.equal(harnessLockPath(u2, "engine-diff", {}), join(repo, ".git", "worktrees", "run-c.U2", "engine-diff.lock"));
+    assert.equal(harnessLockPath(run, "sweep", {}), join(dirname(runLock!), "sweep.lock"));
+    assert.equal(harnessLockPath(repo, "engine-diff", {}), join(repo, ".git", "engine-diff.lock"));
+    assert.equal(harnessLockPath(u2, "sweep", { HARNESS_LOCK_DIR: "/x" }), "/x/sweep.lock");
+  });
+});
+
+describe("harness run file", () => {
+  let dir = "";
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), "harness-run-"));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  /** Runs `body` after recordHarnessRun(<run file>, ["--diff"]) in a plain node process; returns its stdout and the run file. */
+  const recorded = (body: string) => {
+    const file = join(dir, "run.json");
+    rmSync(file, { force: true });
+    const script = `import { recordHarnessRun } from ${JSON.stringify(MODULE)};\nrecordHarnessRun(process.env.RUN, ["--diff"]);\n${body}\n`;
+    const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], { env: { ...process.env, RUN: file }, encoding: "utf8" });
+    return { stdout: run.stdout, status: run.status, file, record: JSON.parse(readFileSync(file, "utf8")) };
+  };
+
+  it("records the exit code and the last line printed, and leaves stdout as it was", () => {
+    const run = recorded(`console.log("first");\nprocess.stdout.write("second\\n\\n");\nprocess.exit(3);`);
+    assert.equal(run.status, 3);
+    assert.equal(run.stdout, "first\nsecond\n\n");
+    assert.deepEqual(run.record.args, ["--diff"]);
+    assert.equal(run.record.code, 3);
+    assert.equal(run.record.last, "second");
+    assert.match(harnessRunLine("engine-diff", run.file), /^engine-diff exit 3 \(--diff, ended \d{4}-.*Z\): second$/);
+  });
+
+  it("records a thrown error's exit, and a missing file as no run", () => {
+    const run = recorded(`console.log("before");\nthrow new Error("boom");`);
+    assert.equal(run.status, 1);
+    assert.equal(run.record.code, 1);
+    assert.equal(run.record.last, "before");
+    assert.equal(harnessRunLine("sweep", join(dir, "none.json")), "sweep: no run recorded");
   });
 });

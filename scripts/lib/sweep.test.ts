@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, textsFor } from "./sweep.ts";
 
@@ -49,5 +54,22 @@ describe("sweep counts", () => {
     assert.deepEqual(textsFor(rows, ["lexReading"]).map((r) => r.key), ["lexReading:standIn"]);
     assert.ok(formatTexts(textsFor(rows, ["fragment"]), ["fragment"]).includes("     2 | herom blarl  (f.md)"));
     assert.deepEqual(formatTexts([], ["nosuch"]), ["no left reading matches nosuch"]);
+  });
+});
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+
+describe("sweep --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
+  it("returns at once when no run is recorded", () => {
+    const dir = mkdtempSync(join(tmpdir(), "sweep-wait-"));
+    try {
+      const env = { ...process.env, HARNESS_LOCK_HELD: "", HARNESS_LOCK_DIR: dir, SWEEP_RUN_PATH: join(dir, "sweep-run.json") };
+      const run = spawnSync("npx", ["--no-install", "tsx", join(HERE, "..", "sweep.ts"), "--wait"], { cwd: join(HERE, "..", ".."), env, encoding: "utf8" });
+      assert.equal(run.status, 0, run.stderr);
+      assert.match(run.stdout, /^sweep: no run recorded$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

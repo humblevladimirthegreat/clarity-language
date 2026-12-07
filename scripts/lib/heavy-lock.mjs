@@ -29,6 +29,13 @@
 // check apart from what changes its inputs: `english-helper-recall --check` and `--write-baseline`
 // take it exclusive, `unit-worktree merge` and `english-helper-recall --wait` take it shared. A heavy
 // run never waits on it. Its re-run gets RECALL_LOCK_HELD=1; RECALL_LOCK_PATH names another file.
+// A harness lock, `<name>.lock` in the checkout's own git directory (holdHarnessLock), never its
+// owner's, so a unit worktree's run and its conductor's never block each other: `engine-diff` and
+// `sweep --diff` take theirs exclusive before the heavy lock (the order is fixed: the harness lock,
+// then the checkout lock, then a slot), record the run in a run file (recordHarnessRun), and their
+// `--wait` takes it shared, taking no heavy lock, so it blocks until the run ends and prints the run
+// file's line (waitHarnessRun). Its re-run gets HARNESS_LOCK_HELD=1; HARNESS_LOCK_DIR names another
+// directory.
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -38,6 +45,7 @@ const BUSY = 75;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 };
 const LOCK_FILE = "heavy.lock";
 const RECALL_LOCK_FILE = "recall.lock";
+const HARNESS_LOCK_HELD = "HARNESS_LOCK_HELD";
 const SLOTS_DIR = "heavy-slots";
 const RUN_LOG_FILE = "heavy-runs.jsonl";
 /** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies beside four phases overran 31 GB. */
@@ -97,6 +105,15 @@ export function recallLockPath(root, env = process.env) {
   if (env.RECALL_LOCK_PATH) return env.RECALL_LOCK_PATH;
   const heavy = heavyLockPath(root, {});
   return heavy && join(dirname(heavy), RECALL_LOCK_FILE);
+}
+
+/**
+ * The harness lock `name` for the checkout at `root`: `<name>.lock` in the checkout's own git
+ * directory (a unit worktree's, not its owner's), or null outside git. HARNESS_LOCK_DIR overrides the directory.
+ */
+export function harnessLockPath(root, name, env = process.env) {
+  const dir = env.HARNESS_LOCK_DIR || gitPath(root, ["--absolute-git-dir"]);
+  return dir && join(dir, `${name}.lock`);
 }
 
 /** The main checkout of the clone `root` belongs to: the parent of its common git directory, or null outside git. */
@@ -202,6 +219,69 @@ export async function holdHeavyLock(root, { shared = false } = {}) {
 export async function holdRecallLock(root, { shared = false } = {}) {
   if (process.env.RECALL_LOCK_HELD) return;
   await holdLock(recallLockPath(root), "RECALL_LOCK_HELD", shared, shared ? "a recall check" : "a recall check or a merge");
+}
+
+/**
+ * Takes the harness lock `name` for the calling script, the way holdRecallLock takes the recall
+ * lock: returns when HARNESS_LOCK_HELD=1 or there is no lock to take, else re-runs the script under
+ * the lock and exits with its code. `shared` (a `--wait`) waits only for a run.
+ */
+export async function holdHarnessLock(root, name, { shared = false } = {}) {
+  if (process.env[HARNESS_LOCK_HELD]) return;
+  const waitingFor = shared ? `a running ${name}` : `a running ${name} or its --wait`;
+  await holdLock(harnessLockPath(root, name), HARNESS_LOCK_HELD, shared, waitingFor);
+}
+
+/**
+ * Records the calling script's harness run in `file`: `{ args, started }` now, and when the process
+ * exits (an end, a `process.exit`, a thrown error) the same with `ended`, `code` and `last`, the
+ * last line it printed on stdout. What it prints is unchanged; a file it cannot write costs a warning.
+ */
+export function recordHarnessRun(file, args = process.argv.slice(2)) {
+  const run = { args, started: new Date().toISOString() };
+  const save = (record) => {
+    try {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
+    } catch (error) {
+      console.error(`could not write the run file ${file}: ${error.message}`);
+    }
+  };
+  save(run);
+  let last = "";
+  let partial = "";
+  const write = process.stdout.write.bind(process.stdout);
+  process.stdout.write = (chunk, ...rest) => {
+    const lines = (partial + (typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))).split("\n");
+    partial = lines.pop() ?? "";
+    const line = lines.filter((l) => l.trim()).at(-1);
+    if (line !== undefined) last = line;
+    return write(chunk, ...rest);
+  };
+  process.on("exit", (code) => save({ ...run, ended: new Date().toISOString(), code, last: partial.trim() ? partial : last }));
+}
+
+/** The line `--wait` prints for the run file `file` of the harness `name`. */
+export function harnessRunLine(name, file) {
+  if (!existsSync(file)) return `${name}: no run recorded`;
+  let run;
+  try {
+    run = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return `${name}: the run file ${file} cannot be read`;
+  }
+  const args = Array.isArray(run.args) ? run.args.join(" ") : String(run.args ?? "");
+  if (!run.ended) return `${name}: the last run (${args}) started at ${run.started} and recorded no exit`;
+  return `${name} exit ${run.code} (${args}, ended ${run.ended}): ${run.last ?? ""}`;
+}
+
+/**
+ * A harness script's `--wait`: takes the harness lock `name` shared, which returns at once when no
+ * run holds it and otherwise blocks until the run ends, then prints the run file's line. Takes no heavy lock.
+ */
+export async function waitHarnessRun(root, name, file) {
+  await holdHarnessLock(root, name, { shared: true });
+  console.log(harnessRunLine(name, file));
 }
 
 /** Re-runs the calling script under `flock` on `lock` with `held`=1 set, and exits with its code; returns when there is no lock to take. */
