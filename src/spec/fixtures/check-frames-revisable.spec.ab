@@ -1,0 +1,14 @@
+# Fixture for the revisable check (src/spec/check-frames.test.ts): a decision for now (thoger) is noted; a modifiable
+# (thogem) or final (thogel) decision is not.
+
+@ now1
+zuwen thoger veruvol.
+= I have decided to run, for now.
+
+@ mod1
+zuwen thogem veruvol.
+= I have decided to run, open to change.
+
+@ final1
+zuwen thogel veruvol.
+= I have decided to run, for good.

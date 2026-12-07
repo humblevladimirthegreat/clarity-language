@@ -1,0 +1,10 @@
+# Spec fixture for the tension check (src/spec/check-solve.test.ts): a rule and a stakeholder that disagree.
+# Format: a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments.
+
+@ s1
+zahelan vowurol hwovol.
+= The rules require Ahelan to walk.
+
+@ s2
+zahelan vowurol hwovum blalazun.
+= Alazun forbids Ahelan to walk.

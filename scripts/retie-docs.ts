@@ -1,5 +1,5 @@
 /**
- * Retie Ageben in the docs, AGENTS.md / README.md, source string literals and solver fixtures
+ * Retie Ageben in the docs, AGENTS.md / README.md, source string literals, and solver and Spec fixtures
  * from the map dumped by convert-word --lexicon (which already retied the lexicon CSVs).
  *
  * Run: npm run retie-docs
@@ -76,6 +76,8 @@ const SOURCE_SKIP = [
 ];
 /** Solver fixtures: Ageben one sentence to a line, retied as Markdown (src/retie/fixtures.ts). */
 const fixtureDir = join(REPO_ROOT, "src", "interpret", "fixtures");
+/** Spec fixtures: the same line format (parseProbe's), retied the same way. */
+const specFixtureDir = join(REPO_ROOT, "src", "spec", "fixtures");
 /** Frequency rank below which a word counts as common English for review. */
 const COMMON_ENGLISH_RANK = 30000;
 
@@ -124,7 +126,7 @@ function printUsage(): void {
 Reads ${RETIE_MAP_RELATIVE_PATH} (from convert-word --lexicon) and reties Ageben in
 docs/grammar/, docs/examples/, docs/meta/, ${BACKLOG_ROOT} (not ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals
 under src/ (tests included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt;
-their solve-*.lp goldens are rebuilt), and overlay anchors.
+their solve-*.lp goldens are rebuilt), Spec fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.
 convert-word --lexicon already retied the lexicon CSVs; this only checks them.
 Default is a dry-run. --write refuses on a blocking finding (map collision, unreadable old
 spelling, map already applied, parse or resume-bind change), unless --force.`);
@@ -194,8 +196,9 @@ async function main(): Promise<void> {
       return false;
     },
   );
-  // Solver fixtures go through the Markdown passes as pages, each Ageben line a code span.
-  const fixtureRaw = new Map(listFixtures(fixtureDir).map((file) => [file, readFileSync(file, "utf8")]));
+  // Solver and Spec fixtures go through the Markdown passes as pages, each Ageben line a code span.
+  const fixtureFiles = [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab")];
+  const fixtureRaw = new Map(fixtureFiles.map((file) => [file, readFileSync(file, "utf8")]));
   markdownFiles.push(...fixtureRaw.keys());
   const sources = new Map(
     markdownFiles.map((file) => [file, fixtureRaw.has(file) ? fixtureToMarkdown(fixtureRaw.get(file)!) : readFileSync(file, "utf8")]),

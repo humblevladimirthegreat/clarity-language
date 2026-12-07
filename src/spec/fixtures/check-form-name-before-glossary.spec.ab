@@ -1,0 +1,35 @@
+# Spec fixture for the `nameBeforeGlossary` check (src/spec/check-form.test.ts): a name used before its glossary
+# sentence, names brought in by classification and by identity (either side of `gorel`), and a name with no glossary
+# sentence at all.
+
+@ n1
+zalazun vowurol.
+= Alazun walks.
+
+@ g1
+zalazun gagayul.
+= Alazun is a guard.
+
+@ n2
+zalazun veruvol.
+= Alazun runs.
+
+@ g2
+zagayul gorel blazozon.
+= The guard is Azozon.
+
+@ n3
+zazozon vehohel.
+= Azozon sits.
+
+@ g3
+zahelan gorel blalazun.
+= Ahelan is Alazun.
+
+@ n4
+zahelan dalazun vayebel.
+= Ahelan sees Alazun.
+
+@ n5
+zodozen vowurol.
+= Odozen walks.

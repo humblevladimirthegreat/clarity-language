@@ -1,0 +1,11 @@
+# Spec fixture for the clash check's unsettled say words (src/spec/check-solve.test.ts): two say words with no test to
+# order them, the rules' requirement for this episode and their ban in the role.
+# Format: a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments.
+
+@ u1
+zazozon vowurol hwuvol.
+= The rules require Azozon to walk, this time.
+
+@ u2
+zazozon vowurol hwovul.
+= The rules forbid Azozon to walk, in the role.

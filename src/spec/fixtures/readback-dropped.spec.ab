@@ -1,0 +1,13 @@
+# Read-back summary fixture (src/spec/readback.test.ts): the rule of readback-spec.spec.ab's `c1` without its condition.
+
+@ s1
+zahelan vowurol hwovul.
+= Policy forbids Ahelan to walk.
+
+@ s2
+zanaxohahan begayaxeyel dunom voboham.
+= The library sends a member a reminder.
+
+@ s3
+zalazun veruvol.
+= Alazun runs.

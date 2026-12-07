@@ -2229,7 +2229,7 @@
     "reads": []
   },
   "src/retie/fixtures.test.ts": {
-    "hash": "b583c8387fde",
+    "hash": "ee52e2614b92",
     "reads": []
   },
   "src/retie/initials.test.ts": {
@@ -2277,6 +2277,50 @@
       "docs/grammar/beginner/numbers.md",
       "docs/grammar/intermediate/letter-names.md"
     ]
+  },
+  "src/spec/check-evidence.test.ts": {
+    "hash": "52e955f94e3d",
+    "reads": []
+  },
+  "src/spec/check-form.test.ts": {
+    "hash": "a263fef03cd1",
+    "reads": []
+  },
+  "src/spec/check-frames.test.ts": {
+    "hash": "f24763aaaf14",
+    "reads": []
+  },
+  "src/spec/check-solve.test.ts": {
+    "hash": "9d8b059785e5",
+    "reads": []
+  },
+  "src/spec/check.test.ts": {
+    "hash": "2e86c43ea23c",
+    "reads": []
+  },
+  "src/spec/cli.test.ts": {
+    "hash": "b975a8aa7cb4",
+    "reads": []
+  },
+  "src/spec/file.test.ts": {
+    "hash": "1beb483bdddc",
+    "reads": []
+  },
+  "src/spec/ir.test.ts": {
+    "hash": "85bf7be9b588",
+    "reads": []
+  },
+  "src/spec/prompt.test.ts": {
+    "hash": "ff57fe281379",
+    "reads": []
+  },
+  "src/spec/readback.test.ts": {
+    "hash": "601b6d90bbce",
+    "reads": []
+  },
+  "src/spec/render.test.ts": {
+    "hash": "584cd8d987c5",
+    "reads": []
   },
   "src/tmp-paths.test.ts": {
     "hash": "d4dcfb55f83c",

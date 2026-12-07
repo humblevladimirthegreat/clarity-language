@@ -1,0 +1,15 @@
+# Spec fixture for the `unparsed` check (src/spec/check-form.test.ts): a sentence that reads whole, a word the reader
+# cannot place (read as a short reply to the sentence before it), and a sentence the log rejects. No sentence of the
+# grammar carries an unordered pair (the pair table has no unsettled row), so the test adds one by hand.
+
+@ ok1
+zazozon vowurol.
+= Azozon walks.
+
+@ u1
+zoyel.
+= (a word with no lexicon row)
+
+@ r1
+zazozon zalazun.
+= Azozon Alazun (two nouns of one role with no join word).

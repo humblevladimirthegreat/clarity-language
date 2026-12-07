@@ -1,0 +1,31 @@
+# Fixture for the openList check (src/spec/check-frames.test.ts): open lists (-m) on an occasion restrictor and on a
+# binder are noted, one finding per sentence; closed (-l) and some-member (-r) lists are not, nor a new member (a noun
+# with -m), which is no list.
+
+@ open1
+zazozon vowurol herulal hanurul ham.
+= Azozon walks when it rains and at night, among other times.
+
+@ open2
+zazozon vowurol heyaham hanurul hom.
+= Azozon walks preferably on weekends, or else at night, and maybe at other times.
+
+@ open3
+zuam gogozel zwal vezuvel hual.
+= Every cat, with exceptions, always sleeps.
+
+@ closed1
+zahelan vowurol herulal hal.
+= Ahelan walks only when it rains.
+
+@ closed2
+zual gogozel zwal vezuvel hual.
+= Every cat always sleeps.
+
+@ some1
+zahelan vowurol herulal hor.
+= Ahelan walks at whichever of these times ranks first: when it rains.
+
+@ member1
+zahelan dodozem vayebel.
+= Ahelan sees loyalty.
