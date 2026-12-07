@@ -1,17 +1,17 @@
 # A held cloud launch
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** READY, 2026-12-07, planned by the run queue. P1 (R1, S1, H1) done 2026-12-07: the record's held shape, `isHeld`, `cloudHeldBy` and the held `cloudLines` line, `slotBlockers` and `exceptCloudHolders`, and the hook's `--cancel` landed with the names below unchanged; next is P2.
 **Story:** `cloud-launch-hold.md` (all of it). Design authority *none*: runner tooling only.
 **Related:** `scripts/lib/run-story-record.ts`, `scripts/lib/run-queue-slots.ts`, `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-watch.ts`, `scripts/run-story.ts`, `scripts/run-queue.ts`, `scripts/runner-ui.ts`, `scripts/lib/run-queue-status.ts`, `scripts/runner-ui/page.ts`, `scripts/hooks/deny-run-queue.mjs`, `docs/meta/procedures/queues.md`, `docs/meta/procedures/backlog.md`.
 
 ## Implementation plan
 
-The story's body is the design: `cloud-launch-hold.md#spec`, its docs list `cloud-launch-hold.md#docs` and its tests `cloud-launch-hold.md#tests`. Three phases, because the launch and the runner need the record's new shape and the slot helper first, and the watcher and the UI server need the launch's new `launchBlock` and `fireStory`. At the end of each phase, and if the user says to stop partway, the conductor consolidates this plan ([consolidate](../../meta/procedures/conducting.md#consolidate)).
+The story's body is the design: `cloud-launch-hold.md#spec`, its docs list `cloud-launch-hold.md#docs` and its tests `cloud-launch-hold.md#tests`. Two phases are left (P1 has landed), because the launch and the runner need the record's new shape and the slot helper first, and the watcher and the UI server need the launch's new `launchBlock` and `fireStory`. At the end of each phase, and if the user says to stop partway, the conductor consolidates this plan ([consolidate](../../meta/procedures/conducting.md#consolidate)).
 
 **Names the units share.** These are fixed here, so that later units can rely on them without reading the earlier diff first:
 
-- `CloudRecord` (`scripts/lib/run-story-record.ts`): `session`, `url` and `fired` become `string | null`, and a new optional field `held?: { by: string[]; why: string; since: string; ceiling: number | null }`. The new helper `isHeld(record)` is true when `held` is set and there is no `stop`. The new helper `cloudHeldBy(root): Map<string, string[]>` maps each record that has `held` to its `by`.
-- `slotBlockers(backlog, candidate, underWay): { why: string; by: string[] } | null` (`scripts/lib/run-queue-slots.ts`): `why` is exactly the string `slotBlock` returns today, and `by` is the ids of every under-way story that blocks for any of its reasons. `slotBlock` becomes `slotBlockers(…)?.why ?? null`. The other new helper, `exceptCloudHolders(underWay, cloudHeld, candidate)`, drops each under-way story whose held cloud record names `candidate` in its `by` (point 3's exception).
+- `CloudRecord` (`scripts/lib/run-story-record.ts`, landed in P1): `session`, `url` and `fired` become `string | null`, and a new optional field `held?: { by: string[]; why: string; since: string; ceiling: number | null }`. The new helper `isHeld(record)` is true when `held` is set and there is no `stop`. The new helper `cloudHeldBy(root): Map<string, string[]>` maps each record that has `held` to its `by`. P1 guarded the watcher's stop check as `record.fired !== null && stop.at < record.fired`, so a stop on an unfired record counts as current; `cloudLines` prints a held record as `cloud: <id> held for <by> (<why>) since <since>, <watcher>[, stop: …]`.
+- `slotBlockers(backlog, candidate, underWay): { why: string; by: string[] } | null` (`scripts/lib/run-queue-slots.ts`, landed in P1; `by` has no repeats): `why` is exactly the string `slotBlock` returns today, and `by` is the ids of every under-way story that blocks for any of its reasons. `slotBlock` becomes `slotBlockers(…)?.why ?? null`. The other new helper, `exceptCloudHolders(underWay, cloudHeld, candidate)`, drops each under-way story whose held cloud record names `candidate` in its `by` (point 3's exception).
 - `launchBlock(root, backlog, id, opts: { again?: boolean; ownHeld?: boolean }): LaunchBlock` (`scripts/lib/run-story-launch.ts`), where `LaunchBlock = { refuse: string } | { hold: { why: string; by: string[] } } | null`. With `ownHeld`, the story's own held record does not count as *already in the cloud*; the watcher passes it.
 - `fireStory(root, id, ceiling, deps)` (same file): steps 2 to 4 of the launch. It pushes `main` when it is ahead, fires once with the ceiling, and writes the record's `session`, `url` and `fired`. It keeps `watcher`, drops `held` and `stop`, and writes nothing on a failure. It returns `{ ok: true; url } | { ok: false; why; code }`, where `code` is 2 for a refused push or a missing key and 1 for a failed fire. Both the launch and the watcher call it.
 - In the runner UI's backlog view, `cloud` is `"running" | "stopped" | "held" | null`, where `held` means `isHeld`. The view also gains `cloudBlock: string | null`. The new POST action is `cancel`, with body `{ id }`.
@@ -19,28 +19,10 @@ The story's body is the design: `cloud-launch-hold.md#spec`, its docs list `clou
 
 ### Phases
 
-- **P1, the record and the slot helper.** Units: R1, S1, H1 (*conductor*). R1 owns the record module and its test, plus the one type guard in `scripts/lib/run-story-watch.ts` that the nullable `fired` forces. S1 owns the slots module and its test. H1 owns the hook and its test. They share no file, and none reads another's output. Checks and commits are under [Checks](#checks).
 - **P2, the launch, the runner and the page.** Units: L1, Q1, U2. L1 owns the launch, `scripts/run-story.ts` and `scripts/run-story.test.ts`. Q1 owns `scripts/run-queue.ts` and the parallel runner test. U2 owns the page, a new DOM-free page module and `scripts/runner-ui.test.ts`. All three use P1's names, and none uses another's: the page codes against the view and action names fixed above, not against the server code. Checks and commits are under [Checks](#checks).
 - **P3, the watcher and the UI server.** Units: W1, U1. Tail: D1. W1 owns the watcher, plus `scripts/run-story.ts` and `scripts/run-story.test.ts` for the watcher's deps and tests. U1 owns `scripts/runner-ui.ts`, `scripts/lib/run-queue-status.ts` and `scripts/runner-ui.test.ts`. Both need L1's `launchBlock` and `fireStory`, and they share no file. D1, the docs, runs after the merge and reads the merged code. This is the last phase. Checks, the Definition of Done and commits are under [Checks](#checks).
 
 ### Units
-
-**R1 The held record.**
-Agent `worker`, `model: opus`, effort `high`; no procedure (the code layout limits are in the digest).
-(1) In `scripts/lib/run-story-record.ts`, change `CloudRecord` (lines 17-24) to the shape under *Names the units share* in this plan's implementation section: `session`, `url` and `fired` become `string | null`, and it gains the optional `held` field as `cloud-launch-hold.md#spec` point 1 gives it. Let `isRecord` (line 56) accept null for those three fields and check `held`'s shape when it is present. Add `isHeld(record)` and `cloudHeldBy(root)`, each with a doc comment saying that this `held` is the cloud record's, not the state file's (point 7). In `cloudLines` (lines 98-107), print a held record as `cloud: <id> held for <by joined ", "> (<why>) since <since>, <watcher>`, with no URL and no branch part, and with `, stop: …` after it when it has a stop. `runner-status.ts` prints through `cloudLines`, so the runner's `--status` follows. The new `null`s break the type check in one place: `stop.at < record.fired` in `scripts/lib/run-story-watch.ts` (line 233). Guard it there as `record.fired !== null && …`, and change nothing else in that file. Then run `npx --no-install tsc --noEmit -p .` and fix any other place the `null`s reach with a guard only.
-(2) Tests. In `scripts/lib/run-story-record.test.ts`, check that a held record (`session`, `url` and `fired` null) parses, that `inCloud` reads it as `in cloud`, and that `isHeld` and `cloudHeldBy` hold. Beside the `cloudLines` test (from line 96), check the held line with and without a stop. In `scripts/lib/backlog.test.ts`, beside the `in cloud` case (around line 399), check that `next --explain` shows a story with a held record as `in cloud`.
-**May edit:** `scripts/lib/run-story-record.ts`, `scripts/lib/run-story-record.test.ts`, `scripts/lib/run-story-watch.ts`, `scripts/lib/backlog.test.ts`.
-
-**S1 Who blocks, and the held record's exception.**
-Agent `worker`, `model: opus`, effort `high`; no procedure.
-(1) In `scripts/lib/run-queue-slots.ts`, under the *Slots* banner (`slotBlock` is at lines 170-186), add `slotBlockers` as *Names the units share* in this plan's implementation section gives it. Its `why` is the first reason in today's order, and its `by` lists every blocking id in under-way order: each same-epic story; each `after` path either way; the refill under way; and for a candidate that is itself a refill, every story under way. Redefine `slotBlock` through it so that every string it returns stays byte-identical. Add `exceptCloudHolders(underWay, cloudHeld: ReadonlyMap<string, readonly string[]>, candidate)`, which returns `underWay` without each story whose entry in `cloudHeld` names `candidate.id`. Its doc comment cites `cloud-launch-hold.md#spec` point 3 in words: without the exception, a parked blocker resumed through `pick`'s `back` path would wait forever on the held record. S1 takes the map as a parameter and reads no record, so it needs nothing from R1.
-(2) Tests in `scripts/lib/run-queue-slots.test.ts`, beside the `slotBlock` cases (around lines 155-177), using its `checkout` and `block` helpers. Cover `slotBlockers` for a same-epic pair (`by` lists both siblings under way), an `after` path, and both refill reasons. Every existing `slotBlock` case keeps its expected string. Cover `exceptCloudHolders` dropping a holder for the story its `by` names and keeping it for any other story.
-**May edit:** `scripts/lib/run-queue-slots.ts`, `scripts/lib/run-queue-slots.test.ts`.
-
-**H1 The hook names `--cancel`** (*conductor*).
-Agent `conductor`, `model: opus`, effort `high`; no procedure. One page, `scripts/hooks/deny-run-queue.mjs`: the header comment (lines 13-16), `runsStory`'s doc (lines 158-159) and `STORY_REASON` (line 214).
-(1) `runsStory` (line 161) already denies every `run-story` call except `--status` and `--in-cloud` inside a cloud session, so `--cancel` is denied with no change to the code. Add `--cancel` to the three lists of denied modes above. In `scripts/hooks/deny-run-queue.test.ts`, add `npm run run-story -- a --cancel` to the denied commands (lines 118-121).
-**May edit:** `scripts/hooks/deny-run-queue.mjs`, `scripts/hooks/deny-run-queue.test.ts`.
 
 **L1 The launch holds, and `--cancel`.**
 Agent `worker`, `model: opus`, effort `high`; no procedure.
@@ -134,7 +116,6 @@ Agent `worker`, `model: opus`, effort `high`; no procedure (wording per `docs/me
 ### Checks
 
 - **Each unit:** `npm run verify -- --changed` and `npm test -- FILE` for each test file it changed, before its commit in its worktree.
-- **P1:** after the merge, `npm test -- scripts/lib/run-story-record.test.ts scripts/lib/run-queue-slots.test.ts scripts/hooks/deny-run-queue.test.ts scripts/lib/backlog.test.ts`, then one full `npm run verify` against the phase's baseline.
 - **P2:** after the merge, `npm test -- scripts/run-story.test.ts scripts/run-queue-parallel.test.ts scripts/runner-ui.test.ts`, then one full `npm run verify` against the phase's baseline.
 - **P3:** after the merge and the tail:
   1. `npm test -- scripts/run-story.test.ts scripts/runner-ui.test.ts`.
@@ -142,7 +123,7 @@ Agent `worker`, `model: opus`, effort `high`; no procedure (wording per `docs/me
   3. The Definition of Done: `npm run verify -- --since origin/main` passes.
   4. Write a held record by hand for one open, cloud-safe story other than this one: `tmp/state/queues/cloud/<id>.json` holding `{"session":null,"url":null,"fired":null,"watcher":null,"held":{"by":["x"],"why":"same epic as x","since":"2026-12-07T00:00:00Z","ceiling":null}}`. Run `npm run -s backlog -- next --explain` and grep for the id: it shows `in cloud`. Then delete the file.
   5. Read D1's diff against the merged code, so that both procedure pages are in line with the code.
-- **Commits:** one per unit, each message starting `cloud-launch-hold <ID>:` (`cloud-launch-hold H1:` for the conductor's own unit), then one for each consolidation of this plan, each ending with the co-author line.
+- **Commits:** one per unit, each message starting `cloud-launch-hold <ID>:` then one for each consolidation of this plan, each ending with the co-author line.
 
 ## Open decisions
 
