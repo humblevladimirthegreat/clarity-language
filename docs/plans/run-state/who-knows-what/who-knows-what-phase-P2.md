@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: P2 of `who-knows-what.md`, finished and consolidated. The A1 audit found one failure: spell-back gave a holder seam with no channel under it a gap reason instead of `holder`. The conductor fixed it (`5c1ccf532`). With no other failure, F1 and F2 are dropped and P3 is the end alone.
+- Commits: eece795f6 (O2) e2faab6fb (U3) 3c472f873 522270034 (U4) 4d6aa4d4e (U5) 9bf2a3fc9 (A1) 5c1ccf532 (fix) 4598e51d9 4ea2b2ddd (consolidated)
+- Decided by agent: none at review-later level. Autonomous: Open decision 2 (a), high; `unseen` is `ViewMatch.unseen?: number[]`; the CLI reads action records only from `--actions FILE`; added channels take `-m` (unsure strength); a fifth spell-back decline, `source`; the holder check also covers a seam.
+- Checks: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (93s); round-trip --check 2340 → 2340; no recall check (paused, and not in the plan).
+- Units: 4 (U3, U4, U5, A1). U4 ran as two workers: the first hit the 100k context cap after item (1), and a fresh worker did item (2).
+- Inefficient: my A1 notes listed `ekozon` as a house-cast speaker key, but it is not a name word, which cost A1 one rerun. U4's continuation spent about 8 calls finding Ageben forms for *have*, *cat* and *black*.
