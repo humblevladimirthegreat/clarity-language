@@ -185,7 +185,7 @@ On `/y/`, an `-ln` word [calls](/speech-moves#vocative) one bearer of the name, 
 **Compare with:** two words look close to `dazozoln` and mean something else. `gazozon` after a noun puts that noun in the brand (`zebahel gazozon` *the bed is an Azozon*), so you still say the noun; `dazozoln` is the bed by itself. `-l` on the root is the root’s own sense: `dazozol` is *a swan*.
 
 ### Countries and traditions {#countries-traditions}
-<!-- Agent summary: a country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each. `-n` = the named whole (`azabanan` Japan; Christianity); `-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian); `-l` = its flag or symbol (`dazabanal` a Japanese flag; `dugugel` a crucifix); `-ln` = one thing that bears the name (`dazabanaln`, a ship named Japan). A nationality is no special case: a person, quality or thing from that people → `-m` (`zazozon gazabanam.`); `-n` on `/ɡ/` = a named label instead (style, brand, family name), so `zazozon gazabanan.` is not *Azozon is Japanese*. Country names are spelled from the English sound (`azabanan` from *Japan*); the lexicon shows that spelling for a name you type; a person's English name kept as written → a span. -->
+<!-- Agent summary: a country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each. `-n` = the named whole (`azabanan` Japan; Christianity); `-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian); `-l` = its flag or symbol (`dazabanal` a Japanese flag; `dugugel` a crucifix); `-ln` = one thing that bears the name (`dazabanaln`, a ship named Japan). A nationality is no special case: a person, quality or thing from that people → `-m` (`zazozon gazabanam.`); `-n` on `/ɡ/` = a named label instead (style, brand, family name), so `zazozon gazabanan.` is not *Azozon is Japanese*. -->
 
 English uses separate words for a country, its people, and its flag (*Japan*, *Japanese*, *a Japanese flag*). In Ageben a country root or a tradition root takes all four endings, each with one job, so one root covers the country, its people, and its flag:
 
@@ -234,8 +234,6 @@ A tradition root takes the same endings. `zalazun gugugem.` is *Alazun is Christ
 | `azabanan` | the named country | *Japan* |
 | `dazabanal` | its flag | *a Japanese flag* |
 | `gazabanam` | belonging to its people | *Japanese* |
-
-Country names are spelled from the English sound (`azabanan` from *Japan*). The [lexicon](lexicon.md#respell) shows that spelling for a name you type. A person whose English name you want to keep as written uses a [span](/spans#loans) instead.
 
 ### Titled phrases (hook, join, span)
 <a id="titled-phrases"></a>
@@ -290,7 +288,7 @@ A span is named at its fence, the `@` mark; a span exists only in writing, and a
 A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`.
 
 ### Multipart names {#multipart-names}
-<!-- Agent summary: full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`): like a brand, a family is a named group the person falls under; the person is one noun in one role. Given name first is usual; family name first, as an adjective before the noun (`golowon zalon`), only when your culture names people family first. A resume repeats the given name's stem (`zalor` = Alon Olowon); drop the family name once the person is known. Citation `alon golowon` has no role letter and only names; `alon golowon.` greets; `yalon golowon.` calls; `zalon golowon.` alone is a sentence, *Alon is an Olowon*. The family itself: `zuvayal golowon`; what it uses takes the *whose* hook (`dohahal om buvayal golowon`). A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`); only a `bl-` word would complete the family name. Two people in one role → a join after them (`zalon zolowon zal`). Hyphenated name = one word: roots joined left to right with mid-word `x`, `-n` names the whole (`zaloxolowon`, `zaloxolowon golowon`, `zogudaxedudan`). Business or product name: compact label = one `x` word; a maker = the product's `/ɡ/` name; a name with grammar inside = a titled phrase or a span. A nativized loan takes the same four endings as any content word. A dictionary compound is one stem with no mid-word `x` (`zebahehal`). -->
+<!-- Agent summary: full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`): like a brand, a family is a named group the person falls under; the person is one noun in one role. Given name first is usual; family name first, through `gl-` (`glolowon zalon`), only when your culture names people family first. A resume repeats the given name's stem (`zalor` = Alon Olowon); drop the family name once the person is known. Citation `alon golowon` has no role letter and only names; `alon golowon.` greets; `yalon golowon.` calls; `zalon golowon.` alone is a sentence, *Alon is an Olowon*. The family itself: `zuvayal golowon`; what it uses takes the *whose* hook (`dohahal om buvayal golowon`). A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`); only a `bl-` word would complete the family name. Two people in one role → a join after them (`zalon zolowon zal`). Hyphenated name = one word: roots joined left to right with mid-word `x`, `-n` names the whole (`zaloxolowon`, `zaloxolowon golowon`, `zogudaxedudan`). Business or product name: compact label = one `x` word; a maker = the product's `/ɡ/` name; a name with grammar inside = a titled phrase or a span. A nativized loan takes the same four endings as any content word. A dictionary compound is one stem with no mid-word `x` (`zebahehal`). -->
 
 English writes a given name and a family name as two words (*Alon Olowon*). Ageben does too. The given name is the noun, with `-n`, and the family name follows it as a `/ɡ/` word with `-n`: like a brand, a family is a named group the person falls under. Given name first is the usual order.
 
@@ -310,7 +308,7 @@ The family name describes the given name, so the person is still one noun in one
 | `zaloln golowon` | [one of a name](#name-instance--ln) | *someone named Alon Olowon* |
 | `zalor` | [resume](/pronouns) | *Alon* (the same person) |
 
-Put the family name first, as an adjective before the noun (`golowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
+Put the family name first, through [`gl-`](/left-bound-adjectives) (`glolowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
 
 The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om buvayal golowon` is *the Olowon family’s house*.
 
