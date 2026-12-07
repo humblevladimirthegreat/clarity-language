@@ -64,10 +64,8 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { explainNext, loadBacklog, next, readiness, readStoryState, setStoryStatus, storyDecisionSettled, writeStoryState, type Backlog, type NextResult, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
-import { REFILL_KIND } from "./lib/backlog-standing.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { planIssues, type PlanCheck } from "./lib/plan-check.ts";
-import { auditorPrompt, mergerPrompt, retroPrompt } from "./lib/run-queue-prompts.ts";
 import {
   agentLogPath,
   git,
@@ -76,7 +74,6 @@ import {
   npmRun,
   pause,
   readUsage,
-  resultPath,
   runAgent,
   subagentSpans,
   runPhase,
@@ -94,25 +91,14 @@ import {
   DEFAULT_CEILING_MAX,
   defaultCeiling,
   duration,
-  PHASE_LIMIT,
   backlogSpentLine,
-  blockingDirtyPaths,
-  buildReads,
-  phaseForecast,
-  planPhases,
   points,
-  reportInefficient,
-  reportOutcome,
-  remainingLine,
-  reportUnits,
   runState,
   storyRun,
-  storySpentLine,
   validCeiling,
   type StoryRun,
 } from "./lib/run-queue-state.ts";
 import {
-  formatSettings,
   isStopWhen,
   launchSettings,
   limitsLine,
@@ -133,12 +119,13 @@ import {
   type RunnerSettings,
   type StopWhen,
 } from "./lib/run-queue-settings.ts";
-import { auditLogLine, closeOpportunity, refillAdded, refillOutcome, refillStory } from "./lib/run-queue-standing.ts";
+import { refillStory } from "./lib/run-queue-standing.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
-import { UNIT_CAP_ENV, overCap, unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, launchRefusal, lockPath, optimizeLogPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock, USAGE } from "./lib/runner-lock.ts";
+import { unitCap } from "./lib/unit-cap.ts";
+import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock, USAGE } from "./lib/runner-lock.ts";
 import { runnerStatus } from "./lib/runner-status.ts";
-import { plan, checkPlanBudget, planText, earlierCosts, queueRunSession } from "./lib/run-queue-planning.ts";
+import { plan, checkPlanBudget } from "./lib/run-queue-planning.ts";
+import { countMerge, rebaseOntoMain, runPhases, merge } from "./lib/run-queue-phases.ts";
 
 // ── Dependencies ──
 
@@ -176,8 +163,6 @@ export type Deps = {
   /** The subagents an agent's session started since `since` (a planner's research units), for the log. */
   subagents(cwd: string, session: string, since: Date): SubagentSpan[];
 };
-
-type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
 /** Thrown when a story waits on a user decision: the story is parked and the runner goes on with the next one. */
@@ -364,7 +349,7 @@ export class QueueRun {
         await this.advance(story, resumed);
         this.merged++;
         this.deps.merged(story.id);
-        this.countMerge();
+        countMerge(this);
       } catch (e) {
         if (e instanceof Stop) {
           this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
@@ -420,7 +405,7 @@ export class QueueRun {
   async carryDecision(story: StoryRun): Promise<void> {
     const cwd = this.deps.worktree(story.id);
     const phase = story.phase;
-    await this.rebaseOntoMain(story, cwd, `rebase before phase ${phase}, the user's decisions`);
+    await rebaseOntoMain(this, story, cwd, `rebase before phase ${phase}, the user's decisions`);
     this.spend();
     this.save(story);
     const file = planFile(cwd, story.id);
@@ -611,8 +596,8 @@ export class QueueRun {
   async advance(story: StoryRun, resumed: boolean): Promise<void> {
     if (story.spec.status === "todo") await plan(this, story);
     if (story.spec.status === "planned") await checkPlanBudget(this, story, resumed);
-    if (story.spec.status === "running") await this.runPhases(story);
-    if (story.spec.status === "merging") await this.merge(story);
+    if (story.spec.status === "running") await runPhases(this, story);
+    if (story.spec.status === "merging") await merge(this, story);
   }
 
   /** The story run before this one: the last this process ran, else the story a carryover came from. */
@@ -620,263 +605,6 @@ export class QueueRun {
     return this.previous ?? story.spec.from ?? null;
   }
 
-  /** Each phase through `conduct`, as the runner does it (docs/meta/procedures/runs.md#after-each-phase). */
-  async runPhases(story: StoryRun): Promise<void> {
-    const cwd = this.deps.worktree(story.id);
-    let partial = false;
-    for (;;) {
-      const text = planText(cwd, story.id);
-      if (text === null) {
-        this.setStatus(story, "merging", "merging");
-        return;
-      }
-      const phases = planPhases(text);
-      const at = phases.findIndex((p) => p.name === story.phase);
-      if (at < 0) this.stop(story, `the plan has no phase ${story.phase} any more`);
-      const phase = phases[at]!;
-      // A plan made on a machine with a higher cap must not run its wider phases here.
-      const capped = overCap(phase.name, phase.wave, this.deps.unitCap);
-      if (capped) this.stop(story, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phase.wave}, or replan the phase`);
-      // A graceful stop lets a partial phase finish its rest: only a new phase waits.
-      if (!partial) this.checkStop(story, `phase ${phase.name}`, true);
-      partial = false;
-      await this.rebaseBeforePhase(story, cwd, phase.name);
-      const before = this.deps.usage(cwd, `before ${story.id}.md phase ${phase.name}`);
-      if (!before) this.stop(story, `the usage reading failed before phase ${phase.name}`);
-      const forecast = phaseForecast(phase.units, story.costs ?? [], earlierCosts(this, story));
-      // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
-      const { ceiling } = this.limits;
-      const over = before.used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : before.used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
-      if (over) this.stop(story, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
-      // The total is the accepted plan's: consolidation drops finished phases from the plan file.
-      const total = Math.max(story.phases?.length ?? 0, phases.length);
-      this.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (ceiling ${ceiling}%, limit ${PHASE_LIMIT}%)`);
-      this.begin(story, cwd, `phase ${phase.name}`, before);
-      const run = await this.deps.phase(cwd, story.id, phase.name, story.rest ?? false);
-      queueRunSession(this, story, run.session);
-      story.rest = true;
-      const { after } = this.spend();
-      this.save(story);
-      if (!run.ok || run.report === null) this.stop(story, `phase ${phase.name} failed: ${run.line}`);
-      if (after && after.resetsAt === before.resetsAt) {
-        (story.costs ??= []).push({ phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used });
-      }
-      const dirty = blockingDirtyPaths(this.deps.git(cwd, "status", "--short").out, story.id, planText(cwd, story.id) ?? text);
-      if (dirty.length) this.stop(story, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
-      const outcome = reportOutcome(run.report);
-      if (outcome === null) this.stop(story, `the report of phase ${phase.name} has no Outcome`);
-      if (outcome === "BLOCKED") this.blocked(story, cwd, phase.name);
-      this.deps.log(`run-queue: ${story.id} phase ${phase.name} ${outcome}`);
-      const now = planText(cwd, story.id);
-      const next = now === null ? [] : planPhases(now);
-      // Consolidation drops a finished phase from the list (conducting.md#consolidate): the next one is then the first left.
-      const i = next.findIndex((p) => p.name === phase.name);
-      // A PARTIAL phase runs again, so it counts as left.
-      const left = i < 0 ? next.length : next.length - i - (outcome === "PARTIAL" ? 0 : 1);
-      this.deps.log(`run-queue: ${remainingLine(this.after(story), story.id, left, this.plansLimitNote(story))}`);
-      if (outcome === "PARTIAL") {
-        partial = true;
-        continue;
-      }
-      story.rest = false;
-      if (now === null) continue;
-      const following = i < 0 ? next[0] : next[i + 1];
-      if (!following) this.stop(story, `phase ${phase.name} was the last, but the plan was not consolidated away`);
-      story.phase = following.name;
-      this.save(story);
-    }
-  }
-
-  /**
-   * Counts a merged plan off the settings file's `plans`, so the file says how many more this run may merge. The
-   * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
-   * drops in the last good limits only.
-   */
-  countMerge(): void {
-    const { plans } = this.refreshLimits();
-    if (plans === null) return;
-    const next: RunnerSettings = { ...this.current, plans: Math.max(0, plans - 1) };
-    const text = this.deps.limits();
-    if (text !== null && typeof parseSettings(text) !== "string") {
-      const out = formatSettings(next);
-      this.deps.writeLimits(out);
-      this.limitsText = out;
-    }
-    this.current = next;
-    this.deps.log(`run-queue: plans limit: ${next.plans} more plan(s) may merge in this run`);
-  }
-
-  /** When the plans limit ends this run before the plans after `story`, the note that says so; else empty. */
-  plansLimitNote(story: StoryRun): string {
-    const { plans } = this.refreshLimits();
-    const after = this.after(story).length;
-    const more = plans === null ? after : Math.max(0, plans - 1);
-    if (more >= after) return "";
-    return more ? `; the plans limit lets ${more} more merge in this run` : `; the plans limit ends this run after ${story.id}`;
-  }
-
-  /** The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5). */
-  async merge(story: StoryRun): Promise<void> {
-    const { root } = this.deps;
-    const cwd = this.deps.worktree(story.id);
-    const branch = `run/${story.id}`;
-    // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
-    if (story.spec.kind === REFILL_KIND) await this.audit(story, cwd);
-    await this.retro(story, cwd);
-    await this.optimize(story, cwd);
-    if (this.mainMoved(story)) {
-      this.checkStop(story, "the rebase onto main");
-      const changed = await this.rebaseOntoMain(story, cwd, "rebase");
-      if (buildReads(changed)) {
-        this.checkStop(story, "the verify after the rebase");
-        if (!(await this.deps.npm(cwd, "verify"))) this.stop(story, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
-      }
-      // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
-      this.spend();
-      this.save(story);
-    }
-    // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); main must still be an
-    // ancestor, so the commit adds nothing the verify did not see.
-    if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) this.stop(story, `main moved past ${branch} after the rebase; resume to rebase again`);
-    this.deps.log(`run-queue: ${story.id} merging ${branch} into main`);
-    const merge = this.gitMain("merge", "--no-ff", "--no-edit", "-m", `${story.id}: merge ${branch} [skip-cd]`, branch);
-    if (!merge.ok) this.stop(story, `git merge --no-ff ${branch} refused: ${merge.out}`);
-    await this.deps.npm(root, "fold-run-state", relative(root, cwd));
-    for (const args of [
-      ["worktree", "remove", cwd],
-      ["branch", "-d", branch],
-    ]) {
-      const r = this.deps.git(root, ...args);
-      if (!r.ok) this.stop(story, `git ${args.join(" ")} refused: ${r.out}`);
-    }
-    this.deps.log(`run-queue: ${story.id} run state folded into main, worktree and branch removed`);
-    delete story.phase;
-    delete story.rest;
-    this.previous = story.id;
-    const ledger = closeOpportunity(root, story.spec);
-    if (ledger.line) this.deps.log(`run-queue: ${ledger.line}`);
-    this.setStatus(story, "done", ledger.files.length ? `merged, opportunity ${story.spec.opportunity} done` : "merged", ledger.files);
-    this.deps.log(`run-queue: ${story.id} merged into main`);
-  }
-
-  /** Whether local main has commits the run branch lacks. */
-  mainMoved(story: StoryRun): boolean {
-    return !this.deps.git(this.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok;
-  }
-
-  /**
-   * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
-   * runner stops for the user. Returns the paths main changed since the branch's old base. The caller ends the step.
-   */
-  async rebaseOntoMain(story: StoryRun, cwd: string, step: string): Promise<string[]> {
-    const branch = `run/${story.id}`;
-    this.deps.log(`run-queue: ${story.id} rebasing ${branch} onto main (${step})`);
-    this.begin(story, cwd, step);
-    const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
-    const changed = this.deps.git(this.deps.root, "diff", "--name-only", base, "main").out.split("\n");
-    if (!this.deps.git(cwd, "rebase", "main").ok) {
-      this.deps.git(cwd, "rebase", "--abort");
-      this.deps.log(`run-queue: ${story.id} rebase conflicted; the run-merger agent takes over`);
-      const result = resultPath(cwd, { id: story.id, role: "run-merger" });
-      const s = this.settings;
-      const run = await this.deps.agent({ role: "run-merger", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(story.id, cwd, result) });
-      queueRunSession(this, story, run.session);
-      const r = run.result as MergerResult | null;
-      if (r?.outcome !== "rebased") this.stop(story, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
-    }
-    return changed;
-  }
-
-  /**
-   * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
-   * partial phase's rest, whose unit worktrees may still branch from the old commits. No verify follows: the next
-   * conductor's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
-   */
-  async rebaseBeforePhase(story: StoryRun, cwd: string, phase: string): Promise<void> {
-    if (story.rest || !this.mainMoved(story)) return;
-    const dirty = this.deps.git(cwd, "status", "--porcelain", "--untracked-files=no").out.trim();
-    if (dirty) {
-      this.deps.log(`run-queue: ${story.id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
-      return;
-    }
-    await this.rebaseOntoMain(story, cwd, `rebase before phase ${phase}`);
-    this.spend();
-    this.save(story);
-  }
-
-  stepDone(story: StoryRun, step: string): boolean {
-    return (story.spent ?? []).some((e) => e.step === step);
-  }
-
-  /**
-   * A refill's audit (`backlog.md#auditor`), after its phases and before the retro: the auditor, on the
-   * stories the run branch added, then the refill's outcome in its story's state file for the back-off. An auditor
-   * that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
-   */
-  async audit(story: StoryRun, cwd: string): Promise<void> {
-    if (this.stepDone(story, "audit") || story.refill) return;
-    const added = refillAdded((...args) => this.deps.git(cwd, ...args), story.id);
-    // Counted before the auditor, which turns an `auto` story that fails to `review`.
-    const outcome = refillOutcome(cwd, added, this.deps.now());
-    if (added.length) {
-      const s = this.settings;
-      this.checkStop(story, "the audit");
-      this.begin(story, cwd, "audit");
-      const run = await this.deps.agent({ role: "auditor", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.epic ?? "", story.id, added, cwd) });
-      queueRunSession(this, story, run.session);
-      this.deps.log(`run-queue: ${auditLogLine(story.id, run)}`);
-      this.spend();
-    } else this.deps.log(`run-queue: the refill ${story.id} added no story; no audit`);
-    story.refill = outcome;
-    this.save(story);
-    this.deps.log(`run-queue: refill ${story.id}: ${outcome.written} story(ies) written, ${outcome.auto} auto`);
-  }
-
-  /**
-   * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
-   * next planner reads it. A resumed story that already has the step recorded skips it, and so does every story
-   * while the settings file's `skipRetro` is set (the optimize then skips too).
-   */
-  async retro(story: StoryRun, cwd: string): Promise<void> {
-    if (this.stepDone(story, "retro")) return;
-    if (this.refreshLimits().skipRetro) {
-      this.deps.log(`run-queue: retro and optimize for ${story.id} skipped (skipRetro in the settings file)`);
-      return;
-    }
-    const reports = join(cwd, "tmp", "state", "full-runs");
-    const inefficient = existsSync(reports)
-      ? readdirSync(reports)
-          .filter((f) => f.startsWith(`${story.id}-phase-`) && f.endsWith(".md"))
-          .map((f) => `${f}: ${reportInefficient(readFileSync(join(reports, f), "utf8"))}`)
-      : [];
-    const s = this.settings;
-    this.checkStop(story, "the retro");
-    this.begin(story, cwd, "retro");
-    const run = await this.deps.agent({ role: "retro", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(story.id, story.sessions ?? [], inefficient, storySpentLine(story)) });
-    this.deps.log(`run-queue: retro for ${story.id} exit ${run.exit}, log ${run.log}`);
-    this.retroExit = run.exit;
-    this.spend();
-    this.save(story);
-    this.deps.log(`run-queue: ${storySpentLine(story)}`);
-  }
-
-  /**
-   * When the retro exited 0, applies its tips in the run worktree (`npm run optimize -- --in-place`), waited for:
-   * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
-   */
-  async optimize(story: StoryRun, cwd: string): Promise<void> {
-    if (this.stepDone(story, "optimize") || (this.retroExit !== null && this.retroExit !== 0) || this.refreshLimits().skipRetro) return;
-    const { root } = this.deps;
-    const logFile = optimizeLogPath(story.id, root);
-    const log = relative(root, logFile);
-    this.begin(story, cwd, "optimize");
-    this.deps.log(`run-queue: optimize for ${story.id} started in ${relative(root, cwd)}, log ${log}`);
-    const exit = await this.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--in-place", story.id]);
-    this.deps.log(exit === null ? `run-queue: optimize for ${story.id} did not start` : `run-queue: optimize for ${story.id} exit ${exit}, log ${log}`);
-    this.spend();
-    this.save(story);
-    this.deps.log(`run-queue: ${storySpentLine(story)}`);
-  }
 }
 
 // ── Command line ──
