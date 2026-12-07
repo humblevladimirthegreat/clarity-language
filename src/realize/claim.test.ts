@@ -67,9 +67,9 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
   it("places the roles, the verb and the opening words where their rows put them", () => {
     assert.deepEqual(realized("zazozon vezuyol balazun."), ["zazozon vezuyol balazun."]);
     assert.deepEqual(withSlots({ "sentence.unit.vpCoord": "after", "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), ["zazozon balazun vezuyol."]);
-    // The act word before the call does not parse back, so the realizer reports the gloss it wrote.
-    const [swapped] = withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol."));
-    assert.match(swapped!, /^y-command \| y-Alazun \| v-walk → yol yalazun vowurol: does not parse/);
+    // `forceFrame` (acts.ts) files the act word under the position `sentence.leftEdge.Force` names, and `toneMarked` places
+    // each position's words where its row says, so swapping the two rows writes each word where it stood before.
+    assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
   });
 
   it("throws when the rows of one piece name two positions, or two pieces one position", () => {
