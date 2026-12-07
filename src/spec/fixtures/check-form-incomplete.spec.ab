@@ -1,0 +1,18 @@
+# Spec fixture for the `incomplete` check (src/spec/check-form.test.ts): a round trip `different`, a realizer gap, a
+# skipped trip, and a sentence that trips ok.
+
+@ d1
+zegayaxeyelx aol bageral hadurom varal thomal.
+= Members may pay faster by card: find out before building.
+
+@ g1
+zanaxageran genal.
+= Anaxageran is the loan ledger.
+
+@ s1
+zoyel.
+= (a word with no lexicon row)
+
+@ ok1
+zazozon vowurol.
+= Azozon walks.
