@@ -94,7 +94,7 @@ S1's run-state file (`docs/plans/run-state/bounded-evaluator/S1.md`) gives `stan
 
 ### Phases
 
-- **P4 Cascades, lasting enchantments, the end.** Units: S2, W3, N3. Tail: ST. S2 edits `standing-orders.ts` and the replies, W3 `src/game/` and `wizard-game.md`, N3 `interpreter.md`. W3 shows S2's replies through the engine's generic reply line and S1's `firings` from S1's run-state file; N3 writes from S1's run-state file and S2's item text; so none needs another's output. ST reviews the grammar prose P1 changed. *After the merge and the tail*, the conductor does [the end](#the-end). This is the last phase.
+- **P4 Cascades, lasting enchantments, the end.** Units: S2, W3, N3, X1 (added by P4's conductor). Tail: ST. S2 edits `standing-orders.ts` and the replies, W3 `src/game/` and `wizard-game.md`, N3 `interpreter.md`, X1 `in-force.ts`. W3 shows S2's replies through the engine's generic reply line and S1's `firings` from S1's run-state file; N3 writes from S1's run-state file and S2's item text; so none needs another's output. ST reviews the grammar prose P1 changed. *After the merge and the tail*, the conductor does [the end](#the-end). This is the last phase.
 
 ### Units
 
@@ -112,6 +112,11 @@ Agent `worker`, `model: opus`, effort `medium`. No procedure; [wizard-game.md](.
 Agent `worker`, `model: opus`, effort `medium`. No procedure; [interpreter.md](../../meta/interpreter.md), [doc style](../../meta/doc-style.md).
 (1) From S1's run-state file and S2's item text: a *Standing orders* part of *Composing commands* in `docs/meta/interpreter.md`: the forms, the trigger rule, where the last answer lives, that a trigger is asked through the verdict, firings, a spent time-hinge order, withdrawal as `inForce`'s two forms with the `riders` option (pointing to *In force* rather than restating it), and cascades with the loop stop and the cap (why the cap guarantees the end and the loop stop gives the reply, decision 6, `bounded-evaluator.md#decisions`). In *The log* (562 to 569), one sentence: the standing orders are the logged commands `inForce` picks.
 **May edit:** `docs/meta/interpreter.md`.
+
+**X1 Withdrawing an order with a noun role.** Added by P4's conductor from its start probe (notes).
+Agent `worker`, `model: opus`, effort `high`. No procedure; [in force](../../meta/interpreter.md#in-force).
+(1) `inForceReport` leaves a command with a first-mention noun role unplaced (`yol vohel dubogal.` beside `yul vohel dubogal.`: both `unplaced`, nothing withdrawn; `yol vehohel.` beside `yul vehohel.` is withdrawn), with or without `riders`, so a standing order with a noun role (`yol vohel dubogal hual.`) is never withdrawn, by `yul vohel dubogal.` or by `yol huvum vohel dubogal.`. Find why and fix it in `in-force.ts`, following `in-force.ts`'s own rule (a later *don't* of the same act, from the same speaker to the same listener, withdraws it). Tests in `in-force.test.ts`: both withdrawal forms reach a command with a noun role, with and without riders; a *don't* of another noun (`yul vohel dugedel.`) does not. A fix that needs a reading no page states (whether two first mentions of a noun name the same act) is an open decision, written up. A fix that belongs in `standing-orders.ts` (its `riders`) is not yours: S2 edits that file; give the exact change in your report.
+**May edit:** `src/interpret/in-force.ts`, `src/interpret/in-force.test.ts`.
 
 **ST Style tail.**
 Agent `style-editor`, `model: fable`, effort `high`. Procedure: none; [doc style](../../meta/doc-style.md).
