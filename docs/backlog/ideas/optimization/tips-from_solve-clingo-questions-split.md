@@ -28,8 +28,3 @@ The run cost about 0.9M weighted tokens over 16 minutes. Planning cost 0.5M in 4
 ## Not yet
 
 - **No time finding.** The largest avoidable wait was about 3.6 minutes in P1, below the bar: the conductor ran the baseline verify (89 s) and the pre-change `engine-diff --save` (49 s) in the foreground before it launched V1, as the plan's phase line told it to, and ran `engine-diff --diff` (75 s) before the full verify (92 s) rather than beside it.
-
-## Ledger watch
-
-- OPT-003: not exercised, the run had 1 unit (V1, a move), no rows unit
-- OPT-011: not exercised, no Bash call ran to its timeout (the longest, the full verify, took 92 s), and the P1 conductor exited 0.4 s after its last call
