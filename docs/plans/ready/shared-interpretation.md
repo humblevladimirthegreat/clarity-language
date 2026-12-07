@@ -1,6 +1,6 @@
 # Shared interpretation: one home for what a frame or a root means to a tool
 
-**Status:** READY, 2026-12-07; planned by the run queue. No phase started.
+**Status:** READY, 2026-12-07; planned by the run queue. **P1** done 2026-12-07 (A1, E1, L1, P1 merged; K1's, W1's and P1's tables in [Findings](#findings); full verify PASS, 0 new). Stopped at the end of P1, as planned, for the user's answers on its blocking decisions (the say row text, the K1 standing and kind rows no page states, the say pairs decision 8 does not order), which the runner records in the story's body; copy them into *Answers* under [Findings](#findings) before P2 is briefed. Settled 2026-12-07 (autonomous): a stance number pairs with the nearest channel of the same owner before it (evidentiality.md#hand-depth, medium); a closed binder join is labelled *list* beside *open list* (medium); action descriptions take the scenario kind `theyul` for the call (medium); no *tell* handler: Ageben's *tell* is the talk handler's root, so talk is described as `tell.*` (high). Next: P2.
 
 **Epic:** `shared-interpretation.md` (all of it): the async loop, the diff of readings, evidence and labels, standing, statement kinds, say standing with the precedence rule, in force, action descriptions, the meta notes, and the rewrite of the four epics, their plans and the eight ideas that would have decided these themselves. Nothing is handed back.
 
@@ -16,48 +16,12 @@ Surveyed on this worktree's fork of `main` (`588d79d2a`), 2026-12-07. Before bri
 
 ### Phases
 
-- **P1 Loop, diff, evidence and labels; the research the rest is built from.** Units: A1, E1, L1, K1, W1, P1. A1 edits `run.ts`, `host.ts`, `src/game/` and the sandbox; E1 edits `equal.ts`; L1 adds four files; P1 adds one fixture; K1 and W1 edit nothing. No file is shared, and none needs another's output. After the merge, the conductor copies K1's, W1's and P1's tables and every API the units report into [Findings](#findings). **The phase ends with blocking decisions:** the text of the changed say row, which [adding a row](../../meta/solver.md#adding-a-row) has the user confirm, always; any standing or kind row K1 finds no page for; any pair W1 finds decision 8 does not order; any withdrawal form that reads against decision 3. Each goes under **Open decisions** in the phase report, with options and a **Recommendation:**, so the runner parks the story until the user answers. The cut falls here because phase 2 is built from these answers.
 - **P2 Standing, kinds, precedence, in force.** Units: S1, S2, R1, F1, G1. Tail: Y1 (style). Before briefing, the conductor copies the user's answers from the story's body (`shared-interpretation.md` under `docs/backlog/stories/`) into [Findings](#findings). S1 edits `standing.ts` (new) and `run.ts`; S2 adds `kinds.ts`; R1 the solver's say rules, `solver.md` and the solve fixtures; F1 adds `in-force.ts`; G1 one section of `permission-consent.md`. No file is shared. None needs another's output: R1 and G1 both work from the confirmed row text in Findings, not from each other; F1 ties withdrawals with `match()`, not with S1's code. The cut falls here because C1 reads `statementKind`, and the meta note and the rewrites need every API final.
 - **P3 Action descriptions, the meta notes, the rewrites.** Units: C1, M1, N1, N2, N3, N4, N5, N6. Tail: V1 (audit). C1 adds `actions.ts`; M1 edits the three meta notes; each N unit holds its own epic, plan and idea files. No file is shared. M1 and the N units name C1's exports as this plan fixes them (`readActions`, `ActionRecord`), not from C1's report; if C1 reports other names, the conductor corrects them after the merge. This is the last phase; the plan then lands.
 
 **The style tail rides with phase 2.** G1 is the plan's only grammar prose, and phase 3 edits none, so phase 2's tail is the one style pass over every grammar edit of the plan ([the plan section](../../meta/procedures/planning.md#the-plan-section)). Phase 3's tail is V1's audit.
 
 ### Units
-
-**A1 Async loop.**
-Agent `worker`, `model: opus`, effort `high`. No procedure.
-(1) Per `shared-interpretation.md#the-async-loop`: in `src/interpret/host.ts`, `Host.verdict` (line 124) returns `Verdict | Promise<Verdict>`; every other member (`referent`, `refer`, `holds`, `handler`, `told`, `accepts`) stays synchronous. In `src/interpret/run.ts`, the private `question` (line 251, which calls the verdict at line 255) and `run` (line 288) become async, and `run` returns `Promise<TurnResult>`; `defaultVerdict` (line 220) stays synchronous. Update `src/interpret/run.test.ts`: 21 calls of `run` and the helper `say` (lines 60-62, about 30 uses), and the toy host's `verdict` (line 308). Add one test with a host whose verdict resolves later, and one that two turns sent back to back are logged in order.
-(2) In `src/game/engine.ts`, `perform` (line 253, calls `run` at 256), `runTurn` (line 162, calls `perform` at 181 and 214) and `Engine.turn` (declared line 53, bound line 98) become async. The game host's `verdict` (`src/game/host.ts` line 498) may stay synchronous. Update `src/game/engine.test.ts` (the `play` helper at 23, the walkthrough loop at 50, and the direct `turn` calls), and `WizardSandbox.vue`: `start` (line 75, the replay loop's `turn` at 83, called at 102, 113 and 142) and `send` (line 127, `turn` at 130) await each turn in order, so a replay never interleaves. The log stays a function of its turns. Report the new signatures.
-**May edit:** `src/interpret/run.ts`, `src/interpret/run.test.ts`, `src/interpret/host.ts`, `src/game/`, `docs/grammar/.vitepress/components/WizardSandbox.vue`.
-
-**E1 Diff of readings.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure.
-(1) Per `shared-interpretation.md#a-diff-of-readings`: export `diffCanonical(a: CanonicalReadings, b: CanonicalReadings)` from `src/interpret/equal.ts`, beside `compareCanonical` (line 48), under the same rules, so every rule of [equal readings](../../meta/interpreter.md#equal-readings) holds for the diff. The canonical sentences are JSON strings (`stringify`, lines 78-86) of the objects `Canon.frame` builds (lines 255-275: `family`, `key`, `values`, `party`, `content`, `hosted`, `inner`, `details`, `occasions`, `member`, `holderHost`); the result lists the frames missing, extra and changed (family, key, values, party), and an unsettled pair as `compareCanonical` reports it. `sameReadings` (line 35) keeps its verdict. Add a `describe("diffCanonical: …")` block to `src/interpret/equal.test.ts`: a dropped condition, a changed say-word answer, an extra frame, a number written two ways (no diff), `yal` written and omitted (no diff), an unsettled pair in a different order. Report the result type.
-**May edit:** `src/interpret/equal.ts`, `src/interpret/equal.test.ts`.
-
-**L1 Evidence and labels.**
-Agent `worker`, `model: opus`, effort `high`. No procedure.
-(1) Per `shared-interpretation.md#evidence-and-labels`: `src/interpret/evidence.ts`, `evidenceOf(path: FramePath)` (`FramePath` and `PathFrame` in `src/interpret/match.ts` lines 543-577). Where a reading keeps each part (surveyed): a channel is a frame of family `stance`, key `overlay:evidential:th`, `member: "channel"`, its channel in the base of `values.gloss` (LIVE, MEMORY, REPORTED; `src/interpret/read-context.ts` line 187), its strength in `values.ending` (line 188), or the holder word's grade on a holder seam (`src/interpret/ask.ts` lines 70-82); its source is `frame.hosted` (`src/interpret/read.ts` lines 136-145); a hand number or likelihood is a separate frame, key `lexReading:number:th`, `member: "number"`, with `values.number` and `values.marker` (`#` Nth-hand, `_` source, `+` likelihood; `read-context.ts` lines 138-142), paired as `ownChannel` pairs them (`src/interpret/translate-helpers.ts` line 267); a holder seam is family `holder`, key `xFamily:holder`, its host channel in `inner` with `holderHost: true` (`read.ts` lines 236-247), and a channel under it is the holder's ([holder](../../grammar/intermediate/holder.md)); a carried channel is a `PathFrame` with `how: "carried"` and a link of kind `carriedFrame`, key `carry:channel` (`read.ts` lines 1084-1104). MAY (`overlay:may:th`) is not a channel. Read `FramePath` and frame fields only; a value the reading does not carry is a reader finding to report.
-(2) `src/interpret/labels.ts`, `frameLabel(frame: Frame)`: a short English name from the family and values (*if*, *reported*, *not*, *open list*). It reads `FAMILY_TERMS` (`src/interpret/inspect-notes.ts` line 26, which covers 20 of the 21 families of `FrameFamily` in `src/parse/scope.ts` lines 23-44, all but `unknown`) and does not change it. Tests beside each: a speaker's LIVE, MEMORY, REPORTED with a source and a hand number, a carried channel, a channel under a holder, no channel; a label for one frame of every family, and a test that every `FrameFamily` has a label. Check every Ageben test sentence in one `node scripts/parse.mjs --check-lexicon` call. Report the exports and signatures.
-**May edit:** `src/interpret/evidence.ts`, `src/interpret/evidence.test.ts`, `src/interpret/labels.ts`, `src/interpret/labels.test.ts`.
-
-**K1 Research: standing and kind rows.**
-Agent `worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*, *Find*).
-(1) For each row of `shared-interpretation.md#standing` (each mode and each entry of the transparent list), find the frame family, key and values that pick it out (`npm run class-row -- KEY …`; the 21 families are on [frame families](../../meta/interpreter.md#frame-families), lines 28-55; never read `interpreter.md` whole) and the grammar sentence that states what the frame does to the claim. Probe one sentence per row, forms taken from the owning pages with `node scripts/find.mjs`, in one `npm run -s reading -- --file <f>` run. Cover the splits the table makes: a hinge's condition against its outcome for *if*, *only if*, *iff*, *because*, *although* and an aim hinge; bare *always* and *never* against the other restrictors; MAY and a sourced REPORTED against the other channels; *not yet*, *already*, *still*, *no longer*; a closed and an open universal and *no K* (decision 7, `shared-interpretation.md#decisions`).
-(2) The same for each statement kind of `shared-interpretation.md#statement-kinds`, from the mapping table of `ageben-spec.md` (`docs/backlog/epics/ready/`, lines 55-122, and the *Statement kinds* bullet at line 129, which decision 2 reverses for `yol yal`). Report two tables (row, family, key and values, anchor, quoted sentence), at most 600 words. A row no page states is reported as an open decision with options and a **Recommendation:**; propose nothing else.
-**May edit:** none.
-
-**W1 Research: grants, withdrawal and precedence.**
-Agent `worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*). Also [adding a row](../../meta/solver.md#adding-a-row).
-(1) Read, by slice: [say words](../../grammar/intermediate/permission-consent.md#say-words) (lines 20-81), [someone over the act](../../grammar/intermediate/permission-consent.md#permission) (82-168; line 147 has a ban taking permission away), [how far the say reaches](../../grammar/intermediate/permission-consent.md#say-reach) (318-356; line 353 says another person, part, ending or reach never clashes), [no longer](../../grammar/beginner/already-still-yet.md#stage-of-change) (20-253; it never mentions a say word), and [holders and say words](../../meta/solver.md#holders-and-say-words) (73-103: item 6 of its list, *which say words clash*, is the row this plan changes; its rules are `sayRules` in `src/interpret/translate.ts` lines 50-80 and the `say.clash.*`, `requires`, `bans` rows of `src/grammar/every-program.ts` lines 77-145). In one probe file, run through `npm run -s reading -- probe`, `clashes` and `stands` (subcommands in `src/interpret/cli.ts`): a grant then the opposite answer from the same source; a grant said again under *no longer* (does it parse, and which frame and link tie it to the grant); a command then a later *don't* of the same act and of a different act; a rule's ban with a person's grant; a rule's requirement with a person's ban; two people; this act against standing reach; a tacit (`-r`) say against each.
-(2) For each case: the readings' frame keys, what `clashes` and `stands` answer today, and the grammar sentence closest to which one holds. Then draft the changed item 6 and any new rule lines, in the form [adding a row](../../meta/solver.md#adding-a-row) asks for (the rule, its cite, its grammar anchor, a fixture entry), and the `sayStands(log, act)` return shape of `shared-interpretation.md#say-standing`, by the order of decision 8 (`shared-interpretation.md#decisions`). Report a table and the draft, at most 600 words. A pair decision 8 does not order, and a withdrawal form that does not parse or reads against decision 3, are open decisions with options and a **Recommendation:**.
-**May edit:** none.
-
-**P1 Pilot: action descriptions.**
-Agent `worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*).
-(1) Per `shared-interpretation.md#action-descriptions`: write what ten of the wizard's handlers need, give and yield, each as a few Ageben sentences in the solver fixture format (`#` comments; entries of `@ label`, one Ageben line, `= English`), into `src/interpret/fixtures/actions-wizard.txt`. The handlers (`HANDLERS` in `src/game/verbs.ts`, line 144): see (eye, 145), find (magnify, 155), talk (speech, 183), pay (money, 198), carry (luggage, 216), go (footprints, 234), open (door, 245), eat (silverware, 292), burn (fire, 354), give (present, 410). There is no *tell* handler: describe talk as the telling verb, and if Ageben's *tell* is another root, add a description for that root too (a description needs no handler). Use the statement kinds where they fit and the convention otherwise (a condition hinge for needs, CAUSE for gives, a fill question for yields). Check every line in one `--check-lexicon` call and read them in one `npm run -s reading -- --file` run.
-(2) Report a table per verb and part (call shape, needs, gives, yields): the form used, its frame keys, and whether a statement kind or the convention carried it; and each part that would not go into an existing form, as a gap with the English and the nearest workaround. Invent no form. Make sure no test that globs `src/interpret/fixtures/*.txt` breaks on the new file (`grep -rn "fixtures" src/interpret/*.test.ts`).
-**May edit:** `src/interpret/fixtures/actions-wizard.txt`.
 
 **S1 Standing.**
 Agent `worker`, `model: opus`, effort `high`. No procedure.
@@ -175,15 +139,130 @@ Agent `worker` (fresh; has seen none of N1 to N6), `model: opus`, effort `medium
 
 ### Commits
 
-One commit per unit after its check, made by the conductor; K1, W1 and V1 make none (their tables go in the consolidation). Phase 1: A1, E1, L1, P1, the registry edits, the consolidation with [Findings](#findings): six. Phase 2: S1, S2, R1, F1, G1, the registry edits, a ratchet commit if one is due, Y1, the consolidation: eight or nine. Phase 3: C1, M1, N1 to N6, the registry and `AGENTS.md` edits, V1's fixes if any, the landing ([when a plan lands](../../meta/procedures/conducting.md#consolidate)): eleven or twelve. A `test-doc-reads --write` commit adds one where it writes. Messages start `shared-interpretation A1:` (and so on; `shared-interpretation phase 1:` for a consolidation), then `[skip-cd]`, then the co-author line.
+One commit per unit after its check, made by the conductor; V1 makes none. Phase 2: S1, S2, R1, F1, G1, the registry edits, a ratchet commit if one is due, Y1, the consolidation: eight or nine. Phase 3: C1, M1, N1 to N6, the registry and `AGENTS.md` edits, V1's fixes if any, the landing ([when a plan lands](../../meta/procedures/conducting.md#consolidate)): eleven or twelve. A `test-doc-reads --write` commit adds one where it writes. Messages start `shared-interpretation A1:` (and so on; `shared-interpretation phase 1:` for a consolidation), then `[skip-cd]`, then the co-author line.
 
 ## Findings
 <a id="findings"></a>
 
-Filled at the end of phase 1 and kept up to date at each consolidation: each unit's exports and signatures; K1's standing and kind tables; W1's table, the drafted row and the `sayStands` shape; P1's table and gaps; and, before phase 2 is briefed, the user's answers on the phase 1 decisions, copied from the story's body. Empty until phase 1 ends.
+Filled at the end of phase 1 and kept up to date at each consolidation. Before phase 2 is briefed, copy the user's answers on the phase 1 decisions from the story's body (`shared-interpretation.md` under `docs/backlog/stories/`) into *Answers* below.
+
+### Exports (phase 1)
+
+- **A1** (`run.ts`, `host.ts`, `src/game/engine.ts`): `Host.verdict?: (question: Reading, matches: Match[], held: Held[]) => Verdict | Promise<Verdict>` (every other `Host` member synchronous); `export async function run<E>(text: string, session: Session<E>): Promise<TurnResult>` (the private `question` is async, readings awaited in order; `defaultVerdict` synchronous); `Engine.turn(input: string): Promise<TurnResult>` (`runTurn`, `perform` async; the game host's `verdict` synchronous); `WizardSandbox.vue` `start(replay)` and `send(text)` return `Promise<void>` through one `serial()` queue.
+- **E1** (`equal.ts`): `diffCanonical(a: CanonicalReadings, b: CanonicalReadings): ReadingsDiff`. `ReadingsDiff = EqualResult & { missing: DiffFrame[]; extra: DiffFrame[]; changed: ChangedFrame[]; sentences: ChangedSentence[] }` (`verdict` and `pairs` from `compareCanonical`). `DiffFrame = { sentence: number; family; key; values; party?; frame: string }` (`frame` is the canonical frame's JSON); `ChangedFrame = { sentence; family; key; fields: string[]; a: DiffFrame; b: DiffFrame }`; `ChangedSentence = { sentence; fields: string[] }` (top-level fields other than `frames`, or `["sentence"]`). Sentences pair by position; frames as a multiset, exact matches first, then the rest by family and key. A changed frame also shows as `order` in `sentences`.
+- **L1** (`evidence.ts`, `labels.ts`): `evidenceOf(path: FramePath): Evidence[]`, `Evidence = { channel?; strength?; source?: Term; hand?; sourceNumber?; likelihood?; numbers: Frame[]; whose: "speaker" | "holder"; holder?: Term; seam?: true; frame?: Frame; at: PathFrame; carried: boolean }`. `frameLabel(frame: Frame): string`; `FAMILY_LABELS: Readonly<Record<FrameFamily, string>>` (all 21 families). A stance number pairs with the nearest channel of the same owner before it (evidentiality.md#hand-depth). Reader findings: on a clause a seam's host channel is a sibling frame with `holderHost`, in `inner` only from `holderFrame`; the seam word is the speaker's channel (`whose: "speaker"`, `holder` names whose view); a carried channel's stance numbers are not on the path (the `carriedFrame` link carries only the channel and its source); `FramePath.via` does not say what boundary each nested reading sits behind, so holder reach uses `nestedKinds` and `crosses(kind, "holder", "nesting")`.
+- **P1** (`src/interpret/fixtures/actions-wizard.txt`): 47 entries, labels `<verb>.<part>[-<what>]`, tags A `zwal`, O `dwol`, E `bwel`; a kind noun before a tag gives the kind that role takes.
+
+### K1: standing
+
+| Row | Key and values | Anchor | Sentence |
+|---|---|---|---|
+| denied: negation | none on the path; the claim verb is `list vul(…)`, polarity `joinSeries:u` at list reach | joins.md#negation-u | "To deny the event, the join goes on the verb" |
+| denied: not yet | `overlay:phasal:th`, gloss not-yet | already-still-yet.md#stage-of-change | "the change is expected but has not come" |
+| denied: bare never | `lexReading:restrictor` a/l, no `occasions` | restrictors.md#only-when-never-hal | "No occasion → empty closed list → *never*" |
+| denied: no K | `joinSeries:u:kind` (inner `joinSeries:u`) | universals-domains.md#universals-domains-generics | "*No K* = `zul` + kind" |
+| asked | `edge:force` e, `ask` yesNo / fillAsk | speech-moves.md#speech-act-statement-question-command | "`yel` question (yes/no and fill-in ask)" |
+| directed | `edge:force` o / u | same | "`yol` command…, `yul` prohibition" |
+| supposed: if / only if / iff | `overlay:clause_hinge:th`, gloss if / only-if / iff, `hosted` clause | causation.md#if | "None of the three claims that the condition is a fact." |
+| supposed: NOTIONAL | `overlay:notional:th` | notional.md#notional-as-if-framing | "makes no claim that it happens" |
+| conditional | the same hinge, on its own clause | causation.md#if | "whenever the condition holds, the outcome holds too" |
+| possible | `overlay:may:th`; `lexReading:ability` (clause); `xFamily:ability` sits on the verb word, not the path | knowing.md#may, can-and-cant.md#ability | "claims neither that it happens nor why" |
+| aimed | `overlay:want` / `plan` / `decision:th`, `overlay:attempt:h`; `thovam` (so-that) `hosted` | want-and-decide.md#want, try.md#trying, dependents.md#hinges | "no claim that the act happens"; "Unlike *because*, this doesn't claim the outcome happened" |
+| former | `overlay:former_climate:h` FORMER (family residue); `overlay:phasal:h` no-longer | residue-and-former.md#former-climate | "you are not claiming it holds now"; "the state has stopped" |
+| ruled | `wordFamily:say`: reach, part, answer, ending, source; `party` | permission-consent.md#say-words | "who has a say over an act and what they say" |
+| scoped | restrictor with `occasions`, or ua/m, or -r; `joinSeries:ua` /m or with list items; `slot:newMember` plural x; `joinSeries:uo` | restrictors.md, joins.md#everything-ua | "`zuam` … as far as I know" |
+| transparent | `edge:vocative`, `slot:th`, `lexReading:sake`, `overlay:mirative:th`, `hookJob:zone`, a second `edge:force`, phasal already / still, `overlay:residue:h`, restrictor ua/l with no occasions, `joinSeries:ua` /l with an empty list, `overlay:evidential:th` channel | contrary-to.md, mirative.md, more-turn-words.md#stacked-acts | "Azozon walks, contrary to my plan" |
+| owners | sourced REPORTED: the channel with `hosted` thing; `xFamily:holder` with `party`; `unit:writingSpan` with `hosted` quote | evidentiality.md#source, holder.md#naming-a-holder, spans.md#writing | |
+
+Every hinge frame carries the anchor `causation.md#if` whatever its gloss, so the hinge rows need anchors per gloss. `huvum … hwovol` reads as phase plus say: *no longer* composes with a say word. Not probed: CAUSE, fault, whereas, the result hinge, consent.
+
+### K1: statement kinds
+
+| Kind | Key and values | Anchor | Sentence |
+|---|---|---|---|
+| requirement | `wordFamily:say` (any answer or part) | permission-consent.md#say-words | "who has a say over an act and what they say" |
+| norm | two `edge:force`, the first o, the second a (`yor yal` is r) | more-turn-words.md#stacked-acts | "`yol yal` gives an order and sounds like a statement of fact" |
+| task | a single `edge:force` o | speech-moves.md#act-word-order | "`yol` command / instruction" |
+| fact | `overlay:evidential:th` channel, no other force | evidentiality.md#evidentiality | |
+| decision | `overlay:decision:th` | want-and-decide.md#decision-revisability | "the speaker has made a choice" |
+| wish | `overlay:want:th` | want-and-decide.md#want | "the speaker wants the act" |
+| question | `edge:force` e | questions.md#fill-ask | |
+| scenario | `overlay:notional:th`, gloss NOTIONAL-rehearse | notional.md#follow-up-endings-notional | "`theyul` rehearse a possible scene to prepare for action" |
+
+Nothing but the two `edge:force` frames marks a norm.
+
+### W1: say precedence
+
+Every say reading has key `wordFamily:say`, a `party` on `-m` and `bl-`, and no links; `Who` is `sp("<speaker>")`, `rules`, `unsaid` or the root.
+
+| Case | Today: clashes / stands | Closest sentence | Decision 8 says |
+|---|---|---|---|
+| Same person `hwuvam` then `hwuvum` (and reverse) | clash; both undecided | #say-reach "cannot both allow and forbid" | later holds (withdrawal) |
+| Rules `hwuval` / `hwuvul` | clash; both undecided | same | later holds |
+| Two speakers, or `bl-` Alazun / Ahelan, grant vs ban | none; both in | "A different person … never clashes" | ban holds |
+| `zazozon huvum vowurol hwuvam.` after a grant | second reading left out (`noRow overlay:phasal:h`); phase over say, no link | clause.md#which-covers-which | withdraws the grant |
+| `zazozon vowurol hwuvam huvum.` | left out the same way; say over phase | same | not a withdrawal |
+| `yol vowurol.` then `yul vowurol.` / `yul vezuvel.` / `yol huvum vowurol.` | `edge:force` left out (noRow) | speech-moves `yul` | not the solver's job |
+| Rules' ban, person's grant (either order) | none; both in | "A ban takes permission away" (one source) | ban holds |
+| Rules allow, person bans | none; both in | none | ban holds |
+| Rules require, person bans | none; both in | none | requirement holds |
+| Person requires, rules ban | none; both in | none | rules' ban holds |
+| Two people, one requires, one bans | none; both in | none | not ordered |
+| `hwovam` then `hwuvum`; `hwoval` / `hwuvul` | none; both in | "a standing permission … and a ban on this one walk together" | ban holds for this act |
+| `hwuvar` vs `hwuvul`; `hwuvor` vs `hwuvum` | none; both in | `-r` "nobody said" | stated ban holds |
+| `hwuvur` vs `hwuvam` / `hwuval`; `hwuvom` vs `hwuvur` | none; both in | `hwuvur`: "a *no* that nobody said aloud" | the tests conflict |
+| `hwuvar` then `hwuvur` | clash; both undecided | none | later holds |
+| `hwuvel` vs `hwuvul` | none | "the choice is left open" | not ordered |
+
+Draft item 6 of [holders and say words](../../meta/solver.md#holders-and-say-words): "6. **Which say words clash, and which holds.** [the clash lines and the book clause stay as they are] Say words from different sources, reaches or endings never clash, but on a fitting act `sayStands(log, act)` ranks them (`permission-consent.md#say-precedence`, the anchor G1 writes). A later say with the opposite answer and the same `Who`, `Part`, `Reach` and `Ending` withdraws the earlier one, and so does the say repeated under `huvu-`. Then a ban beats a permission. Where a requirement meets a ban, the rules beat a person. A tacit say never outranks a stated one."
+
+Draft rules (`every-program.ts`, cite `solver.md#holders-and-say-words`, `fits` forms as in row 6):
+
+```
+opp(a,u). opp(u,a). opp(o,u). opp(u,o).
+withdrawn(I) :- fired(I, say(W,P,R,A,E,T)), fired(J, say(W,P,R,B,E,T)), opp(A,B), later(J,I).   % say.withdrawn
+cand(I,A,W,E) :- fired(I, say(W,P,R,A,E,T)), ask(T), not withdrawn(I).
+beats(J,I) :- cand(J,u,_,_), cand(I,a,_,_).                                % say.beats.ban
+beats(J,I) :- cand(J,u,rules,_), cand(I,o,W,_), W != rules.                 % say.beats.rule
+beats(J,I) :- cand(J,o,rules,_), cand(I,u,W,_), W != rules.
+beaten(I) :- beats(J,I).   sayHolds(I) :- cand(I,_,_,_), not beaten(I).
+```
+
+Fixture entry for `solve-say.txt`: `@ p10` / `zazozon vowurol hwuvam blalazun.` / `= Alazun lets Azozon walk.`; with p2, `sayStands` gives p2, forbidden.
+
+```ts
+type SayStanding = { act: Term; fitting: SayEntry[]; withdrawn: { entry: SayEntry; by: string }[];
+  holds: SayEntry[]; verdict: "allowed"|"forbidden"|"required"|"open"|"none"|"unsettled";
+  test?: "withdrawn"|"ban"|"rule-over-person"|"stated-over-tacit"; readings: string[]; left: LeftOut[] };
+type SayEntry = { reading: string; who: string; part: string; reach: string; answer: "a"|"u"|"o"|"e"; ending: "l"|"m"|"r"; to?: string };
+```
+
+Reader findings: withdrawing an order has no code (the solver leaves `edge:force` out); nothing links a withdrawal to the turn it withdraws, so the tie comes from `match()`.
+
+### P1: action descriptions
+
+Convention: **call** is the scenario kind `theyul` (`notional overlay:notional:th`; the role kind reads as `binder slot:newMember` hosting the kind noun); **needs** `thebem blarl` (`hinge overlay:clause_hinge:th`); **gives** `thewom thohem blarl` (`hinge overlay:cause:th` and `overlay:clause_hinge:th`, both hosting the clause); **yields** the question kind, `yel` plus a blank (`force edge:force`; the blank as `d blank dar`, `pred blank gar`, or `el of blank bar`). Ageben's *tell* is the talk handler's root (`v:tell`), so talk is described as `tell.*`.
+
+| verb | call | needs | gives | yields |
+|---|---|---|---|---|
+| see | `zanozal zwal (dwol) vayebel` | none | none | `yel dar zwal vayebel`; `yel gar zwol` |
+| find | `zanozal zwal dwol vumewel` | knows O if hidden; carries a magnifier if small | A knows O; A sees O | `yel el bar zwal dwol vumewel` |
+| tell | `zwal vezuyol bwel`, plus `darl …` and `dorl …` | none | E hears A (`vebal`) | `yel dar zwel vezuyol bwal` |
+| pay | `zwal daral varal banozal bwel` | A holds money; E is an animal | E holds the money | as tell |
+| carry | `zwal dwol velobal` | O is not an animal; O is not big | A holds O | none |
+| go | `zanozal zwal vavobol oel burahal bwel` | the door is open | A is in E (`zwal al bwel`) | `yel dar zwal vayebel` |
+| open | `zwal dwol vohel`; `dwol vohel` | O can open (`vohexal`); O is not open | O is open (`gowobam`) | `yel dar zwal vayebel al bwol` |
+| eat | `zanozal zwal dwol vozedal` | O can be eaten (`vozedaxal`) | O does not exist (`vuzuvem vul`) | none |
+| burn | `zwal dwol vavulul`; `dwol vavulul` | O can burn; not an animal; not burning | O burns | none |
+| give | `zwal dwol vewal beyel bwel` | A holds O | E holds O | as tell |
+
+Gaps (no form invented): *O is no longer hidden* (a denied predicate as main clause under a hinge parses as a short reply; written as "that makes A see O"); *the door between here and E* (nothing ties the door to the path); *E is not A* (give); *not needed by a quest* (eat; host policy); the pay and give "thanks" approximated as "What does E tell A?"; a talk recipient approximated by the kind `beyel` (person), animate by `banozal`; carry's "already holds O" and "held by someone else". A second hinge nests inside the first's clause in find.needs, equal in plain logic to the intended reading. Open for C1: whether the role kind comes from `binder slot:newMember` or from the tag link's `tagged` term.
+
+### Answers
+
+Empty until the user answers the phase 1 decisions.
 
 ## Open decisions
 <a id="open-decisions"></a>
 
-1. **No *tell* handler** (autonomous, following the grammar). The epic's pilot names *tell* among the wizard's handlers, but `src/game/verbs.ts` has none; the nearest is talk (speech, line 183). Options: describe talk as the telling verb; describe the tell root with no handler; both. **Recommendation:** both, as P1's item says: a description says what a verb needs and gives, so it needs no handler, and `who-knows-what.md` reads *tell*.
-2. **Where the precedence rules live** (autonomous, code shape). `translate.ts` is at 1,466 lines and `sayRules` sits in it. **Recommendation:** R1 moves `sayRules` to the new `solve-say.ts` with `npm run move-decl` before adding to it.
+1. **Where the precedence rules live** (autonomous, code shape). `translate.ts` is at 1,466 lines and `sayRules` sits in it. **Recommendation:** R1 moves `sayRules` to the new `solve-say.ts` with `npm run move-decl` before adding to it.
