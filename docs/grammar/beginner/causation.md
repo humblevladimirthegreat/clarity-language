@@ -98,7 +98,7 @@ A command or request makes no claim, so an *if* hinge on it limits the instructi
 >
 > "If Alazun sits, walk."
 
-The condition is checked once, when the listener carries out the command. If Alazun is sitting then, the listener walks. If Alazun isn't, or the listener can't tell, there's nothing to do: the listener doesn't walk, and doesn't wait for Alazun to sit down later.
+The listener checks the condition once, when they carry out the command. If Alazun is sitting then, the listener walks. If Alazun isn't, or the listener can't tell, there's nothing to do: the listener doesn't walk, and doesn't wait for Alazun to sit down later.
 
 A yes-or-no question with an *if* hinge asks whether the condition is enough for the outcome:
 
@@ -173,7 +173,7 @@ After a noun with no verb, the hinge is `gebem`:
 
 With a whole sentence as the condition, write `thebem blarl` and say the condition as the next sentence, as you do after `thohem blarl`. As a plain noun, the same root is `zebel` *a paper-roll*.
 
-On a command, `thebem blarl` reads as [`thohem blarl` does](#if): the condition is checked once, when the command is carried out, and if it doesn't hold or the listener can't tell, there's nothing to do.
+On a command, `thebem blarl` reads as [`thohem blarl` does](#if): the listener checks the condition once, when they carry out the command, and does nothing if it doesn't hold or they can't tell.
 
 > `yol vowurol thebem blarl zalazun vehohel.`
 >

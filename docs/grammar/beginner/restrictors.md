@@ -133,7 +133,7 @@ How much does bare `hual` claim? It covers every time, including whatever time a
 
 You can use `hual` together with [MAY](/knowing#may), the stance word `thomam` that says something could be so without claiming it is. Both words are about the whole claim, and the earlier of two such words covers the later ([which word covers which](clause.md#which-covers-which)). So put `hual` first to say the thing is possible on every occasion: `hual zazozon vowurol thomam.` is *Azozon may walk any time*. That can't be true together with *Azozon never walks* (`zazozon vowurol hal.`). It can be true together with *Azozon is not walking* (`zazozon vowurol vul.`), because it doesn't say Azozon walks now.
 
-A [command](speech-moves.md#speech-act-statement-question-command) can take `hual` too. A plain command is done once, but a command with `hual` is a standing order: it stays in force after the turn that gives it, and the listener does it again after each turn of the conversation.
+A [command](speech-moves.md#speech-act-statement-question-command) can take `hual` too. A plain command is done once, but a command with `hual` is a **standing order**: it stays in force after the turn that gives it, and the listener does it again after each turn of the conversation.
 
 > `yol vowurol hual.`
 >
@@ -349,7 +349,7 @@ With no occasion before it, `ham` is the open form of *never*:
 
 The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed.
 
-Listed occasions make a command a standing order too, as `hual` does. The order stays in force, and the listener does it each time one of its occasions comes, not once:
+Listed occasions make a command a standing order too, as `hual` does. The listener does it each time one of its occasions comes, so here they walk each time it starts to rain:
 
 > `yol vowurol herulal hal.`
 >
@@ -357,7 +357,7 @@ Listed occasions make a command a standing order too, as `hual` does. The order 
 >
 > "Walk only when it rains."
 
-Each time it starts to rain, the listener walks. A later `yul vowurol.` (*don't walk*) ends this order the same way.
+A later `yul vowurol.` (*don't walk*) ends this order too.
 
 ### Practice {#beginner-practice}
 

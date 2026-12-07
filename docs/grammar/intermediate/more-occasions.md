@@ -61,7 +61,7 @@ A listed occasion doesn't have to be a single word. It can be a longer unit: an 
 >
 > "Ahelan sings only after the thunderstorm."
 
-On a command, the occasion also says how long the order lasts. A plain *if* on a command is [checked once](/causation#if), when the command is carried out: if the condition doesn't hold then, there is nothing to do. Put a bare `hual` *at all times* (from [Restrictors](/restrictors)) before `thohem blarl`, and the order stands instead: it is done each time the condition comes true. Here the listener walks each time Azozon sits, not just once if Azozon is sitting when the order is carried out:
+On a command, the occasion also says how long the order lasts. A plain *if* on a command is [checked once](/causation#if), when the command is carried out: if the condition doesn't hold then, there is nothing to do. Put a bare `hual` *at all times* (from [Restrictors](/restrictors)) before `thohem blarl`, and the order stands instead: the listener does it each time the condition comes true. Here that is each time Azozon sits:
 
 > `yol vowurol hual thohem blarl zazozon vehohel.`
 >
@@ -69,7 +69,7 @@ On a command, the occasion also says how long the order lasts. A plain *if* on a
 >
 > "Whenever Azozon sits, walk."
 
-A time hinge on a command waits for its time instead. With `herom blarl`, the listener doesn't walk now: the order is done once, when Azozon sits, and then it is over.
+With a time hinge on a command, the listener waits for that time instead. With `herom blarl`, they don't walk now: they walk once, when Azozon sits, and then the order is over.
 
 > `yol vowurol herom blarl zazozon vehohel.`
 >

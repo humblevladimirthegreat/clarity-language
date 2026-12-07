@@ -624,7 +624,7 @@ In a command, a noun you mention for the first time, such as *a door*, asks the 
 >
 > "Open a door." (any door)
 
-In a command, `zual` with a kind after it covers each one of that kind there is when you give the command. One that turns up later isn't part of it, so the listener doesn't have to watch for newcomers. Here each child who is there when you speak sits, and a child who comes in afterwards hasn't been told to:
+In a command, `zual` with a kind after it covers each one of that kind there is when you give the command. One that arrives later isn't covered, so the listener doesn't have to watch for new ones. Here each child who is there when you speak sits:
 
 > `yol vehohel zual gohoyol.`
 >
@@ -933,7 +933,7 @@ So a command asks for each clause in it, and the join says how. With `xam`, the 
 >
 > "Sit and walk." (sit first, then walk)
 
-With `xel`, the listener does just one step: the first one that can be done. So put the step you want most first:
+With `xel`, the listener does one step, the first one that can be done, so put the step you want most first:
 
 > `yol vehohel xel vowurol.`
 >

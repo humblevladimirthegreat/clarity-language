@@ -143,7 +143,7 @@ Here are the four with Azozon's walking:
 >
 > "Azozon doesn't walk at the house anymore."
 
-The word `huvum` can also end a standing order: a command with `hual` or with listed occasions ([restrictors](restrictors.md)), which stays in force after the turn that gives it. Give the same act again as a command with `huvum` in it, and the order ends. After `yol vowurol hual.`, this command ends the standing order to walk:
+The word `huvum` can also end a standing order, a command with `hual` or with listed occasions that stays in force after the turn that gives it ([restrictors](restrictors.md)). Command the same act again with `huvum` in it, and the order ends. After `yol vowurol hual.`, this command ends the standing order to walk:
 
 > `yol huvum vowurol.`
 >
