@@ -2,6 +2,8 @@
 
 **Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (open question 6) and the audit `grammar-simplification/reference.md`.
 
+**Priority:** 11
+
 **Related:** grammar [pronouns](../../../grammar/beginner/pronouns.md), [plurality](../../../grammar/beginner/plurality.md), [dependents](../../../grammar/beginner/dependents.md), [sentence-linkers](../../../grammar/intermediate/sentence-linkers.md), [more-hinges](../../../grammar/intermediate/more-hinges.md), [stand-in-vowels](../../../grammar/intermediate/stand-in-vowels.md), [topic](../../../grammar/intermediate/topic.md), [resume-sense](../../../grammar/intermediate/resume-sense.md), [tag-pronouns](../../../grammar/intermediate/tag-pronouns.md), [collectives](../../../grammar/intermediate/collectives.md), [stand-in-roles](../../../grammar/advanced/stand-in-roles.md), [nested-dependents](../../../grammar/advanced/nested-dependents.md); for comparison [in-clause-hooks](../../../grammar/intermediate/in-clause-hooks.md) (hook `-r`) and [word-reach](../../../grammar/intermediate/word-reach.md#past-the-period); [design-decisions.md](../../../meta/design-decisions.md) (D-20, D-32, D-70, D-71, D-72, D-74, the *Channel frames* note); code [pointers.ts](../../../../src/grammar/pronouns/pointers.ts), [resume.ts](../../../../src/grammar/pronouns/resume.ts), [tags.ts](../../../../src/grammar/pronouns/tags.ts), [topic.ts](../../../../src/grammar/topic.ts), [plurality.ts](../../../../src/grammar/plurality.ts), `src/grammar/dependents/`, the carry slots [discourse-slots.ts](../../../../src/parse/discourse-slots.ts).
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.

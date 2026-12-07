@@ -2,6 +2,8 @@
 
 **Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/knowing-residue-intention.md`.
 
+**Priority:** 8
+
 **Related:** grammar [knowing](../../../grammar/beginner/knowing.md) (all but [when unsure](../../../grammar/beginner/knowing.md#when-unsure)), [already-still-yet](../../../grammar/beginner/already-still-yet.md), [intention](../../../grammar/beginner/intention.md), [can-and-cant](../../../grammar/beginner/can-and-cant.md), [evidentiality](../../../grammar/intermediate/evidentiality.md), [holder](../../../grammar/intermediate/holder.md), [dated-channel](../../../grammar/intermediate/dated-channel.md), [residue-and-former](../../../grammar/intermediate/residue-and-former.md), [contrary-to](../../../grammar/intermediate/contrary-to.md), [mirative](../../../grammar/intermediate/mirative.md), [notional](../../../grammar/intermediate/notional.md), [try](../../../grammar/intermediate/try.md), [want-and-decide](../../../grammar/intermediate/want-and-decide.md), [universality](../../../grammar/advanced/universality.md), [usually-vs-must](../../../grammar/advanced/usually-vs-must.md); the principle pages this epic cites, [word endings](../../../grammar/beginner/word-endings.md) and [word reach](../../../grammar/intermediate/word-reach.md); [design-decisions.md](../../../meta/design-decisions.md) (D-35, D-46, D-76, D-77), [unassigned-reserved.md](../../../meta/unassigned-reserved.md); rows [knowing](../../../../src/grammar/knowing/core.ts), [residue](../../../../src/grammar/residue/core.ts), [intention](../../../../src/grammar/intention/core.ts) and their sibling files in those folders.
 
 **Depends on:** `ending-grades.md`, `scope-traits.md`.
