@@ -46,6 +46,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** done
 
+### heavy-slot-wait
+
+- **Cause:** stories run at once share the one heavy slot, so a phase's baseline, `engine-diff` save and full verify wait for other stories' builds, and the workers start after them; `tips-from_who-knows-what.md` (9.9 minutes) and `tips-from_word-shape-leftovers.md` (17.6 minutes) measured the same cause
+- **Estimate:** 10.2 critical-path minutes per run, 1 retro, 10.2 critical-path minutes in total
+- **Fix size:** medium, `scripts/lib/heavy-lock.mjs` and the slots in `docs/meta/procedures/queues.md` (a second slot gated on free memory); it changes how much runs at once, so it is for the user
+- **Source:** `tips-from_ending-grades-principle.md`
+- **Notified:** 2026-12-07, 10.2 critical-path minutes
+- **Status:** open
+
 ## Entries
 
 <!--
