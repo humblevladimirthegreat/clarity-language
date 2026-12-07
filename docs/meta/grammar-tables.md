@@ -281,6 +281,8 @@ Plan at about 2.5 phases per five pages, and cut where [phases](procedures/plann
 
 **Fields.** A row unit never adds a field to `src/grammar/types.ts`. A rule no field holds stays a named predicate or a `prose.pending` entry and is reported under *Fields*. The fields the epic has already decided (which way a word row's slots read, the position *between two clauses*, the reader for `count`) are added by the first batch whose family needs them, in a unit of their own in the survey phase: the type, the check, the dispatcher that reads it, and its test, so the row units can use it.
 
+**A row unit the Fields report settled.** When the previous phase's field-unit report lists every row of a row unit as unstatable under **Fields**, the conductor does not launch that unit: it leaves the id out of `unit-worktree add` and launches no worker, and the brief `brief --phase` writes for it goes unused. It writes the unit's run-state file, `docs/plans/run-state/<plan>/<unit-id>.md`, with a `## Settled` section that lists the unit's rows and names the field unit's run-state file and report it relied on, so step 4 still carries those rows into the *Fields* lists; it marks the unit *dropped* on the plan's Status line beside the finished units, so a resumed phase does not launch it; and its phase report names the dropped unit on its **Units:** line. Only the whole unit drops: when any of its rows is still statable, the unit runs as planned, its brief unchanged. Only a field unit's report of the phase before counts, never a survey, the conductor's own probe, or a guess.
+
 ### Family items
 <a id="batch-items"></a>
 
