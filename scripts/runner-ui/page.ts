@@ -254,18 +254,20 @@ function sessionLink(url: string): HTMLAnchorElement | HTMLSpanElement {
 
 /**
  * What a cloud story is doing, from its stop and its branch's status as the watcher last read it: a word and the badge
- * tone it shows in, as `slotStep` gives a local one.
+ * tone it shows in, as `slotStep` gives a local one. A cloud session works from the moment it is fired, so every run
+ * with no stop shows as live, before its first push and while it plans as well.
  */
 function cloudStep(record: CloudView): [string, string | undefined] {
   if ((record.stop ?? record.seen?.stop ?? null) !== null) return ["stopped", "warn"];
-  if (!record.seen) return ["starting", undefined];
-  switch (record.seen.status) {
-    case "running":
-      return ["running", "ok"];
-    case "merging":
-      return ["merging", "ok"];
+  const status = record.seen?.status;
+  switch (status) {
+    case undefined:
+    case "planned":
+      return ["starting", "ok"];
+    case "todo":
+      return ["planning", "ok"];
     default:
-      return [record.seen.status, undefined];
+      return [status, "ok"];
   }
 }
 
