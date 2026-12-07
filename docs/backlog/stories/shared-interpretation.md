@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": "shared-interpretation.md",
   "priority": 1,
   "after": [],

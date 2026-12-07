@@ -2,7 +2,8 @@
   "sessions": [
     "a60780ab-d7a6-43ab-9594-c73864079bfe",
     "1f98b432-94fd-424b-b35a-53a572fb1e56",
-    "102ff8b9-04b8-4b23-9e19-882c481f67ad"
+    "102ff8b9-04b8-4b23-9e19-882c481f67ad",
+    "cad61324-ee57-46bf-8c52-6270f67dd28b"
   ],
   "spent": [
     {
@@ -28,6 +29,10 @@
     {
       "step": "rebase before phase P3",
       "points": 0
+    },
+    {
+      "step": "phase P3",
+      "points": 1
     }
   ],
   "phases": [
@@ -46,6 +51,11 @@
     {
       "phase": "P2",
       "units": 6,
+      "delta": 1
+    },
+    {
+      "phase": "P3",
+      "units": 8,
       "delta": 1
     }
   ]
