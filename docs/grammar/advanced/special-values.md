@@ -65,11 +65,13 @@ With nothing before the empty exponent, the number names a special value: plus o
 
 Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place. To remember which exponent is which, think of `wa` as the far end of what the marker measures and `wu` as the near end.
 
-The tables on this page write each form in number shorthand, and the examples spell it as you say it. In the shorthand, `+` is `ra`, `-` is `ru`, and `#` is `ro`. A `~`, `@` or `=` after the role letter is the ending `-m`, `-n` or `-r`, and with none of them the ending is `-l`. That makes `g+e` the word `grawal`, and `g~#e-` the word `growum`.
+The tables and lists on this page write each form in number shorthand, and the examples spell it as you say it. In the shorthand, `+` is `ra`, `-` is `ru`, and `#` is `ro`. A `~`, `@` or `=` after the role letter is the ending `-m`, `-n` or `-r`, and with none of them the ending is `-l`. That makes `g+e` the word `grawal`, and `g~#e-` the word `growum`.
 
 <a id="value-classes"></a>
 
-This page has three kinds of value: the landmarks, zero × exponent, and hyperbole. Each keeps its meaning across the roles, and the role letter places it in that role's frame, the way [the grid of roles and markers](/number-roles#role-marker-grid) places a digit. So once you know the value and the frame, you can read the word. The landmarks are spelled as you say them; zero × exponent and hyperbole, taught further down, are given here by their readings:
+This page has three kinds of value: the special values of this section, called landmarks in the table, then zero × exponent, and hyperbole. Each keeps its meaning from role to role. The role letter says what the value is used as there (an act, how often, a cheer, a list point, how likely), as it does for an ordinary number in [the grid of roles and markers](/number-roles#role-marker-grid). So once you know the value and the role, you can read the word.
+
+The table spells the landmarks as you say them. Zero × exponent and hyperbole are taught further down, so the table gives their readings and leaves their forms for those sections:
 
 | Value | `/ɡ/` | `/v/` | `/h/` | `/y/` | `/x/` | `/th/` |
 |-------|-------|-------|-------|-------|-------|--------|
@@ -78,7 +80,7 @@ This page has three kinds of value: the landmarks, zero × exponent, and hyperbo
 | Zero × exponent | absolute zero | *annihilate* | *zero times, totally* | *Annihilate!* | not covered | *no chance at all* |
 | Hyperbole | *one gazillion* | *add a gazillion* | *a gazillion times* | *a gazillion more!* | *umpteenth point:* | *a gazillion percent sure* |
 
-A few cells read more than the frame alone predicts, such as `hrawul`, which is measured against one full time. Each section says how, and a table just before the practice lists them together.
+A few cells mean more than the value and the role together predict, such as `hrawul`, which is measured against one full time. The section for each one says how, and a table just before the practice lists them together.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -284,7 +286,7 @@ With `wrawul` in the same place, `zodozel wrawul gonumul vowurol.` is *a barely 
 
 `hruwul` says the event fell short. `thruwul` says your claim is a hair short of exact.
 
-The rank marker `ro` gives the start and last landmarks. `vrowal` (`v#e`) is *take* or *come in last place*, and `vrowul` (`v#e-`) is *take* or *come in at the starting place*. On `/h/`, the landmark is one time in a series of times:
+The rank marker `ro` gives the start and last landmarks. `vrowal` (`v#e`) is *take last place* or *come in last*, and `vrowul` (`v#e-`) is *take the starting place* or *come in at the starting place*. On `/h/`, the landmark is one time in a series of times:
 
 > `zazozon hrowal vowurol.`
 >
@@ -298,7 +300,7 @@ The rank marker `ro` gives the start and last landmarks. `vrowal` (`v#e`) is *ta
 >
 > "Azozon walks for the first time."
 
-In shorthand these are `h#e` and `h#e-`. `hrowul` frames that first time as an onset. A counted first is the numbered `hrobal` (`h#1`). The soft forms are *near*: `vrowam` and `vrowum` (`v~#e`, `v~#e-`) take or come in near last and near first place, and `hrowam` and `hrowum` (`h~#e`, `h~#e-`) are *for a near-last time* and *for a near-first time*.
+In shorthand these are `h#e` and `h#e-`. `hrowul` is *first* with the stress on the onset. A counted first is the numbered `hrobal` (`h#1`). The soft forms are *near*: `vrowam` and `vrowum` (`v~#e`, `v~#e-`) take or come in near last and near first place, and `hrowam` and `hrowum` (`h~#e`, `h~#e-`) are *for a near-last time* and *for a near-first time*.
 
 Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
 
@@ -343,7 +345,7 @@ As discourse, last place and the start place mark the last point and the startin
 >
 > "Finally: Azozon sits."
 
-With `-l`, `xrowal` is the committed closing item, *Finally:* or *last point:*, and `xrowul` the committed opening item, *Starting with:* or *to begin:*. The other endings work on both:
+With `-l` the item is committed (you stand behind it): `xrowal` is the closing item, *Finally:* or *last point:*, and `xrowul` the opening item, *Starting with:* or *to begin:*. The other endings work on both:
 
 - soft `xrowam` is near-final, and `xrowum` near-start
 - named `xrowan` is a ritual or titled *Finally*, and `xrowun` a ritual or titled *Starting with*
@@ -482,11 +484,11 @@ Keep it apart from these nearby forms:
 
 Take `#0`: `zodozel gromol vowurol.` is *the zeroth dog walks*, and that dog still has a place in the series. The disqualified dog can't be placed in it.
 
-In shorthand, `g#0e` is the rank annihilated: *disqualified*, the place wiped, unplaceable in the series. The other roles:
+In shorthand, `g#0e` is the rank annihilated: *disqualified*, the place wiped, unplaceable in the series. It has a form in each of the other roles:
 
 - `z#0e`, `d#0e` and `b#0e` are the same as subject, object and modifier
 - `v#0e` is *disqualify*, to take an annihilated place
-- `h#0e` is *for a disqualified* or *struck turn*
+- `h#0e` is *for a disqualified turn* or *for a struck turn*
 - `y#0e` is *Disqualified!* or *Rank wiped!*
 
 Soft `-m` hedges (*near-disqualified*, …).
@@ -569,10 +571,10 @@ On `/v/`, `/h/`, `/y/`, and `/x/`, hyperbole works the same way:
 >
 > "Azozon sits for the gazillionth time."
 
-With `ra` in place of `ro`, the word counts the times: `zazozon hrabawal vehohel.` is *Azozon sits a gazillion times*. In shorthand, the other roles are these:
+With `ra` in place of `ro`, the word counts the times: `zazozon hrabawal vehohel.` is *Azozon sits a gazillion times*. In shorthand, the forms in these four roles are:
 
 - `h+1e` *a gazillion times*, `h#1e` *for the gazillionth time*, and `h#1e-` *for the gazillionth-first time*
-- `v+1e` *add a gazillion*, `v#1e` *place* or *come in gazillionth*, *rank as umpteenth*, and `v#1e-` *place* or *come in gazillionth-first*
+- `v+1e` *add a gazillion*, `v#1e` *place gazillionth*, *come in gazillionth*, or *rank as umpteenth*, and `v#1e-` *place gazillionth-first* or *come in gazillionth-first*
 - `y+1e` *a gazillion more!*, `y#1e` *Gazillionth!*, a comic late-place cheer, and `y#1e-` *Gazillionth-first!*, a comic early-place cheer
 - `x#1e` *umpteenth point:*, a joke late agenda item, and `x#1e-` *umpteenth-first point:*, a joke early agenda item
 
@@ -619,7 +621,7 @@ Hyperbole is still a joke on `/th/`: `zodozel thrabawal vowurol.` is *I'm a gazi
 
 <a id="value-exceptions"></a>
 
-A few words with these values read more than the role's frame predicts. Each is kept for a reason, and its section teaches it:
+A few words on this page mean more than their value and their role together predict. The table gives each one with its reading, why it is kept, and the section that teaches it:
 
 | Form | Reading | Why it is kept | Section |
 |------|---------|----------------|---------|

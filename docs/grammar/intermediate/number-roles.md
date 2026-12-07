@@ -21,7 +21,7 @@ You can use a number as the action (*add three*), as how often (*three times*), 
 On `/ɡ/`, `/z/`, `/d/`, and `/b/`, the number stays a plain amount, rank, or code ([marker vowel](number-markers.md#marker-vowel-referential-identity)).
 
 <a id="role-marker-grid"></a>
-In the other roles, the reading is the role's frame applied to the kind the marker gives the number. The grid below crosses the six roles with the four markers: a row is a role's frame, a column is a marker, and a cell says what the number means there. A cell marked † is an exception the grid alone would not predict; the sections below teach each one, and the end of the page lists them together.
+In the other six roles, what the number means comes from two things together: the role says which use it is, and the marker says what kind of number it is. The grid below has a row for each role and a column for each marker, and a cell says what the number means there. Once you know a role and a marker, you can work out their cell, unless it is marked †. A † cell is an exception that its row and column do not predict. The sections below teach each one, and a table after the last section lists them together.
 
 | Role | `+` add | `-` undo | `#` place | `_` label |
 |------|---------|----------|-----------|-----------|
@@ -90,7 +90,7 @@ The endings mean what they mean on any number word ([number endings](number-mark
 
 *Three times* and *for the third time* are both adverbs built on a number. In Ageben both are the number word on `/h/`, and the marker decides what kind of adverb it is.
 
-A count (`h+N`) says how many times the event happens, *N times*, or the factor it is multiplied by, *×N* or *by a factor of N*:
+A count (`h+N`) says how many times the event happens (*N times*) or what factor something is multiplied by (*×N*, *by a factor of N*):
 
 > `zalazun vowurol hragel.`
 > z-Alazun | v-walk | h-three
@@ -106,7 +106,7 @@ A rank (`h#N`) says which occurrence this one is, counted from the start (*for t
 
 The rank counts occurrences of the event in its own clause. It doesn't number the points of a list.
 
-`ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. Relative %-change factors use `h+…` (e.g. ×1.5).
+`ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. A relative change in percent is given as a factor too, with `h+…` (for example ×1.5).
 
 With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A channel, a frequency, or another code goes after a relation word, as a `/b/` code: *on* (on `/h/`) + `b_101`. After a noun, a code goes on `/ɡ/`.
 
@@ -124,11 +124,11 @@ row number.pos.y | word | allowed
 
 On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
 
-Watch the difference between adding to a count and reading one out. *Three more!* adds three to the tally, so the shout is `yragel`, with `ra` (`y+N` adds N to the count, tally, or order). English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
+Watch the difference between adding to a count and reading one out. *Three more!* adds three to a count, a tally, or an order, so the shout is `yragel`, with `ra` (`y+N`). English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
 
-A `y_…` shout reads a bingo call (*B-12!*), a code, or an ID the same way: the digits as they stand, not *N more*.
+A bingo call (*B-12!*), a code, or an ID is a `y_…` shout too, since it reads out digits and is not *N more*.
 
-`ru` (`y-N`) is the mirror of `ra`: it calls out a shortfall (`yrugel` *Three short!*, *Three fewer!*, *Down by three!*). `ro` (`y#N`) is a place shout from the start, as on a podium (`yrobal` *First!*).
+`ru` (`y-N`) is the opposite of `ra`: it calls out a shortfall (`yrugel` *Three short!*, *Three fewer!*, *Down by three!*). `ro` (`y#N`) shouts a place counted from the start, as on a podium (`yrobal` *First!*).
 
 A clause may follow the shout: `yrobal zahelan vrobal.` is *First! Ahelan comes in first.* When the act word is written, the shout comes before it: `yrobal yel zahelan vrobal.` (*First! Did Ahelan come in first?*)
 
@@ -279,7 +279,7 @@ The count starts at 2. `th#1` is not used. First-hand is a live look or a memory
 The endings still apply. `-m` is *about* that likelihood (`th~+70` *roughly 70%*), `-n` is a named level (`th@+95` *at the 95% confidence level*), and `-r` is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
 
 <a id="grid-exceptions"></a>
-This table covers all six roles: it gathers the cells marked † in the [grid](#role-marker-grid), each with its form, its reading, why it is kept, and the section that teaches it.
+The table below is for all six roles on this page. It gathers the cells marked † in the [grid](#role-marker-grid) and gives, for each, its form, its reading, why it is kept, and the section that teaches it.
 
 | Cell | Form | Reading | Why it is kept | Section |
 |------|------|---------|----------------|---------|

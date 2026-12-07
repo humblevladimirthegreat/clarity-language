@@ -176,7 +176,7 @@ In casual talk a stretch may set an ambient order of magnitude, so bare numbers 
 
 ## The number in another role {#slots}
 
-The role letter picks the use; the marker still says amount, rank, or code. Every row is the same shape: `v`, `h`, `y`, `x`, `w`, `th` + the number. A cell marked † is one the grid does not predict; the rows below the grid show them.
+The role letter picks the use; the marker still says amount, rank, or code. Every row is the same shape: `v`, `h`, `y`, `x`, `w`, `th` + the number. A cell marked † is an exception that its row and column do not predict; the table below the grid shows these cells.
 
 | Role | `ra` `+` add | `ru` `-` undo | `ro` `#` place | `re` `_` label | Stage |
 |------|--------------|---------------|----------------|----------------|-------|
@@ -383,7 +383,7 @@ A digitless exponent (`e` speech `wa`, `e-` speech `wu`, no digits after it) mak
 
 <PageBreak />
 
-The same values in each role frame (on `/ɡ/` they are the tables above; † marks a cell the grid of roles does not predict):
+The same values in each role (on `/ɡ/` they are the tables above; † marks a cell the grid of roles does not predict):
 
 | Value class | `/ɡ/` | `/v/` | `/h/` | `/y/` | `/x/` | `/w/` | `/th/` | Stage |
 |-------------|-------|-------|-------|-------|-------|-------|--------|-------|
