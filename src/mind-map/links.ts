@@ -6,10 +6,11 @@
  */
 import { classOf } from "../interpret/classes.js";
 import { readingTree } from "../interpret/match.js";
-import type { Link, LinkKind, Reading, ReadingId, Term } from "../interpret/types.js";
+import type { Link, LinkKind, Reading, Term } from "../interpret/types.js";
+import type { Source } from "./types.js";
 
-/** What a link names: a reading id, a term or a word (`LexWord`). The same shape as `Source` in `types.ts`. */
-export type Source = ReadingId | object;
+/** What a link names: a reading id, a term or a word (`LexWord`). */
+export type { Source } from "./types.js";
 
 export type LinkLayer = {
   /** Cross-links, in text order: each from the word or reading the link starts at to the one it names. */
