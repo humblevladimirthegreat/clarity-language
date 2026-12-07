@@ -1,0 +1,329 @@
+/**
+ * Machine load samples: reads memory, swap traffic, OOM kills and load average from `/proc`, records
+ * one JSON line per sample in `<main checkout>/tmp/state/machine-load.jsonl`, and names the overload
+ * signals a sample trips. The run queue starts the sampler; the machine-load report and the heavy-run
+ * history read the log back.
+ */
+
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { dirname, join } from "node:path";
+
+// ── Thresholds ──
+
+/**
+ * Swap pages read back per second above which the machine counts as overloaded. Pages written to
+ * swap and left there are idle memory parked out of the way; pages read back in at this rate mean the
+ * working set no longer fits and every process waits on the disk.
+ */
+export const SWAP_IN_PAGES_PER_S = 1000;
+
+/**
+ * Share of total memory below which available memory counts as overloaded. Under about a tenth the
+ * kernel starts dropping file cache and reclaiming hard, and the next large process tips it into swap
+ * or the OOM killer.
+ */
+export const MEM_AVAILABLE_MIN_SHARE = 0.1;
+
+/**
+ * One-minute load average per core above which the machine counts as overloaded. Up to one runnable
+ * task per core is full use; half again more means tasks queue for a CPU and every run slows down.
+ */
+export const LOAD_PER_CORE_MAX = 1.5;
+
+/** Days of samples the log keeps; older lines are trimmed away. */
+export const SAMPLE_KEEP_DAYS = 7;
+
+/** How often the sampler trims the log, after the trim at start. */
+const TRIM_EVERY_MS = 60 * 60 * 1000;
+
+/** Bytes from the end of the log that `latestSample` reads. */
+const TAIL_BYTES = 64 * 1024;
+
+// ── Records ──
+
+/** An overload signal's name. */
+export type OverloadSignal = "oom" | "swap-in" | "memory" | "load";
+
+/** One line of the load log; a field whose `/proc` file is missing is left out. */
+export type LoadSample = {
+  t: string;
+  intervalS?: number;
+  memTotalKb?: number;
+  memAvailableKb?: number;
+  swapTotalKb?: number;
+  swapFreeKb?: number;
+  pswpin?: number;
+  pswpout?: number;
+  oomKill?: number;
+  load1?: number;
+  cores: number;
+  stories: string[];
+  slotsHeld: number | null;
+  overload: OverloadSignal[];
+};
+
+/** The fields `/proc/meminfo` gives a sample. */
+export type Meminfo = { memTotalKb?: number; memAvailableKb?: number; swapTotalKb?: number; swapFreeKb?: number };
+
+/** The running counters of `/proc/vmstat` a sample takes the rise of. */
+export type VmstatCounters = { pswpin?: number; pswpout?: number; oomKill?: number };
+
+/** What the next sample needs from this one: its time and the raw counters. */
+export type SampleState = { at: number; vmstat?: VmstatCounters };
+
+/** A sample and the state the next `takeSample` call takes as `prev`. */
+export type TakenSample = { sample: LoadSample; state: SampleState };
+
+// ── Parsing /proc ──
+
+/** Reads the memory and swap totals (in kB) out of `/proc/meminfo` text. */
+export function parseMeminfo(text: string): Meminfo {
+  const keys: Record<string, keyof Meminfo> = {
+    MemTotal: "memTotalKb",
+    MemAvailable: "memAvailableKb",
+    SwapTotal: "swapTotalKb",
+    SwapFree: "swapFreeKb",
+  };
+  const out: Meminfo = {};
+  for (const line of text.split("\n")) {
+    const m = /^(\w+):\s+(\d+)/.exec(line);
+    if (m && m[1]! in keys) out[keys[m[1]!]!] = Number(m[2]);
+  }
+  return out;
+}
+
+/** Reads the swap-in, swap-out and OOM-kill counters out of `/proc/vmstat` text. */
+export function parseVmstat(text: string): VmstatCounters {
+  const keys: Record<string, keyof VmstatCounters> = { pswpin: "pswpin", pswpout: "pswpout", oom_kill: "oomKill" };
+  const out: VmstatCounters = {};
+  for (const line of text.split("\n")) {
+    const m = /^(\w+)\s+(\d+)/.exec(line);
+    if (m && m[1]! in keys) out[keys[m[1]!]!] = Number(m[2]);
+  }
+  return out;
+}
+
+/** Reads the one-minute load average out of `/proc/loadavg` text. */
+export function parseLoadavg(text: string): { load1?: number } {
+  const first = Number(text.trim().split(/\s+/)[0]);
+  return text.trim() && Number.isFinite(first) ? { load1: first } : {};
+}
+
+/** A `/proc` file's text, or null when it is missing or unreadable. */
+function readProc(procDir: string, name: string): string | null {
+  try {
+    return readFileSync(join(procDir, name), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+// ── Samples ──
+
+/**
+ * Takes one sample from `procDir`: memory and load as they stand, swap traffic and OOM kills as the
+ * rise since `prev` (left out on the first sample, or when `/proc/vmstat` is missing). Never reads
+ * `/proc/pressure`. Returns the sample and the state to pass as `prev` next time.
+ */
+export function takeSample(opts: {
+  procDir?: string;
+  prev?: SampleState;
+  stories?: string[];
+  slotsHeld?: number | null;
+  now?: Date;
+}): TakenSample {
+  const procDir = opts.procDir ?? "/proc";
+  const now = opts.now ?? new Date();
+  const prev = opts.prev;
+  const sample: LoadSample = { t: now.toISOString(), cores: 0, stories: [], slotsHeld: null, overload: [] };
+  if (prev) sample.intervalS = Math.round(now.getTime() - prev.at) / 1000;
+
+  const meminfo = readProc(procDir, "meminfo");
+  if (meminfo !== null) Object.assign(sample, parseMeminfo(meminfo));
+
+  const vmstatText = readProc(procDir, "vmstat");
+  const vmstat = vmstatText === null ? undefined : parseVmstat(vmstatText);
+  if (vmstat && prev?.vmstat) {
+    for (const key of ["pswpin", "pswpout", "oomKill"] as const) {
+      const cur = vmstat[key];
+      const before = prev.vmstat[key];
+      if (cur === undefined || before === undefined) continue;
+      // A counter that fell was reset (a reboot between samples): count from zero.
+      sample[key] = cur >= before ? cur - before : cur;
+    }
+  }
+
+  const loadavg = readProc(procDir, "loadavg");
+  if (loadavg !== null) Object.assign(sample, parseLoadavg(loadavg));
+
+  sample.cores = availableParallelism();
+  sample.stories = opts.stories ?? [];
+  sample.slotsHeld = opts.slotsHeld ?? null;
+  sample.overload = overloadSignals(sample);
+  // Re-key so the line reads in the documented field order.
+  const ordered: LoadSample = {
+    t: sample.t,
+    ...(sample.intervalS !== undefined && { intervalS: sample.intervalS }),
+    ...pick(sample, ["memTotalKb", "memAvailableKb", "swapTotalKb", "swapFreeKb", "pswpin", "pswpout", "oomKill", "load1"]),
+    cores: sample.cores,
+    stories: sample.stories,
+    slotsHeld: sample.slotsHeld,
+    overload: sample.overload,
+  };
+  return { sample: ordered, state: { at: now.getTime(), ...(vmstat && { vmstat }) } };
+}
+
+/** The listed fields of `sample` that are set. */
+function pick(sample: LoadSample, keys: (keyof LoadSample)[]): Partial<LoadSample> {
+  const out: Record<string, unknown> = {};
+  for (const key of keys) if (sample[key] !== undefined) out[key] = sample[key];
+  return out as Partial<LoadSample>;
+}
+
+/** Names the overload signals a sample trips, in a fixed order; empty when the machine is calm. */
+export function overloadSignals(sample: Partial<LoadSample>): OverloadSignal[] {
+  const out: OverloadSignal[] = [];
+  if (sample.oomKill !== undefined && sample.oomKill > 0) out.push("oom");
+  if (sample.pswpin !== undefined && sample.intervalS && sample.pswpin / sample.intervalS > SWAP_IN_PAGES_PER_S) out.push("swap-in");
+  if (sample.memAvailableKb !== undefined && sample.memTotalKb && sample.memAvailableKb < MEM_AVAILABLE_MIN_SHARE * sample.memTotalKb) out.push("memory");
+  if (sample.load1 !== undefined && sample.cores && sample.load1 > LOAD_PER_CORE_MAX * sample.cores) out.push("load");
+  return out;
+}
+
+// ── The log ──
+
+/** The load log's path under the main checkout: `<mainRoot>/tmp/state/machine-load.jsonl`. */
+export function machineLoadLog(mainRoot: string): string {
+  return join(mainRoot, "tmp", "state", "machine-load.jsonl");
+}
+
+/** Parses one log line, or null when it is not a sample. */
+function parseLine(line: string): LoadSample | null {
+  if (!line.trim()) return null;
+  try {
+    const value = JSON.parse(line) as LoadSample;
+    return value && typeof value.t === "string" && !Number.isNaN(Date.parse(value.t)) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads the log's samples, oldest first, from `since` on when given; a missing file gives none. */
+export function readSamples(file: string, since?: Date | string): LoadSample[] {
+  if (!existsSync(file)) return [];
+  const from = since === undefined ? -Infinity : new Date(since).getTime();
+  const out: LoadSample[] = [];
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    const sample = parseLine(line);
+    if (sample && Date.parse(sample.t) >= from) out.push(sample);
+  }
+  return out;
+}
+
+/** The log's last sample, read from the file's tail; null when there is none. */
+export function latestSample(file: string): LoadSample | null {
+  if (!existsSync(file)) return null;
+  const fd = openSync(file, "r");
+  try {
+    const size = fstatSync(fd).size;
+    const length = Math.min(size, TAIL_BYTES);
+    const buf = Buffer.alloc(length);
+    readSync(fd, buf, 0, length, size - length);
+    const lines = buf.toString("utf8").split("\n");
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const sample = parseLine(lines[i]!);
+      if (sample) return sample;
+    }
+  } finally {
+    closeSync(fd);
+  }
+  // No whole line in the tail (a line longer than the tail): read the file.
+  return readSamples(file).at(-1) ?? null;
+}
+
+/** Rewrites the log keeping only the samples of the last `SAMPLE_KEEP_DAYS` days before `now`. */
+export function trimSamples(file: string, now: Date = new Date()): void {
+  if (!existsSync(file)) return;
+  const cutoff = now.getTime() - SAMPLE_KEEP_DAYS * 24 * 60 * 60 * 1000;
+  const kept = readFileSync(file, "utf8")
+    .split("\n")
+    .filter((line) => {
+      const sample = parseLine(line);
+      return sample !== null && Date.parse(sample.t) >= cutoff;
+    });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, kept.map((line) => `${line}\n`).join(""));
+  renameSync(tmp, file);
+}
+
+/** GB (GiB) from kB, to `digits` decimals. */
+const gb = (kb: number, digits: number) => (kb / (1024 * 1024)).toFixed(digits);
+
+/**
+ * One line on a sample for a status display, for example `memory 12.3 GB available of 31 GB, swap
+ * 1.2 GB in use, load 3.4 on 12 cores`, ending `; overloaded: swap-in` when a signal tripped.
+ */
+export function loadStatusLine(sample: LoadSample): string {
+  const parts: string[] = [];
+  if (sample.memAvailableKb !== undefined && sample.memTotalKb !== undefined) {
+    parts.push(`memory ${gb(sample.memAvailableKb, 1)} GB available of ${gb(sample.memTotalKb, 0)} GB`);
+  }
+  if (sample.swapTotalKb !== undefined && sample.swapFreeKb !== undefined) {
+    parts.push(sample.swapTotalKb === 0 ? "no swap" : `swap ${gb(sample.swapTotalKb - sample.swapFreeKb, 1)} GB in use`);
+  }
+  if (sample.load1 !== undefined) parts.push(`load ${sample.load1.toFixed(1)} on ${sample.cores} cores`);
+  const line = parts.length ? parts.join(", ") : "machine load unknown";
+  return sample.overload?.length ? `${line}; overloaded: ${sample.overload.join(", ")}` : line;
+}
+
+// ── The sampler ──
+
+/**
+ * Starts sampling into `file`: trims the log to its last `SAMPLE_KEEP_DAYS` days, takes a sample at
+ * once and then every `intervalMs` (on an `unref`'d timer, so it never keeps the process alive),
+ * appends each as a line, and trims again once an hour. A failed sample or trim is skipped, never
+ * thrown. Returns a function that stops the sampler.
+ */
+export function startSampler(opts: {
+  file: string;
+  intervalMs?: number;
+  procDir?: string;
+  stories: () => string[];
+  slotsHeld: () => number | null;
+}): () => void {
+  const { file, procDir } = opts;
+  const intervalMs = opts.intervalMs ?? 30_000;
+  let prev: SampleState | undefined;
+  let lastTrim = 0;
+
+  const trim = () => {
+    try {
+      trimSamples(file);
+    } catch {
+      // A failed trim leaves the log longer; the next hour tries again.
+    }
+    lastTrim = Date.now();
+  };
+
+  const tick = () => {
+    try {
+      if (Date.now() - lastTrim >= TRIM_EVERY_MS) trim();
+      const taken = takeSample({ procDir, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld() });
+      prev = taken.state;
+      appendFileSync(file, `${JSON.stringify(taken.sample)}\n`);
+    } catch {
+      // A missed sample leaves a gap; the next interval's `intervalS` spans it.
+    }
+  };
+
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+  } catch {
+    // The appends fail quietly too; the sampler never stops its caller.
+  }
+  tick();
+  const timer = setInterval(tick, intervalMs);
+  timer.unref();
+  return () => clearInterval(timer);
+}
