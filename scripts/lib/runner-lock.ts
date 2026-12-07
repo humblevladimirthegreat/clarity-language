@@ -43,7 +43,7 @@ export function alive(pid: number): boolean {
 }
 
 export const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--parallel 2] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
   ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /**
