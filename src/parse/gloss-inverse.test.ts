@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { spellDocMisses } from "./gloss-doc-misses.js";
-import { buildGlossIndex, fillAskGloss, glossToAgeben, restrictorGloss } from "./gloss-inverse.js";
+import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, restrictorGloss } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./index.js";
 import { morphGlossLine } from "./morph-gloss.js";
 
@@ -34,8 +34,15 @@ function canonical(ageben: string): string {
     .replace(/\.$/, "");
 }
 
+/** A copy of each set, keys and members in their order. */
+function copySets(map: Map<string, Set<string>>): Map<string, Set<string>> {
+  return new Map([...map].map(([key, set]) => [key, new Set(set)]));
+}
+
 const lines = [...new Set(docLines("docs/grammar"))];
-const index = buildGlossIndex(tables, lines);
+const bare = buildGlossIndex(tables);
+const index: GlossIndex = { ...bare, forms: copySets(bare.forms), roots: copySets(bare.roots) };
+indexLineForms(index, lines, tables);
 
 function roundTrip(ageben: string): string {
   return glossToAgeben(morphGlossLine(ageben, tables), tables, index);
@@ -93,7 +100,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells a hosted bl- word with no doc line to copy it from", () => {
-    const bare = buildGlossIndex(tables);
     for (const ageben of [
       "zexual blahaval vezuvel.",
       "zazozon vowurol halam blahaval.",
@@ -107,7 +113,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells a number word with no doc line to copy it from, in the writing its gloss names", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       ["z-three | v-sleep", "zragel vezuvel"],
       ["z-book | g-2nd", "zanal grodol"],
@@ -124,7 +129,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells a digitless scale word and a mid-word x compound with no doc line to copy them from", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       ["[z-Azozon | z-Alazun | z-rank/more | g-amount] | v-walk", "zazozon zalazun zol gral vowurol"],
       ["[z-Azozon | z-Alazun | z-rank/more | g-amount.about] | v-walk", "zazozon zalazun zol gram vowurol"],
@@ -146,7 +150,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells an overlay on -r and a digitless number with no doc line to copy them from", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       ["th-PATTERN.weak | v-rain", "thubor verulal"],
       ["th-MAY-who-knows | v-rain", "thomar verulal"],
@@ -174,7 +177,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells a built word with no doc line to copy it from", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       // Role words on each ending, with a stem compound.
       ["z-episode-agent-teach | v-run", "zwuzeduyol veruvol"],
@@ -211,7 +213,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells a sake word with no doc line to copy it from", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       // Met, motive, unmet and ought, each on its own grain ending.
       ["z-Alazun | v-sing | th-understanding-met-immediate", "zalazun vozuyel thowethar"],
@@ -231,7 +232,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells a number word by its label's structure, a letter code and a greeting with no doc line to copy them from", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       // Markers and digitless exponents, spoken when one digit or none.
       ["z-cat | g-3rd-from-end", "zogozel gruogel"],
@@ -293,7 +293,6 @@ describe("glossToAgeben", () => {
   });
 
   it("spells ability words, blanks, laterals, plural and pinned resumes and mentions with no doc line to copy them from", () => {
-    const bare = buildGlossIndex(tables);
     const cases: [string, string][] = [
       // Ability on a verb, the hostless ability root, a role word, and a resumed host.
       ["z-Alazun | v-run-unable-modifiable", "zalazun veruvoxel"],
@@ -351,7 +350,7 @@ const SPELL_MISS_CEILING = 0;
 
 describe("spellDocMisses", () => {
   it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {
-    const misses = spellDocMisses(tables).length;
+    const misses = spellDocMisses(tables, undefined, bare).length;
     assert.ok(misses <= SPELL_MISS_CEILING, `${misses} doc lines do not spell (ceiling ${SPELL_MISS_CEILING}); run npm run spell-docs`);
   });
 });

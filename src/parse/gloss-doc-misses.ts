@@ -8,7 +8,7 @@ import { join, relative } from "node:path";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../repo-paths.js";
 import type { ClassifyTables } from "./classify.js";
-import { buildGlossIndex, glossToAgeben } from "./gloss-inverse.js";
+import { buildGlossIndex, type GlossIndex, glossToAgeben } from "./gloss-inverse.js";
 import { morphGlossLine } from "./morph-gloss.js";
 
 /** One doc line `glossToAgeben` could not spell: where, the line, its gloss, the leaf it stopped on and its family. */
@@ -46,9 +46,11 @@ export function glossFamily(leaf: string): string {
   return `${m[1] ?? ""}${first.replace(/\d+/g, "_N")}`;
 }
 
-/** Every morph-glossed doc line the bare index does not spell. A line that does not gloss is left out. */
-export function spellDocMisses(tables: ClassifyTables, dir: string = GRAMMAR_DIR): SpellMiss[] {
-  const index = buildGlossIndex(tables);
+/**
+ * Every morph-glossed doc line the bare index does not spell. A line that does not gloss is left out. A caller may
+ * pass the bare index it already built as `index`; it must be the bare index (`buildGlossIndex(tables)`, no doc lines).
+ */
+export function spellDocMisses(tables: ClassifyTables, dir: string = GRAMMAR_DIR, index: GlossIndex = buildGlossIndex(tables)): SpellMiss[] {
   const out: SpellMiss[] = [];
   for (const [ageben, source] of docLines(dir)) {
     let gloss: string;
