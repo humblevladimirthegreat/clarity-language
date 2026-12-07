@@ -2294,6 +2294,14 @@
     "hash": "9d8b059785e5",
     "reads": []
   },
+  "src/spec/check.test.ts": {
+    "hash": "2e86c43ea23c",
+    "reads": []
+  },
+  "src/spec/cli.test.ts": {
+    "hash": "3d7ba8165f93",
+    "reads": []
+  },
   "src/spec/file.test.ts": {
     "hash": "1beb483bdddc",
     "reads": []
@@ -2302,8 +2310,16 @@
     "hash": "85bf7be9b588",
     "reads": []
   },
+  "src/spec/prompt.test.ts": {
+    "hash": "ff57fe281379",
+    "reads": []
+  },
   "src/spec/readback.test.ts": {
     "hash": "601b6d90bbce",
+    "reads": []
+  },
+  "src/spec/render.test.ts": {
+    "hash": "584cd8d987c5",
     "reads": []
   },
   "src/tmp-paths.test.ts": {
