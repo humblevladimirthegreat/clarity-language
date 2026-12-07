@@ -8,7 +8,8 @@ import { describe, it } from "node:test";
 import { createClassifyTables } from "../parse/classify.js";
 import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
-import { clashes, couldBe, follows, stands, type SolveOptions } from "./solve.js";
+import { clashes, stands, type SolveOptions } from "./solve.js";
+import { couldBe, follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
 

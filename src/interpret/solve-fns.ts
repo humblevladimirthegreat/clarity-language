@@ -2,7 +2,8 @@
 // that row. A row's `fn` is a name; this table is what ties the name to a function, so renaming or removing one fails
 // `tsc` here, and solve-fns.test.ts checks every `fn` the rows name is a key. Nothing reads the table to call a
 // function: the translator calls its code directly, and the table only holds the names to it.
-import { fill, hits } from "./solve.js";
+import { fill } from "./solve.js";
+import { hits } from "./solve-questions.js";
 import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";

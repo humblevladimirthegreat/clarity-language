@@ -127,6 +127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - blockers-on-main 2026-12-06: not exercised, the plan had no rows unit: its 6 units were 4 code units on `scripts/` and 2 docs units.
   - runner-ui 2026-12-06: not exercised, the run had no rows unit: its 9 units were code and docs units.
   - lint-line-index 2026-12-07: not exercised, its trigger did not happen: the run had no rows unit (1 unit, L1, a code change that first edited at call 3 of 11).
+  - solve-clingo-questions-split 2026-12-07: not exercised, the run had 1 unit (V1, a move), no rows unit
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -263,6 +264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - blockers-on-main 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was the full verify, 138 s), and the 2 conductors exited 0.8 s and 1.2 s after their last call.
   - runner-ui 2026-12-06: not exercised, no Bash call of the 3 conductors ran to its timeout, and each conductor's process ended 0.3 to 0.4 s after its last call.
   - lint-line-index 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the start-of-phase `engine-diff --save --reuse`, took 104 s of a 600 s timeout), and the 1 conductor's process exited about 1 s after its last transcript line.
+  - solve-clingo-questions-split 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the full verify, took 92 s), and the P1 conductor exited 0.4 s after its last call
 
 ### OPT-012 One test run at phase end, the full verify's test job
 

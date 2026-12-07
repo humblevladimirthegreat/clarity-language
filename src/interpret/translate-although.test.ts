@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { createClassifyTables } from "../parse/classify.js";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
-import { follows } from "./solve.js";
+import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
