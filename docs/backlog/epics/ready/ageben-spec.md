@@ -1,6 +1,6 @@
 # Ageben Spec: software specifications written in Ageben
 
-**Status:** READY, 2026-11-11. Decided 2026-11-11 (user): requirements may be say words or stacked acts, and the IR normalizes both; software vocabulary is added per concept from the pilot's counts; conventions stay in a meta note, not a published page; tooling lives in `src/spec/`, with spec files named `*.spec.ab`. Decided 2026-11-13 (user): the IR is a view over the shared interpreter's readings, and the contradiction check and read-back use its log and matcher; `src/spec/` never walks the parse tree itself. Deferred to the pilot: the form for SHOULD. When carried out, the conventions live in `docs/meta/ageben-spec.md` and this proposal is deleted.
+**Status:** READY, 2026-11-11. Decided 2026-11-11 (user): requirements may be say words or stacked acts, and the IR normalizes both; software vocabulary is added per concept from the pilot's counts; conventions stay in a meta note, not a published page; tooling lives in `src/spec/`, with spec files named `*.spec.ab`. Decided 2026-11-13 (user): the IR is a view over the shared interpreter's readings, and the contradiction check and read-back use its log and matcher; `src/spec/` never walks the parse tree itself. Reversed 2026-12-02 (user), by decision 2 of `shared-interpretation.md`: a say word and `yol yal` are two statement kinds, shown side by side, so the IR no longer normalizes them (the 2026-11-11 clause above; [decision 1](#decisions)). Settled 2026-12-02 by decisions 1 and 8 of `shared-interpretation.md`: say words from different sources are ranked by one precedence rule, so the cross-source tension question is no longer a gap. Deferred to the pilot: the form for SHOULD. When carried out, the conventions live in `docs/meta/ageben-spec.md` and this proposal is deleted.
 
 **Priority:** 3
 
@@ -126,7 +126,7 @@ Shape check: each of these parses today and round-trips through the realizer. Th
 - **The English line** is the author's own, shown beside the morph gloss, so a reviewer who doesn't speak Ageben can check one against the other. It never feeds the IR's meaning.
 - **Sections** are topics (`x…`), one per module or feature. A topic change resets what it governs, so section scope is visible to the reader.
 - **Glossary first:** each project entity is introduced once as an **-n** name with an identity or classification sentence. Identifiers that must survive verbatim go in `<…>`.
-- **Statement kinds** (from the act word and say word in the IR): *requirement* (say word or `yol yal`; both are allowed and the IR gives them one record, with the say word as house style in examples because it carries source and holder), *task* (`yol`), *fact or assumption* (statement + channel), *decision* (decision stance), *wish* (want), *question* (fill-ask or polar), *scenario* (notional rehearsal).
+- **Statement kinds** (from `statementKind` in `src/interpret/kinds.ts`, which reads the act words and frames of each reading): *requirement* (a say word), *norm* (`yol yal`, a stacked act), *task* (`yol`), *fact or assumption* (statement + channel), *decision* (decision stance), *wish* (want), *question* (fill-ask or polar), *scenario* (notional rehearsal), or *other*. A say word and `yol yal` are two kinds, shown side by side: a reading with both gets both (`yol yal … hwovol` is a norm and a requirement). Both are allowed; the say word is house style in examples because it carries a source and a reach the stacked act does not.
 
 ### The IR
 
@@ -135,7 +135,7 @@ The interpreter reads each clause into a **reading**: a claim (verb, roles, pred
 | Field | From |
 |-------|------|
 | `id`, `topic` | the `@ id` line (or the line number); the reader's topic link |
-| `kind` | the statement kind, from the reading's `force`, `say`, `stance` and `intention` frames (above) |
+| `kind` | the statement kinds `statementKind` gives for the reading (above); one or more |
 | `english` | the `= English` line |
 | `gloss` | the morph gloss line |
 | `meaning` | the realizer's meaning view of each reading (`project` in `src/realize/meaning.ts`): the reading with every parsed word, construction id and position taken out |
@@ -147,7 +147,8 @@ The readings themselves stay inside `src/spec/` for the checks; the prompt and t
 |------------|----------------|
 | act word(s), firmness | `force` frame |
 | reach, whose say, answer, source ending, `bl-` holder | `say` frame: its `values` and `party` |
-| channel and strength, MAY | `stance` frame |
+| channel and strength, source, hand number, whose channel | `evidenceOf` (`src/interpret/evidence.ts`) on the reading's frame path |
+| MAY | `stance` frame |
 | whose claim | `holder` frame |
 | plan, decision, want, attempt | `intention` frame |
 | can / can't | `ability` frame |
@@ -170,12 +171,12 @@ The IR never re-derives a reading, and `src/spec/` never walks the parse tree ([
 | Unparsed sentence; an `unread` construction; or a reading whose `unordered` holds a pair of frames (two meanings on one tree) | fail |
 | Round trip `different` or `gap:missingValue`: the reading may not hold the sentence's whole meaning, so the IR may miss a distinction | warn; other gap kinds are a note |
 | Open fill-ask or `thomal` | fail for *ready to implement*; listed as questions |
-| A clash: the solver's `clashes` over the spec's log, such as a requirement and a ban from the same source on matching acts, or a universal ban against one stated instance | fail, every id in the clash; `giveUp`'s smallest set as a note |
-| A tension: two say words from different sources (a rule and a stakeholder, or two stakeholders) with opposite answers on claims the matcher pairs. The solver never counts these as a clash ([which say words clash](../../../meta/solver.md#holders-and-say-words)), but the implementer must know which one wins | warn, both ids |
+| A clash: the solver's `clashes` over the spec's log, such as a universal ban against one stated instance; and, for each act a say word fits, `sayStands` (`src/interpret/solve-say.ts`) giving `unsettled`, say words that hold and disagree with no test of the precedence rule to order them | fail, every id in the clash or behind the verdict; `giveUp`'s smallest set as a note |
+| A tension: `sayStands` on an act finds say words that fit it and disagree (a rule and a stakeholder, or two stakeholders), and the precedence rule sets some aside ([which say words clash](../../../meta/solver.md#holders-and-say-words)) | warn, every id, naming the say word that holds and the test that set each other one aside |
 | A reading the solver leaves (`left`) | note: *cannot tell*; the contradiction check did not cover it |
-| Closed universal or `hual` backed by only a weak channel | warn: no exceptions claimed on thin evidence ([usually vs must](/usually-vs-must#general-claims)) |
+| Closed universal or `hual` backed by only a weak channel (the strength `evidenceOf` gives) | warn: no exceptions claimed on thin evidence ([usually vs must](/usually-vs-must#general-claims)) |
 | Open list (**-m**) on occasions or a fence | note to the implementer: cases are not exhaustive; handle the rest |
-| Fact with no channel | warn: source unknown |
+| Fact with no channel (`evidenceOf` gives none) | warn: source unknown |
 | `thoger` decision | note: isolate behind an interface |
 | `thagor` plan | note: implementer designs the details and reports them |
 | Assumed consent (`-r`) | warn: assumed consent |
@@ -187,7 +188,7 @@ Every check is a query over the spec's log of readings, or a solver job on it. A
 
 1. `npm run spec -- check FILE` builds the log, the IR, and runs the checks.
 2. `npm run spec -- prompt FILE` writes an implementation prompt: the IR as JSON (meaning views, kinds, English, glosses), the notes from the checks, and a rule to cite sentence ids in every test name and in a trace table.
-3. `npm run spec -- readback FILE SUMMARY` takes the implementer's own Ageben summary of what it built (a file in the same format, written with the agent parser bundle) and builds its log. The matcher's `match` pairs the summary's claims with the spec's. For each pair it compares their meaning views frame by frame (family, key, `values`, `party`): missing, extra, or changed frames, such as a say word, a condition, or a binder. A spec claim with no pair is *missing*, and a summary claim with no pair is *extra*. Then the solver's `clashes` runs over the two logs together: a clash that joins a spec id and a summary line is a conflict between what was asked and what was built.
+3. `npm run spec -- readback FILE SUMMARY` takes the implementer's own Ageben summary of what it built (a file in the same format, written with the agent parser bundle) and builds its log. The matcher's `match` pairs the summary's claims with the spec's. For each pair, `diffCanonical` (`src/interpret/equal.ts`) compares their canonical forms (`canonicalReadings`) under the rules `compareCanonical` uses: the frames missing, extra, or changed (family, key, `values`, `party`), such as a say word, a condition, or a binder, and the fields of the reading outside its frames that differ. A spec claim with no pair is *missing*, and a summary claim with no pair is *extra*. Then the solver's `clashes` runs over the two logs together: a clash that joins a spec id and a summary line is a conflict between what was asked and what was built.
 4. `npm run spec -- render FILE` writes glossed HTML for reviewers: sentence, morph gloss, the author's English, and check notes inline.
 
 ### Vocabulary
@@ -209,14 +210,12 @@ Each is a guess, to confirm or rule out. None is a decision yet.
 - **Event triggers** (*when payment fails, notify*): a hinge, an occasion, or a restrictor's occasion clause (`huxal blarl …`). Which one does the grammar intend?
 - **Rationale that is not a human need** (cost, latency): `thahum` with an ordinary clause should cover it. Confirm.
 - **SHOULD**: candidates are a prescription stance for a named sake ([ought for a sake](/ought-for-a-sake)), a soft act (`yom yal`), and an open restrictor (`huam`, *as a rule*). The pilot records which one each SHOULD sentence reached for. The expected outcome is the prescription where a human need is the reason and the soft act otherwise.
-- **Cross-source tension**: does the solver's rule that two sources never clash leave a real spec conflict unflagged that the tension warning does not catch?
-
 
 ## Decisions
 
 Decided by the user:
 
-1. **Two ways to state a requirement** (2026-11-11). A requirement may be a say word or a stacked act, and the IR normalizes both ([spec documents](#spec-documents)).
+1. **Two ways to state a requirement** (2026-11-11; revised 2026-12-02). A requirement may be a say word or a stacked act. Decision 2 of `shared-interpretation.md` (user, 2026-12-02) reverses the 2026-11-11 clause that the IR normalizes both: they are two kinds, *requirement* and *norm*, shown side by side, since the say word carries a source and a reach the stacked act does not ([spec documents](#spec-documents)).
 2. **Vocabulary per concept** (2026-11-11). Software vocabulary is added per concept from the pilot's counts ([vocabulary](#vocabulary)).
 3. **Conventions in a meta note** (2026-11-11). The conventions stay in a meta note, not a published page.
 4. **Where the tooling lives** (2026-11-11). Tooling lives in `src/spec/`, with spec files named `*.spec.ab`.
