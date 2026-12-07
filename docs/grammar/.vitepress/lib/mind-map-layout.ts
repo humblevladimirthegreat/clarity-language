@@ -143,7 +143,7 @@ export function layoutMap(
   let left = opt.padding
   for (let d = 0; d < colWidth.length; d++) {
     colLeft[d] = left
-    left += colWidth[d] + opt.columnGap
+    left += (colWidth[d] ?? 0) + opt.columnGap
   }
 
   let minTop = Infinity
@@ -164,7 +164,7 @@ export function layoutMap(
       level: node.depth,
       posInSet: siblings.indexOf(node) + 1,
       setSize: siblings.length,
-      x: colLeft[node.depth],
+      x: colLeft[node.depth] ?? opt.padding,
       y: node.x + shift - size.height / 2,
       width: size.width,
       height: size.height,

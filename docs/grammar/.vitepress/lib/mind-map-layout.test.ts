@@ -67,7 +67,7 @@ describe('layoutMap', () => {
       assert.equal(nodes.length, visibleNodes(root, new Set()).length)
       for (let i = 0; i < nodes.length; i++)
         for (let j = i + 1; j < nodes.length; j++)
-          assert.ok(!overlaps(nodes[i], nodes[j]), `${nodes[i].id} overlaps ${nodes[j].id}`)
+          assert.ok(!overlaps(nodes[i]!, nodes[j]!), `${nodes[i]!.id} overlaps ${nodes[j]!.id}`)
     }
   })
 
@@ -77,10 +77,10 @@ describe('layoutMap', () => {
     for (const p of nodes) {
       const kids = p.node.children.map((c) => byId.get(c.id)!)
       for (let i = 1; i < kids.length; i++)
-        assert.ok(kids[i - 1].y + kids[i - 1].height <= kids[i].y, `${kids[i - 1].id} above ${kids[i].id}`)
+        assert.ok(kids[i - 1]!.y + kids[i - 1]!.height <= kids[i]!.y, `${kids[i - 1]!.id} above ${kids[i]!.id}`)
     }
     const leaves = nodes.filter((p) => p.node.children.length === 0)
-    for (let i = 1; i < leaves.length; i++) assert.ok(leaves[i - 1].y < leaves[i].y, `${leaves[i - 1].id} above ${leaves[i].id}`)
+    for (let i = 1; i < leaves.length; i++) assert.ok(leaves[i - 1]!.y < leaves[i]!.y, `${leaves[i - 1]!.id} above ${leaves[i]!.id}`)
   })
 
   it('makes each column as wide as its widest node', () => {
@@ -100,7 +100,7 @@ describe('layoutMap', () => {
     assert.deepEqual(folded.nodes.map((p) => p.id).filter((id) => id.startsWith('d')), ['d'])
 
     const pruned = sample()
-    pruned.children[0].children[3].children = []
+    pruned.children[0]!.children[3]!.children = []
     finish(pruned)
     const bare = layoutMap(pruned, new Set(), sizes)
     const at = (l: typeof bare) => l.nodes.map((p) => [p.id, p.x, p.y])
@@ -111,7 +111,7 @@ describe('layoutMap', () => {
   it('spans a bracket over its members', () => {
     const { nodes, brackets } = layoutMap(root, new Set(), sizes, { bracketLabelHeight: 18 })
     assert.equal(brackets.length, 1)
-    const [b] = brackets
+    const b = brackets[0]!
     const o1 = nodes.find((p) => p.id === 'o1')!
     const o2 = nodes.find((p) => p.id === 'o2')!
     assert.equal(b.parent, 'c1')
