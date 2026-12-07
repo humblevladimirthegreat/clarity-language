@@ -128,7 +128,7 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 ### Saying you have decided, and how final it is {#decision-revisability}
 <a id="decision"></a>
 <a id="decision-mood"></a>
-<!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing, and can still change that. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) modifiable: claims the decision can still change, not a default that leaves the question open; still the form when unsure whether it is final; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stack order: WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
+<!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) leaves how final unstated, like `-m` on every stance word, so it is the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stack order: WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/intention/core.ts)
 form thogel = DECISION-irreversible | no job | set overlay.decision
@@ -142,13 +142,13 @@ row overlay.decision.th | word | allowed | each member of overlay.decision
   accept: zuwen th{member} vowurol.
 -->
 
-English *I've decided to …* says you have made a choice. Put **`thoge`** plus an ending on `/th/` before the ordinary verb; this word is called **DECISION**. Like PLAN, it is yours when nothing else is marked, and it does not say the act happens. Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb. (cue: same root as `ogel` *check*: a checkmark confirms a choice)
+English *I've decided to …* says you have made a choice. Put **`thoge`** plus an ending on `/th/` before the ordinary verb; this word is called **DECISION**. Like PLAN, it is yours when nothing else is marked, and it does not say the act happens. Its ending says whether the decision is final or only for now, or leaves that unstated, so you can say how open a choice is without changing the verb. (cue: same root as `ogel` *check*: a checkmark confirms a choice)
 
 > `zuwen thogem vozuyel.`
 >
-> z-speaker | th-DECISION-modifiable | v-sing
+> z-speaker | th-DECISION | v-sing
 >
-> "I've decided to sing, and can still change that."
+> "I've decided to sing."
 
 As a plain noun or verb, the root keeps its own meaning (`zogel` *a checkmark*; `vogel` *to check / tick*).
 
@@ -167,12 +167,12 @@ DECISION says how readily you may change a choice, and it carries no time. It sa
 #### Endings: how final the decision is {#endings-changeability}
 <a id="decision-changeability"></a>
 
-The ending on DECISION says how final the decision is, not how long the act lasts. `-l` and `-r` are the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as they are for [changeability](/sakes#sake-changeability) on an unmet sake: `-l` is irreversible and `-r` is temporary. `-m` is modifiable. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+The ending on DECISION says how final the decision is, not how long the act lasts. `-l` and `-r` are the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as they are for [changeability](/sakes#sake-changeability) on an unmet sake: `-l` is irreversible and `-r` is temporary. `-m` leaves how final the decision is unstated. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `thogel` | irreversible | *have decided for good to …* | `-l` ≈ lasting (for good) |
-| `thogem` | modifiable (soft default if unknown) | *have decided to …, and can still change that* | `-m` ≈ open to change |
+| `thogem` | how final unstated (soft default if unknown) | *have decided to …* | `-m` ≈ open to change |
 | `thoger` | temporary | *have decided for now to …* | `-r` ≈ right now (for now only) |
 
 `zuwen thogem vozuyel.`, the first DECISION example above, has `-m`. Here's the same decision at the two ends:
@@ -189,7 +189,7 @@ The ending on DECISION says how final the decision is, not how long the act last
 >
 > "I've decided for now to sing."
 
-`-m` makes a claim of its own: the decision can still change. It is not a default that leaves the question open. It's still the ending to use if you do not know whether the decision is final, because until you know a choice is final, it can still change.
+`-m` leaves how final the decision is unstated, as it does on every stance word, so it's the ending to use when you do not know whether the decision is final ([when unsure](/knowing#when-unsure)). You know how firm your own decision is, though, so a listener takes `thogem` from you to mean the choice can still change: if it were final, you would have said `thogel`. This is a hint, not a claim, like *no backups yet* on your own [PLAN](/intention#plan-predict).
 
 To say both how detailed a plan is and how firm the decision is, put DECISION after [PLAN](/intention#plan-predict). A want comes before both, so the three stack in the order want, plan, decision:
 
@@ -213,7 +213,7 @@ To say an event goes against a decision (*against my decision*), put DECISION af
 
 > `zazozon vowurol uom thogem.`
 >
-> z-Azozon | v-walk | [contrary-to | th-DECISION-modifiable]
+> z-Azozon | v-walk | [contrary-to | th-DECISION]
 >
 > "Azozon walks, against my decision."
 
@@ -226,7 +226,7 @@ The decision keeps its ending after `uom`, and the event can be your own act:
 > "I walk, against my own final decision."
 
 ### Someone else's want or decision {#whose-intention}
-<!-- Agent summary: bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is. Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk, and can still change that). Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's. *We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder. Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon. -->
+<!-- Agent summary: bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is. Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk). Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's. *We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder. Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | no job | set overlay.want
@@ -263,9 +263,9 @@ After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone
 
 > `zazozon theyomazozon thogem vowurol.`
 >
-> z-Azozon | th-CLUES-Azozon | th-DECISION-modifiable | v-walk
+> z-Azozon | th-CLUES-Azozon | th-DECISION | v-walk
 >
-> "I gather Azozon has decided to walk, and can still change that."
+> "I gather Azozon has decided to walk."
 
 English *hopes* for someone else is the same form, since someone else's hope is their want: `zalazun theyomazozon thalom vowurol.` is *I gather Azozon hopes Alazun walks*.
 
@@ -382,12 +382,12 @@ z-Azozon | th-REPORTED-Azozon | th-WANT-these-days | d-cake | v-see
 z-Azozon | v-walk | [contrary-to | th-WANT-these-days]
 :::
 
-**4.** *I've decided to sit down, and can still change that.*
+**4.** *I've decided to sit down.*
 
 ::: details Show answer
 `zuwen thogem vehohel.`
 
-z-speaker | th-DECISION-modifiable | v-sit
+z-speaker | th-DECISION | v-sit
 :::
 
 **5.** *I've decided for now to talk to Alazun.*
@@ -403,9 +403,9 @@ z-speaker | th-DECISION-temporary | v-tell | b-Alazun
 **1.** `zazozon theyomazozon thogem vowurol.`
 
 ::: details Show answer
-z-Azozon | th-CLUES-Azozon | th-DECISION-modifiable | v-walk
+z-Azozon | th-CLUES-Azozon | th-DECISION | v-walk
 
-*I gather Azozon has decided to walk, and can still change that.*
+*I gather Azozon has decided to walk.*
 :::
 
 **2.** `zalazun vezuvel uom theyomazozon thalom.`
@@ -435,7 +435,7 @@ z-Ahelan | th-plan-itinerary | th-DECISION-irreversible | d-pen | v-find
 **5.** `zazozon vezuyol uom thogem.`
 
 ::: details Show answer
-z-Azozon | v-tell | [contrary-to | th-DECISION-modifiable]
+z-Azozon | v-tell | [contrary-to | th-DECISION]
 
 *Azozon speaks, against my decision.*
 :::
@@ -467,9 +467,9 @@ With **`thalom`**, the want holds through this stretch of life, *these days*. Wi
 **2.** `zuwen thogem vehohel.` / `zuwen thogel vehohel.`
 
 ::: details Show answer
-z-speaker | th-DECISION-modifiable | v-sit
+z-speaker | th-DECISION | v-sit
 
 z-speaker | th-DECISION-irreversible | v-sit
 
-With **`thogem`**, the choice can still change. With **`thogel`**, it is final.
+With **`thogem`**, how final the choice is goes unstated, so a listener takes it that the choice can still change. With **`thogel`**, it is final.
 :::

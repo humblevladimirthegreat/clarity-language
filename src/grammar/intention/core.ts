@@ -116,7 +116,7 @@ export const grammar = {
       prefer: { preferSlot: "late" },
       status: "allowed",
       cite: [
-        { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "Its ending says whether the decision is final or only for now, or leaves that unstated, so you can say how open a choice is without changing the verb." },
         { anchor: "review-intermediate.md#intermediate-what-changes", quote: "With **`thoger`**, I have decided to pay only for now." },
       ],
       accept: ["zuwen th{member} vowurol."],
@@ -219,6 +219,8 @@ export const grammar = {
       { anchor: "want-and-decide.md#want-endings", quote: "After `uom`, the stance word says what the event goes against and no longer applies to the claim.", why: "the reading of `uom` (the contrary family, residue/contrary.ts); no form is ruled out here" },
       { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION says how readily you may change a choice, and it carries no time.", why: "the reading of DECISION; the `/b/` it rules out is the next sentence, backed by `intentionHost`" },
       { anchor: "want-and-decide.md#decision-revisability", quote: "`zuwen vowurol hwuzal.` is *I promise to walk*, which others can hold you to", why: "a comparison of two readings; no form is ruled out" },
+      { anchor: "want-and-decide.md#endings-changeability", quote: "`-m` leaves how final the decision is unstated, as it does on every stance word", why: "the reading of the `-m` ending (knowing.md#when-unsure); no form is ruled out" },
+      { anchor: "want-and-decide.md#endings-changeability", quote: "This is a hint, not a claim, like *no backups yet* on your own", why: "what a listener infers from the ending; no form is ruled out" },
       { anchor: "want-and-decide.md#whose-intention", quote: "In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, with no holder.", why: "a reading of a question over an intention word, named by the `force × intention` pair exception (which runs nothing); no form is ruled out" },
       { anchor: "want-and-decide.md#whose-intention", quote: "says only that you chose how things go, the way a coach decides who plays, with nothing asked of Azozon.", why: "a reading; no form is ruled out" },
     ],
