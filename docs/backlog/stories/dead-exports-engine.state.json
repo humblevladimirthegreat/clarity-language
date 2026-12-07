@@ -1,10 +1,19 @@
 {
   "sessions": [
-    "540d9b5a-76cb-42fb-9560-4f8abee83ed3"
+    "540d9b5a-76cb-42fb-9560-4f8abee83ed3",
+    "a8e5cf5b-751e-4c25-8638-7173c2752808"
   ],
   "spent": [
     {
       "step": "planning",
+      "points": 0
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0
+    },
+    {
+      "step": "phase P1",
       "points": 0
     }
   ],
@@ -13,5 +22,12 @@
   ],
   "phase": "P1",
   "rest": false,
-  "small": true
+  "small": true,
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 1,
+      "delta": 0
+    }
+  ]
 }
