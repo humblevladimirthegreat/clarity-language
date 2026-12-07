@@ -31,22 +31,22 @@
       "step": "phase P1",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 1,
+      "shared": true
     }
   ],
   "phases": [
     "P1"
   ],
-  "phase": "P1",
-  "rest": false,
   "small": true,
-  "held": {
-    "by": "bounded-evaluator",
-    "paths": [
-      "docs/grammar/"
-    ],
-    "why": "drift",
-    "at": "2026-12-07"
-  },
   "costs": [
     {
       "phase": "P1",
@@ -56,5 +56,6 @@
   ],
   "finished": [
     "P1"
-  ]
+  ],
+  "takenUp": "2026-12-07T21:46:38.144Z"
 }
