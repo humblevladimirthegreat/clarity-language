@@ -5,11 +5,14 @@
  *   npm run -s brief -- PLAN --phase ID --write DIR [--notes DIR]
  *   npm run -s brief -- PLAN UNIT… --write DIR [--notes DIR]
  *   npm run -s brief -- PLAN UNIT
+ *   npm run -s brief -- PLAN UNIT --as ID --write DIR [--notes DIR]
  *
  * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
  * with unit IDs, for those units. With `--phase` it refuses a wave over this machine's unit cap
- * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). It prints one line per brief: the path, its size in lines, and its
- * warnings (`split`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
+ * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). With `--as ID` (one unit, no `--phase`; ID is no plan unit's id) it
+ * briefs the unit under the id ID, a continuation: the brief file, the notes file and the worktree path use ID, the
+ * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. It prints one line per brief: the path, its size in lines, and its
+ * warnings (`split`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
  * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
@@ -52,7 +55,7 @@ export const TURN_CAP =
 export const DEFAULT_RESERVED =
   "the lexicon CSVs, `docs/meta/interpreter.md`, `docs/meta/design-decisions.md`, `docs/meta/unassigned-reserved.md`, the drill allowlist, level reviews, the round-trip ratchet, `scripts/lib/test-doc-reads.json`, `AGENTS.md`";
 
-const USAGE = "usage: npm run -s brief -- PLAN (--phase ID | UNIT…) [--write DIR] [--notes DIR]";
+const USAGE = "usage: npm run -s brief -- PLAN (--phase ID | UNIT… | UNIT --as ID) [--write DIR] [--notes DIR]";
 
 /** Lines in a file's text, not counting a final newline. */
 export function lineCount(text: string): number {
@@ -77,6 +80,31 @@ const reachesReader = (file: string): boolean =>
   overlaps(file, "src/grammar/joins/") ||
   (file.endsWith("/") && "src/interpret/".startsWith(file));
 
+/** The backticked paths under `src/` or `scripts/` an item names, each cut at its first space, `:` or `#`. */
+const codePaths = (item: string): Set<string> =>
+  new Set(
+    [...item.matchAll(/`([^`]+)`/g)]
+      .map((m) => m[1]!.split(/[\s:#]/)[0]!)
+      .filter((path) => path.startsWith("src/") || path.startsWith("scripts/")),
+  );
+
+/**
+ * A read-only survey: two or more items, each naming code under `src/` or `scripts/` that no other item names
+ * and that is not on the unit's **May edit** line, so each item reads different code.
+ */
+const isSurvey = (unit: PlanUnit, files: readonly string[]): boolean => {
+  if (unit.items.length < 2) return false;
+  const named = unit.items.map(codePaths);
+  if (named.some((paths) => paths.size === 0)) return false;
+  const seen = new Set<string>();
+  for (const paths of named)
+    for (const path of paths) {
+      if (seen.has(path) || files.some((file) => overlaps(file, path))) return false;
+      seen.add(path);
+    }
+  return true;
+};
+
 /** The summary-line warnings for `unit`; `wave` holds the other units of its wave (none for a tail unit). */
 export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
   const out: string[] = [];
@@ -84,6 +112,7 @@ export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[
   const outside = files.filter(outsideEditorNotes).length;
   const reproductions = unit.paragraph.split("\n").filter((line) => line.includes("→")).length;
   if ((unit.items.length > 2 && outside > 1) || (reproductions >= 2 && outside > 5)) out.push("split");
+  if (isSurvey(unit, files)) out.push("survey");
   if (files.some(reachesReader) && !files.some((file) => overlaps(file, "src/realize/"))) out.push("realize");
   for (const other of wave) {
     if (other.id === unit.id) continue;
@@ -149,6 +178,8 @@ export type BriefInput = {
   /** The 1-based line of the plan's *Open decisions* heading; null when it has none. */
   openDecisionsLine: number | null;
   unit: PlanUnit;
+  /** The id the unit is briefed under with `--as` (a continuation); absent for the plan unit's own id. */
+  as?: string;
   /** The unit's worktree path; null for a tail unit. */
   worktree: string | null;
   stubs: readonly string[];
@@ -163,7 +194,7 @@ export type BriefInput = {
 
 /** The brief's text, its eleven parts in order. */
 export function briefText(input: BriefInput): string {
-  const parts: string[] = [`# Brief: ${input.unit.id}, ${input.planName}`];
+  const parts: string[] = [`# Brief: ${input.unit.id}, ${input.as ? `continuation ${input.as}, ` : ""}${input.planName}`];
   if (input.stubs.length) parts.push(input.stubs.map((path) => `Read \`${path}\` now, before anything else.`).join("\n"));
   const open = input.openDecisionsLine;
   parts.push(`The plan: \`${input.planPath}\`${open === null ? "." : `; its Open decisions start at line ${open}.`}`);
@@ -298,10 +329,10 @@ export function jobsFor(plan: Plan, phaseArg: string | null, ids: readonly strin
 
 export class BriefError extends Error {}
 
-type Args = { plan: string; phase: string | null; units: string[]; write: string | null; notes: string | null };
+type Args = { plan: string; phase: string | null; units: string[]; as: string | null; write: string | null; notes: string | null };
 
 function parseArgs(argv: readonly string[]): Args {
-  const args: Args = { plan: "", phase: null, units: [], write: null, notes: null };
+  const args: Args = { plan: "", phase: null, units: [], as: null, write: null, notes: null };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     const value = (): string => {
@@ -310,6 +341,7 @@ function parseArgs(argv: readonly string[]): Args {
       return v;
     };
     if (arg === "--phase") args.phase = value();
+    else if (arg === "--as") args.as = value();
     else if (arg === "--write") args.write = value();
     else if (arg === "--notes") args.notes = value();
     else if (arg.startsWith("--")) throw new BriefError(`unknown flag ${arg}\n${USAGE}`);
@@ -317,6 +349,8 @@ function parseArgs(argv: readonly string[]): Args {
     else args.units.push(arg);
   }
   if (!args.plan || (args.phase === null) === (args.units.length === 0)) throw new BriefError(USAGE);
+  if (args.as !== null && args.phase !== null) throw new BriefError(`--as briefs one named unit, not a phase\n${USAGE}`);
+  if (args.as !== null && args.units.length !== 1) throw new BriefError(`--as briefs one unit, not ${args.units.length}\n${USAGE}`);
   return args;
 }
 
@@ -329,26 +363,31 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
     const planPath = relative(root, planFile).split("\\").join("/");
     const planText = readFileSync(planFile, "utf8");
     const plan = parsePlan(planText);
+    if (args.as !== null && plan.units.some((u) => u.id === args.as))
+      throw new BriefError(`--as ${args.as}: already a unit of the plan; pick an id no unit has`);
     if (args.phase !== null) {
       const capped = phaseOverCap(planText, args.phase, unitCap());
       if (capped) throw new BriefError(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
     }
     const jobs = jobsFor(plan, args.phase, args.units);
     if (!args.write && jobs.length !== 1) throw new BriefError(`${jobs.length} briefs: name one unit, or pass --write DIR`);
-    const waveIds = jobs.filter((j) => !j.tail).map((j) => j.unit.id);
+    const idOf = (job: Job): string => args.as ?? job.unit.id;
+    const waveIds = jobs.filter((j) => !j.tail).map(idOf);
     const paths = waveIds.length ? unitPaths(cwd, waveIds) : [];
     const worktreeOf = new Map(waveIds.map((id, i) => [id, paths[i]!]));
     for (const job of jobs) {
-      const wt = job.tail ? null : worktreeOf.get(job.unit.id)!;
+      const id = idOf(job);
+      const wt = job.tail ? null : worktreeOf.get(id)!;
       const base = wt && existsSync(wt) ? wt : root;
       const { sections, missing } = linkedSections(planText, job.unit);
       const cited = citedSections(planText, job.unit, root);
-      const notesFile = args.notes ? resolve(cwd, args.notes, `${job.unit.id}.md`) : null;
+      const notesFile = args.notes ? resolve(cwd, args.notes, `${id}.md`) : null;
       const text = briefText({
         planName: planPath.replace(/^.*\//, "").replace(/\.md$/, ""),
         planPath,
         openDecisionsLine: plan.openDecisionsLine,
         unit: job.unit,
+        ...(args.as !== null ? { as: args.as } : {}),
         worktree: wt,
         stubs: stubFiles(job.unit.mayEdit ?? [], base),
         linked: sections,
@@ -368,7 +407,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         if (warnings.length) console.error(`warnings: ${warnings.join("; ")}`);
         continue;
       }
-      const out = join(args.write, `brief-${job.unit.id}.md`);
+      const out = join(args.write, `brief-${id}.md`);
       const outFile = isAbsolute(out) ? out : resolve(cwd, out);
       mkdirSync(dirname(outFile), { recursive: true });
       writeFileSync(outFile, text);

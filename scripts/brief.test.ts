@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, type TestContext } from "node:test";
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,6 +13,7 @@ import {
   DEFAULT_RESERVED,
   jobsFor,
   linkedSections,
+  main,
   planSource,
   procedureLines,
   sourceCites,
@@ -22,6 +24,7 @@ import {
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { unitPaths } from "./unit-worktree.ts";
 
 const PHASED = `# A plan
 
@@ -314,6 +317,29 @@ describe("warnings", () => {
     assert.deepEqual(unitWarnings(unit("S1", { paragraph: one, mayEdit: six }), []), []);
   });
 
+  it("survey: items that each read different code, none of it on the May edit line", () => {
+    const survey = unit("S3", {
+      items: [
+        "(1) The binding checks in `src/parse/enforce-binding.ts` and `src/parse/enforce-rows.ts:40`.",
+        "(2) The word rules in `src/parse/word.ts#wordRules`.",
+        "(3) The sets in `src/grammar/sets.generated.ts`.",
+        "(4) The tables `scripts/realizer-tables.ts --write` writes.",
+      ],
+      mayEdit: ["tmp/state/close-tables/worklist.md"],
+    });
+    assert.deepEqual(unitWarnings(survey, []), ["survey"]);
+    const dependent = unit("F1", {
+      items: ["(1) The rejection ids in `src/parse/word.ts`.", "(2) Their messages, also in `src/parse/word.ts`."],
+      mayEdit: ["tmp/state/word-rejection-ids/worklist.md"],
+    });
+    assert.deepEqual(unitWarnings(dependent, []), []);
+    const code = unit("C1", {
+      items: ["(1) A warning in `scripts/brief.ts`.", "(2) Its test in `scripts/brief.test.ts`."],
+      mayEdit: ["scripts/brief.ts", "scripts/brief.test.ts"],
+    });
+    assert.deepEqual(unitWarnings(code, []), []);
+  });
+
   it("realize: a reader or solver path with no src/realize/ path", () => {
     for (const file of ["src/interpret/reading.ts", "src/interpret/translate-or.ts", "src/grammar/joins/or.ts", "src/interpret/"]) {
       assert.deepEqual(unitWarnings(unit("R1", { mayEdit: [file] }), []), ["realize"], file);
@@ -436,6 +462,62 @@ describe("the brief's parts", () => {
   it("names the plan's Open decisions heading line", () => {
     assert.equal(plan.openDecisionsLine, null);
     assert.equal(parsePlan("# P\n\nIntro.\n\n## Open decisions\n\n1. One.\n").openDecisionsLine, 5);
+  });
+});
+
+describe("--as: a continuation under its own id", () => {
+  const withRepo = (body: (root: string) => void): void => {
+    const root = mkdtempSync(join(tmpdir(), "brief-as-"));
+    try {
+      spawnSync("git", ["init", "--quiet", "-b", "main"], { cwd: root });
+      writeFileSync(join(root, "plan.md"), PHASED);
+      mkdirSync(join(root, "notes"));
+      writeFileSync(join(root, "notes", "A1-B.md"), "Continue from item 2.\n");
+      writeFileSync(join(root, "notes", "A1.md"), "The first worker's notes.\n");
+      body(root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  const run = (t: TestContext, root: string, args: string[]): { code: number; out: string[]; err: string[] } => {
+    const out: string[] = [];
+    const err: string[] = [];
+    t.mock.method(console, "log", (line: string) => out.push(line));
+    t.mock.method(console, "error", (line: string) => err.push(line));
+    return { code: main(["plan.md", ...args], root), out, err };
+  };
+
+  it("writes the brief and reads the notes under the sub-id, in the sub-id's worktree", (t) => {
+    withRepo((root) => {
+      const { code, out } = run(t, root, ["A1", "--as", "A1-B", "--write", "out", "--notes", "notes"]);
+      assert.equal(code, 0);
+      assert.match(out[0]!, /^out\/brief-A1-B\.md \d+ lines/);
+      assert.ok(!existsSync(join(root, "out", "brief-A1.md")));
+      const text = readFileSync(join(root, "out", "brief-A1-B.md"), "utf8");
+      assert.match(text, /^# Brief: A1, continuation A1-B, plan\n/);
+      const wt = unitPaths(root, ["A1-B"])[0]!;
+      assert.ok(wt.endsWith("/A1-B"), wt);
+      assert.ok(text.includes(`Your worktree is \`${wt}\``));
+      assert.ok(text.includes("## Conductor notes\n\nContinue from item 2.\n"));
+      assert.ok(text.includes("## Your unit (from the plan)\n\n**A1 The widget.**"));
+      assert.ok(text.includes("- the other wave units' files: `docs/grammar/widget.md`, `src/widget.ts`"));
+    });
+  });
+
+  it("refuses a sub-id that is a plan unit, --phase, or more than one unit", (t) => {
+    withRepo((root) => {
+      const cases: [string[], RegExp][] = [
+        [["A1", "--as", "A2", "--write", "out"], /--as A2: already a unit of the plan/],
+        [["--phase", "1", "--as", "A1-B", "--write", "out"], /--as briefs one named unit, not a phase/],
+        [["A1", "A2", "--as", "A1-B", "--write", "out"], /--as briefs one unit, not 2/],
+      ];
+      for (const [args, message] of cases) {
+        const { code, err } = run(t, root, args);
+        assert.equal(code, 2, args.join(" "));
+        assert.match(err.join("\n"), message);
+      }
+      assert.ok(!existsSync(join(root, "out")));
+    });
   });
 });
 
