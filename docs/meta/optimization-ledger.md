@@ -124,6 +124,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-close-tables 2026-12-05: not exercised, trigger not met: the rows units (R1, R4 to R7, Q1 to Q5) first wrote at calls 7 to 22 and peaked at 29k to 85k. None needed a continuation, and R1 (57 tool calls) spent its early calls on row schema and grammar files.
   - grammar-tables-close-refactor 2026-12-05: not exercised, no rows unit spent its cap on engine code: the 17 rows transcripts made their first grammar edit by calls 11 to 26, with 1 to 19 engine reads each. R15 reached its cap at 68 calls with 10 engine reads, after its first edit at call 20.
   - word-rejection-ids 2026-12-06: not exercised, no rows unit spent its cap reading engine code: R1 to R5 shaped all their rows in 29 to 59 calls (R4 first edited at call 12, R3 at call 25), and the P3 notes carried the conductor's probe output
+  - blockers-on-main 2026-12-06: not exercised, the plan had no rows unit: its 6 units were 4 code units on `scripts/` and 2 docs units.
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -257,6 +258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - grammar-tables-close-tables 2026-12-05: not exercised, no Bash call in the 7 conductors ran to its timeout, and each process exited within 0.35 s of its transcript's last entry.
   - grammar-tables-close-refactor 2026-12-05: not exercised, no Bash call in the 11 conductors ran to its timeout, and each process exited within 0.3 s of its transcript's last entry.
   - word-rejection-ids 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was a full verify, 2.4 minutes), and the 4 conductors exited within about 1 s of their last call
+  - blockers-on-main 2026-12-06: not exercised, no Bash call ran to its timeout (the longest was the full verify, 138 s), and the 2 conductors exited 0.8 s and 1.2 s after their last call.
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -300,6 +302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - word-rejection-ids 2026-12-06: helped, the 3 conductors with code units each ran `deps -- --importers` on their units' files in one call (P1 on 4 files, P2 on 6, P3 on 6) before briefing, at 11k to 14k each; none ran `grep -rl`; no unit of the 13 stopped or wrote a patch for a caller in another unit's file
+  - blockers-on-main 2026-12-06: helped, both conductors ran `deps -- --importers` and `grep -rln` on their code units' files in one call before briefing (P1 on 2 files, P2 on 3; 8 s and about 0.5k tokens of result each), P2 put the callers it found in W1's notes, and none of the 6 units stopped or wrote a patch for a caller in another unit's file.
 
 ### OPT-015 List the steps by title
 
@@ -312,3 +315,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a conductor that misses a step's content it needed because the listing no longer shows it, and reads `conducting.md` more widely later at a higher cost
 - **Status:** trial
 - **Runs:**
+  - blockers-on-main 2026-12-06: helped, both conductors listed the steps with `grep -no` in their first call (about 0.4k tokens of result with the outline, about 2.5k weighted of carry each, against about 25k each before), then read only the steps `conductor.md` names, by range, in one call; neither read `conducting.md` more widely later, except the *Consolidate* section when it reached that step.
