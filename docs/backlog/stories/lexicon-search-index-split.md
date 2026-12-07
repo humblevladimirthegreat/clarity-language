@@ -29,3 +29,5 @@ Split the MiniSearch index and ranking out of `src/lexicon-search.ts` (1041 line
 **Files:** `src/lexicon-search.ts`, `src/lexicon-index.ts` (new), `scripts/lexicon-search.ts`, `src/lexicon-search.test.ts`, `docs/grammar/.vitepress/config.ts`, `docs/grammar/.vitepress/tsconfig.json`, `docs/grammar/.vitepress/components/LexiconSearch.vue`.
 
 **Definition of Done:** `npm run engine-diff -- --save --reuse` and `npm run -s lexicon-search -- <three or four queries> > tmp/scratch/lexsearch-before.txt` before; after, `npm run -s deps -- --check-move HEAD:src/lexicon-search.ts src/lexicon-search.ts src/lexicon-index.ts` prints nothing; the same queries to `tmp/scratch/lexsearch-after.txt` and `cmp` of the two prints nothing; `npm run engine-diff -- --diff` (no difference); `npm run round-trip -- --check` (no change); `npm test` (its `src/browser-entries.test.ts` bundles the site's `src/` entries); a site build, and the lexicon search page still finds words.
+
+Not marked `cloud`: the last check is done by hand in a browser, which a cloud session cannot do.

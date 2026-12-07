@@ -7,6 +7,7 @@
   "related": [],
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "kind": "other",
   "audit": "review"
 }

@@ -9,10 +9,11 @@ import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyExists } from "./run-story-deps.ts";
 
-/** Writes the story file of `id` in the checkout `root`, untracked. */
-function addStory(root: string, id: string): void {
+/** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false. */
+function addStory(root: string, id: string, cloud = true): void {
   mkdirSync(join(root, "docs", "backlog", "stories"), { recursive: true });
-  writeFileSync(join(root, "docs", "backlog", "stories", `${id}.md`), "---\n---\n");
+  const front = { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, ...(cloud ? { cloud: true } : {}) };
+  writeFileSync(join(root, "docs", "backlog", "stories", `${id}.md`), `---\n${JSON.stringify(front, null, 2)}\n---\nThe spec.\n`);
 }
 
 /** `runInCloud`'s deps, recording each call; `git` is the given one, a fake on `run/s` by default. */
@@ -142,6 +143,15 @@ describe("run-story cloud deps", () => {
       assert.equal(calls.install + calls.usage + calls.runs.length, 0);
       assert.match(calls.lines.join("\n"), /payload rejected/);
     }
+  });
+
+  it("refuses a story not marked cloud-safe, with no git call and no install", async () => {
+    addStory(clone, "s", false);
+    const { calls, deps } = recording();
+    assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, deps), 2);
+    assert.deepEqual(calls.git, []);
+    assert.equal(calls.install + calls.usage + calls.runs.length, 0);
+    assert.match(calls.lines.join("\n"), /s is not marked cloud-safe \("cloud": true in its frontmatter\); not run/);
   });
 
   it("runs npm ci only when node_modules is missing", async () => {

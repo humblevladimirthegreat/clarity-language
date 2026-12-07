@@ -3,10 +3,13 @@
   "status": "todo",
   "epic": "optimization.md",
   "priority": 4,
-  "after": [],
+  "after": [
+    "brief-empty-wave-error"
+  ],
   "related": [],
   "size": 2,
   "defer_until": null,
+  "cloud": true,
   "kind": "other",
   "audit": "review"
 }

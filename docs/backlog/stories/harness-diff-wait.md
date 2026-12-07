@@ -3,10 +3,13 @@
   "status": "todo",
   "epic": "optimization.md",
   "priority": 6,
-  "after": [],
+  "after": [
+    "engine-diff-reuse-plan-only"
+  ],
   "related": [],
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "kind": "other",
   "audit": "review"
 }
@@ -21,7 +24,7 @@ Give the conductor a tool to block until the background harness diff ends, so it
 
 **Evidence.** `tips-from_grammar-tables-close.md` (under `docs/backlog/ideas/optimization/`; finding line 12, sketch 1 lines 16-21, open question line 25): P1's `timeout 1200 tail -n +1 -f tmp/logs/p1-engine-diff.out | grep -m1 'engine-diff exit'` ran to the 600 s Bash cap, **10.2 critical-path minutes**, the whole of P1's tail. Seen once; the ledger **Runs:** line commit `7aedbd4e` added for `grammar-tables-close` records it as the run's one call that ran to its timeout. Still open: `scripts/hooks/guard-wait-loop.mjs` (lines 20-26) denies only `pgrep -f` inside a loop or `-c` shell, and neither `conductor.md` nor `docs/meta/procedures/conducting.md` names `tail -f`.
 
-**Files:** `scripts/engine-diff.ts` (the lock and `--wait`), `scripts/engine-diff.test.ts`, `.claude/agents/conductor.md`; optionally `scripts/hooks/guard-wait-loop.mjs` and `scripts/hooks/guard-wait-loop.test.ts`.
+**Files:** `scripts/engine-diff.ts` (the lock and `--wait`), `scripts/engine-diff.test.ts`, `.claude/agents/conductor.md`; optionally `scripts/hooks/guard-wait-loop.mjs` and `scripts/hooks/guard-wait-loop.test.ts`. It runs after `engine-diff-reuse-plan-only`, which changes the same two scripts and rewrites the same start-of-phase sentence on `conductor.md` line 40. Read the line numbers above from the code as that story left it, and extend its sentence rather than replace it.
 
 **Open decisions:**
 

@@ -82,13 +82,15 @@ function underWay(root: string, backlog: Backlog, id: string): Story[] {
 }
 
 /**
- * Why story `id` may not be launched in the cloud, or null when it may: no such story, done, already in the cloud
- * (or with `again`, not yet), not ready (the `readiness` blocks), or held back by `slotBlock` beside a story under way.
+ * Why story `id` may not be launched in the cloud, or null when it may: no such story, done, not marked cloud-safe
+ * (`"cloud": true`), already in the cloud (or with `again`, not yet), not ready (the `readiness` blocks), or held back
+ * by `slotBlock` beside a story under way.
  */
 export function launchBlock(root: string, backlog: Backlog, id: string, again: boolean): string | null {
   const story = backlog.stories.find((s) => s.id === id);
   if (!story) return `no story ${id}`;
   if (story.status === "done") return `${id} is done`;
+  if (story.cloud !== true) return `${id} is not marked cloud-safe ("cloud": true in its frontmatter)`;
   const record = readCloudRecord(root, id);
   if (record && !again) return `${id} is already in the cloud`;
   if (!record && again) return `no cloud record for ${id}: launch without --again`;

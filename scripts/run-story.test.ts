@@ -17,10 +17,10 @@ import { writeLock } from "./lib/runner-lock.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
-/** A lone story, ready by default (todo, priority 1, a design authority line). */
+/** A lone story, ready and cloud-safe by default (todo, priority 1, `cloud: true`, a design authority line). */
 function lone(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The spec.\n\n**Design authority:** *none*.\n" };
+  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id, body: body ?? "The spec.\n\n**Design authority:** *none*.\n" };
 }
 
 const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n", ...spec });
@@ -91,13 +91,15 @@ describe("run-story launch", () => {
 
   const record = (over: Partial<CloudRecord> = {}): CloudRecord => ({ session: "session_old", url: "https://claude.ai/code/session_old", fired: "2026-12-06T09:00:00.000Z", watcher: null, ...over });
 
-  it("refuses a story that is blocked, done, missing or already in the cloud, and fires nothing", async () => {
-    stories(lone("blocked", { priority: null }), lone("finished", { status: "done" }), lone("away"));
+  it("refuses a story that is blocked, done, missing, not cloud-safe or already in the cloud, and fires nothing", async () => {
+    stories(lone("blocked", { priority: null }), lone("finished", { status: "done" }), lone("away"), lone("local", { cloud: false }), lone("unmarked", { cloud: undefined }));
     writeCloudRecord(root, "away", record());
     const cases: [string, RegExp][] = [
       ["blocked", /blocked not launched: no priority$/],
       ["finished", /finished is done$/],
       ["away", /away is already in the cloud$/],
+      ["local", /local is not marked cloud-safe \("cloud": true in its frontmatter\)$/],
+      ["unmarked", /unmarked is not marked cloud-safe/],
       ["ghost", /no story ghost$/],
     ];
     for (const [id, line] of cases) {

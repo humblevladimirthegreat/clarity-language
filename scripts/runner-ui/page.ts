@@ -64,6 +64,8 @@ type BacklogStoryView = {
   ready: boolean;
   blocks: string[];
   spent: { points: number; unmeasured: number };
+  /** Whether the story is marked cloud-safe, so the cloud launch may take it. */
+  cloudSafe: boolean;
   /** The story's cloud run: under way, stopped on its branch, or none. */
   cloud: "running" | "stopped" | null;
 };
@@ -581,12 +583,12 @@ function storyIdCell(id: string, ...after: Child[]): HTMLSpanElement {
 
 /**
  * The button that runs a story in the cloud: **Run in cloud** for a ready story with no cloud record, **Run again in
- * cloud** for one whose cloud run stopped, and none while it runs there or when it is not ready. It confirms first, as
- * Start does, and shows the launch's answer; on success, the session's URL as a link.
+ * cloud** for one whose cloud run stopped, and none while it runs there, when it is not ready, or when it is not marked
+ * cloud-safe. It confirms first, as Start does, and shows the launch's answer; on success, the session's URL as a link.
  */
 function cloudButton(story: BacklogStoryView): HTMLButtonElement | null {
   const again = story.cloud === "stopped";
-  if (story.cloud === "running" || (story.cloud === null && !story.ready)) return null;
+  if (!story.cloudSafe || story.cloud === "running" || (story.cloud === null && !story.ready)) return null;
   const text = again ? "Run again in cloud" : "Run in cloud";
   const button = el("button", "small cloud-run", text);
   button.type = "button";

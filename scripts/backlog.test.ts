@@ -64,6 +64,7 @@ describe("backlog: parseArgs", () => {
       audit: null,
       opportunity: null,
       reload: false,
+      cloud: false,
     });
     assert.deepEqual(parseArgs(["new", "s", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
       command: "new",
@@ -76,6 +77,7 @@ describe("backlog: parseArgs", () => {
       audit: "review",
       opportunity: "k",
       reload: false,
+      cloud: false,
     });
     assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
   });
@@ -221,6 +223,16 @@ describe("backlog: new", () => {
     assert.match(readFileSync(storyFile(root, "r"), "utf8"), /"defer_until": null,\n  "reload": true\n\}/);
     assert.equal(cli("new", "q").code, 0);
     assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /reload/);
+  });
+
+  it("writes a story's cloud flag only when --cloud is given, after reload", () => {
+    checkout([]);
+    assert.equal(cli("new", "c", "--cloud").code, 0);
+    assert.match(readFileSync(storyFile(root, "c"), "utf8"), /"defer_until": null,\n  "cloud": true\n\}/);
+    assert.equal(cli("new", "rc", "--reload", "--cloud").code, 0);
+    assert.match(readFileSync(storyFile(root, "rc"), "utf8"), /"reload": true,\n  "cloud": true\n\}/);
+    assert.equal(cli("new", "q").code, 0);
+    assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /cloud/);
   });
 
   it("refuses a taken or bad id, an epic not ready, and an unknown after", () => {

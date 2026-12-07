@@ -7,6 +7,7 @@
   "related": [],
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "kind": "other",
   "audit": "review"
 }
@@ -17,7 +18,7 @@ Let `npm run engine-diff -- --save --reuse` keep its record across commits that 
 
 **Evidence.** `tips-from_grammar-tables-close-refactor.md` (under `docs/backlog/ideas/optimization/`; finding line 16, sketch 3 lines 22-23, open question line 27): in P2 to P11 of that run, every start-of-phase `--save --reuse` re-recorded, 0.7 to 0.8 minutes each, **about 7.3 critical-path minutes** in one run, though the only commits in between were under `docs/plans/`. It recurs in every phase of every plan whose units run `engine-diff` in worktrees. Still open: `reusable()` requires `saved.head === tree.head`, and `.claude/agents/conductor.md` line 40 runs the save *after the commit that opens the phase*, which always moves HEAD. A path test has a precedent: `--diff`'s `RecordOrigin.since` already counts the commits since the record that touch `docs/grammar`, `src` or `data` (`scripts/engine-diff.ts` near line 285).
 
-**Files:** `scripts/lib/engine-diff-record.ts`, `scripts/engine-diff.ts`, `scripts/engine-diff.test.ts` (it holds the record tests), `.claude/agents/conductor.md` (one sentence).
+**Files:** `scripts/lib/engine-diff-record.ts`, `scripts/engine-diff.ts`, `scripts/engine-diff.test.ts` (it holds the record tests), `.claude/agents/conductor.md` (one sentence). `harness-diff-wait` runs after this story and changes the same files and the same `conductor.md` sentence.
 
 **Open decisions:**
 
@@ -29,4 +30,4 @@ Let `npm run engine-diff -- --save --reuse` keep its record across commits that 
 
    **User decision (2026-12-07):** yes, with the allow-list of decision 1.
 
-**Definition of Done:** `npm test -- scripts/engine-diff.test.ts` passes, with cases: a commit under `docs/plans/` reuses; one under `src/grammar/` re-records; a dirty tree re-records; a record head that is not an ancestor of HEAD re-records. Then, on a clean tree: `npm run engine-diff -- --save`, a commit touching only `docs/plans/`, and `npm run engine-diff -- --save --reuse` prints `reused`. `npm run verify -- --changed` passes with no new errors.
+**Definition of Done:** `npm test -- scripts/engine-diff.test.ts` passes, with cases: a commit under `docs/plans/` reuses; one under `src/grammar/` re-records; a dirty tree re-records; a record head that is not an ancestor of HEAD re-records. Then, in a throwaway worktree on a throwaway branch (`git worktree add -b engine-diff-probe tmp/scratch/engine-diff-probe`), on a clean tree: `npm run engine-diff -- --save`, a commit touching only `docs/plans/`, and `npm run engine-diff -- --save --reuse` prints `reused`; then remove the worktree and delete the branch, so the probe commit never reaches the run branch. `npm run verify -- --changed` passes with no new errors.

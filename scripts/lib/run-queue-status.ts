@@ -88,6 +88,8 @@ export type BacklogStoryView = {
   blocks: string[];
   /** The points its steps used, and how many steps went unmeasured. */
   spent: { points: number; unmeasured: number };
+  /** Whether it is marked cloud-safe (`"cloud": true`), so the cloud launch may take it. */
+  cloudSafe: boolean;
   /** Its cloud record: `running` while it has none of its own stops, `stopped` once it has; null with no record. */
   cloud: "running" | "stopped" | null;
 };
@@ -124,6 +126,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
     spent: spentTotal(state.spent ?? []),
+    cloudSafe: story.cloud === true,
     cloud: record === null ? null : record.stop ? "stopped" : "running",
   };
 }

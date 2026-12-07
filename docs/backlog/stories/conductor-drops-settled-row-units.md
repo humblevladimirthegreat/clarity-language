@@ -7,6 +7,7 @@
   "related": [],
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "kind": "other",
   "audit": "review"
 }
@@ -16,7 +17,7 @@ Let a grammar-tables conductor skip a row unit whose rows the previous phase's f
 **The change.** A rule only, no code:
 
 - In `docs/meta/grammar-tables.md` (the batch template): when the previous phase's field-unit report lists every row of a row unit as unstatable under **Fields**, the conductor does not launch that unit. It records the rows and the report in the phase's *Settled* section and names the dropped unit in its phase report.
-- One sentence in `.claude/agents/conductor.md` saying the same, as the one exception to running every planned unit.
+- One sentence in `.claude/agents/conductor.md` saying the same, as an exception to running every planned unit. `split-survey-units` (priority 4) narrows the same rule on line 33 (*never … split a phase yourself*) for continuations of one stopped unit, so read the rule as that story left it and add this exception beside it.
 
 No tooling is needed: a conductor drops a unit by leaving its id out of `unit-worktree add` and not launching it (`brief --phase` still writes its brief).
 

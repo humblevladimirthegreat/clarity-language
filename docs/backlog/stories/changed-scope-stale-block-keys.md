@@ -7,6 +7,7 @@
   "related": [],
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "kind": "other",
   "audit": "review"
 }
@@ -33,4 +34,4 @@ Make `npm run verify -- --changed` count the stale generated blocks a unit's `sr
 
    **User decision (2026-12-07):** retire OPT-006's worker sentence in this story, as **The change** step 3 says, and set its ledger status.
 
-**Definition of Done:** `npm test -- scripts/lib/changed-scope.test.ts` passes, with the keys from R6 call 43 of the speech-dependents run (explained) and a case where X.md itself changed (not explained); `npm run -s optimization-ledger -- --check` passes; `npm run verify -- --changed` passes with no new errors.
+**Definition of Done:** `npm test -- scripts/lib/changed-scope.test.ts` passes, with a case shaped like R6 call 43 of the speech-dependents run (the tips file's finding 1, line 12, names the shapes; the run's transcript is not in git): a `src/grammar/` change, a `page readers | … | docs/grammar/X.md: read-by block stale` key and a `grammar-rows blocks are stale` key for pages it did not change, and about 45 `grammar-rows --prose … (judged)` summary lines, all explained; plus a case where X.md itself changed (not explained); `npm run -s optimization-ledger -- --check` passes; `npm run verify -- --changed` passes with no new errors.

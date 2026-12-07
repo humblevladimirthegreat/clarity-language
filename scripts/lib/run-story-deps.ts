@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { type Deps, QueueRun } from "../run-queue.ts";
+import { readStory } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { Git } from "./run-queue-procs.ts";
@@ -75,6 +76,15 @@ export function storyExists(root: string, id: string): boolean {
   return existsSync(join(root, STORIES_DIR, `${id}.md`));
 }
 
+/** True when story `id` of `root` is marked cloud-safe (`"cloud": true`); a story file that does not parse is not. */
+export function storyCloudSafe(root: string, id: string): boolean {
+  try {
+    return readStory(root, id).cloud === true;
+  } catch {
+    return false;
+  }
+}
+
 /** What `runInCloud` drives, so tests can stand in for git, the install, the reading and the run. */
 export type CloudRunDeps = {
   git: Deps["git"];
@@ -89,7 +99,8 @@ export type CloudRunDeps = {
 /**
  * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (run-story-in-cloud.md, section 3). The
  * payload is untrusted, so before anything else the line must match `PAYLOAD_PATTERN` and name a story in the
- * backlog, else it is refused with `payload rejected` and exit 2. Then `npm ci` when `node_modules` is missing, and
+ * backlog, else it is refused with `payload rejected` and exit 2; a story not marked cloud-safe (`"cloud": true`) is
+ * refused with exit 2 too. Then `npm ci` when `node_modules` is missing, and
  * `run/<id>` checked out (`checkoutRun`); a failure of either exits 1. The ceiling is `--ceiling`, else the runner's
  * default from a reading taken now. The run is the runner's single-story mode with `--resume` semantics, so a re-fire
  * after a lost session clears and logs a recorded stop and carries on from the branch.
@@ -100,6 +111,10 @@ export async function runInCloud(root: string, args: { id: string; ceiling: numb
   const refusal = !PAYLOAD_PATTERN.test(line) ? "it does not match the payload's pattern" : !storyExists(root, id) ? `no story ${STORIES_DIR}/${id}.md` : null;
   if (refusal !== null) {
     deps.log(`run-story: payload rejected: ${JSON.stringify(line)}: ${refusal}`);
+    return 2;
+  }
+  if (!storyCloudSafe(root, id)) {
+    deps.log(`run-story: ${id} is not marked cloud-safe ("cloud": true in its frontmatter); not run`);
     return 2;
   }
   if (needsInstall(root)) {
