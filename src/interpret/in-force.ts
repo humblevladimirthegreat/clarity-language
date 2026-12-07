@@ -3,7 +3,8 @@
  * shared-interpretation epic; the say rows of solver.md#holders-and-say-words, item 6).
  *
  * A later reading withdraws an earlier one in two forms, and only when its frames are the withdrawing move and nothing
- * else ({@link WITHDRAWALS}), but for the frames a caller lets ride with it ({@link Riders}):
+ * else ({@link WITHDRAWALS}), but for the frames that are part of its act (a command's first-mention noun,
+ * `yol vohel dubogal.`) and those a caller lets ride with it ({@link Riders}):
  * - **opposite**: the same move with the opposite answer: a `yul` (*don't*) after a `yol` of the same act, either way
  *   round; a say word with the opposite answer and the same source, part, reach and ending (a later grant withdraws the
  *   same source's ban as a later ban withdraws its grant).
@@ -30,11 +31,14 @@ export type WithdrawalForm = "opposite" | "noLonger";
 /**
  * One frame that takes part in a withdrawal. A `move` row is a frame that can be withdrawn and can withdraw: `field` is
  * the value that says yes or no, and `opposite` its opposed pairs, either way round. A `noLonger` row is a phase frame
- * that, over a move frame, withdraws the same move said before.
+ * that, over a move frame, withdraws the same move said before. An `act` row is a frame that is part of the act under
+ * the move frame `on`, not a move of its own: it does not count among the reading's frames, and the two readings must
+ * carry the same such frames, with matching hosted terms.
  */
 export type WithdrawalRow =
   | { role: "move"; key: string; field: string; opposite: readonly (readonly [string, string])[]; anchors: string[]; why: string }
-  | { role: "noLonger"; key: string; values: Readonly<Record<string, string>>; anchors: string[]; why: string };
+  | { role: "noLonger"; key: string; values: Readonly<Record<string, string>>; anchors: string[]; why: string }
+  | { role: "act"; key: string; on: string; anchors: string[]; why: string };
 
 export const WITHDRAWALS: readonly WithdrawalRow[] = [
   {
@@ -67,6 +71,13 @@ export const WITHDRAWALS: readonly WithdrawalRow[] = [
     anchors: ["already-still-yet.md#stage-of-change", "permission-consent.md#say-precedence"],
     why: "`huvul` says the state has stopped and will not come back: the say repeated under it withdraws the earlier one.",
   },
+  {
+    role: "act",
+    key: "slot:newMember",
+    on: "edge:force",
+    anchors: ["joins.md#new-member-in-a-command"],
+    why: "In a command, a noun mentioned for the first time names what the act is done to, one such thing: it is part of the act, which a later `yul` of it withdraws.",
+  },
 ];
 
 const moveRow = (frame: Frame) => WITHDRAWALS.find((row): row is Extract<WithdrawalRow, { role: "move" }> => row.role === "move" && row.key === frame.key);
@@ -77,17 +88,30 @@ const noLongerRow = (frame: Frame) =>
       row.role === "noLonger" && row.key === frame.key && Object.entries(row.values).every(([k, v]) => frame.values[k] === v),
   );
 
+const actRow = (frame: Frame) => WITHDRAWALS.find((row): row is Extract<WithdrawalRow, { role: "act" }> => row.role === "act" && row.key === frame.key);
+
 // ── Moves ───────────────────────────────────────────────────────────────────
 
-/** A reading's move: its move frame, and the phase frame over it when it says the move no longer holds. */
-type Move = { frame: Frame; row: Extract<WithdrawalRow, { role: "move" }>; noLonger?: Frame };
+/**
+ * A reading's move: its move frame, the phase frame over it when it says the move no longer holds, and the frames that
+ * are part of its act ({@link WITHDRAWALS}' `act` rows), in reading order.
+ */
+type Move = { frame: Frame; row: Extract<WithdrawalRow, { role: "move" }>; noLonger?: Frame; acts: Frame[] };
 
 /**
  * The reading's move, when its frames are one move frame alone, or a `noLonger` phase frame over one (under it, for the
- * force edge, which the reader always orders outermost), besides the frames `riders` lets ride with them; else undefined.
+ * force edge, which the reader always orders outermost), besides the frames `riders` lets ride with them and those
+ * that are part of the move's act; else undefined.
  */
 function moveOf(reading: Reading, riders: Riders = {}): Move | undefined {
-  const frames = reading.frames.filter((f) => !riders.frame?.(f, reading.frames));
+  const kept = reading.frames.filter((f) => !riders.frame?.(f, reading.frames));
+  const acts = kept.filter((f) => actRow(f));
+  const move = moveAmong(reading, kept.filter((f) => !acts.includes(f)));
+  return move && acts.every((f) => actRow(f)!.on === move.row.key) ? { ...move, acts } : undefined;
+}
+
+/** The move of `frames`, a reading's frames less its riders and act frames: one move frame, or a phase frame and one. */
+function moveAmong(reading: Reading, frames: Frame[]): Omit<Move, "acts"> | undefined {
   if (frames.length === 1) {
     const row = moveRow(frames[0]!);
     return row ? { frame: frames[0]!, row } : undefined;
@@ -164,6 +188,17 @@ function sameTalk(a: TermSite, b: TermSite): boolean {
   return la === undefined || lb === undefined || la === lb;
 }
 
+/** The same act frames, pair by pair in reading order: the same key and values, and hosted terms that match both ways. */
+function sameActs(a: readonly Frame[], b: readonly Frame[], sa: TermSite, sb: TermSite, options: InForceOptions): boolean {
+  return (
+    a.length === b.length &&
+    a.every((f, i) => {
+      const g = b[i]!;
+      return f.key === g.key && sameValues(f, g) && presence(f.hosted, g.hosted) && both(whoClaim(f), whoClaim(g), sa, sb, options);
+    })
+  );
+}
+
 /** Does `later` withdraw `earlier`, and in which form? */
 function withdrawsBy(earlier: Placed, later: Placed, options: InForceOptions): WithdrawalForm | undefined {
   const target = earlier.move;
@@ -181,6 +216,7 @@ function withdrawsBy(earlier: Placed, later: Placed, options: InForceOptions): W
   if (target.row.key === "edge:force" && !sameTalk(earlier.site, later.site)) return undefined;
   if (!presence(target.frame.party, by.frame.party) || !presence(target.frame.hosted, by.frame.hosted)) return undefined;
   if (!both(whoClaim(target.frame), whoClaim(by.frame), earlier.site, later.site, options)) return undefined;
+  if (!sameActs(target.acts, by.acts, earlier.site, later.site, options)) return undefined;
   return both(earlier.act, later.act, earlier.site, later.site, options) ? form : undefined;
 }
 
@@ -214,7 +250,7 @@ export type InForceReport = {
   inForce: Reading[];
   withdrawn: Withdrawal[];
   /**
-   * Picked readings whose frames are not one move frame alone, riders aside ({@link WITHDRAWALS}): nothing can withdraw them, so they
+   * Picked readings whose frames are not one move frame alone, riders and act frames aside ({@link WITHDRAWALS}): nothing can withdraw them, so they
    * are in force; listed so a caller can see which.
    */
   unplaced: Reading[];

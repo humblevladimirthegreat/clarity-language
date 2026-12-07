@@ -59,6 +59,13 @@ describe("in force", () => {
     assert.deepEqual(standing("zazozon vowurol hwuvam.", "zalazun vowurol hwuvum."), ["a: zazozon vowurol hwuvam.", "a: zalazun vowurol hwuvum."]);
   });
 
+  it("a command with a first-mention noun is withdrawn by a don't or no longer of the same act, not of another noun", () => {
+    assert.deepEqual(standing("yol vohel dubogal.", "yul vohel dubogal."), ["a: yul vohel dubogal."]);
+    assert.deepEqual(standing("yol vohel dubogal.", "yol huvum vohel dubogal."), ["a: yol huvum vohel dubogal."]);
+    assert.deepEqual(standing("yol vohel dubogal.", "yul vohel dugedel."), ["a: yol vohel dubogal.", "a: yul vohel dugedel."]);
+    assert.deepEqual(standing("yol vohel dubogal.", "yul vohel."), ["a: yol vohel dubogal.", "a: yul vohel."]);
+  });
+
   it("a command is withdrawn by a later don't of the same act, not of another act", () => {
     assert.deepEqual(standing("yol vowurol.", "yul vowurol."), ["a: yul vowurol."]);
     assert.deepEqual(standing("yol vowurol.", "yul vezuvel."), ["a: yol vowurol.", "a: yul vezuvel."]);
@@ -134,6 +141,17 @@ describe("in force, with riders", () => {
       unplaced: ["yol huvum vowurol hual."],
     });
     assert.deepEqual(report(["yol vowurol hual.", "yol huvum vezuvel hual."], { riders }).withdrawn, []);
+  });
+
+  it("a standing order with a first-mention noun is placed, and withdrawn by a don't or no longer of the same act", () => {
+    assert.deepEqual(report(["yol vohel dubogal hual."], { riders }), { inForce: ["yol vohel dubogal hual."], withdrawn: [], unplaced: [] });
+    assert.deepEqual(report(["yol vohel dubogal hual.", "yul vohel dubogal."], { riders }), {
+      inForce: ["yul vohel dubogal."],
+      withdrawn: [[0, 1, "opposite"]],
+      unplaced: [],
+    });
+    assert.deepEqual(report(["yol vohel dubogal hual.", "yol huvum vohel dubogal."], { riders }).withdrawn, [[0, 1, "noLonger"]]);
+    assert.deepEqual(report(["yol vohel dubogal hual.", "yul vohel dugedel."], { riders }).withdrawn, []);
   });
 
   it("a standing order of another act is not withdrawn", () => {
