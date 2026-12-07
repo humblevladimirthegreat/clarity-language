@@ -17,12 +17,12 @@ import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
 import type { BlankSite } from "./host.js";
-import type { Term } from "./types.js";
+import type { Reading, Term } from "./types.js";
 
 /** A line before it is spelled: morph gloss and its English. */
 export type Draft = { gloss: string; english: string };
 
-export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClause" | "whichOne" | "why" | "clash" | "giveUp" | "handler";
+export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClause" | "whichOne" | "why" | "clash" | "giveUp" | "handler" | "stepRefused";
 
 /** A line the interpreter shows: spelled and parsed. A *why* reply carries `because` and no line. */
 export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss?: string; because?: string[] };
@@ -86,6 +86,28 @@ export const noDraft = (): Draft => ({ gloss: "y-no", english: "No." });
 /** *I don't know* (evidentiality.md#source): the speaker pronoun, knowledge, denied. */
 export function cannotSayDraft(tables: ClassifyTables): Draft {
   return { gloss: `${leafOf(`z${CLOSED.microphone}n`, tables)} | [v-knowledge | v-not]`, english: "I can't say." };
+}
+
+/**
+ * A refused step (bounded-evaluator.md#the-walk, *step results*): *I didn't* the step, named by its verb and the
+ * referred roles whose terms give a leaf (`answerLeaf`), the speaker pronoun with the verb denied, as *I can't say*
+ * is. `roles` lists the roles the step referred. Undefined when the verb is not a root.
+ */
+export function stepRefusedDraft(step: Reading, roles: readonly ("z" | "d" | "b")[], tables: ClassifyTables): Draft | undefined {
+  const verb = step.claim.verb;
+  if (verb?.kind !== "thing") return undefined;
+  const verbLeaf = morphGlossFor(verb.head, tables).replace(/^[a-z]+-/, "v-");
+  const leaves = roles.flatMap((role) => {
+    if (role === "z") return [];
+    const term = step.claim.roles[role];
+    const leaf = term ? answerLeaf(term, role, tables) : undefined;
+    return leaf ? [leaf] : [];
+  });
+  const english = [verbLeaf.replace(/^v-/, ""), ...leaves.map((l) => l.english)].join(" ");
+  return {
+    gloss: [leafOf(`z${CLOSED.microphone}n`, tables), `[${verbLeaf} | v-not]`, ...leaves.map((l) => l.leaf)].join(" | "),
+    english: `I didn't ${english}.`,
+  };
 }
 
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */

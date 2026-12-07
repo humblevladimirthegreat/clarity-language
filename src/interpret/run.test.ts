@@ -5,7 +5,7 @@ import { CLOSED } from "../closed-roots.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { FRAME_KEYS } from "../parse/scope.js";
 import { questionFilters } from "./ask.js";
-import { blankSites, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
+import { blankSites, COMPOSES, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
 import { throughAntecedent } from "./match.js";
 import { createSession, defaultVerdict, run, type TurnResult } from "./run.js";
 import type { Term } from "./types.js";
@@ -373,7 +373,8 @@ describe("run: commands", () => {
 
 describe("run: a framed command fails closed", () => {
   const FRAMED: [string, string][] = [
-    ["hinge", "y-command | v-sit | [th-if | bl-that-clause] | z-Abodun | v-departure"],
+    // A prohibition under a condition stays beyond (bounded-evaluator: non-goals); a command under one runs (evaluate.test.ts).
+    ["hinge", "y-prohibition | v-sit | [th-if | bl-that-clause] | z-Abodun | v-departure"],
     ["binder", "y-command | [z-everything | g-cat] | v-sleep"],
     ["holder", "y-command | z-Alazun | v-walk | th-REPORTED-Azozon"],
   ];
@@ -392,7 +393,7 @@ describe("run: a framed command fails closed", () => {
     });
   }
 
-  it("a sake or feeling word on the clause is your remark: the command runs and calls its handler; under a condition it is still beyond (for-a-sake.md#whose-stake, how-you-feel.md#feeling-word)", async () => {
+  it("a sake or feeling word on the clause is your remark: the command runs and calls its handler; under a condition, too, the condition asked first (for-a-sake.md#whose-stake, how-you-feel.md#feeling-word)", async () => {
     for (const gloss of ["y-command | v-walk | th-physical-met-for-a-while", "y-command | v-walk | [th-relatedness-motive-for-a-while | bl-Alazun]"]) {
       const t = toy();
       const r = await run(spell(gloss), createSession(t.host, tables));
@@ -406,14 +407,14 @@ describe("run: a framed command fails closed", () => {
     assert.equal(feeling.calls.length, 1);
     const t = toy({ accepts: () => [] });
     const r = await run(spell("y-command | v-sit | th-physical-met-for-a-while | [th-if | bl-that-clause] | z-Abodun | v-departure"), createSession(t.host, tables));
-    assert.equal(r.outcome, "beyond");
-    assert.ok(r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "hinge"));
-    assert.ok(!r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "sake"));
+    // Nothing says the condition holds: can't say, and the act does not run.
+    assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
+    assert.deepEqual(shapes(r), ["cannotSay"]);
     assert.equal(t.calls.length, 0);
   });
 
-  it("the pass-through list cites a grammar section on every row and holds none of these families", () => {
-    for (const row of PASS_THROUGH) assert.ok(row.anchors.length > 0 && row.anchors.every((a) => /^[a-z-]+\.md#[a-z-]+$/.test(a)), row.family);
+  it("the pass-through and composing lists cite a grammar section on every row; pass-through holds none of these families", () => {
+    for (const row of [...PASS_THROUGH, ...COMPOSES]) assert.ok(row.anchors.length > 0 && row.anchors.every((a) => /^[a-z-]+\.md#[a-z-]+$/.test(a)), row.family);
     for (const [family] of FRAMED) assert.ok(!PASS_THROUGH.some((row) => row.family === family && !row.key && !row.when), family);
   });
 });

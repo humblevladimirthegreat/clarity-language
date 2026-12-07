@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
-import { checkLine, clashReply, closed, fillAnswerReply, fillFragmentDrafts, giveUpReply, listGroup, spell, whatIsItLikeDraft } from "./reply.js";
+import { checkLine, clashReply, closed, fillAnswerReply, fillFragmentDrafts, giveUpReply, listGroup, spell, stepRefusedDraft, whatIsItLikeDraft } from "./reply.js";
+import { emptyLog, readQuestion } from "./log.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
@@ -57,6 +58,14 @@ describe("shared shapes", () => {
     assert.equal(draft.english, "Which dog?");
     assert.ok(spell(draft, tables), draft.gloss);
     assert.ok(spell(listDraft(), tables));
+  });
+
+  it("a refused step names its verb and its referred roles, and spells (bounded-evaluator: step results)", () => {
+    const [step] = readQuestion(emptyLog(), ageben("y-command | b-Azozon | v-pay"), tables);
+    const draft = stepRefusedDraft(step!, ["b"], tables)!;
+    assert.match(draft.gloss, /\| \[v-pay \| v-not\] \| b-/);
+    assert.equal(draft.english, "I didn't pay Azozon.");
+    assert.ok(spell(draft, tables), draft.gloss);
   });
 });
 

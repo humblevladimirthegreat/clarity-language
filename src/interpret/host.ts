@@ -169,8 +169,11 @@ export type PassThroughRow = {
   family: FrameFamily;
   /** When set, the row holds only frames with this table key. */
   key?: string;
-  /** When set, the row holds a frame only when this says so; `all` is every frame the command carries other than its force. */
-  when?: (frame: Frame, all: readonly Frame[]) => boolean;
+  /**
+   * When set, the row holds a frame only when this says so; `all` is every frame the command carries other than its
+   * force, `reading` the command (its links), when the caller has it.
+   */
+  when?: (frame: Frame, all: readonly Frame[], reading?: Reading) => boolean;
   anchors: readonly string[];
   why: string;
 };
@@ -235,5 +238,47 @@ export const PASS_THROUGH: readonly PassThroughRow[] = [
 export function passThrough(frame: Frame, all: readonly Frame[] = [frame]): PassThroughRow | undefined {
   return PASS_THROUGH.find(
     (row) => row.family === frame.family && (row.key === undefined || row.key === frame.key) && (!row.when || row.when(frame, all)),
+  );
+}
+
+// ── The composing list (bounded-evaluator: where it sits) ───────────────────
+
+/** The hinge senses a command runs under: *if* and *only if* (causation.md#if, causation.md#only-if). */
+export const CONDITION_HINGES: ReadonlySet<string> = new Set(["if", "only-if"]);
+
+/** A hinge's sense: its word's overlay gloss (`if`, `only-if`, `because`, …). */
+export const hingeGloss = (frame: Frame): string | undefined => frame.words[0]?.overlay?.gloss;
+
+/**
+ * A hinge frame's `blarl` condition: the hosted clause, or the sentence a `grounds` link from the frame names (a
+ * `blarl` that closes its sentence). Undefined for a hosted noun (`[th-if | bl-rain]`): the reader gives it no claim.
+ */
+export function conditionOf(frame: Frame, reading: Reading | undefined, turn: readonly Reading[] = []): { reading?: Reading; grounds?: ReadingId } | undefined {
+  if (frame.hosted?.kind === "clause") return { reading: frame.hosted.reading };
+  const link = reading?.links.find((l) => l.kind === "grounds" && l.frame === frame && l.to);
+  if (!link?.to) return undefined;
+  const next = turn.find((r) => r.id === link.to);
+  return { grounds: link.to, ...(next ? { reading: next } : {}) };
+}
+
+/**
+ * A frame a command may carry and still run, because the evaluator runs what it does (src/interpret/evaluate.ts): the
+ * row's grammar section says what the command means when run. A const, like {@link PASS_THROUGH}: no host widens it.
+ * A prohibition with any of these stays beyond (bounded-evaluator: non-goals).
+ */
+export const COMPOSES: readonly PassThroughRow[] = [
+  {
+    family: "hinge",
+    key: "overlay:clause_hinge:th",
+    when: (frame, _all, reading) => CONDITION_HINGES.has(hingeGloss(frame) ?? "") && conditionOf(frame, reading) !== undefined,
+    anchors: ["causation.md#if", "causation.md#only-if"],
+    why: "A command under *if* or *only if* with a `blarl` condition asks for the act when the condition holds: the condition is asked as a yes / no question, and the act runs only on *yes*. A hosted noun (`[th-if | bl-rain]`) gives no claim to ask and stays beyond.",
+  },
+] as const;
+
+/** The composing row that holds a frame, if one does; `reading` is the command, for a condition the next sentence gives. */
+export function composes(frame: Frame, all: readonly Frame[] = [frame], reading?: Reading): PassThroughRow | undefined {
+  return COMPOSES.find(
+    (row) => row.family === frame.family && (row.key === undefined || row.key === frame.key) && (!row.when || row.when(frame, all, reading)),
   );
 }
