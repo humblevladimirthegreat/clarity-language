@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 
 import type { Bracket, MapNode } from '../../../../src/mind-map/types.ts'
-import { bracketLabel, visibleNodes } from '../lib/mind-map-layout.ts'
+import { useMapKeys } from '../composables/useMapKeys.ts'
+import { bracketLabel } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 
+/** The phone view: the same tree as an indented outline, with the same folding, badges and markers, and no layout. */
 const props = defineProps<{
   tree: MapNode
   folded: Set<string>
@@ -18,7 +20,32 @@ const emit = defineEmits<{
   reveal: [path: string[]]
 }>()
 
-const rows = computed(() => visibleNodes(props.tree, props.folded))
+const items = new Map<string, HTMLElement>()
+
+function setItem(id: string, el: unknown) {
+  if (el instanceof HTMLElement) items.set(id, el)
+  else items.delete(id)
+}
+
+const {
+  focusId,
+  focusNode,
+  onKey,
+  place,
+  visible: rows,
+} = useMapKeys({
+  root: () => props.tree,
+  folded: () => props.folded,
+  toggle: (id) => emit('toggle', id),
+  element: (id) => items.get(id),
+})
+
+/** Unfolds the path to a cross-link's target and keeps focus on the row revealed. */
+function reveal(path: string[]) {
+  emit('reveal', path)
+  const target = path[path.length - 1]
+  if (target !== undefined) focusNode(target)
+}
 
 /** The bracket that opens at each child, keyed by the child's id. */
 const bracketAt = computed(() => {
@@ -32,14 +59,27 @@ const bracketAt = computed(() => {
   }
   return out
 })
+
+const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss : props.tree.label}`)
 </script>
 
 <template>
-  <ul class="mm-outline">
+  <ul class="mm-outline" role="tree" :aria-label="treeLabel">
     <li
       v-for="node in rows"
       :key="node.id"
+      :ref="(el) => setItem(node.id, el)"
+      class="mm-row"
+      role="treeitem"
+      :aria-level="place(node.id).level"
+      :aria-setsize="place(node.id).setSize"
+      :aria-posinset="place(node.id).posInSet"
+      :aria-expanded="node.children.length ? !folded.has(node.id) : undefined"
+      :aria-selected="focusId === node.id"
+      :tabindex="focusId === node.id ? 0 : -1"
       :style="{ paddingLeft: `${(node.depth - tree.depth) * 1.1}rem` }"
+      @focus="focusId = node.id"
+      @keydown="onKey($event, node.id)"
     >
       <p v-if="bracketAt.get(node.id)" class="bracket">┌ {{ bracketLabel(bracketAt.get(node.id)!, english) }}</p>
       <div class="row">
@@ -47,8 +87,8 @@ const bracketAt = computed(() => {
           v-if="node.children.length"
           type="button"
           class="twist"
-          :aria-expanded="!folded.has(node.id)"
-          :aria-label="folded.has(node.id) ? 'unfold' : 'fold'"
+          tabindex="-1"
+          aria-hidden="true"
           @click="emit('toggle', node.id)"
         >
           {{ folded.has(node.id) ? '▸' : '▾' }}
@@ -61,7 +101,7 @@ const bracketAt = computed(() => {
           :outlined="outlined.has(node.id)"
           @toggle="emit('toggle', node.id)"
           @point="(target) => emit('point', target)"
-          @reveal="(path) => emit('reveal', path)"
+          @reveal="reveal"
         />
       </div>
     </li>
@@ -74,8 +114,16 @@ const bracketAt = computed(() => {
   padding: 0;
   list-style: none;
 }
-.mm-outline li {
+.mm-row {
   margin: 0 0 0.3rem;
+  border-radius: 6px;
+}
+.mm-row:focus {
+  outline: none;
+}
+.mm-row:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 1px;
 }
 .row {
   display: flex;

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
 import type { MapNode } from '../../../../src/mind-map/types.ts'
-import { bracketLabel, layoutMap, type PlacedNode, type Size } from '../lib/mind-map-layout.ts'
+import { useMapKeys } from '../composables/useMapKeys.ts'
+import { bracketLabel, layoutMap, type Size } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
 
@@ -19,7 +20,12 @@ const english = ref(false)
 const folded = shallowRef(new Set<string>())
 const outlined = shallowRef(new Set<string>())
 const wide = ref(true)
-const focusId = ref(props.tree.id)
+const { focusId, focusNode, onKey } = useMapKeys({
+  root: () => props.tree,
+  folded: () => folded.value,
+  toggle,
+  element: (id) => items.get(id),
+})
 
 function readDepth(): number {
   try {
@@ -80,7 +86,7 @@ function point(target: { node: string } | { pair: number } | null) {
   }
 }
 
-/** Unfolds every node on `path` above its last id, outlines that last node and brings it into view. */
+/** Unfolds every node on `path` above its last id, outlines that last node and, in the wide view, focuses it (the outline focuses its own rows). */
 function reveal(path: string[]) {
   const target = path[path.length - 1]
   if (target === undefined) return
@@ -88,8 +94,7 @@ function reveal(path: string[]) {
   for (const id of path.slice(0, -1)) next.delete(id)
   folded.value = next
   outlined.value = new Set([target])
-  if (wide.value) focusId.value = target
-  nextTick(() => items.get(target)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+  if (wide.value) focusNode(target)
 }
 
 // Measured sizes: each treeitem is observed, and a change lays the map out again.
@@ -148,53 +153,6 @@ onBeforeUnmount(() => {
 const layout = computed(() =>
   layoutMap(props.tree, folded.value, sizes.value, { bracketLabelHeight: BRACKET_LABEL }),
 )
-
-// Keep keyboard focus on a node that is still shown.
-watch(layout, (l) => {
-  if (!l.nodes.some((p) => p.id === focusId.value)) focusId.value = props.tree.id
-})
-
-function focusItem(id: string) {
-  focusId.value = id
-  nextTick(() => items.get(id)?.focus())
-}
-
-function onKey(event: KeyboardEvent, p: PlacedNode) {
-  if (event.target !== event.currentTarget) return
-  const nodes = layout.value.nodes
-  const at = nodes.findIndex((q) => q.id === p.id)
-  const hasChildren = p.node.children.length > 0
-  const isFolded = folded.value.has(p.id)
-  switch (event.key) {
-    case 'ArrowDown':
-      if (at < nodes.length - 1) focusItem(nodes[at + 1].id)
-      break
-    case 'ArrowUp':
-      if (at > 0) focusItem(nodes[at - 1].id)
-      break
-    case 'Home':
-      focusItem(nodes[0].id)
-      break
-    case 'End':
-      focusItem(nodes[nodes.length - 1].id)
-      break
-    case 'ArrowRight':
-      if (hasChildren && isFolded) toggle(p.id)
-      else if (hasChildren) focusItem(p.node.children[0].id)
-      break
-    case 'ArrowLeft':
-      if (hasChildren && !isFolded) toggle(p.id)
-      else if (p.parent !== null) focusItem(p.parent)
-      break
-    case 'Enter':
-    case ' ':
-      if (hasChildren) toggle(p.id)
-      break
-    default:
-      return
-  }
-  event.preventDefault()
-}
 
 const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss : props.tree.label}`)
 </script>
@@ -268,10 +226,10 @@ const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss :
           :style="{
             left: `${p.x}px`,
             top: `${p.y}px`,
-            visibility: sizes.has(p.id) ? 'visible' : 'hidden',
+            opacity: sizes.has(p.id) ? 1 : 0,
           }"
           @focus="focusId = p.id"
-          @keydown="onKey($event, p)"
+          @keydown="onKey($event, p.id)"
         >
           <MindMapNode
             :node="p.node"
