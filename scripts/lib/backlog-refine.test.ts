@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { type Backlog, loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = "";
 
@@ -39,11 +39,10 @@ function commit(date: string): void {
   assert.equal(run.status, 0, run.stderr);
 }
 
-/** An empty git repository with a queue of the runner's settings. */
+/** An empty git repository. */
 function repo(): void {
   root = mkdtempSync(join(tmpdir(), "backlog-refine-"));
   git("init", "-q");
-  write(BACKLOG_QUEUE_FILE, JSON.stringify({ phasePrice: 1 }));
 }
 
 function load(): Backlog {

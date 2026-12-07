@@ -1,32 +1,37 @@
 // Plans and runs the stories of the product backlog one after another, unattended (docs/meta/procedures/queues.md).
 //
-// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro]   run the backlog's ready stories, the one
+// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N]
+//        [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]   run the backlog's ready stories, the one
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
 //        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
 //        by each launch), exiting with its code; a child that exits RELOAD_EXIT is started again, on the code as it now stands
 //      npm run run-queue -- --stop [now|after-phase|after-plan]   ask the running runner to stop (default now)
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
-//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, and the limits
+//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
 //   --resume   clear the stop recorded on the stopped story and carry on with it, then with each parked story whose
 //              decision is settled, before asking `next` again
 //   --ceiling  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
 //              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
-//              The only ceiling: `queue.json` holds none.
+//              The only ceiling: no tracked file holds one.
 //   --plans    merge at most N plans in this run, then exit 0 before planning the next story; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the runner sooner when they would.
 //              The runner lowers the file's `plans` by one at each merge, so it always says how many more may merge.
 //   --skip-retro  skip each merge's retro and optimize: sets the file's `skipRetro`, which `--resume` and a reload
 //              keep and a launch without `--resume` clears unless the flag is passed again.
+//   --phase-price, --planner, --checker  set the standing key of that name, which carries over to later launches.
 //
-// The limits live in the limits file, tmp/state/queues/runner.limits.json (scripts/lib/run-queue-limits.ts):
-// `--ceiling` and `--plans` only write it (replacing it whole; with neither, its limits stand), every launch clears its
-// stop and reload (a launch a reload made keeps the stop), `--stop` writes its stop or lowers its plans, and `--reload` its reload. The running runner reads it again at each point that checks a limit, so an edit
-// takes effect there; a file that does not parse is logged and the last good limits stand. A run needs a limit in
-// the file or a flag; with only plans the ceiling is the 7-day use at launch plus 20, at most 98.
+// Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
+// the standing keys (`planner`, `checker`, `phasePrice`; null or missing is the default) and the run keys.
+// `--ceiling` and `--plans` only write the run keys (replacing them all; with neither, the file's limits stand), each
+// standing flag only its own key, every launch clears the stop and reload (a launch a reload made keeps the stop),
+// `--stop` writes its stop or lowers its plans, and `--reload` its reload. The running runner reads it again at each
+// point that checks a limit or uses a standing setting, so an edit takes effect there; a file that does not parse is
+// logged and the last good settings stand. A run needs a limit in the file or a flag; with only plans the ceiling is
+// the 7-day use at launch plus 20, at most 98.
 //
 // Before each story the runner carries on a story already under way (a stopped one only with --resume, a parked one never), else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
-// with none open it exits 0. For each story, under `queue.json`'s settings: make the run worktree, plan the story
+// with none open it exits 0. For each story: make the run worktree, plan the story
 // (the planner agent), check the plan with a script, run the plan budget check on the 7-day window (a small
 // story's one phase skips it), run each phase through `conduct` with the runner's phase budget check and checks, rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
@@ -39,14 +44,14 @@
 // one parked mid-run, with `--resume` once its run worktree holds the answer. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
-// Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or `stop` true in the limits file, lets the running phase or agent
+// Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or `stop` true in the settings file, lets the running phase or agent
 // finish, then stops before anything new starts and records the stop. Ending sooner without a stop is the plans
 // count's: `plans` 0 ends the run at the next phase boundary and 1 after the next merge, exiting 0 (`--stop
 // after-phase` and `--stop after-plan` write those). A second signal ends every child process group and exits at once.
 //
-// Reload: `reload` in the limits file ends the child where `plans` 0 would, or between stories, with no
+// Reload: `reload` in the settings file ends the child where `plans` 0 would, or between stories, with no
 // stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the plans merged so
-// far, for `--status`; the plans left are in the limits file), and the launcher starts a new child with no flags, which keeps the limits file's stop.
+// far, for `--status`; the plans left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's stop.
 import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
@@ -55,8 +60,8 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
-import { decisionSettled, explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, writeStory, writeStoryState, type Backlog, type NextResult, type QueueSettings, type StoryStatus } from "./lib/backlog.ts";
-import { BACKLOG_QUEUE_FILE, epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, planFile, RUN_STATE_DIR, runStateDir, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { decisionSettled, explainNext, loadBacklog, next, parseStoryText, readiness, readStory, readStoryState, setStoryStatus, writeStory, writeStoryState, type Backlog, type NextResult, type StoryStatus } from "./lib/backlog.ts";
+import { epicFile, EPICS_READY_DIR, EPICS_REFINING_DIR, planFile, RUN_STATE_DIR, runStateDir, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { REFILL_KIND } from "./lib/backlog-standing.ts";
 import { planIssues, type PlanCheck } from "./lib/plan-check.ts";
 import { auditorPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
@@ -108,17 +113,29 @@ import {
   type StoryRun,
 } from "./lib/run-queue-state.ts";
 import {
-  formatLimits,
+  askRunner,
+  formatSettings,
   isStopWhen,
-  launchLimits,
+  launchSettings,
   limitsLine,
-  limitsPath,
-  parseLimits,
+  NO_STANDING,
+  parseAgentSetting,
+  parseSettings,
+  readSettings,
+  runKeys,
+  settingsPath,
+  settingsStatusLines,
+  standingKeys,
+  standingLine,
+  standingOf,
   STOP_WHENS,
   stopLimits,
-  type RunLimits,
+  writeSettings,
+  type LaunchFlags,
+  type QueueSettings,
+  type RunnerSettings,
   type StopWhen,
-} from "./lib/run-queue-limits.ts";
+} from "./lib/run-queue-settings.ts";
 import { auditLogLine, closeOpportunity, refillAdded, refillOutcome, refillStory, writeRefillPlan, writeRefillStory } from "./lib/run-queue-standing.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { UNIT_CAP_ENV, overCap, unitCap } from "./lib/unit-cap.ts";
@@ -144,9 +161,9 @@ export type Deps = {
   pause(ms: number): void;
   /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
-  /** The limits file's text, or null when there is none. */
+  /** The settings file's text, or null when there is none. */
   limits(): string | null;
-  /** Writes the limits file: the runner does so only to count a merged plan off `plans`. */
+  /** Writes the settings file: the runner does so only to count a merged plan off `plans`. */
   writeLimits(text: string): void;
   /** Told the count each time this run merges a plan. */
   merged(count: number): void;
@@ -165,9 +182,9 @@ type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 class Stop extends Error {}
 /** Thrown when a story waits on a user decision: the story is parked and the runner goes on with the next one. */
 class Parked extends Error {}
-/** Thrown at a phase boundary when the limits file asks for a reload: nothing is half done and no stop is recorded. */
+/** Thrown at a phase boundary when the settings file asks for a reload: nothing is half done and no stop is recorded. */
 class Reload extends Error {}
-/** Thrown at a phase boundary when the limits file has no plan left: the run ends there, and no stop is recorded. */
+/** Thrown at a phase boundary when the settings file has no plan left: the run ends there, and no stop is recorded. */
 class NoPlansLeft extends Error {}
 
 /** The child's exit code that asks the launcher to start the runner again, on the code as it now stands. */
@@ -193,18 +210,16 @@ function passedOverLines(result: NextResult): string[] {
 // ── The loop ──
 
 export class QueueRun {
-  /** `queue.json`'s settings, read again before each story. */
-  private settings!: QueueSettings;
   /** The story this process ran last, for the next planner. */
   private previous: string | null = null;
   private resume: boolean;
   /** The stories parked in this process: none goes on again before the next launch. */
   private readonly parkedNow = new Set<string>();
-  /** The last good limits read from the limits file, and the text they were read from. */
-  private current: RunLimits = { ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
+  /** The last good settings read from the settings file, and the text they were read from. */
+  private current: RunnerSettings = { ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false };
   /**
    * Plans merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
-   * The plans limit counts down in the limits file itself (`countMerge`), so a reload carries it with no help.
+   * The plans limit counts down in the settings file itself (`countMerge`), so a reload carries it with no help.
    */
   private merged: number;
   private limitsText: string | null | undefined = undefined;
@@ -212,14 +227,14 @@ export class QueueRun {
   /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
   /** The retro's exit in this process; null when it ran in an earlier one (optimize then finds no tips if it failed). */
   private retroExit: number | null = null;
-  /** The ceiling while the limits file sets none: fixed at launch, so it does not climb with the window. */
+  /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   private readonly defaultCeiling: number;
   private open: { story: StoryRun; cwd: string; step: string; since: Date; before: Reading | null } | null = null;
 
   /**
-   * The limits come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
+   * The settings come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
    * each parked story's whose decision is settled;
-   * `merged` is the plans this run merged before a reload; `defaultCeiling` is the ceiling while the limits file sets
+   * `merged` is the plans this run merged before a reload; `defaultCeiling` is the ceiling while the settings file sets
    * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given.
    */
   constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number }) {
@@ -231,19 +246,20 @@ export class QueueRun {
   }
 
   /**
-   * Reads the limits file again. A changed file's limits are logged and stand from here on; a missing or bad one is
-   * logged once and the last good limits stand.
+   * Reads the settings file again. A changed file's limits and standing settings are logged and stand from here on; a
+   * missing or bad one is logged once and the last good settings stand.
    */
-  private refreshLimits(): RunLimits {
+  private refreshLimits(): RunnerSettings {
     const text = this.deps.limits();
     if (text === this.limitsText) return this.current;
     this.limitsText = text;
-    const parsed = text === null ? "the file is missing" : parseLimits(text);
+    const parsed = text === null ? "the file is missing" : parseSettings(text);
     if (typeof parsed === "string") {
-      this.deps.log(`run-queue: the limits file is not usable (${parsed}); keeping ${limitsLine(this.current, this.defaultCeiling)}`);
+      this.deps.log(`run-queue: the settings file is not usable (${parsed}); keeping ${limitsLine(this.current, this.defaultCeiling)}; ${standingLine(this.current)}`);
       return this.current;
     }
-    if (formatLimits(parsed) !== formatLimits(this.current)) this.deps.log(`run-queue: limits: ${limitsLine(parsed, this.defaultCeiling)}`);
+    if (JSON.stringify(runKeys(parsed)) !== JSON.stringify(runKeys(this.current))) this.deps.log(`run-queue: limits: ${limitsLine(parsed, this.defaultCeiling)}`);
+    if (JSON.stringify(standingKeys(parsed)) !== JSON.stringify(standingKeys(this.current))) this.deps.log(`run-queue: settings: ${standingLine(parsed)}`);
     this.current = parsed;
     return parsed;
   }
@@ -299,30 +315,31 @@ export class QueueRun {
     }
   }
 
+  /** The standing settings, defaults filled in, read again from the settings file at each use. */
+  private get settings(): QueueSettings {
+    return standingOf(this.refreshLimits());
+  }
+
   /** The phase price and the ceiling the planner's budget, the plan budget check and the phase budget check use. */
   private get limits(): { phasePrice: number; ceiling: number } {
-    return { phasePrice: this.settings.phasePrice, ceiling: this.refreshLimits().ceiling ?? this.defaultCeiling };
+    const s = this.refreshLimits();
+    return { phasePrice: standingOf(s).phasePrice, ceiling: s.ceiling ?? this.defaultCeiling };
   }
 
   /**
    * Runs stories until none is open, `plans` stories have merged or a stop asks to end between plans (0), it stops
-   * (3), no open story is ready (3, with no stop recorded), or a reload in the limits file ends it at a phase or story
+   * (3), no open story is ready (3, with no stop recorded), or a reload in the settings file ends it at a phase or story
    * boundary (RELOAD_EXIT). Before each story it reads the backlog again.
    */
   async run(): Promise<number> {
     for (;;) {
       const backlog = loadBacklog(this.deps.root);
-      if (!backlog.settings) {
-        this.deps.log(`run-queue: ${BACKLOG_QUEUE_FILE} is not usable: ${backlog.problems.find((p) => p.startsWith("queue.json")) ?? "the file is missing"}`);
-        return 2;
-      }
-      this.settings = backlog.settings;
       const story = this.pick(backlog);
       if (!story) return this.noneReady(backlog);
       // Checked before the next story's stop too, so a stopped story is left as it is. Between plans nothing is
-      // half done, so any stop in the limits file ends the run here with no stop recorded.
+      // half done, so any stop in the settings file ends the run here with no stop recorded.
       const { plans, stop, reload } = this.refreshLimits();
-      const end = plans === 0 ? `${this.merged} plan(s) merged, no plan left in the plans limit` : stop ? "stop in the limits file" : null;
+      const end = plans === 0 ? `${this.merged} plan(s) merged, no plan left in the plans limit` : stop ? "stop in the settings file" : null;
       if (end) {
         this.deps.log(`run-queue: ${end}; ${story.id} is next`);
         this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
@@ -330,7 +347,7 @@ export class QueueRun {
       }
       // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
       if (reload && !story.stop) {
-        this.deps.log(`run-queue: reload in the limits file; starting again before ${story.id}`);
+        this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id}`);
         return RELOAD_EXIT;
       }
       let resumed = false;
@@ -510,7 +527,7 @@ export class QueueRun {
   }
 
   /**
-   * The graceful stop: between steps, never inside one. A signal or the limits file's `stop` stops at any step and
+   * The graceful stop: between steps, never inside one. A signal or the settings file's `stop` stops at any step and
    * records it. `plans` 0 ends the run, with no stop recorded, only where `next` starts a phase (`phase` true); 1 waits
    * for the top of the loop, after the merge has counted it down. A reload also waits for a phase: the story's state
    * file already holds it at that phase, so the reloaded runner, or the next launch after `plans` 0, starts it.
@@ -518,7 +535,7 @@ export class QueueRun {
   private checkStop(story: StoryRun, next: string, phase = false): void {
     if (this.deps.stopRequested()) this.stop(story, `stopped on request, before ${next}`);
     const { plans, stop, reload } = this.refreshLimits();
-    if (stop) this.stop(story, `stopped on request (stop in the limits file), before ${next}`);
+    if (stop) this.stop(story, `stopped on request (stop in the settings file), before ${next}`);
     if (plans === 0 && phase) {
       this.save(story);
       this.deps.log(`run-queue: ${this.merged} plan(s) merged, no plan left in the plans limit; ${story.id} goes on at ${next}`);
@@ -526,7 +543,7 @@ export class QueueRun {
     }
     if (reload && phase) {
       this.save(story);
-      this.deps.log(`run-queue: reload in the limits file; starting again before ${story.id} ${next}`);
+      this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id} ${next}`);
       throw new Reload();
     }
   }
@@ -853,7 +870,7 @@ export class QueueRun {
       const before = this.deps.usage(cwd, `before ${story.id}.md phase ${phase.name}`);
       if (!before) this.stop(story, `the usage reading failed before phase ${phase.name}`);
       const forecast = phaseForecast(phase.units, story.costs ?? [], this.earlierCosts(story));
-      // The ceiling binds each phase too, so lowering it in the limits file stops a running plan at its next phase.
+      // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
       const { ceiling } = this.limits;
       const over = before.used + forecast >= PHASE_LIMIT ? `limit ${PHASE_LIMIT}%` : before.used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
       if (over) this.stop(story, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
@@ -897,17 +914,17 @@ export class QueueRun {
   }
 
   /**
-   * Counts a merged plan off the limits file's `plans`, so the file says how many more this run may merge. The
+   * Counts a merged plan off the settings file's `plans`, so the file says how many more this run may merge. The
    * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
    * drops in the last good limits only.
    */
   private countMerge(): void {
     const { plans } = this.refreshLimits();
     if (plans === null) return;
-    const next: RunLimits = { ...this.current, plans: Math.max(0, plans - 1) };
+    const next: RunnerSettings = { ...this.current, plans: Math.max(0, plans - 1) };
     const text = this.deps.limits();
-    if (text !== null && typeof parseLimits(text) !== "string") {
-      const out = formatLimits(next);
+    if (text !== null && typeof parseSettings(text) !== "string") {
+      const out = formatSettings(next);
       this.deps.writeLimits(out);
       this.limitsText = out;
     }
@@ -1044,12 +1061,12 @@ export class QueueRun {
   /**
    * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
    * next planner reads it. A resumed story that already has the step recorded skips it, and so does every story
-   * while the limits file's `skipRetro` is set (the optimize then skips too).
+   * while the settings file's `skipRetro` is set (the optimize then skips too).
    */
   private async retro(story: StoryRun, cwd: string): Promise<void> {
     if (this.stepDone(story, "retro")) return;
     if (this.refreshLimits().skipRetro) {
-      this.deps.log(`run-queue: retro and optimize for ${story.id} skipped (skipRetro in the limits file)`);
+      this.deps.log(`run-queue: retro and optimize for ${story.id} skipped (skipRetro in the settings file)`);
       return;
     }
     const reports = join(cwd, "tmp", "state", "full-runs");
@@ -1096,7 +1113,7 @@ function lockPath(): string {
 
 /** Set in the runner child's environment, so it runs the loop instead of starting another child. */
 const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
-/** Set in the environment of a child a reload started: the lock is its launcher's, and the limits file's stop stands. */
+/** Set in the environment of a child a reload started: the lock is its launcher's, and the settings file's stop stands. */
 const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
 /** The run's default ceiling, fixed by the launcher from its reading at launch, so every child, reloaded or not, keeps it. */
 const QUEUE_DEFAULT_CEILING_ENV = "RUN_QUEUE_DEFAULT_CEILING";
@@ -1147,10 +1164,15 @@ export type QueueArgs = {
   ceiling?: number;
   plans?: number;
   skipRetro?: boolean;
+  phasePrice?: number;
+  planner?: { model: string; effort: string };
+  checker?: { model: string; effort: string };
   when?: StopWhen;
 };
 
-const USAGE = `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
+const USAGE =
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
+  ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
@@ -1173,6 +1195,14 @@ export function parseArgs(argv: string[]): QueueArgs {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 1) throw new Error(`--plans needs a whole number of plans, at least 1\n${USAGE}`);
       out.plans = n;
+    } else if (arg === "--phase-price") {
+      const n = Number(argv[++i]);
+      if (!(Number.isFinite(n) && n > 0)) throw new Error(`--phase-price needs a positive number of 7-day window points\n${USAGE}`);
+      out.phasePrice = n;
+    } else if (arg === "--planner" || arg === "--checker") {
+      const setting = parseAgentSetting(argv[++i] ?? "");
+      if (!setting) throw new Error(`${arg} needs MODEL/EFFORT, such as opus/high\n${USAGE}`);
+      out[arg === "--planner" ? "planner" : "checker"] = setting;
     } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
     else throw new Error(`the runner takes no queue name (there is one queue, the product backlog): ${arg}\n${USAGE}`);
   }
@@ -1189,10 +1219,6 @@ async function main(): Promise<void> {
     console.error(`run-queue: ${(e as Error).message}`);
     process.exit(2);
   }
-  if (args.mode !== "status" && !existsSync(join(REPO_ROOT, BACKLOG_QUEUE_FILE))) {
-    console.error(`run-queue: no ${BACKLOG_QUEUE_FILE}`);
-    process.exit(2);
-  }
   const name = "the runner";
   const lock = lockPath();
   const [pidLine = "", mergedLine = ""] = existsSync(lock) ? readFileSync(lock, "utf8").split("\n") : [];
@@ -1201,13 +1227,9 @@ async function main(): Promise<void> {
   const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
   const running = holder > 0 && alive(holder) && !(reloaded && holder === process.ppid);
   const mergedSoFar = Number(/^merged (\d+)$/.exec(mergedLine.trim())?.[1] ?? 0);
-  const limitsFile = limitsPath(REPO_ROOT);
-  const limitsRel = relative(REPO_ROOT, limitsFile);
-  const limitsText = existsSync(limitsFile) ? readFileSync(limitsFile, "utf8") : null;
-  const existing = limitsText === null ? null : parseLimits(limitsText);
   if (args.mode === "status") {
     for (const line of statusLines(loadBacklog(REPO_ROOT))) console.log(line);
-    console.log(existing === null ? `limits: no ${limitsRel}` : typeof existing === "string" ? `limits: ${limitsRel} is not usable: ${existing}` : `limits: ${limitsLine(existing)}`);
+    for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
     console.log(running ? `running, pid ${holder}, ${mergedSoFar} plan(s) merged in this run` : "not running");
     return;
   }
@@ -1216,12 +1238,13 @@ async function main(): Promise<void> {
       console.log(`run-queue: ${name} is not running`);
       return;
     }
-    if (existing === null || typeof existing === "string") {
-      console.error(`run-queue: ${limitsRel} is ${existing === null ? "missing" : `not usable (${existing})`}; the runner reloads only through it: fix it, or stop the runner and start it again`);
+    const asked = askRunner(REPO_ROOT, (s) => ({ ...s, reload: true }));
+    const rel = relative(REPO_ROOT, asked.file);
+    if (asked.settings === null || typeof asked.settings === "string") {
+      console.error(`run-queue: ${rel} is ${asked.settings === null ? "missing" : `not usable (${asked.settings})`}; the runner reloads only through it: fix it, or stop the runner and start it again`);
       process.exit(2);
     }
-    writeFileSync(limitsFile, formatLimits({ ...existing, reload: true }));
-    console.log(`run-queue: asked ${name} (pid ${holder}) to reload at its next phase or story, in ${limitsRel}`);
+    console.log(`run-queue: asked ${name} (pid ${holder}) to reload at its next phase or story, in ${rel}`);
     return;
   }
   if (args.mode === "stop") {
@@ -1230,44 +1253,47 @@ async function main(): Promise<void> {
       console.log(`run-queue: ${name} is not running`);
       return;
     }
-    if (existing === null) {
-      // A runner started before the limits file existed reads no file: it stops on a signal instead.
+    const asked = askRunner(REPO_ROOT, (s) => stopLimits(s, when));
+    const rel = relative(REPO_ROOT, asked.file);
+    if (asked.settings === null) {
+      // With no file to write the stop to, a signal stops it instead.
       process.kill(holder, "SIGTERM");
-      console.log(`run-queue: ${name} (pid ${holder}) has no limits file; sent SIGTERM, so it stops after its running step`);
+      console.log(`run-queue: ${name} (pid ${holder}) has no settings file; sent SIGTERM, so it stops after its running step`);
       return;
     }
-    if (typeof existing === "string") {
-      console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, then ask the stop again`);
+    if (typeof asked.settings === "string") {
+      console.error(`run-queue: ${rel} is not usable (${asked.settings}); fix it, then ask the stop again`);
       process.exit(2);
     }
-    const asked = stopLimits(existing, when);
-    writeFileSync(limitsFile, formatLimits(asked));
-    console.log(`run-queue: asked ${name} (pid ${holder}) to stop ${when}, in ${limitsRel}: ${limitsLine(asked)}`);
+    console.log(`run-queue: asked ${name} (pid ${holder}) to stop ${when}, in ${rel}: ${limitsLine(asked.settings)}`);
     return;
   }
   if (running) {
     console.error(`run-queue: ${name} is already running, pid ${holder}`);
     process.exit(2);
   }
-  const flags = { ceiling: args.ceiling, plans: args.plans, skipRetro: args.skipRetro };
+  const settingsFile = settingsPath(REPO_ROOT);
+  const settingsRel = relative(REPO_ROOT, settingsFile);
+  const existing = readSettings(settingsFile);
+  const flags: LaunchFlags = { ceiling: args.ceiling, plans: args.plans, skipRetro: args.skipRetro, phasePrice: args.phasePrice, planner: args.planner, checker: args.checker };
   if (typeof existing === "string" && flags.ceiling === undefined && flags.plans === undefined) {
-    console.error(`run-queue: ${limitsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`);
+    console.error(`run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`);
     process.exit(2);
   }
-  const limits = launchLimits(typeof existing === "string" ? null : existing, flags, reloaded, args.resume);
+  const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded, args.resume);
   if (!limits) {
-    console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${limitsRel} to take them from)\n${USAGE}`);
+    console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT (no ${settingsRel} to take them from)\n${USAGE}`);
     process.exit(2);
   }
   // The last run merged every plan its limit allowed; a reload's child still starts, and ends at its next story.
   if (limits.plans === 0 && !reloaded) {
-    console.error(`run-queue: ${limitsRel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`);
+    console.error(`run-queue: ${settingsRel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`);
     process.exit(2);
   }
   if (process.env[QUEUE_CHILD_ENV] !== "1") {
     // The runner runs in the foreground, in a child whose output (its children's included) this process copies to the
     // terminal and to the runner's log; the checks above already ran here. A child that exits RELOAD_EXIT is started
-    // again with no arguments, so it loads the code as it now stands and keeps the limits file as it is.
+    // again with no arguments, so it loads the code as it now stands and keeps the settings file as it is.
     const log = runnerLogPath();
     mkdirSync(dirname(log), { recursive: true });
     const out = createWriteStream(log, { flags: "a" });
@@ -1312,15 +1338,14 @@ async function main(): Promise<void> {
     process.stdout.write(`run-queue: ${name} exited ${code}\n${logLine}`);
     process.exit(code);
   }
-  mkdirSync(dirname(limitsFile), { recursive: true });
-  writeFileSync(limitsFile, formatLimits(limits));
-  // A child an older launcher started has no default from it, and takes its own reading.
-  const passed = Number(process.env[QUEUE_DEFAULT_CEILING_ENV] ?? "");
-  const runCeiling = process.env[QUEUE_DEFAULT_CEILING_ENV] && validCeiling(passed) ? passed : launchCeiling().ceiling;
-  console.log(`run-queue: limits in ${limitsRel}: ${limitsLine(limits, runCeiling)}`);
   mkdirSync(dirname(lock), { recursive: true });
   const mergedBefore = reloaded ? mergedSoFar : 0;
   writeFileSync(lock, `${process.pid}\n${mergedBefore ? `merged ${mergedBefore}\n` : ""}`);
+  writeSettings(REPO_ROOT, limits);
+  // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
+  const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
+  console.log(`run-queue: settings in ${settingsRel}: ${standingLine(limits)}`);
+  console.log(`run-queue: limits in ${settingsRel}: ${limitsLine(limits, runCeiling)}`);
   let asked = false;
   const onSignal = (signal: NodeJS.Signals) => {
     if (asked) {
@@ -1354,8 +1379,8 @@ async function main(): Promise<void> {
     runLogged,
     pause,
     stopRequested: () => asked,
-    limits: () => (existsSync(limitsFile) ? readFileSync(limitsFile, "utf8") : null),
-    writeLimits: (text) => writeFileSync(limitsFile, text),
+    limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
+    writeLimits: (text) => writeFileSync(settingsFile, text),
     merged: (count) => writeFileSync(lock, `${process.pid}\nmerged ${count}\n`),
   };
   let code = 1;

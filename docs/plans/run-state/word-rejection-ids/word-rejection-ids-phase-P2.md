@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P2 The pass and the check: E1 and C1 merged, consolidated; P3 next.
+- Commits: 3d73c9ba (E1), a348e466 (C1), 41d16518 (consolidate). The generators wrote nothing.
+- Decided by agent: none. `--rulings`: 9 ruling(s), 9 unreviewed (0 load-bearing, 0 flagged, 0 tentative; 9 no-reading); 0 problem(s).
+- Checks: verify: PASS, 0 new, 0 resolved, 0 baseline still open (133s). engine-diff --diff --save: 0 differences, saved. grammar-rows --check/--lint/--rulings: 0. Round-trip ratchet holds (2340). No recall check (the plan excludes it).
+- Units: 2 (both opus/high, about 30 and 42 calls).
+- Notes: C1's corpus test asserts more than 4,000 span words and more than 3,500 that parse (4,497 and 3,836). The plan's 4,607 counted words before the parse filter. C1 also changed F1's `wordShape` test fixture so it passes the new check. Two follow-ups were added to `follow-ups.md`.
+- Inefficient: E1 spent one call finding out that `deps` has no repo-wide cycle check. C1 spent a few calls tracing where the plan's 4,607 came from.

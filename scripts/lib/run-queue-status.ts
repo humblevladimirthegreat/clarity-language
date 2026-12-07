@@ -74,7 +74,7 @@ function storyLine(backlog: Backlog, story: Story): string {
   return `  ${story.id}: ${story.status}${phase}${stop}; ${r.ready ? "ready" : `blocked ${r.blocks.join("; ")}`}`;
 }
 
-/** What `--status` prints before the lock's line: each top-level item and its open stories, the planner, and the open opportunities. */
+/** What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open opportunities. */
 export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
   const out: string[] = [];
   const items = openItems(backlog);
@@ -87,7 +87,5 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
     for (const s of item.stories) out.push(storyLine(backlog, s));
   }
-  const planner = backlog.settings?.planner;
-  out.push(planner ? `planner ${planner.model}/${planner.effort}` : "planner: no queue.json");
   return [...out, ...opportunitySummary(ledgerFile)];
 }

@@ -1,0 +1,200 @@
+// The runner's settings file (docs/meta/procedures/queues.md#the-settings-file): the standing settings (planner,
+// checker, phase price), which carry over from one launch to the next, and the run's limits (the ceiling, the plans
+// left, a stop, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
+// changes them by editing it. The file is not in git; with none, every standing setting is its default.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+
+import { tmpRel } from "../../src/tmp-paths.ts";
+import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT_PLANNER, validCeiling, type AgentSetting } from "./run-queue-state.ts";
+
+/**
+ * When `--stop` asks a stop to take effect: between any two steps (the file's `stop`), before the next phase
+ * (`plans` 0), or before the next plan (`plans` 1).
+ */
+export const STOP_WHENS = ["now", "after-phase", "after-plan"] as const;
+export type StopWhen = (typeof STOP_WHENS)[number];
+
+/**
+ * The run keys; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
+ * many more plans this run may merge, the running one included: the runner lowers it by one at each merge, 1 lets the
+ * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the runner between any two steps
+ * and records it. `reload` asks the runner to start itself again on its current code at the next phase or story
+ * boundary.
+ */
+export type RunLimits = { ceiling: number | null; plans: number | null; stop: boolean; reload: boolean; skipRetro: boolean };
+
+/** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
+export type QueueSettings = {
+  /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
+  planner: AgentSetting;
+  /** The model and effort of the run merger, the auditor and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` when the file leaves it out. */
+  checker: AgentSetting;
+  /** The 7-day window points one phase is forecast to cost; `DEFAULT_PHASE_PRICE` when the file leaves it out. */
+  phasePrice: number;
+};
+
+/** The standing keys as the file holds them: null uses the default. */
+export type StandingKeys = { [K in keyof QueueSettings]: QueueSettings[K] | null };
+
+/** Every key of the settings file. */
+export type RunnerSettings = StandingKeys & RunLimits;
+
+export const DEFAULT_PHASE_PRICE = 1;
+export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null };
+
+/** The standing settings `keys` set, each left-out one its default. */
+export function standingOf(keys: StandingKeys): QueueSettings {
+  return { planner: keys.planner ?? { ...DEFAULT_PLANNER }, checker: keys.checker ?? { ...DEFAULT_CHECKER }, phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE };
+}
+
+/** The run keys of `settings` alone. */
+export function runKeys(settings: RunLimits): RunLimits {
+  const { ceiling, plans, stop, reload, skipRetro } = settings;
+  return { ceiling, plans, stop, reload, skipRetro };
+}
+
+/** The standing keys of `settings` alone. */
+export function standingKeys(settings: StandingKeys): StandingKeys {
+  const { planner, checker, phasePrice } = settings;
+  return { planner, checker, phasePrice };
+}
+
+/** The settings `--stop <when>` writes over `settings`: `now` sets `stop`; the others lower `plans` to 0 or 1, never raise it. */
+export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen): T {
+  if (when === "now") return { ...settings, stop: true };
+  const cap = when === "after-phase" ? 0 : 1;
+  return { ...settings, plans: settings.plans === null ? cap : Math.min(settings.plans, cap) };
+}
+
+/** The runner's settings file, next to its lock. */
+export function settingsPath(root: string): string {
+  return join(root, tmpRel("state", "queues", "runner.settings.json"));
+}
+
+export function isStopWhen(word: string): word is StopWhen {
+  return (STOP_WHENS as readonly string[]).includes(word);
+}
+
+/** A `MODEL/EFFORT` word as a model and effort, or null when it is not one. */
+export function parseAgentSetting(word: string): AgentSetting | null {
+  const m = /^([^/\s]+)\/([^/\s]+)$/.exec(word);
+  return m ? { model: m[1]!, effort: m[2]! } : null;
+}
+
+const isAgentSetting = (v: unknown): v is AgentSetting =>
+  typeof v === "object" && v !== null && typeof (v as AgentSetting).model === "string" && !!(v as AgentSetting).model && typeof (v as AgentSetting).effort === "string" && !!(v as AgentSetting).effort;
+
+/**
+ * The settings a file's text holds, or a message naming what is wrong with it. A missing key reads as null (a
+ * standing key's default, an unset limit); an unknown one is ignored, so a runner on older code still reads a file a
+ * newer `--stop` or `--reload` wrote. The run keys must set `ceiling` or `plans`.
+ */
+export function parseSettings(text: string): RunnerSettings | string {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (e) {
+    return `not JSON (${(e as Error).message})`;
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not a JSON object";
+  const o = raw as Record<string, unknown>;
+  const planner = o.planner ?? null;
+  if (planner !== null && !isAgentSetting(planner)) return "planner must be null or { \"model\": …, \"effort\": … }";
+  const checker = o.checker ?? null;
+  if (checker !== null && !isAgentSetting(checker)) return "checker must be null or { \"model\": …, \"effort\": … }";
+  const phasePrice = o.phasePrice ?? null;
+  if (phasePrice !== null && !(typeof phasePrice === "number" && Number.isFinite(phasePrice) && phasePrice > 0)) return "phasePrice must be null or a positive number";
+  const ceiling = o.ceiling ?? null;
+  if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
+  const plans = o.plans ?? null;
+  if (plans !== null && !(typeof plans === "number" && Number.isInteger(plans) && plans >= 0)) return "plans must be null or a whole number, at least 0";
+  // null is an older file's unset stop.
+  const stop = o.stop ?? false;
+  if (typeof stop !== "boolean") return "stop must be true or false (for a stop after the phase or the plan, set plans to 0 or 1)";
+  const reload = o.reload ?? false;
+  if (typeof reload !== "boolean") return "reload must be true or false";
+  const skipRetro = o.skipRetro ?? false;
+  if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
+  if (ceiling === null && plans === null) return "set ceiling or plans: a run needs a limit";
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, ceiling, plans, stop, reload, skipRetro };
+}
+
+/** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
+export function formatSettings(settings: RunnerSettings): string {
+  return `${JSON.stringify({ ...standingKeys(settings), ...runKeys(settings) }, null, 2)}\n`;
+}
+
+/** What a launch's flags set: the run keys' `--ceiling`, `--plans` and `--skip-retro`, and the standing keys' `--phase-price`, `--planner` and `--checker`. */
+export type LaunchFlags = { ceiling?: number; plans?: number; skipRetro?: boolean; phasePrice?: number; planner?: AgentSetting; checker?: AgentSetting };
+
+/**
+ * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--plans`
+ * replaces the run keys, so a limit not passed is unset; with neither, the file's limits stand. Either way the reload
+ * is cleared, and so is the stop, except in the launch a reload makes: a stop asked for before it still stands.
+ * `skipRetro` is set by `--skip-retro`; otherwise a fresh start clears it, and a `--resume` or a reload keeps the
+ * file's. Null when there is no limit to run with.
+ */
+export function launchSettings(existing: RunnerSettings | null, flags: LaunchFlags, reloaded = false, resumed = false): RunnerSettings | null {
+  const standing: StandingKeys = {
+    planner: flags.planner ?? existing?.planner ?? null,
+    checker: flags.checker ?? existing?.checker ?? null,
+    phasePrice: flags.phasePrice ?? existing?.phasePrice ?? null,
+  };
+  const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
+  if (flags.ceiling !== undefined || flags.plans !== undefined) return { ...standing, ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, stop: false, reload: false, skipRetro };
+  return existing ? { ...standing, ...runKeys(existing), stop: reloaded && existing.stop, reload: false, skipRetro } : null;
+}
+
+/** The settings file's text at `file`, parsed; null when there is no file. */
+export function readSettings(file: string): RunnerSettings | string | null {
+  return existsSync(file) ? parseSettings(readFileSync(file, "utf8")) : null;
+}
+
+/**
+ * What `--stop` and `--reload` do to a running runner's settings: `change` written over the settings file, which is
+ * never created here. `settings` is the file's settings after the change, or what kept it from being made: null for
+ * no file, a message for one that does not parse.
+ */
+export function askRunner(root: string, change: (settings: RunnerSettings) => RunnerSettings): { file: string; settings: RunnerSettings | string | null } {
+  const file = settingsPath(root);
+  const existing = readSettings(file);
+  if (existing === null || typeof existing === "string") return { file, settings: existing };
+  const settings = change(existing);
+  writeFileSync(file, formatSettings(settings));
+  return { file, settings };
+}
+
+/** The `--status` lines for the settings: the standing settings, then the limits. */
+export function settingsStatusLines(root: string): string[] {
+  const file = settingsPath(root);
+  const rel = relative(root, file);
+  const s = readSettings(file);
+  if (s === null) return [`settings: ${standingLine(NO_STANDING)}`, `limits: no ${rel}`];
+  if (typeof s === "string") return [`settings: ${rel} is not usable: ${s}`];
+  return [`settings: ${standingLine(s)}`, `limits: ${limitsLine(s)}`];
+}
+
+/** Writes `settings` to the settings file, making its folder. */
+export function writeSettings(root: string, settings: RunnerSettings): void {
+  const file = settingsPath(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, formatSettings(settings));
+}
+
+/**
+ * One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, retro skipped`, `, stop asked` and
+ * `, reload asked` when they are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
+ */
+export function limitsLine(limits: RunLimits, fallback: number | null = null): string {
+  const unset = fallback === null ? `ceiling default (use at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%)` : `ceiling ${fallback}% (default)`;
+  const ceiling = limits.ceiling === null ? unset : `ceiling ${limits.ceiling}%`;
+  return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.stop ? ", stop asked" : ""}${limits.reload ? ", reload asked" : ""}`;
+}
+
+/** One line for the log and `--status`: `planner opus/high (default), checker fable/high (default), phase price 2`. */
+export function standingLine(keys: StandingKeys): string {
+  const s = standingOf(keys);
+  const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
+  return `planner ${s.planner.model}/${s.planner.effort}${dflt("planner")}, checker ${s.checker.model}/${s.checker.effort}${dflt("checker")}, phase price ${s.phasePrice}${dflt("phasePrice")}`;
+}

@@ -116,8 +116,8 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 | Turn an idea into an epic, and a story into a plan: what each holds, cites, the Definition of Ready and of Done, phases and units, the plan section | `planning.md` |
 | Conduct a plan as the session the user talks to: which decisions an agent may settle, workers, checks, commits, phases, resuming, consolidating. A worker running one unit skips it; its brief is complete | `conducting.md` |
 | Run a whole plan in one session, only when the user asks: runner, conductors, phase budget check, agent decisions | `runs.md` |
-| Write or edit a story, set an epic's or a story's priority, ask `npm run backlog -- next`, hold a refinement, turn down a story (`npm run backlog -- turn-down`), write or edit a standing epic and its refills, add a small follow-up (`docs/backlog/follow-ups.md`): the product backlog and `queue.json` | `backlog.md` |
-| Run the backlog's stories unattended with `npm run run-queue`: queue settings, starting, stopping and resuming, the limits file and the ceiling, stops | `queues.md` |
+| Write or edit a story, set an epic's or a story's priority, ask `npm run backlog -- next`, hold a refinement, turn down a story (`npm run backlog -- turn-down`), write or edit a standing epic and its refills, add a small follow-up (`docs/backlog/follow-ups.md`): the product backlog | `backlog.md` |
+| Run the backlog's stories unattended with `npm run run-queue`: starting, stopping and resuming, the settings file and the ceiling, stops | `queues.md` |
 | Apply a retro's optimizations, or read or edit the optimization ledger | `optimizations.md` |
 
 ## Tooling notes

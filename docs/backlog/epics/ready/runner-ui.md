@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-05. Split out of plan `backlog-tracker.md` at the user's request. User decisions, 2026-12-05: the hook keeps sessions out; writes need JSON and a matching `Origin`; no window usage on the page; only the three logs of [Logs](#logs).
 
-**Related:** [queues.md](../../../meta/procedures/queues.md) (*Starting, stopping, resuming*, *The limits file*), [code-layout.md](../../../meta/code-layout.md#browser-entries), `scripts/run-queue.ts`, `scripts/lib/run-queue-limits.ts`, `scripts/hooks/deny-run-queue.mjs`, `scripts/conduct.ts`.
+**Related:** [queues.md](../../../meta/procedures/queues.md) (*Starting, stopping, resuming*, *The settings file*), [code-layout.md](../../../meta/code-layout.md#browser-entries), `scripts/run-queue.ts`, `scripts/lib/run-queue-settings.ts`, `scripts/hooks/deny-run-queue.mjs`, `scripts/conduct.ts`.
 
 **Depends on:** `backlog-tracker.md` (the story layout, the product backlog, and the runner's `runner.*` lock, limits file and log).
 

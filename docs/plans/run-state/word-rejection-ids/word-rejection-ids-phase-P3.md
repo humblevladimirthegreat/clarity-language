@@ -1,0 +1,8 @@
+- Outcome: `BLOCKED`
+- Phase: P3 of `word-rejection-ids.md`. All units merged and checked, X1 included. Stopped before the coverage rule and the landing.
+- Commits: 1f08abe8 7046aee5 3a89e658 2e63725c d6702da5 8141154e dededc0b 13fb2dc7 (grammar-rows render) 2369f4e0 (X1) 355fcf38 (consolidation)
+- Decided by agent: `grammar-rows --rulings`: 9 unreviewed (9 no-reading, none from this phase); 0 problems.
+- Blocked: `numeric.stem`'s only failing reject word, `zragemxal`, is also a reject of `numeric.oneVowelStem`. With a shape on `numeric.stem`, the witness check fails; without one, the coverage rule fails. Every fix changes a check or a witness (*weaker checks*). Options: (a) a row counts as covered when another row's shape matches its reject words (recommended, medium); (b) the witness check allows a reject word the two rows share; (c) replace the reject; (d) leave the row out by name. The epic is now in `refining/` with the write-up.
+- Checks: `verify: PASS, 0 new` (full); `grammar-rows --check`/`--lint` 0; engine-diff 0 (saved); round-trip 2340 → 2340.
+- Units: 7, plus 1 conductor fix-up (X1: the `wordShapeMiss` field)
+- Inefficient: X1's first pass stopped on a cross-row clash it was told not to settle, so the conductor finished it by hand.

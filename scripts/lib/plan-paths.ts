@@ -1,11 +1,11 @@
 /**
- * The one module that names where ideas, epics, stories, the queue, plans and run state live
+ * The one module that names where ideas, epics, stories, plans and run state live
  * (`workflow-terminology.md`, P1). Every tool that builds or tests such a path reads it from here,
  * so moving the folders is a change to the constants below and nothing else.
  *
  * The backlog lives under `docs/backlog/`: ideas, rejected files, epics (in `epics/refining/` while
- * a user decision is open, in `epics/ready/` when none is), lone stories in `stories/`, and the one
- * queue's settings in `queue.json`. Plans live under `docs/plans/` (`ready/`, then `active/` once a
+ * a user decision is open, in `epics/ready/` when none is), and lone stories in `stories/`.
+ * Plans live under `docs/plans/` (`ready/`, then `active/` once a
  * phase starts), with run state in `docs/plans/run-state/<plan>/`. Both roots are editor-note and no-link folders.
  *
  * Folder constants are repo-relative, with forward slashes and no trailing slash; the `*_ROOTS`
@@ -28,7 +28,7 @@ export const PLAN_DIRS = [PLANS_ACTIVE_DIR, PLANS_READY_DIR] as const;
 /** Run state: one folder per plan, `<RUN_STATE_DIR>/<plan>/`. */
 export const RUN_STATE_DIR = "docs/plans/run-state";
 
-/** The folder that holds the backlog: ideas, epics, rejected files, the queue and stories. */
+/** The folder that holds the backlog: ideas, epics, rejected files and stories. */
 export const BACKLOG_ROOT = "docs/backlog/";
 /** An epic with a user decision open. */
 export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
@@ -36,8 +36,6 @@ export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
 export const EPICS_READY_DIR = "docs/backlog/epics/ready";
 /** Epic folders, in the order `epicFile` tries them. */
 export const EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
-/** The runner's settings: models, efforts, the phase price and a planner trial. */
-export const BACKLOG_QUEUE_FILE = "docs/backlog/queue.json";
 /** Stories, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
 export const STORIES_DIR = "docs/backlog/stories";
 

@@ -2,8 +2,9 @@
  * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/queues.md). Each names the
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  */
-import type { QueueSettings, Story } from "./backlog.ts";
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import type { Story } from "./backlog.ts";
+import type { QueueSettings } from "./run-queue-settings.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { UNIT_CAP_ENV } from "./unit-cap.ts";
 
 export type PlanAsk =
@@ -75,7 +76,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
         : `Trim your plan \`${plan}\` for story \`${a.story.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover story. Commit the change alone. Why:\n${issueList(a.ask.issues)}`;
   return [
     task,
-    `Your worktree is \`${a.cwd}\` (branch \`run/${a.story.id}\`); the queue's settings are \`${BACKLOG_QUEUE_FILE}\`.`,
+    `Your worktree is \`${a.cwd}\` (branch \`run/${a.story.id}\`).`,
     storyLine(a.story),
     budget,
     unitCapLine(a.unitCap),

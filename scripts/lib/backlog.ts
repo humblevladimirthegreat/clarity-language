@@ -1,19 +1,19 @@
 /**
- * The product backlog: stories, their epics and `queue.json`, read from a checkout (`docs/meta/procedures/backlog.md`, *Stories*,
+ * The product backlog: stories and their epics, read from a checkout (`docs/meta/procedures/backlog.md`, *Stories*,
  * *The queue*, *Ready and next*). It reads and writes story files and their `.state.json`
  * execution state, decides which story is ready and which runs next, and checks the backlog for `npm test`. Every
  * function that reads files takes the checkout's root; the folders come from `plan-paths.ts`. No CLI.
  *
  * A story file is a JSON frontmatter block between `---` lines, then the body. A story's `epic` and `priority` may be
- * `null`: a lone story, and a story not ready yet. A missing stories folder or `queue.json` reads as an empty backlog.
+ * `null`: a lone story, and a story not ready yet. A missing stories folder reads as an empty backlog.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
-import { type AgentSetting, DEFAULT_CHECKER, DEFAULT_PLANNER, type PhaseCost, PLAN_ID, type StepCost } from "./run-queue-state.ts";
+import { type PhaseCost, PLAN_ID, type StepCost } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "merging", "done"];
@@ -71,16 +71,6 @@ export type StoryState = {
   refill?: { at: string; written: number; auto: number };
 };
 
-/** `queue.json`: the runner's settings. The ceiling is the run's, never here. */
-export type QueueSettings = {
-  /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
-  planner: AgentSetting;
-  /** The model and effort of the run merger and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` when the file leaves it out. */
-  checker: AgentSetting;
-  /** The 7-day window points one phase is forecast to cost. */
-  phasePrice: number;
-};
-
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
  * **Depends on:** names, and its **Standing:** numbers (null for an epic that is not standing, or not in `ready/`).
@@ -89,12 +79,10 @@ export type EpicInfo = { name: string; folder: "ready" | "refining" | null; prio
 
 export type Backlog = {
   root: string;
-  /** The queue's settings; null when `queue.json` is missing or does not parse. */
-  settings: QueueSettings | null;
   stories: Story[];
   /** Each epic a story names, and each standing epic, by file name with `.md`. */
   epics: Map<string, EpicInfo>;
-  /** Story files and `queue.json` that did not parse, as `validate` messages. */
+  /** Story files that did not parse, as `validate` messages. */
   problems: string[];
   /** Ids of story files that did not parse, so links to them are not reported twice. */
   unparsed: string[];
@@ -224,27 +212,6 @@ export function writeStoryState(root: string, id: string, state: StoryState): vo
 }
 
 // ---------------------------------------------------------------------------
-// queue.json
-
-/** Checks a parsed `queue.json` and fills a left-out planner or checker with its default; throws an Error naming the first problem. */
-export function validateQueueSettings(value: unknown): QueueSettings {
-  const s = value as QueueSettings;
-  const fail = (what: string): never => {
-    throw new Error(what);
-  };
-  if (!s || typeof s !== "object" || Array.isArray(s)) fail("is not a JSON object");
-  if ("standingRequests" in s) fail("`standingRequests` is not read: a story's priority is the user's word; remove the key");
-  s.planner ??= { ...DEFAULT_PLANNER };
-  s.checker ??= { ...DEFAULT_CHECKER };
-  for (const key of ["planner", "checker"] as const) if (!s[key].model || !s[key].effort) fail(`\`${key}\` needs \`model\` and \`effort\``);
-  if (!(s.phasePrice > 0)) fail("`phasePrice` must be a positive number");
-  if ("ceiling" in s) fail("`ceiling` is not read: give the run `--ceiling PERCENT` or `--plans N` instead");
-  // A file written while the runner held planner trials: the setting is dropped, as the plan checker that judged them is gone.
-  delete (s as { trial?: unknown }).trial;
-  return s;
-}
-
-// ---------------------------------------------------------------------------
 // Epics
 
 function epicText(root: string, epic: string): string | null {
@@ -289,17 +256,9 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** The backlog of the checkout at `root`: `queue.json`, every story, each epic a story names, and each standing epic. Never throws on content. */
+/** The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic. Never throws on content. */
 export function loadBacklog(root: string): Backlog {
-  const backlog: Backlog = { root, settings: null, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
-  const queue = `${root}/${BACKLOG_QUEUE_FILE}`;
-  if (existsSync(queue)) {
-    try {
-      backlog.settings = validateQueueSettings(JSON.parse(readFileSync(queue, "utf8")));
-    } catch (e) {
-      backlog.problems.push(`queue.json: ${(e as Error).message}`);
-    }
-  }
+  const backlog: Backlog = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
   const dir = `${root}/${STORIES_DIR}`;
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
   for (const file of files) {

@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { denial, LIMITS_REASON, REASON, runsQueue } from "./deny-run-queue.mjs";
+import { denial, SETTINGS_REASON, REASON, runsQueue } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env.HOOK_FIRE_LOG = devNull;
@@ -62,28 +62,31 @@ describe("deny-run-queue", () => {
     assert.equal(quiet, "");
   });
 
-  it("denies writing a queue's limits file, by Bash or by Edit and Write, and lets reads through", () => {
+  it("denies writing the settings file, by Bash or by Edit and Write, and lets reads through", () => {
+    const file = "tmp/state/queues/runner.settings.json";
     for (const command of [
-      "echo '{\"stop\": \"now\"}' > tmp/state/queues/runner.limits.json",
-      "jq '.stop = \"now\"' tmp/state/queues/runner.limits.json > x && mv x tmp/state/queues/runner.limits.json",
-      "sed -i 's/90/80/' tmp/state/queues/runner.limits.json",
-      "cat new.json | tee tmp/state/queues/runner.limits.json",
-      "rm tmp/state/queues/runner.limits.json",
-      "node scripts/set.mjs tmp/state/queues/runner.limits.json",
+      `echo '{"stop": "now"}' > ${file}`,
+      `jq '.stop = "now"' ${file} > x && mv x ${file}`,
+      `jq '.phasePrice = 2' ${file} > x && mv x ${file}`,
+      `sed -i 's/90/80/' ${file}`,
+      `cat new.json | tee ${file}`,
+      `rm ${file}`,
+      `node scripts/set.mjs ${file}`,
     ]) {
       assert.ok(denial({ tool_input: { command } }), command);
     }
     for (const command of [
-      "cat tmp/state/queues/runner.limits.json",
-      "jq . tmp/state/queues/runner.limits.json 2>&1",
-      "ls tmp/state/queues/*.limits.json 2>/dev/null",
+      `cat ${file}`,
+      `jq . ${file} 2>&1`,
+      "ls tmp/state/queues/*.settings.json 2>/dev/null",
+      "jq '.x = 1' .claude/settings.json > x",
       "grep -n limits scripts/run-queue.ts",
       "npm test -- scripts/run-queue.test.ts",
     ]) {
       assert.equal(denial({ tool_input: { command } }), null, command);
     }
-    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/tmp/state/queues/runner.limits.json" } }), LIMITS_REASON);
-    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/run-queue-limits.ts" } }), null);
+    assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), SETTINGS_REASON);
+    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/run-queue-settings.ts" } }), null);
     assert.equal(denial({ tool_input: { command: "npm run run-queue -- --stop after-phase" } }), REASON);
   });
 });

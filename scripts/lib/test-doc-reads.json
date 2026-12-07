@@ -34,10 +34,12 @@
     "reads": []
   },
   "scripts/backlog-data.test.ts": {
-    "hash": "9b9ebd6a69ea",
+    "hash": "47170740dd2b",
     "reads": [
-      "docs/backlog/queue.json",
-      "docs/backlog/stories"
+      "docs/backlog/epics/ready",
+      "docs/backlog/epics/ready/",
+      "docs/backlog/stories",
+      "docs/backlog/stories/"
     ]
   },
   "scripts/backlog.test.ts": {

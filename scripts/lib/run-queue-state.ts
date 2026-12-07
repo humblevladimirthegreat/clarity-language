@@ -43,7 +43,7 @@ export function runState(run: StoryRun): StoryState {
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
 export type Carryover = { id: string; part: string };
 
-/** The planner and checker `queue.json` gets when it names neither: Opus plans, Fable merges and writes the retro. */
+/** The planner and checker when the settings file names neither (`run-queue-settings.ts`): Opus plans, Fable merges, audits and writes the retro. */
 export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "fable", effort: "high" };
 

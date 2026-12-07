@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { BACKLOG_QUEUE_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -39,11 +39,10 @@ describe("plan-paths", () => {
     assert.equal(epicFile(r, "g"), null);
   });
 
-  it("names story, story state and backlog queue files", () => {
+  it("names story and story state files", () => {
     assert.equal(storyFile("/r", "s"), join("/r", STORIES_DIR, "s.md"));
     assert.equal(storyStateFile("/r", "s"), join("/r", STORIES_DIR, "s.state.json"));
     assert.equal(STORIES_DIR, "docs/backlog/stories");
-    assert.equal(BACKLOG_QUEUE_FILE, "docs/backlog/queue.json");
   });
 
   it("names run state", () => {

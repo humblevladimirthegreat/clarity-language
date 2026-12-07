@@ -61,11 +61,11 @@ Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` 
 > - Fix nothing yourself: write the stories and change only the files the unit lists. Probe in `tmp/scratch/` and delete nothing you did not make.
 > - Every story names the items it takes, quoted, and the commands that prove it done. An item already fixed, already in a story, or turned down goes, with no story.
 > - Write stories only with `npm run backlog -- new`, and never set a priority.
-> - Never edit `AGENTS.md`, anything under `.claude/`, `queue.json`, `data/` or `docs/grammar/`. Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
+> - Never edit `AGENTS.md`, anything under `.claude/`, `data/` or `docs/grammar/`. Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
 > - Read slices: `npm run -s outline -- FILE`, then the ranges you need. Grep with `-l` or `-c` first.
 > - At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, leave the tree green and report: done, **left:** (as steps), **read:** (the file ranges you read and what you found there), files touched.
 >
-> *Reserved:* `AGENTS.md`, `.claude/`, `docs/backlog/queue.json`, `docs/backlog/epics/`, `data/`, `docs/grammar/`, `src/`, `scripts/`, `package.json`.
+> *Reserved:* `AGENTS.md`, `.claude/`, `docs/backlog/epics/`, `data/`, `docs/grammar/`, `src/`, `scripts/`, `package.json`.
 >
 > *Report* (about 100 words): done: one line | stories: count, with ids and kinds | items dropped, kept for later, made ideas: counts | files: count | check: the line | anything that needs the user (an `other` or always-review story worth a word) | **left:** | **read:** | inefficient:
 

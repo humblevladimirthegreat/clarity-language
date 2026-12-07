@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, next, readStory, readStoryState, validateQueueSettings, writeStory, writeStoryState, type QueueSettings, type Story, type StoryState } from "./lib/backlog.ts";
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { loadBacklog, next, readStory, readStoryState, writeStory, writeStoryState, type Story, type StoryState } from "./lib/backlog.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import type { PlanCheck } from "./lib/plan-check.ts";
 import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading, type SubagentSpan } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
@@ -26,7 +26,7 @@ import {
   writeCarryover,
 } from "./lib/run-queue-state.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
-import { formatLimits, launchLimits, limitsLine, parseLimits, stopLimits, type RunLimits } from "./lib/run-queue-limits.ts";
+import { formatSettings, NO_STANDING, parseSettings, type QueueSettings, type RunLimits, type StandingKeys } from "./lib/run-queue-settings.ts";
 import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, RELOAD_EXIT, statusLines, type Deps } from "./run-queue.ts";
 
 function planWith(phases: number, prefix = "P"): string {
@@ -35,7 +35,7 @@ function planWith(phases: number, prefix = "P"): string {
   return `# Plan\n\n**Status:** READY\n\n## Implementation plan\n\n### Phases\n\n${bullets.join("\n")}\n\n### Units\n\n${units.join("\n\n")}\n`;
 }
 
-/** `queue.json`: the runner's settings. */
+/** The standing settings a test world's settings file holds. */
 function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
     planner: { model: "opus", effort: "high" },
@@ -50,11 +50,9 @@ function storyOf(id: string, front: Partial<Story> = {}): Story {
   return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n`, ...front };
 }
 
-/** A temp checkout holding `queue.json` and the given stories. */
-function backlogRoot(settings: QueueSettings, stories: Story[]): string {
+/** A temp checkout holding the given stories. */
+function backlogRoot(stories: Story[]): string {
   const root = mkdtempSync(join(tmpdir(), "run-queue-"));
-  mkdirSync(join(root, dirname(BACKLOG_QUEUE_FILE)), { recursive: true });
-  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify(settings, null, 2));
   for (const s of stories) writeStory(root, s);
   return root;
 }
@@ -66,18 +64,6 @@ function writeEpic(root: string, name: string, priority: number | null, dir = EP
 }
 
 describe("run-queue state", () => {
-  it("gives a queue.json with no planner or checker Opus to plan and Fable to check, and drops a trial setting", () => {
-    const bare: Partial<QueueSettings> = settingsOf();
-    delete bare.planner;
-    delete bare.checker;
-    const s = validateQueueSettings(bare);
-    assert.deepEqual([s.planner, s.checker], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }]);
-    const old = { ...settingsOf(), trial: { status: "pending", models: ["opus", "fable"], every: true } } as Partial<QueueSettings>;
-    assert.equal("trial" in validateQueueSettings(old), false);
-    assert.throws(() => validateQueueSettings(settingsOf({ checker: { model: "fable" } as QueueSettings["checker"] })), /`checker` needs/);
-    assert.throws(() => validateQueueSettings({ ...settingsOf(), ceiling: 90 }), /`ceiling` is not read/);
-  });
-
   it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
     assert.equal(remainingLine([{ phases: ["P1", "P2", "P3"], phase: "P2" }, {}], "b", 1), "left: 1 phase(s) of b; 2 stories after it (1 planned with 2 phase(s), 1 not planned yet)");
     assert.equal(remainingLine([{}], "b", 0, "; x"), "left: 0 phase(s) of b; 1 story after it (1 not planned yet); x");
@@ -155,14 +141,11 @@ describe("run-queue state", () => {
   });
 
   it("writes a carryover story after its parent, in the parent's epic and priority, with a fresh id", () => {
-    const settings = settingsOf();
     const parent = storyOf("a", { epic: "e.md", priority: 2 });
-    const root = backlogRoot(settings, [parent, storyOf("b")]);
-    const queue = readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8");
+    const root = backlogRoot([parent, storyOf("b")]);
     const { story, files } = writeCarryover(root, parent, { id: "b", part: "the rest" });
-    assert.equal(readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8"), queue);
     assert.equal(story.id, "b-2");
-    assert.deepEqual(files, [`${STORIES_DIR}/b-2.md`], "a carryover touches no standing request: queue.json stays out");
+    assert.deepEqual(files, [`${STORIES_DIR}/b-2.md`], "a carryover writes its story file alone");
     const written = readStory(root, "b-2");
     assert.deepEqual(
       [written.status, written.epic, written.priority, written.after, written.from, written.body],
@@ -172,58 +155,10 @@ describe("run-queue state", () => {
 
   it("gives a lone parent's carryover no epic, and its Design authority line", () => {
     const parent = storyOf("solo", { epic: null, priority: 1.5, body: "Fix the brief's cite messages.\n\n**Design authority:** `brief.ts`\n" });
-    const root = backlogRoot(settingsOf(), [parent]);
+    const root = backlogRoot([parent]);
     const { story } = writeCarryover(root, parent, { id: "solo-rest", part: "the second half" });
     assert.deepEqual([story.epic, story.priority], [null, 1.5]);
     assert.equal(readStory(root, "solo-rest").body, "the second half\n\n**Design authority:** `brief.ts`\n");
-  });
-});
-
-describe("run-queue limits file", () => {
-  it("reads every limit, a missing key as null, and names what is wrong with a bad file", () => {
-    assert.deepEqual(parseLimits('{"ceiling": 90, "plans": 3, "stop": true, "reload": true}'), { ceiling: 90, plans: 3, stop: true, reload: true, skipRetro: false });
-    assert.deepEqual(parseLimits('{"plans": 1}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false });
-    assert.deepEqual(parseLimits('{"plans": 1, "stop": null}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false }, "an older file's null stop");
-    assert.match(parseLimits('{"plans": 1, "reload": "yes"}') as string, /reload must be true or false/);
-    assert.match(parseLimits("{") as string, /^not JSON/);
-    assert.deepEqual(parseLimits('{"plans": 1, "later": true}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false }, "an unknown key is ignored");
-    assert.match(parseLimits('{"ceiling": 0}') as string, /ceiling must be/);
-    assert.match(parseLimits('{"plans": 1.5}') as string, /plans must be/);
-    assert.deepEqual(parseLimits('{"plans": 0}'), { ceiling: null, plans: 0, stop: false, reload: false, skipRetro: false }, "0: no plan left in this run");
-    assert.match(parseLimits('{"plans": -1}') as string, /plans must be/);
-    assert.match(parseLimits('{"ceiling": 90, "stop": "after-phase"}') as string, /stop must be true or false .*set plans to 0 or 1/);
-    assert.match(parseLimits('{"ceiling": null, "plans": null}') as string, /needs a limit/);
-    const all: RunLimits = { ceiling: 90, plans: null, stop: false, reload: true, skipRetro: false };
-    assert.deepEqual(parseLimits(formatLimits(all)), all);
-  });
-
-  it("a launch's flags replace the file, no flags keep it, and either clears the stop and the reload", () => {
-    const file: RunLimits = { ceiling: 90, plans: 3, stop: true, reload: true, skipRetro: false };
-    assert.deepEqual(launchLimits(file, { plans: 1 }), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: false });
-    assert.deepEqual(launchLimits(file, {}), { ceiling: 90, plans: 3, stop: false, reload: false, skipRetro: false });
-    assert.deepEqual(launchLimits(file, {}, true), { ceiling: 90, plans: 3, stop: true, reload: false, skipRetro: false }, "a reload keeps the stop");
-    assert.equal(launchLimits(null, {}), null);
-    const skipping: RunLimits = { ceiling: 90, plans: 3, stop: false, reload: false, skipRetro: true };
-    assert.equal(launchLimits(skipping, {})!.skipRetro, false, "a fresh start clears skipRetro");
-    assert.equal(launchLimits(skipping, { plans: 1 }, false, true)!.skipRetro, true, "--resume keeps it, flags or not");
-    assert.equal(launchLimits(skipping, {}, true)!.skipRetro, true, "a reload keeps it");
-    assert.equal(launchLimits({ ...skipping, skipRetro: false }, { skipRetro: true })!.skipRetro, true, "--skip-retro sets it");
-    assert.equal(launchLimits(null, { plans: 1, skipRetro: true })!.skipRetro, true);
-    assert.deepEqual(parseLimits('{"plans": 1, "skipRetro": true}'), { ceiling: null, plans: 1, stop: false, reload: false, skipRetro: true });
-    assert.match(parseLimits('{"plans": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
-    assert.equal(limitsLine({ ...skipping, plans: null }), "ceiling 90%, plans no cap, retro skipped");
-    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: true, reload: false, skipRetro: false }, 70), "ceiling 70% (default), plans 2 left, stop asked");
-    assert.equal(limitsLine({ ceiling: null, plans: 2, stop: false, reload: false, skipRetro: false }), "ceiling default (use at launch + 20, at most 98%), plans 2 left");
-    assert.equal(limitsLine({ ceiling: 90, plans: null, stop: false, reload: true, skipRetro: false }), "ceiling 90%, plans no cap, reload asked");
-  });
-
-  it("--stop now sets the stop; after-phase and after-plan lower plans to 0 or 1, never raise it", () => {
-    const file: RunLimits = { ceiling: 90, plans: null, stop: false, reload: false, skipRetro: false };
-    assert.deepEqual(stopLimits(file, "now"), { ...file, stop: true });
-    assert.deepEqual(stopLimits(file, "after-phase"), { ...file, plans: 0 });
-    assert.deepEqual(stopLimits(file, "after-plan"), { ...file, plans: 1 });
-    assert.deepEqual(stopLimits({ ...file, plans: 3 }, "after-plan"), { ...file, plans: 1 });
-    assert.deepEqual(stopLimits({ ...file, plans: 0 }, "after-plan"), { ...file, plans: 0 });
   });
 });
 
@@ -242,6 +177,18 @@ describe("run-queue arguments", () => {
     assert.throws(() => parseArgs(["--plans", "0"]), /--plans needs a whole number/);
     assert.throws(() => parseArgs(["--plans", "1.5"]), /--plans needs a whole number/);
     assert.throws(() => parseArgs(["--fast"]), /unknown option/);
+  });
+
+  it("takes the standing settings' flags", () => {
+    assert.deepEqual(parseArgs(["--phase-price", "2", "--planner", "fable/high", "--checker", "opus/medium"]), {
+      mode: "run",
+      resume: false,
+      phasePrice: 2,
+      planner: { model: "fable", effort: "high" },
+      checker: { model: "opus", effort: "medium" },
+    });
+    assert.throws(() => parseArgs(["--phase-price", "0"]), /--phase-price needs a positive number/);
+    assert.throws(() => parseArgs(["--planner", "fable"]), /--planner needs MODEL\/EFFORT/);
   });
 });
 
@@ -263,9 +210,9 @@ type World = {
   retroExit: number;
   /** Answers a git call before the default success, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => Git | null) | null;
-  /** The limits file's text; null when there is none. */
+  /** The settings file's text; null when there is none. */
   limits: string | null;
-  /** Called after each phase with the count run so far, as the user editing the limits file mid-run. */
+  /** Called after each phase with the count run so far, as the user editing the settings file mid-run. */
   afterPhase: ((count: number) => void) | null;
   /** The counts the run reported after each merge. */
   merges: number[];
@@ -278,26 +225,21 @@ type World = {
   story(id: string): Story & StoryState;
   /** Every story, by id, as `story` reads it. */
   stories(): (Story & StoryState)[];
-  /** `queue.json` as it stands. */
-  settings(): QueueSettings;
 };
 
-/** A limits file's text, unset limits as null. */
-function limitsOf(limits: Partial<RunLimits>): string {
-  return formatLimits({ ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...limits });
+/** A settings file's text: the world's standing settings (`settingsOf(standing)`), and the limits given, unset limits as null. */
+function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): string {
+  return formatSettings({ ...settingsOf(), ...standing, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false, ...limits });
 }
 
-type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<QueueSettings> };
+type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<StandingKeys> };
 
 /**
  * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
  * i + 1); worktrees under it, agents that write plans, phases that write reports.
  */
 function world(ids: string[], opts: WorldOptions = {}): World {
-  const root = backlogRoot(
-    settingsOf(opts.settings),
-    ids.map((id) => storyOf(id)),
-  );
+  const root = backlogRoot(ids.map((id) => storyOf(id)));
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
   const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
   const w: World = {
@@ -313,7 +255,7 @@ function world(ids: string[], opts: WorldOptions = {}): World {
     pauses: [],
     retroExit: 0,
     gitHook: null,
-    limits: limitsOf({ ceiling: 98 }),
+    limits: limitsOf({ ceiling: 98 }, opts.settings),
     afterPhase: null,
     merges: [],
     checkHook: null,
@@ -321,7 +263,6 @@ function world(ids: string[], opts: WorldOptions = {}): World {
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
-    settings: () => JSON.parse(readFileSync(join(root, BACKLOG_QUEUE_FILE), "utf8")) as QueueSettings,
     deps: undefined as unknown as Deps,
   };
   let stop = false;
@@ -537,7 +478,7 @@ describe("run-queue loop", () => {
     );
     const rest = w.story("alpha-rest");
     assert.deepEqual([rest.epic, rest.priority, rest.after, rest.from, rest.body], ["alpha-epic.md", 1, ["alpha"], "alpha", "the rest\n"]);
-    // The carryover story's file rides in its parent's `planned` commit, and queue.json stays out of it.
+    // The carryover story's file rides in its parent's `planned` commit.
     const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest [skip-cd]")!;
     assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`]);
     const restPrompt = w.agents.find((a) => a.role === "planner" && a.id === "alpha-rest")!.prompt;
@@ -631,7 +572,32 @@ describe("run-queue loop", () => {
     assert.match(w.story("alpha").stop!.reason, /^phase P1 runs 2 units at once, over this machine's unit cap of 1 .*; run it where MAX_WORKERS is at least 2/);
   });
 
-  it("the limits file's ceiling is the run's ceiling", async () => {
+  it("with no standing keys in the settings file the defaults apply, and no settings file in the backlog is needed", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.limits = limitsOf({ ceiling: 98 }, NO_STANDING);
+    assert.deepEqual(readdirSync(join(w.root, "docs", "backlog")).filter((f) => f.endsWith(".json")), [], "the backlog holds no settings");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
+    const by = (role: string) => w.agents.find((a) => a.role === role)!;
+    assert.deepEqual([by("planner").model, by("planner").effort], ["opus", "high"]);
+    assert.deepEqual([by("retro").model, by("retro").effort], ["fable", "high"]);
+    assert.match(by("planner").prompt, /each forecast at 1 points/);
+  });
+
+  it("a standing setting edited mid-run takes effect at its next use", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.afterPhase = (n) => {
+      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { checker: { model: "opus", effort: "max" } });
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const retro = w.agents.find((a) => a.role === "retro")!;
+    assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
+    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1"), w.lines.join("\n"));
+  });
+
+  it("the settings file's ceiling is the run's ceiling", async () => {
     const w = world(["alpha"]);
     w.usage = [49.5];
     w.limits = limitsOf({ ceiling: 50 });
@@ -639,7 +605,7 @@ describe("run-queue loop", () => {
     assert.match(w.story("alpha").stop!.reason, /ceiling 50%/);
   });
 
-  it("the limits file's plans stops after that many merges without recording a stop", async () => {
+  it("the settings file's plans stops after that many merges without recording a stop", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.limits = limitsOf({ plans: 1 });
@@ -649,7 +615,7 @@ describe("run-queue loop", () => {
     assert.equal(beta!.status, "todo");
     assert.equal(beta!.stop, undefined);
     assert.deepEqual(w.merges, [1]);
-    assert.equal((parseLimits(w.limits!) as RunLimits).plans, 0, "the merge is counted off the file");
+    assert.equal((parseSettings(w.limits!) as RunLimits).plans, 0, "the merge is counted off the file");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "with no plan left the run ends at once");
     assert.equal(w.story("beta").status, "todo");
     w.limits = limitsOf({ plans: 1 });
@@ -767,7 +733,7 @@ describe("run-queue loop", () => {
       ["done", "done", "todo"],
     );
     assert.deepEqual(w.merges, [2, 3], "the merged count still runs on from before the reload");
-    assert.deepEqual(parseLimits(w.limits!), { ceiling: 90, plans: 0, stop: false, reload: false, skipRetro: false });
+    assert.deepEqual(parseSettings(w.limits!), { ...settingsOf(), ceiling: 90, plans: 0, stop: false, reload: false, skipRetro: false }, "the standing settings stand too");
     assert.ok(lines.includes("run-queue: plans limit: 1 more plan(s) may merge in this run"));
     assert.ok(lines.includes("run-queue: 3 plan(s) merged, no plan left in the plans limit; gamma is next"));
   });
@@ -901,7 +867,7 @@ describe("run-queue loop", () => {
     assert.match(w.story("alpha").stop!.reason, /ceiling 98%/);
   });
 
-  it("the default ceiling fixed at launch binds while the limits file sets none", async () => {
+  it("the default ceiling fixed at launch binds while the settings file sets none", async () => {
     const w = world(["alpha"]);
     w.usage = [45];
     w.limits = limitsOf({ plans: 1 });
@@ -941,12 +907,12 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
-  it("stop in the limits file stops before the next step, even one that is not a phase", async () => {
+  it("stop in the settings file stops before the next step, even one that is not a phase", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => n === 2 && (w.limits = limitsOf({ ceiling: 98, stop: true }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, /stop in the limits file\), before the retro/);
+    assert.match(w.story("alpha").stop!.reason, /stop in the settings file\), before the retro/);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
   });
 
@@ -961,7 +927,7 @@ describe("run-queue loop", () => {
     assert.equal(beta!.stop, undefined);
   });
 
-  it("plans raised mid-run takes another plan; a bad limits file is logged and the last good limits stand", async () => {
+  it("plans raised mid-run takes another plan; a bad settings file is logged and the last good limits stand", async () => {
     const w = world(["alpha", "beta", "gamma"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
@@ -978,7 +944,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), plans 2 left"));
     // alpha's merge wrote plans 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the limits file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), plans 1 left$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), plans 1 left; planner opus\/high, checker opus\/high, phase price 1$/.test(l)));
     assert.equal(w.limits, "{ plans: 3 ");
   });
 
@@ -1134,7 +1100,7 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   w.refill = next(loadBacklog(w.root)).refill!.id;
   w.lines = [];
   w.auditorExit = 0;
-  w.limits = limitsOf({ ceiling: 98, plans: 1 });
+  w.limits = limitsOf({ ceiling: 98, plans: 1 }, opts.settings);
   w.usage = [10];
   w.deps.log = (line) => w.lines.push(line);
   const { makeWorktree, phase, agent } = w.deps;
@@ -1274,14 +1240,14 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(failed.detached, []);
   });
 
-  it("skips the retro and the optimize while the limits file's skipRetro is set, and still merges", async () => {
+  it("skips the retro and the optimize while the settings file's skipRetro is set, and still merges", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.limits = limitsOf({ ceiling: 98, skipRetro: true });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, []);
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the limits file)"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the settings file)"));
     assert.equal(w.story("alpha").status, "done");
   });
 
@@ -1309,7 +1275,7 @@ describe("run-queue and the optimize launcher", () => {
     addLone(w, "later", null);
     const lines = statusLines(loadBacklog(w.root), ledger);
     assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): not ready yet"]);
-    assert.equal(lines.indexOf("planner opus/high"), lines.indexOf("opportunities:") - 1);
+    assert.ok(!lines.some((l) => /^planner\b/.test(l)), "the settings are main's to print, after these lines");
     assert.match(lines.at(-1)!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
     assert.deepEqual(statusLines(loadBacklog(w.root), join(dir, "missing.md")).at(-1), "opportunities: none");
   });

@@ -1,6 +1,6 @@
 # Backlog (editors)
 
-How to write and keep the **product backlog**, the one queue of work the runner takes stories from: the story files, `queue.json`, the priorities that rank epics and stories and who may set them, how `npm run backlog -- next` picks the next story, the standing epics that write their own stories, and the refinement sitting that keeps it all current. Read this page before you write or edit a story, change a priority, write a standing epic, or sit down with the user to refine the backlog. Running the stories is [queues.md](queues.md)'s; turning an idea into an epic is [planning.md](planning.md)'s.
+How to write and keep the **product backlog**, the one queue of work the runner takes stories from: the story files, the priorities that rank epics and stories and who may set them, how `npm run backlog -- next` picks the next story, the standing epics that write their own stories, and the refinement sitting that keeps it all current. Read this page before you write or edit a story, change a priority, write a standing epic, or sit down with the user to refine the backlog. Running the stories is [queues.md](queues.md)'s; turning an idea into an epic is [planning.md](planning.md)'s.
 
 ## Stories
 <a id="stories"></a>
@@ -55,22 +55,16 @@ When the planner's budget holds less than the story's part, it plans what fits a
 
 What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent`, the session ids, and a `stop` with its reason. It stays in git after the merge, so refinement can set `size` beside what the story spent.
 
-The script commits a story's file and its state file alone, one story per commit. Every other story, every epic and `queue.json` stay yours to edit while the runner runs.
+The script commits a story's file and its state file alone, one story per commit. Every other story and every epic stay yours to edit while the runner runs.
 
 ## The queue
 <a id="the-queue"></a>
 
-There is one queue, the product backlog, and no queue name on any command. Its file, `docs/backlog/queue.json`, holds only the runner's settings ([queue settings](queues.md#queue-settings)):
+The product backlog is the one queue, and no command takes a queue name. The runner's settings are in its [settings file](queues.md#the-settings-file), outside git.
 
-```json
-{
-  "phasePrice": 1
-}
-```
+What runs is never set there: a story runs once it is ready, and its priority is the user's word that it is to be built ([who sets a priority](#who-sets-a-priority)).
 
-What runs is never set here: a story runs once it is ready, and its priority is the user's word that it is to be built ([who sets a priority](#who-sets-a-priority)). The ceiling is never set here either: it belongs to each run, in the runner's [limits file](queues.md#the-limits-file).
-
-The repo has no `queue.json` and no stories until the first refinement writes them; with neither, the backlog reads as empty.
+The repo has no stories until the first refinement writes them; with none, the backlog reads as empty.
 
 ## The top level
 <a id="the-top-level"></a>
@@ -220,7 +214,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 
-`npm test` checks every story and the queue: each frontmatter block parses, ids are unique and match their file names, every link names a story, no `after` links form a cycle, every story not `done` names an epic that exists or none, and `queue.json` parses. A missing priority is not a check, since it only keeps a story from being ready.
+`npm test` checks every story: each frontmatter block parses, ids are unique and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. A missing priority is not a check, since it only keeps a story from being ready.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
@@ -241,4 +235,4 @@ A story is **done** when its plan's run has merged into `main` with `--no-ff` af
 - **agent-set priorities**: each story not `done` whose priority was last set by an AI commit (one whose message ends `[skip-cd]`) other than the runner's carryover or refill commit or an `audit` commit ([who sets a priority](#who-sets-a-priority));
 - the [optimization ledger](../optimization-ledger.md)'s open opportunities.
 
-A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links, priority or size into the story; a story turned down into its epic's `## Turned down`, with `turn-down`; a settings change into `queue.json`; an epic's priority, design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.
+A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links, priority or size into the story; a story turned down into its epic's `## Turned down`, with `turn-down`; a runner settings change into a command for the user to run (a launch flag, [the settings file](queues.md#the-settings-file)); an epic's priority, design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.

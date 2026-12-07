@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseArgs, run } from "./backlog.ts";
 import { readStory, type Story, writeStory, writeStoryState } from "./lib/backlog.ts";
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./lib/plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 
 let root = "";
@@ -24,7 +24,7 @@ function story(id: string, spec: StorySpec = {}): Story {
 
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
-/** A checkout with epics `e.md` (p1) and `f.md` (p2) in ready/, `r.md` in refining/, the stories, and a `queue.json` of the runner's settings. */
+/** A checkout with epics `e.md` (p1) and `f.md` (p2) in ready/, `r.md` in refining/, and the stories. */
 function checkout(stories: Story[]): string {
   root = mkdtempSync(join(tmpdir(), "backlog-cli-"));
   const epics: [string, string][] = [
@@ -37,8 +37,6 @@ function checkout(stories: Story[]): string {
     writeFileSync(join(root, rel), `# ${rel}\n\n${header}\n## Problem\n`);
   }
   for (const s of stories) writeStory(root, s);
-  mkdirSync(join(root, BACKLOG_QUEUE_FILE, ".."), { recursive: true });
-  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify({ phasePrice: 1 }));
   return root;
 }
 

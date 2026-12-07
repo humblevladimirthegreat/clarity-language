@@ -34,7 +34,7 @@ An `auto` story passes when all of these hold:
 
 Commit each story alone, as soon as you decide it: `git add <path>` and `git commit -m "audit <id>: passed, priority <n> [skip-cd]" -- <path>` or `git commit -m "audit <id>: moved to review, <why in a few words> [skip-cd]" -- <path>`, with the attribution line. The runner tells a priority set here from one set elsewhere by the `audit <id>:` start, so keep it exactly.
 
-Edit nothing else: no epic, no `queue.json`, no ledger, no code.
+Edit nothing else: no epic, no ledger, no code.
 
 ## Result
 

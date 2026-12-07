@@ -84,11 +84,11 @@ Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` 
 > - Scouts change no file but their own `docs/plans/run-state/{story}/<unit>.md`: no code, no data, no page. Probe in `tmp/scratch/` and delete nothing you did not make.
 > - Every candidate carries evidence (a measurement or count, with file and line) and the commands that prove output unchanged. No evidence, no candidate.
 > - The synthesizer writes stories only with `npm run backlog -- new`, never sets a priority, and changes the ledger only with `npm run -s optimization-ledger -- --set`.
-> - Never edit `AGENTS.md`, anything under `.claude/`, `queue.json`, `data/` or `docs/grammar/`. Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
+> - Never edit `AGENTS.md`, anything under `.claude/`, `data/` or `docs/grammar/`. Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
 > - Read slices: `npm run -s outline -- FILE`, then the ranges you need. Grep with `-l` or `-c` first. Run each long command (`npm test`, `npm run verify`, `npm run engine-diff`) in its own Bash call, in the foreground.
 > - At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, leave the tree green and report: done, **left:** (as steps), **read:** (the file ranges you read and what you found there), files touched.
 >
-> *Reserved:* `AGENTS.md`, `.claude/`, `docs/backlog/queue.json`, `docs/backlog/epics/`, `data/`, `docs/grammar/`, `src/`, `scripts/`, `package.json`, and every file another unit of the phase may edit.
+> *Reserved:* `AGENTS.md`, `.claude/`, `docs/backlog/epics/`, `data/`, `docs/grammar/`, `src/`, `scripts/`, `package.json`, and every file another unit of the phase may edit.
 >
 > *Report* (about 100 words): done: one line | candidates or stories: count, with ids and kinds | files: count | check: the line, or none for a scout | anything that needs the user (an `other` or always-review candidate worth a word) | **left:** | **read:** | inefficient:
 

@@ -24,7 +24,7 @@ import {
   writeStory,
   writeStoryState,
 } from "./backlog.ts";
-import { BACKLOG_QUEUE_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -42,7 +42,7 @@ function epic(name: string, header: string): [string, string] {
   return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
 }
 
-/** A checkout with `files`, `stories`, and a `queue.json` of the runner's settings. */
+/** A checkout with `files` and `stories`. */
 function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "**Priority:** 1\n")]): Backlog {
   root = mkdtempSync(join(tmpdir(), "backlog-"));
   for (const [rel, text] of files) {
@@ -50,9 +50,6 @@ function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "*
     writeFileSync(join(root, rel), text);
   }
   for (const s of stories) writeStory(root, s);
-  const queue = { phasePrice: 1 };
-  mkdirSync(join(root, BACKLOG_QUEUE_FILE, ".."), { recursive: true });
-  writeFileSync(join(root, BACKLOG_QUEUE_FILE), JSON.stringify(queue));
   const backlog = loadBacklog(root);
   backlog.today = "2026-12-05";
   return backlog;
@@ -157,11 +154,10 @@ describe("backlog: story files", () => {
     assert.equal(landed(r.root, "d.md"), false);
   });
 
-  it("reads a missing stories folder and queue.json as an empty backlog", () => {
+  it("reads a missing stories folder as an empty backlog", () => {
     root = mkdtempSync(join(tmpdir(), "backlog-"));
     const b = loadBacklog(root);
     assert.deepEqual(b.stories, []);
-    assert.equal(b.settings, null);
     assert.deepEqual(validate(b), []);
     const n = next(b);
     assert.equal(n.story, null);
@@ -172,13 +168,10 @@ describe("backlog: story files", () => {
 describe("backlog: readiness", () => {
   afterEach(cleanup);
 
-  it("finds a story with a priority ready, with no request and with no queue.json", () => {
+  it("finds a story with a priority ready, with no request", () => {
     const b = checkout([story("a"), lone("l")]);
-    rmSync(join(b.root, BACKLOG_QUEUE_FILE));
-    const again = loadBacklog(b.root);
-    assert.equal(again.settings, null);
-    assert.equal(next(again).story?.id, "a");
-    assert.deepEqual(blocksOf(again, "l"), []);
+    assert.equal(next(b).story?.id, "a");
+    assert.deepEqual(blocksOf(b, "l"), []);
   });
 
   it("finds a story in a ready epic and a lone story ready", () => {
@@ -363,20 +356,10 @@ describe("backlog: validate", () => {
     assert.equal(messages.length, expect.length, messages.join("\n"));
   });
 
-  it("reports a duplicate id and a queue.json that does not parse", () => {
+  it("reports a duplicate id", () => {
     const b = checkout([story("ab")]);
     writeFileSync(storyFile(b.root, "AB"), storyText(story("AB")));
-    writeFileSync(join(b.root, BACKLOG_QUEUE_FILE), '{ "phasePrice": 0 }');
     const messages = validate(loadBacklog(b.root));
-    assert.ok(messages.includes("queue.json: `phasePrice` must be a positive number"), messages.join("\n"));
     assert.ok(messages.some((m) => /^story `ab`: the id is not unique \(`AB`\)$/.test(m)), messages.join("\n"));
-  });
-
-  it("reports a queue.json that still has standing requests", () => {
-    const b = checkout([story("a")]);
-    writeFileSync(join(b.root, BACKLOG_QUEUE_FILE), JSON.stringify({ standingRequests: [], phasePrice: 1 }));
-    const again = loadBacklog(b.root);
-    assert.equal(again.settings, null);
-    assert.deepEqual(validate(again), ["queue.json: `standingRequests` is not read: a story's priority is the user's word; remove the key"]);
   });
 });
