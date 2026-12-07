@@ -2000,8 +2000,16 @@
     "hash": "e8f44f53d063",
     "reads": []
   },
+  "src/mind-map/audit.test.ts": {
+    "hash": "3a4ab51a7115",
+    "reads": []
+  },
   "src/mind-map/build.test.ts": {
     "hash": "3912211a8fda",
+    "reads": []
+  },
+  "src/mind-map/cli.test.ts": {
+    "hash": "b0f01c5f42ca",
     "reads": []
   },
   "src/mind-map/links.test.ts": {
