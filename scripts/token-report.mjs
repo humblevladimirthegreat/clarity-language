@@ -12,9 +12,11 @@
 //                      their parent with a subtotal, so a conductor's line plus its workers is that
 //                      phase's cost. An older agent type reads as its new name (AGENT_RENAMES), so
 //                      `--agent worker` takes in the proposal-worker runs too
+//   --agent main       only the main transcripts (no subagent), so --calls ranks a session's own calls
+//                      and numbers them as --show main:<from>-<to> does (any case: Main, MAIN)
 //   --session <ids>    only those sessions (a comma-separated list of id prefixes, such as a full run's
 //                      phase sessions from tmp/state/full-runs.jsonl) and their subagents; with --agent,
-//                      their matching subagents
+//                      their matching subagents, or with --agent main their main transcripts only
 //   --calls            one line per tool call of the selected transcripts: number, kind, result tokens,
 //                      context at that call, cost, carry cost (weighted, and its share of that transcript),
 //                      label. Cost is the weighted cost of the API call that issued the tool call; when one
@@ -87,7 +89,7 @@ function parseArgs(argv) {
     }
     const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show" }[flag];
     if (!key || argv[i + 1] === undefined) {
-      console.error(`Unknown or incomplete argument: ${flag}\nUsage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH] [--agent ID_OR_TEXT] [--session ID[,ID…]] [--calls [--top N]] [--show AGENT|main:FROM-TO]`);
+      console.error(`Unknown or incomplete argument: ${flag}\nUsage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH] [--agent ID_OR_TEXT|main] [--session ID[,ID…]] [--calls [--top N]] [--show AGENT|main:FROM-TO]`);
       process.exit(2);
     }
     opts[key] = argv[++i];
@@ -406,9 +408,12 @@ function analyse(t) {
 // ---------- report ----------
 
 const inWindow = transcripts().map(analyse).filter((x) => x.n > 0);
+// --agent main picks the main transcripts, and no subagent.
+const mainOnly = opts.agent?.toLowerCase() === "main";
 const selected = (x) => {
   if (opts.session && !opts.session.split(",").some((p) => p && x.session.startsWith(p.trim()))) return false;
   if (!opts.agent) return !x.sub || !!opts.session;
+  if (mainOnly) return !x.sub;
   const want = opts.agent.toLowerCase();
   return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
 };
@@ -421,7 +426,7 @@ const withDescendants = (picked) => {
   }
   return inWindow.filter((x) => picked.includes(x) || (x.sub && ids.has(x.id)));
 };
-// --session alone keeps the session and its subagents; --agent keeps only subagents.
+// --session alone keeps the session and its subagents; --agent keeps only subagents, --agent main only mains.
 const all = opts.agent || opts.session ? withDescendants(inWindow.filter(selected)) : inWindow;
 const total = all.reduce((a, x) => a + x.cost, 0);
 if (!total) {
@@ -523,6 +528,7 @@ const printSub = (s, indent) => {
 };
 for (const s of subs.filter((x) => !x.parent || !subIds.has(x.parent)).sort((a, b) => (a.start < b.start ? -1 : 1))) printSub(s, 0);
 if (subs.length) console.log(`  median peak ~${k(median(subs.map((x) => x.ctxMax)))}, median cost ~${k(median(subs.map((x) => x.cost)))}`);
+else if (mainOnly) console.log("  none (--agent main selects main transcripts only)");
 
 // ---------- recurring shapes ----------
 

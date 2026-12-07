@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
 
-import { glossLabels, lintTerminology } from "./terminology-docs.js";
+import { glossLabels, lintTerminology, terminologyPages } from "./terminology-docs.js";
 
 const tables = loadDefaultTables();
 
@@ -66,5 +66,20 @@ describe("lintTerminology", () => {
     assert.match(out, /bare root `ezuyo`/);
     assert.match(out, /sakes\.md#nowhere is not an anchor/);
     assert.match(out, /link text "Feelings"/);
+  });
+});
+
+describe("terminologyPages", () => {
+  it("adds the sitting pages a scoped run did not load", () => {
+    const markdown = terminology([STAYING]);
+    const loaded = new Map([["terminology.md", markdown]]);
+    const names = new Map([["sakes.md", "Sakes"]]);
+    const scoped = lintTerminology(markdown, loaded, tables, new Set(["STAYING"]), names).map((f) => f.detail);
+    assert.match(scoped.join("\n"), /link to missing page sakes\.md/);
+    const read: string[] = [];
+    const pages = terminologyPages(loaded, ["terminology.md", "sakes.md"], (page) => (read.push(page), SAKES));
+    assert.deepEqual(read, ["sakes.md"]);
+    assert.deepEqual(lintTerminology(markdown, pages, tables, new Set(["STAYING"]), names), []);
+    assert.equal(loaded.size, 1);
   });
 });

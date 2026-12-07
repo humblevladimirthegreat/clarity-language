@@ -85,7 +85,7 @@ import {
   pageDependencies,
 } from "../src/lint/construction-order.js";
 import { duplicateIds } from "../src/lint/grammar-anchors.js";
-import { glossLabels, lintTerminology, TERMINOLOGY_PAGE } from "../src/lint/terminology-docs.js";
+import { glossLabels, lintTerminology, TERMINOLOGY_PAGE, terminologyPages } from "../src/lint/terminology-docs.js";
 import { lintRetieFormat } from "../src/lint/retie-format.js";
 import { staleMovedMarkers, withoutDrillWrongForms, wordOrderWarnings, type ParsedSentence } from "../src/lint/word-order.js";
 import {
@@ -575,13 +575,16 @@ function main(): void {
   let terminologyCount = 0;
   const terminology = pageMarkdown.get(TERMINOLOGY_PAGE);
   if (terminology !== undefined) {
+    // terminology.md links pages a scoped run did not load: read the rest from disk for this lint only.
+    const sitting = new Map(listMarkdown(grammarDir).filter(isSittingFile).map((file) => [basename(file), file]));
+    const allPages = terminologyPages(pageMarkdown, sitting.keys(), (page) => fillSelf(readFileSync(sitting.get(page)!, "utf8")));
     const names = new Map<string, string>();
-    for (const [page, md] of pageMarkdown) {
+    for (const [page, md] of allPages) {
       const h1 = /^# (.+)$/m.exec(md)?.[1];
       if (h1) names.set(page, h1.replace(/\s*\{#[^}]+\}\s*$/, "").trim());
     }
     for (const item of lessonPages()) names.set(item.page, item.title);
-    for (const finding of lintTerminology(terminology, pageMarkdown, tables, glossLabels(tables.overlays.values()), names)) {
+    for (const finding of lintTerminology(terminology, allPages, tables, glossLabels(tables.overlays.values()), names)) {
       terminologyCount += 1;
       console.error(`docs/grammar/${TERMINOLOGY_PAGE}:${lineNumberAt(terminology, finding.index)}  terminology  (${finding.detail})`);
     }
