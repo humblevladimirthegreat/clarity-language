@@ -14,6 +14,8 @@ Built in Node by [`src/game/build.ts`](../../src/game/build.ts), for the page's 
 
 The engine is a host of the interpreter's loop: [`src/game/host.ts`](../../src/game/host.ts) supplies its members, and every turn goes through `run`, which is awaited: `Engine.turn(input)` returns a promise, and the sandbox queues each turn behind the one before ([the host](interpreter.md#the-host), [the loop](interpreter.md#the-loop)). The game host's own `verdict` answers at once.
 
+A composed command (a command under *if*, or clause members joined by `xan` or `xen`) runs one handler call per step, and each step's handler writes its own lines as it runs, so the steps show in run order with the lines a plain command would give. The interpreter's replies follow, said by the character called: a refused step's *I didn't …* and a condition's *I can't say*. When the character's voice cannot spell a reply yet, the engine shows the line the interpreter spelled and checked. A command whose condition does not hold runs no step and says nothing, so the engine narrates that the character does nothing. The host's `accepts` lets a command's clause join through and leaves the join to the loop, which names a join it cannot run; a statement's clause join stays beyond the game. Tests: [`compose.test.ts`](../../src/game/compose.test.ts).
+
 ## Writing game content
 
 - **Name a row by its concrete sense** (`door`, `magnify`), never by its spelling. Code never spells a root ([closed roots](../../src/closed-roots.ts)).

@@ -7,7 +7,7 @@
 import type { LexWord } from "../parse/types.js";
 import { blankSites, type Bound, type Held, type Host, type Referent, type Refusal, type RoleLetter, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
-import { defaultVerdict } from "../interpret/run.js";
+import { defaultVerdict, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, traitsOf, type Ctx } from "./context.js";
 import { greetingDrafts, whichDrafts } from "./generate.js";
@@ -456,7 +456,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       const why = unreadable(term);
       if (why) out.push(why);
     }
-    if (claim.clauses) out.push("a clause join");
+    // A command's clause join is the evaluator's (`xan`, `xen`): the loop names a join it cannot run. Other joins are not read.
+    if (claim.clauses && forceOf(reading) !== "command") out.push("a clause join");
     const force = reading.frames.find((f) => f.family === "force")?.values.series;
     const verb = claim.verb;
     if ((!force || force === "a") && verb?.kind === "thing" && claim.roles.z?.kind === "speaker" && !handlerFor(c, verb.root)) {

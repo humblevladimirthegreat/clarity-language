@@ -15,6 +15,7 @@ import { WordParseError } from "../parse/word.js";
 import { readQuestion } from "../interpret/log.js";
 import { createSession, run } from "../interpret/run.js";
 import type { Session } from "../interpret/host.js";
+import type { Reply } from "../interpret/reply.js";
 import type { Reading } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, speak, type Ctx } from "./context.js";
 import { createGenerator, type Generator } from "./generate.js";
@@ -250,6 +251,19 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     return readings;
   }
 
+  /** A reply the game's voice cannot spell (its roots not yet learned): the interpreter's own spelled and checked line. */
+  function speakReply(ctx: Ctx, speaker: EntityId, reply: Reply): void {
+    if (!reply.ageben || !reply.gloss) return;
+    let result: ParseResult;
+    try {
+      result = parseWithTables(reply.ageben, tables, { constructions: true });
+    } catch {
+      return;
+    }
+    const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions: result.constructions ?? [], roots: lineRoots(result) };
+    ctx.lines.push({ kind: "speech", speaker, spoken, gate: gate(data.gate, engine.progress, spoken.constructions, spoken.roots) });
+  }
+
   /** Run a line through the interpreter loop with this turn's lines, and write what it did. */
   async function perform(ctx: Ctx, text: string): Promise<Outcome> {
     current = ctx;
@@ -264,8 +278,15 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
       return "beyond";
     }
     const answerer = ctx.world.addressee;
+    // Each step's handler wrote its own lines as it ran; the replies follow (a refused step's *I didn't …*, a condition's *I can't say*).
     for (const reply of turn.replies) {
-      if (reply.gloss && answerer) speak(ctx, answerer, [{ gloss: reply.gloss, english: reply.english, mentions: [] }]);
+      if (reply.gloss && answerer && !speak(ctx, answerer, [{ gloss: reply.gloss, english: reply.english, mentions: [] }])) speakReply(ctx, answerer, reply);
+    }
+    // A command that ran no step and said nothing had a condition that does not hold (evaluate.ts: a `no` verdict does nothing).
+    for (const done of turn.readings) {
+      if (done.force === "command" && done.outcome === "ok" && !done.steps?.length && !done.replies.length && answerer) {
+        narrate(ctx, `${capitalize(nameOf(ctx, answerer))} does nothing: the condition does not hold.`);
+      }
     }
     if (turn.outcome === "refused" && !ctx.lines.slice(before).some((line) => line.kind === "refusal" || line.kind === "speech")) {
       const reason = turn.readings.find((r) => r.outcome === "refused")?.refused ?? "";
