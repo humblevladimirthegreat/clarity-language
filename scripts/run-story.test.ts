@@ -12,7 +12,7 @@ import type { StoryRun } from "./lib/run-queue-state.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLogPath, type CloudRecord, readCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
-import { landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { landByHand, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { writeLock } from "./lib/runner-lock.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
@@ -394,6 +394,23 @@ describe("run-story watcher", () => {
     assert.deepEqual(w.worktrees, []);
     assert.ok(w.lines.some((l) => /run\/w says running, not merging/.test(l)));
     assert.ok(readCloudRecord(root, "w"));
+  });
+
+  it("--land refuses while the record names a live watcher, and lands once it names a dead one", async () => {
+    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const record = { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z" };
+    writeCloudRecord(root, "w", { ...record, watcher: process.pid });
+    const live = watchFakes({ tips: ["aaa"], branches });
+    assert.equal(await landByHand(root, "w", live.deps), 2);
+    assert.equal(live.merged.length, 0);
+    assert.deepEqual(live.worktrees, []);
+    assert.ok(live.lines.some((l) => new RegExp(`its watcher, pid ${process.pid}, is alive and lands it`).test(l)));
+    assert.equal(readCloudRecord(root, "w")?.stop, undefined);
+    writeCloudRecord(root, "w", { ...record, watcher: 2 ** 22 + 1 });
+    const dead = watchFakes({ tips: ["aaa"], branches });
+    assert.equal(await landByHand(root, "w", dead.deps), 0);
+    assert.equal(dead.merged.length, 1);
+    assert.equal(readCloudRecord(root, "w"), null);
   });
 
   it("rewrites the run branch so that no commit touches the story's files, in a real repo", () => {

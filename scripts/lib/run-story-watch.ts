@@ -12,6 +12,7 @@ import { STORIES_DIR } from "./plan-paths.ts";
 import type { Git } from "./run-queue-procs.ts";
 import type { StoryRun } from "./run-queue-state.ts";
 import { readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import { alive } from "./runner-lock.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
 export const WATCH_POLL_MS = 5 * 60 * 1000;
@@ -162,6 +163,19 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
   removeCloudRecord(root, id);
   deps.log(`watch: ${id} landed: merged into main, main pushed, cloud record removed`);
   return 0;
+}
+
+/**
+ * `--land`: `landStory`, refused (exit 2) while the cloud record names a live watcher other than this process, which
+ * lands the story itself, so two landings never race on the run worktree and the record.
+ */
+export async function landByHand(root: string, id: string, deps: WatchDeps): Promise<number> {
+  const watcher = readCloudRecord(root, id)?.watcher ?? null;
+  if (watcher !== null && watcher !== deps.pid && alive(watcher)) {
+    deps.log(`watch: ${id} not landed: its watcher, pid ${watcher}, is alive and lands it; stop the watcher first to land by hand`);
+    return 2;
+  }
+  return landStory(root, id, deps);
 }
 
 /** The branch's status, phase and stop, for the log and the record's `seen`. */

@@ -44,7 +44,7 @@ import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-record.ts";
-import { landStory, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { landByHand, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -153,7 +153,7 @@ async function main(): Promise<number> {
     case "watch":
       return watchStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
     case "land":
-      return landStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+      return landByHand(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
     case "in-cloud":
       return inCloud(args);
   }
