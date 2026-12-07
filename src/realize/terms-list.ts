@@ -7,7 +7,7 @@ import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
-import { plainWord, landmarkOf, type RolePos, roleTerm } from "./terms.js";
+import { plainWord, landmarkOf, type RolePos, roleTerm, besideHost, unit } from "./terms.js";
 import type { Ending } from "./words.js";
 
 /**
@@ -25,7 +25,8 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       if (detail.key === "lexReading:number" && !detail.values.built) {
         const { hosted, ...word } = detail;
         if (!hosted || detail.values.scale === undefined) return sharedNumberLeaf(detail);
-        return `[${sharedNumberLeaf(word)} | ${landmarkOf(hosted, tables, style)}]`;
+        // The `bl-` word on the side of its scale word that `reading.amountScale` names (`afterHost`).
+        return unit(besideHost("reading.amountScale", [sharedNumberLeaf(word)], [landmarkOf(hosted, tables, style)]));
       }
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;

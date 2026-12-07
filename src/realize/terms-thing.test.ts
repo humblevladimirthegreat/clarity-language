@@ -12,6 +12,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
+import { preferRows, withPreferRows } from "./rows.js";
 
 const tables = loadDefaultTables();
 
@@ -63,5 +64,12 @@ describe("realizer: a thing term entry", () => {
     for (const text of ["zazozon gewem bladozal.", "zerulal gohem blugalal.", "zalazun goval blugalal.", "zazozon gewem blalazun gul."]) {
       assert.equal(realized(text).out.join(" "), text, text);
     }
+  });
+
+  it("puts a plain `/ɡl/` word on the side `word.gl` names, and after the noun writes none (rows.ts)", () => {
+    const text = "zodozel glonumul dogozel vowurol.";
+    assert.equal(realized(text).out.join(" "), text);
+    const after = preferRows().map((row) => (row.id === "word.gl" ? { ...row, prefer: { ...row.prefer, preferSlot: "afterHost" as const } } : row));
+    assert.match(withPreferRows(after, () => realized(text).out.join(" ")), /term detail slot:gl/);
   });
 });
