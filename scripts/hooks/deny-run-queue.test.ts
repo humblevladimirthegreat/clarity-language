@@ -113,12 +113,13 @@ describe("deny-run-queue", () => {
     }
   });
 
-  it("denies a story's cloud launch, watch and land, and lets --status and a mention through", () => {
+  it("denies a story's cloud launch, watch, land and cancel, and lets --status and a mention through", () => {
     for (const command of [
       "npm run run-story -- foo --cloud",
       "npm run run-story -- foo --cloud --again",
       "npx --no-install tsx scripts/run-story.ts --watch foo",
       "npm run run-story -- foo --land",
+      "npm run run-story -- a --cancel",
     ]) {
       assert.equal(denial({ tool_input: { command } }), STORY_REASON, command);
     }
