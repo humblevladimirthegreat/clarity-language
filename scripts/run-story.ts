@@ -49,7 +49,7 @@ import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { cancel, launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-record.ts";
-import { landByHand, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { HELD_POLL_MS, landByHand, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -72,6 +72,9 @@ function watchDeps(root: string): WatchDeps {
     log: (line) => console.log(`${logStamp()} ${line}`),
     pid: process.pid,
     pollMs: WATCH_POLL_MS,
+    fire: (payload, routine) => fireRoutine(payload, routine),
+    routine: () => routineEnv(root),
+    heldPollMs: HELD_POLL_MS,
   };
 }
 

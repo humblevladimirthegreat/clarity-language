@@ -6,16 +6,23 @@
 // on the story as the branch holds it: its retro and optimize are recorded, so `merge` skips them, rebases, verifies,
 // merges under the merge lock and sets the story `done` on `main`. Then it pushes `main` and deletes the branch on
 // `origin`. A stop on the branch or a failed landing is written into the story's cloud record and exits 3. Neither
-// ever pulls or rebases `main`. Everything outside this file comes in through `WatchDeps`, so tests need no network.
-import { parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+// ever pulls or rebases `main`. The watcher of a held record (cloud-launch-hold.md#spec, point 2) first checks once a
+// minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
+// this file comes in through `WatchDeps`, so tests need no network.
+import { loadBacklog, parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import type { Git } from "./run-queue-procs.ts";
 import type { StoryRun } from "./run-queue-state.ts";
-import { readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import type { FireResult, Routine } from "./run-story-fire.ts";
+import { fireStory, launchBlock } from "./run-story-launch.ts";
+import { type CloudRecord, isHeld, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
 import { alive } from "./runner-lock.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
 export const WATCH_POLL_MS = 5 * 60 * 1000;
+
+/** How often the watcher of a held record checks, locally, whether the launch may fire: every minute. */
+export const HELD_POLL_MS = 60 * 1000;
 
 /** What the watcher and the landing do outside their own logic. */
 export type WatchDeps = {
@@ -33,6 +40,12 @@ export type WatchDeps = {
   /** The watcher's pid, written into the cloud record at start. */
   pid: number;
   pollMs: number;
+  /** The routine's fire, once, for a held record that may fire now (`fireStory`). */
+  fire(payload: string, routine: Routine): Promise<FireResult>;
+  /** The routine's id and token, or a message naming the missing key. */
+  routine(): Routine | string;
+  /** How often a held record is checked (`HELD_POLL_MS`). */
+  heldPollMs: number;
 };
 
 /** The repo-relative story file and state file of story `id` on its run branch. */
@@ -167,10 +180,16 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
 
 /**
  * `--land`: `landStory`, refused (exit 2) while the cloud record names a live watcher other than this process, which
- * lands the story itself, so two landings never race on the run worktree and the record.
+ * lands the story itself, so two landings never race on the run worktree and the record; and refused (exit 2, not fired
+ * yet) for a record that never fired, a held one.
  */
 export async function landByHand(root: string, id: string, deps: WatchDeps): Promise<number> {
-  const watcher = readCloudRecord(root, id)?.watcher ?? null;
+  const record = readCloudRecord(root, id);
+  if (record !== null && record.fired === null) {
+    deps.log(`watch: ${id} not landed: not fired yet${record.held ? `, held for ${record.held.by.join(", ")}` : ""}`);
+    return 2;
+  }
+  const watcher = record?.watcher ?? null;
   if (watcher !== null && watcher !== deps.pid && alive(watcher)) {
     deps.log(`watch: ${id} not landed: its watcher, pid ${watcher}, is alive and lands it; stop the watcher first to land by hand`);
     return 2;
@@ -184,13 +203,67 @@ function seenLine(id: string, b: Branch): string {
   return `watch: ${id} run/${id} at ${b.tip.slice(0, 12)}: status ${b.spec.status}, phase ${b.state.phase ?? "-"}${stop}`;
 }
 
+/** Whether the held record's `by` or `why` differ from the slot checks' answer now. */
+function heldChanged(held: NonNullable<CloudRecord["held"]>, now: { why: string; by: string[] }): boolean {
+  return held.why !== now.why || held.by.join("\n") !== now.by.join("\n");
+}
+
+/**
+ * The held part of the watcher (`cloud-launch-hold.md#spec`, point 2): every `heldPollMs`, while story `id`'s cloud
+ * record is held (the cloud record's `held`, not the state file's), checks locally, with no fetch, whether the launch
+ * may fire now (`launchBlock`, the story's own held record not counted as already in the cloud). Still held back by
+ * the slot checks, it rewrites `by` and `why` when they changed and logs the change. Refused for another reason, it
+ * writes the reason into the record's `stop`: exit 3. Clear, it fires once with the stored ceiling (`fireStory`, which
+ * fills the record and drops `held`); a failed fire is written into `stop`, never retried: exit 3. A record gone (a
+ * `--cancel`) ends it with 0. Returns the exit code, or null once the story fired and the branch watch goes on.
+ */
+async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise<number | null> {
+  deps.log(`watch: ${id} held; checking every ${Math.round(deps.heldPollMs / 1000)}s whether it may fire`);
+  for (;; await deps.pause(deps.heldPollMs)) {
+    const record = readCloudRecord(root, id);
+    if (!record) {
+      deps.log(`watch: ${id} has no cloud record any more (cancelled); the watcher ends`);
+      return 0;
+    }
+    const held = record.held;
+    if (held === undefined) return null;
+    if (!isHeld(record)) {
+      deps.log(`watch: ${id} held record STOPPED: ${record.stop}; npm run run-story -- ${id} --cloud --again launches it afresh`);
+      return 3;
+    }
+    const block = launchBlock(root, loadBacklog(root), id, { ownHeld: true });
+    if (block !== null && "hold" in block) {
+      if (heldChanged(held, block.hold)) {
+        writeCloudRecord(root, id, { ...record, held: { ...held, by: block.hold.by, why: block.hold.why } });
+        deps.log(`watch: ${id} still held, now for ${block.hold.by.join(", ")} (${block.hold.why})`);
+      }
+      continue;
+    }
+    if (block !== null) {
+      recordStop(root, id, block.refuse);
+      deps.log(`watch: ${id} held record STOPPED, not fired: ${block.refuse}`);
+      return 3;
+    }
+    const fired = await fireStory(root, id, held.ceiling, deps);
+    if (!fired.ok) {
+      const reason = `the fire failed: ${fired.why}`;
+      recordStop(root, id, reason);
+      deps.log(`watch: ${id} held record STOPPED: ${reason}; never retried`);
+      return 3;
+    }
+    deps.log(`watch: ${id} no longer held: fired, session ${fired.url}`);
+    return null;
+  }
+}
+
 /**
  * The watcher of story `id` (`run-story-in-cloud.md#4-land-automatically-the-watcher`): sets the cloud record's
- * `watcher` to its pid, then every `pollMs` runs `git ls-remote origin refs/heads/run/<id>`. With no branch yet it
- * waits. On a new tip it fetches the branch, writes what it read into the record's `seen` and logs it. A stop or a
- * park recorded after the session was fired (an older one is the lost session's, which `--again` resumes) is written
- * into the record and logged with the session URL: exit 3. `merging` with the retro recorded lands the story
- * (`landStory`). With no cloud record it exits 2, and once its record is gone (a landing by hand), 0.
+ * `watcher` to its pid. A held record it fires first (`fireWhenClear`, which may end the watcher). Then every `pollMs`
+ * it runs `git ls-remote origin refs/heads/run/<id>`. With no branch yet it waits. On a new tip it fetches the branch,
+ * writes what it read into the record's `seen` and logs it. A stop or a park recorded after the session was fired (an
+ * older one is the lost session's, which `--again` resumes) is written into the record and logged with the session
+ * URL: exit 3. `merging` with the retro recorded lands the story (`landStory`). With no cloud record it exits 2, and
+ * once its record is gone (a landing by hand), 0.
  */
 export async function watchStory(root: string, id: string, deps: WatchDeps): Promise<number> {
   const start = readCloudRecord(root, id);
@@ -199,7 +272,12 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
     return 2;
   }
   writeCloudRecord(root, id, { ...start, watcher: deps.pid });
-  deps.log(`watch: ${id} watching run/${id} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${start.url}`);
+  if (start.held !== undefined) {
+    const code = await fireWhenClear(root, id, deps);
+    if (code !== null) return code;
+  }
+  const url = readCloudRecord(root, id)?.url ?? start.url;
+  deps.log(`watch: ${id} watching run/${id} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${url}`);
   let last: string | null = null;
   let waiting = false;
   for (;; await deps.pause(deps.pollMs)) {

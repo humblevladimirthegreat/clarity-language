@@ -11,7 +11,7 @@ import { type Git, git as realGit } from "./lib/run-queue-procs.ts";
 import type { StoryRun } from "./lib/run-queue-state.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
-import { cloudLogPath, type CloudRecord, readCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
+import { cloudLogPath, type CloudRecord, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
 import { landByHand, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { writeLock } from "./lib/runner-lock.ts";
 
@@ -349,6 +349,7 @@ type FakeBranch = { tip: string; status: Story["status"]; state: StoryState };
 
 type WatchWorld = {
   deps: WatchDeps;
+  fires: string[];
   gitCalls: string[][];
   merged: StoryRun[];
   worktrees: string[];
@@ -358,9 +359,20 @@ type WatchWorld = {
 /**
  * Fakes for the watcher: `ls-remote` answers each poll with the next of `tips` (the last one again once they run out,
  * null for no branch), `show` reads `branches` by the tip fetched last, a push of `main` fails when `pushFails`,
- * `merge` runs `mergeFn`, and the `ends`-th pause ends the loop by throwing `end`.
+ * `merge` runs `mergeFn`, `main` is `ahead` commits past `origin/main`, the routine's fire answers with `fire` (else a
+ * new session), each pause first runs `onPause` with its count, and the `ends`-th pause ends the loop by throwing `end`.
  */
-function watchFakes(o: { tips: (string | null)[]; branches: Record<string, FakeBranch>; pushFails?: boolean; mergeFn?: (s: StoryRun) => Promise<void>; ends?: number }): WatchWorld {
+function watchFakes(o: {
+  tips: (string | null)[];
+  branches: Record<string, FakeBranch>;
+  pushFails?: boolean;
+  mergeFn?: (s: StoryRun) => Promise<void>;
+  ends?: number;
+  ahead?: number;
+  fire?: () => FireResult;
+  onPause?: (n: number) => void;
+}): WatchWorld {
+  const fires: string[] = [];
   const gitCalls: string[][] = [];
   const merged: StoryRun[] = [];
   const worktrees: string[] = [];
@@ -388,6 +400,7 @@ function watchFakes(o: { tips: (string | null)[]; branches: Record<string, FakeB
       if (args[1]!.endsWith(".state.json")) return { ok: true, out: JSON.stringify(b.state) };
       return { ok: true, out: storyText(lone("w", { status: b.status })) };
     }
+    if (cmd === "rev-list") return { ok: true, out: String(o.ahead ?? 0) };
     if (cmd === "push" && args[2] === "main" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)" };
     return { ok: true, out: "" };
   };
@@ -403,14 +416,22 @@ function watchFakes(o: { tips: (string | null)[]; branches: Record<string, FakeB
       if (o.mergeFn) await o.mergeFn(story);
     },
     pause: async () => {
-      if (++pauses >= (o.ends ?? 1)) throw new Error("end");
+      pauses++;
+      o.onPause?.(pauses);
+      if (pauses >= (o.ends ?? 1)) throw new Error("end");
     },
     now: () => new Date("2026-12-07T12:00:00Z"),
     log: (line) => void lines.push(line),
     pid: 777,
     pollMs: 1,
+    fire: async (payload) => {
+      fires.push(payload);
+      return o.fire ? o.fire() : { ok: true, session: "session_w", url: "https://claude.ai/code/session_w" };
+    },
+    routine: () => ROUTINE,
+    heldPollMs: 1,
   };
-  return { deps, gitCalls, merged, worktrees, lines };
+  return { deps, fires, gitCalls, merged, worktrees, lines };
 }
 
 const RETRO: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 1 }] };
@@ -430,6 +451,78 @@ describe("run-story watcher", () => {
   const noMainRewrite = (calls: string[][]): void => {
     for (const args of calls) assert.ok(args[0] !== "pull" && args[0] !== "rebase", `git ${args.join(" ")}`);
   };
+
+  /** Story `w` held for its sibling `x` of the ready epic `e.md`, with `--ceiling 30`; `x` with `xSpec`. */
+  const heldBy = (xSpec: StorySpec = { status: "running" }): NonNullable<CloudRecord["held"]> => {
+    const epic = join(root, EPICS_READY_DIR, "e.md");
+    mkdirSync(join(epic, ".."), { recursive: true });
+    writeFileSync(epic, "# e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
+    writeStory(root, inEpic("w"));
+    writeStory(root, inEpic("x", xSpec));
+    const held = { by: ["x"], why: "same epic as x", since: "2026-12-07T09:00:00.000Z", ceiling: 30 };
+    writeCloudRecord(root, "w", { session: null, url: null, fired: null, watcher: null, held });
+    return held;
+  };
+
+  it("stays held while its sibling is under way, checking locally, and rewrites by when it changes", async () => {
+    const held = heldBy();
+    const w = watchFakes({ tips: [null], branches: {}, ends: 3, onPause: (n) => n === 1 && writeStory(root, inEpic("y", { status: "running" })) });
+    await assert.rejects(watchStory(root, "w", w.deps), /end/);
+    assert.deepEqual([w.fires, w.gitCalls], [[], []], "nothing fetched, pushed or fired");
+    assert.deepEqual(readCloudRecord(root, "w"), { session: null, url: null, fired: null, watcher: 777, held: { ...held, by: ["x", "y"] } });
+    assert.equal(w.lines.filter((l) => /still held, now for x, y \(same epic as x\)/.test(l)).length, 1, "logged once, when by changed");
+  });
+
+  it("fires once its sibling is done: main pushed, the stored ceiling, the record filled, then the branch watch", async () => {
+    heldBy({ status: "done" });
+    const w = watchFakes({ tips: [null], branches: {}, ahead: 1 });
+    await assert.rejects(watchStory(root, "w", w.deps), /end/);
+    assert.deepEqual(w.fires, ["w --ceiling 30"]);
+    assert.deepEqual(w.gitCalls.filter((a) => a[0] === "push"), [["push", "origin", "main"]]);
+    assert.deepEqual(readCloudRecord(root, "w"), { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T12:00:00.000Z", watcher: 777 });
+    assert.ok(w.gitCalls.some((a) => a[0] === "ls-remote"), "the branch loop runs");
+    assert.ok(w.lines.some((l) => /watching run\/w on origin every 0s, session https:\/\/claude.ai\/code\/session_w/.test(l)));
+    noMainRewrite(w.gitCalls);
+  });
+
+  it("writes stop and exits 3 without firing when the held story turns not ready", async () => {
+    const held = heldBy();
+    const w = watchFakes({ tips: [null], branches: {}, ends: 5, onPause: () => writeStory(root, inEpic("w", { after: ["ghost"] })) });
+    assert.equal(await watchStory(root, "w", w.deps), 3);
+    assert.deepEqual(w.fires, []);
+    const record = readCloudRecord(root, "w")!;
+    assert.deepEqual([record.held, record.fired], [held, null]);
+    assert.match(record.stop ?? "", /after ghost \(no such story\)/);
+    assert.ok(!w.gitCalls.some((a) => a[0] === "ls-remote"));
+  });
+
+  it("writes a failed fire into stop, exits 3 and never retries it", async () => {
+    heldBy({ status: "done" });
+    const w = watchFakes({ tips: [null], branches: {}, ends: 5, fire: () => ({ ok: false, message: "routine fire refused: HTTP 500" }) });
+    assert.equal(await watchStory(root, "w", w.deps), 3);
+    assert.equal(w.fires.length, 1);
+    const record = readCloudRecord(root, "w")!;
+    assert.match(record.stop ?? "", /the fire failed: routine fire refused: HTTP 500/);
+    assert.equal(record.fired, null);
+    assert.ok(!w.gitCalls.some((a) => a[0] === "ls-remote"));
+  });
+
+  it("exits 0 once a cancel has removed the held record", async () => {
+    heldBy();
+    const w = watchFakes({ tips: [null], branches: {}, ends: 5, onPause: () => removeCloudRecord(root, "w") });
+    assert.equal(await watchStory(root, "w", w.deps), 0);
+    assert.deepEqual([w.fires, w.gitCalls], [[], []]);
+    assert.ok(w.lines.some((l) => /no cloud record any more/.test(l)));
+  });
+
+  it("--land refuses a held record: not fired yet", async () => {
+    heldBy();
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "merging", state: RETRO } } });
+    assert.equal(await landByHand(root, "w", w.deps), 2);
+    assert.ok(w.lines.some((l) => /w not landed: not fired yet/.test(l)));
+    assert.deepEqual([w.merged, w.worktrees, w.gitCalls], [[], [], []]);
+    assert.ok(readCloudRecord(root, "w")?.held);
+  });
 
   it("writes its pid, waits for the branch, and does nothing on an unchanged tip", async () => {
     const w = watchFakes({ tips: [null, "aaa", "aaa", "aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1" } } }, ends: 4 });
