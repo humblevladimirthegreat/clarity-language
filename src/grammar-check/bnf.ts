@@ -46,10 +46,6 @@ export type Bnf = {
   nonterminals: Set<string>;
 };
 
-export function isTerminal(bnf: Bnf, symbol: string): boolean {
-  return bnf.terminals.has(symbol);
-}
-
 /** The DSL name Chevrotain users write (`MANY2`, `OPTION`, `OR3`). */
 function dslName(prod: IProduction & { idx?: number }): string {
   const base =

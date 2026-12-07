@@ -334,11 +334,6 @@ export function applySpanPatches(markdown: string, patches: { index: number; len
   return out;
 }
 
-/** Lookup key for a marker map: speech (or calendar) letters in `raw`, not the stored glyph. */
-export function markerSurface(word: LexWord): string | undefined {
-  return surfaceMarkerOf(word);
-}
-
 export type ExampleRewrite = {
   nextSource: string;
   replacements: WordReplacement[];
