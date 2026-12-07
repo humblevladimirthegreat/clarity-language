@@ -158,6 +158,8 @@ export const grammar = {
         attaches: "word",
         classNote: "Beside a stand-in on `-rm` (`gohevem` right after it, `glohevem` right before it): a detail of the stand-in's `standIn` link (`details`), not one of its adjectives; the link's `values.ending` moves to `values.unpicked`",
       },
+      // The realizer writes the `/ɡ/` word right after the stand-in, never `glohevem` before it (body-stand-in.ts `standInWords`).
+      prefer: { preferSlot: "afterHost" },
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "To leave even that unclaimed, mark the `-rm` stand-in with the unpicked marker." },
@@ -259,6 +261,9 @@ export const grammar = {
       summary: "named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
       reads: { class: "link", classKey: "lexReading:standInNamed" },
+      // The realizer writes a speech-act verb as its leaf by its link's vowels and ending, its content clause flat after
+      // the body (body-stand-in.ts `speechActGloss`).
+      prefer: { preferSlot: "standInClause", realize: "speechActGloss" },
       status: "allowed",
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "What's new is the ending `-rn`." },
