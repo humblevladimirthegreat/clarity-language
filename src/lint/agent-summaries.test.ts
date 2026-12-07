@@ -25,14 +25,14 @@ const stagePage = [
   "",
   "### Ability {#ability}",
   S("`xa` = can."),
-  "",
+  "Say `xa`.",
   "#### Can be",
   "",
   "### Fallback {#fallback}",
   '<a id="old-fallback"></a>',
   "",
   S("`oda` when there is no verb."),
-  "",
+  "Use `oda`.",
   "### Practice {#practice}",
   "",
   "#### Fix it",
@@ -117,6 +117,19 @@ describe("lintAgentSummaries", () => {
         [6, "placement"],
         [9, "format"],
       ],
+    );
+  });
+  it("fails a summary form its section does not hold, on any page", () => {
+    const md = stagePage.replace("Use `oda`.", "Use the fallback.");
+    const findings = lintAgentSummaries("beginner/can.md", md);
+    assert.deepEqual(
+      findings.map((f) => [f.line + 1, f.kind]),
+      [[11, "form"]],
+    );
+    assert.match(findings[0]!.detail, /`oda`/);
+    assert.deepEqual(
+      lintAgentSummaries("terminology.md", ["# P", "### A", S("`xom`."), "", "Prose."].join("\n")).map((f) => [f.line + 1, f.kind]),
+      [[3, "form"]],
     );
   });
   it("ignores fenced examples", () => {

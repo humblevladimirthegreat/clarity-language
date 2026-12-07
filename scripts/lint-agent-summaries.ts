@@ -1,10 +1,10 @@
 // Agent summaries on grammar pages (docs/meta/grammar-docs.md#agent-summaries): format and placement on every page
 // under docs/grammar/, coverage of teaching headings on stage pages, recipe pages and Claritish lessons
-// (src/lint/agent-summaries.ts). The Ageben span checks skip HTML comments, so backticked forms in a summary are
-// run through them here.
+// (src/lint/agent-summaries.ts), and on every page each backticked summary form held by its section (summaryFormMisses).
+// The Ageben span checks skip HTML comments, so backticked forms in a summary are run through them here.
 //
-// `--forms`: the summary forms their sections do not hold (summaryFormMisses), each as `page:line  form` in a log
-// under tmp/logs/, and a count by page on stdout. A report: it does not fail, and skips the checks above.
+// `--forms`: the summary forms their sections do not hold, each as `page:line  form` in a log under tmp/logs/, and a
+// count by page on stdout. A listing: it does not fail, and skips the other checks (the plain run fails on each miss).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
 
@@ -22,7 +22,7 @@ const FORMS_LOG = ["agent-summary-forms.txt"] as const;
 if (process.argv.includes("--forms")) reportFormMisses();
 else lintSummaries();
 
-/** Format, placement and coverage, and the Ageben span checks on summary bodies; fails on any problem. */
+/** Format, placement, coverage and forms, and the Ageben span checks on summary bodies; fails on any problem. */
 function lintSummaries(): void {
   const tables = loadDefaultTables();
   const problems: string[] = [];
@@ -49,10 +49,10 @@ function lintSummaries(): void {
   if (problems.length) {
     console.error(`Agent summaries (${problems.length}):`);
     for (const p of problems) console.error(p);
-    console.error(`Fix: put one \`<!-- Agent summary: … -->\` line directly under each teaching heading, none elsewhere, and write its forms as the page does (${AGENT_SUMMARIES_ANCHOR}).`);
+    console.error(`Fix: put one \`<!-- Agent summary: … -->\` line directly under each teaching heading, none elsewhere, and write its forms as its section does, row block included (${AGENT_SUMMARIES_ANCHOR}).`);
     process.exitCode = 1;
   } else {
-    console.log(`OK: ${summaries} agent summaries are well formed and placed, and every stage page, recipe page and Claritish lesson covers its teaching headings.`);
+    console.log(`OK: ${summaries} agent summaries are well formed and placed, their forms are in their sections, and every stage page, recipe page and Claritish lesson covers its teaching headings.`);
   }
 }
 

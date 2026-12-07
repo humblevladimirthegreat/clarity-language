@@ -2,7 +2,8 @@
  * Agent summaries (docs/meta/grammar-docs.md#agent-summaries): one `<!-- Agent summary: … -->` comment on the line
  * directly under a heading (after any `<a id>` lines), at most one per heading, never under Practice, See also,
  * Gap, Examples or a read-by block. On stage pages, recipe pages and Claritish lessons, every teaching heading
- * has one once the page has any (or always, for a page kind in {@link COVERAGE_REQUIRED}).
+ * has one once the page has any (or always, for a page kind in {@link COVERAGE_REQUIRED}). On every page, each
+ * backticked form of a summary is in its section ({@link summaryFormMisses}).
  */
 import { grammarHeadings, type Heading } from "./grammar-anchors.js";
 import { sectionRules } from "./section-rules.js";
@@ -83,7 +84,7 @@ export function teachingHeadings(kind: SummaryPageKind, headings: Heading[]): He
   }
 }
 
-export type SummaryFinding = { /** 0-based line. */ line: number; kind: "format" | "placement" | "coverage"; detail: string };
+export type SummaryFinding = { /** 0-based line. */ line: number; kind: "format" | "placement" | "coverage" | "form"; detail: string };
 
 /** Findings for one page; `key` is its path under docs/grammar/ (or any path, for format checks only). */
 export function lintAgentSummaries(key: string, markdown: string, required: ReadonlySet<SummaryPageKind> = COVERAGE_REQUIRED): SummaryFinding[] {
@@ -121,6 +122,13 @@ export function lintAgentSummaries(key: string, markdown: string, required: Read
         findings.push({ line: h.line, kind: "coverage", detail: `${"#".repeat(h.level)} ${h.title}: a teaching heading on a ${kind} page with no summary under it` });
       }
     }
+  }
+  for (const m of summaryFormMisses(markdown)) {
+    findings.push({
+      line: m.line,
+      kind: "form",
+      detail: `\`${m.form}\` is not in its section (prose, examples or row block): write the form as the section does, or drop it`,
+    });
   }
   return findings.sort((a, b) => a.line - b.line);
 }
