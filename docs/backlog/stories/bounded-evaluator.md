@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": "bounded-evaluator.md",
   "priority": 1,
   "after": [
