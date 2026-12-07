@@ -47,6 +47,7 @@
     "test": "node scripts/test.mjs",
     "parse": "node scripts/parse.mjs",
     "reading": "node scripts/reading.mjs",
+    "spec": "node scripts/spec.mjs",
     "find": "node scripts/find.mjs",
     "find-english": "node scripts/find-english.mjs",
     "pegs": "node scripts/pegs.mjs",
