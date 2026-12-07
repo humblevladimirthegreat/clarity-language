@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "ending-grades.md",
   "priority": 1,
   "after": [],

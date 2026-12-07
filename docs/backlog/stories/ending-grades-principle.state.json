@@ -1,0 +1,26 @@
+{
+  "sessions": [
+    "cacce0dc-b1f6-4526-8d0b-0ec713031c6b"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 0,
+      "shared": true
+    }
+  ],
+  "held": {
+    "by": "bounded-evaluator",
+    "paths": [
+      "docs/grammar/"
+    ],
+    "why": "overlaps",
+    "at": "2026-12-07"
+  },
+  "phases": [
+    "1",
+    "2"
+  ],
+  "phase": "1",
+  "rest": false
+}
