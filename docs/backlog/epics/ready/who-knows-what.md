@@ -4,7 +4,7 @@
 
 **Priority:** 4
 
-**Related:** the log and matcher ([interpreter.md](../../../meta/interpreter.md): [the log](../../../meta/interpreter.md#the-log), [matching](../../../meta/interpreter.md#matching), [the host](../../../meta/interpreter.md#the-host), [the default verdict](../../../meta/interpreter.md#the-default-verdict)); code [log.ts](../../../../src/interpret/log.ts), [ask.ts](../../../../src/interpret/ask.ts), [match.ts](../../../../src/interpret/match.ts), [cli.ts](../../../../src/interpret/cli.ts), the realizer's [meaning view](../../../meta/realizer.md#meaning-view); grammar [vocative](/speech-moves#vocative), [past a period](/sentence-linkers#past-a-period), [evidentiality](/evidentiality#evidentiality), [second-hand and further](/evidentiality#hand-depth), [source](/evidentiality#source), [carrying a channel forward](/evidentiality#carry-forward), [holder](/holder#what-the-holder-covers). Consumers: `wizard-adventure.md` (witnesses, mysteries, `Entity.knows`), `knowledge-store.md`, `argument-map.md`, `ageben-agent.md`, `structural-search.md`.
+**Related:** the log and matcher ([interpreter.md](../../../meta/interpreter.md): [the log](../../../meta/interpreter.md#the-log), [matching](../../../meta/interpreter.md#matching), [the host](../../../meta/interpreter.md#the-host), [the default verdict](../../../meta/interpreter.md#the-default-verdict)); code [log.ts](../../../../src/interpret/log.ts), [ask.ts](../../../../src/interpret/ask.ts), [match.ts](../../../../src/interpret/match.ts), [cli.ts](../../../../src/interpret/cli.ts), the shared readers [standing.ts](../../../../src/interpret/standing.ts) (`plain`, `commitment`), [evidence.ts](../../../../src/interpret/evidence.ts) (`evidenceOf`) and `actions.ts` (`readActions`), the realizer's [meaning view](../../../meta/realizer.md#meaning-view); grammar [vocative](/speech-moves#vocative), [past a period](/sentence-linkers#past-a-period), [evidentiality](/evidentiality#evidentiality), [second-hand and further](/evidentiality#hand-depth), [source](/evidentiality#source), [carrying a channel forward](/evidentiality#carry-forward), [holder](/holder#what-the-holder-covers). Consumers: `wizard-adventure.md` (witnesses, mysteries, `Entity.knows`), `knowledge-store.md`, `argument-map.md`, `ageben-agent.md`, `structural-search.md`.
 
 **Depends on:** nothing unlanded. **Order:** spelling back a hand number (`th#N`) realizes only once `reading-realizer.md` lands its number unit (`lexReading:number:th` is a `noRule` gap today); until then [spell-back](#spell-back) declines with that gap.
 
@@ -46,15 +46,15 @@ Access is per turn, kept by the turn's index in the log, so turn persons and `li
 | `addressed` | each of the turn's addressees | `LogEntry.addressees`: the turn's own calls, else the speaker's last call, else the other of two speakers (decision D16 in `log.ts`; [past a period](/sentence-linkers#past-a-period): `zawan` in the next sentence is the one called, until the next call) |
 | `heard` | a bystander who overheard the speech | the host: `Turn.witnesses`, `{ party, how: "heard" }` |
 | `saw` | someone who saw what the turn reports (a narration line, a game event) | the host: `Turn.witnesses`, `{ party, how: "saw" }` |
-| `told` | the receiver of a narrated telling | the text: the closed list of shapes U2 finds, when the telling's reading is plain ([decision 1](#decisions)) |
+| `told` | the receiver of a narrated telling | the text: the closed list of shapes U2 finds, when the telling's match is plain (`plain` in `standing.ts`) ([decision 1](#decisions)) |
 
 A turn that names no addressee (three speakers, no call yet) is its speaker's alone unless the host lists witnesses. This settles the idea's first question: the log already decides who a turn is for, and the grammar backs it.
 
 ### Evidence
 
-Each match in a view carries the evidence the party would mark for it, by the [evidentiality](/evidentiality#evidentiality) rules. The speaker's channel is read from the match's frame path, carried frames included ([carrying a channel forward](/evidentiality#carry-forward)).
+Each match in a view carries the evidence the party would mark for it, by the [evidentiality](/evidentiality#evidentiality) rules. The speaker's channel is read with `evidenceOf` (`evidence.ts`) from the match's frame path, carried frames included ([carrying a channel forward](/evidentiality#carry-forward)): the entry whose `whose` is `speaker`, its `channel`, `source` and `hand`. The view reads no channel or number frame itself.
 
-| Access | The speaker's channel on the reading | The party's evidence |
+| Access | The speaker's channel on the reading (`evidenceOf`) | The party's evidence |
 |--------|--------------------------------------|----------------------|
 | `said` | any | the reading's own frames; nothing added |
 | `addressed`, `heard` | LIVE or MEMORY | REPORTED, source the speaker, `th#2` ([second-hand](/evidentiality#hand-depth): told by someone who was there) |
@@ -62,7 +62,7 @@ Each match in a view carries the evidence the party would mark for it, by the [e
 | `addressed`, `heard` | any other channel, or none | REPORTED, source the speaker, no hand number |
 | `saw` | (the turn's words are a report of the event) | MEMORY |
 
-A channel under a holder seam is the holder's, not the speaker's ([holder](/holder#what-the-holder-covers)), so a reading with a holder gets the *any other channel* row.
+A channel under a holder seam is the holder's, not the speaker's ([holder](/holder#what-the-holder-covers)), so a reading with a holder gets the *any other channel* row: `evidenceOf` marks that channel `whose: "holder"`.
 
 ### Asking a view
 
@@ -92,8 +92,8 @@ Worked case, in English, house cast:
 
 Decided by the user 2026-12-02, each the recommendation.
 
-1. **Access the text states.** The view gives `told` access from narration for a closed list of shapes, each with the channel its row names: a telling with a receiver and a clause content (`zazozon vezuyol balazun darl zodozel veruvol.` gives Alazun the content), a REPORTED source (`thebam blazozon` gives Azozon a `said` entry), and perception verbs with a clause content, as the build's research finds them. A telling counts only when its reading is plain by the default verdict's test. Why: stories are mostly narrated, so without it a view helps only dialogue logs, and a closed list with a grammar sentence per row keeps the view from guessing. Rejected: the tell verb alone; no text access at all. The research's table (shapes, verb roots, channels, counter-cases), each row with a grammar sentence behind it, is copied here when it lands.
-2. **A plain statement is not its speaker's belief.** A said entry is a claim, never a belief; belief comes only from a holder or a stance. Why: what is not stated stays empty, and *Azozon said* stays apart from *Azozon thinks*, the distinction the bias-awareness theme of [purpose](/purpose) rests on. Rejected: a firm plain statement marking belief.
+1. **Access the text states.** The view gives `told` access from narration for a closed list of shapes, each with the channel its row names: a telling with a receiver and a clause content (`zazozon vezuyol balazun darl zodozel veruvol.` gives Alazun the content), a REPORTED source (`thebam blazozon` gives Azozon a `said` entry), and perception verbs with a clause content, as the build's research finds them, each verb checked against its action description (the *tell* and *see* entries `readActions` reads). A telling counts only when its match is plain by the default verdict's test, the exported `plain` of `standing.ts`. Why: stories are mostly narrated, so without it a view helps only dialogue logs, and a closed list with a grammar sentence per row keeps the view from guessing. Rejected: the tell verb alone; no text access at all. The research's table (shapes, verb roots, channels, counter-cases), each row with a grammar sentence behind it, is copied here when it lands.
+2. **A plain statement is not its speaker's belief.** A said entry is a claim, never a belief; belief comes only from a holder or a stance. The exported `commitment` of `standing.ts` says at most what the text commits the speaker to, never what they believe; a holder's view is `commitment` with a `view` owner, read from a holder claim in the log like any other. Why: what is not stated stays empty, and *Azozon said* stays apart from *Azozon thinks*, the distinction the bias-awareness theme of [purpose](/purpose) rests on. Rejected: a firm plain statement marking belief.
 3. **A pronoun bound into a turn the party missed.** Turn 1 (Azozon to Ahelan): *Alazun has a cat.* Turn 2 (Azozon to Alazun): *It is black.* In Alazun's view, *is Alazun's cat black?* still matches through the log's binding, marked `unseen` with the turn the antecedent sits in. Why: the binding is the text's and the match is real; the mark lets a verdict or consumer treat it as unknown. Rejected: no mark (overstates what the party knows); dropping the match (hides what the text says).
 
 ## Open decisions
