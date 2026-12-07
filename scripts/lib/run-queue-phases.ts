@@ -13,7 +13,7 @@ import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts
 import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type StoryRun, planPhases, nextPhase, phaseForecast, PHASE_LIMIT, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
-import { optimizeLogPath } from "./runner-lock.ts";
+import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
 import { overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 import { reloadReason } from "./run-queue-reload.ts";
@@ -173,20 +173,33 @@ function plansLimitNote(tr: QueueRun, story: StoryRun): string {
   return more ? `; the plans limit lets ${more} more merge in this run` : `; the plans limit ends this run after ${story.id}`;
 }
 
-/** The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5). */
-export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
-  const { root } = tr.deps;
+/**
+ * The steps of a merge before its rebase, in the run worktree: the wait for a drift hold, a refill's audit, the
+ * retro and the optimize. Each step `spent` already records is skipped.
+ */
+export async function mergePrep(tr: QueueRun, story: StoryRun): Promise<void> {
   const cwd = tr.deps.worktree(story.id);
-  const branch = `run/${story.id}`;
   // A story the drift check held after its last phase waits for the other story's merge; the rebase below takes it in.
   await awaitHold(tr, story, "the merge");
   // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
   if (story.spec.kind === REFILL_KIND) await audit(tr, story, cwd);
   const retroExit = await retro(tr, story, cwd);
   await optimize(tr, story, cwd, retroExit);
+}
+
+/**
+ * The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5): `mergePrep`, then the
+ * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
+ * runner and a watcher.
+ */
+export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
+  const { root } = tr.deps;
+  const cwd = tr.deps.worktree(story.id);
+  const branch = `run/${story.id}`;
+  await mergePrep(tr, story);
   // One held section from the rebase to the status commit: the other slot writes nothing on main in between, and a
   // write made inside it (a stop, the status) runs as part of it (`onMain`).
-  await tr.onMain(async () => {
+  await withMergeLock(root, () => tr.onMain(async () => {
     if (mainMoved(tr, story)) {
       await tr.checkStop(story, "the rebase onto main");
       const changed = await rebaseOntoMain(tr, story, cwd, "rebase");
@@ -220,7 +233,7 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
     const ledger = closeOpportunity(root, story.spec);
     if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
     await tr.setStatus(story, "done", ledger.files.length ? `merged, opportunity ${story.spec.opportunity} done` : "merged", ledger.files);
-  });
+  }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${story.id} merged into main`);
 }
 
