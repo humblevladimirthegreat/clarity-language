@@ -209,7 +209,7 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 Source: [hooks.md](/hook-compounds#hook-compounds)
 
 <!-- generated:unassigned-rows hooks -->
-- **closed ([D-50](design-decisions.md)):** A three-letter root takes the free hook as its own word (`ul banal`). Spellings: `zazozon vanalul.`; parser: no word. Row `reserved.hookCompound.threeLetterRoot`.
+- **closed ([D-50](design-decisions.md)):** A three-letter root takes the free hook as its own word (`ul banal`). Spellings: `zazozon vanalul.`, `analul.`; parser: no word. Row `reserved.hookCompound.threeLetterRoot`.
 <!-- /generated -->
 
 ## Hook prefixes {#hook-prefixes}
@@ -330,7 +330,7 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 Source: [roles.md](/role-parts#content-of-the-event)
 
 <!-- generated:unassigned-rows roles -->
-- **open:** Role letter + `w` + reach + a consonant that is not a part + vowel(s) + ending has no reading. Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`. Spellings: `zweyual vowurol.`, `zazozon veruvol hweral.`; parser: no word. Row `reserved.roleNonPart`.
+- **open:** Role letter + `w` + reach + (a consonant that is not a part + one or two vowels, or a part consonant + two vowels) + ending has no reading. Use a part consonant: `z` `d` `b` `h` `g` `th` `w` `y` `x` `v`. Spellings: `zweyual vowurol.`, `zazozon veruvol hweral.`; parser: no word. Row `reserved.roleNonPart`.
 <!-- /generated -->
 
 ## Say words
