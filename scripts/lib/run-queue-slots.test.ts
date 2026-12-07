@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { type Backlog, loadBacklog, type Story, writeStory } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { footprint, globMatch, HUB_PATHS, overlapPaths, slotBlock, touchesHub, workersLine } from "./run-queue-slots.ts";
+import { footprint, globMatch, HUB_PATHS, Mutex, overlapPaths, slotBlock, touchesHub, workersLine } from "./run-queue-slots.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -129,5 +129,37 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "x", "r"), "refill r under way");
     assert.equal(block(b, "x", "y"), null);
     assert.equal(block(b, "x"), null);
+  });
+
+  it("Mutex runs its calls one at a time, in the order they came", async () => {
+    const lock = new Mutex();
+    const seen: string[] = [];
+    const step = (name: string, ms: number) =>
+      lock.run(async () => {
+        seen.push(`${name} in`);
+        await new Promise((done) => setTimeout(done, ms));
+        seen.push(`${name} out`);
+        return name;
+      });
+    const results = await Promise.all([step("a", 20), step("b", 0), lock.run(() => "c")]);
+    assert.deepEqual(results, ["a", "b", "c"]);
+    assert.deepEqual(seen, ["a in", "a out", "b in", "b out"]);
+  });
+
+  it("Mutex lets the next call in when one throws, and passes the throw on", async () => {
+    const lock = new Mutex();
+    const failed = lock.run(async () => {
+      throw new Error("boom");
+    });
+    const after = lock.run(() => "next");
+    await assert.rejects(failed, /boom/);
+    assert.equal(await after, "next");
+    await assert.rejects(
+      lock.run(() => {
+        throw new Error("sync");
+      }),
+      /sync/,
+    );
+    assert.equal(await lock.run(() => 1), 1);
   });
 });

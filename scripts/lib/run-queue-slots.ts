@@ -1,6 +1,7 @@
 // The rules of the runner's second slot (the story `runner-parallel-slots.md`): which story may start while
 // another is under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
-// (`overlapPaths`, with the hub list). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
+// (`overlapPaths`, with the hub list); and the lock that keeps the slots' writes in the main checkout one at a time
+// (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
 import { type Backlog, type Story, unblocks } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
@@ -125,4 +126,23 @@ export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly
   if (candidate.kind === REFILL_KIND) return "a refill";
   const refill = underWay.find((s) => s.kind === REFILL_KIND);
   return refill ? `refill ${refill.id} under way` : null;
+}
+
+// ── The main checkout's lock ──
+
+/**
+ * A first-in, first-out lock for one process: `run` waits for every call made before it to settle, runs `fn`, and
+ * lets the next call in once `fn` returns or throws. The runner holds one for every write in the main checkout.
+ */
+export class Mutex {
+  private tail: Promise<void> = Promise.resolve();
+
+  run<T>(fn: () => Promise<T> | T): Promise<T> {
+    const result = this.tail.then(fn);
+    this.tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  }
 }
