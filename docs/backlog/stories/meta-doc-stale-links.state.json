@@ -1,0 +1,17 @@
+{
+  "sessions": [
+    "04cb6703-16c5-48c5-a28d-eb52fe82bb19"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 0
+    }
+  ],
+  "phases": [
+    "P1"
+  ],
+  "phase": "P1",
+  "rest": false,
+  "small": true
+}
