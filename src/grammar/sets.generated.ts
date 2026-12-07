@@ -622,9 +622,6 @@ export type ParserTimeHooksMember = "al" | "am" | "ar" | "el" | "em" | "er" | "o
 // parser.TIME_JOINS
 export type ParserTimeJoinsMember = "al" | "am" | "ar" | "er" | "or" | "ual" | "uam" | "ur";
 
-// parser.UNGRADED_STANCE_FORMS
-export type ParserUngradedStanceFormsMember = "ogem";
-
 // parser.WORD_ENDING_CONSTRUCTIONS
 export type ParserWordEndingConstructionsMember = "l" | "ln" | "m" | "n" | "r" | "rl" | "rm" | "rn" | "rth";
 
@@ -753,7 +750,6 @@ export type SetName =
   | "parser.STAND_IN_CONSTRUCTIONS"
   | "parser.TIME_HOOKS"
   | "parser.TIME_JOINS"
-  | "parser.UNGRADED_STANCE_FORMS"
   | "parser.WORD_ENDING_CONSTRUCTIONS"
   | "parser.WORD_FAMILY_CONSTRUCTIONS"
   | "parser.WORD_PLURAL_CONSTRUCTIONS"
@@ -1079,9 +1075,6 @@ export const GRAMMAR_SETS = {
   },
   "parser.TIME_JOINS": {
     members: ["al", "am", "ar", "er", "or", "ual", "uam", "ur"],
-  },
-  "parser.UNGRADED_STANCE_FORMS": {
-    members: ["ogem"],
   },
   "parser.WORD_ENDING_CONSTRUCTIONS": {
     members: ["l", "ln", "m", "n", "r", "rl", "rm", "rn", "rth"],
