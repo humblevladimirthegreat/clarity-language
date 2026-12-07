@@ -1,0 +1,50 @@
+# Spec fixture for the IR (src/spec/ir.test.ts): one sentence per statement kind, a say word over `yol yal`, a
+# sentence with no `@` tag, and a topic. Format: a label line "@ <id>", then one Ageben sentence, then "= <English>".
+# Lines starting with # are comments; blank lines separate entries.
+
+@ q1
+yel dar zahelan vayebel.
+= What does Ahelan see?
+
+@ n1
+yol yal vehohel zawan.
+= You are to sit.
+
+@ t1
+yol veruvol zawan.
+= Run.
+
+@ nr1
+yol yal vowurol zawan hwovol.
+= You are to walk, as the rules require.
+
+@ r1
+zahelan vozuyel hwovol.
+= The rules require Ahelan to sing.
+
+@ d1
+zuwen thogem veruvol.
+= I have decided to run, for now.
+
+@ w1
+zalazun thalom vehohel.
+= Alazun wants to sit these days.
+
+@ s1
+zazozon theyul vowurol.
+= Suppose, to rehearse, that Azozon walks.
+
+@ f1
+zahelan thugem vowurol.
+= I see Ahelan walk.
+
+@ tp1
+xodozel zalen vowurol.
+= As for a dog: it walks.
+
+zalazun veruvol.
+= Alazun runs.
+
+@ o1
+zuwen thagom vozuyel.
+= I plan to sing.
