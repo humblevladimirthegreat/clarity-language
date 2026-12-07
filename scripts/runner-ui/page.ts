@@ -273,7 +273,8 @@ function cloudStep(record: CloudView): [string, string | undefined] {
 
 /**
  * A card for one story in the cloud, shaped like a slot's card and labelled `cloud`: its id and what it is doing, then
- * its branch's status and phase, any stop, its session, when it was fired, and its watcher.
+ * its branch's status and phase, any stop, its session, when it was fired, and its watcher. A stopped one carries the
+ * backlog's **Run again in cloud** button.
  */
 function cloudCard(record: CloudView): HTMLElement {
   const [step, tone] = cloudStep(record);
@@ -286,8 +287,11 @@ function cloudCard(record: CloudView): HTMLElement {
   rows.push(["session", sessionLink(record.url)]);
   rows.push(["fired", when(record.fired)]);
   rows.push(["watcher", record.watching ? el("span", "running", "watching") : el("span", "warn", "not watching")]);
+  // A stopped run offers the backlog row's Run again in cloud button, once the backlog has loaded.
+  const story = stop !== null ? backlogStory(record.id) : null;
+  const again = story ? cloudButton(story) : null;
   const card = el("div", `slot cloud${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
-  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id), badge(step, tone)), fields(rows));
+  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id, again), badge(step, tone)), fields(rows));
   return card;
 }
 
@@ -588,6 +592,8 @@ async function pollBacklog(): Promise<void> {
   if (!view) return;
   lastBacklog = view;
   renderBacklog(view);
+  // A stopped cloud card's button comes from the backlog: draw the status again so it shows without waiting a poll.
+  if (lastStatus) renderStatus(lastStatus);
 }
 
 // ---- Story viewer ----
