@@ -5,7 +5,7 @@ How to write and keep the **product backlog**, the one queue of work the runner 
 ## Stories
 <a id="stories"></a>
 
-A **story** is one part of an epic, or a **lone story** outside any epic, planned and run as one plan. Each is a file, `docs/backlog/stories/<id>.md`: a JSON frontmatter block between `---` lines, then the part as prose, then any notes refinement added.
+A **story** is one part of an epic, or a **lone story** outside any epic, planned and run as one plan. Each is a file, `docs/backlog/stories/<id>.md` until it is done and `docs/backlog/done/<id>.md` after ([Definition of Done](#definition-of-done)): a JSON frontmatter block between `---` lines, then the part as prose, then any notes refinement added.
 
 ```
 ---
@@ -27,7 +27,7 @@ The spans and causation families, per the batch template in grammar-tables.md.
 The script writes the block as JSON indented two spaces. Write it the same way by hand, so that a status change the script makes shows in a diff as that one line.
 
 - **The id** is the file name without `.md`. It also names the plan, the run branch `run/<id>` and the run worktree, so it is unique across the backlog.
-- **`status`** is `todo`, `planned`, `running`, `merging` or `done`. Write `todo` in a new story and leave it after that: the script writes it, and nothing else in the file is the script's.
+- **`status`** is `todo`, `planned`, `running`, `merging` or `done`. Write `todo` in a new story and leave it after that: the script writes it, and nothing else in the file is the script's. A `done` story's file sits in `done/`, every other in `stories/`; the script moves the file when it writes `done`, and when you set a status by hand across that line, `git mv` the file and its state file with it.
 - **`epic`** is the file name of the epic the story is a part of, which nests the story in that epic. A story in an epic is a part of a ready epic, in `docs/backlog/epics/ready/`; an idea never gets stories. `null` makes a lone story, which sits at the queue's top level beside the epics ([the top level](#the-top-level)).
 - **`priority`** is a number, lower first. Decimals are allowed, so `1.5` slots between `1` and `2` with no renumbering. In an epic it ranks the story among that epic's stories only; for a lone story it ranks the story among the epics and the other lone stories. `null` means the story is not ready yet ([no priority](#no-priority-not-ready)).
 - **`size`** is the forecast in phases. Refinement compares it with what the story spent.
@@ -53,7 +53,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 ### Story state files
 <a id="story-state-files"></a>
 
-What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent`, the session ids, and a `stop` with its reason. It stays in git after the merge, so refinement can set `size` beside what the story spent.
+What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent`, the session ids, and a `stop` with its reason. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
 
 The script commits a story's file and its state file alone, one story per commit. Every other story and every epic stay yours to edit while the runner runs.
 
@@ -213,12 +213,12 @@ A story's proof commands are its Definition of Done: the planner copies them int
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 
-`npm test` checks every story: each frontmatter block parses, ids are unique and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. A missing priority is not a check, since it only keeps a story from being ready.
+The backlog reads both story folders: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, each file sits in the folder its status belongs in, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. A missing priority is not a check, since it only keeps a story from being ready.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
 
-A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run. A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
+A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run. A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, moves the story file and its state file to `docs/backlog/done/` in the same commit, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
 
 ## Refinement
 <a id="refinement"></a>

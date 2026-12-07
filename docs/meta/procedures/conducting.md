@@ -11,8 +11,9 @@ How the conductor (the session the user talks to, or a `conductor` agent in a [r
 | `docs/backlog/epics/refining/` | epics with a decision open that the user settles | `REFINING` |
 | `docs/backlog/epics/ready/` | epics with no such decision open (the [Definition of Ready](planning.md#definition-of-ready)) | `READY` |
 | `docs/backlog/rejected/` | ideas and epics turned down | `REJECTED` |
-| `docs/backlog/stories/<id>.md` | stories, each a part of an epic or a lone story ([backlog.md](backlog.md)) | none |
+| `docs/backlog/stories/<id>.md` | stories not done, each a part of an epic or a lone story ([backlog.md](backlog.md)) | none |
 | `docs/backlog/stories/<id>.state.json` | a story's execution state | none |
+| `docs/backlog/done/<id>.md`, `<id>.state.json` | done stories and their state ([Definition of Done](backlog.md#definition-of-done)) | none |
 | `docs/plans/ready/` | plans that pass the [Definition of Ready](planning.md#definition-of-ready), no phase started | `READY` |
 | `docs/plans/active/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
 | `docs/plans/run-state/<plan>/` | a plan's run state, kept between sessions ([runs.md](runs.md)) | none |

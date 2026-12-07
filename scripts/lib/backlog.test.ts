@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -25,7 +25,7 @@ import {
   writeStory,
   writeStoryState,
 } from "./backlog.ts";
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -101,6 +101,28 @@ describe("backlog: story files", () => {
     setStoryStatus(b.root, "c", "running");
     assert.equal(readFileSync(storyFile(b.root, "c"), "utf8"), compact.replace('"status": "todo", "epic"', '"status": "running", "epic"'));
     assert.throws(() => setStoryStatus(b.root, "c", "bogus" as never), /bogus/);
+  });
+
+  it("setStoryStatus moves a story and its state file to done/ and back, naming the paths they left", () => {
+    const b = checkout([story("a")]);
+    writeStoryState(b.root, "a", { phases: ["P1"] });
+    assert.deepEqual(setStoryStatus(b.root, "a", "merging"), []);
+    const open = [join(b.root, STORIES_DIR, "a.md"), join(b.root, STORIES_DIR, "a.state.json")];
+    assert.deepEqual(setStoryStatus(b.root, "a", "done"), open);
+    assert.ok(open.every((f) => !existsSync(f)));
+    assert.equal(storyFile(b.root, "a"), join(b.root, DONE_STORIES_DIR, "a.md"));
+    assert.deepEqual(readStoryState(b.root, "a"), { phases: ["P1"] });
+    assert.equal(readStory(b.root, "a").status, "done");
+    assert.deepEqual(setStoryStatus(b.root, "a", "todo"), [join(b.root, DONE_STORIES_DIR, "a.md"), join(b.root, DONE_STORIES_DIR, "a.state.json")]);
+    assert.ok(open.every((f) => existsSync(f)));
+  });
+
+  it("writeStory writes a done story in done/", () => {
+    const b = checkout([story("a", { status: "done" }), story("b")]);
+    assert.equal(storyFile(b.root, "a"), join(b.root, DONE_STORIES_DIR, "a.md"));
+    assert.equal(storyFile(b.root, "b"), join(b.root, STORIES_DIR, "b.md"));
+    assert.deepEqual(b.stories.map((s) => s.id), ["a", "b"]);
+    assert.deepEqual(validate(b), []);
   });
 
   it("reads and writes a state file, empty when missing", () => {
@@ -380,5 +402,19 @@ describe("backlog: validate", () => {
     writeFileSync(storyFile(b.root, "AB"), storyText(story("AB")));
     const messages = validate(loadBacklog(b.root));
     assert.ok(messages.some((m) => /^story `ab`: the id is not unique \(`AB`\)$/.test(m)), messages.join("\n"));
+  });
+
+  it("reports a story in the wrong folder for its status, and one in both", () => {
+    const b = checkout([story("a", { status: "done" }), story("b"), story("c")]);
+    renameSync(storyFile(b.root, "a"), join(b.root, STORIES_DIR, "a.md"));
+    mkdirSync(join(b.root, DONE_STORIES_DIR), { recursive: true });
+    renameSync(storyFile(b.root, "b"), join(b.root, DONE_STORIES_DIR, "b.md"));
+    writeFileSync(join(b.root, DONE_STORIES_DIR, "c.md"), storyText(story("c", { status: "done" })));
+    const messages = validate(loadBacklog(b.root));
+    assert.deepEqual(messages, [
+      "story `a`: status `done` belongs in `docs/backlog/done/`, not `docs/backlog/stories/` (move it and its state file with `git mv`)",
+      "story `b`: status `todo` belongs in `docs/backlog/stories/`, not `docs/backlog/done/` (move it and its state file with `git mv`)",
+      "story `c`: a file in both `docs/backlog/stories/` and `docs/backlog/done/`",
+    ]);
   });
 });

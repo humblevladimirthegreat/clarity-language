@@ -482,10 +482,10 @@ export class QueueRun {
 
   /** Sets the story's status in its file and commits it with the state file; `also` adds paths to the commit. */
   private setStatus(story: StoryRun, status: StoryStatus, message: string, also: string[] = []): void {
-    setStoryStatus(this.deps.root, story.id, status);
+    const left = setStoryStatus(this.deps.root, story.id, status).map((f) => relative(this.deps.root, f));
     story.spec.status = status;
     this.save(story);
-    this.commitStory(story, message, also);
+    this.commitStory(story, message, [...left, ...also]);
   }
 
   /**

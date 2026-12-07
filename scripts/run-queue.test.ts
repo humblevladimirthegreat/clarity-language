@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import { loadBacklog, next, readStory, readStoryState, writeStory, writeStoryState, type Story, type StoryState } from "./lib/backlog.ts";
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import type { PlanCheck } from "./lib/plan-check.ts";
 import { agentArgs, type AgentLaunch, type AgentRun, type Git, type PhaseRun, type Reading, type SubagentSpan } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
@@ -891,9 +891,12 @@ describe("run-queue loop", () => {
       commits.map((a) => a[2]),
       ["alpha: planned: 2 phase(s) [skip-cd]", "alpha: running [skip-cd]", "alpha: merging [skip-cd]", "alpha: merged [skip-cd]"],
     );
-    for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), own, a[2]!);
-    for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => own.includes(p)), a.join(" "));
+    const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own];
+    for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);
+    for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => done.includes(p)), a.join(" "));
     assert.ok(existsSync(storyStateFile(w.root, "alpha")));
+    assert.equal(storyStateFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.state.json"));
+    assert.ok(!existsSync(join(w.root, STORIES_DIR, "alpha.md")));
     assert.match(readFileSync(storyFile(w.root, "alpha"), "utf8"), /"status": "done"/);
   });
   it("with no ceiling the run's ceiling is its default: 98 when not given", async () => {

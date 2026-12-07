@@ -36,8 +36,11 @@
   "scripts/backlog-data.test.ts": {
     "hash": "47170740dd2b",
     "reads": [
+      "docs/backlog/done",
+      "docs/backlog/done/",
       "docs/backlog/epics/ready",
       "docs/backlog/epics/ready/",
+      "docs/backlog/epics/refining/after-the-tables.md",
       "docs/backlog/stories",
       "docs/backlog/stories/"
     ]

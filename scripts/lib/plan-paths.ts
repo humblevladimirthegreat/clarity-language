@@ -4,7 +4,7 @@
  * so moving the folders is a change to the constants below and nothing else.
  *
  * The backlog lives under `docs/backlog/`: ideas, rejected files, epics (in `epics/refining/` while
- * a user decision is open, in `epics/ready/` when none is), and lone stories in `stories/`.
+ * a user decision is open, in `epics/ready/` when none is), stories in `stories/` until they are done, then in `done/`.
  * Plans live under `docs/plans/` (`ready/`, then `active/` once a
  * phase starts), with run state in `docs/plans/run-state/<plan>/`. Both roots are editor-note and no-link folders.
  *
@@ -13,7 +13,7 @@
  * worktree is a checkout of its own) and return an absolute path.
  */
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 /** Ideas, including `ideas/optimization/`. */
 export const IDEAS_DIR = "docs/backlog/ideas";
@@ -36,8 +36,12 @@ export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
 export const EPICS_READY_DIR = "docs/backlog/epics/ready";
 /** Epic folders, in the order `epicFile` tries them. */
 export const EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
-/** Stories, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
+/** Stories not done, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
 export const STORIES_DIR = "docs/backlog/stories";
+/** Done stories, with their state files: a story moves here when its status becomes `done`. */
+export const DONE_STORIES_DIR = "docs/backlog/done";
+/** Story folders, in the order `storyFile` tries them. */
+export const STORY_DIRS = [STORIES_DIR, DONE_STORIES_DIR] as const;
 
 /** The folder that holds plans and their run state. */
 export const PLANS_ROOT = "docs/plans/";
@@ -72,14 +76,23 @@ export function epicFile(root: string, name: string): string | null {
   return null;
 }
 
-/** The story file of `id`. */
+/** The folder a story belongs in: `done/` once its status is `done`, else `stories/`. */
+export function storyDir(status: string): string {
+  return status === "done" ? DONE_STORIES_DIR : STORIES_DIR;
+}
+
+/** The story file of `id`: open first, then done; where a new story is written when neither has it. */
 export function storyFile(root: string, id: string): string {
+  for (const dir of STORY_DIRS) {
+    const file = join(root, dir, `${id}.md`);
+    if (existsSync(file)) return file;
+  }
   return join(root, STORIES_DIR, `${id}.md`);
 }
 
 /** The execution-state file of story `id`, beside its story file. */
 export function storyStateFile(root: string, id: string): string {
-  return join(root, STORIES_DIR, `${id}.state.json`);
+  return join(dirname(storyFile(root, id)), `${id}.state.json`);
 }
 
 /** The run-state folder of plan `name` (without `.md`). */

@@ -5,13 +5,14 @@
  * function that reads files takes the checkout's root; the folders come from `plan-paths.ts`. No CLI.
  *
  * A story file is a JSON frontmatter block between `---` lines, then the body. A story's `epic` and `priority` may be
- * `null`: a lone story, and a story not ready yet. A missing stories folder reads as an empty backlog.
+ * `null`: a lone story, and a story not ready yet. A story not done sits in `stories/`, a done one in `done/`; a missing
+ * folder reads as holding no story.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
 import { type PhaseCost, PLAN_ID, type StepCost } from "./run-queue-state.ts";
 
@@ -171,15 +172,40 @@ export function readStory(root: string, id: string): Story {
   }
 }
 
-/** Writes a story file in the canonical shape. */
-export function writeStory(root: string, story: Story): void {
-  const file = storyFile(root, story.id);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, storyText(story));
+/**
+ * Writes a story file in the canonical shape, in the folder its status belongs in (`storyDir`), moving an existing
+ * file and its state file there first; returns the paths they left, or none.
+ */
+export function writeStory(root: string, story: Story): string[] {
+  const left = rehome(root, story.id, story.status);
+  writeFileSync(join(root, storyDir(story.status), `${story.id}.md`), storyText(story));
+  return left;
 }
 
-/** Sets story `id`'s status, rewriting only the `status` value in its file. */
-export function setStoryStatus(root: string, id: string, status: StoryStatus): void {
+/**
+ * Moves story `id`'s file and state file, where they exist, into the folder `status` belongs in, creating it; returns
+ * the paths they left. A story with no file yet only gets its folder.
+ */
+function rehome(root: string, id: string, status: StoryStatus): string[] {
+  const home = join(root, storyDir(status));
+  mkdirSync(home, { recursive: true });
+  const file = storyFile(root, id);
+  if (dirname(file) === home) return [];
+  const left: string[] = [];
+  for (const from of [file, storyStateFile(root, id)]) {
+    if (!existsSync(from)) continue;
+    renameSync(from, join(home, basename(from)));
+    left.push(from);
+  }
+  return left;
+}
+
+/**
+ * Sets story `id`'s status, rewriting only the `status` value in its file. When the status crosses `done`, the story
+ * file and its state file move to the folder that status belongs in (`storyDir`); returns the paths they left, for
+ * the caller's commit, or none.
+ */
+export function setStoryStatus(root: string, id: string, status: StoryStatus): string[] {
   if (!STORY_STATUSES.includes(status)) throw new Error(`story \`${id}\`: status \`${status}\` is not one of ${STORY_STATUSES.join(", ")}`);
   const file = storyFile(root, id);
   const text = readFileSync(file, "utf8");
@@ -191,6 +217,7 @@ export function setStoryStatus(root: string, id: string, status: StoryStatus): v
   const next = head.replace(field, `$1"${status}"`) + text.slice(end);
   storyFromText(id, next);
   writeFileSync(file, next);
+  return rehome(root, id, status);
 }
 
 function storyFromText(id: string, text: string): Story {
@@ -259,17 +286,31 @@ function today(): string {
 /** The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic. Never throws on content. */
 export function loadBacklog(root: string): Backlog {
   const backlog: Backlog = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
-  const dir = `${root}/${STORIES_DIR}`;
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
-  for (const file of files) {
-    const id = file.slice(0, -3);
-    try {
-      backlog.stories.push(readStory(root, id));
-    } catch (e) {
-      backlog.problems.push((e as Error).message);
-      backlog.unparsed.push(id);
+  const seen = new Map<string, string>();
+  for (const folder of STORY_DIRS) {
+    const dir = join(root, folder);
+    const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
+    for (const file of files) {
+      const id = file.slice(0, -3);
+      const twin = seen.get(id);
+      if (twin !== undefined) {
+        backlog.problems.push(`story \`${id}\`: a file in both \`${twin}/\` and \`${folder}/\``);
+        continue;
+      }
+      seen.set(id, folder);
+      try {
+        const story = storyFromText(id, readFileSync(join(dir, file), "utf8"));
+        backlog.stories.push(story);
+        if (folder !== storyDir(story.status)) backlog.problems.push(`story \`${id}\`: status \`${story.status}\` belongs in \`${storyDir(story.status)}/\`, not \`${folder}/\` (move it and its state file with \`git mv\`)`);
+      } catch (e) {
+        backlog.problems.push(`story \`${id}\`: ${(e as Error).message}`);
+        backlog.unparsed.push(id);
+      }
     }
   }
+  // One order by file name across both folders, as a single folder's listing gives (`alpha-rest.md` before `alpha.md`).
+  const name = (s: Story): string => `${s.id}.md`;
+  backlog.stories.sort((a, b) => (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0));
   for (const story of backlog.stories) {
     if (story.epic === null) continue;
     const name = md(story.epic);

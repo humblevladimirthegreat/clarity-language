@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 
 let root = "";
 
@@ -43,6 +43,17 @@ describe("plan-paths", () => {
     assert.equal(storyFile("/r", "s"), join("/r", STORIES_DIR, "s.md"));
     assert.equal(storyStateFile("/r", "s"), join("/r", STORIES_DIR, "s.state.json"));
     assert.equal(STORIES_DIR, "docs/backlog/stories");
+    assert.equal(DONE_STORIES_DIR, "docs/backlog/done");
+    assert.deepEqual([storyDir("done"), storyDir("todo"), storyDir("merging")], [DONE_STORIES_DIR, STORIES_DIR, STORIES_DIR]);
+  });
+
+  it("finds a story file open first, then done, with its state file beside it", () => {
+    const r = checkout([`${STORIES_DIR}/a.md`, `${DONE_STORIES_DIR}/a.md`, `${DONE_STORIES_DIR}/b.md`]);
+    assert.deepEqual([...STORY_DIRS], [STORIES_DIR, DONE_STORIES_DIR]);
+    assert.equal(storyFile(r, "a"), join(r, STORIES_DIR, "a.md"));
+    assert.equal(storyFile(r, "b"), join(r, DONE_STORIES_DIR, "b.md"));
+    assert.equal(storyStateFile(r, "b"), join(r, DONE_STORIES_DIR, "b.state.json"));
+    assert.equal(storyFile(r, "c"), join(r, STORIES_DIR, "c.md"));
   });
 
   it("names run state", () => {
