@@ -15,11 +15,13 @@ import { Marked } from "marked";
 
 type Stop = { reason: string; parked: boolean };
 
+type RunnerSlot = { id: string; epic: string | null; status: string | null; phase: string | null; rest: boolean; stop: Stop | null };
+
 type RunnerStatus = {
   running: boolean;
   pid: number | null;
   started: string | null;
-  story: { id: string; epic: string | null; status: string; phase: string | null; rest: boolean; stop: Stop | null } | null;
+  stories: RunnerSlot[];
   settings: Record<string, unknown> | null;
   settingsError: string | null;
   merged: string[];
@@ -179,7 +181,6 @@ const statusBox = byId<HTMLDivElement>("status");
 let lastStatus: RunnerStatus | null = null;
 
 function renderStatus(status: RunnerStatus): void {
-  const story = status.story;
   const settings: Child[] = [];
   if (status.settings === null) settings.push(el("span", "muted", "no settings file"));
   else {
@@ -194,12 +195,12 @@ function renderStatus(status: RunnerStatus): void {
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
   ];
-  if (story === null) rows.push(["story", el("span", "muted", "none")]);
-  else {
+  if (status.stories.length === 0) rows.push(["story", el("span", "muted", "none")]);
+  for (const story of status.stories) {
     rows.push(
       ["story", storyIdCell(story.id)],
       ["epic", story.epic ?? el("span", "muted", "lone story")],
-      ["status", story.status],
+      ["status", story.status ?? el("span", "muted", "unreadable")],
       ["phase", phaseText(story.phase, story.rest)],
     );
     if (story.stop) rows.push(["stop", el("span", "warn", stopText(story.stop))]);

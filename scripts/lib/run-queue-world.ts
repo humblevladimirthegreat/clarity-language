@@ -70,8 +70,8 @@ export type World = {
   afterPhase: ((count: number) => void) | null;
   /** The story ids the run reported after each merge. */
   merges: string[];
-  /** Each story the run said it works on, and null each time it was done with one. */
-  storyMarks: (string | null)[];
+  /** Each list of stories under way the run reported, empty each time it was done with them. */
+  storiesMarks: string[][];
   /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
   checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
   /** How often the plan check ran. */
@@ -115,7 +115,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     limits: limitsOf({ ceiling: 98 }, opts.settings),
     afterPhase: null,
     merges: [],
-    storyMarks: [],
+    storiesMarks: [],
     checkHook: null,
     checks: 0,
     lines: [],
@@ -187,7 +187,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       w.limits = text;
     },
     merged: (id) => w.merges.push(id),
-    story: (id) => w.storyMarks.push(id),
+    stories: (ids) => w.storiesMarks.push([...ids]),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;

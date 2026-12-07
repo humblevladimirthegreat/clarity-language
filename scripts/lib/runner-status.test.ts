@@ -8,7 +8,7 @@ import { writeStory, writeStoryState, type Story } from "./backlog.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
-import { listLogs, readLog, runnerStatus } from "./runner-status.ts";
+import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
 
 let root = "";
 
@@ -33,7 +33,7 @@ function setUp(): void {
   writeStoryState(root, "s-settled", { stop: { reason: "a settled decision", at: "2026-12-01T00:00:00Z", parked: true } });
   writeStory(root, story("s-done", "done", null));
   writeStoryState(root, "s-done", { stop: { reason: "old", at: "2026-12-01T00:00:00Z" } });
-  writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], story: "s-run" });
+  writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
   write(settingsPath(root), formatSettings(SETTINGS));
   write(runnerLogPath(root), "runner line\n");
   write(optimizeLogPath("s-a", root), "optimize\n");
@@ -52,13 +52,17 @@ describe("runnerStatus", () => {
   beforeEach(setUp);
   afterEach(tearDown);
 
-  it("reads the lock, the story, the settings and the stops", () => {
+  it("reads the lock, a slot per story under way, the settings and the stops", () => {
     const s = runnerStatus(root, {}, 0);
     assert.equal(s.running, true);
     assert.equal(s.pid, process.pid);
     assert.equal(s.started, "2026-12-06T10:00:00.000Z");
     assert.deepEqual(s.merged, ["a", "b"]);
-    assert.deepEqual(s.story, { id: "s-run", epic: "e.md", status: "running", phase: "P2", rest: true, stop: null });
+    assert.deepEqual(s.stories, [
+      { id: "s-run", epic: "e.md", status: "running", phase: "P2", rest: true, stop: null },
+      { id: "s-stop", epic: null, status: "planned", phase: null, rest: false, stop: { reason: "a decision", parked: true } },
+    ]);
+    assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 plan\\(s\\) merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);
     assert.equal(s.settingsError, null);
     assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
@@ -72,7 +76,8 @@ describe("runnerStatus", () => {
     const s = runnerStatus(root, {}, 0);
     assert.equal(s.running, false);
     assert.equal(s.pid, null);
-    assert.equal(s.story, null);
+    assert.deepEqual(s.stories, []);
+    assert.equal(runnerLine(s), "not running");
     assert.deepEqual(s.merged, []);
     assert.equal(s.settings, null);
     assert.equal(typeof s.settingsError, "string");

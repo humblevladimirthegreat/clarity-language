@@ -53,7 +53,7 @@ describe("launchRunner", () => {
 
   it("spawns nothing and returns the runner's message when the runner is already running", () => {
     setRunKeys(root, { ceiling: null, plans: 2 });
-    writeLock(root, { pid: process.pid, started: null, merged: [], story: null });
+    writeLock(root, { pid: process.pid, started: null, merged: [], stories: [] });
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: `run-queue: the runner is already running, pid ${process.pid}` });

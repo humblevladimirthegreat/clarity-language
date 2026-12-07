@@ -121,7 +121,7 @@ import { refillStory } from "./lib/run-queue-standing.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
-import { runnerStatus } from "./lib/runner-status.ts";
+import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseOntoMain, runPhases, merge, skipGonePhase } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, parseArgs, logStamp } from "./lib/run-queue-args.ts";
@@ -154,8 +154,8 @@ export type Deps = {
   writeLimits(text: string): void;
   /** Told the story's id each time this run merges a plan. */
   merged(id: string): void;
-  /** Told the story the runner starts working on, and null once it finishes with it or stops it. */
-  story(id: string | null): void;
+  /** Told the stories under way, one per slot, each time that list changes; empty once none is. */
+  stories(ids: string[]): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
@@ -352,7 +352,7 @@ export class QueueRun {
         resumed = true;
         this.save(story);
       }
-      this.deps.story(story.id);
+      this.deps.stories([story.id]);
       try {
         if (unblocked) await this.carryDecision(story);
         await this.advance(story, resumed);
@@ -372,7 +372,7 @@ export class QueueRun {
         }
         throw e;
       } finally {
-        this.deps.story(null);
+        this.deps.stories([]);
       }
     }
   }
@@ -653,10 +653,7 @@ async function main(): Promise<void> {
   if (args.mode === "status") {
     for (const line of statusLines(loadBacklog(REPO_ROOT))) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
-    const s = runnerStatus(REPO_ROOT);
-    const since = s.started ? ` since ${logStamp(new Date(s.started))}` : "";
-    const at = s.story ? `, at ${s.story.id}` : "";
-    console.log(s.running ? `running, pid ${s.pid}${since}${at}, ${s.merged.length} plan(s) merged in this run` : "not running");
+    console.log(runnerLine(runnerStatus(REPO_ROOT)));
     return;
   }
   if (args.mode === "reload" || args.mode === "stop") {
@@ -771,7 +768,7 @@ async function main(): Promise<void> {
     limits: () => (existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : null),
     writeLimits: (text) => writeAtomic(settingsFile, text),
     merged: held.merged,
-    story: held.story,
+    stories: held.stories,
     runnerCode: () => runnerCode(REPO_ROOT),
   };
   let code = 1;

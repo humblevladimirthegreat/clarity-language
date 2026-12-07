@@ -6,15 +6,21 @@ import { dirname, join } from "node:path";
 import { loadBacklog, readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
 export type StoryStop = { reason: string; parked: boolean };
 
 /**
- * The runner's status. `pid`, `started`, `story` and `merged` come from the lock, and only while the runner is
- * running (null and empty otherwise). `story` is the story the runner works on: `epic` is the epic's file name, null
- * for a lone story; `status` is null when its story file does not parse; `phase` is null before the first phase.
+ * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
+ * null when its story file does not parse; `phase` is null before the first phase.
+ */
+export type RunnerSlot = { id: string; epic: string | null; status: StoryStatus | null; phase: string | null; rest: boolean; stop: StoryStop | null };
+
+/**
+ * The runner's status. `pid`, `started`, `stories` and `merged` come from the lock, and only while the runner is
+ * running (null and empty otherwise). `stories` holds the stories under way, one per slot, in the lock's order.
  * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
  * the parser's message). `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  */
@@ -22,7 +28,7 @@ export type RunnerStatus = {
   running: boolean;
   pid: number | null;
   started: string | null;
-  story: { id: string; epic: string | null; status: StoryStatus | null; phase: string | null; rest: boolean; stop: StoryStop | null } | null;
+  stories: RunnerSlot[];
   settings: RunnerSettings | null;
   settingsError: string | null;
   merged: string[];
@@ -39,13 +45,11 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const { running, pid } = isRunning(root, env, ppid);
   const lock = running ? readLock(root) : null;
   const backlog = loadBacklog(root);
-  let story: RunnerStatus["story"] = null;
-  if (lock?.story) {
-    const id = lock.story;
+  const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = readStoryState(root, id);
-    story = { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state) };
-  }
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state) };
+  });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
     if (s.status === "done") continue;
@@ -58,13 +62,24 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     running,
     pid: running ? pid : null,
     started: lock?.started ?? null,
-    story,
+    stories,
     settings: typeof read === "string" ? null : read,
     settingsError: typeof read === "string" ? read : null,
     merged: lock?.merged ?? [],
     stops,
     canResume: stops.length > 0,
   };
+}
+
+/**
+ * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
+ * slot's story, and the plans merged in this run.
+ */
+export function runnerLine(status: RunnerStatus): string {
+  if (!status.running) return "not running";
+  const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
+  const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}, phase ${s.phase ?? "none"})`).join("");
+  return `running, pid ${status.pid}${since}${at}, ${status.merged.length} plan(s) merged in this run`;
 }
 
 // ── Logs ──
