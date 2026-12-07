@@ -1,140 +1,165 @@
 # Ageben Spec: software specifications written in Ageben
 
-**Status:** READY, 2026-11-11. No phase started. Revised 2026-12-02: the plan runs in parallel waves; forms, anchors and tools rechecked against the landed interpreter, solver and realizer.
-
-**Decided by agent:** 2026-12-02, in the recheck (each follows from tools that landed after 2026-11-13; none changes a form):
-- The contradiction check runs the solver's `clashes` over the spec's log, since multi-step clashes are the solver's ([switches](../../meta/interpreter.md#switches)). The other option: a pairwise matcher query, which misses a universal ban against one stated instance.
-- The IR carries the realizer's meaning view, and a round-trip check warns where a sentence's reading may not hold its whole meaning. The other option: the raw reading, which carries word pointers into the prompt.
-- Spec files use the solver fixture's line format (`@ id`, Ageben, `= English`), read by `parseProbe`. The free English is the author's own line, not a model's output: `--llm-prompt` builds a prompt and does not translate.
-
-**Epic:** `ageben-spec.md` (all of it).
-
-**Depends on:** `reading-realizer.md` (in progress; it lands before phase 1).
+**Status:** READY, 2026-12-07; planned by the run queue.
+**Epic:** `ageben-spec.md`, the part that needs no user decision: the pilot spec and its gap audit, the spec reader and IR, every check, read-back, the `npm run spec` CLI (`check`, `prompt`, `readback`, `render`) and the conventions note `docs/meta/ageben-spec.md`. The rest waits on decisions the pilot's audit raises (grammar gaps, the SHOULD form, lexicon rows) and goes back as the carryover `ageben-spec-decisions.md`.
+**Related:** [interpreter.md](../../meta/interpreter.md) ([frame families](../../meta/interpreter.md#frame-families), [parse or reading](../../meta/interpreter.md#parse-or-reading)), [solver.md](../../meta/solver.md) ([jobs](../../meta/solver.md#jobs), [holders and say words](../../meta/solver.md#holders-and-say-words)), [realizer.md](../../meta/realizer.md) ([meaning view](../../meta/realizer.md#meaning-view), [round trip](../../meta/realizer.md#round-trip)), [`probe.ts`](../../../src/interpret/probe.ts), [`log.ts`](../../../src/interpret/log.ts), [`kinds.ts`](../../../src/interpret/kinds.ts), [`evidence.ts`](../../../src/interpret/evidence.ts), [`solve.ts`](../../../src/interpret/solve.ts), [`solve-say.ts`](../../../src/interpret/solve-say.ts), [`match.ts`](../../../src/interpret/match.ts), [`equal.ts`](../../../src/interpret/equal.ts), [`meaning.ts`](../../../src/realize/meaning.ts), [`round-trip.ts`](../../../src/round-trip/round-trip.ts), [`corpus.ts`](../../../src/round-trip/corpus.ts), [`retie-docs.ts`](../../../scripts/retie-docs.ts)
+**Depends on:** none. The epic's **Depends on:** line still names `reading-realizer.md` as in progress; that plan finished (commit `c2e1f022`), and what is left of it is an idea, so it blocks nothing.
 
 ## Implementation plan
 
-Run with subagents, one wave per phase ([running with subagents](../../meta/procedures/conducting.md#running-with-subagents), step 9): each wave unit runs at once in its own worktree (`npm run unit-worktree -- add <ID>`), and a dependency between units is always a phase cut. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+Four phases of parallel units, each unit in its own worktree (`npm run unit-worktree -- add <ID>`); a dependency between units is always a phase cut. Design: the epic's design section (`ageben-spec.md#design`) and its settled decisions (`ageben-spec.md#decisions`). Each phase is forecast at 1 point of the 7-day window and about 30 minutes: `realizer-reads-rows.md`'s four phases cost +0 to +1 point and 16 to 36 minutes each.
+
+At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends, deletes each finished phase's bullet from *Phases*, and records under *Settled in P<n>* below what the next phase needs (the type names and exports as built, the check names, the CLI's flags).
+
+**The pilot's decisions are not this plan's.** The audit (A1) writes each grammar gap, the SHOULD recommendation and each proposed lexicon row as a write-up with options and a **Recommendation:** in `src/spec/fixtures/lending.findings.md`, not in the epic: a conductor in a run edits neither the epic nor the story ([stop and alert](../../meta/procedures/conducting.md#stop-and-alert)), and nothing later in this plan builds on them. The carryover's planner moves them into the epic's **Open decisions** for the user. A parser bug or a reader gap the pilot finds is logged the same way, with its reproduction line, and does not stop the phase unless a unit of this plan cannot do its item without the fix.
+
+### Findings
+
+From the planner's research (2026-12-07); units start from these sites and do not survey for them again.
+
+- **Spec file.** `parseProbe(text, possible = false): ProbeCase[]` (`src/interpret/probe.ts` 60): `@ id` tags the next turn (`ProbeTurn.tag`, line 17); blank, `#` and `= English` lines are skipped, so **the English is lost** and the reader pairs each `=` line with the sentence before it itself; `---label` starts a case, `? text` / `?~ text` are questions, `Name: text` sets a speaker. A file with no `---` is one case. Build the log with `buildLog(turns, tables)` (`src/interpret/log.ts` 294, sync), with turns `{ speaker, at, text }`; `Log` (line 63) holds `entries` (each a turn plus its `readings`; `entries[i].at` indexes the turns), `rejected` (a turn plus `error`) and `readings`. `runProbeCase` (`probe.ts` 99) does the same and then runs the solver; the reader needs only the `buildLog` half. Tables: `loadDefaultTables()` (`src/parse/index.ts` 42), cached per process. Fixture format to copy: `src/interpret/fixtures/solve-always.txt`.
+- **Reading** (`src/interpret/types.ts` 13): `frames`, `claim` (line 73: `verb`, `roles`, `predicate` (the clause's `/ɡ/`), `details`, `clauses`), `unordered: [Frame, Frame][]`, `unread: Unread[]` (line 320), `links: Link[]`. The topic is a link of `kind: "topic"` built by `topicLink` (`src/interpret/read.ts` 575; its `values` hold the marker's ending and root), with no `to`; how it carries to later sentences is `docs/meta/interpreter.md` 126 to 137. A `ReadingId` is `<text>:<utterance>.<body>` plus an optional clause path (`types.ts` 10); `reading.source` holds `utterance` and `body`. `FrameFamily` (`src/parse/scope.ts` 23) has all 13 families the IR table names. Terms: `literal` (`types.ts` 190, `payload`), `thing` (line 142, `named`, `values.ending` `n` or `ln`), `number` (line 200).
+- **Shared answers.** `statementKind(reading): StatementKind[]` (`src/interpret/kinds.ts` 132): `question`, `norm`, `task`, `requirement`, `decision`, `wish`, `scenario`, `fact`, `other` (line 9); every kind that fits, `["other"]` when none. `evidenceOf(path: FramePath): Evidence[]` (`src/interpret/evidence.ts` 69): `channel` (LIVE, MEMORY, PATTERN, CLUES, DEDUCED, REPORTED, INTUITION), `strength` (`l`, `m`, `r`), `source`, `hand`, `whose`, `holder` (line 16). A path is `framePath(reading, readingTree(log.readings))` (`src/interpret/match.ts` 659 and 479). `standingOf(path)` (`src/interpret/standing.ts` 254) and `commitment(steps, owner?)` (line 309).
+- **Solver.** All async, on a `Pick<Log, "readings">`: `clashes(log, options)` (`solve.ts` 575) gives `{ clashes, left, refused? }`, each `Clash` (line 66) with `readings` (reading ids) and `english`; `giveUp(log)` (line 597) gives `{ giveUp: ids, english, left, refused? }`; `left` is `LeftOut` (`translate-types.ts` 27: `reading`, `construction`, `key`, `reason` `noRow` / `unused` / `fragment`). `sayStands(log, act: Reading | Claim)` (`solve-say.ts` 73) gives `SayStanding` (line 28): `fitting`, `withdrawn`, `holds`, `verdict` (`allowed`, `forbidden`, `required`, `open`, `none`, `unsettled`, line 23), `test?` (`withdrawn`, `ban`, `rule-over-person`, `stated-over-tacit`, line 26), `readings`, `left`.
+- **Matcher and diff.** `match(query: Claim, target: Claim, options)` (`match.ts` 459) is sync and gives a `Binding` or `undefined`, one pair at a time: pairing a whole log is the caller's loop. `canonicalReadings(readings, tables)` (`equal.ts` 143), `diffCanonical(a, b)` (line 87): `verdict`, `missing` and `extra` (`DiffFrame`, line 61: `sentence`, `family`, `key`, `values`, `party`), `changed` (line 64, with `fields`), `sentences` (line 71).
+- **Meaning and trip.** `project(readings, tables): MeaningReading[]` (`src/realize/meaning.ts` 172) takes all of one turn's readings. `tripEntry({ ageben, source, readings, meanings }, tables): Trip` (`src/round-trip/round-trip.ts` 85, sync), `readings` from `readTurn(text, tables)` (`src/round-trip/corpus.ts` 39, which throws on a sentence that does not parse or read). `Trip.verdict` (line 19): `ok`, `different`, `unsettled`, `gap:noRule` / `gap:missingValue` / `gap:noSpell` / `gap:noParse`, `skipped:unread`; a caller catches a throw of `readTurn` or `project` as `skipped:noParse` / `skipped:project`, as `roundTrip` does (line 110). The morph gloss: `morphGlossLine(text, tables)` (`src/parse/morph-gloss.ts` 70). `viewLines` in `scripts/realize.ts` 73 runs gloss, `readTurn`, `project`, `tripEntry` in that order: copy its sequence.
+- **Wiring.** `runBundled("spec")` (`scripts/lib/run-bundled.mjs` 36) bundles `src/spec/cli.ts` with no registration; `scripts/reading.mjs` is the 5-line model. `package.json` needs a `spec` line. New `src/**/*.test.ts` files run with no shard entry; each is recorded after the merge with `npm run test-doc-reads -- --write FILE`, and `npm run test-times -- --write` after the last full run ([code layout](../../meta/code-layout.md)). `tmpPath(tier, …parts)` (`src/tmp-paths.ts` 46), tiers `scratch`, `logs`, `out`, `cache`, `state`. Code that names no grammar path needs no `WHOLE_SITE` entry. No lint parses `*.ab` files. `retie-docs` rewrites Ageben in `src/interpret/fixtures/*.txt` only (`scripts/retie-docs.ts` 78, `listFixtures` in `src/retie/fixtures.ts` 17, `goldenOf` at `retie-docs.ts` 520 for the sibling `.lp`), so spec fixtures would miss a respelling until RT lands.
 
 ### Phases
 
-- **Phase 1, pilot and IR (wave: P1, T1).** P1 writes the pilot from the mapping. T1 builds the file reader and the IR on its own small fixture. They share no file: P1 writes `lending.*` fixtures and this plan's Findings, and T1 writes code under `src/spec/` and `ir.spec.ab`. Neither reads the other's output. Cut: P2 must audit P1's finished pilot from a fresh context, and T2 and T4 build on T1's types.
-- **Phase 2, audit and checks (wave: P2, T2, T4).** P2 audits the pilot. T2 builds the checks, and T4 builds the read-back library, each in its own file with its own fixtures. `src/spec/types.ts` and `ir.ts` stay as T1 left them: T2 and T4 keep any new types in their own files, and neither calls the other. P2 edits only this plan's Findings and the proposal's Open decisions. Cut: P2's open decisions go to the user, and the next phase's G and L units depend on their answers. **The run stops here for the user's decisions**, and the proposal moves to `draft/` until they are settled.
-- **Phase 3, CLI and accepted changes (wave: T3, then G and L units).** T3 builds the CLI over T1, T2 and T4. Each accepted grammar decision is a G unit, and the approved lexicon rows are one L unit. The wave holds T3 plus up to three G or L units. T3 touches no grammar, parser or lexicon file. Two G units that both touch the parser list single files, checked against the code per [step 2](../../meta/procedures/conducting.md#running-with-subagents), and any file two of them share moves one to a later phase. L is the only unit in its wave that may edit the lexicon CSVs. G or L units beyond three form further phases of up to four.
-- **Last phase, conventions and pilot refresh (wave: C1, F1; tail: style gate when any G unit edited grammar prose).** C1 writes the conventions note from the mapping, the decisions and the commands as built. F1 rewrites the pilot's workaround sentences with the accepted forms and new roots, then runs the tools on it. They share no file, and neither reads the other's output. When P2's decisions give no G or L unit, F1 is dropped and C1 joins phase 3's wave, which becomes the last phase.
+- **P1 Pilot, reader and IR, retie.** Units: S1, T1, RT. Before the units the conductor runs `npm run verify -- --baseline`. S1 writes `src/spec/fixtures/lending.*`; T1 the rest of `src/spec/`; RT the retie scripts. No file is shared and none reads another's output: S1 checks its sentences with `parse.mjs`, `reading.mjs` and `realize view`, not with T1's code. *After the merge*: `npm run test-doc-reads -- --write` for each new test file, alone in a commit; *Settled in P1*: T1's exported names and types. Cut: A1 must audit S1's finished pilot from a fresh context, and every check unit and R1 build on T1's types.
+- **P2 Audit, checks and read-back.** Units: A1, K1, K2, K3, K4, R1. A1 edits only `lending.findings.md`; each K unit its own check file, test and fixtures; R1 its read-back file, test and fixtures. `src/spec/types.ts`, `file.ts` and `ir.ts` stay as T1 left them: a unit keeps a type it adds in its own file. None calls another. *After the merge*: `test-doc-reads -- --write` for the new tests; *Settled in P2*: each check module's export and the `CheckName` values it emits, R1's export. Cut: the CLI runs every check and read-back.
+- **P3 The CLI, the prompt and the render.** Units: T2, T3, T4. T2 the check runner and the CLI with `check` and `readback`; T3 the prompt library; T4 the HTML render library. No file is shared; T3 and T4 read only T1's records and the `Finding` type, which T2 does not change. *After the merge*: `test-doc-reads -- --write`; *Settled in P3*: the CLI's flags and summary lines as built, T3's and T4's exports. Cut: wiring `prompt` and `render` into the CLI needs T2's `cli.ts`, and the note documents the commands as built.
+- **P4 Wiring, the pilot run and the note.** Units: W1, N1. W1 edits `src/spec/cli.ts` and its test and the pilot's summary and findings; N1 writes `docs/meta/ageben-spec.md`. No file is shared: N1 documents the CLI from *Settled in P3* and W1's item text, not W1's diff. *After the merge* the conductor does [the end](#the-end). This is the last phase.
 
 ### Units
 
-**P1 Pilot spec.**
-Agent `proposal-worker`, `model: opus`, effort `high`.
-Write a small reference system in English (book lending: members, loans, due dates, fines, consent to reminders, a payment fallback, about 40 statements covering every row of the mapping, `ageben-spec.md#the-mapping`) in `lending.en.md`. Then write it in Ageben in `lending.spec.ab`, per spec documents (`ageben-spec.md#spec-documents`), with each English statement as its `= English` line. Check every sentence in one batched `node scripts/parse.mjs --check-lexicon` call, re-probe only what failed, and use `--llm-prompt` only where a sentence's meaning is in doubt ([read-ageben.md](../../meta/procedures/read-ageben.md)). Run `npm run realize -- view` once over all sentences, and `node scripts/reading.mjs clashes` once over the file. Log every workaround under [Findings](#findings): sentence id, English, the Ageben used, and the trip verdict. Also log each SHOULD sentence's form and the vocabulary layer of each noun.
-**May edit:** `src/spec/fixtures/lending.spec.ab`, `src/spec/fixtures/lending.en.md`, this plan (Findings only).
+**S1 The pilot spec.**
+Agent `worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*, *Translating*); `lexicon.md` only to name a missing root, never to add one.
+(1) Write a small reference system in English in `src/spec/fixtures/lending.en.md`: book lending, with members, loans, due dates, fines, consent to reminders and a payment fallback, about 40 statements that together cover every row of the mapping (`ageben-spec.md#the-mapping`), each statement numbered with the id its sentence will carry. Then write it in Ageben in `src/spec/fixtures/lending.spec.ab` per spec documents (`ageben-spec.md#spec-documents`): a glossary first, one topic per module, each sentence under its `@ id` line with its English statement as the `= English` line after it. No `---` or `?` lines. Check every sentence in one batched `node scripts/parse.mjs --check-lexicon` call, re-probe only what failed in a second batch, use `--llm-prompt` only where a sentence's meaning is in doubt, then run `npm run -s realize -- view` once over all sentences and `node scripts/reading.mjs clashes src/spec/fixtures/lending.spec.ab` once.
+(2) In `src/spec/fixtures/lending.findings.md`, under `## Workarounds`, one entry per sentence that needed a workaround: id, English, the Ageben used, the nearest form the grammar lacks, its trip verdict. Under `## SHOULD`, each SHOULD statement's id and which candidate it reached for (`ageben-spec.md#gaps-the-pilot-should-test`). Under `## Vocabulary`, each noun's layer (`ageben-spec.md#vocabulary`): root or compound, `-n` name, or opaque span. Under `## Gaps tested`, each guess of `ageben-spec.md#gaps-the-pilot-should-test` with the sentences that test it. No new grammar and no new root: a missing form is a workaround entry.
+**May edit:** `src/spec/fixtures/lending.en.md`, `src/spec/fixtures/lending.spec.ab`, `src/spec/fixtures/lending.findings.md`.
 
-**T1 File reader and IR.**
-Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/spec/file.ts` reads a spec file with `parseProbe` as one case: ids, English lines, the log. Build the log as `runProbeCase` does, without its questions. `src/spec/types.ts` and `src/spec/ir.ts` build the records of the IR (`ageben-spec.md#the-ir`): id, topic, kind, English, gloss, meaning view (`project`), and trip (`tripEntry`, whose `CorpusEntry` takes `ageben`, `source`, `readings`, `meanings`). They hold no frame lookups of their own: the kinds come from `statementKind` (`src/interpret/kinds.ts`, every kind it gives, so a say word over `yol yal` is both a norm and a requirement), and channel, strength, source and hand from `evidenceOf` (`src/interpret/evidence.ts`). A value neither gives is a reader finding to report, never a local lookup. Tests beside the source, on `src/spec/fixtures/ir.spec.ab`: about 12 sentences, one per statement kind and one with a say word over `yol yal`, written from the mapping's shapes with house-cast stand-ins and each checked with `--check-lexicon`.
-**May edit:** `src/spec/**` except `src/spec/fixtures/lending.*`; it imports from `src/interpret/` and edits none of it.
+**T1 The spec reader and the IR.**
+Agent `worker`, `model: opus`, effort `high`. No procedure; [parse or reading](../../meta/interpreter.md#parse-or-reading), [meaning view](../../meta/realizer.md#meaning-view).
+(1) `src/spec/types.ts`: `SpecSentence` (`id`, `line`, `text`, `english?`, `turn`), `SpecFile` (`path`, `sentences`, `log: Log`, `rejected` with id, line and error, `tables`), `SpecRecord` (`ageben-spec.md#the-ir`: `id`, `line`, `topic?`, `kind: StatementKind[]`, `english?`, `gloss`, `meaning: MeaningReading[]`, `trip: Trip`), `Finding` (`check: CheckName`, `level: "fail" | "warn" | "note"`, `ids: string[]`, `message`), `CheckName` as the union `unparsed`, `incomplete`, `question`, `clash`, `tension`, `left`, `thinEvidence`, `openList`, `noChannel`, `revisable`, `sketch`, `assumedConsent`, `nameBeforeGlossary` (one per row of `ageben-spec.md#checks`), and `Check = (spec: SpecFile, records: SpecRecord[]) => Finding[] | Promise<Finding[]>`. Every later unit builds on these names, so keep them. Then `src/spec/file.ts`: `parseSpec(text, path)` and `readSpec(path)`. One case from `parseProbe` ([findings](#findings)); a `---` or `?` line is an error naming its line. A sentence's id is its `@` tag, or `L<line>` with none. Pair each `= English` line with the sentence before it by a scan of the raw lines, since `parseProbe` drops them. The log from `buildLog`, not `runProbeCase`. Export `sentenceOf(spec, readingId)`, the sentence a reading id (nested clause paths included) belongs to, which every check uses to turn reading ids into sentence ids.
+(2) `src/spec/ir.ts`: `specRecords(spec): SpecRecord[]`. `kind` is every kind `statementKind` gives for the sentence's readings (a say word over `yol yal` is both `norm` and `requirement`); `gloss` from `morphGlossLine`; `meaning` from `project` on the log entry's readings; `trip` from `tripEntry` on `readTurn`'s readings, a throw caught as `skipped:noParse` or `skipped:project`; `topic` from the latest `topic` link at or before the sentence in log order, as its root and ending. No frame lookup of its own: a field neither the reading nor a shared answer gives is a finding to report, never a local lookup. Tests beside the source (`src/spec/file.test.ts`, `src/spec/ir.test.ts`) on `src/spec/fixtures/ir.spec.ab`: about 12 sentences, one per statement kind, one with a say word over `yol yal`, one with no `@` tag, one with a topic, written from the mapping's shapes with house-cast stand-ins, each checked in one `--check-lexicon` batch.
+**May edit:** `src/spec/types.ts`, `src/spec/file.ts`, `src/spec/file.test.ts`, `src/spec/ir.ts`, `src/spec/ir.test.ts`, `src/spec/fixtures/ir.spec.ab`.
 
-**P2 Gap audit.**
-Agent `proposal-worker` (fresh, has not seen P1), `model: opus`, effort `high`.
-Read P1's findings and fixture. Classify each workaround as a parser bug, a reader gap (a field the IR needs that no reading carries), a grammar gap, or a convention. Write each grammar gap as an open decision in the proposal (`ageben-spec.md#open-decisions`), with options and a **Recommendation:**, each tested against [feature-criteria.md](../../meta/feature-criteria.md). Settle SHOULD as a recommendation from P1's sentences. List the vocabulary counts by layer, and propose lexicon rows (English concept, concrete seed, uses in the pilot) for concepts needed more than once. Spot-check ten `= English` lines against `--llm-prompt` in one batch; a mismatch is a finding. A parser bug or reader gap is a stop-and-alert finding, not a decision.
-**May edit:** this plan (Findings), the proposal `ageben-spec.md` (Open decisions).
+**RT Spec fixtures follow a respelling.**
+Agent `worker`, `model: opus`, effort `medium`. Procedure `retie.md` (what `retie-docs` rewrites), no other.
+(1) `retie-docs` rewrites `src/spec/fixtures/*.spec.ab` as it rewrites `src/interpret/fixtures/*.txt` ([findings](#findings)): `listFixtures` takes the extension, or a second call lists the spec fixtures, and `goldenOf` is skipped for a file with no sibling `.lp`. The directory does not exist yet; listing it gives nothing. A case in `src/retie/fixtures.test.ts` on a temporary `.spec.ab` file. Run `npm run retie-docs` once without `--write` (or its dry-run form) and report that its output is unchanged.
+**May edit:** `scripts/retie-docs.ts`, `src/retie/fixtures.ts`, `src/retie/fixtures.test.ts`.
 
-**T2 Checks.**
-Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/spec/check.ts`: each row of the checks (`ageben-spec.md#checks`) as a query over the spec's log, or a solver job: `clashes` and `giveUp` from `src/interpret/solve.ts`, and `sayStands` (async) from `src/interpret/solve-say.ts` for the say-word half of the clash check (an `unsettled` verdict) and for the tension check (the say word that holds, and the `SayTest` that set each other one aside). The weak-channel and no-channel checks read `evidenceOf` from `src/interpret/evidence.ts`. No check ranks say words or reads the `say` frames' `values` itself. Write tests in `src/spec/check.test.ts`, with one fixture per check (`src/spec/fixtures/check-*.spec.ab`, each sentence checked with `--check-lexicon`). Add a smoke test that runs every check on `lending.spec.ab` without asserting counts, and report the counts it prints. Notes cite no grammar path; if one does, also edit `scripts/page-readers.ts` per [read-by blocks](../../meta/grammar-docs.md#read-by-blocks).
-**May edit:** `src/spec/check.ts`, `src/spec/check.test.ts`, `src/spec/fixtures/check-*.spec.ab`, `scripts/page-readers.ts`; it imports from `src/interpret/` and edits none of it.
+**A1 The gap audit.**
+Agent `worker` (fresh, made none of the pilot), `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*, *Translating*); [feature-criteria.md](../../meta/feature-criteria.md); [open decisions](../../meta/procedures/conducting.md#open-decisions) for the write-up format.
+(1) Read `src/spec/fixtures/lending.findings.md` and `lending.spec.ab`. Give each workaround a class: parser bug, reader gap (a field the IR needs that no reading carries), grammar gap, or convention. A parser bug or reader gap gets its reproduction line (`node scripts/parse.mjs '<text>'` or `npm run -s reading -- '<text>'` and the wrong output).
+(2) Under `## Proposed decisions`, one numbered write-up per grammar gap, with options, each tested against feature criteria, and a **Recommendation:** with its confidence; one for SHOULD from S1's sentences (`ageben-spec.md#gaps-the-pilot-should-test`); one listing the proposed lexicon rows (English concept, concrete seed, uses in the pilot) for each concept the pilot needed more than once, with the vocabulary counts by layer. A gap a convention settles is written as the convention, not as a decision.
+(3) Spot-check ten `= English` lines against one batched `node scripts/parse.mjs --llm-prompt` call; a mismatch is a finding under `## Workarounds`.
+**May edit:** `src/spec/fixtures/lending.findings.md`.
 
-**T4 Read-back library.**
-Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/spec/readback.ts`, per step 3 of implementation and read-back (`ageben-spec.md#implementation-and-read-back`). It pairs claims with `match`, diffs each pair with `diffCanonical` from `src/interpret/equal.ts` (on `canonicalReadings` of each side; no frame-by-frame diff of its own), lists missing and extra claims, and runs `clashes` over the two logs together. Tests in `src/spec/readback.test.ts`, with fixtures `src/spec/fixtures/readback-*.spec.ab`: a faithful summary, one that drops a condition, one that turns a ban into a permission, and one with an extra claim.
-**May edit:** `src/spec/readback.ts`, `src/spec/readback.test.ts`, `src/spec/fixtures/readback-*.spec.ab`; it imports from `src/interpret/` and edits none of it.
+**K1 Checks on form: unparsed, incomplete, glossary order.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure; [round trip](../../meta/realizer.md#round-trip).
+(1) `src/spec/check-form.ts`, rows of `ageben-spec.md#checks`, each a `Check`: `unparsed` (fail: a sentence in `spec.rejected`, a reading with `unread`, or one whose `unordered` holds a pair); `incomplete` (warn on a trip `different` or `gap:missingValue`, note on another gap or skip); `nameBeforeGlossary` (fail: a named `thing` term with ending `n` in a sentence before the first sentence whose claim introduces it by identity or classification, per `predication.md` (`npm run -s outline -- --summaries docs/grammar/beginner/predication.md` or its band), read off the claim's `predicate` and roles). A value the reading does not carry is reported, not looked up in the parse.
+(2) Tests in `src/spec/check-form.test.ts`, with one fixture per check, `src/spec/fixtures/check-form-*.spec.ab`, each sentence checked in one `--check-lexicon` batch. Run the three checks once on `lending.spec.ab` and report the counts.
+**May edit:** `src/spec/check-form.ts`, `src/spec/check-form.test.ts`, `src/spec/fixtures/check-form-*.spec.ab`.
 
-**T3 CLI.**
-Agent `proposal-worker`, `model: sonnet`, effort `medium`.
-`src/spec/cli.ts`, run by a new `scripts/spec.mjs` (`runBundled("spec")`, like `scripts/reading.mjs`) and an npm `spec` script, with the subcommands `check`, `prompt`, `readback` and `render`, per implementation and read-back (`ageben-spec.md#implementation-and-read-back`). `check` exits 1 on a fail. Each subcommand prints a summary and writes long output under `tmp/logs/` through `tmpPath()`. Put `prompt` and `render` in `src/spec/prompt.ts` and `src/spec/render.ts`. Tests for each subcommand on `ir.spec.ab`. Run `check` and `prompt` once on `lending.spec.ab` and report the summary lines.
-**May edit:** `src/spec/cli.ts`, `src/spec/cli.test.ts`, `src/spec/prompt.ts`, `src/spec/render.ts` and their tests, `scripts/spec.mjs`, `package.json`.
+**K2 Checks by the solver: clash, tension, left.**
+Agent `worker`, `model: opus`, effort `high`. No procedure; [holders and say words](../../meta/solver.md#holders-and-say-words), [jobs](../../meta/solver.md#jobs).
+(1) `src/spec/check-solve.ts`, async `Check`s: `clash` (fail: each `Clash` of `clashes` over `spec.log`, every sentence id behind its `readings`, with `giveUp`'s smallest set as a note; and for each reading with a `say` frame, `sayStands(spec.log, reading)` giving `unsettled`, every id behind its `readings`); `tension` (warn: `sayStands` where `holds` is non-empty and `withdrawn` or another fitting say word with another `answer` was set aside, naming the say word that holds and the `test`); `left` (note: each `LeftOut`, *cannot tell*). A `refused` result is a note naming the job. No check ranks say words or reads a `say` frame's `values` itself.
+(2) Tests in `src/spec/check-solve.test.ts`, one fixture per check, `src/spec/fixtures/check-solve-*.spec.ab` (a universal ban against one stated instance; a rule and a stakeholder that disagree; two say words with no test to order them; a sentence the solver leaves), each sentence checked in one `--check-lexicon` batch and the clash fixture once with `node scripts/reading.mjs clashes`. Run the three on `lending.spec.ab` once and report the counts.
+**May edit:** `src/spec/check-solve.ts`, `src/spec/check-solve.test.ts`, `src/spec/fixtures/check-solve-*.spec.ab`.
 
-**G1 … Gn Accepted grammar decisions** (one unit per decision the user accepts).
-Agent `proposal-worker`, `model: opus`, effort `high`.
-The decision text as accepted (`ageben-spec.md#decisions` once settled), following that change's own procedure (read-ageben, lexicon, retie). The parser change and the grammar edit land together: the owning page, plus `unassigned-reserved.md` and `design-decisions.md` when the decision calls for them. The unit runs `npm run round-trip -- --check` before its report. Registry edits (the classification-table row in `interpreter.md`, `unassigned-reserved.md`, `design-decisions.md`, the drill allowlist) are reported as exact text for the orchestrator to apply after the merge. A unit that edits `say-*.md` or `english.md` adds the recall gate to its phase.
-**May edit:** set per decision when the phase is planned: single files under `src/parse/` and `docs/grammar/`, checked with `npm run -s deps -- --importers FILE` and `grep -rl`.
+**K3 Checks on evidence: questions, thin evidence, no channel.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure; [evidentiality](../../grammar/intermediate/evidentiality.md), [usually vs must](../../grammar/advanced/usually-vs-must.md).
+(1) `src/spec/check-evidence.ts`, `Check`s: `question` (fail for *ready to implement*: a sentence whose kinds hold `question`, or with a MAY `stance` frame whose ending is `l`, `thomal`; the message lists them as questions); `thinEvidence` (warn: a closed universal `binder` or `hual` whose `evidenceOf` on its frame path gives only a weak strength; confirm which ending is weak from the evidence-strength section first); `noChannel` (warn: a sentence of kind `fact` whose path gives no `Evidence` with a `channel`). Paths from `framePath(reading, readingTree(spec.log.readings))`.
+(2) Tests in `src/spec/check-evidence.test.ts`, one fixture per check, `src/spec/fixtures/check-evidence-*.spec.ab`, checked in one `--check-lexicon` batch. Run the three on `lending.spec.ab` once and report the counts.
+**May edit:** `src/spec/check-evidence.ts`, `src/spec/check-evidence.test.ts`, `src/spec/fixtures/check-evidence-*.spec.ab`.
 
-**L Lexicon rows** (only when the user approved rows).
-Agent `proposal-worker`, `model: opus`, effort `medium`.
-Add the approved rows per [lexicon.md](../../meta/procedures/lexicon.md), spellings from `npm run convert-word`. Settle sense, alias and gloss questions itself and record each choice in its report.
-**May edit:** `data/lexicon-published.csv`, `data/lexicon-compounds.csv`, and what `lexicon.md` names for an added row.
+**K4 Checks on frames: open lists, revisable, sketch, assumed consent.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure; [more occasions](../../grammar/intermediate/more-occasions.md), [permission and consent](../../grammar/intermediate/permission-consent.md).
+(1) `src/spec/check-frames.ts`, `Check`s: `openList` (note: an `occasion` frame or a `binder` with the open ending `m`; cases are not exhaustive, handle the rest); `revisable` (note on a `thoger` decision, an `intention` frame: isolate behind an interface); `sketch` (note on a `thagor` plan: the implementer designs the details and reports them); `assumedConsent` (warn: a consent `say` frame with ending `r`). Each reads the frame's `family`, `key` and `values`; confirm each key and value with one batched `npm run -s reading` call on the mapping's forms (`ageben-spec.md#the-mapping`) before coding it.
+(2) Tests in `src/spec/check-frames.test.ts`, one fixture per check, `src/spec/fixtures/check-frames-*.spec.ab`, checked in one `--check-lexicon` batch. Run the four on `lending.spec.ab` once and report the counts.
+**May edit:** `src/spec/check-frames.ts`, `src/spec/check-frames.test.ts`, `src/spec/fixtures/check-frames-*.spec.ab`.
 
-**C1 Conventions note.**
-Agent `proposal-worker`, `model: opus`, effort `medium`.
-Write `docs/meta/ageben-spec.md`: the mapping (with the accepted forms), document shape, statement kinds as `statementKind` in `src/interpret/kinds.ts` gives them (requirement and norm side by side; the note cites that table rather than restating it), the SHOULD convention as decided, vocabulary layers, the checks, and the `npm run spec` commands as T3 built them. It points to `interpreter.md`, `solver.md` and `realizer.md` rather than restating them. The brief carries the proposal's design (`ageben-spec.md#design`), its decisions (`ageben-spec.md#decisions`) and T3's report. Report the `AGENTS.md` row (Editor notes: *owns the spec genre: mapping, document format, statement kinds, checks, `npm run spec`*; code `src/spec/`).
+**R1 The read-back library.**
+Agent `worker`, `model: opus`, effort `high`. No procedure; [matching](../../meta/interpreter.md#matching).
+(1) `src/spec/readback.ts`, `readback(spec, summary)`, per step 3 of `ageben-spec.md#implementation-and-read-back`: pair each spec sentence's claim with the first summary claim for which `match` binds (Open decision 1), each summary claim used once; diff each pair with `diffCanonical` on `canonicalReadings` of each side; a spec sentence with no pair is *missing*, a summary sentence with none *extra*. Then `clashes` over one log built by `buildLog` from the spec's turns followed by the summary's, so reading ids stay distinct; a clash with readings from both sides is a *conflict*, naming the spec id and the summary line. No frame-by-frame diff of its own.
+(2) Tests in `src/spec/readback.test.ts` with fixtures `src/spec/fixtures/readback-*.spec.ab`: a spec, a faithful summary, one that drops a condition, one that turns a ban into a permission, one with an extra claim, each sentence checked in one `--check-lexicon` batch.
+**May edit:** `src/spec/readback.ts`, `src/spec/readback.test.ts`, `src/spec/fixtures/readback-*.spec.ab`.
+
+**T2 The check runner and the CLI.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure; [CLI](../../meta/solver.md#cli) for the house shape of a CLI.
+(1) `src/spec/check.ts`: `runChecks(spec)`, every check of `check-form.ts`, `check-solve.ts`, `check-evidence.ts` and `check-frames.ts` (*Settled in P2*), in the order of `ageben-spec.md#checks`, findings sorted by level then line; `ready` is false on any fail. A smoke test in `src/spec/check.test.ts` runs it on `lending.spec.ab` with no counts asserted.
+(2) `src/spec/cli.ts`, run by a new `scripts/spec.mjs` (`runBundled("spec")`, as `scripts/reading.mjs`) and a `spec` line in `package.json`, with `check FILE` and `readback FILE SUMMARY` (`ageben-spec.md#implementation-and-read-back`), and a usage line naming `prompt` and `render` as coming. `check` exits 1 on a fail. Each prints a summary (counts by check and level) and writes the full output under `tmp/logs/` through `tmpPath()`, naming the file. `--json` prints the records and findings. Tests in `src/spec/cli.test.ts` on `ir.spec.ab`. Run `npm run spec -- check src/spec/fixtures/lending.spec.ab` once and report its summary.
+**May edit:** `src/spec/check.ts`, `src/spec/check.test.ts`, `src/spec/cli.ts`, `src/spec/cli.test.ts`, `scripts/spec.mjs`, `package.json`.
+
+**T3 The implementation prompt.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure.
+(1) `src/spec/prompt.ts`, `specPrompt(records, findings): string`, per step 2 of `ageben-spec.md#implementation-and-read-back`: the IR as JSON (id, topic, kinds, English, gloss, meaning views; never readings or parse data), the notes and warnings of the checks by id, and the rule to cite sentence ids in every test name and in a trace table. Tests in `src/spec/prompt.test.ts` on `ir.spec.ab` records built with `specRecords`, and findings written by hand.
+**May edit:** `src/spec/prompt.ts`, `src/spec/prompt.test.ts`.
+
+**T4 The glossed HTML render.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure.
+(1) `src/spec/render.ts`, `renderSpec(records, findings): string`, per step 4 of `ageben-spec.md#implementation-and-read-back` and the reviewer goal (`ageben-spec.md#goals`, goal 6): one standalone HTML page, grouped by topic, each sentence with its id, the Ageben, its morph gloss, the author's English and its findings inline, every text escaped. Tests in `src/spec/render.test.ts` on `ir.spec.ab` records and findings written by hand.
+**May edit:** `src/spec/render.ts`, `src/spec/render.test.ts`.
+
+**W1 Wiring and the pilot run.**
+Agent `worker`, `model: opus`, effort `medium`. Procedure `read-ageben.md` (*Parsing*) for the summary's sentences.
+(1) `prompt FILE` and `render FILE` in `src/spec/cli.ts` over T3's and T4's exports (*Settled in P3*), each writing its output under `tmp/out/` through `tmpPath()` and printing the path; drop the *coming* note from the usage line; a test of each in `src/spec/cli.test.ts`.
+(2) Write `src/spec/fixtures/lending-summary.spec.ab`, a faithful summary of the pilot as an implementer would write it, checked in one `--check-lexicon` batch. Run `check`, `prompt`, `render` and `readback` once each on the pilot, and record under `## Pilot run` in `lending.findings.md` the counts: findings by check and level, trip verdicts, read-back pairs, missing, extra and conflicts, each with the command that printed it.
+**May edit:** `src/spec/cli.ts`, `src/spec/cli.test.ts`, `src/spec/fixtures/lending-summary.spec.ab`, `src/spec/fixtures/lending.findings.md`.
+
+**N1 The conventions note.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure; [doc style](../../meta/doc-style.md) for the wording, [AGENTS.md policy](../../meta/agents-md.md).
+(1) Write `docs/meta/ageben-spec.md` from the epic's design (`ageben-spec.md#design`) and decisions (`ageben-spec.md#decisions`): the mapping, the document format, the statement kinds as `statementKind` gives them (requirement and norm side by side; cite `src/interpret/kinds.ts`, do not restate its table), vocabulary layers, the checks as the CLI names them, and `npm run spec` with its four subcommands and flags (*Settled in P3* and W1's item). SHOULD is open: one sentence saying the pilot's recommendation awaits a decision, with no form. Point to `interpreter.md`, `solver.md` and `realizer.md` rather than restating them; never link to a file under `docs/backlog/` or `docs/plans/`.
+(2) Report the `AGENTS.md` row as exact text for the Editor notes table: `` | `ageben-spec.md` | Ageben Spec: software specs written in Ageben, the mapping, the `*.spec.ab` format, statement kinds, checks, `npm run spec` (`src/spec/`). | ``.
 **May edit:** `docs/meta/ageben-spec.md`.
 
-**F1 Pilot refresh** (only when phase 3 ran a G or L unit).
-Agent `proposal-worker`, `model: opus`, effort `high`.
-Rewrite each pilot sentence whose workaround an accepted form or a new root now replaces, checking all of them in one `--check-lexicon` call. Then run `npm run spec -- check` and `prompt` on the pilot, and `readback` against a hand-written faithful summary. Record the final counts (vocabulary by layer, checks by row, trip verdicts) under Findings. Update the T2 smoke test only if it no longer runs.
-**May edit:** `src/spec/fixtures/lending.*`, `src/spec/fixtures/lending-summary.spec.ab`, `src/spec/check.test.ts` (the smoke test only), this plan (Findings only).
+### Rule digest
 
-**S Style gate** (tail of the last phase, only when a G unit edited grammar prose).
-Agent `style-editor` (fresh, made none of the changes), `model: fable`, effort `high`.
-Style review of the `npm run changed-sections -- <rev>` list, `<rev>` being the commit before P1's. Grammar edits of a few sentences that add no section get the writer's self-check against the [checklist](../../meta/doc-style.md#checklist) instead, and no S unit runs.
-**May edit:** the listed sections.
+> **The genre.** This plan builds Ageben Spec on the grammar as it stands: no grammar, parser, reader, solver, realizer or lexicon change, and no grammar page edited. A sentence that needs a form the grammar lacks is a workaround entry in `src/spec/fixtures/lending.findings.md` (S1, A1, W1) or a line in your report (other units), with the sentence, the English, the nearest form and its reproduction line; then move on.
+>
+> - Never trust a form from memory: forms come from the grammar pages and the parser. Check every Ageben sentence you write in one batched `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …` call; `--llm-prompt` only to work out what a sentence means. Readings: `npm run -s reading -- '<text>'`; solver: `node scripts/reading.mjs clashes FILE`; meaning view and trip: `npm run -s realize -- view '<text>' …`. Batch probes, one call per set.
+> - `src/spec/` reuses the shared answers named in [findings](#findings) (`statementKind`, `evidenceOf`, `framePath`, `standingOf` / `commitment`, `clashes`, `giveUp`, `sayStands`, `match`, `canonicalReadings` / `diffCanonical`, `project`, `tripEntry`, `buildLog`, `parseProbe`, `morphGlossLine`) and never re-derives what one of them gives. It never walks the parse tree. If a reading lacks a field your item needs, stop that item and report it with its reproduction line: the fix is the interpreter's.
+> - Start from the sites in [findings](#findings); do not survey `src/interpret/` for them again. Keep a type you add in your own file; `src/spec/types.ts` is T1's.
+> - Code: TypeScript, Node 24; tests beside the source (`*.test.ts`), run with `npm test -- FILE`; `describe`-scoped hooks only. A `.ts` probe that imports from `src/` is a file under `tmp/scratch/` with relative imports, run with `npx --no-install tsx`. Source files about 800 lines soft, 1500 ceiling. Long output goes under `tmp/logs/` through `tmpPath()`.
+> - Scripted edits from a script file under `tmp/scratch/`, never a heredoc. Never run prettier.
+> - Verify with `npm run verify -- --changed` and `npm test -- FILE` for each test you touched; never a full verify, `npm run build` or a bare `npm test`. Read only the new error lines of `tmp/logs/verify-last.log`.
+> - Never link to a file under `docs/backlog/` or `docs/plans/`; name it in backticks. Never edit `AGENTS.md` or `.claude/`: report the change as exact old and new text. Do not commit.
+> - Stop and report instead of working around: a premise no longer holds, later units would need a different design, or skipping would leave a broken state.
+> - Report in at most 15 lines: done; files touched; counts your item asks for; findings logged (ids, with reproduction lines); anything edited beyond the brief; the verify line; left; inefficient.
+>
+> At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, leave the tree green and report: done, **left:** (as steps), **read:** (the file ranges you read and what you found there), files touched.
+>
+> *Reserved:* `src/spec/types.ts`, `src/spec/file.ts` and `src/spec/ir.ts` (but for T1), `src/interpret/`, `src/parse/`, `src/realize/`, `src/round-trip/`, `data/`, `docs/grammar/`, `package.json` (but for T2), `scripts/lib/test-doc-reads.json`, `scripts/lib/test-times.tsv`, `AGENTS.md`, `.claude/`, `docs/backlog/`, `docs/meta/` (but for N1).
 
-After the last phase's gate, the orchestrator applies C1's `AGENTS.md` row and deletes this plan and the proposal (the plan builds all of it) per [folder and links](../../meta/procedures/conducting.md#folder-and-links).
+### Checks
 
-### Rule digest (pasted into every brief)
+- **Unit:** `npm run verify -- --changed` in its worktree, plus `npm test -- FILE` for each test file it adds or changes, and the runs its items name.
+- **Phase**, after the merge and the conductor's commits: one full `npm run verify` against the phase's baseline, whose `test` job is the phase's one run of the suite. No unit touches `src/realize/`, `src/interpret/` or doc examples, so no `round-trip -- --check` or `engine-diff` is needed.
+- **Final**, in P4: the full `npm run verify` passes against an empty baseline; it runs the build and the tests, so neither runs again after it.
+- **None of:** a style tail (no prose under `docs/grammar/`), the recall check, checkpoint work.
 
-```
-- Work only on your unit's items and files. Never trust a form from memory: forms come from grammar pages
-  and the parser, root spellings from npm run convert-word.
-- Wave unit: every Bash command starts `cd <wt> && `; every Read, Edit and Write path starts `<wt>/`.
-  Files on your Reserved list are another unit's or the orchestrator's; never edit them.
-- Check forms in one batched call: node scripts/parse.mjs --check-lexicon '<a>' '<b>' … ; use --llm-prompt
-  only to work out what a sentence means. Readings: npm run -s reading -- '<text>'. Solver: node
-  scripts/reading.mjs clashes FILE (or probe FILE, cases split by ---). Round trip: npm run realize -- view.
-- No new grammar outside a G unit. A sentence that needs a form the grammar lacks is logged with the
-  sentence, the English, and the nearest workaround; then move on.
-- Code: TypeScript, Node >= 24, tests beside the source (*.test.ts), run with npm test -- FILE. Reuse
-  src/interpret/ (log, match, solve, probe, and the shared answers: kinds.ts statementKind, evidence.ts
-  evidenceOf, solve-say.ts sayStands, equal.ts diffCanonical, standing.ts standingOf / commitment),
-  src/realize/meaning.ts (project) and src/round-trip/ (tripEntry). Never re-derive in src/spec/ what
-  one of these gives; import it. Never walk the parse tree in src/spec/; if a reading lacks a field the spec needs, stop and
-  report: the fix is in the interpreter's classification table. Files: about 800 lines soft, 1500 ceiling.
-- A unit that touches src/parse/ or adds doc examples runs npm run round-trip -- --check before its report.
-- Never link to a file under docs/backlog/ or docs/plans/; name it in backticks.
-- Read slices: grep -n '^#' (or npm run -s outline -- FILE) first, then the line ranges you need.
-- Edits that repeat go in a script file under tmp/scratch/, never inline.
-- Verify with npm run verify -- --changed --allow-generate; never run a full verify, build or npm test.
-  Read only new error lines from tmp/logs/verify-last.log.
-- Never edit AGENTS.md or .claude/; report the change as exact old and new text. Do not commit.
-- Stop and report instead of working around: a premise no longer holds, later units would need a
-  different design, or skipping would leave a broken state.
-- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
-  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
-  clean point, leave the tree green, and report: done, left (as steps), files touched.
-- Report (about 150 words): done; files touched (count); edited beyond the brief; gaps or findings
-  logged (ids); registry edits (exact text); verify line; round-trip --check line if run; skips with
-  reasons; AGENTS.md lines to change; left; inefficient.
-```
+### The end
+<a id="the-end"></a>
 
-Each brief also states the cap as about 40 tool calls ([step 1](../../meta/procedures/conducting.md#running-with-subagents)).
+In P4, after W1 and N1 merge:
 
-### Gates
-
-- At the start of each phase, `npm run verify -- --baseline` (in the background), before `unit-worktree add`.
-- Each unit: its scoped check, `npm run verify -- --changed --allow-generate`, plus `npm test -- FILE` for code it changed, in its worktree. The orchestrator commits the unit on that result.
-- After the merge, in the order of [commits](../../meta/procedures/conducting.md#commits): `cheat-sheet-blocks --write` and `realizer-tables --write` when a G or L unit ran, the registry edits (including `npm run test-doc-reads -- --write FILE…` for each new test file), `round-trip -- --lower` when a G or L unit ran, the tail, the rebase onto `main`, then one full `npm run verify -- --allow-generate` against the phase's baseline.
-- Final gate, in the last phase: that full `npm run verify` passes against an empty baseline. It runs the build and the tests, so neither runs again after it.
-- No recall gate unless a G unit edits `say-*.md` or `english.md`.
+1. Apply N1's `AGENTS.md` row in the Editor notes table, after `realizer.md`'s row, in one commit with `npm run test-doc-reads -- --write` for the phase's new tests.
+2. The full verify against an empty baseline; then `npm run test-times -- --write`, alone in a commit when it changes the file.
+3. The plan lands ([consolidate](../../meta/procedures/conducting.md#consolidate)): the epic's Status line gains *plan `ageben-spec.md` landed* with the date, the pilot, the tools and the note; the rest is the carryover `ageben-spec-decisions.md`, which starts by moving `lending.findings.md`'s proposed decisions into the epic. The epic stays: it is not done until the carryover lands. The plan and its run-state folder are deleted.
 
 ### Commits
 
-One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated plan. Expected: phase 1 about 4 (P1, T1, test-doc-reads, consolidation); phase 2 about 5 (P2, T2, T4, test-doc-reads, consolidation); phase 3 about 3 plus one per G or L unit and up to two generated commits; the last phase about 4 (C1 with the `AGENTS.md` row, F1, S if run, the deletion). Messages start `ageben-spec <ID>:` (`ageben-spec phase N:` for a consolidation), then the co-author line. Only the orchestrator commits.
-
+- One commit per unit after its scoped check, made in its worktree: `ageben-spec <ID>: <what>`. A unit that changes nothing makes none.
+- After each merge: `test-doc-reads -- --write` alone (P4: with the `AGENTS.md` row); then the consolidated plan, `ageben-spec phase P<n>: consolidate`.
+- In P4: `test-times -- --write` alone when it changes the file; the landing: `ageben-spec: end`.
+- Each message ends with the co-author line. Only the conductor commits. Expected: P1 about 5, P2 about 8, P3 about 5, P4 about 6.
 
 ## Open decisions
 
-None yet. The conductor logs its decisions here (autonomous and review later). The user's decisions, including the ones P2 writes, go into the proposal's **Open decisions**.
+Of the conductor's classes, each logged per [open decisions](../../meta/procedures/conducting.md#open-decisions).
 
-## Findings
-
-*(P1, P2 and F1 write here: each workaround with its sentence id, English, the Ageben used, its trip verdict, and its class.)*
+1. **How read-back pairs claims** (R1). `match` compares one query claim with one target. Options: (a) a spec claim pairs with the first summary claim it matches as the query, and `diffCanonical` then shows what differs; (b) pair only claims that match in both directions, so a summary that narrows or widens a claim shows as missing plus extra; (c) pair by the smallest `diffCanonical` over all pairs. **Recommendation:** (a) **(medium)**: it keeps a changed claim as one pair with its diff (a ban turned permission is a changed `say` frame, not two unrelated claims), and the diff already names a narrowing; (c) costs a canonical diff per pair. Autonomous (code shape).
+2. **Which strength is weak** (K3). The thin-evidence check warns on a closed universal backed by a weak channel. Options: (a) only ending `r`; (b) `m` and `r`. **Recommendation:** (a) **(medium)**, as the epic's shape check glosses `thubor` as `PATTERN.weak`; K3 confirms from the evidence-strength section before coding, and that section's own word settles it (following the grammar, autonomous).
