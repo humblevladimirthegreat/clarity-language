@@ -1481,6 +1481,17 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/actions.test.ts": {
+    "hash": "cc6b40f6abf4",
+    "reads": [
+      "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/intermediate/cause.md",
+      "docs/grammar/intermediate/fill-ask-roles.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/tag-pronouns.md"
+    ]
+  },
   "src/interpret/ask.test.ts": {
     "hash": "fbe15eac9596",
     "reads": []
