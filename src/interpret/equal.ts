@@ -57,6 +57,83 @@ export function compareCanonical(a: CanonicalReadings, b: CanonicalReadings): Eq
   return { verdict: same ? "same" : "different" };
 }
 
+/** A sentence's frame in a diff: where it is, what it is, and its whole canonical frame. */
+export type DiffFrame = { sentence: number; family: string; key: string; values: Record<string, unknown>; party?: unknown; frame: string };
+
+/** A frame of one family and key on both sides that differs: the fields of its canonical frame that differ. */
+export type ChangedFrame = { sentence: number; family: string; key: string; fields: string[]; a: DiffFrame; b: DiffFrame };
+
+/**
+ * A sentence that differs outside its frames: the fields of its canonical reading that differ (`claim`, `order`, `links`
+ * and the rest), or `sentence` when one side has no sentence at that place. `order` and `unordered` name their frames by
+ * their canonical form, so a frame missing, extra or changed that is in an order differs there too.
+ */
+export type ChangedSentence = { sentence: number; fields: string[] };
+
+/**
+ * The diff of two canonical forms: `verdict` and `pairs` as `compareCanonical` gives them, and what differs, sentence by
+ * sentence in sentence order. A frame on `a` alone is `missing`, on `b` alone `extra`; a frame of one family and key on
+ * both sides that differs is `changed`. The four lists are all empty exactly when the canonical sentences are equal:
+ * always for `same`, never for `different`, and for `unsettled` when the pairs' text order is all that differs.
+ */
+export type ReadingsDiff = EqualResult & { missing: DiffFrame[]; extra: DiffFrame[]; changed: ChangedFrame[]; sentences: ChangedSentence[] };
+
+/**
+ * What differs between two canonical forms, under the rules `compareCanonical` compares them by
+ * (docs/meta/interpreter.md#equal-readings): it reads the same canonical sentences, so a number written two ways or an
+ * omitted act word differs in nothing. A sentence's frames are a multiset: a frame on both sides matches whole first,
+ * then the rest pair by family and key, in the order of their canonical form.
+ */
+export function diffCanonical(a: CanonicalReadings, b: CanonicalReadings): ReadingsDiff {
+  const diff: ReadingsDiff = { ...compareCanonical(a, b), missing: [], extra: [], changed: [], sentences: [] };
+  for (let at = 0; at < Math.max(a.sentences.length, b.sentences.length); at++) {
+    const [left, right] = [a.sentences[at], b.sentences[at]];
+    if (left === right) continue;
+    const [x, y] = [left === undefined ? {} : (JSON.parse(left) as Obj), right === undefined ? {} : (JSON.parse(right) as Obj)];
+    if (left === undefined || right === undefined) diff.sentences.push({ sentence: at, fields: ["sentence"] });
+    else {
+      const fields = differingFields(x, y).filter((k) => k !== "frames");
+      if (fields.length > 0) diff.sentences.push({ sentence: at, fields });
+    }
+    const [mine, theirs] = [diffFrames(x.frames, at), diffFrames(y.frames, at)];
+    const unmatched = mine.filter((frame) => {
+      const match = theirs.findIndex((t) => t.frame === frame.frame);
+      if (match >= 0) theirs.splice(match, 1);
+      return match < 0;
+    });
+    for (const frame of unmatched) {
+      const match = theirs.findIndex((t) => t.family === frame.family && t.key === frame.key);
+      if (match < 0) {
+        diff.missing.push(frame);
+        continue;
+      }
+      const other = theirs.splice(match, 1)[0]!;
+      const fields = differingFields(JSON.parse(frame.frame) as Obj, JSON.parse(other.frame) as Obj);
+      diff.changed.push({ sentence: at, family: frame.family, key: frame.key, fields, a: frame, b: other });
+    }
+    diff.extra.push(...theirs);
+  }
+  return diff;
+}
+
+/** The keys whose canonical values differ between two objects, sorted. */
+function differingFields(x: Obj, y: Obj): string[] {
+  return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => stringify(x[k]) !== stringify(y[k])).sort();
+}
+
+/** A canonical sentence's frames as diff entries. */
+function diffFrames(frames: Json | undefined, sentence: number): DiffFrame[] {
+  if (!Array.isArray(frames)) return [];
+  return frames.filter(isObj).map((f) => ({
+    sentence,
+    family: String(f.family),
+    key: String(f.key),
+    values: f.values !== undefined && isObj(f.values) ? (f.values as Record<string, unknown>) : {},
+    party: f.party,
+    frame: stringify(f),
+  }));
+}
+
 /** The canonical form of a text's top-level readings, in sentence order. */
 /**
  * The canonical form of a text's top-level readings, in sentence order: their meaning view (`project`,

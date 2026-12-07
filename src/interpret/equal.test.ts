@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { houseTables } from "../lint/practice-fixtures.js";
-import { canonicalReadings, compareCanonical, sameReadings } from "./equal.js";
+import { type CanonicalReadings, canonicalReadings, compareCanonical, diffCanonical, type ReadingsDiff, sameReadings } from "./equal.js";
 import { readText } from "./read.js";
 import type { Reading } from "./types.js";
 
@@ -287,5 +287,71 @@ describe("sameReadings: hook order and range ends", () => {
     assert.equal(verdict("zazozon al burahal g_3 oel g_5 vowurol.", "zazozon al burahal g_5 oel g_3 vowurol."), "same");
     assert.equal(verdict("zazozon al burahal g_3 uel g_5 vowurol.", "zazozon al burahal g_5 uel g_3 vowurol."), "different");
     assert.equal(verdict("zazozon oel zahelan vowurol.", "zazozon oel zalazun vowurol."), "different");
+  });
+});
+
+describe("diffCanonical: the frames missing, extra and changed", () => {
+  const tables = loadDefaultTables();
+  const canon = (text: string): CanonicalReadings => canonicalReadings(readText(text, tables), tables);
+  const diff = (a: string, b: string): ReadingsDiff => diffCanonical(canon(a), canon(b));
+  const none = (result: ReadingsDiff): void => {
+    assert.deepEqual([result.missing, result.extra, result.changed, result.sentences], [[], [], [], []]);
+  };
+
+  it("a dropped condition is a missing hinge frame (causation.md: thohem)", () => {
+    const result = diff("zazozon vowurol thohem blerulal.", "zazozon vowurol.");
+    assert.equal(result.verdict, "different");
+    assert.deepEqual(result.missing.map((f) => [f.sentence, f.family, f.values.gloss]), [[0, "hinge", "if"]]);
+    assert.deepEqual([result.extra, result.changed], [[], []]);
+  });
+
+  it("a say word's other answer is a changed frame, by its values (permission-consent.md#say-words)", () => {
+    const result = diff("zazozon vowurol hwuvam.", "zazozon vowurol hwuvum.");
+    assert.equal(result.verdict, "different");
+    assert.deepEqual([result.missing, result.extra], [[], []]);
+    // The frame order names its frames by their canonical form, so it differs with the frame.
+    assert.deepEqual(result.sentences, [{ sentence: 0, fields: ["order"] }]);
+    assert.equal(result.changed.length, 1);
+    const changed = result.changed[0]!;
+    assert.deepEqual([changed.family, changed.fields, changed.a.values.answer, changed.b.values.answer], ["say", ["values"], "a", "u"]);
+    assert.deepEqual(changed.a.party, { kind: "speaker" });
+  });
+
+  it("an added frame is extra", () => {
+    const result = diff("zazozon vowurol.", "zazozon theyum vowurol.");
+    assert.equal(result.verdict, "different");
+    assert.deepEqual(result.extra.map((f) => f.family), ["notional"]);
+    assert.deepEqual([result.missing, result.changed], [[], []]);
+  });
+
+  it("a number written two ways differs in nothing (number-markers.md#writing-preferred-shorthand)", () => {
+    const result = diff("zogozel gragel vezuvel.", "zogozel g+3 vezuvel.");
+    assert.equal(result.verdict, "same");
+    none(result);
+  });
+
+  it("`yal` written and omitted differ in nothing", () => {
+    const result = diff("zahelan dazozon vayebel.", "yal zahelan dazozon vayebel.");
+    assert.equal(result.verdict, "same");
+    none(result);
+  });
+
+  it("an unsettled pair in two text orders is reported as compareCanonical reports it", () => {
+    const glossIndex = fullGlossIndex(tables);
+    // As in the sameReadings case above: the reader's `order` entry moves to `unordered`.
+    const unsettled = (gloss: string): CanonicalReadings => {
+      const readings = readText(glossToAgeben(gloss, tables, glossIndex), tables);
+      for (const reading of readings) {
+        reading.unordered = reading.order.map((o) => [o.under, o.over]);
+        reading.order = [];
+      }
+      return canonicalReadings(readings, tables);
+    };
+    const every = unsettled("[[z-everything | g-dog] | z-tag.A] | [d-cat | d-tag.O] | v-see");
+    const single = unsettled("[d-cat | d-tag.O] | [[z-everything | g-dog] | z-tag.A] | v-see");
+    const result = diffCanonical(every, single);
+    assert.equal(result.verdict, "unsettled");
+    assert.deepEqual(result.pairs, compareCanonical(every, single).pairs);
+    none(result);
   });
 });
