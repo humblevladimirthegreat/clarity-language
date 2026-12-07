@@ -70,16 +70,26 @@ function tryStartRule(input: string, startRule: string): MorphWord | undefined {
   }
 }
 
+// Number stems by input string, which is all they depend on; misses are cached too. Cleared past the cap, for the long-lived browser game and editor.
+const numberStemMemo = new Map<string, NumberStem | undefined>();
+const NUMBER_STEM_MEMO_CAP = 10_000;
+
 /**
  * A PoS-less number stem read alone from a raw string (`rawamo`), with none of the tests a numeric prefix adds
  * (`numericBodyOk`): the word-shape matcher reads a rejected body with it (word-shape.ts). Undefined when it is no stem.
+ * The result is memoized by `text` and shared between callers, so a caller must not mutate it.
  */
 export function parseNumberStem(text: string): NumberStem | undefined {
+  if (numberStemMemo.has(text)) return numberStemMemo.get(text);
+  let stem: NumberStem | undefined;
   try {
-    return peggyParse(text, { startRule: "probe_numberStem" }) as NumberStem;
+    stem = peggyParse(text, { startRule: "probe_numberStem" }) as NumberStem;
   } catch {
-    return undefined;
+    stem = undefined;
   }
+  if (numberStemMemo.size >= NUMBER_STEM_MEMO_CAP) numberStemMemo.clear();
+  numberStemMemo.set(text, stem);
+  return stem;
 }
 
 function morphKey(word: MorphWord): string {

@@ -697,4 +697,10 @@ describe("parseNumberStem — a number stem read alone", () => {
     assert.equal(parseNumberStem("olama"), undefined);
     assert.equal(parseNumberStem(""), undefined);
   });
+  it("returns an equal result on a repeat call, a miss included", () => {
+    assert.deepEqual(parseNumberStem("rado"), { marker: "+", groups: [{ mantissa: "2" }] });
+    assert.deepEqual(parseNumberStem("rado"), { marker: "+", groups: [{ mantissa: "2" }] });
+    assert.equal(parseNumberStem("radobe"), undefined);
+    assert.equal(parseNumberStem("radobe"), undefined);
+  });
 });
