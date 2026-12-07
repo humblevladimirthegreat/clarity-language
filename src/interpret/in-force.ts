@@ -133,6 +133,20 @@ function sameValues(a: Frame, b: Frame, skip?: string): boolean {
 
 const presence = (a: Term | undefined, b: Term | undefined): boolean => !a === !b;
 
+/** A turn's listener as `turnPersons` names it, unless the turn names none (`listener(N)`, a different one each turn). */
+const namedListener = (site: TermSite): string | undefined => (site.listener && !site.listener.startsWith("listener(") ? site.listener : undefined);
+
+/**
+ * Only the speaker who gave an order takes it back, and only from the listener it was given to: a *don't* from someone
+ * else, or to someone else, is a new move, not a withdrawal. A turn that names no listener counts as the same one.
+ */
+function sameTalk(a: TermSite, b: TermSite): boolean {
+  if (a.speaker !== b.speaker) return false;
+  const la = namedListener(a);
+  const lb = namedListener(b);
+  return la === undefined || lb === undefined || la === lb;
+}
+
 /** Does `later` withdraw `earlier`, and in which form? */
 function withdrawsBy(earlier: Placed, later: Placed, options: InForceOptions): WithdrawalForm | undefined {
   const target = earlier.move;
@@ -147,6 +161,7 @@ function withdrawsBy(earlier: Placed, later: Placed, options: InForceOptions): W
       ? "opposite"
       : undefined;
   if (!form) return undefined;
+  if (target.row.key === "edge:force" && !sameTalk(earlier.site, later.site)) return undefined;
   if (!presence(target.frame.party, by.frame.party) || !presence(target.frame.hosted, by.frame.hosted)) return undefined;
   if (!both(whoClaim(target.frame), whoClaim(by.frame), earlier.site, later.site, options)) return undefined;
   return both(earlier.reading.claim, later.reading.claim, earlier.site, later.site, options) ? form : undefined;

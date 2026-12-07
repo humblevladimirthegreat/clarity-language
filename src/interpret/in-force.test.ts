@@ -63,6 +63,8 @@ describe("in force", () => {
     assert.deepEqual(standing("yol vowurol.", "yul vowurol."), ["a: yul vowurol."]);
     assert.deepEqual(standing("yol vowurol.", "yul vezuvel."), ["a: yol vowurol.", "a: yul vezuvel."]);
     assert.deepEqual(standing("yol vowurol.", "yol vowurol."), ["a: yol vowurol.", "a: yol vowurol."]);
+    // Decided by agent: only the speaker who gave the order takes it back.
+    assert.deepEqual(standing("yol vowurol.", "b: yul vowurol."), ["a: yol vowurol.", "b: yul vowurol."]);
   });
 
   it("a withdrawal is withdrawn in turn, and still withdraws what came before it", () => {
