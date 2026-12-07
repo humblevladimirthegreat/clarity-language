@@ -215,6 +215,7 @@ export const grammar = {
         why: "a contrast with another page's form, not a rule",
       },
       { anchor: "permission-consent.md#say-reach", quote: "`hwodam` can still be taken back, and only `-l` binds.", why: "glosses the ending's meaning, a value the reader passes on" },
+      { anchor: "permission-consent.md#say-reach", quote: "The same say word said again after `huvum` (*no longer*) takes the earlier one back too.", why: "*no longer* is the gloss of `huvum`, not an absolute" },
       { anchor: "permission-consent.md#intermediate-english-to-ageben", quote: "*No one's stopping Azozon from hugging.*", why: "an English exercise prompt" },
       {
         anchor: "permission-consent.md#intermediate-fix-it",
@@ -237,6 +238,11 @@ export const grammar = {
         anchor: "permission-consent.md#say-reach",
         quote: "When a say word covers a list or an *every*, an allow or a require applies to each member: `zazozon zalazun zal vowurol hwuval.` lets each of them walk.",
         why: "the solver runs it (`members`, translate.ts), but no field states the spread over a list's members",
+      },
+      {
+        anchor: "permission-consent.md#say-reach",
+        quote: "A say nobody said (`-r`) counts only when no say word with `-l` or `-m` fits the act, so a person's `hwuvam` holds over a tacit `hwuvur`.",
+        why: "the solver runs it (`say.cand.tacit`, src/grammar/every-program.ts), a row with no example to back it",
       },
     ],
   },
