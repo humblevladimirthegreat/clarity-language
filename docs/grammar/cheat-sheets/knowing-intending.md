@@ -193,7 +193,7 @@ A want, a plan, and a decision are three steps, and they stack in that order. Al
 | [Plan](/intention#plan-predict): yours | `zuwen thagom vowurol.` | *I plan to walk.* | B |
 | [Plan, sketch](/intention#plan-predict) | `zuwen thagor vowurol.` | *I intend to walk; the details are open.* | B |
 | [Plan, atlas](/intention#plan-predict) | `zuwen thagol vowurol.` | *I'm fully prepared to walk.* | B |
-| [Decision](/want-and-decide#decision): yours, no time | `zuwen thogem vozuyel.` | *I've decided to sing, and can still change that.* | I |
+| [Decision](/want-and-decide#decision): yours, no time | `zuwen thogem vozuyel.` | *I've decided to sing.* | I |
 | [Try](/try#trying) | `zazozon howam varuyol.` | *Azozon tries to write.* | I |
 | [Trial run](/try#trying) | `zalazun howar vozuyel.` | *Alazun gives singing a try.* | I |
 | [Committed](/try#trying) | `zalazun howal vowurol.` | *Alazun keeps trying to walk.* | I |
@@ -204,7 +204,7 @@ A want, a plan, and a decision are three steps, and they stack in that order. Al
 | [Against my wishes](/want-and-decide#want-endings) | `zazozon vowurol uom thalom.` | *Azozon walks, against my wishes.* | I |
 | [Against someone's wishes](/want-and-decide#whose-intention) | `zalazun vezuvel uom theyomazozon thalom.` | *Alazun sleeps, against Azozon's wishes, as far as I can tell.* | I |
 | [Someone else's plan](/holder#holder-plans-and-motives): a holder | `zazozon thebamazozon thagom vowurol.` | *I hear Azozon plans to walk.* | I |
-| [Someone else's decision](/want-and-decide#whose-intention): a holder | `zazozon theyomazozon thogem vowurol.` | *I gather Azozon has decided to walk, and can still change that.* | I |
+| [Someone else's decision](/want-and-decide#whose-intention): a holder | `zazozon theyomazozon thogem vowurol.` | *I gather Azozon has decided to walk.* | I |
 | [Plan](/intention#plan-predict) | `zuwen thagom vowurol.` | *I plan to walk.* | I |
 | [Try, failing that](/try#fallback): `xen` | `zazozon howar vowurol xen zazozor vozuyel.` | *Azozon gives walking a try; failing that, Azozon sings.* | I |
 | [A plan with backups](/try#fallback) | `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` | *walk; failing that, sing; failing that, sleep* | I |

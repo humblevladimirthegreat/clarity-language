@@ -644,9 +644,9 @@ Here is one sentence with WANT and with DECISION. With PLAN in that place it is 
 
 > `zuwen thogem vowurol.`
 >
-> z-speaker | th-DECISION-modifiable | v-walk
+> z-speaker | th-DECISION | v-walk
 >
-> "I've decided to walk, and can still change that."
+> "I've decided to walk."
 
 *Intend to* is the PLAN sketch **`thagor`**, a plan whose details are open:
 

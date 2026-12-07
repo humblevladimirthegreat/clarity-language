@@ -395,9 +395,9 @@ A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISI
 
 > `zuwen thenam bl_#22,7 thogem vudurul.`
 >
-> z-speaker | [th-as-of.ledger | bl-_#22,7] | th-DECISION-modifiable | v-departure
+> z-speaker | [th-as-of.ledger | bl-_#22,7] | th-DECISION | v-departure
 >
-> "As of 22 July, I had decided to leave, and could still change my mind then."
+> "As of 22 July, I had decided to leave."
 
 `/th/` *as-of* dates only the stances, and `/h/` *as-of* sets the now the event is measured from. With the pair on `/h/` in place of `/th/`, the doubt stays at speech-now:
 
