@@ -105,6 +105,11 @@ describe("run-queue state", () => {
     assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/ready/p.md", "src/a.ts", "docs/meta/named.md"]);
   });
 
+  it("keeps going past the story's own state file, which a cloud run writes in its run tree", () => {
+    const status = " M docs/backlog/stories/p.state.json\n M docs/backlog/stories/q.state.json";
+    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/backlog/stories/q.state.json"]);
+  });
+
   it("knows which changes reach the build", () => {
     assert.equal(buildReads(["docs/meta/a.md", "README.md", "docs/backlog/x.md"]), false);
     assert.equal(buildReads(["docs/grammar/a.md"]), true);

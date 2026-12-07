@@ -237,7 +237,8 @@ export function reportInefficient(report: string): string {
 
 /**
  * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/runs.md#after-each-phase,
- * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name.
+ * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name, and
+ * the story's own state file, which the runner writes: in a cloud run the run tree is the checkout that holds it.
  */
 export function blockingDirtyPaths(status: string, planId: string, planText: string): string[] {
   return status
@@ -245,6 +246,7 @@ export function blockingDirtyPaths(status: string, planId: string, planText: str
     .filter((l) => l.trim())
     .map((l) => l.slice(3).replace(/^.* -> /, "").trim())
     .filter((path) => {
+      if (path === `docs/backlog/stories/${planId}.state.json`) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
       if (path.endsWith(`/${planId}.md`)) return true;
       return planText.includes(path);
