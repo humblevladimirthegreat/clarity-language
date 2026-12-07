@@ -1,7 +1,0 @@
-- Outcome: DONE
-- Phase: P1 (E1, F1, G1 to G4), merged, checked and consolidated. This was a relaunch: a machine restart had stopped the first try. The conductor saved that try's uncommitted worker edits, replaced its stale worktrees, and gave each new worker its unit's edit to check and finish.
-- Commits: 8bf3dd401 119b05fc9 8e10335e4 3f301241f 1834b82a8 809035c34 bf63f76dd 8026e38bc f5cc03083 214869480 439fd49f1 9c11e2fd1
-- Decided by agent: a command under *no longer* withdraws the same command, with or without riders (F1's `moveOf`), medium, not flagged. Open decision 3, option (a), settled as autonomous.
-- Checks: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (273s); `npm test` all shards pass. The round-trip ratchet holds (ok 2340 → 2351). Engine-diff shows only the 11 new examples, so the record was not saved. G3's `yol huvum vowurol hual.` failed its round trip on a key stored at 0, so the conductor used `yol huvum vowurol.` instead; the realizer fault is filed as a follow-up.
-- Units: 6
-- Inefficient: E1 went to 70 calls, past the cap. Two workers' scoped verifies passed the 300 s timeout and moved to the background. G3 piped verify through `tail` and lost the exit code.
