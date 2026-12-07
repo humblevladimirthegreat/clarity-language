@@ -132,7 +132,7 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/intention/core.ts)
 form thogel = DECISION-irreversible | no job | set overlay.decision
-form thogem = DECISION-modifiable | no job | set overlay.decision
+form thogem = DECISION | no job | set overlay.decision
 form thoger = DECISION-temporary | no job | set overlay.decision
 row overlay.decision.th | word | allowed | each member of overlay.decision
   slot: th {overlay.decision}
@@ -236,7 +236,7 @@ form thagor = plan-sketch | no job | set overlay.plan
 form thagom = plan-itinerary | no job | set overlay.plan
 form thagol = plan-atlas | no job | set overlay.plan
 form thogel = DECISION-irreversible | no job | set overlay.decision
-form thogem = DECISION-modifiable | no job | set overlay.decision
+form thogem = DECISION | no job | set overlay.decision
 form thoger = DECISION-temporary | no job | set overlay.decision
 row intentionHost | partner | closed | rejects intentionHost
   slot: th {overlay.want} ; th {overlay.plan} ; th {overlay.decision}
