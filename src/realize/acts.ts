@@ -12,6 +12,7 @@ import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { stanceFrame } from "./frames-stance.js";
 import { payloadGloss } from "./terms-literal.js";
+import { preferOf } from "./rows.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -77,19 +78,27 @@ export function actOrder(acts: readonly MeaningFrame[]): ActOrder {
 
 /**
  * A call's or a reaction's own describing words (speech-moves.md#vocative, more-turn-words.md#describe-turn-word):
- * `gl-` and `/w/` words before the `/y/` word, `/ɡ/` words after it.
+ * each on the side of the `/y/` word its row places it (`sentence.turnWord.glAdj`, `sentence.turnWord.W`,
+ * `sentence.turnWord.gPackage`): `gl-` and `/w/` words before it, `/ɡ/` words after it.
  */
 function described(head: string, details: readonly MeaningDetail[] | undefined, tables: ClassifyTables): string {
   const before: string[] = [];
   const after: string[] = [];
+  /** The words on the side of the head that row `id` places its word on (`preferSlot`). */
+  const side = (id: string): string[] => {
+    const slot = preferOf(id).preferSlot;
+    if (slot === "beforeHost") return before;
+    if (slot === "afterHost") return after;
+    throw new Error(`realizer rows: ${id} places a turn word's describing word at ${slot ?? "no position"}, not beside it`);
+  };
   for (const detail of details ?? []) {
-    if (detail.key === "slot:gl") before.push(plainWord(detail, "gl", detail.values.root, tables));
-    else if (detail.key === "slot:w") before.push(plainWord(detail, "w", detail.values.root, tables));
+    if (detail.key === "slot:gl") side("sentence.turnWord.glAdj").push(plainWord(detail, "gl", detail.values.root, tables));
+    else if (detail.key === "slot:w") side("sentence.turnWord.W").push(plainWord(detail, "w", detail.values.root, tables));
     else if (detail.key === "slot:adj" && detail.values.ending === "n" && detail.values.root && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
       const root = detail.values.root;
-      after.push(leaf("g", root, "n", tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}n`);
-    } else if (detail.key === "slot:adj") after.push(plainWord(detail, "g", detail.values.root, tables));
+      side("sentence.turnWord.gPackage").push(leaf("g", root, "n", tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}n`);
+    } else if (detail.key === "slot:adj") side("sentence.turnWord.gPackage").push(plainWord(detail, "g", detail.values.root, tables));
     else throw noRule(`${detail.key} on a /y/ word`);
   }
   return unit([...before, head, ...after]);
@@ -139,11 +148,33 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
 export const isStatementAct = (frame: MeaningFrame): boolean =>
   frame.key === "edge:force" && frame.values.series === "a" && frame.values.ending === "l" && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
 
+/** The acts an absent act word stands for, by the name a row's `implied` gives them. */
+const IMPLIED_ACTS: Readonly<Record<string, (frame: MeaningFrame) => boolean>> = { statementAct: isStatementAct };
+
+/**
+ * Whether `frame` is the act `force.a` leaves implied when no act word is written (its `implied`), so it is left out;
+ * none is, with no `implied`. Throws, naming the act, on an `implied` the realizer cannot tell.
+ */
+function impliedAct(frame: MeaningFrame): boolean {
+  const implied = preferOf("force.a").implied;
+  if (implied === undefined) return false;
+  const isImplied = IMPLIED_ACTS[implied];
+  if (!isImplied) throw new Error(`realizer rows: force.a implies ${implied}, an act the realizer cannot tell`);
+  return isImplied(frame);
+}
+
+/** The opening words an act word is written among: the position `sentence.leftEdge.Force` places it in. */
+function actWordsOf(slots: FrameSlots): string[] {
+  const slot = preferOf("sentence.leftEdge.Force").preferSlot;
+  if (slot === "actWords" || slot === "opening") return slots[slot];
+  throw new Error(`realizer rows: sentence.leftEdge.Force places the act word at ${slot ?? "no position"}, not an opening position`);
+}
+
 // ── Frame realizers (frames.ts) ──
 
 /**
- * The `force` family: an act word, among the opening `/y/` words in the reading's order. A lone plain statement act is
- * left out (speech-moves.md#speech-act-beginner); a stacked one is written.
+ * The `force` family: an act word, among the opening `/y/` words in the reading's order. A lone act its row leaves
+ * implied, the plain statement act, is left out (speech-moves.md#speech-act-beginner); a stacked one is written.
  */
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
   if (frame.key === "reading:greeting") return isGreeting(frame, slots) || talkLengthGreeting(frame, slots);
@@ -151,7 +182,7 @@ export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
   // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
   if (frame.values.carried === "linker") return true;
-  if (slots.acts.length > 1 || !isStatementAct(frame)) slots.actWords.push(actGloss(frame, slots.tables));
+  if (slots.acts.length > 1 || !impliedAct(frame)) actWordsOf(slots).push(actGloss(frame, slots.tables));
   return true;
 }
 

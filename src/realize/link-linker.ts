@@ -10,6 +10,7 @@ import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
+import { preferOf } from "./rows.js";
 import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
 import { leaf, type Ending } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
@@ -44,27 +45,42 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
   return withPlural(head, values);
 }
 
+/** The link words' lists, each by the opening or body position it fills (body-order.ts). */
+type LinkWordList = "front" | "resumes" | "polar" | "linkers" | "topics";
+const LINK_WORD_LISTS: Readonly<Record<string, LinkWordList>> = { front: "front", resumes: "resumes", polar: "polar", linker: "linkers", topic: "topics" };
+
+/**
+ * The link words' list that holds the word of row `id`'s construction: the one for the position its `preferSlot` names
+ * (realizer.md#code). Throws, naming the row, when that position is none a link writes in.
+ */
+export function linkWordsAt(id: string): LinkWordList {
+  const slot = preferOf(id).preferSlot;
+  const list = slot === undefined ? undefined : LINK_WORD_LISTS[slot];
+  if (!list) throw new Error(`realizer rows: ${id} places its word in ${slot ?? "no position"}, which no link writes in`);
+  return list;
+}
+
 /** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, after it. */
 export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   const values = link.values;
   // A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes and
   // carries the gloss of the one it resumes: `x-←however`.
   if (values?.gloss) {
-    words.linkers.push(values.ending === "r" ? `x-←${values.gloss}` : `x-${values.gloss}`);
+    words[linkWordsAt("sentence.bodyClause.Linker")].push(values.ending === "r" ? `x-←${values.gloss}` : `x-${values.gloss}`);
     return true;
   }
   // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the topic position.
   if (values?.payload !== undefined && values.bracket) {
-    words.topics.push(payloadGloss("x", values, tables));
+    words[linkWordsAt("token.linker")].push(payloadGloss("x", values, tables));
     return true;
   }
   // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number.
   if (values?.number !== undefined && !link.to) {
-    words.linkers.push(linkerNumberLeaf(values.number, values.ending));
+    words[linkWordsAt("sentence.bodyClause.Linker")].push(linkerNumberLeaf(values.number, values.ending));
     return true;
   }
   // A topic word in a later sentence links to the one before it (`to`) as a linker does; it is written the same.
   if (!values?.root) return false;
-  words.topics.push(topicLeaf(values, tables));
+  words[linkWordsAt("token.linker")].push(topicLeaf(values, tables));
   return true;
 });

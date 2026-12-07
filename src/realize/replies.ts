@@ -4,10 +4,17 @@
  * reader carries back in again when it reads the reply after the sentence before.
  */
 import { claimTerms, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
+import { preferOf } from "./rows.js";
+
+/** Whether a reply leaves out the parts it carries from the sentence before: its row's `implied` is `carried`. */
+function carriedImplied(): boolean {
+  return preferOf("reading.shortReply").implied === "carried";
+}
 
 /**
  * The part of a reading its spelling writes: the reading itself, or for a short reply (`replyTo`) the reading without
- * the roles, verb, predicate words, details, frames and stance lists it shares with the sentence before. The order pairs
+ * the roles, verb, predicate words, details, frames and stance lists it shares with the sentence before, which
+ * `reading.shortReply` leaves implied (`implied: carried`; `reading.blankAnswer` holds the same). The order pairs
  * keep the frames that stay, renumbered. A list whose members all come from the sentence before says only its join: a
  * lone `vul` (fill-ask-jobs.md#short-replies, `yel zahelan vowurol. vul.`), which the reader reads as the verb before
  * with its denial, is written `vul.`. A reply that answers an asked `/w/` restrictor on an adjective
@@ -16,7 +23,7 @@ import { claimTerms, type MeaningFrame, type MeaningReading, type MeaningTerm } 
  */
 export function saidPart(view: MeaningReading): MeaningReading {
   const before = view.replyTo;
-  if (!before) return view;
+  if (!before || !carriedImplied()) return view;
   const terms = claimTerms(before);
   // A carried list's members count as carried too: a reply's `vul` on a joined verb or a denied predicate holds them.
   const members = terms.flatMap((term) => (term.kind === "list" ? term.members : []));

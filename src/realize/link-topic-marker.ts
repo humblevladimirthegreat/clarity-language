@@ -5,13 +5,18 @@
  * stands directly before.
  */
 import { linkEntry } from "./entries.js";
+import { linkWordsAt } from "./link-linker.js";
 
-/** A `topic` link: its `gl-` marker joined to the topic span written before it, else unwritten (a gap). */
+/**
+ * A `topic` link: its `gl-` marker joined to the topic span written before it, in the position its row places the
+ * marker (`sentence.bodyClause.topicMarker`), else unwritten (a gap).
+ */
 export const TOPIC_MARKER_LINKS = linkEntry(["topic"], (link, words) => {
   const gloss = link.values?.gloss;
-  const span = words.topics.at(-1);
+  const list = words[linkWordsAt("sentence.bodyClause.topicMarker")];
+  const span = list.at(-1);
   // The marker stands directly before a span (spans-as-words.md#mention), so a topic word that is not one has none.
   if (!gloss || !span || !span.startsWith("x-") || !span.includes("[")) return false;
-  words.topics[words.topics.length - 1] = `[gl-${gloss} | ${span}]`;
+  list[list.length - 1] = `[gl-${gloss} | ${span}]`;
   return true;
 });
