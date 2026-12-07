@@ -12,6 +12,11 @@
       "step": "planning",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "rebase before phase 1",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
