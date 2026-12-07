@@ -3,6 +3,7 @@
  * a one-line error, then any unknown words), instead of the parse tree. `--json` prints the tree.
  */
 import type { ClassifyTables } from "./classify.js";
+import { ConstructionError } from "./enforce.js";
 import { errorShape } from "./inspect.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { parseWithTables } from "./parse-core.js";
@@ -14,6 +15,8 @@ export type ReportOptions = {
   checkAmbiguity: boolean;
   constructions: boolean;
   checkLexicon: boolean;
+  /** Print a failed parse's rejection id. */
+  rejections?: boolean;
 };
 
 export type InputReport = {
@@ -28,11 +31,17 @@ export function describeUnknown(word: UnknownWord): string {
   return withShape(`not in the lexicon: ${word.raw}${hint}`, word.shape);
 }
 
+/** The rejection id of a construction error, else `undefined`. */
+export function rejectionOf(error: unknown): string | undefined {
+  return error instanceof ConstructionError ? error.rejection : undefined;
+}
+
 /** One line for a parse failure: which word, then the parser's message, with no stack, then the row a failed word's shape matches. */
-export function describeError(error: unknown): string {
+export function describeError(error: unknown, options: { rejections?: boolean } = {}): string {
   if (error instanceof WordParseError && error.word) return withShape(`ERROR word "${error.word}": ${error.message}`, errorShape(error));
   const message = error instanceof Error ? error.message : String(error);
-  return withShape(`ERROR ${message.split("\n")[0]}`, errorShape(error));
+  const id = options.rejections ? rejectionOf(error) : undefined;
+  return withShape(`ERROR ${id === undefined ? "" : `[${id}] `}${message.split("\n")[0]}`, errorShape(error));
 }
 
 export function reportInput(input: string, tables: ClassifyTables, options: ReportOptions): InputReport {
@@ -41,7 +50,7 @@ export function reportInput(input: string, tables: ClassifyTables, options: Repo
   try {
     result = parseWithTables(input, tables, { checkAmbiguity: options.checkAmbiguity, constructions: options.constructions });
   } catch (error) {
-    lines.push(`  ${describeError(error)}`);
+    lines.push(`  ${describeError(error, { rejections: options.rejections })}`);
     return { lines, failed: true };
   }
   const unknown = unknownWordsWith(result, tables);
