@@ -1,0 +1,212 @@
+# Ageben Spec pilot: book lending.
+# English statements: lending.en.md. Workarounds and counts: lending.findings.md.
+
+# Glossary
+@ G1
+zanaxohahan ganaxohahal.
+= Anaxohahan is the library: a house of books.
+@ G2
+zanaxageran genal.
+= Anaxageran is the loan ledger.
+@ G3
+zanaxageran g<loans>.
+= In code, Anaxageran is the table <loans>.
+@ G4
+zunoxemunan g<send_reminder>.
+= Unoxemunan is the reminder mailer, the job <send_reminder>.
+@ G5
+zaraxugowan gugowal.
+= Araxugowan is the payment account service.
+@ G6
+zalazun gagayul.
+= Alazun is the head librarian.
+@ G7
+zuan gegayaxeyel geyel.
+= A member is a person.
+
+# Loans
+@ L1
+xanaxageran zanaxohahan danalx grawal uel grazal begayaxeyel vageral hwovul.
+= Policy forbids the library to lend a member more than five books.
+@ L2
+zanaxohahan dual gageram al banaxageran varuyol hwovol.
+= Policy requires the library to record every loan in Anaxageran.
+@ L3
+zanaxohahan danel om begayaxeyel vayebel hwovom blalazun.
+= Alazun requires the library to check a member's ID.
+@ L4
+zegayaxeyel danal banaxohahan vewuhom hwovor.
+= By custom, a member returns a book to the library.
+@ L5
+zegayaxeyel dageram hrabal vuravam hwoval.
+= Policy allows a member to extend a loan once.
+@ L6
+zanaxohahan danal bazurom grabahul vageral hwovol.
+= Policy requires the library to lend a book for fourteen days.
+@ L7
+zegayaxeyel dageram vuravam hwoval thebem blarl zul geyel danar vubowam.
+= A member may extend a loan only if nobody has reserved the book.
+@ L8
+zanaxohahan danal goguvom vageral hal.
+= The library never lends a lost book.
+@ L9
+zul gegayaxeyel dageram om begayaxeyel vayebel hwovul.
+= No member may see another member's loans.
+
+# Due dates
+@ D1
+xarum zegayaxeyelx danalx vewuhom huam thubom.
+= Members usually return books, going by the pattern of past loans.
+@ D2
+zanaxageran dageramx gragebadol vohurol thugem.
+= Anaxageran holds 312 loans right now, measured live.
+@ D3
+zegayaxeyelx thebamalazun thalom dageramx vuravam.
+= Alazun reports that members want to extend their loans.
+@ D4
+zanal goguvom vuzuvem theyom.
+= Some book is lost, judging by the clues.
+@ D5
+zanar vewuhom hal thanam.
+= So that book is never returned: it follows.
+@ D6
+zanaxohahan begayaxeyel dunom voboham thohem blarl zegayaxeyel dageram vuravam.
+= If a member extends a loan, the library sends them a reminder.
+@ D7
+zegayaxeyel daruxuderem varal thewum blarl zegayaxeyer danal harum vewuhom hul.
+= A member pays a late fee if and only if they do not return the book by the due date.
+@ D8
+zanaxohahan daruxuderem begayaxeyel voboham thohem blurl zegayaxeyel danal vewuhom.
+= The library sends a member a late fee unless the member returns the book.
+@ D9
+zegayaxeyel danal vewuhom hwovol thezem thohem blarl zegayaxeyer dageram vuravam.
+= A member must return the book even if they extended the loan.
+
+# Fines
+@ F1
+xaruxuderem zanaxohahan daruxuderem aol bemunal voboham thahum blarl zemunal gadurom.
+= The library sends late fees by email, because email is fast.
+@ F2
+zanaxohahan daruxuderem vezohum thunathom blegayaxeyel.
+= The library cancels late fees for the member's sake.
+@ F3
+zaruxuderem hwuval zol gral.
+= The late fee is over the limit.
+@ F4
+zanaxageran hwuvol zoel gabobem.
+= Anaxageran is up to code.
+@ F5
+zaruxuderem b+5% vabuhom.
+= The late fee rises by 5%.
+@ F6
+zanaxohahan danal goguvom vuan.
+= The library excludes lost books.
+@ F7
+zanaxohahan daruxuderem grobal von.
+= The library prioritizes the first late fee.
+@ F8
+zegayaxeyel daral varal dageral varal vel.
+= A member pays cash or by card, not both.
+@ F9
+zanaxohahan daruxuderem henam bl_#1,3,2027 varuyol.
+= As of 1 March 2027, the library records late fees.
+@ F10
+zaruxuderem haram varal.
+= Late fees paid before the change still count.
+@ F11
+zegayaxeyelx daruxuderem aol baral varal helam.
+= Members used to pay late fees in cash.
+@ F12
+h_2,00 zanaxohahan daruxuderem varuyol.
+= At 02:00 the library computes late fees.
+
+# Reminders
+@ R1
+xunoxemunan zunoxemunan degayaxeyel vunom hwudam.
+= Unoxemunan reminds a member; the member agreed to this reminder.
+@ R2
+zunoxemunan degayaxeyel vunom hwodam.
+= Unoxemunan reminds a member who agreed to reminders in general.
+@ R3
+zunoxemunan degayaxeyel vunom hwudar.
+= Unoxemunan reminds a member, assuming the member is fine with it.
+@ R4
+zegayaxeyel dunomx vezohum hwozem.
+= A member may turn reminders off: the member's own call.
+@ R5
+zunoxemunan degayaxeyel vunom hwovor xam zegayaxeyer dunomx vezohum hwozem.
+= By default Unoxemunan reminds a member; the member may turn it off.
+@ R6
+zunoxemunan degayaxeyel vunom harum hal.
+= Unoxemunan reminds a member only on the due date.
+@ R7
+zunoxemunan begayaxeyel demunal voboham thohem blarl zegayaxeyer varaxol.
+= When a member's payment fails, Unoxemunan emails the member.
+@ R8
+yol yal zunoxemunan demunal gamezem varuyol.
+= Reminder emails are short.
+@ R9
+yor yal zunoxemunan degayaxeyel aol bemunal vunom.
+= For now, Unoxemunan reminds only by email.
+@ R10
+zunoxemunan danaxageran vayebel xan zunoxemunan demunal varuyol xan zunoxemunan dwuder voboham.
+= Unoxemunan reads Anaxageran, then writes the email, then sends it.
+@ R11
+zunoxemunan demunal gamezem varuyol thowethem blegayaxeyel.
+= Reminder emails should be short, so members understand them.
+@ R12
+yom yal zunoxemunan h_9,00 vunom.
+= Reminders should go out at 09:00.
+@ R13
+zunoxemunan degayaxeyel vunom thelom.
+= Unoxemunan has not yet reminded the member.
+@ R14
+zunoxemunan degayaxeyel vunom huvum.
+= Unoxemunan no longer reminds the member.
+
+# Payment
+@ P1
+xaraxugowan zegayaxeyel howam aol bageral varal xen zegayaxeyer aol baral varal.
+= A member tries to pay by card; failing that, the member pays cash.
+@ P2
+zegayaxeyel varal hanurul heyaham hol.
+= Members pay preferably at night, else on weekends.
+@ P3
+zanaxohahan daral vohurol huol.
+= The library takes cash only as a last resort.
+@ P4
+zaraxugowan thagor dageral vohurol.
+= Araxugowan is meant to take cards; the details are left open.
+@ P5
+zaraxugowan thogel dageral vohurol.
+= Decided, final: Araxugowan takes cards.
+@ P6
+zaraxugowan thalom aol bovewel varal.
+= Nice to have: members pay by phone through Araxugowan.
+@ P7
+zaraxugowan howar aol bovewel varal.
+= Spike: try phone payments as a trial run.
+@ P8
+zegayaxeyel aol bageral varaxal.
+= Members can pay by card.
+@ P9
+zegayaxeyel aol bovewel varaxel.
+= Members cannot pay by phone yet.
+@ P10
+yol d<charge_fee> varuyol.
+= Write the function <charge_fee>.
+@ P11
+zegayaxeyelx aol bageral hadurom varal thomal.
+= Members may pay faster by card: find out before building.
+@ P12
+zual gegayaxeyel demunal vohurol theyur.
+= Assume every member has an email address.
+@ P13
+zegayaxeyel aol bageral voguvom xan zegayaxeyer aol baral varal theyul.
+= Scenario: a member's card fails, and then the member pays cash.
+@ P14
+yel har zaraxugowan daruxuderem varal.
+= When does Araxugowan charge the late fee?
+@ P15
+zual gegayaxeyel zwal daruxuderem om bwar varal thubol.
+= Every member pays their own late fees, well established.
