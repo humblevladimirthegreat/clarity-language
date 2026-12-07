@@ -29,7 +29,8 @@ import {
 import { ledgerFile } from "./lib/run-queue-standing.ts";
 import { formatSettings, NO_STANDING, parseSettings, settingsPath, type QueueSettings, type RunLimits, type StandingKeys } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
-import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, RELOAD_EXIT, statusLines, type Deps } from "./run-queue.ts";
+import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines, type Deps } from "./run-queue.ts";
+import { parseArgs } from "./lib/run-queue-args.ts";
 
 function planWith(phases: number, prefix = "P"): string {
   const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
