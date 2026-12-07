@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { type Backlog, loadBacklog, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { footprint, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, slotBlock, touchesHub, waitingStories, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, slotBlock, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -62,7 +62,8 @@ describe("run-queue-slots", () => {
     assert.ok(touchesHub("data/", "data/lexicon-*.csv"));
     assert.ok(!touchesHub("data/claritish-flows.json", "data/lexicon-*.csv"));
     assert.ok(!HUB_PATHS.some((h) => touchesHub("data/claritish-flows.json", h)));
-    assert.ok(touchesHub("docs/grammar/verbs.md", "docs/grammar/"));
+    assert.ok(!HUB_PATHS.some((h) => touchesHub("docs/grammar/beginner/verbs.md", h)));
+    assert.ok(touchesHub("docs/grammar/cheat-sheets/x.md", "docs/grammar/cheat-sheets/"));
     assert.ok(touchesHub("package.json", "package.json"));
     assert.ok(!touchesHub("scripts/", "package.json"));
   });
@@ -77,11 +78,35 @@ describe("run-queue-slots", () => {
   });
 
   it("counts a hub only when both lists touch it", () => {
-    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/nouns.md"]), ["docs/grammar/"]);
+    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/nouns.md"]), []);
+    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/verbs.md"]), ["docs/grammar/verbs.md"]);
+    assert.deepEqual(overlapPaths(["docs/grammar/"], ["docs/grammar/nouns.md"]), ["docs/grammar/"]);
     assert.deepEqual(overlapPaths(["package.json", "scripts/a.ts"], ["package.json"]), ["package.json"]);
     assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["scripts/a.ts"]), []);
     assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
     assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
+  });
+
+  it("tells a page changed only inside its generated blocks", () => {
+    const page = (readBy: string, rows: string, prose: string): string =>
+      [
+        "# Page",
+        "<!-- read-by (generated: npm run page-readers -- --write; do not edit)",
+        readBy,
+        "-->",
+        prose,
+        "<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)",
+        rows,
+        "-->",
+        "End.",
+      ].join("\n");
+    const base = page("Inbound links: x", "rows: 1", "Prose.");
+    assert.ok(generatedBlocksOnly(base, page("Inbound links: y", "rows: 2", "Prose.")));
+    assert.ok(!generatedBlocksOnly(base, page("Inbound links: y", "rows: 1", "Prose, edited.")));
+    assert.ok(!generatedBlocksOnly(base, base));
+    assert.ok(!generatedBlocksOnly(null, base));
+    assert.ok(!generatedBlocksOnly(base, null));
+    assert.equal(withoutGeneratedBlocks("<!-- lint off -->\ntext\n-->"), "<!-- lint off -->\ntext\n-->");
   });
 
   it("reads the merge-safe paths from .gitattributes", () => {

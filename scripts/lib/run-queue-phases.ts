@@ -14,7 +14,7 @@ import { type RunnerSettings, parseSettings, formatSettings } from "./run-queue-
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type StoryRun, planPhases, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
-import { overlapPaths } from "./run-queue-slots.ts";
+import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 import { reloadReason } from "./run-queue-reload.ts";
 
@@ -123,7 +123,7 @@ function driftCheck(tr: QueueRun, story: StoryRun): void {
   if (!slot) return;
   const changed = (id: string): string[] => {
     const r = tr.deps.git(tr.deps.root, "diff", "--name-only", `main...run/${id}`);
-    return r.ok ? r.out.split("\n").map((f) => f.trim()).filter(Boolean) : [];
+    return r.ok ? handChanged(tr, id, r.out.split("\n").map((f) => f.trim()).filter(Boolean)) : [];
   };
   const mine = { story, seq: slot.seq };
   const mineDone = phasesDone(tr, story);
@@ -143,6 +143,22 @@ function driftCheck(tr: QueueRun, story: StoryRun): void {
     if (!hold(tr, later.story, first.story.id, [...new Set([...known, ...paths])].sort(), "drift")) continue;
     tr.deps.log(`run-queue: drift: ${story.id} and ${other.story.id} both change ${paths.join(", ")}; ${later.story.id} waits for ${first.story.id}`);
   }
+}
+
+/**
+ * `files`, changed on `run/<id>` since `main`, without each grammar page whose change is only inside its generated
+ * blocks (`generatedBlocksOnly`): a rebase takes `main`'s side of those and reruns their tool, so they never hold.
+ */
+function handChanged(tr: QueueRun, id: string, files: string[]): string[] {
+  const pages = files.filter(isGrammarPage);
+  if (pages.length === 0) return files;
+  const base = tr.deps.git(tr.deps.root, "merge-base", "main", `run/${id}`);
+  if (!base.ok || !base.out) return files;
+  const show = (rev: string, f: string): string | null => {
+    const r = tr.deps.git(tr.deps.root, "show", `${rev}:${f}`);
+    return r.ok ? r.out : null;
+  };
+  return files.filter((f) => !pages.includes(f) || !generatedBlocksOnly(show(base.out, f), show(`run/${id}`, f)));
 }
 
 /**

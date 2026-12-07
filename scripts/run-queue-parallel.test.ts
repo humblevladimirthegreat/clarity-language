@@ -341,8 +341,8 @@ describe("run-queue parallel slots", () => {
   });
 
   it("holds a second plan when both touch one hub", async () => {
-    const { w } = await heldRun({ one: ["docs/grammar/verbs.md"], two: ["docs/grammar/nouns.md"] });
-    assert.ok(w.lines.includes("run-queue: [two] two held for one: docs/grammar/"), w.lines.join("\n"));
+    const { w } = await heldRun({ one: ["docs/grammar/cheat-sheets/joins.md"], two: ["docs/grammar/cheat-sheets/numbers.md"] });
+    assert.ok(w.lines.includes("run-queue: [two] two held for one: docs/grammar/cheat-sheets/"), w.lines.join("\n"));
   });
 
   it("holds a plan whose planner reports overlaps, with no comparison", async () => {
@@ -440,6 +440,30 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "one's phases find the overlap already recorded");
     const lines = w.lines.map((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: "));
     assert.ok(lines.indexOf("run-queue: one merged into main") < lines.findIndex((l) => l.startsWith("run-queue: two phase P2 of 2 starts")), w.lines.join("\n"));
+  });
+
+  it("does not hold on a grammar page both run branches change only inside its generated blocks", async () => {
+    const w = parallelWorld(["one", "two"]);
+    const page = "docs/grammar/beginner/joins.md";
+    const text = (readBy: string, prose: string): string =>
+      ["# Joins", "<!-- read-by (generated: npm run page-readers -- --write; do not edit)", readBy, "-->", prose].join("\n");
+    const shown: Record<string, string> = { base: text("old", "Prose."), "run/one": text("new", "Prose."), "run/two": text("new", "Prose, edited.") };
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "diff" && args[2]?.startsWith("main...run/")) return { ok: true, out: `${page}\n` };
+      if (args[0] === "merge-base" && args[2]?.startsWith("run/")) return { ok: true, out: "base" };
+      if (args[0] === "show" && args[1]?.endsWith(`:${page}`)) return { ok: true, out: shown[args[1].split(":")[0]!]! };
+      return null;
+    };
+    const releaseOne = w.gate("one", "P1");
+    const releaseTwo = w.gate("two", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    releaseTwo();
+    await until(() => w.started.includes("two:P2"));
+    assert.equal(w.story("two").held, undefined);
+    releaseOne();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.ok(!w.lines.some((l) => l.includes("drift:")), w.lines.join("\n"));
   });
 
   it("pauses the later of two overlapping run branches while a third slot runs on", async () => {

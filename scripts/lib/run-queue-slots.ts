@@ -11,8 +11,9 @@ import { covers } from "./plan-check.ts";
 
 /**
  * The hub list (`runner-parallel-slots.md`, open decision 1, as the user settled it): paths a tool rewrites across
- * the repo, so two runs that both touch one conflict even when their plans name different files. All of
- * `docs/grammar/` is one hub, since the read-by blocks and retie rewrite pages across it.
+ * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
+ * whole is not one: two runs overlap there only on a shared page, a run that rewrites across it (a retie, a mover)
+ * lists the folder in its **May edit** lines, and a page's generated blocks do not count (`generatedBlocksOnly`).
  */
 export const HUB_PATHS: readonly string[] = [
   "src/**/*.generated.ts",
@@ -21,8 +22,32 @@ export const HUB_PATHS: readonly string[] = [
   "docs/meta/optimization-ledger.md",
   "package.json",
   "package-lock.json",
-  "docs/grammar/",
 ];
+
+// ── Generated blocks ──
+
+/**
+ * A tool-written block in a grammar page (`read-by`, `grammar-rows`): its opening line names the tool and ends
+ * `do not edit)`, and a line of its own `-->` closes it. A rebase takes `main`'s side and reruns the tool.
+ */
+const GENERATED_BLOCK = /^<!-- [a-z-]+ \(generated: [^\n]*do not edit\)\n[\s\S]*?^-->$/gm;
+
+/** Whether the changed file `path` is a grammar page, which may carry generated blocks. */
+export const isGrammarPage = (path: string): boolean => path.startsWith("docs/grammar/") && path.endsWith(".md");
+
+/** `text` with each generated block's body removed, its opening line kept, so two texts compare by their hand-written lines. */
+export function withoutGeneratedBlocks(text: string): string {
+  return text.replace(GENERATED_BLOCK, (block) => block.slice(0, block.indexOf("\n")));
+}
+
+/**
+ * Whether a grammar page changed only inside its generated blocks between texts `before` and `after`, so the
+ * drift check leaves it out (`queues.md#drift`). A page added or deleted (either side `null`) is a real change.
+ */
+export function generatedBlocksOnly(before: string | null, after: string | null): boolean {
+  if (before === null || after === null) return false;
+  return before !== after && withoutGeneratedBlocks(before) === withoutGeneratedBlocks(after);
+}
 
 // ── Merge-safe paths ──
 
