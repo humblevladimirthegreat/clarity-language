@@ -328,10 +328,25 @@ function runningSlots(status: RunnerStatus | null): RunnerSlot[] {
   return status?.running ? status.stories : [];
 }
 
+/** A story under way as the backlog shows it: in a local slot, or in the cloud with `status` and `phase` as its branch last read. */
+type LiveStory = { id: string; status: string | null; phase: string | null; rest: boolean; cloud: boolean };
+
+/**
+ * Every story under way: the local runner's slots, then each story in the cloud with no stop, its watcher's or its
+ * branch's. A cloud story runs whether or not the local runner does, so it reads **running** in the backlog either way.
+ */
+function liveStories(status: RunnerStatus | null): LiveStory[] {
+  const local = runningSlots(status).map((s) => ({ id: s.id, status: s.status, phase: s.phase, rest: s.rest, cloud: false }));
+  const cloud = (status?.cloud ?? [])
+    .filter((r) => !r.stop && !r.seen?.stop)
+    .map((r) => ({ id: r.id, status: r.seen?.status ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
+  return [...local, ...cloud];
+}
+
 /** What the backlog shows of the stories under way: their ids, statuses and phases, or null when none is. */
 function runningKey(status: RunnerStatus | null): string | null {
-  const slots = runningSlots(status);
-  return slots.length > 0 ? JSON.stringify(slots.map((s) => [s.id, s.status, s.phase, s.rest])) : null;
+  const live = liveStories(status);
+  return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.status, s.phase, s.rest, s.cloud])) : null;
 }
 
 async function pollStatus(): Promise<void> {
@@ -446,7 +461,7 @@ function renderBacklog(view: BacklogView): void {
   if (editingPriority()) return;
   const parts: Node[] = [];
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
-  const slots = runningSlots(lastStatus);
+  const slots = liveStories(lastStatus);
   for (const item of view.items) {
     const epic = item.kind === "epic";
     const shut = epic && collapsed.has(item.name);
@@ -488,12 +503,14 @@ function renderBacklog(view: BacklogView): void {
     const heads = ["story", ...(epic ? ["priority"] : []), "status", "size", "phase", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
-      // A story under way takes its status and phase from the runner's status, polled more often than the backlog.
+      // A story under way takes its status and phase from the runner's status, polled more often than the backlog; a
+      // cloud story's are its branch's as the watcher last read them, none before the session's first push.
       const live = slots.find((slot) => slot.id === story.id) ?? null;
       const phase = el("td");
       phase.append(...(phaseText(live ? live.phase : story.phase, live ? live.rest : story.rest).filter(Boolean) as (Node | string)[]));
+      const where = live?.cloud ? (live.status ? `in cloud, ${live.status}` : "in cloud") : live?.status;
       const status = live
-        ? el("td", undefined, el("span", "running", "running"), el("span", "muted", ` (${live.status})`))
+        ? el("td", undefined, el("span", "running", "running"), el("span", "muted", ` (${where})`))
         : el("td", undefined, story.status);
       table.append(
         el(
