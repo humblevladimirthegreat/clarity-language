@@ -1,6 +1,6 @@
 # Ageben Spec: software specifications written in Ageben
 
-**Status:** READY, 2026-12-07; planned by the run queue. P1 (S1, T1, RT) done 2026-12-07 (`b0ff6a2e7`, `5ed688fdd`, `30036c6e7`, `2c053e6d9`); full verify PASS, 0 new. P2 (A1, K1, K2, K3, K4, R1) done 2026-12-07 (`17cb96042`, `f95bf4552`, `ac48741eb`, `1537267f7`, `3f5f7e340`, `2e0bd9296`, `5a65b823c`); full verify PASS, 0 new. Next: P3.
+**Status:** READY, 2026-12-07; planned by the run queue. P1 (S1, T1, RT) done 2026-12-07 (`b0ff6a2e7`, `5ed688fdd`, `30036c6e7`, `2c053e6d9`); full verify PASS, 0 new. P2 (A1, K1, K2, K3, K4, R1) done 2026-12-07 (`17cb96042`, `f95bf4552`, `ac48741eb`, `1537267f7`, `3f5f7e340`, `2e0bd9296`, `5a65b823c`); full verify PASS, 0 new. P3 (T2, T3, T4) done 2026-12-07 (`fb5ad2cf5`, `37dee4477`, `d24051f62`, `a19695048`); full verify PASS, 0 new. Next: P4.
 **Epic:** `ageben-spec.md`, the part that needs no user decision: the pilot spec and its gap audit, the spec reader and IR, every check, read-back, the `npm run spec` CLI (`check`, `prompt`, `readback`, `render`) and the conventions note `docs/meta/ageben-spec.md`. The rest waits on decisions the pilot's audit raises (grammar gaps, the SHOULD form, lexicon rows) and goes back as the carryover `ageben-spec-decisions.md`.
 **Related:** [interpreter.md](../../meta/interpreter.md) ([frame families](../../meta/interpreter.md#frame-families), [parse or reading](../../meta/interpreter.md#parse-or-reading)), [solver.md](../../meta/solver.md) ([jobs](../../meta/solver.md#jobs), [holders and say words](../../meta/solver.md#holders-and-say-words)), [realizer.md](../../meta/realizer.md) ([meaning view](../../meta/realizer.md#meaning-view), [round trip](../../meta/realizer.md#round-trip)), [`probe.ts`](../../../src/interpret/probe.ts), [`log.ts`](../../../src/interpret/log.ts), [`kinds.ts`](../../../src/interpret/kinds.ts), [`evidence.ts`](../../../src/interpret/evidence.ts), [`solve.ts`](../../../src/interpret/solve.ts), [`solve-say.ts`](../../../src/interpret/solve-say.ts), [`match.ts`](../../../src/interpret/match.ts), [`equal.ts`](../../../src/interpret/equal.ts), [`meaning.ts`](../../../src/realize/meaning.ts), [`round-trip.ts`](../../../src/round-trip/round-trip.ts), [`corpus.ts`](../../../src/round-trip/corpus.ts), [`retie-docs.ts`](../../../scripts/retie-docs.ts)
 **Depends on:** none. The epic's **Depends on:** line still names `reading-realizer.md` as in progress; that plan finished (commit `c2e1f022`), and what is left of it is an idea, so it blocks nothing.
@@ -27,7 +27,6 @@ From the planner's research (2026-12-07); units start from these sites and do no
 
 ### Phases
 
-- **P3 The CLI, the prompt and the render.** Units: T2, T3, T4. T2 the check runner and the CLI with `check` and `readback`; T3 the prompt library; T4 the HTML render library. No file is shared; T3 and T4 read only T1's records and the `Finding` type, which T2 does not change. *After the merge*: `test-doc-reads -- --write`; *Settled in P3*: the CLI's flags and summary lines as built, T3's and T4's exports. Cut: wiring `prompt` and `render` into the CLI needs T2's `cli.ts`, and the note documents the commands as built.
 - **P4 Wiring, the pilot run and the note.** Units: W1, N1. W1 edits `src/spec/cli.ts` and its test and the pilot's summary and findings; N1 writes `docs/meta/ageben-spec.md`. No file is shared: N1 documents the CLI from *Settled in P3* and W1's item text, not W1's diff. *After the merge* the conductor does [the end](#the-end). This is the last phase.
 
 ### Settled in P1
@@ -46,23 +45,15 @@ From the planner's research (2026-12-07); units start from these sites and do no
 - **Decisions** (autonomous, 2026-12-07): read-back pairs by option (a) of the old Open decision 1 (medium); `thinEvidence` warns on strength `r` only, as `evidentiality.md#evidence-strength` says (high); `revisable` fires on `thoger` only, as the epic's checks row says (`thogem` left to the carryover); consent is a `say` frame with part `d` or `b`, or reach `e` (`permission-consent.md#consent`); `openList` needs a `series` value, so a plain `-m` noun is no list; `nameBeforeGlossary` counts any verbless `/ɡ/` predication of a name, kind or property, until the reading tells them apart (a reader gap, `node scripts/reading.mjs --json 'zazozon godozel.' 'zazozon gelazem.'`; for the carryover).
 - **Audit** (`lending.findings.md`): *Classes* and *Spot check* tables under Workarounds; `## Proposed decisions` 1 to 4 (a span after `bl-`; *X fails to V*; SHOULD, which needs a kind row for R11's prescription first; lexicon rows *member*, *late fee*, *lost*). Reader gaps in `statementKind`: R11 (`stanceVowel: e`) and R5 (say frames only in `xam`-joined clauses) read as `fact`. Spot check: L9, D7, R6, F10, P11 mismatch; the `.ab` is unchanged, so W1's pilot counts run on it as it stands.
 
+### Settled in P3
+
+- **Runner** (`src/spec/check.ts`): `runChecks(spec, records = specRecords(spec)): Promise<CheckResult>`, `CheckResult` = `{ records, findings, ready }`; `CHECKS: Record<CheckName, Check>` in the checks table's order; `LEVELS` (`fail`, `warn`, `note`); findings sorted by level, then by the line of their first id.
+- **CLI** (`src/spec/cli.ts`, run by `scripts/spec.mjs` and `npm run spec`): `check [--json] FILE` prints the findings counted by check and level and whether the spec is ready, exits 1 on a fail; `readback [--json] FILE SUMMARY` prints pairs, missing, extra and conflicts, exits 1 when the solver refuses. Each writes its full output to `tmp/logs/spec-<command>-<file name>.txt` (`logPath`) and names it; `--json` prints the records and findings (the read-back for `readback`). The `USAGE` constant's last line, `Coming: …`, names `prompt FILE` and `render FILE`, which exit 1 for now. Exports: `formatFinding`, `countFindings`, `formatCheck`, `countReadback`, `formatReadback`, `main(raw)`.
+- **Prompt** (`src/spec/prompt.ts`): `specPrompt(records, findings): string` (sections: the IR as JSON, with `ageben` from `trip.ageben`; the notes and warnings by id, spec-wide ones under *The whole spec*; the rule to start test names with `[<id>]` and end with a trace table `| id | code | tests |`); `promptRecord`, `promptFindings` (drops `fail` findings: a failing spec is fixed, not built; autonomous, following the epic's step 2).
+- **Render** (`src/spec/render.ts`): `renderSpec(records, findings, title = "Ageben spec"): string`, groups by topic in first-seen order (*No topic* group), each sentence with anchor id, line, kinds, Ageben, gloss, English, a trip line when not `ok`, and its findings inline; spec-wide findings after the groups; `escapeHtml`.
+- **Pilot check** (`npm run spec -- check src/spec/fixtures/lending.spec.ab`, exit 1): 2 fail (question), 11 warn (noChannel 9, incomplete 1, assumedConsent 1), 95 note (incomplete 51, left 42, openList 1, sketch 1).
+
 ### Units
-
-**T2 The check runner and the CLI.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure; [CLI](../../meta/solver.md#cli) for the house shape of a CLI.
-(1) `src/spec/check.ts`: `runChecks(spec)`, every check of `check-form.ts`, `check-solve.ts`, `check-evidence.ts` and `check-frames.ts` (*Settled in P2*), in the order of `ageben-spec.md#checks`, findings sorted by level then line; `ready` is false on any fail. A smoke test in `src/spec/check.test.ts` runs it on `lending.spec.ab` with no counts asserted.
-(2) `src/spec/cli.ts`, run by a new `scripts/spec.mjs` (`runBundled("spec")`, as `scripts/reading.mjs`) and a `spec` line in `package.json`, with `check FILE` and `readback FILE SUMMARY` (`ageben-spec.md#implementation-and-read-back`), and a usage line naming `prompt` and `render` as coming. `check` exits 1 on a fail. Each prints a summary (counts by check and level) and writes the full output under `tmp/logs/` through `tmpPath()`, naming the file. `--json` prints the records and findings. Tests in `src/spec/cli.test.ts` on `ir.spec.ab`. Run `npm run spec -- check src/spec/fixtures/lending.spec.ab` once and report its summary.
-**May edit:** `src/spec/check.ts`, `src/spec/check.test.ts`, `src/spec/cli.ts`, `src/spec/cli.test.ts`, `scripts/spec.mjs`, `package.json`.
-
-**T3 The implementation prompt.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure.
-(1) `src/spec/prompt.ts`, `specPrompt(records, findings): string`, per step 2 of `ageben-spec.md#implementation-and-read-back`: the IR as JSON (id, topic, kinds, English, gloss, meaning views; never readings or parse data), the notes and warnings of the checks by id, and the rule to cite sentence ids in every test name and in a trace table. Tests in `src/spec/prompt.test.ts` on `ir.spec.ab` records built with `specRecords`, and findings written by hand.
-**May edit:** `src/spec/prompt.ts`, `src/spec/prompt.test.ts`.
-
-**T4 The glossed HTML render.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure.
-(1) `src/spec/render.ts`, `renderSpec(records, findings): string`, per step 4 of `ageben-spec.md#implementation-and-read-back` and the reviewer goal (`ageben-spec.md#goals`, goal 6): one standalone HTML page, grouped by topic, each sentence with its id, the Ageben, its morph gloss, the author's English and its findings inline, every text escaped. Tests in `src/spec/render.test.ts` on `ir.spec.ab` records and findings written by hand.
-**May edit:** `src/spec/render.ts`, `src/spec/render.test.ts`.
 
 **W1 Wiring and the pilot run.**
 Agent `worker`, `model: opus`, effort `medium`. Procedure `read-ageben.md` (*Parsing*) for the summary's sentences.
