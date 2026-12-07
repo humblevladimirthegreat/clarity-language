@@ -18,6 +18,7 @@ import {
 import { AGENT_BUNDLE_PATH } from './agent-bundle.ts'
 import { parseCompoundCsv } from '../../src/lexicon-compounds.ts'
 import { parsePublishedCsv } from '../../src/lexicon-search.ts'
+import { sectionRules } from '../../src/lint/section-rules.ts'
 import { GRAMMAR_DIR, readData } from '../../src/repo-paths.ts'
 
 export const SITE_ORIGIN = 'https://clarityconlang.com'
@@ -56,7 +57,10 @@ export function resolveLink(target: string, fromSlug: string): string {
 /**
  * Page Markdown as an agent should read it: frontmatter, HTML comments, Vue
  * components and heading ids removed; `@include`s inlined; links made absolute.
- * Fenced code is left as written.
+ * Each agent summary stays as a `> Rules: …` line under its heading, followed by
+ * the `form` and `family` lines of its row blocks as further `> ` lines
+ * (read through {@link sectionRules}); the rest of each block goes with the other
+ * comments. Fenced code is left as written.
  */
 export function cleanPageMarkdown(source: string, slug: string, file: string): string {
   let text = source.replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -64,9 +68,10 @@ export function cleanPageMarkdown(source: string, slug: string, file: string): s
     const included = readFileSync(join(dirname(file), rel), 'utf8')
     return included.replace(/^---\n[\s\S]*?\n---\n/, '')
   })
+  const rules = new Map(sectionRules(text).map((rule) => [rule.summaryLine, rule]))
   const out: string[] = []
   let fence: string | null = null
-  for (const line of text.split('\n')) {
+  for (const [index, line] of text.split('\n').entries()) {
     const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line)
     if (fence) {
       out.push(line)
@@ -76,6 +81,11 @@ export function cleanPageMarkdown(source: string, slug: string, file: string): s
     if (fenceMatch) {
       fence = fenceMatch[1]!
       out.push(line)
+      continue
+    }
+    const rule = rules.get(index)
+    if (rule) {
+      out.push(cleanProseLine(`> Rules: ${rule.summary}`, slug), ...rule.blockLines.map((form) => `> ${form}`), '')
       continue
     }
     out.push(cleanProseLine(line, slug))
@@ -174,6 +184,7 @@ const SUMMARY =
 const NOTES = [
   '- Ageben examples are in backticks. Each page is plain Markdown; the HTML site adds audio, search, and interactive tools.',
   '- `SELF` in an example stands for the reader’s own name.',
+  '- A `> Rules:` line under a heading is that section’s rules in brief, followed by its checked forms (`> form …`, `> family …`). Read it before the section’s prose.',
   '- Stage pages are in learning order: Beginner, then Intermediate, then Advanced. A page uses only forms taught earlier in that order.',
   '- Ageben has a parser. To work out what an Ageben sentence means, or whether it is well formed, run it through the parser rather than guessing from the prose. There is no server API; run it one of these ways:',
   `  - If you can run code: download ${SITE_ORIGIN}/${AGENT_BUNDLE_PATH}, one file with the lexicon built in and no dependencies (Node 18+, Deno, Bun, or a browser). \`node ageben.mjs 'zoguvom thaber guwathum.'\` prints each input's word-by-word gloss, or its parse error and words the lexicon does not know, and exits 1 if any input fails. \`--prompt\` prints a prompt that explains the gloss notation and asks for an English translation (give it to yourself or another model); \`--json\` prints structured results; \`-\` reads one input per line from stdin; \`--help\` lists the rest. Imported as a module it exports \`check\`, \`report\`, \`inspect\`, \`parseTree\`, and \`translationPrompt\`.`,

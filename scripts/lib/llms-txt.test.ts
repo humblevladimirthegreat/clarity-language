@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { cleanPageMarkdown, linkSlug, llmsSections, resolveLink, SITE_ORIGIN } from './llms-txt.ts'
+import { ROW_BLOCK_END, ROW_BLOCK_START } from '../../src/lint/section-rules.ts'
+import {
+  cleanPageMarkdown,
+  linkSlug,
+  llmsFull,
+  llmsSectionFile,
+  llmsSections,
+  resolveLink,
+  SITE_ORIGIN,
+} from './llms-txt.ts'
 
 const G = `${SITE_ORIGIN}/grammar/`
 
@@ -48,6 +57,66 @@ describe('llms-txt', () => {
         '```',
       ].join('\n'),
     )
+  })
+
+  it('keeps a summary as a Rules line with its block form and family lines, and strips the rest', () => {
+    const source = [
+      '# Title',
+      '',
+      '<!-- note for editors -->',
+      '### Doers (`z`) {#doers}',
+      '<a id="old-doers"></a>',
+      '<!-- Agent summary: `z` = the doer; see [clause](/clause). -->',
+      ROW_BLOCK_START,
+      'rows: 1 (src/grammar/x.ts)',
+      'form doer = the one who does it | no job | set X',
+      'row role.z | word | allowed',
+      '  accept: zaber.',
+      'family roles',
+      '  covers: role.z',
+      ROW_BLOCK_END,
+      '',
+      'Prose about doers.',
+      '',
+      '### Plain',
+      '<!-- Agent summary: plain = no block here. -->',
+      'Prose right under it.',
+      '<!--',
+      'a comment over',
+      'two lines -->',
+    ].join('\n')
+    assert.equal(
+      cleanPageMarkdown(source, 'roles', '/nowhere.md'),
+      [
+        '# Title',
+        '',
+        '### Doers (`z`)',
+        '<a id="old-doers"></a>',
+        `> Rules: \`z\` = the doer; see [clause](${G}clause.html).`,
+        '> form doer = the one who does it | no job | set X',
+        '> family roles',
+        '',
+        'Prose about doers.',
+        '',
+        '### Plain',
+        '> Rules: plain = no block here.',
+        '',
+        'Prose right under it.',
+      ].join('\n'),
+    )
+  })
+
+  it('carries the Rules lines into the full and section files', () => {
+    const sections = llmsSections()
+    const section = sections.find((s) => s.pages.some((p) => p.slug === 'roles'))
+    const page = section?.pages.find((p) => p.slug === 'roles')
+    assert.ok(section && page)
+    const rules = page.markdown.split('\n').filter((line) => /^> (?:Rules: |form |family )/.test(line))
+    assert.ok(rules.some((line) => line.startsWith('> Rules: ')))
+    assert.ok(rules.some((line) => line.startsWith('> form ')))
+    assert.doesNotMatch(page.markdown, /<!--|^row /m)
+    assert.ok(llmsFull(sections).includes(page.markdown))
+    assert.ok(llmsSectionFile(section).includes(page.markdown))
   })
 
   it('loads every sidebar page with no Vue components left', () => {
