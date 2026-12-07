@@ -83,7 +83,7 @@ A root with no published abstract has no `-m` word at all. `oveme`, the face roo
 
 ### Named (`-n`)
 <a id="named-n-beginner"></a>
-<!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
+<!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/endings.ts)
 row word.ending.n | word | allowed
@@ -98,6 +98,8 @@ A **name** is for one particular person or place, where a word like `azozol` is 
 > "Azozon"
 
 The English for a name is the name, not the root's meaning. One root now gives you three words: `azozol` is a swan, `azozom` is grace, and `azozon` is someone called Azozon.
+
+These three endings together are the **content scale**. On a content word the ending picks which reading of the root the lexicon gives: `-l` the concrete sense, `-m` the published abstract sense, and `-n` a name.
 
 Most roots can be a name this way, and one of them can be yours. Pick a root here or from the [lexicon](./lexicon.md), and examples where you are the speaker will show your name.
 

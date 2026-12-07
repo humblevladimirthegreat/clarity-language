@@ -199,6 +199,34 @@ The guess is still claimed: Ahelan may be crying. Only the follow-up is left ope
 
 The marker never goes before an act word such as `yel`, since how firmly you hold your own act is yours to set. It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance. It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.
 
+### Ending traits {#ending-traits}
+<!-- Agent summary: on grammar words (stance words, pointers, pronouns) each ending brings one trait, so the ending predicts a new word's meaning. Pinned `-l`: fixed and exact; on a stance word the settled end (`thomal`), on a pointer a new one (`dwudel`). Open `-m`: loose, the middle, maybe more (`thomam`); the one to say when unsure (#when-unsure). Displaced `-r`, two rows: on a stance or act word, held only for now, the passing end of the settled-to-passing scale (`thomar`); on a word that refers, the content is not in this word but said earlier or left unsaid (resume `zodozer`, role pointers `zwuzer`, `zwuzur`). Designated `-n`: one fixed individual taken as one unit (name `zazozon`, special pronoun `zuwen`). Both rows of `-r` in one example: `zahelan dodozel vayebel. zodozer thomar vowurol.` A joint in the middle of a later word carries `-l` / `-m` / `-r` over unchanged, with the same trait. A few later words read an ending against its trait; the page teaching each gives its reading. Not a trait: on an ordinary content word, `-l` / `-m` / `-n` pick the lexicon reading (the content scale, word-endings#named-n-beginner). -->
+
+You've now met the same endings on very different words: on MAY, on resumes and role pointers, and on names and special pronouns. On these words each ending brings one **trait**, a kind of meaning it keeps from word to word. Once you know the four traits, a new word's ending tells you roughly what to expect before its page explains it.
+
+| Trait | Ending | What it predicts |
+|-------|--------|------------------|
+| pinned | `-l` | fixed and exact: on a stance word the settled end of the scale (`thomal`), on a pointer a new one (`dwudel`) |
+| open | `-m` | loose: the middle, approximate, maybe more than you say (`thomam`) |
+| displaced, on a stance or act word | `-r` | held only for now: the passing end of the scale (`thomar`) |
+| displaced, on a word that refers to someone or something | `-r` | the content isn't in this word: it was said earlier (`zodozer`, `zwuzer`) or left unsaid (`zwuzur`) |
+| designated | `-n` | one fixed individual, taken as one unit: a name (`zazozon`), a [special pronoun](pronouns.md#special-pronouns) (`zuwen`) |
+
+Later words add to these rows: a pinned word can also mean a closed list, something lasting, or something binding, and an open word can mean something soft.
+
+`-r` has two rows because the word it ends decides which one applies. On a stance word, `-l`, `-m` and `-r` are the [settled-to-passing scale](#settled-to-passing), and `-r` is its passing end. On a word that refers to someone or something, such as a [resume](pronouns.md#resume-r) or a [role pointer](pronouns.md#role-pointers), `-r` says to look elsewhere for who or what it is. This pair of sentences has both:
+
+> `zahelan dodozel vayebel. zodozer thomar vowurol.`
+>
+> z-Ahelan | d-dog | v-see . z-←dog | th-MAY-who-knows | v-walk
+>
+> "Ahelan sees a dog. The dog may be walking, who knows."
+
+`zodozer` finds its dog in the sentence before, and `thomar` holds the guess for now, as a passing thought.
+
+Of the four, the open trait is the one to say when you're unsure, as [When you're not sure](#when-unsure) explains. Some words you'll meet later have a joint in the middle that also takes `-l`, `-m` or `-r`, and the joint carries the ending over unchanged, with the same trait. A few later words read an ending against its trait, and the page that teaches each one gives its reading.
+
+The traits are separate from the [content scale](word-endings.md#named-n-beginner). On an ordinary content word such as `azozol` or `azozom`, `-l`, `-m` and `-n` pick which reading of the root the lexicon gives, and that choice isn't one of the four traits.
 
 ### Live vs memory {#live-vs-memory}
 <a id="memory-record"></a>
