@@ -147,6 +147,7 @@ export const grammar = {
       ],
       accept: ["welazem yemem.", "yemem.", "welazem glugomam yuburol."],
       reject: [],
+      prefer: { preferSlot: "beforeHost" },
       differ: [["yemem.", "welazem yemem."]],
     },
     // `turnWordModifier`'s call half: `enforceTurnWordMods` (src/parse/enforce-structure.ts) runs it by `enforceAfterRow`

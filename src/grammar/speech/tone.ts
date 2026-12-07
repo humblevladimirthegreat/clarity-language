@@ -185,6 +185,7 @@ export const grammar = {
       cite: { anchor: "tone-marks.md#showing-your-tone", quote: "Write the mark *before* what it applies to, so you see the tone before you say the words." },
       accept: ["zazozon !vowurol.", "! zazozon vowurol."],
       reject: ["zazozon vowurol !.", "zazozon vowurol ?."],
+      prefer: { preferSlot: "beforeHost" },
     },
     // A char outside `! ? % & ;` in a stack, a mark more than twice, marks with a space between them, or a free-standing
     // `!` before an attached mark (`enforceTones`, enforce-word.ts). D-23 rules out the third copy.

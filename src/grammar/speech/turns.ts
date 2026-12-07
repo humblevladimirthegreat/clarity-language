@@ -87,6 +87,7 @@ export const grammar = {
       ],
       accept: ["yalazun.", "yalazun yol vowurol.", "yemel gelazem."],
       reject: [],
+      prefer: { preferSlot: "opening" },
     },
     {
       id: "sentence.turnWord.Vocative",
@@ -142,6 +143,7 @@ export const grammar = {
       ],
       accept: ["yalon golowon.", "yalazun guzemel.", "yemel gelazem."],
       reject: [],
+      prefer: { preferSlot: "afterHost" },
     },
     // `-n` on an act or polar series word, read on each call of the left edge (`enforceForcePair`,
     // enforce-structure.ts): a `/y/` join word, whose series `parser.JOIN_SERIES` reads, on `-n`.
@@ -238,6 +240,7 @@ export const grammar = {
       ],
       accept: ["yol vowurol.", "yalazun yol vowurol.", "yam zazozon vowurol.", "yur vowurol."],
       reject: [],
+      prefer: { preferSlot: "actWords", realize: "actOrder" },
     },
     {
       id: "token.force",
@@ -279,9 +282,10 @@ export const grammar = {
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
         { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
       ],
-      accept: ["yal zodozel vowurol.", "yam zazozon vowurol.", "yar zazozon vowurol."],
+      accept: ["zodozel vowurol.", "yal zodozel vowurol.", "yam zazozon vowurol.", "yar zazozon vowurol."],
       reject: [],
       same: [["yal zodozel vowurol.", "zodozel vowurol."]],
+      prefer: { implied: "statementAct" },
     },
     {
       id: "force.e",
