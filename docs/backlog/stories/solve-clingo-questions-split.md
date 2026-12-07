@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 6,
   "after": [],
   "related": [],
   "size": 1,
