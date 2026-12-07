@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 9,
   "after": [],
   "related": [],
   "size": 1,
@@ -14,6 +14,8 @@
 Split the MiniSearch index and ranking out of `src/lexicon-search.ts` (1041 lines) into a new `src/lexicon-index.ts`, so that the 67 files that only parse the lexicon's CSV stop loading MiniSearch. No parse, reading or page text changes, but the site's JavaScript bundles do (see **Open decisions**).
 
 **Open decisions.** The docs site imports this file through the `@lexicon-search` alias, so the split edits `docs/grammar/.vitepress/` (always review), and the site's JavaScript chunks change: the pages that only parse CSV (`DigitPegs.vue`, `NameRespell.vue`, `composables/useLearnerName.ts`) stop bundling MiniSearch. The user must decide whether a changed bundle counts as changed output. If it does, the story is out of the epic's scope and should be turned down; if not, give it a priority. Recommendation: it does not count (the bundle shrinks, no page shows anything different), medium confidence.
+
+**User decision (2026-12-07):** a changed bundle does not count as changed output; the story stays in this epic.
 
 **The change.**
 

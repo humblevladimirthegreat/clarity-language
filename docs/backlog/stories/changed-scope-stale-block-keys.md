@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 5,
   "after": [],
   "related": [],
   "size": 1,
@@ -26,6 +26,11 @@ Make `npm run verify -- --changed` count the stale generated blocks a unit's `sr
 **Open decisions:**
 
 1. **The verdict:** accept that a scoped verify counts these keys as expected, with the blocks refreshed after the merge (as the conductor already does). This changes `verify --changed`'s output for a tree with stale blocks; whether that is inside the charter's *output never changes* is the user's call.
+
+   **User decision (2026-12-07):** accepted: a scoped verify counts these keys as expected, with the blocks refreshed after the merge.
+
 2. **OPT-006:** retire its worker sentence in the same story, or keep it as a belt. No recommendation from the scout.
+
+   **User decision (2026-12-07):** retire OPT-006's worker sentence in this story, as **The change** step 3 says, and set its ledger status.
 
 **Definition of Done:** `npm test -- scripts/lib/changed-scope.test.ts` passes, with the keys from R6 call 43 of the speech-dependents run (explained) and a case where X.md itself changed (not explained); `npm run -s optimization-ledger -- --check` passes; `npm run verify -- --changed` passes with no new errors.

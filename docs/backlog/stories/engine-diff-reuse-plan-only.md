@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 2,
   "after": [],
   "related": [],
   "size": 1,
@@ -22,6 +22,11 @@ Let `npm run engine-diff -- --save --reuse` keep its record across commits that 
 **Open decisions:**
 
 1. **The path list:** an allow-list of plan-only paths (`docs/plans/`, `docs/backlog/`, `tmp/`; the retro's option (a), which fails closed), or a deny-list of engine inputs shared with `since` (`docs/grammar`, `src`, `data`; option (b), one list, but it fails open when a new input folder appears). Recommended: (a), medium.
+
+   **User decision (2026-12-07):** (a), an allow-list of plan-only paths (`docs/plans/`, `docs/backlog/`, `tmp/`), which fails closed.
+
 2. **At all:** is a looser reuse rule acceptable for a check's record?
+
+   **User decision (2026-12-07):** yes, with the allow-list of decision 1.
 
 **Definition of Done:** `npm test -- scripts/engine-diff.test.ts` passes, with cases: a commit under `docs/plans/` reuses; one under `src/grammar/` re-records; a dirty tree re-records; a record head that is not an ancestor of HEAD re-records. Then, on a clean tree: `npm run engine-diff -- --save`, a commit touching only `docs/plans/`, and `npm run engine-diff -- --save --reuse` prints `reused`. `npm run verify -- --changed` passes with no new errors.

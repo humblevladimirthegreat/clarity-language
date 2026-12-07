@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 6,
   "after": [],
   "related": [],
   "size": 1,
@@ -26,6 +26,11 @@ Give the conductor a tool to block until the background harness diff ends, so it
 **Open decisions:**
 
 1. **Tool or loop:** `--wait` on the script (recommended by S5), or allow an `until grep -q` loop on a log (the retro's sketch: narrow line 40's loop rule to `pgrep -f`).
+
+   **User decision (2026-12-07):** `--wait` on the script.
+
 2. **The hook:** add the `tail -f` deny pattern or not. OPT-004, an earlier wider pattern on this hook, was reverted.
+
+   **User decision (2026-12-07):** no `tail -f` deny pattern; `--wait` and the conductor sentence carry the fix.
 
 **Definition of Done:** `npm test -- scripts/engine-diff.test.ts` passes with cases for `--wait` with no run (returns at once) and with a run in progress; `npm test -- scripts/hooks/guard-wait-loop.test.ts` if the pattern is added; the script's `--diff` and `--save` output is unchanged; `npm run verify -- --changed` passes with no new errors.

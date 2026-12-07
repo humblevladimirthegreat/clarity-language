@@ -2,8 +2,10 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
-  "after": [],
+  "priority": 1,
+  "after": [
+    "split-run-queue"
+  ],
   "related": [],
   "size": 1,
   "defer_until": null,
@@ -28,6 +30,11 @@ Stop the queue runner from relaunching a phase it already finished when the cond
 **Open decisions:**
 
 1. **The fix:** a ticket list of finished phases, a 0-unit skip, or both. The retro: both, medium.
+
+   **User decision (2026-12-07):** both, a ticket list of finished phases and a 0-unit skip.
+
 2. **Order against `split-run-queue`:** after it (then this story edits the split's new file), or before it. The scout leans to after it, since both edit the same file.
+
+   **User decision (2026-12-07):** after `split-run-queue` (now in `after`); this story edits the split's new file.
 
 **Definition of Done:** `npm test -- scripts/run-queue.test.ts` and `npm test -- scripts/lib/run-queue-state.test.ts` pass; `npm run verify -- --changed` passes with no new errors.

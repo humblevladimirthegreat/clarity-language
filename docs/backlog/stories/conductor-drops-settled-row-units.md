@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 8,
   "after": [],
   "related": [],
   "size": 1,
@@ -27,6 +27,11 @@ No tooling is needed: a conductor drops a unit by leaving its id out of `unit-wo
 **Open decisions:**
 
 1. **May a conductor drop a planned unit at all?** Today the only such moves are `BLOCKED` and the plan's own notes.
+
+   **User decision (2026-12-07):** yes, under this story's rule: only on the previous phase's field-unit report, recorded in *Settled* and named in the phase report.
+
 2. **How far:** drop only when *every* row is settled, or also trim a unit to its statable rows. No recommendation from the scout; *every row* is the smaller change, since trimming rewrites a unit's brief.
+
+   **User decision (2026-12-07):** only when every row of the unit is settled.
 
 **Definition of Done:** `npm run verify -- --changed` passes with no new errors (doc edits only; no code).

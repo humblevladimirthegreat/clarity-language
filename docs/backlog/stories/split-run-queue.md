@@ -1,19 +1,19 @@
 ---
 {
   "status": "todo",
-  "epic": "follow-ups.md",
-  "priority": null,
+  "epic": null,
+  "priority": 0.25,
   "after": [
     "blockers-on-main"
   ],
   "related": [],
   "size": 1,
-  "defer_until": null,
-  "kind": "move",
-  "audit": "review"
+  "defer_until": null
 }
 ---
-Split `scripts/run-queue.ts` below the 800-line soft target of `docs/meta/code-layout.md`, as a pure move. Labeled `review` although `move` is an `auto` kind: the file is the runner's machinery, on the always-review list. It waits on `blockers-on-main`, which is changing the same file (`QueueRun.settled`, the `BLOCKED` path); split what that story leaves.
+**Design authority:** none (code layout only; behavior unchanged)
+
+Split `scripts/run-queue.ts` below the 800-line soft target of `docs/meta/code-layout.md`, as a pure move. The file is the runner's machinery, so the user set this story's priority by hand. It waits on `blockers-on-main`, which is changing the same file (`QueueRun.settled`, the `BLOCKED` path); split what that story leaves.
 
 ## Items
 

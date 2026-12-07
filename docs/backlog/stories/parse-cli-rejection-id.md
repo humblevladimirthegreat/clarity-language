@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 7,
   "after": [],
   "related": [],
   "size": 1,
@@ -22,6 +22,11 @@ Let `node scripts/parse.mjs` print a failed parse's rejection id, so survey and 
 **Open decisions:**
 
 1. **Flag or default line.** The retro recommends printing the id on the default error line (medium). A flag keeps the change inside the charter (*output never changes*); the default line changes `parse.mjs` output. Recommended (S5): the flag.
+
+   **User decision (2026-12-07):** the flag, `--rejections`; the default output stays byte-identical.
+
 2. If the default line is chosen, the story must first check that no script or test reads `parse.mjs` error lines or its `--json` error object, and the story leaves this epic's charter (the user's word is needed for an output change).
+
+   **User decision (2026-12-07):** does not apply: the flag was chosen, so the story stays inside the charter.
 
 **Definition of Done:** `npm run engine-diff -- --save --reuse` before the change; after it, `npm run engine-diff -- --diff` (no difference), `npm run round-trip -- --check` (no change), `npm test -- src/parse/cli-report.test.ts`, `npm test -- src/parse/cli-args.test.ts` and `npm test` pass; `node scripts/parse.mjs '<a rejected input>'` (and with `--json`) gives the same bytes before and after without the flag; `npm run verify -- --changed` passes with no new errors.

@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 3,
   "after": [],
   "related": [],
   "size": 1,
@@ -26,6 +26,11 @@ Make `npm run brief -- PLAN --phase ID` fail loudly on a phase whose wave line n
 **Open decisions:**
 
 1. **The charter:** a new error where a plan today silently briefs nothing changes `brief`'s and `plan-check`'s output on that input (no input that works today changes). Is that inside *output never changes*?
+
+   **User decision (2026-12-07):** inside the charter: no input that works today changes.
+
 2. **How much:** the error only, or the parser fallback as well. The retro: both, high confidence for the error and medium for the parser.
+
+   **User decision (2026-12-07):** both, the error and the parser fallback.
 
 **Definition of Done:** `npm test -- scripts/brief.test.ts` and `npm test -- scripts/lib/plan-check.test.ts` pass; `npm run -s plan-check -- <each plan under docs/plans/active/>` prints the same as before; `npm run verify -- --changed` passes with no new errors.

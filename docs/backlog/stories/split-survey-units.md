@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 4,
   "after": [],
   "related": [],
   "size": 2,
@@ -57,9 +57,23 @@ Stop one survey unit from holding a whole phase: let a read-only survey whose su
 **Open decisions:**
 
 1. **Which options:** (A), (B), both, or (C) / (D). Recommended: both (A) and (B), medium.
+
+   **User decision (2026-12-07):** both (A) and (B), in two parts.
+
 2. **Spending:** may the conductor launch more workers than the plan names (sub-id continuations), up to the unit cap less the units still running? Needed for (B) and (D). The recommendation of (B) implies yes, within the cap: the cap already bounds memory, and each extra worker costs one start (about 50k to 75k).
+
+   **User decision (2026-12-07):** yes, up to the unit cap less the units still running.
+
 3. **The conductor rule:** narrow *Never reorder a phase's units or split a phase yourself* to allow continuations of one stopped unit only, or leave it whole (then (A) only). The recommendation of (B) implies narrowing it to continuations only.
+
+   **User decision (2026-12-07):** narrow it to continuations of one stopped unit only.
+
 4. **Merging split worklists:** separate files that the next phase's units all read, or one file the conductor joins at the consolidation commit. Recommended: separate files, named in the plan (A) or in each sub-id's notes (B).
+
+   **User decision (2026-12-07):** separate files, named in the plan (A) or in each sub-id's notes (B).
+
 5. **Scope of (A):** read-only surveys and censuses only, or also rows units that write separate files (already covered by step 1's file rule). No recommendation from the scout; the narrower reading is surveys and censuses only.
+
+   **User decision (2026-12-07):** read-only surveys and censuses only.
 
 **Definition of Done:** `npm test -- scripts/brief.test.ts` and `npm test -- scripts/lib/plan-check.test.ts` pass; `npm run -s plan-check -- <each plan under docs/plans/active/>` prints the same issues before and after (the `survey` warning is advisory); `npm run -s brief -- <a plan> --phase <ID>` without `--as` writes byte-identical briefs before and after, apart from the summary line's warnings; `npm run verify -- --changed` passes with no new errors.
