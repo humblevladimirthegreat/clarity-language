@@ -1,6 +1,6 @@
 ---
 {
-  "status": "merging",
+  "status": "done",
   "epic": "ending-grades.md",
   "priority": 1,
   "after": [],
