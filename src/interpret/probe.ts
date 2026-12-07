@@ -1,7 +1,8 @@
 /** `reading.mjs probe`: many independent solver cases in one file, each its own log with its own questions (docs/meta/solver.md#cli). */
 import type { ClassifyTables } from "../parse/classify.js";
 import { buildLog, readQuestion, type Log, type Turn } from "./log.js";
-import { clashes, couldBe, fill, follows, type Answer, type ClashResult, type FillAnswer, type SolveOptions } from "./solve.js";
+import { clashes, fill, type Answer, type ClashResult, type FillAnswer, type SolveOptions } from "./solve.js";
+import { couldBe, follows } from "./solve-questions.js";
 import { ownProgram, translate } from "./translate.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Reading } from "./types.js";

@@ -14,7 +14,8 @@ import { formatProbe, isFillAsk, parseProbe, probeJson, runProbeCase, type Progr
 import { readText } from "./read.js";
 import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
-import { clashes, couldBe, fill, follows, giveUp, stands, type Answer, type Clash, type FillAnswer, type GiveUpResult, type Semantics, type SolveOptions, type StandsResult } from "./solve.js";
+import { clashes, fill, giveUp, stands, type Answer, type Clash, type FillAnswer, type GiveUpResult, type Semantics, type SolveOptions, type StandsResult } from "./solve.js";
+import { couldBe, follows } from "./solve-questions.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 

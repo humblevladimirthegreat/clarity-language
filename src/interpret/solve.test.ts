@@ -11,7 +11,9 @@ import { buildLog } from "./log.js";
 import { match } from "./match.js";
 import { readText } from "./read.js";
 import { whyReply } from "./reply.js";
-import { clashes, couldBe, follows, giveUp, splitAtom, stands, whyNot, type SolveOptions, type StandsResult } from "./solve.js";
+import { clashes, giveUp, stands, whyNot, type SolveOptions, type StandsResult } from "./solve.js";
+import { couldBe, follows } from "./solve-questions.js";
+import { splitAtom } from "./solve-clingo.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
 

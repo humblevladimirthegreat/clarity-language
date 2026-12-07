@@ -1,0 +1,122 @@
+// The solver's Clingo calls (docs/meta/solver.md): one run, consequences, worlds, the model's atoms, and the program
+// size limit. The only importer of `clingo-wasm`.
+import clingo from "clingo-wasm";
+
+import type { SolveOptions } from "./solve.js";
+
+// ── Clingo ──────────────────────────────────────────────────────────────────
+
+/** About 1 MiB: `clingo-wasm` copies the program text onto a fixed WebAssembly stack, and a larger text fails (Research, S1). */
+export const MAX_PROGRAM_BYTES = 1024 * 1024;
+
+type Run = { ok: true; atoms: string[] } | { ok: false; why: string };
+
+const bytes = (program: string): number => new TextEncoder().encode(program).length;
+
+export function tooLarge(program: string, options: SolveOptions): string | undefined {
+  const size = bytes(program);
+  const limit = options.maxBytes ?? MAX_PROGRAM_BYTES;
+  return size > limit ? `The log is too large for the solver: its program is ${size} bytes, over the ${limit}-byte limit.` : undefined;
+}
+
+export type Raw =
+  | { ok: true; unsat: boolean; witnesses: string[][]; more: boolean }
+  | { ok: false; why: string };
+
+/** One Clingo call: every witness printed, whether the program had no world, and whether more models were left. */
+export async function call(program: string, models: number, args: string[]): Promise<Raw> {
+  try {
+    const result = (await clingo.run(program, models, args)) as {
+      Result: string;
+      Error?: string;
+      Call?: ({ Witnesses?: { Value: string[] }[] } | null)[];
+      Models?: { More?: string };
+    };
+    if (result.Result === "ERROR") return { ok: false, why: `The solver failed: ${result.Error ?? "unknown error"}.` };
+    const witnesses = (result.Call?.[0]?.Witnesses ?? []).map((w) => w.Value);
+    return { ok: true, unsat: result.Result === "UNSATISFIABLE", witnesses, more: result.Models?.More === "yes" };
+  } catch (error) {
+    return { ok: false, why: `The solver failed: ${error instanceof Error ? error.message : String(error)}.` };
+  }
+}
+
+/** One run in `cautious` (every world) or `brave` (some world) mode: the consequences, or why there are none. */
+export async function consequences(program: string, mode: "cautious" | "brave"): Promise<Run> {
+  const r = await call(program, 0, [`--enum-mode=${mode}`, "--quiet=1"]);
+  if (!r.ok) return r;
+  if (r.unsat) return { ok: false, why: "The solver found no world." };
+  return { ok: true, atoms: r.witnesses.at(-1) ?? [] };
+}
+
+/**
+ * R3-4: the worlds a question reads. Clash-free worlds first (`:- clash(P).`); when every world clashes, every world, so
+ * the log's own clash shows as `both`. A one-world log answers as before.
+ */
+export async function worlds(program: string): Promise<string | { why: string }> {
+  const free = `${program}\n:- clash(P).`;
+  const r = await call(free, 1, []);
+  if (!r.ok) return { why: r.why };
+  return r.unsat ? program : free;
+}
+
+/** Whether the program has more than one world: the choices (row 9's open rules, the closed world's loops) matter. */
+export async function severalWorlds(program: string): Promise<boolean | string> {
+  const r = await call(program, 2, []);
+  if (!r.ok) return r.why;
+  return r.witnesses.length > 1;
+}
+
+/** Split `f(a,g(b),"c,d")` into its name and top-level arguments. */
+export function splitAtom(atom: string): { name: string; args: string[] } {
+  const open = atom.indexOf("(");
+  if (open < 0) return { name: atom, args: [] };
+  const args: string[] = [];
+  let depth = 0;
+  let quoted = false;
+  let start = open + 1;
+  for (let i = open + 1; i < atom.length - 1; i++) {
+    const ch = atom[i]!;
+    if (quoted) {
+      if (ch === "\\") i++;
+      else if (ch === '"') quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    else if (ch === "," && depth === 0) {
+      args.push(atom.slice(start, i));
+      start = i + 1;
+    }
+  }
+  args.push(atom.slice(start, atom.length - 1));
+  return { name: atom.slice(0, open), args };
+}
+
+export const unquote = (s: string): string => (s.startsWith('"') ? (JSON.parse(s) as string) : s);
+
+export const negOf = (t: string): string | undefined => (t.startsWith("neg(") && t.endsWith(")") ? t.slice(4, -1) : undefined);
+
+/** An answer set, indexed for the *why* walk. */
+export class Model {
+  readonly holds = new Set<string>();
+  readonly clash: string[] = [];
+  readonly fired = new Map<string, string[]>();
+  readonly used = new Map<string, string[]>();
+  readonly fits = new Map<string, string[]>();
+  readonly candidate = new Set<string>();
+  /** Every atom of the run, as Clingo prints it. */
+  readonly atoms: ReadonlySet<string>;
+
+  constructor(atoms: readonly string[]) {
+    this.atoms = new Set(atoms);
+    for (const atom of atoms) {
+      const { name, args } = splitAtom(atom);
+      const push = (map: Map<string, string[]>, key: string, value: string): void => void map.set(key, [...(map.get(key) ?? []), value]);
+      if (name === "holds") this.holds.add(args[0]!);
+      else if (name === "clash") this.clash.push(args[0]!);
+      else if (name === "fired") push(this.fired, args[1]!, unquote(args[0]!));
+      else if (name === "used") push(this.used, `${unquote(args[0]!)}|${args[1]!}`, args[2]!);
+      else if (name === "fits") push(this.fits, args[0]!, args[1]!);
+      else if (name === "candidate") this.candidate.add(args[0]!);
+    }
+  }
+}

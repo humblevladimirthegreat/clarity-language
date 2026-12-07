@@ -295,7 +295,7 @@ describe("translate: a NOTIONAL question takes its supposition from the reader's
   // The question's id has no `?`: only the `supposition` link (readQuestion) names the view it asks inside.
   const holderOf = (texts: string[], question: string): unknown => {
     const log = logOf(texts);
-    // The solver translates a question without its ask force, naming it as the question (solve.ts `prepare`).
+    // The solver translates a question without its ask force, naming it as the question (solve-questions.ts `prepare`).
     const read = readQuestion(log, question, tables)[0]!;
     const asked = { ...read, frames: read.frames.filter((f) => f.family !== "force") };
     const wrap = translate({ readings: [...log.readings, asked], entries: log.entries }, { lexicon: tables, question: asked.id }).wraps.get(asked.id);

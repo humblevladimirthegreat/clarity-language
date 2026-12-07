@@ -1,10 +1,11 @@
 /**
- * The solver for the browser: the same calls as `solve.ts`, loaded on the first call. `solve.ts` and `clingo-wasm`
- * come in as a separate chunk by a dynamic import, so a page that never asks pays nothing; in a browser `clingo-wasm`
- * resolves to its web build, which runs Clingo in a module worker it spawns on its first run. A bundler must emit
- * that worker as an ES module (Vite: `worker: { format: "es" }`).
+ * The solver for the browser: the same calls as `solve.ts` and `solve-questions.ts`, each loaded on its first call.
+ * They and `clingo-wasm` come in by a dynamic import, so a page that never asks pays nothing; in a browser
+ * `clingo-wasm` resolves to its web build, which runs Clingo in a module worker it spawns on its first run. A bundler
+ * must emit that worker as an ES module (Vite: `worker: { format: "es" }`).
  */
 import type * as Solve from "./solve.js";
+import type * as Questions from "./solve-questions.js";
 
 export type { Answer, BlankSite, Clash, ClashResult, FillAnswer, Filler, FillOptions, FillVerdict, GiveUpResult, Label, Semantics, SolveOptions, SolveSwitch, SolveVerdict, Standing, StandsOptions, StandsResult, WhyNotResult } from "./solve.js";
 
@@ -13,14 +14,19 @@ let loading: Promise<typeof Solve> | undefined;
 /** The solver module, imported once. */
 const solver = (): Promise<typeof Solve> => (loading ??= import("./solve.js"));
 
-/** {@link Solve.follows}: does the question follow from the log? */
-export async function follows(...args: Parameters<typeof Solve.follows>): ReturnType<typeof Solve.follows> {
-  return (await solver()).follows(...args);
+let loadingQuestions: Promise<typeof Questions> | undefined;
+
+/** The questions module, imported once. */
+const questions = (): Promise<typeof Questions> => (loadingQuestions ??= import("./solve-questions.js"));
+
+/** {@link Questions.follows}: does the question follow from the log? */
+export async function follows(...args: Parameters<typeof Questions.follows>): ReturnType<typeof Questions.follows> {
+  return (await questions()).follows(...args);
 }
 
-/** {@link Solve.couldBe}: could the question be so? */
-export async function couldBe(...args: Parameters<typeof Solve.couldBe>): ReturnType<typeof Solve.couldBe> {
-  return (await solver()).couldBe(...args);
+/** {@link Questions.couldBe}: could the question be so? */
+export async function couldBe(...args: Parameters<typeof Questions.couldBe>): ReturnType<typeof Questions.couldBe> {
+  return (await questions()).couldBe(...args);
 }
 
 /** {@link Solve.clashes}: the log's smallest clashes. */
