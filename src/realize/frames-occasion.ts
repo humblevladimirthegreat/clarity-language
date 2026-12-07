@@ -11,8 +11,20 @@ import { restrictorLeaf } from "./words.js";
 import { Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
+import { preferOf } from "./rows.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/**
+ * The frame slot that keeps the words a frame writes in the body position `position` (body-order.ts), a row's
+ * `preferSlot`: the positions a frame writes words to directly. Any other is a `noRule` gap.
+ */
+export function wordsAt(slots: FrameSlots, position: string | undefined): string[] {
+  const kept: Partial<Record<string, string[]>> = { restrictors: slots.restrictors, zones: slots.zones, stanceList: slots.stanceList, grounds: slots.grounds };
+  const words = position === undefined ? undefined : kept[position];
+  if (!words) throw noRule(`a frame's words in the position ${position ?? "(none)"}`);
+  return words;
+}
 
 /**
  * A restrictor's pieces: its occasions in their order, then the restrictor, read with occasions or bare
@@ -40,14 +52,17 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
 /**
  * The `occasion` family's frame realizer (frames.ts): a restrictor and its occasions, first in the body when the
  * restrictor covers another frame (the earlier word covers the later, clause.md#which-covers-which) or is asked
- * (fill-ask-jobs.md#when: `yel har zahelan vowurol`, as a fill-ask blank goes first), else after the verb. A `/w/` one
+ * (fill-ask-jobs.md#when: `yel har zahelan vowurol`, as a fill-ask blank goes first), else in the position its row names
+ * (`word.reading.restrictor`'s `preferSlot`: after the verb). A `/w/` one
  * stands in the clause only as a reply's answer to an asked one (replies.ts: `yel war guzemel zazozon. wal.`).
  */
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:w") return false;
   const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? "h" : "w", slots);
   if (frame.values.ask !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
-  else slots.restrictors.push(...pieces);
+  // The `/w/` one has no row with a `prefer` (its restrictor row is `/h/`'s), so it keeps the `restrictors` position.
+  else if (frame.key === "lexReading:restrictor:w") slots.restrictors.push(...pieces);
+  else wordsAt(slots, preferOf("word.reading.restrictor").preferSlot).push(...pieces);
   return true;
 }
 

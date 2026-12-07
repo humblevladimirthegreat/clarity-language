@@ -8,6 +8,7 @@ import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
 import type { Ending } from "./words.js";
+import { preferOf } from "./rows.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -214,6 +215,16 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
 }
 
 /**
+ * The side of the join a SHARED word takes (a host slot): a collective's from its row (`shared.collective`'s
+ * `preferSlot`, collectives.md#adjectives-g), any other's after the join.
+ */
+function sharedSide(detail: MeaningDetail): "beforeHost" | "afterHost" {
+  const slot = detail.values.role === "collective" ? preferOf("shared.collective").preferSlot : "afterHost";
+  if (slot !== "beforeHost" && slot !== "afterHost") throw noRule(`a shared word in the place ${slot ?? "(none)"}`);
+  return slot;
+}
+
+/**
  * A list term's gloss unit: `[members | join | shared words]`. `ending` is the first member's, from the list's
  * new-member frame; a later unnamed member has no ending in the view, a `missingValue` gap.
  */
@@ -268,12 +279,15 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     });
     const values = joins[i];
     if (!values) return members;
-    const shared = (perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : []).map((detail) => attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER));
+    const sharedDetails = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
+    const shared = sharedDetails.map((detail) => ({ side: sharedSide(detail), word: attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER) }));
+    const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
     const join = values.ending !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values.hook)}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];
-    return [...members, ...respectively, ...(marked[i]?.marker ?? []), join, ...landmark, ...shared];
+    // The SHARED words beside the join word (`sharedSide`): before it, then the marker; after it, past the landmark.
+    return [...members, ...respectively, ...sharedOn("beforeHost"), ...(marked[i]?.marker ?? []), join, ...landmark, ...sharedOn("afterHost")];
   }
 }

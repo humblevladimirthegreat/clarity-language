@@ -7,6 +7,7 @@ import { Unrealized, skip } from "./gaps.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
+import { preferOf } from "./rows.js";
 
 const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
 
@@ -75,14 +76,16 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     written.add(link.to!);
     trailing.push(write(term.reading));
     // The open stand-in's `/ɡ/` word (stand-in-vowels.md#stand-in: `darm gohevem`) is its link's detail, written
-    // right after it as its adjective.
+    // beside it as its adjective, on the side its row names (`overlay.ohevem.g`'s `preferSlot`: right after it).
     const marks = (link.details ?? []).map((detail) => {
       if (detail.kind !== "unpicked" || !detail.values?.gloss) throw new Unrealized("noRule", `a stand-in word's ${detail.kind} detail`);
       return `g-${detail.values.gloss}`;
     });
     word = `${letter}-${link.values!.gloss}`;
     if (!marks.length) return word;
-    word = `[${[word, ...marks].join(" | ")}`;
+    const side = preferOf("overlay.ohevem.g").preferSlot;
+    if (side !== "afterHost" && side !== "beforeHost") throw new Unrealized("noRule", `a stand-in word's adjective in the place ${side ?? "(none)"}`);
+    word = `[${(side === "afterHost" ? [word, ...marks] : [...marks, word]).join(" | ")}`;
     return `${word}]`;
   };
   // A point-back on `-rth` (stand-in-vowels.md#pointing-back: `darth`, *that same claim*) is its link's word on the
