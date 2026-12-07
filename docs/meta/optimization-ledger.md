@@ -129,6 +129,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lint-line-index 2026-12-07: not exercised, its trigger did not happen: the run had no rows unit (1 unit, L1, a code change that first edited at call 3 of 11).
   - solve-clingo-questions-split 2026-12-07: not exercised, the run had 1 unit (V1, a move), no rows unit
   - shared-interpretation 2026-12-07: not exercised, R1 (the run's one row unit, a solver row in a code unit) read engine code for 36 calls before its first edit and stopped at its cap, but its notes carried the conductor's probe output, so the trigger (a rows unit with no probe) was not met
+  - split-run-queue 2026-12-07: not exercised, 0 workers and no rows unit; the conductor did the one unit itself
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -267,6 +268,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - lint-line-index 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the start-of-phase `engine-diff --save --reuse`, took 104 s of a 600 s timeout), and the 1 conductor's process exited about 1 s after its last transcript line.
   - solve-clingo-questions-split 2026-12-07: not exercised, no Bash call ran to its timeout (the longest, the full verify, took 92 s), and the P1 conductor exited 0.4 s after its last call
   - shared-interpretation 2026-12-07: not exercised, no Bash call of the 3 conductors ran to its timeout (the longest was P2's full verify, 112 s), and each process ended 0.3 s after its transcript's last entry
+  - split-run-queue 2026-12-07: not exercised, none of the conductor's 29 Bash calls ran to its timeout (the longest took 96 s), its one background task (the 83 s baseline) had finished, and the process exited 0.3 s after its final report
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -339,6 +341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a continuation in a fresh worktree, or one whose record is missing, that runs `--diff` with no record and must save one late
 - **Status:** trial
 - **Runs:**
+  - split-run-queue 2026-12-07: not exercised, no `engine-diff` call and no continuation in either transcript
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -350,4 +353,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that spend 5 or more calls correcting a move target or an anchor their plan or a research table gave them
 - **Harm:** a planner or research unit that spends many calls checking targets and anchors that were fine
 - **Status:** deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it
+- **Runs:**
+  - split-run-queue 2026-12-07: not exercised, 0 workers; the conductor ran the plan's three moves with 0 calls spent correcting a target (the planner had tried each target first)
+
+### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `c62372bf`, `tips-from_split-run-queue.md` #1
+- **Cause:** the planner of `split-run-queue.md` applied all three moves of its story in the worktree, checked them, counted the lines and restored the files (about 115k weighted tokens, 90k avoidable); its *exactly 25 lines* left out item 5's doc comments, and the conductor spent two calls on the 37 it found
+- **Change:** `.claude/agents/planner.md`: try each move with `npm run -s move-decl -- --dry-run` and do not apply the story's change to measure it; a count from a trial goes in the plan as *about N* unless the trial ran every item that edits those files
+- **Expected:** about 90k weighted tokens per run whose planner would apply a tool-driven story to measure it, and the calls a conductor or worker spends on a wrong count
+- **Watch:** planners that apply their story's change in the worktree and restore it, and conductor or worker calls spent on a count a planner's trial got wrong
+- **Harm:** a plan that, without the applied trial, misjudges a move or a size and gives a `PARTIAL` phase or a revision
+- **Status:** deferred: a later retro finds another planner that applied its story's change in the worktree and restored it, or another check a conductor or worker spent on a count that a planner's trial got wrong
 - **Runs:**
