@@ -15,7 +15,7 @@ import { Marked } from "marked";
 
 type Stop = { reason: string; parked: boolean };
 
-type RunnerSlot = { id: string; epic: string | null; status: string | null; phase: string | null; rest: boolean; stop: Stop | null };
+type RunnerSlot = { id: string; epic: string | null; status: string | null; phase: string | null; rest: boolean; stop: Stop | null; held: { by: string; paths: string[] } | null };
 
 type RunnerStatus = {
   running: boolean;
@@ -25,6 +25,8 @@ type RunnerStatus = {
   settings: Record<string, unknown> | null;
   settingsError: string | null;
   merged: string[];
+  parallel: number;
+  workers: string;
   stops: ({ id: string } & Stop)[];
   canResume: boolean;
 };
@@ -204,7 +206,9 @@ function renderStatus(status: RunnerStatus): void {
       ["phase", phaseText(story.phase, story.rest)],
     );
     if (story.stop) rows.push(["stop", el("span", "warn", stopText(story.stop))]);
+    if (story.held) rows.push(["held", el("span", "warn", `for ${story.held.by}: ${story.held.paths.join(", ")}`)]);
   }
+  rows.push(["workers", status.workers]);
   rows.push(["settings", settings]);
   rows.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
   const stops = el("ul");
@@ -213,10 +217,15 @@ function renderStatus(status: RunnerStatus): void {
   statusBox.replaceChildren(fields(rows));
 }
 
-/** What the backlog shows of the story under way: its id, status and phase, or null when the runner is not running. */
+/** The stories under way, one per slot, or none when the runner is not running. */
+function runningSlots(status: RunnerStatus | null): RunnerSlot[] {
+  return status?.running ? status.stories : [];
+}
+
+/** What the backlog shows of the stories under way: their ids, statuses and phases, or null when none is. */
 function runningKey(status: RunnerStatus | null): string | null {
-  const story = status?.running ? status.story : null;
-  return story ? JSON.stringify([story.id, story.status, story.phase, story.rest]) : null;
+  const slots = runningSlots(status);
+  return slots.length > 0 ? JSON.stringify(slots.map((s) => [s.id, s.status, s.phase, s.rest])) : null;
 }
 
 async function pollStatus(): Promise<void> {
@@ -313,11 +322,11 @@ function badge(text: string, tone?: string): HTMLSpanElement {
 }
 
 /** One line for an epic's head: its story count, its stories' statuses and its spend. */
-function epicSummary(stories: BacklogStoryView[], runningId: string | null): string {
+function epicSummary(stories: BacklogStoryView[], runningIds: string[]): string {
   if (stories.length === 0) return "no open stories";
   const byStatus = new Map<string, number>();
   for (const story of stories) {
-    const status = story.id === runningId ? "running" : story.status;
+    const status = runningIds.includes(story.id) ? "running" : story.status;
     byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
   }
   const statuses = [...byStatus].map(([status, n]) => `${n} ${status}`).join(", ");
@@ -331,11 +340,11 @@ function renderBacklog(view: BacklogView): void {
   if (editingPriority()) return;
   const parts: Node[] = [];
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
-  const runningId = lastStatus?.running ? (lastStatus.story?.id ?? null) : null;
+  const slots = runningSlots(lastStatus);
   for (const item of view.items) {
     const epic = item.kind === "epic";
     const shut = epic && collapsed.has(item.name);
-    const running = runningId !== null && item.stories.some((story) => story.id === runningId);
+    const running = item.stories.some((story) => slots.some((slot) => slot.id === story.id));
     const stopped = item.stories.some((story) => story.stop !== null);
 
     const title: Node = epic
@@ -360,7 +369,7 @@ function renderBacklog(view: BacklogView): void {
     );
     const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
     const head = el("div", "item-head", el("div", "item-title", title, badges), label);
-    if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, runningId)));
+    if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, slots.map((slot) => slot.id))));
 
     const card = el("article", `item ${epic ? "epic" : "lone"}${shut ? " collapsed" : ""}${running ? " running-item" : ""}`, head);
     parts.push(card);
@@ -373,8 +382,8 @@ function renderBacklog(view: BacklogView): void {
     const heads = ["story", ...(epic ? ["priority"] : []), "status", "size", "phase", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
-      // The story under way takes its status and phase from the runner's status, polled more often than the backlog.
-      const live = story.id === runningId ? lastStatus?.story : null;
+      // A story under way takes its status and phase from the runner's status, polled more often than the backlog.
+      const live = slots.find((slot) => slot.id === story.id) ?? null;
       const phase = el("td");
       phase.append(...(phaseText(live ? live.phase : story.phase, live ? live.rest : story.rest).filter(Boolean) as (Node | string)[]));
       const status = live
@@ -580,6 +589,7 @@ tail.addEventListener("scroll", () => {
 const form = byId<HTMLFormElement>("settings-form");
 const ceilingInput = byId<HTMLInputElement>("ceiling");
 const plansInput = byId<HTMLInputElement>("plans");
+const parallelSelect = byId<HTMLSelectElement>("parallel");
 const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
 let formDirty = false;
@@ -594,6 +604,7 @@ function renderControls(status: RunnerStatus): void {
   if (!formDirty) {
     ceilingInput.value = runKey(status.settings?.ceiling);
     plansInput.value = runKey(status.settings?.plans);
+    parallelSelect.value = status.settings?.parallel === 2 ? "2" : "1";
   }
 }
 
@@ -602,11 +613,11 @@ function numberOrNull(input: HTMLInputElement): number | null {
   return text === "" ? null : Number(text);
 }
 
-for (const input of [ceilingInput, plansInput]) input.addEventListener("input", () => (formDirty = true));
+for (const input of [ceilingInput, plansInput, parallelSelect]) input.addEventListener("input", () => (formDirty = true));
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  void post("settings", { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput) }).then((answer) => {
+  void post("settings", { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput), parallel: Number(parallelSelect.value) }).then((answer) => {
     if (answer.ok) formDirty = false;
   });
 });

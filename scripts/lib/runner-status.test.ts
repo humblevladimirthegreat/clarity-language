@@ -59,14 +59,25 @@ describe("runnerStatus", () => {
     assert.equal(s.started, "2026-12-06T10:00:00.000Z");
     assert.deepEqual(s.merged, ["a", "b"]);
     assert.deepEqual(s.stories, [
-      { id: "s-run", epic: "e.md", status: "running", phase: "P2", rest: true, stop: null },
-      { id: "s-stop", epic: null, status: "planned", phase: null, rest: false, stop: { reason: "a decision", parked: true } },
+      { id: "s-run", epic: "e.md", status: "running", phase: "P2", rest: true, stop: null, held: null },
+      { id: "s-stop", epic: null, status: "planned", phase: null, rest: false, stop: { reason: "a decision", parked: true }, held: null },
     ]);
     assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 plan\\(s\\) merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);
     assert.equal(s.settingsError, null);
     assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
     assert.equal(s.canResume, true);
+    assert.equal(s.parallel, 1);
+  });
+
+  it("shows a held slot, and the workers line when parallel is 2", () => {
+    writeStoryState(root, "s-stop", { held: { by: "s-run", paths: ["scripts/a.ts", "src/"], why: "footprint", at: "2026-12-06T11:00:00Z" } });
+    write(settingsPath(root), formatSettings({ ...SETTINGS, parallel: 2 }));
+    const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
+    assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
+    assert.equal(s.parallel, 2);
+    assert.equal(s.workers, "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
+    assert.match(runnerLine(s), /, at s-stop \(planned, phase none\), held for s-run: scripts\/a\.ts, src\/, 2 plan\(s\) merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
   });
 
   it("reports a settings file that does not parse, and no lock as not running", () => {

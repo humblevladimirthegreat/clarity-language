@@ -21,7 +21,7 @@ import { loadBacklog, priorityProblem, readStory, setEpicPriority, setStoryPrior
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
-import { limitsLine, setRunKeys, settingsPath, STOP_WHENS, type StopWhen } from "./lib/run-queue-settings.ts";
+import { limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type StopWhen } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
@@ -69,11 +69,8 @@ function runKey(body: Record<string, unknown>, key: string): number | null {
 /** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
 function control(root: string, action: string, body: Record<string, unknown>, launch: typeof launchRunner): Answer | null {
   switch (action) {
-    case "settings": {
-      const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), plans: runKey(body, "plans") });
-      if (typeof set === "string") return replied({ ok: false, message: set });
-      return replied({ ok: true, message: `runner-ui: set the run keys in ${relative(root, settingsPath(root))}: ${limitsLine(set)}` });
-    }
+    case "settings":
+      return settings(root, body);
     case "stop": {
       const when = body.when;
       if (typeof when !== "string" || !(STOP_WHENS as readonly string[]).includes(when)) return refused(400, `when must be one of ${STOP_WHENS.join(", ")}`);
@@ -97,6 +94,27 @@ function control(root: string, action: string, body: Record<string, unknown>, la
     default:
       return null;
   }
+}
+
+/**
+ * Writes the keys the body gives through the settings parser: the run keys (`ceiling`, `plans`, absent as null), and
+ * the standing key `parallel` when the body has it. A body with only `parallel` leaves the run keys as they are. The run
+ * keys go first, since the parser refuses a new file with no limit; a refused `parallel` leaves the file as they left it.
+ */
+function settings(root: string, body: Record<string, unknown>): Answer {
+  const file = relative(root, settingsPath(root));
+  const hasParallel = "parallel" in body;
+  let limits = "";
+  if (!hasParallel || "ceiling" in body || "plans" in body) {
+    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), plans: runKey(body, "plans") });
+    if (typeof set === "string") return replied({ ok: false, message: set });
+    limits = limitsLine(set);
+  }
+  if (!hasParallel) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
+  const standing = setStandingKeys(root, { parallel: (body.parallel ?? null) as 1 | 2 | null });
+  if (typeof standing === "string") return replied({ ok: false, message: standing });
+  const parallel = `parallel ${standing.parallel ?? "1 (default)"}`;
+  return replied({ ok: true, message: `runner-ui: set ${limits ? "the run keys and parallel" : "parallel"} in ${file}: ${limits ? `${limits}, ` : ""}${parallel}` });
 }
 
 /**

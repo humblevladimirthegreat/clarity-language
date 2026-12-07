@@ -6,23 +6,29 @@ import { dirname, join } from "node:path";
 import { loadBacklog, readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { workersLine } from "./run-queue-slots.ts";
+import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
 export type StoryStop = { reason: string; parked: boolean };
 
+/** A story held off a slot, as its state holds it: the story under way it overlaps (`by`) and the paths they share. */
+export type StoryHeld = { by: string; paths: string[] };
+
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
- * null when its story file does not parse; `phase` is null before the first phase.
+ * null when its story file does not parse; `phase` is null before the first phase; `held` is null unless its state holds it.
  */
-export type RunnerSlot = { id: string; epic: string | null; status: StoryStatus | null; phase: string | null; rest: boolean; stop: StoryStop | null };
+export type RunnerSlot = { id: string; epic: string | null; status: StoryStatus | null; phase: string | null; rest: boolean; stop: StoryStop | null; held: StoryHeld | null };
 
 /**
  * The runner's status. `pid`, `started`, `stories` and `merged` come from the lock, and only while the runner is
  * running (null and empty otherwise). `stories` holds the stories under way, one per slot, in the lock's order.
  * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
  * the parser's message). `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
+ * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -32,6 +38,8 @@ export type RunnerStatus = {
   settings: RunnerSettings | null;
   settingsError: string | null;
   merged: string[];
+  parallel: number;
+  workers: string;
   stops: ({ id: string } & StoryStop)[];
   canResume: boolean;
 };
@@ -48,7 +56,8 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = readStoryState(root, id);
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state) };
+    const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state), held };
   });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
@@ -58,6 +67,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     if (stop) stops.push({ id: s.id, ...stop });
   }
   const read = readSettings(settingsPath(root));
+  const parallel = typeof read === "string" ? 1 : (read?.parallel ?? 1);
   return {
     running,
     pid: running ? pid : null,
@@ -66,20 +76,33 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     settings: typeof read === "string" ? null : read,
     settingsError: typeof read === "string" ? read : null,
     merged: lock?.merged ?? [],
+    parallel,
+    workers: workersLine(parallel, cap(env)),
     stops,
     canResume: stops.length > 0,
   };
 }
 
+/** The unit cap for the workers line; a bad `MAX_WORKERS` shows as its default 4 rather than failing the status. */
+function cap(env: NodeJS.ProcessEnv): number {
+  try {
+    return unitCap(env);
+  } catch {
+    return unitCap({}, {});
+  }
+}
+
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
- * slot's story, and the plans merged in this run.
+ * slot's story (with
+ * `, held for <by>: <paths>` on a held one), the plans merged in this run, and, when `parallel` is 2, the workers line.
  */
 export function runnerLine(status: RunnerStatus): string {
-  if (!status.running) return "not running";
+  const workers = status.parallel === 2 ? `; ${status.workers}` : "";
+  if (!status.running) return `not running${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
-  const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}, phase ${s.phase ?? "none"})`).join("");
-  return `running, pid ${status.pid}${since}${at}, ${status.merged.length} plan(s) merged in this run`;
+  const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
+  return `running, pid ${status.pid}${since}${at}, ${status.merged.length} plan(s) merged in this run${workers}`;
 }
 
 // ── Logs ──

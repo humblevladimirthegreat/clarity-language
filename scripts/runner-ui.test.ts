@@ -142,6 +142,22 @@ describe("runner-ui server", () => {
     assert.equal(kept.ceiling, 80);
   });
 
+  it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
+    // A new settings file needs a limit, so the run keys come first, as the page sends them.
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: null }))).status, 200);
+    const ok = await send("POST", "/api/control/settings", JSON.stringify({ parallel: 2 }));
+    assert.equal(ok.status, 200);
+    const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+    assert.ok(typeof written !== "string");
+    assert.equal(written.parallel, 2);
+    assert.equal(written.ceiling, 80);
+    const before = readFileSync(settingsPath(root), "utf8");
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }));
+    assert.equal(bad.status, 409);
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "parallel must be null, 1 or 2" });
+    assert.equal(readFileSync(settingsPath(root), "utf8"), before);
+  });
+
   it("refuses a stop or a reload when the runner is not running", async () => {
     for (const [path, body] of [["/api/control/stop", { when: "now" }], ["/api/control/reload", {}]] as const) {
       const got = await send("POST", path, JSON.stringify(body));
