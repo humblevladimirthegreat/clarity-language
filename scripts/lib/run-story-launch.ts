@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { type Backlog, loadBacklog, readiness, type Story } from "./backlog.ts";
+import { type Backlog, cloudReadiness, loadBacklog, type Story } from "./backlog.ts";
 import type { Git } from "./run-queue-procs.ts";
 import { slotBlock } from "./run-queue-slots.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
@@ -83,8 +83,8 @@ function underWay(root: string, backlog: Backlog, id: string): Story[] {
 
 /**
  * Why story `id` may not be launched in the cloud, or null when it may: no such story, done, not marked cloud-safe
- * (`"cloud": true`), already in the cloud (or with `again`, not yet), not ready (the `readiness` blocks), or held back
- * by `slotBlock` beside a story under way.
+ * (`"cloud": true`), already in the cloud (or with `again`, not yet), not ready (the `cloudReadiness` blocks: a missing
+ * priority does not hold it back), or held back by `slotBlock` beside a story under way.
  */
 export function launchBlock(root: string, backlog: Backlog, id: string, again: boolean): string | null {
   const story = backlog.stories.find((s) => s.id === id);
@@ -94,7 +94,7 @@ export function launchBlock(root: string, backlog: Backlog, id: string, again: b
   const record = readCloudRecord(root, id);
   if (record && !again) return `${id} is already in the cloud`;
   if (!record && again) return `no cloud record for ${id}: launch without --again`;
-  const ready = readiness(backlog, story);
+  const ready = cloudReadiness(backlog, story);
   if (!ready.ready) return ready.blocks.join("; ");
   return slotBlock(backlog, story, underWay(root, backlog, id));
 }

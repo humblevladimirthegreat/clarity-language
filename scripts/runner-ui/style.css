@@ -325,6 +325,15 @@ input.priority {
   padding: 0.05rem 0.3rem;
 }
 
+/* An empty priority, the page's one mark of a missing priority: a dashed warn border around its `set` placeholder. */
+input.priority:placeholder-shown {
+  border: 1px dashed var(--warn);
+}
+
+input.priority::placeholder {
+  color: var(--warn);
+}
+
 .priority-label {
   font-size: 0.8rem;
   font-weight: normal;
@@ -428,6 +437,30 @@ button.toggle {
 }
 
 button.toggle:hover .item-name {
+  color: var(--accent);
+}
+
+/* The divider above the items with no priority: a muted rule with its toggle at the left. */
+.no-priority-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.no-priority-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+.no-priority-divider button.toggle {
+  color: var(--muted);
+}
+
+.no-priority-divider button.toggle:hover {
   color: var(--accent);
 }
 

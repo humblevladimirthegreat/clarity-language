@@ -92,10 +92,10 @@ describe("run-story launch", () => {
   const record = (over: Partial<CloudRecord> = {}): CloudRecord => ({ session: "session_old", url: "https://claude.ai/code/session_old", fired: "2026-12-06T09:00:00.000Z", watcher: null, ...over });
 
   it("refuses a story that is blocked, done, missing, not cloud-safe or already in the cloud, and fires nothing", async () => {
-    stories(lone("blocked", { priority: null }), lone("finished", { status: "done" }), lone("away"), lone("local", { cloud: false }), lone("unmarked", { cloud: undefined }));
+    stories(lone("blocked", { priority: null, after: ["ghost"] }), lone("finished", { status: "done" }), lone("away"), lone("local", { cloud: false }), lone("unmarked", { cloud: undefined }));
     writeCloudRecord(root, "away", record());
     const cases: [string, RegExp][] = [
-      ["blocked", /blocked not launched: no priority$/],
+      ["blocked", /blocked not launched: after ghost \(no such story\)$/],
       ["finished", /finished is done$/],
       ["away", /away is already in the cloud$/],
       ["local", /local is not marked cloud-safe \("cloud": true in its frontmatter\)$/],
@@ -107,6 +107,15 @@ describe("run-story launch", () => {
       assert.equal(await launch(root, launchArgs(id), w.deps), 2, id);
       assert.match(w.lines.join("\n"), line);
       assert.deepEqual([w.fires, w.gitCalls, w.spawns], [[], [], []], id);
+    }
+  });
+
+  it("launches a story with no priority when nothing else blocks it, lone or in an epic", async () => {
+    stories(lone("unranked", { priority: null }), inEpic("loose", { priority: null }));
+    for (const id of ["unranked", "loose"]) {
+      const w = fakes();
+      assert.equal(await launch(root, launchArgs(id), w.deps), 0, id);
+      assert.equal(w.fires.length, 1, id);
     }
   });
 

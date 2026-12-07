@@ -3,7 +3,7 @@
 // refill state, the planner, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
-import { epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story } from "./backlog.ts";
+import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story } from "./backlog.ts";
 import { refillDue } from "./backlog-standing.ts";
 import { readCloudRecord } from "./run-story-record.ts";
 import { spentTotal } from "./run-queue-state.ts";
@@ -90,6 +90,8 @@ export type BacklogStoryView = {
   spent: { points: number; unmeasured: number };
   /** Whether it is marked cloud-safe (`"cloud": true`), so the cloud launch may take it. */
   cloudSafe: boolean;
+  /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
+  cloudReady: boolean;
   /** Its cloud record: `running` while it has none of its own stops, `stopped` once it has; null with no record. */
   cloud: "running" | "stopped" | null;
 };
@@ -127,6 +129,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     blocks: r.ready ? [] : r.blocks,
     spent: spentTotal(state.spent ?? []),
     cloudSafe: story.cloud === true,
+    cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: record === null ? null : record.stop ? "stopped" : "running",
   };
 }

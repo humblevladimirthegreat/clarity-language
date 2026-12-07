@@ -1,7 +1,7 @@
 // Runs one story of the product backlog in a cloud session instead of the local runner (run-story-in-cloud.md).
 //
 // Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   launch, quick, in the main checkout: check the story
-//        is ready (not done, no cloud record, `todo` with a priority, its `after` stories done, no open decision) and
+//        is ready but for its priority (not done, no cloud record, `todo`, its `after` stories done, no open decision) and
 //        may run beside every story under way, local or in the cloud; push `main` when it is ahead of `origin/main`
 //        (never pull or rebase it); fire the routine once with `<id>` (and `--ceiling N`), never retried; write the
 //        story's cloud record (tmp/state/queues/cloud/<id>.json); start the story's watcher detached, and print the

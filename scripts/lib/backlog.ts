@@ -416,6 +416,22 @@ export function loadBacklog(root: string): Backlog {
 
 export type Readiness = { ready: true } | { ready: false; blocks: string[] };
 
+/** The blocks that are only a missing priority, the story's own or its epic's. */
+export const NO_PRIORITY = "no priority";
+export const EPIC_NO_PRIORITY = "epic has no priority";
+export const PRIORITY_BLOCKS: readonly string[] = [NO_PRIORITY, EPIC_NO_PRIORITY];
+
+/**
+ * `readiness` with the priority blocks set aside: what a cloud launch asks, and the cloud run's planning, since a
+ * priority orders the runner's picks and a launch by hand picks its own story.
+ */
+export function cloudReadiness(backlog: Backlog, story: Story): Readiness {
+  const r = readiness(backlog, story);
+  if (r.ready) return r;
+  const blocks = r.blocks.filter((b) => !PRIORITY_BLOCKS.includes(b));
+  return blocks.length ? { ready: false, blocks } : { ready: true };
+}
+
 /** Whether a body has a **Design authority:** line. */
 const hasDesignAuthority = (body: string): boolean => /^\*\*Design authority:\*\*/m.test(body);
 
@@ -467,7 +483,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: string[] = [];
   const byId = new Map(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(`status ${story.status}`);
-  if (story.priority === null) blocks.push("no priority");
+  if (story.priority === null) blocks.push(NO_PRIORITY);
   for (const id of story.after) {
     const other = byId.get(id);
     if (!other) blocks.push(`after ${id} (no such story)`);
@@ -479,7 +495,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
     if (epic.folder === null) blocks.push(`epic ${epic.name} not found`);
     else {
       if (epic.folder === "refining") blocks.push(`epic in ${EPICS_REFINING_DIR.split("/").pop()}/`);
-      if (epic.priority === null) blocks.push("epic has no priority");
+      if (epic.priority === null) blocks.push(EPIC_NO_PRIORITY);
       for (const dep of epic.dependsOn) if (!landed(backlog.root, dep)) blocks.push(`epic depends on ${dep} (not landed)`);
     }
   } else {

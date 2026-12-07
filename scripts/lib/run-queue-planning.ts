@@ -7,7 +7,7 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node
 import { relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { parseStoryText, writeStory, readStory, loadBacklog, readiness } from "./backlog.ts";
+import { cloudReadiness, parseStoryText, writeStory, readStory, loadBacklog, readiness } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan-paths.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
@@ -258,12 +258,13 @@ async function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): Promi
 
 /**
  * The story is ready to plan (`docs/meta/procedures/backlog.md#ready-and-next`): a resumed story whose epic is still in
- * refining/, or whose decision is still open, stops here with its blocks.
+ * refining/, or whose decision is still open, stops here with its blocks. A cloud run's story needs no priority, as
+ * its launch does not (`cloudReadiness`).
  */
 async function checkReady(tr: QueueRun, story: StoryRun): Promise<void> {
   const backlog = loadBacklog(tr.deps.root);
   const spec = backlog.stories.find((s) => s.id === story.id) ?? story.spec;
-  const r = readiness(backlog, spec);
+  const r = tr.single === story.id ? cloudReadiness(backlog, spec) : readiness(backlog, spec);
   if (!r.ready) await tr.stop(story, `the story is not ready to plan: ${r.blocks.join("; ")}`, true);
 }
 

@@ -83,9 +83,27 @@ describe("run-queue status", () => {
       blocks: [],
       spent: { points: 1.75, unmeasured: 1 },
       cloudSafe: false,
+      cloudReady: true,
       cloud: null,
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }, null]);
+    assert.equal(b.cloudReady, false);
+  });
+
+  it("counts a story held back only by its priority or its epic's as cloud-ready", () => {
+    checkout();
+    writeStory(root, story("c", { priority: null }));
+    writeStory(root, story("d", { priority: null, after: ["a"] }));
+    writeStory(root, story("f", { epic: "none.md" }));
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_READY_DIR, "none.md"), "# none\n\n**Status:** READY\n\n## Problem\n");
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    const shape = (id: string) => [stories.get(id)!.ready, stories.get(id)!.blocks, stories.get(id)!.cloudReady];
+    assert.deepEqual(shape("c"), [false, ["no priority"], true]);
+    assert.deepEqual(shape("d"), [false, ["no priority", "after a (todo)"], false]);
+    assert.deepEqual(shape("f"), [false, ["epic has no priority"], true]);
   });
 
   it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run", () => {

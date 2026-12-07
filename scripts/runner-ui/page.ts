@@ -69,6 +69,8 @@ type BacklogStoryView = {
   spent: { points: number; unmeasured: number };
   /** Whether the story is marked cloud-safe, so the cloud launch may take it. */
   cloudSafe: boolean;
+  /** Ready but for its priority or its epic's, so the cloud launch may take it. */
+  cloudReady: boolean;
   /** The story's cloud run: under way, stopped on its branch, or none. */
   cloud: "running" | "stopped" | null;
 };
@@ -420,7 +422,8 @@ function priorityInput(kind: "story" | "epic", name: string, priority: number | 
   const input = el("input", "priority");
   input.type = "number";
   input.step = "any";
-  input.placeholder = "none";
+  // Empty, it shows `set` in a dashed warn border (style.css), the one mark of a missing priority on the page.
+  input.placeholder = "set";
   input.value = priority === null ? "" : String(priority);
   input.title = `The priority of ${kind} ${name}, lower first; empty for none (not ready)`;
   input.addEventListener("keydown", (event) => {
@@ -481,6 +484,47 @@ function epicNames(): string[] {
 byId<HTMLButtonElement>("collapse-all").addEventListener("click", () => setCollapsed(epicNames(), true));
 byId<HTMLButtonElement>("expand-all").addEventListener("click", () => setCollapsed(epicNames(), false));
 
+// ---- Items with no priority ----
+
+/** The blocks a missing priority gives (`PRIORITY_BLOCKS` in scripts/lib/backlog.ts): the input and the divider show them instead. */
+const PRIORITY_BLOCKS: readonly string[] = ["no priority", "epic has no priority"];
+
+const NO_PRIORITY_KEY = "runner-ui.no-priority-collapsed";
+
+/** Whether the items with no priority are folded under their divider; kept in localStorage as the epics' state is. */
+let noPriorityShut = readNoPriorityShut();
+
+function readNoPriorityShut(): boolean {
+  try {
+    return localStorage.getItem(NO_PRIORITY_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** The divider above the items with no priority, which `next` never picks: it folds or shows them all. */
+function noPriorityDivider(count: number): HTMLElement {
+  const toggle = el(
+    "button",
+    "toggle",
+    el("span", "chevron", noPriorityShut ? "▸" : "▾"),
+    el("span", undefined, `No priority · the runner never picks these (${count})`),
+  );
+  toggle.type = "button";
+  toggle.title = noPriorityShut ? "Show the items with no priority" : "Fold the items with no priority";
+  toggle.setAttribute("aria-expanded", String(!noPriorityShut));
+  toggle.addEventListener("click", () => {
+    noPriorityShut = !noPriorityShut;
+    try {
+      localStorage.setItem(NO_PRIORITY_KEY, String(noPriorityShut));
+    } catch {
+      // Storage refused: the state lasts only for this page.
+    }
+    if (lastBacklog) renderBacklog(lastBacklog);
+  });
+  return el("div", "no-priority-divider", toggle);
+}
+
 function badge(text: string, tone?: string): HTMLSpanElement {
   return el("span", tone ? `badge ${tone}` : "badge", text);
 }
@@ -505,7 +549,15 @@ function renderBacklog(view: BacklogView): void {
   const parts: Node[] = [];
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
   const slots = liveStories(lastStatus);
+  // The items with no priority come last (the server sorts them there), under a divider that collapses them.
+  const unprioritized = view.items.filter((item) => item.priority === null).length;
+  let divided = false;
   for (const item of view.items) {
+    if (item.priority === null && !divided) {
+      parts.push(noPriorityDivider(unprioritized));
+      divided = true;
+    }
+    if (item.priority === null && noPriorityShut) continue;
     const epic = item.kind === "epic";
     const shut = epic && collapsed.has(item.name);
     const running = item.stories.some((story) => slots.some((slot) => slot.id === story.id));
@@ -568,8 +620,9 @@ function renderBacklog(view: BacklogView): void {
           el("td", "warn", story.stop ? stopText(story.stop) : ""),
         ),
       );
-      if (!story.ready && story.blocks.length > 0) {
-        const cell = el("td", "blocks", story.blocks.join("\n"));
+      const blocks = story.blocks.filter((block) => !PRIORITY_BLOCKS.includes(block));
+      if (!story.ready && blocks.length > 0) {
+        const cell = el("td", "blocks", blocks.join("\n"));
         cell.colSpan = heads.length;
         table.append(el("tr", undefined, cell));
       }
@@ -644,13 +697,14 @@ function storyIdCell(id: string, ...after: Child[]): HTMLSpanElement {
 }
 
 /**
- * The button that runs a story in the cloud: **Run in cloud** for a ready story with no cloud record, **Run again in
- * cloud** for one whose cloud run stopped, and none while it runs there, when it is not ready, or when it is not marked
- * cloud-safe. It confirms first, as Start does, and shows the launch's answer; on success, the session's URL as a link.
+ * The button that runs a story in the cloud: **Run in cloud** for a story with no cloud record that is ready but for
+ * its priority, **Run again in cloud** for one whose cloud run stopped, and none while it runs there, when something
+ * else blocks it, or when it is not marked cloud-safe. It confirms first, as Start does, and shows the launch's answer;
+ * on success, the session's URL as a link.
  */
 function cloudButton(story: BacklogStoryView): HTMLButtonElement | null {
   const again = story.cloud === "stopped";
-  if (!story.cloudSafe || story.cloud === "running" || (story.cloud === null && !story.ready)) return null;
+  if (!story.cloudSafe || story.cloud === "running" || (story.cloud === null && !story.cloudReady)) return null;
   const text = again ? "Run again in cloud" : "Run in cloud";
   const button = el("button", "small cloud-run", text);
   button.type = "button";
