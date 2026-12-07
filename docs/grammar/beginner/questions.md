@@ -283,7 +283,7 @@ row tone.scope.rest | word | allowed
   accept: yel ? zazozon vowurol.
 -->
 
-The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. It's optional: leave it out and the sentence is the same question. When you do write it, where it goes depends on the kind of question:
+The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. When you do write it, where it goes depends on the kind of question:
 
 | Question | Where `?` goes |
 |----------|----------------|

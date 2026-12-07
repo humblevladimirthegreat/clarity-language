@@ -46,9 +46,9 @@ Here are words from Beginner split that way. Between them they use every row of 
 
 In `thunatham` the first `th` is the role letter and the second is the seam. You can tell them apart by position, because a seam is always in the middle of a word.
 
-A `th` seam comes in three families. After a sake it takes the stance vowel, as in `thunatham`. After another root it takes a reach vowel or a stack, as in `gonumuthul` *angry this time*. After a direction root it takes a facing person, which makes a viewpoint lateral.
+A `th` seam comes in three families. After a sake it takes the stance vowel, as in `thunatham`. After another root it takes a reach vowel or a stacked pair of them, as in `gonumuthul` *angry this time*. After a direction root it takes a facing person, which makes a viewpoint lateral (a later page teaches it).
 
-A syllable ends with a consonant at the end of the word, and in the middle of a word only in the few places this table lists. It gives every way a word can end and every consonant that may close a syllable inside a word:
+A syllable ends with a consonant at the end of the word, and in the middle of a word only in the few places the next table lists. It gives every way a word can end and every consonant that may close a syllable inside a word:
 
 | Edge | Where | What it is |
 |------|-------|------------|
@@ -115,7 +115,7 @@ The table sets a plain `/b/` number word beside the same word with the `l`. The 
 
 Spelled out beat by beat, `blragel` is *bl-ra-gel*.
 
-Because the `l` is a beat of its own, no syllable inside the word ends on a consonant, and the table of word edges [above](#phonotactics) counts it as a held beat, not a close. As in [Phonology](/phonology#word-edges), the consonant that closes the last beat tells the listener the word has ended.
+Because the `l` is a beat of its own, no syllable inside the word ends on a consonant. That's why the [table of word edges](#phonotactics) lists it as a held beat that closes nothing. As in [Phonology](/phonology#word-edges), the consonant that closes the last beat tells the listener the word has ended.
 
 This is the only beat with no vowel letter. You can hold it as you would a vowel.
 

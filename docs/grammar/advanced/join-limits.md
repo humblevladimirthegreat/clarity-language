@@ -231,7 +231,7 @@ Lookup grids that restate forms taught above; nothing here is new.
 ### Any number of items, and mixing two joins {#rare-arities-and-edge-readings}
 <!-- Agent summary: any join can close a list of one item, or of none (owner: joins#standalone-phrase); these keep one defined sense with any number, or mix two joins by nesting (table). Same sense at any count: a join on `u` alone (`…ul` / `…um` / `…un`) denies (standalone *no*, one item *not X*, several *none of*); an `-r` join = an unnamed member. Standalone (no items): `…oen` it's a draw, `…on` no favorite, `…an` null / void, `…ual` everything, `…uel` anything. Near forms: `zeyel` a person / `zeyel zar` some person, unknown who; `zer` any is fine / `zor` pick by ranking; `zar` some one among / `zur` some one other than / `zual` everything but; `zol` A matters more than B / `zaol` A, then B. `zedudal zogudal zowulal zer` = any of tea, coffee, or water. *Except* = hook `ul` / `um`; `zur` with a role letter = unspecified *something else*. Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional)). -->
 
-Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). These edge readings keep one defined sense with any number of items, or mix two joins by nesting.
+Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). The readings in this table keep one defined sense with any number of items, or mix two joins by nesting.
 
 | Ageben | Use | English |
 |--------|-----|---------|

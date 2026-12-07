@@ -66,7 +66,7 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 >
 > "A completely quiet dog walks."
 
-`waburom` *sort of* hedges the adjective after it:
+`waburom` *sort of* says the adjective after it fits in part:
 
 > `zodozel waburom gonumul vowurol.`
 >

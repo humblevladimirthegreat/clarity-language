@@ -18,13 +18,13 @@ Ageben words are shaped so you can sing them quickly and hold them on a note. Ea
 | Constraint | Why it helps | How Ageben keeps it |
 |------------|--------------|---------------------|
 | One vowel per letter | Sliding from one vowel to another mid-note forces the mouth to change | Stacked vowels = separate syllables |
-| Few consonant clusters (consonants with no vowel between) | Clusters are harder to say quickly | Ordinary shape is consonant-then-vowel at the start of a syllable; the few clusters are listed below and in the [word edges](/phonotactics#phonotactics) |
+| Few consonant clusters (consonants with no vowel between) | Clusters are harder to say quickly | Ordinary shape is consonant-then-vowel at the start of a syllable; the few clusters are listed below and in the table of [word edges](/phonotactics#phonotactics) |
 | Voiced preferred | Unvoiced `b`, `d`, `g` (*p*, *t*, *k*) stop the note; singers often voice them anyway | Voiced preferred; unvoiced allowed as style only |
-| No mid-word syllable-final consonant | Ending a syllable on a consonant breaks a held note | Roots run vowel, then consonant and vowel pairs (V(CV)+); a consonant closes a syllable at the word edge, and inside a word only in the few places the [word edges](/phonotactics#phonotactics) list. The [syllabic `l`](/phonotactics#syllabic-l) is a held beat, not a final consonant |
+| No mid-word syllable-final consonant | Ending a syllable on a consonant breaks a held note | Roots run vowel, then consonant and vowel pairs (V(CV)+); a consonant closes a syllable at the word edge, and inside a word only in the few places listed in the table of [word edges](/phonotactics#phonotactics). The [syllabic `l`](/phonotactics#syllabic-l) is a held beat, not a final consonant |
 | No lexical stress | Music already places emphasis | Stress always falls on the same beat; spelling does not mark it, and music may move it. A word's first syllable sits best on a strong beat |
 | Vowel pitch | A melody sets the pitch | Song drops [vowel pitch](/phonology#vowel-pitch); each vowel's sound alone says which vowel it is |
 | Spelling = pronunciation | You do not memorize special readings | One path from letters to sound |
-| Audible word edges | Song often removes speech pauses | Every content word and stand-in ends in one of the [word edges](/phonotactics#phonotactics) |
+| Audible word edges | Song often removes speech pauses | Every content word and stand-in ends in one of the endings in the table of [word edges](/phonotactics#phonotactics) |
 
 To learn the eight rows, take them in three groups. The first four are about the sounds inside a word: one vowel per letter, few clusters, voiced consonants, and no consonant closing a syllable mid-word. They keep a line quick to say and a held note unbroken.
 
@@ -39,7 +39,7 @@ These are the clusters a word may start with:
 | Role letter + `r` | A number word |
 | Role letter + `w` | A [tag pronoun](/tag-pronouns#naming-with-a-tag), a [role compound](/roles#role-compounds), a [role pointer](/pronouns#role-pointers), or a say word (`zw`, `dw`, `bw`, `gw`, `hw`, `yw`, and `blw` on a hosted role word) |
 
-You'll meet them as `glonumul zodozel` *an angry dog*, the number word `zragel` *three*, and the tag pronoun `zwan`. The clusters at the end of a word, and the few consonants that may close a syllable inside one, are all in the table of [word edges](/phonotactics#phonotactics). For a singer they come down to one point: inside a word you rarely have to stop a held note on a consonant, and the consonant at the end of a word tells the listener where it stops.
+You'll meet them as `glonumul zodozel` *an angry dog*, the number word `zragel` *three*, and the tag pronoun `zwan`. The clusters at the end of a word, and the few consonants that may close a syllable inside one, are all in the table of [word edges](/phonotactics#phonotactics). Two things follow for a singer: inside a word you rarely have to stop a held note on a consonant, and the consonant at the end of a word tells the listener where the word stops.
 
 Try singing a short Ageben line quickly at a high but comfortable pitch:
 
