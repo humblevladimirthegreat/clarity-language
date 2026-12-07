@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "who-knows-what.md",
   "priority": 1,
   "after": [
