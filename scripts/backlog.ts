@@ -45,6 +45,7 @@ import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { readSettings, settingsPath, standingOf } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
+import { inCloud } from "./lib/run-story-record.ts";
 
 export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
        npm run backlog -- ready [--epic E]
@@ -169,7 +170,7 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 
 function nextLines(backlog: Backlog, explain: boolean): string[] {
-  const result = next(backlog);
+  const result = next(backlog, { exclude: inCloud(backlog.root) });
   const open = backlog.stories.some((s) => s.status !== "done");
   const none = !open && !result.refill;
   // With nothing open, `--explain` still lists the epics with no priority, standing ones included.

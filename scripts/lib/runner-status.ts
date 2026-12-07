@@ -10,6 +10,7 @@ import { workersLine } from "./run-queue-slots.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
+import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
 export type StoryStop = { reason: string; parked: boolean };
@@ -39,6 +40,7 @@ export type RunnerSlot = {
  * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
  * the parser's message). `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
+ * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -52,6 +54,7 @@ export type RunnerStatus = {
   workers: string;
   stops: ({ id: string } & StoryStop)[];
   canResume: boolean;
+  cloud: CloudView[];
 };
 
 function stopOf(state: StoryState): StoryStop | null {
@@ -91,6 +94,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     workers: workersLine(parallel, cap(env)),
     stops,
     canResume: stops.length > 0,
+    cloud: cloudViews(root),
   };
 }
 
@@ -107,8 +111,14 @@ function cap(env: NodeJS.ProcessEnv): number {
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
  * slot's story (with
  * `, held for <by>: <paths>` on a held one), the plans merged in this run, and, when `parallel` is 2, the workers line.
+ * When stories are in the cloud, one line for each follows (`cloudLines`).
  */
 export function runnerLine(status: RunnerStatus): string {
+  const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
+  return `${lockLine(status)}${cloud}`;
+}
+
+function lockLine(status: RunnerStatus): string {
   const workers = status.parallel === 2 ? `; ${status.workers}` : "";
   if (!status.running) return `not running${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
@@ -119,11 +129,12 @@ export function runnerLine(status: RunnerStatus): string {
 // ── Logs ──
 
 /**
- * A log the UI may show, one of three kinds: the runner's own (`runner`), a merge's optimize log in the main
- * checkout (`optimize/<id>`), and a phase's conductor log in an existing run worktree (`conductor/<id>/<phase>`).
+ * A log the UI may show, one of four kinds: the runner's own (`runner`), a merge's optimize log in the main
+ * checkout (`optimize/<id>`), a cloud story's watcher log (`cloud/<id>`), and a phase's conductor log in an existing
+ * run worktree (`conductor/<id>/<phase>`).
  * `mtime` is an ISO time; `path` is the file, which the server never sends.
  */
-export type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor"; label: string; size: number; mtime: string; path: string };
+export type LogEntry = { name: string; kind: "runner" | "optimize" | "cloud" | "conductor"; label: string; size: number; mtime: string; path: string };
 
 function entry(path: string, name: string, kind: LogEntry["kind"], label: string): LogEntry {
   const stat = statSync(path);
@@ -141,6 +152,10 @@ export function listLogs(root: string): LogEntry[] {
   for (const file of files(dirname(runner))) {
     const m = file.match(/^optimize-(.+)\.log$/);
     if (m) out.push(entry(join(dirname(runner), file), `optimize/${m[1]}`, "optimize", `optimize ${m[1]}`));
+  }
+  for (const file of files(dirname(cloudLogPath(root, "_")))) {
+    const m = file.match(/^(.+)-cloud\.log$/);
+    if (m) out.push(entry(cloudLogPath(root, m[1]!), `cloud/${m[1]}`, "cloud", `cloud ${m[1]}`));
   }
   const worktrees = dirname(worktreePath("_", root));
   const ids = existsSync(worktrees) ? readdirSync(worktrees, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : [];

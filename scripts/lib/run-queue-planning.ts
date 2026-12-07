@@ -307,12 +307,15 @@ async function accept(tr: QueueRun, story: StoryRun, cwd: string, result: Planne
     await tr.setStatus(story, "planned", `planned: ${note}`, also);
   });
   tr.deps.log(`run-queue: planned ${story.id}: ${note}`);
+  // A cloud run pushes the plan and its `planned` commit (a refill's plan too) before the first phase.
+  tr.pushRun(story);
 }
 
 /** The plan budget check; trims the plan once when part of it would fit, and stops when not even one phase does. A small story skips it. */
 export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(story.id);
-  if (resumed && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok) {
+  // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
+  if (resumed && tr.single === null && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       tr.deps.git(cwd, "rebase", "--abort");
       await tr.stop(story, "main moved while the runner was stopped, and the plan does not rebase onto it cleanly");

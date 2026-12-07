@@ -71,6 +71,7 @@
     "usage-window": "tsx scripts/usage-window.ts",
     "backlog": "tsx scripts/backlog.ts",
     "run-queue": "tsx scripts/run-queue.ts",
+    "run-story": "tsx scripts/run-story.ts",
     "runner-ui": "tsx scripts/runner-ui.ts",
     "page-lines": "tsx scripts/page-lines.ts",
     "changed-sections": "tsx scripts/changed-sections.ts",

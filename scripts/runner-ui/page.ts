@@ -26,6 +26,18 @@ type RunnerSlot = {
   held: { by: string; paths: string[] } | null;
 };
 
+/** A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch. */
+type CloudView = {
+  id: string;
+  session: string;
+  url: string;
+  fired: string;
+  watcher: number | null;
+  watching: boolean;
+  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string };
+  stop?: string;
+};
+
 type RunnerStatus = {
   running: boolean;
   pid: number | null;
@@ -38,6 +50,7 @@ type RunnerStatus = {
   workers: string;
   stops: ({ id: string } & Stop)[];
   canResume: boolean;
+  cloud: CloudView[];
 };
 
 type BacklogStoryView = {
@@ -51,6 +64,8 @@ type BacklogStoryView = {
   ready: boolean;
   blocks: string[];
   spent: { points: number; unmeasured: number };
+  /** The story's cloud run: under way, stopped on its branch, or none. */
+  cloud: "running" | "stopped" | null;
 };
 
 type BacklogItemView = {
@@ -65,7 +80,7 @@ type BacklogItemView = {
 
 type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
 
-type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor"; label: string; size: number; mtime: string | number };
+type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor" | "cloud"; label: string; size: number; mtime: string | number };
 
 type LogChunk = { text: string; from: number; size: number };
 
@@ -214,7 +229,38 @@ function renderStatus(status: RunnerStatus): void {
   const stops = el("ul");
   for (const stop of status.stops) stops.append(el("li", undefined, `${stop.id}: `, el("span", "warn", stopText(stop))));
   after.push(["stops", status.stops.length === 0 ? el("span", "muted", "none") : stops]);
+  const cloud = el("ul", "cloud-list");
+  for (const record of status.cloud) cloud.append(cloudEntry(record));
+  after.push(["cloud", status.cloud.length === 0 ? el("span", "muted", "none") : cloud]);
   statusBox.replaceChildren(head, slotCards(status), fields(after));
+}
+
+/** A link to a cloud session, opened in a new tab. */
+function sessionLink(url: string): HTMLAnchorElement | HTMLSpanElement {
+  if (safeUrl(url) === null) return el("span", "muted", url);
+  const link = el("a", "session-link", url);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+/** One story in the cloud: its session, when it was fired, its branch's status and phase, any stop, and its watcher. */
+function cloudEntry(record: CloudView): HTMLLIElement {
+  const stop = record.stop ?? record.seen?.stop ?? null;
+  const branch = record.seen
+    ? `${record.seen.status}, phase ${record.seen.phase ?? "none yet"}`
+    : el("span", "muted", "branch not read yet");
+  return el(
+    "li",
+    "cloud-entry",
+    el("strong", undefined, record.id),
+    " ",
+    sessionLink(record.url),
+    el("div", "cloud-facts", el("span", "muted", `fired ${when(record.fired)} · `), branch),
+    stop !== null && el("div", "warn", `stop: ${stop}`),
+    el("div", undefined, record.watching ? el("span", "running", "watched") : el("span", "warn", "not watched")),
+  );
 }
 
 /** What a slot's story is doing, from its file's status and its state: a word and the badge tone it shows in. */
@@ -451,7 +497,7 @@ function renderBacklog(view: BacklogView): void {
         el(
           "tr",
           [story.id === shownStory && "shown", live && "live"].filter(Boolean).join(" ") || undefined,
-          el("td", undefined, storyIdCell(story.id)),
+          el("td", undefined, storyIdCell(story.id, cloudButton(story))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           status,
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
@@ -476,6 +522,7 @@ function renderBacklog(view: BacklogView): void {
     parts.push(list);
   }
   backlogBox.replaceChildren(...parts);
+  renderStoryActions();
 }
 
 async function pollBacklog(): Promise<void> {
@@ -524,12 +571,51 @@ const markdown = new Marked({
 });
 
 /** A story id with the button that opens the story in the viewer. */
-function storyIdCell(id: string): HTMLSpanElement {
+function storyIdCell(id: string, ...after: Child[]): HTMLSpanElement {
   const open = el("button", "small", "open");
   open.type = "button";
   open.title = `Open ${id} in the story viewer`;
   open.addEventListener("click", () => openStory(id));
-  return el("span", "story-id", id, open);
+  return el("span", "story-id", id, open, ...after);
+}
+
+/**
+ * The button that runs a story in the cloud: **Run in cloud** for a ready story with no cloud record, **Run again in
+ * cloud** for one whose cloud run stopped, and none while it runs there or when it is not ready. It confirms first, as
+ * Start does, and shows the launch's answer; on success, the session's URL as a link.
+ */
+function cloudButton(story: BacklogStoryView): HTMLButtonElement | null {
+  const again = story.cloud === "stopped";
+  if (story.cloud === "running" || (story.cloud === null && !story.ready)) return null;
+  const text = again ? "Run again in cloud" : "Run in cloud";
+  const button = el("button", "small cloud-run", text);
+  button.type = "button";
+  button.title = again ? `Run ${story.id} again in a cloud session` : `Run ${story.id} in a cloud session`;
+  button.addEventListener("click", () => {
+    if (!confirm(again ? `Run ${story.id} again in the cloud?` : `Run ${story.id} in the cloud?`)) return;
+    button.disabled = true;
+    void post("cloud", { id: story.id, again }).then(async (answer) => {
+      button.disabled = false;
+      if (!answer.ok) return;
+      let url = /https?:\/\/\S+/.exec(answer.message)?.[0].replace(/[.,;)]+$/, "") ?? null;
+      if (url === null) {
+        await pollStatus();
+        url = lastStatus?.cloud.find((record) => record.id === story.id)?.url ?? null;
+      }
+      if (url !== null) answerBox.append(el("div", undefined, "session: ", sessionLink(url)));
+      void pollBacklog();
+    });
+  });
+  return button;
+}
+
+/** The story with id `id` in the last backlog, or null when it is not open there. */
+function backlogStory(id: string): BacklogStoryView | null {
+  for (const item of lastBacklog?.items ?? []) {
+    const story = item.stories.find((s) => s.id === id);
+    if (story) return story;
+  }
+  return null;
 }
 
 function factValue(value: unknown): Child {
@@ -543,7 +629,20 @@ function renderStory(story: StoryView): void {
   const rows: [string, Child][] = Object.entries(front).map(([key, value]) => [key, factValue(value)]);
   const body = el("div", "markdown");
   body.innerHTML = markdown.parse(story.body, { async: false });
-  storyBox.replaceChildren(el("h3", undefined, String(id)), el("p", "story-path muted", story.path), el("div", "story-facts", fields(rows)), body);
+  storyActions = el("div", "buttons story-actions");
+  storyBox.replaceChildren(el("h3", undefined, String(id)), el("p", "story-path muted", story.path), storyActions, el("div", "story-facts", fields(rows)), body);
+  renderStoryActions();
+}
+
+/** The shown story's actions, its cloud button; drawn again with each backlog render, since the backlog holds its state. */
+let storyActions: HTMLDivElement | null = null;
+
+function renderStoryActions(): void {
+  if (!storyActions || !storyBox.contains(storyActions)) return;
+  const story = shownStory === null ? null : backlogStory(shownStory);
+  const button = story ? cloudButton(story) : null;
+  storyActions.replaceChildren(...(button ? [button] : []));
+  storyActions.hidden = button === null;
 }
 
 async function pollStory(): Promise<void> {
@@ -597,10 +696,18 @@ function atEnd(): boolean {
   return tail.scrollTop + tail.clientHeight >= tail.scrollHeight - 4;
 }
 
+/** How the picker names each kind of log. */
+const LOG_KINDS: Record<LogEntry["kind"], string> = {
+  runner: "runner",
+  optimize: "optimize",
+  conductor: "conductor",
+  cloud: "cloud watcher",
+};
+
 function renderLogs(logs: LogEntry[]): void {
   const keep = logName;
   const options = logs.map((log) => {
-    const option = el("option", undefined, `${log.label} (${log.kind}, ${bytes(log.size)}, ${when(log.mtime)})`);
+    const option = el("option", undefined, `${log.label} (${LOG_KINDS[log.kind] ?? log.kind}, ${bytes(log.size)}, ${when(log.mtime)})`);
     option.value = log.name;
     return option;
   });

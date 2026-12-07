@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CONTROL_REASON, denial, SETTINGS_REASON, REASON, runsQueue, UI_REASON } from "./deny-run-queue.mjs";
+import { CONTROL_REASON, denial, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env.HOOK_FIRE_LOG = devNull;
@@ -113,12 +113,53 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("denies a story's cloud launch, watch and land, and lets --status and a mention through", () => {
+    for (const command of [
+      "npm run run-story -- foo --cloud",
+      "npm run run-story -- foo --cloud --again",
+      "npx --no-install tsx scripts/run-story.ts --watch foo",
+      "npm run run-story -- foo --land",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), STORY_REASON, command);
+    }
+    for (const command of [
+      "npm run run-story -- --status",
+      "npm test -- scripts/run-story.test.ts",
+      "grep -n run-story scripts/run-story.ts",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
+  it("allows --in-cloud only inside a cloud session", () => {
+    const saved = process.env.CLAUDE_CODE_REMOTE;
+    try {
+      delete process.env.CLAUDE_CODE_REMOTE;
+      assert.ok(runsStory("npm run run-story -- --in-cloud foo"));
+      process.env.CLAUDE_CODE_REMOTE = "true";
+      assert.ok(!runsStory("npm run run-story -- --in-cloud foo"));
+      assert.ok(runsStory("npm run run-story -- foo --cloud"));
+    } finally {
+      if (saved === undefined) delete process.env.CLAUDE_CODE_REMOTE;
+      else process.env.CLAUDE_CODE_REMOTE = saved;
+    }
+  });
+
+  it("prints a deny decision on a story launch when run as the hook", () => {
+    const input = JSON.stringify({ tool_input: { command: "npm run run-story -- foo --cloud" } });
+    const out = execFileSync("node", [hook], { input, encoding: "utf8" });
+    const decision = JSON.parse(out).hookSpecificOutput;
+    assert.equal(decision.permissionDecision, "deny");
+    assert.equal(decision.permissionDecisionReason, STORY_REASON);
+  });
+
   it("denies a request to the UI's write routes, whatever sends it, and lets reads through", () => {
     for (const command of [
       "curl -X POST http://127.0.0.1:4780/api/control/stop",
       "curl -s -H 'Content-Type: application/json' -d '{}' localhost:4780/api/control/reload",
       "wget --post-data='{}' http://localhost/api/control/resume",
       `node -e "fetch('http://localhost:4780/api/control/start', { method: 'POST' })"`,
+      "curl -X POST http://127.0.0.1:4780/api/control/cloud",
       "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9/api/control/settings')\"",
     ]) {
       assert.equal(denial({ tool_input: { command } }), CONTROL_REASON, command);

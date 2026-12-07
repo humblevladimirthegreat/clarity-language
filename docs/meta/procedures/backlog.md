@@ -54,7 +54,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 ### Story state files
 <a id="story-state-files"></a>
 
-What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, the phases the story has finished, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent` (with `shared: true` on a step taken while another story ran beside it in a second [slot](queues.md#slots)), the session ids, a `held` naming the story and the paths it waits on ([footprints](queues.md#footprints)), and a `stop` with its reason. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
+What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, the phases the story has finished, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent` (with `shared: true` on a step taken while another story ran beside it in a second [slot](queues.md#slots)), the session ids, a `held` naming the story and the paths it waits on ([footprints](queues.md#footprints)), a `stop` with its reason, and, for a story run [in the cloud](queues.md#a-story-in-the-cloud), `cloudLog`, the last 200 lines of the cloud run's log, since that log stays in the session. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
 
 The script commits a story's file and its state file alone, one story per commit. Every other story and every epic stay yours to edit while the runner runs.
 
@@ -98,6 +98,8 @@ A story is **ready** when all of these hold ([Definition of Ready](planning.md#d
 - its status is `todo`, it has a priority, every `after` story is `done`, and `defer_until` has passed;
 - in an epic: the epic is in `docs/backlog/epics/ready/` with a **Priority:** line, and every epic on its **Depends on:** line has landed;
 - a lone story: its body has a **Design authority:** line and no open decision.
+
+A story with a cloud record is not ready for `next` either, since it is already running in a [cloud session](queues.md#a-story-in-the-cloud). `next` passes it over with the block `in cloud`, and `--explain` prints that block beside its id.
 
 `npm run backlog -- next` names the story the runner takes next:
 

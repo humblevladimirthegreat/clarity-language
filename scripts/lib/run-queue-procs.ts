@@ -228,13 +228,14 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 }
 
 /**
- * Makes and seeds the run worktree of a plan from `main` (docs/meta/procedures/runs.md#running-in-a-worktree,
- * steps 1 and 2): branch `branch` (`run/<id>` by default), node_modules and .venv linked, tmp/cache and tmp/state copied.
+ * Makes and seeds the run worktree of a plan from `start` (`main` by default; a landing's `origin/run/<id>`)
+ * (docs/meta/procedures/runs.md#running-in-a-worktree, steps 1 and 2): branch `branch` (`run/<id>` by default),
+ * node_modules and .venv linked, tmp/cache and tmp/state copied.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`): Git {
+export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): Git {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
-  const added = git(root, "worktree", "add", "-b", branch, path, "main");
+  const added = git(root, "worktree", "add", "-b", branch, path, start);
   if (!added.ok) return added;
   for (const link of ["node_modules", ".venv"]) if (existsSync(join(root, link))) symlinkSync(join(root, link), join(path, link));
   for (const dir of ["cache", "state"]) {

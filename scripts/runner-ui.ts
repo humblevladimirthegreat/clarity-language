@@ -6,9 +6,12 @@
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
-// writes as `POST /api/control/{settings,stop,reload,start,resume,priority}`, each answering `{ ok, message }` (200, or
-// 409 for a refusal); `priority` sets a story's or an epic's priority in its file. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud}`, each answering `{ ok, message }` (200,
+// or 409 for a refusal); `priority` sets a story's or an epic's priority in its file; `cloud` (`{ id, again? }`) runs
+// `run-story <id> --cloud [--again]`, waits for it, and answers with its output. Each `/api/status` starts a watcher for
+// a cloud record with no stop whose watcher is not alive. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
+import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -25,6 +28,7 @@ import { limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
+import { startWatcher } from "./lib/run-story-launch.ts";
 
 const DEFAULT_PORT = 4780;
 const HOST = "127.0.0.1";
@@ -35,11 +39,29 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority"];
+const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "cloud"];
 
 type Asset = { type: string; body: string };
 type Answer = { status: number; body: unknown };
 type Reply = { ok: boolean; message: string };
+/** Runs story `id`'s cloud launch and waits for it: its exit code and its output. */
+export type CloudLaunch = (root: string, id: string, again: boolean) => Promise<{ code: number; out: string }>;
+/** Starts story `id`'s watcher, as `startWatcher` does. */
+export type StartWatcher = (root: string, id: string) => number | null;
+/** What the server runs: the runner's launch, the cloud launch, and a watcher's start; tests pass stubs. */
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; startWatcher: StartWatcher };
+
+/** The default cloud launch: `tsx scripts/run-story.ts <id> --cloud [--again]` in the root, its stdout and stderr. */
+const runCloudLaunch: CloudLaunch = (root, id, again) =>
+  new Promise((resolve) => {
+    const args = ["scripts/run-story.ts", id, "--cloud", ...(again ? ["--again"] : [])];
+    execFile(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+      const out = `${stdout}${stderr}`.trim();
+      if (!e) return resolve({ code: 0, out });
+      const code = typeof e.code === "number" ? e.code : 1;
+      resolve({ code, out: out || e.message });
+    });
+  });
 
 /** The page, its script bundled by esbuild in memory, and its style sheet, by path. */
 async function loadAssets(): Promise<Map<string, Asset>> {
@@ -141,11 +163,31 @@ function priority(root: string, body: Record<string, unknown>): Answer {
   }
 }
 
+/**
+ * Runs the cloud launch for the body's `{ id, again? }` and waits for it: 200 with its output on exit 0 (the page reads
+ * the session URL from it), 409 with its output otherwise.
+ */
+async function cloud(root: string, body: Record<string, unknown>, cloudLaunch: CloudLaunch): Promise<Answer> {
+  const { id, again } = body;
+  if (typeof id !== "string" || !STORY_ID.test(id)) return refused(400, "id must be a story's id");
+  if (again !== undefined && typeof again !== "boolean") return refused(400, "again must be true or false");
+  const run = await cloudLaunch(root, id, again === true);
+  return replied({ ok: run.code === 0, message: run.out });
+}
+
+/** The runner's status, after starting a watcher for each cloud record with no stop whose watcher is not alive. */
+function status(root: string, start: StartWatcher): ReturnType<typeof runnerStatus> {
+  const first = runnerStatus(root);
+  const dead = first.cloud.filter((v) => !v.watching && !v.stop);
+  for (const v of dead) start(root, v.id);
+  return dead.length ? runnerStatus(root) : first;
+}
+
 /** The answer to a GET of an API path, or null for a path the API does not have. */
-function read(root: string, url: URL): Answer | null {
+function read(root: string, url: URL, deps: Deps): Answer | null {
   switch (url.pathname) {
     case "/api/status":
-      return { status: 200, body: runnerStatus(root) };
+      return { status: 200, body: status(root, deps.startWatcher) };
     case "/api/backlog":
       return { status: 200, body: backlogView(loadBacklog(root), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
     case "/api/logs":
@@ -198,7 +240,7 @@ function sendJson(res: ServerResponse, answer: Answer): void {
 }
 
 /** Every request is answered here: the Host guard, then the page, the reads, or a guarded write. */
-async function handle(req: IncomingMessage, res: ServerResponse, root: string, port: number, assets: Map<string, Asset>, launch: typeof launchRunner): Promise<void> {
+async function handle(req: IncomingMessage, res: ServerResponse, root: string, port: number, assets: Map<string, Asset>, deps: Deps): Promise<void> {
   const own = [`${HOST}:${port}`, `localhost:${port}`];
   if (!own.includes(req.headers.host ?? "")) return sendJson(res, refused(403, "the Host is not this server's"));
   const url = new URL(req.url ?? "/", `http://${HOST}:${port}`);
@@ -209,7 +251,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
       res.end(asset.body);
       return;
     }
-    return sendJson(res, read(root, url) ?? refused(404, "not found"));
+    return sendJson(res, read(root, url, deps) ?? refused(404, "not found"));
   }
   if (req.method !== "POST") return sendJson(res, refused(404, "not found"));
   if (!own.map((h) => `http://${h}`).includes(req.headers.origin ?? "")) return sendJson(res, refused(403, "the Origin is not this page's"));
@@ -219,19 +261,27 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
   if (action === null || !ACTIONS.includes(action)) return sendJson(res, refused(404, "not found"));
   const body = jsonObject(await bodyText(req));
   if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
-  sendJson(res, control(root, action, body, launch) ?? refused(404, "not found"));
+  if (action === "cloud") return sendJson(res, await cloud(root, body, deps.cloudLaunch));
+  sendJson(res, control(root, action, body, deps.launch) ?? refused(404, "not found"));
 }
 
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
- * `o.launch` stands in for `launchRunner` in tests. Resolves once it listens, with the port it took.
+ * `o.launch`, `o.cloudLaunch` and `o.startWatcher` stand in for the runner's launch, the cloud launch and B2's
+ * `startWatcher` in tests. Resolves once it listens, with the port it took.
  */
-export async function createRunnerUi(o: { root: string; port: number; launch?: typeof launchRunner }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
+export async function createRunnerUi(o: {
+  root: string;
+  port: number;
+  launch?: typeof launchRunner;
+  cloudLaunch?: CloudLaunch;
+  startWatcher?: StartWatcher;
+}): Promise<{ server: Server; port: number; close(): Promise<void> }> {
   const assets = await loadAssets();
-  const launch = o.launch ?? launchRunner;
+  const deps: Deps = { launch: o.launch ?? launchRunner, cloudLaunch: o.cloudLaunch ?? runCloudLaunch, startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)) };
   let port = o.port;
   const server = createServer((req, res) => {
-    handle(req, res, o.root, port, assets, launch).catch((e: unknown) => {
+    handle(req, res, o.root, port, assets, deps).catch((e: unknown) => {
       if (res.headersSent) res.end();
       else sendJson(res, refused(500, (e as Error).message ?? String(e)));
     });

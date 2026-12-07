@@ -8,6 +8,7 @@ import { writeStory, writeStoryState, type Story } from "./backlog.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
+import { cloudLogPath, writeCloudRecord } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
 
 let root = "";
@@ -68,6 +69,19 @@ describe("runnerStatus", () => {
     assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
     assert.equal(s.canResume, true);
     assert.equal(s.parallel, 1);
+    assert.deepEqual(s.cloud, []);
+  });
+
+  it("lists a story in the cloud, with its watcher, after the lock line", () => {
+    writeCloudRecord(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z", watcher: process.pid });
+    writeCloudRecord(root, "s-lost", { session: "s2", url: "https://example.invalid/t", fired: "2026-12-06T09:30:00Z", watcher: null, seen: { tip: "abc", status: "running", phase: "P1", stop: null, at: "2026-12-06T09:40:00Z" } });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.cloud.map((v) => [v.id, v.watching]), [["s-cloud", true], ["s-lost", false]]);
+    const lines = runnerLine(s).split("\n");
+    assert.equal(lines.length, 3);
+    assert.match(lines[0]!, /^running, pid /);
+    assert.equal(lines[1], `cloud: s-cloud https://example.invalid/s, fired 2026-12-06T09:00:00Z, watcher ${process.pid}, branch not seen`);
+    assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch running phase P1");
   });
 
   it("shows a held slot, and the workers line when parallel is 2", () => {
@@ -105,6 +119,14 @@ describe("listLogs and readLog", () => {
     assert.equal(logs[0]!.name, "runner");
     assert.deepEqual(logs.map((l) => l.name).sort(), ["conductor/s-run/P1", "optimize/s-a", "runner"]);
     assert.deepEqual(logs.map((l) => l.kind).sort(), ["conductor", "optimize", "runner"]);
+  });
+
+  it("lists and reads a cloud story's watcher log", () => {
+    write(cloudLogPath(root, "s-cloud"), "watching\n");
+    const log = listLogs(root).find((l) => l.name === "cloud/s-cloud");
+    assert.equal(log?.kind, "cloud");
+    assert.equal(log?.label, "cloud s-cloud");
+    assert.deepEqual(readLog(root, "cloud/s-cloud", 0), { text: "watching\n", from: 0, size: 9 });
   });
 
   it("refuses any name the list does not give", () => {

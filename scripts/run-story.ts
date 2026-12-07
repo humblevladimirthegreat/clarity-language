@@ -1,0 +1,162 @@
+// Runs one story of the product backlog in a cloud session instead of the local runner (run-story-in-cloud.md).
+//
+// Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   launch, quick, in the main checkout: check the story
+//        is ready (not done, no cloud record, `todo` with a priority, its `after` stories done, no open decision) and
+//        may run beside every story under way, local or in the cloud; push `main` when it is ahead of `origin/main`
+//        (never pull or rebase it); fire the routine once with `<id>` (and `--ceiling N`), never retried; write the
+//        story's cloud record (tmp/state/queues/cloud/<id>.json); start the story's watcher detached, and print the
+//        session URL and the watcher's log path. `--again` fires a new session on a story whose session was lost:
+//        it replaces the record's session and starts a watcher only when none is alive
+//      npm run run-story -- --in-cloud <id> [--ceiling N]   the run, in the cloud session: refuse with `payload
+//        rejected` and exit 2, before anything else, unless the line matches the payload's pattern and names a story in
+//        docs/backlog/stories/; run `npm ci` when node_modules is missing; then the runner's steps on the one story,
+//        with `--resume` semantics (a recorded stop is cleared and logged), in the clone, which is the main checkout
+//        and the run worktree at once, on `run/<id>` (from `origin/run/<id>` when the branch is there, a re-fire after
+//        a lost session, else `origin/main`); the ceiling is `--ceiling`, else the runner's default from a reading at
+//        start; push the branch after the plan, each phase and at the end; at `merging` run the audit, the retro and
+//        the optimize, push and exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the
+//        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to the
+//        state file's `cloudLog`
+//      npm run run-story -- --watch <id>   the story's watcher, local, which the launch starts: poll `run/<id>` on
+//        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `merging` with
+//        the retro recorded (the existing `merge` under the merge lock, then push `main`, delete `origin/run/<id>`,
+//        remove the cloud record, exit 0); a stop on the branch or a failed landing keeps the record and exits 3
+//      npm run run-story -- <id> --land   land once with the watcher's code, without polling; refuses unless the branch
+//        says `merging`
+//      npm run run-story -- --status [<id>]   each story with a cloud record (one story's with an id): its session URL,
+//        when it was fired, whether its watcher is alive, and the branch's status, phase and any stop
+// A story in the cloud counts as under way: `next` and the runner's `pick` pass it over, and the launch's slot checks
+// count it as the runner's do.
+//   --ceiling  the share of the 7-day window the cloud run may fill, an integer from 1 to 99
+import { spawn, spawnSync } from "node:child_process";
+import { createWriteStream, mkdirSync } from "node:fs";
+import { constants as osConstants } from "node:os";
+import { dirname, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { REPO_ROOT } from "../src/repo-paths.js";
+import { logStamp } from "./lib/run-queue-args.ts";
+import { queueDeps } from "./lib/run-queue-deps.ts";
+import { merge } from "./lib/run-queue-phases.ts";
+import { git, makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
+import { formatSettings, NO_STANDING } from "./lib/run-queue-settings.ts";
+import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
+import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
+import { launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
+import { cloudLines, cloudViews } from "./lib/run-story-record.ts";
+import { landStory, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { runnerLogPath } from "./lib/runner-lock.ts";
+import { unitCap } from "./lib/unit-cap.ts";
+import { QueueRun } from "./run-queue.ts";
+
+/**
+ * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a
+ * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
+ * that neither stop nor reload: the runner's settings file is the runner's.
+ */
+function watchDeps(root: string): WatchDeps {
+  const settings = formatSettings({ ...NO_STANDING, ceiling: null, plans: null, stop: false, reload: false, skipRetro: false });
+  const base = queueDeps(root, { merged: () => {}, stories: () => {}, stopRequested: () => false, unitCap: unitCap() });
+  return {
+    git,
+    makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),
+    worktree: (id) => worktreePath(id, root),
+    merge: (story) => merge(new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false }), story),
+    pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: () => new Date(),
+    log: (line) => console.log(`${logStamp()} ${line}`),
+    pid: process.pid,
+    pollMs: WATCH_POLL_MS,
+  };
+}
+
+/** Set in the environment of `--in-cloud`'s child, the run itself; its parent writes the runner log. */
+const IN_CLOUD_CHILD_ENV = "RUN_STORY_CHILD";
+
+/**
+ * `--in-cloud`: as the runner's launcher does (`npm run run-queue`), this process runs the run in a child and copies
+ * the child's output, its children's included, to the terminal and to the runner's log; the child runs `runInCloud`
+ * in the clone, with the SIGTERM of the session ending caught as the stop that `cloudDeps` reads.
+ */
+async function inCloud(args: Extract<StoryArgs, { mode: "in-cloud" }>): Promise<number> {
+  if (process.env[IN_CLOUD_CHILD_ENV] === "1") {
+    catchSigterm();
+    return runInCloud(REPO_ROOT, args, {
+      git,
+      install: (root) => spawnSync("npm", ["ci"], { cwd: root, stdio: ["ignore", "inherit", "inherit"] }).status === 0,
+      usage: readUsage,
+      log: (line) => console.log(`${logStamp()} ${line}`),
+    });
+  }
+  const log = runnerLogPath(REPO_ROOT);
+  mkdirSync(dirname(log), { recursive: true });
+  const out = createWriteStream(log, { flags: "a" });
+  const emit = (text: string | Buffer) => {
+    process.stdout.write(text);
+    out.write(text);
+  };
+  out.write(`\n${logStamp()} run-story: launch: npm run run-story -- ${process.argv.slice(2).join(" ")}\n`);
+  const logLine = `run-story: log ${relative(REPO_ROOT, log)}\n`;
+  // The session's SIGINT reaches the child through the process group, so this process only waits; a SIGTERM sent here is passed on.
+  let child: ReturnType<typeof spawn> | null = null;
+  process.on("SIGINT", () => {});
+  process.on("SIGTERM", () => child?.kill("SIGTERM"));
+  const env = { ...process.env, [IN_CLOUD_CHILD_ENV]: "1" };
+  const c = spawn(process.execPath, [...process.execArgv, process.argv[1]!, ...process.argv.slice(2)], { cwd: process.cwd(), env, stdio: ["ignore", "pipe", "pipe"] });
+  child = c;
+  emit(`run-story: the cloud run of ${args.id} running, pid ${c.pid}\n${logLine}`);
+  c.stdout!.on("data", (chunk: Buffer) => emit(chunk));
+  c.stderr!.on("data", (chunk: Buffer) => {
+    process.stderr.write(chunk);
+    out.write(chunk);
+  });
+  const code = await new Promise<number>((done) => {
+    c.on("error", (e) => {
+      console.error(`run-story: could not start the cloud run: ${e.message}`);
+      done(1);
+    });
+    c.on("close", (exit, signal) => done(exit ?? (signal ? 128 + (osConstants.signals[signal] ?? 0) : 1)));
+  });
+  out.write(`${logStamp()} run-story: the cloud run of ${args.id} exited ${code}\n`);
+  await new Promise<void>((done) => out.end(done));
+  process.stdout.write(`run-story: the cloud run of ${args.id} exited ${code}\n${logLine}`);
+  return code;
+}
+
+async function main(): Promise<number> {
+  let args: StoryArgs;
+  try {
+    args = parseStoryArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error((error as Error).message);
+    return 2;
+  }
+  switch (args.mode) {
+    case "launch":
+      return launch(REPO_ROOT, args, {
+        fire: (payload, routine) => fireRoutine(payload, routine),
+        git,
+        spawn,
+        now: () => new Date(),
+        log: (line) => console.log(line),
+        routine: () => routineEnv(REPO_ROOT),
+      });
+    case "status": {
+      const views = cloudViews(REPO_ROOT);
+      if (args.id === null) for (const line of cloudLines(views)) console.log(line);
+      else {
+        const own = views.filter((v) => v.id === args.id);
+        console.log(own.length ? cloudLines(own)[0] : `cloud: ${args.id} has no cloud record`);
+      }
+      return 0;
+    }
+    case "watch":
+      return watchStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+    case "land":
+      return landStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+    case "in-cloud":
+      return inCloud(args);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main().then((code) => process.exit(code));

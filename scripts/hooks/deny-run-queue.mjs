@@ -10,9 +10,15 @@
  * runner. Passes: `--status` (it only reads the backlog, the state files and the lock), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *
+ * `run-story` (`scripts/run-story.ts`) is guarded the same way: a launch (`<id> --cloud`, with or without `--again`),
+ * `--watch` and `--land` are denied, since each spends the window unattended or writes `main`; the user starts a
+ * cloud run from a terminal or with the runner UI's Run in cloud button. Passes: `--status`, and `--in-cloud` only
+ * when `CLAUDE_CODE_REMOTE` is set (the cloud session's own run).
+ *
  * The runner's UI is guarded the same way: starting it (`npm run runner-ui`, or `scripts/runner-ui.ts` run by `tsx`,
  * `node` or a runner) is denied, and so is any command whose text holds a URL to its write routes
- * (`127.0.0.1` or `localhost`, any port, a path under `/api/control/`), whatever sends it. Reading its other routes
+ * (`127.0.0.1` or `localhost`, any port, a path under `/api/control/`, such as `/api/control/cloud`, which runs a
+ * story in the cloud), whatever sends it. Reading its other routes
  * (`/api/status`, `/api/backlog`, `/api/logs`) passes.
  *
  * Before a command is split into segments, a heredoc's body is dropped and the spaces and shell separators inside
@@ -39,10 +45,10 @@ export const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nic
 
 export const unquote = (word) => word.replace(/^['"]|['"]$/g, "");
 
-/** True when the word is the path of the named script (`run-queue` or `runner-ui`). */
+/** True when the word is the path of the named script (`run-queue`, `run-story` or `runner-ui`). */
 const isScriptPath = (word, name) => new RegExp(`^(?:.*/)?${name}\\.(?:ts|mjs|js)$`).test(unquote(word));
 
-/** The index of the word that runs the named script (`run-queue` or `runner-ui`) in one command segment, or -1. */
+/** The index of the word that runs the named script (`run-queue`, `run-story` or `runner-ui`) in one command segment, or -1. */
 export function scriptWordIndex(words, name) {
   const isScript = (word) => isScriptPath(word, name);
   let i = 0;
@@ -148,6 +154,20 @@ export function runsQueue(command) {
   });
 }
 
+/**
+ * True when a shell command runs `run-story` anywhere in it other than `--status`, or `--in-cloud` inside a cloud
+ * session (`CLAUDE_CODE_REMOTE` set): a launch, `--watch`, `--land`, and `--in-cloud` outside the cloud.
+ */
+export function runsStory(command) {
+  return segments(command).some((words) => {
+    const at = scriptWordIndex(words, "run-story");
+    if (at < 0) return false;
+    const rest = words.slice(at + 1).map(unquote);
+    if (rest.includes("--status")) return false;
+    return !(rest.includes("--in-cloud") && process.env.CLAUDE_CODE_REMOTE);
+  });
+}
+
 /** True when a shell command starts the runner's UI anywhere in it. */
 export function startsUi(command) {
   return segments(command).some((words) => scriptWordIndex(words, "runner-ui") >= 0);
@@ -190,13 +210,18 @@ export const SETTINGS_REASON =
   "edit, or the `npm run run-queue` command (`--stop`, `--reload`, or a launch flag), from " +
   "docs/meta/procedures/queues.md#the-settings-file instead. Reading it (Read, cat, jq) is allowed.";
 
+export const STORY_REASON =
+  "Running a story in the cloud (npm run run-story -- <id> --cloud, --again, --watch, --land) is the user's to do: " +
+  "each spends the window unattended or writes main, so the user starts it from a terminal or with the runner UI's " +
+  "Run in cloud button. Give the user the command to run instead. `npm run run-story -- --status` is allowed.";
+
 export const UI_REASON =
   "Starting the runner's UI (npm run runner-ui) is the user's to do, in their own terminal: it serves until it is " +
   "stopped and starts the runner, and a session's Bash call is killed after two hours. Ask the user to start it.";
 
 export const CONTROL_REASON =
-  "A session must not drive the runner: the UI's write routes (/api/control/…) set the run keys and stop, reload, " +
-  "start and resume the runner, and the user does that from the page. Give the user the change to make there " +
+  "A session must not drive the runner: the UI's write routes (/api/control/…) set the run keys, stop, reload, " +
+  "start and resume the runner and run a story in the cloud, and the user does that from the page. Give the user the change to make there " +
   "instead. Reading /api/status, /api/backlog and /api/logs is allowed.";
 
 /** The deny reason for a tool call, or null to let it run. */
@@ -204,6 +229,7 @@ export function denial(input) {
   const tool = input?.tool_input ?? {};
   if (typeof tool.command === "string") {
     if (runsQueue(tool.command)) return REASON;
+    if (runsStory(tool.command)) return STORY_REASON;
     if (startsUi(tool.command)) return UI_REASON;
     if (callsUiControl(tool.command)) return CONTROL_REASON;
     if (writesSettings(tool.command)) return SETTINGS_REASON;

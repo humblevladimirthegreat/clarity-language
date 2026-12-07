@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story } from "./backlog.ts";
 import { refillDue } from "./backlog-standing.ts";
+import { readCloudRecord } from "./run-story-record.ts";
 import { spentTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
@@ -87,6 +88,8 @@ export type BacklogStoryView = {
   blocks: string[];
   /** The points its steps used, and how many steps went unmeasured. */
   spent: { points: number; unmeasured: number };
+  /** Its cloud record: `running` while it has none of its own stops, `stopped` once it has; null with no record. */
+  cloud: "running" | "stopped" | null;
 };
 
 /** One top-level item: an epic or a lone story, with its open stories in order. */
@@ -109,6 +112,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
   const state = readStoryState(backlog.root, story.id);
   const r = readiness(backlog, story);
   const stop = shownStop(backlog, story, state);
+  const record = readCloudRecord(backlog.root, story.id);
   return {
     id: story.id,
     status: story.status,
@@ -120,6 +124,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
     spent: spentTotal(state.spent ?? []),
+    cloud: record === null ? null : record.stop ? "stopped" : "running",
   };
 }
 

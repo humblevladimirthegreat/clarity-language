@@ -1,6 +1,6 @@
 // The runner's lock (tmp/state/queues/runner.lock), its log paths, and the checks `npm run run-queue` makes before it
 // launches, stops or reloads the runner, each returning the runner's message instead of printing it.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
@@ -39,6 +39,90 @@ export function alive(pid: number): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * The merge lock (`run-story-in-cloud.md#4-land-automatically-the-watcher`): held for the length of a merge, by the
+ * runner and by a watcher alike, so one merge runs at a time. It holds the holder's pid on line 1, then `since <ISO time>`.
+ */
+export function mergeLockPath(root = REPO_ROOT): string {
+  return join(root, tmpRel("state", "queues", "merge.lock"));
+}
+
+/** How long `withMergeLock` waits between looks at a held lock, in ms, when the caller passes no `pollMs`; tests lower it. */
+export const mergeLockPoll = { ms: 2000 };
+
+/** A lock file this young with no pid yet is still being written by its taker, and counts as held. */
+const MERGE_LOCK_WRITING_MS = 5000;
+
+/** Wakes the waits of this process on the merge lock, so a slot waiting on the other slot's merge goes on at once. */
+const mergeLockWakers = new Set<() => void>();
+
+/** Waits `ms`, or less when this process releases the merge lock meanwhile. */
+function mergeLockWait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const wake = (): void => {
+      clearTimeout(timer);
+      mergeLockWakers.delete(wake);
+      resolve();
+    };
+    const timer = setTimeout(wake, ms);
+    mergeLockWakers.add(wake);
+  });
+}
+
+/** The pid the merge lock `file` names: null when there is no file, 0 when it names none. */
+function mergeLockHolder(file: string): number | null {
+  try {
+    return Number(readFileSync(file, "utf8").split("\n")[0]!.trim()) || 0;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Runs `fn` holding the merge lock under `root` (`mergeLockPath`), for holder `pid` (default this process's). While
+ * the lock names a live pid, it logs that once and waits, polling every `pollMs`: two slots of one process share a
+ * pid, so the second waits too, and is woken as soon as the first releases it. A lock whose pid is dead is logged and taken over. The lock is removed after `fn`
+ * only while it still names `pid`.
+ */
+export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number }): Promise<T> {
+  const file = mergeLockPath(root);
+  const pid = opts.pid ?? process.pid;
+  mkdirSync(dirname(file), { recursive: true });
+  let waiting = false;
+  for (;;) {
+    try {
+      const fd = openSync(file, "wx");
+      try {
+        writeSync(fd, `${pid}\nsince ${new Date().toISOString()}\n`);
+      } finally {
+        closeSync(fd);
+      }
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+    const holder = mergeLockHolder(file);
+    if (holder === null) continue;
+    const writing = holder === 0 && Date.now() - (statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0) < MERGE_LOCK_WRITING_MS;
+    if (writing || (holder > 0 && alive(holder))) {
+      if (!waiting && holder > 0) opts.log(`run-queue: merge lock held by pid ${holder}; waiting`);
+      waiting ||= holder > 0;
+      await mergeLockWait(opts.pollMs ?? mergeLockPoll.ms);
+      continue;
+    }
+    // Looked at again just before the removal, so a lock another waiter took over meanwhile stands.
+    if (mergeLockHolder(file) !== holder) continue;
+    opts.log(`run-queue: merge lock ${relative(root, file)} names pid ${holder || "none"}, which is not alive; taking it over`);
+    rmSync(file, { force: true });
+  }
+  try {
+    return await fn();
+  } finally {
+    if (mergeLockHolder(file) === pid) rmSync(file, { force: true });
+    for (const wake of [...mergeLockWakers]) wake();
   }
 }
 

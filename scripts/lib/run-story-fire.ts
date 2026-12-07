@@ -1,0 +1,120 @@
+/**
+ * The fire call that starts a story's cloud session: one `POST` to the API trigger of the standing routine
+ * `ageben run-story`, whose saved prompt is `scripts/lib/run-story-routine.md`. The routine's id and token come from
+ * `AGEBEN_ROUTINE_ID` and `AGEBEN_ROUTINE_TOKEN`, in the environment or else the main checkout's `.env`.
+ *
+ * The trigger is in research preview, so its URL and headers sit in `fireRequest` alone. A fire is never retried:
+ * there is no idempotency key, and a second fire starts a second session. No message here ever holds the token.
+ */
+import { readEnvFile } from "./load-env.ts";
+import { mainEnvFile } from "./unit-cap.ts";
+
+/** The payload the routine accepts: a story id, optionally ` --ceiling N`. The routine's prompt quotes its source. */
+export const PAYLOAD_PATTERN = /^[a-z0-9-]+( --ceiling [0-9]{1,2})?$/;
+
+export const ROUTINE_ID_ENV = "AGEBEN_ROUTINE_ID";
+export const ROUTINE_TOKEN_ENV = "AGEBEN_ROUTINE_TOKEN";
+
+export type Routine = { id: string; token: string };
+
+export type FireResult = { ok: true; session: string; url: string } | { ok: false; message: string };
+
+/** The routine's id and token, from `env` or else the main checkout's `.env`; a message naming the first missing key. */
+export function routineEnv(cwd: string, env: NodeJS.ProcessEnv = process.env): Routine | string {
+  let dotenv: Record<string, string> | undefined;
+  const read = (key: string): string | undefined => {
+    const own = env[key]?.trim();
+    if (own) return own;
+    dotenv ??= readEnvFile(mainEnvFile(cwd));
+    return dotenv[key]?.trim() || undefined;
+  };
+  const id = read(ROUTINE_ID_ENV);
+  if (!id) return `${ROUTINE_ID_ENV} is not set, in the environment or the main checkout's .env`;
+  const token = read(ROUTINE_TOKEN_ENV);
+  if (!token) return `${ROUTINE_TOKEN_ENV} is not set, in the environment or the main checkout's .env`;
+  return { id, token };
+}
+
+/** The one place the trigger's URL and headers are written. */
+function fireRequest(payload: string, routine: Routine): { url: string; init: RequestInit } {
+  return {
+    url: `https://api.anthropic.com/v1/claude_code/routines/${encodeURIComponent(routine.id)}/fire`,
+    init: {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${routine.token}`,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ text: payload }),
+    },
+  };
+}
+
+/** Drops the token from text that came back from the network, in case a server or proxy echoes it. */
+function redact(text: string, token: string): string {
+  return token ? text.split(token).join("<token>") : text;
+}
+
+/** The error's `reason` (or `type`) and `message` from a JSON error body, as far as the body has them. */
+function errorDetail(body: string): { reason?: string; text?: string } {
+  try {
+    const parsed = JSON.parse(body) as { error?: { reason?: unknown; type?: unknown; message?: unknown }; reason?: unknown };
+    const error = parsed.error ?? {};
+    const reason = [error.reason, parsed.reason, error.type].find((v): v is string => typeof v === "string");
+    const text = typeof error.message === "string" ? error.message : undefined;
+    return { reason, text };
+  } catch {
+    return {};
+  }
+}
+
+/** The plain next step for a refused fire, or "" when there is none to give. */
+function hint(status: number, reason: string | undefined, retryAfter: string | null): string {
+  if (reason === "routine_paused") return "the routine is paused: resume it on claude.ai, then launch again";
+  if (status === 401) return "the token was refused: generate a new token in the routine's settings on claude.ai and update AGEBEN_ROUTINE_TOKEN in .env";
+  if (status === 429) {
+    const wait = retryAfter ? `retry after ${retryAfter} s` : "retry later";
+    return `rate limited: ${wait} (limits: 30 fires an hour per routine, 100 an hour per account)`;
+  }
+  return "";
+}
+
+/** Fires the routine once with `payload`. Never retried: a second fire would start a second session. */
+export async function fireRoutine(payload: string, routine: Routine, fetchFn: typeof fetch = fetch): Promise<FireResult> {
+  const { url, init } = fireRequest(payload, routine);
+  let response: Response;
+  try {
+    response = await fetchFn(url, init);
+  } catch (error) {
+    const why = error instanceof Error ? error.message : String(error);
+    return { ok: false, message: redact(`routine fire failed before a reply (network error): ${why}`, routine.token) };
+  }
+  let body = "";
+  try {
+    body = await response.text();
+  } catch {
+    body = "";
+  }
+  if (!response.ok) {
+    const { reason, text } = errorDetail(body);
+    const parts = [`routine fire refused: HTTP ${response.status}`];
+    if (reason) parts.push(`reason ${reason}`);
+    if (text) parts.push(text);
+    const next = hint(response.status, reason, response.headers.get("retry-after"));
+    if (next) parts.push(next);
+    return { ok: false, message: redact(parts.join("; "), routine.token) };
+  }
+  try {
+    const parsed = JSON.parse(body) as { claude_code_session_id?: unknown; claude_code_session_url?: unknown };
+    if (typeof parsed.claude_code_session_id === "string" && typeof parsed.claude_code_session_url === "string") {
+      return { ok: true, session: parsed.claude_code_session_id, url: parsed.claude_code_session_url };
+    }
+  } catch {
+    // Falls through to the message below.
+  }
+  return {
+    ok: false,
+    message: redact(`routine fire returned HTTP ${response.status} without a session id and url: ${body.slice(0, 200)}`, routine.token),
+  };
+}

@@ -26,6 +26,7 @@ import {
   writeStoryState,
 } from "./backlog.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { inCloud, writeCloudRecord } from "./run-story-record.ts";
 
 let root = "";
 
@@ -391,6 +392,14 @@ describe("backlog: next", () => {
       ].join("\n"),
     );
     assert.equal(next(b, { exclude: (s) => (s.id === "aa" ? "after aa-parent under way" : null) }).story?.id, "bb");
+  });
+
+  it("passes over a story with a cloud record and names it in cloud", () => {
+    const b = checkout([story("aa"), story("bb")]);
+    writeCloudRecord(b.root, "aa", { session: "s", url: "https://example.test/s", fired: "2026-12-05T00:00:00Z", watcher: null });
+    const held = next(b, { exclude: inCloud(b.root) });
+    assert.equal(held.story?.id, "bb");
+    assert.match(explainNext(held), /^ {2}aa +blocked in cloud$/m);
   });
 
   it("passes over a due refill with the refill reason", () => {

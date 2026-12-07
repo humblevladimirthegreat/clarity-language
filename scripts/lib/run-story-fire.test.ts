@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, describe, it } from "node:test";
+
+import { PAYLOAD_PATTERN, fireRoutine, routineEnv } from "./run-story-fire.ts";
+
+describe("run-story fire", () => {
+  const routine = { id: "trig_01abc", token: "sk-ant-oat01-secret-token" };
+  const dir = mkdtempSync(join(tmpdir(), "ageben-fire-"));
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  type Call = { url: string; init: RequestInit };
+  function fakeFetch(reply: () => Response | Promise<Response>): { fetchFn: typeof fetch; calls: Call[] } {
+    const calls: Call[] = [];
+    const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), init: init ?? {} });
+      return reply();
+    }) as typeof fetch;
+    return { fetchFn, calls };
+  }
+  const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+
+  it("posts the payload to the routine's fire URL with its headers", async () => {
+    const { fetchFn, calls } = fakeFetch(() => json(200, { type: "routine_fire", claude_code_session_id: "s1", claude_code_session_url: "https://claude.ai/code/s1" }));
+    await fireRoutine("foo-bar --ceiling 12", routine, fetchFn);
+    assert.equal(calls.length, 1);
+    const [call] = calls as [Call];
+    assert.equal(call.url, "https://api.anthropic.com/v1/claude_code/routines/trig_01abc/fire");
+    assert.equal(call.init.method, "POST");
+    assert.deepEqual(call.init.headers, {
+      Authorization: "Bearer sk-ant-oat01-secret-token",
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+    });
+    assert.deepEqual(JSON.parse(String(call.init.body)), { text: "foo-bar --ceiling 12" });
+  });
+
+  it("returns the session id and url on success", async () => {
+    const { fetchFn } = fakeFetch(() => json(200, { type: "routine_fire", claude_code_session_id: "s1", claude_code_session_url: "https://claude.ai/code/s1" }));
+    assert.deepEqual(await fireRoutine("foo", routine, fetchFn), { ok: true, session: "s1", url: "https://claude.ai/code/s1" });
+  });
+
+  const refusals: [string, () => Response, RegExp[]][] = [
+    ["routine_paused", () => json(400, { type: "error", error: { type: "invalid_request_error", reason: "routine_paused", message: "paused" } }), [/HTTP 400/, /routine_paused/, /resume it on claude\.ai/]],
+    ["401", () => json(401, { type: "error", error: { type: "authentication_error", message: "bad token sk-ant-oat01-secret-token" } }), [/HTTP 401/, /generate a new token/, /\.env/]],
+    ["429", () => json(429, { type: "error", error: { type: "rate_limit_error" } }, { "retry-after": "120" }), [/HTTP 429/, /120/, /30 fires an hour per routine/, /100 an hour per account/]],
+  ];
+  for (const [name, reply, patterns] of refusals) {
+    it(`gives the hint for ${name}, fires once, and never shows the token`, async () => {
+      const { fetchFn, calls } = fakeFetch(reply);
+      const result = await fireRoutine("foo", routine, fetchFn);
+      assert.equal(calls.length, 1);
+      assert.equal(result.ok, false);
+      if (result.ok) return;
+      for (const pattern of patterns) assert.match(result.message, pattern);
+      assert.ok(!result.message.includes(routine.token));
+    });
+  }
+
+  it("reports a network error once, without the token", async () => {
+    let n = 0;
+    const fetchFn = (async () => {
+      n++;
+      throw new Error(`connect failed for ${routine.token}`);
+    }) as typeof fetch;
+    const result = await fireRoutine("foo", routine, fetchFn);
+    assert.equal(n, 1);
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.match(result.message, /network error/);
+    assert.ok(!result.message.includes(routine.token));
+  });
+
+  it("reads the id and token from the environment, else the .env, naming a missing key", () => {
+    assert.deepEqual(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a", AGEBEN_ROUTINE_TOKEN: "b" }), { id: "a", token: "b" });
+    assert.match(String(routineEnv(dir, { AGEBEN_ROUTINE_ID: "a" })), /AGEBEN_ROUTINE_TOKEN/);
+    assert.match(String(routineEnv(dir, {})), /AGEBEN_ROUTINE_ID/);
+    writeFileSync(join(dir, ".env"), "AGEBEN_ROUTINE_ID=from-file\nAGEBEN_ROUTINE_TOKEN=\"tok\"\n");
+    assert.deepEqual(routineEnv(dir, {}), { id: "from-file", token: "tok" });
+  });
+
+  it("accepts only a story id with an optional ceiling under 100", () => {
+    for (const ok of ["foo-bar", "foo --ceiling 90"]) assert.ok(PAYLOAD_PATTERN.test(ok), ok);
+    for (const bad of ["Foo", "foo --ceiling 100", "foo; rm -rf /", "foo --ceiling 9 x", "", "foo\nbar"]) {
+      assert.ok(!PAYLOAD_PATTERN.test(bad), JSON.stringify(bad));
+    }
+  });
+
+  it("quotes the pattern verbatim in the routine's prompt", () => {
+    const prompt = readFileSync(new URL("./run-story-routine.md", import.meta.url), "utf8");
+    assert.ok(prompt.includes("`" + PAYLOAD_PATTERN.source + "`"));
+  });
+});
