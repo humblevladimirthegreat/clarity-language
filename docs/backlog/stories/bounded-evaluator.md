@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "bounded-evaluator.md",
   "priority": 1,
   "after": [
