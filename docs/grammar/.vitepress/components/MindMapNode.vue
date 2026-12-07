@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { MapNode } from '../../../../src/mind-map/types.ts'
+import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 
 const props = defineProps<{
   node: MapNode
@@ -16,56 +16,101 @@ const emit = defineEmits<{
   reveal: [path: string[]]
 }>()
 
-const main = computed(() => (props.english ? props.node.gloss : props.node.label))
-const below = computed(() => (props.english ? props.node.label : props.node.gloss))
+/** The label shown large: the Ageben word, or in `english` mode its gloss (the word itself when it has none). */
+const main = computed(() => (props.english && props.node.gloss ? props.node.gloss : props.node.label))
+/** The line below: the gloss under the Ageben word; nothing in `english` mode, where the word goes to the title. */
+const below = computed(() => (props.english ? '' : props.node.gloss))
+const ageben = computed(() => (props.english && main.value !== props.node.label ? props.node.label : ''))
+const emoji = computed(() => (props.node.kind === 'topic' ? props.node.emoji : undefined))
 
 /** ① for 1, up to ⑳; past that the number in parentheses. */
-const pairMark = computed(() => {
-  const n = props.node.pairMarker
-  if (n === undefined) return ''
+function pairGlyph(n: number): string {
   return n >= 1 && n <= 20 ? String.fromCodePoint(0x2460 + n - 1) : `(${n})`
+}
+const pairMark = computed(() => (props.node.pairMarker === undefined ? '' : pairGlyph(props.node.pairMarker)))
+
+type BadgeItem = { order: false; family: string; text: string } | { order: true; text: string; name: string }
+
+/**
+ * The badges in their order, with an *order not settled* marker after the later badge of each `unordered` pair:
+ * between the two when they are neighbours, naming both when they are not.
+ */
+const badgeItems = computed<BadgeItem[]>(() => {
+  const { badges, unordered } = props.node
+  const items: BadgeItem[] = []
+  badges.forEach((badge, i) => {
+    items.push({ order: false, family: badge.family, text: badge.text })
+    for (const [a, b] of unordered) {
+      const first = Math.min(a, b)
+      const last = Math.max(a, b)
+      const left = badges[first]?.text
+      const right = badges[last]?.text
+      if (last !== i || left === undefined || right === undefined) continue
+      const name = `order not settled between ${left} and ${right}`
+      // A neighbour pair's marker sits between the two badges, so it moves before the later one.
+      if (last === first + 1) items.splice(items.length - 1, 0, { order: true, text: '⇄ order not settled', name })
+      else items.push({ order: true, text: `⇄ order not settled: ${left} / ${right}`, name })
+    }
+  })
+  return items
 })
 
-const unorderedPairs = computed(() =>
-  props.node.unordered
-    .map(([i, j]) => [props.node.badges[i]?.text, props.node.badges[j]?.text])
-    .filter((pair): pair is [string, string] => Boolean(pair[0] && pair[1])),
-)
+const LINK_WORDS: Partial<Record<CrossLink['kind'], string>> = {
+  anaphor: 'refers to',
+  answer: 'answers',
+  standIn: 'stands for',
+  standInBack: 'stands for',
+  hookResume: 'resumes',
+  listener: 'addressed to',
+  addressees: 'addressed to',
+}
+function linkName(link: CrossLink): string {
+  return `${LINK_WORDS[link.kind] ?? 'linked to'} ${link.label}: show it`
+}
 </script>
 
 <template>
-  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]">
+  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]" :title="ageben || undefined">
     <div class="head">
       <span v-if="node.role" class="role" :title="`role ${node.role}`">{{ node.role }}</span>
-      <span v-if="node.emoji" class="emoji" aria-hidden="true">{{ node.emoji }}</span>
+      <span v-if="emoji" class="emoji" aria-hidden="true">{{ emoji }}</span>
       <span class="label">{{ main }}</span>
+      <span v-if="ageben" class="sr-only">, Ageben {{ ageben }}</span>
       <button
         v-if="pairMark"
         type="button"
         class="pair"
-        :title="`pair ${node.pairMarker}`"
+        :title="`respectively, pair ${node.pairMarker}`"
+        :aria-label="`respectively, pair ${node.pairMarker}: show its partners`"
         @mouseenter="emit('point', { pair: node.pairMarker! })"
         @mouseleave="emit('point', null)"
         @focus="emit('point', { pair: node.pairMarker! })"
         @blur="emit('point', null)"
+        @click.stop="emit('point', { pair: node.pairMarker! })"
       >
         {{ pairMark }}
       </button>
     </div>
     <div v-if="below && below !== main" class="gloss">{{ below }}</div>
-    <ul v-if="node.badges.length" class="badges">
-      <li v-for="(badge, i) in node.badges" :key="i" :class="`family-${badge.family}`" :title="badge.family">
-        {{ badge.text }}
+    <ul v-if="badgeItems.length" class="badges" aria-label="frames">
+      <li
+        v-for="(item, i) in badgeItems"
+        :key="i"
+        :class="item.order ? 'order' : `badge family-${item.family}`"
+        :title="item.order ? item.name : item.family"
+      >
+        <template v-if="item.order"><span aria-hidden="true">{{ item.text }}</span><span class="sr-only">{{ item.name }}</span></template>
+        <template v-else>{{ item.text }}</template>
       </li>
     </ul>
-    <p v-for="([a, b], i) in unorderedPairs" :key="`u${i}`" class="unordered">order not settled: {{ a }} / {{ b }}</p>
-    <ul v-if="node.crossLinks.length" class="links">
+    <ul v-if="node.crossLinks.length" class="links" aria-label="links">
       <li v-for="(link, i) in node.crossLinks" :key="i">
         <button
           type="button"
           class="link"
           :class="`link-${link.kind}`"
-          :title="link.kind"
+          :title="linkName(link)"
+          :aria-label="linkName(link)"
           @mouseenter="emit('point', { node: link.to })"
           @mouseleave="emit('point', null)"
           @focus="emit('point', { node: link.to })"
@@ -119,8 +164,21 @@ const unorderedPairs = computed(() =>
 }
 .mm-node.kind-unparsed {
   border-style: dashed;
-  border-color: var(--vp-c-danger-1);
+  border-color: var(--vp-c-text-3);
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
   font-style: italic;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .mm-node.outlined {
   outline: 2px solid var(--vp-c-brand-1);
@@ -159,7 +217,7 @@ const unorderedPairs = computed(() =>
   padding: 0;
   list-style: none;
 }
-.badges li {
+.badges li.badge {
   margin: 0;
   padding: 0 0.35rem;
   border: 1px solid var(--vp-c-brand-soft);
@@ -173,8 +231,8 @@ const unorderedPairs = computed(() =>
   border-color: var(--vp-c-warning-1);
   background: var(--vp-c-warning-soft);
 }
-.unordered {
-  margin: 0.15rem 0 0;
+.badges li.order {
+  margin: 0;
   color: var(--vp-c-text-2);
   font-size: 0.7rem;
   font-weight: 400;
