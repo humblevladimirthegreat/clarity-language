@@ -6,7 +6,7 @@
 
 **Depends on:** nothing unlanded. This epic runs in wave 1 beside `ending-grades.md`, `vowel-series.md` and `scope-traits.md`, so no story edits `cheat-sheets/consonants.md`, `cheat-sheets/vowels.md` or either `word-reach.md`.
 
-**Design authority:** the stories `simplify-numbers-grid`, `simplify-numbers-trait-lines` and `simplify-numbers-prefix-rule` restate current readings with **no reading change**, apart from what decisions 2 and 3 say if accepted. The forms and readings that change, each only if its decision is accepted: the negative-label shorthand `#_` is written `_-` (spoken `rue` unchanged; decision 4, decided); bare numbers always read at the ones place, so the conversation-set exponent goes (decision 5); `g±0eK` and `±0eKxROOT` read as *zero, measured to the 10^K place*, replacing the engineering null `±0e-1` and giving readings to the reserved `±0eK` spellings (decision 6); the per-digit senses of `+4` to `+9` before `x` become plain *N parts*, their coined words kept as lexicon idioms (decision 3); the merged prefix page changes a public URL (decision 2). `hrawum` / `hruwum` *felt effort* and the `g-N` host split stay unless decisions 7 and 8 say otherwise.
+**Design authority:** the stories `simplify-numbers-grid`, `simplify-numbers-trait-lines` and `simplify-numbers-prefix-rule` restate current readings with **no reading change**, apart from what decisions 2 and 3 decided. The forms and readings that change, every decision accepted (2026-12-07): the negative-label shorthand `#_` is written `_-` (spoken `rue` unchanged; decision 4); bare numbers always read at the ones place, so the conversation-set exponent goes (decision 5); `g±0eK` and `±0eKxROOT` read as *zero, measured to the 10^K place*, replacing the engineering null `±0e-1` and giving readings to the reserved `±0eK` spellings (decision 6); the per-digit senses of `+4` to `+9` before `x` become plain *N parts*, their coined words kept as lexicon idioms (decision 3); the merged prefix page changes a public URL (decision 2). `hrawum` / `hruwum` *felt effort* and the `g-N` host split stay (decisions 7 and 8).
 
 ## Problem
 
@@ -63,25 +63,32 @@ Story `simplify-numbers-magnitude-and-spelling` (audit S2, S4, S8, S11; idea que
 - **`_-`** (S2): the shorthand tables in `src/parse/` write the negative label `_-` (`_-12`), spoken `rue` as before; [stacked markers](../../../grammar/advanced/stacked-markers.md#stacked-markers) states *a stack writes the symbols of its two vowels, and the vowels are spoken `u` first*, so `_-` joins `+-` and `#-` in writing the base marker first and `-` second, and drops the memory aid; the prefix page's `#_N` section, the cheat sheet, `grammar-tables.md` and `drill-generation.md` follow. No Ageben word changes, so `retie-docs` has nothing to map ([retie](../../../meta/procedures/retie.md#before): closed-grammar respellings make no map); the shorthand pass is a code and doc edit, and the old `#_` gets an `unassigned-reserved.md` line if the parser rejects it with advice.
 - **Conversation exponent** (S8): [the casual section](../../../grammar/intermediate/digitless-exponents.md#exponent-the-conversation-sets) goes; [exponents](../../../grammar/intermediate/digitless-exponents.md#exponents) says a bare number is always the ones place; `Ne0` stays readable as the ones place written out; `exponents.ts`, `terminology.md` and the `ambient-magnitude` alias in `hash-redirect.ts` follow.
 - **Literal `0eK`** (S4): [zero × exponent](../../../grammar/advanced/special-values.md#zero-exponent) and [the prefix twin](../../../grammar/advanced/numeric-derivation.md#zero-exp-prefix-by-pos) read `±0eK` as zero measured to the 10^K place; `numeric.reserved.wipeAtScale` and the *Other ±0eN* reservation become readings.
-- **`hrawum`** (S11) and **`g-N` host** (S5 option A) change only if decisions 7 and 8 choose it.
+- **`hrawum`** (S11) and **`g-N` host** (S5 option A) stay as they are (decisions 7 and 8); nothing to land.
 - The `design-decisions.md` and `unassigned-reserved.md` edits are batched at the story's end.
 
 ## Open decisions
 
 1. **Grid replaces the per-role tables** (idea 8(a), audit S1). Options: (a) grid plus exception table, per-role tables become example blocks; (b) grid added above the existing tables; (c) no change.
    **Recommendation:** (high) (a). The learner holds six frames, four markers and three value classes instead of about 60 cells, and sees which cells are true exceptions; (b) keeps the cells that hide them.
+   **Decided: (a).**
 2. **Merge the two numeric-prefix pages** (idea 8(b), audit S10). Options: (a) merge into numeric-derivation with a redirect row, the *kind twin* reservations kept as gaps the rule names; (b) as (a), but the rule reads those twins (new readings); (c) keep two pages, with the rule stated on the first and the second recast as its examples.
    **Recommendation:** (medium) (a). One page for one rule, and the old URL keeps working through the redirect; giving the twins readings is a separate call nobody has needed yet.
+   **Decided: (a).**
 3. **Per-digit prefix senses to the lexicon** (audit S9). Problem: `+4` frame, `+5` hand / agency set, `+6` pack, `+7` complete series, `+9` near-full go past *N parts*. Options: (a) plain *N parts* in the grammar, the senses kept as idioms on the coined words; (b) keep them as grammar; (c) keep them only as Cue-column mnemonics.
    **Recommendation:** (medium) (a). Ten per-digit senses leave the grammar and no coined word changes its reading; a learner coining a new `+5x` word gets the literal count.
+   **Decided: (a).**
 4. **Write the negative label `_-`** (idea 8(c), audit S2). Options: (a) respell the shorthand `-_`, spoken `rue` unchanged; (a′) respell it `_-`, spoken `rue` unchanged; (b) keep `#_`. A shorthand change is orthography, so this is the user's.
    **Recommendation:** (high) (a). Every stack then spells its own vowels, one memory aid goes, and the `#_` / `_#` near-mirror with unrelated meanings is gone. The plan checks first that the new stack collides with no mark slot.
    **Decided: (a′), `_-`.** `_-12` reads as *label, minus 12*, far more intuitive than `-_12`. The written order differs from the spoken one, which a learner already handles: stacked vowels are always spoken `u` first, as `+-` is spoken `rua`.
 5. **The conversation-set exponent** (idea 8(d), audit S8). Options: (a) drop it, so every number reads from its own word; (b) formalize an explicit setter word that ends at a topic reset, as D-20's topic does; (c) keep it.
    **Recommendation:** (medium) (a). A silent ×1000 that no word shows works against honest precision, and the reader cannot tell from the text whether it is in force; the cost is writing `e3`. The idea rated this low, weighing casual brevity higher; (b) is the fallback if the user wants the register.
+   **Decided: (a).** Every number reads from its own word.
 6. **The engineering null `±0e-1`** (audit S4). Options: (a) read every `0eK` literally as zero measured to the 10^K place, `ru` as a residue at that precision; (b) drop the engineering null and leave `0e-1` reserved; (c) keep it.
    **Recommendation:** (medium) (a). *Zero, measured to tenths* carries the honest-precision purpose with no special rule, and two reservations become readings; (b) loses a form for a weak distinction.
+   **Decided: (a).**
 7. **`hrawum` / `hruwum` felt effort** (audit S11; on the exception list of `ending-grades.md`). Options: (a) keep it, listed in the exception table; (b) regularize `-m` to *about barely / about almost*, felt effort said with an effort word.
    **Recommendation:** (medium) (a). It credits effort as well as outcome, an empowerment distinction, in one word; one listed exception costs less than losing it.
+   **Decided: (a).**
 8. **The `g-N` host split** (audit S5). Options: (a) keep both readings, stated as one principle (the design's default); (b) `g-N` after any noun divides, a negative measure rephrased.
    **Recommendation:** (medium) (a). Both readings are in use and the principle makes the split predictable; (b) only if a `find.mjs` count shows negatives on units are rare.
+   **Decided: (a).**
