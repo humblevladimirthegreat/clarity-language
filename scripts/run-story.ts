@@ -1,12 +1,15 @@
 // Runs one story of the product backlog in a cloud session instead of the local runner (run-story-in-cloud.md).
 //
 // Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   launch, quick, in the main checkout: check the story
-//        is ready but for its priority (not done, no cloud record, `todo`, its `after` stories done, no open decision) and
-//        may run beside every story under way, local or in the cloud; push `main` when it is ahead of `origin/main`
-//        (never pull or rebase it); fire the routine once with `<id>` (and `--ceiling N`), never retried; write the
-//        story's cloud record (tmp/state/queues/cloud/<id>.json); start the story's watcher detached, and print the
-//        session URL and the watcher's log path. `--again` fires a new session on a story whose session was lost:
-//        it replaces the record's session and starts a watcher only when none is alive
+//        is ready but for its priority (not done, no cloud record, `todo`, its `after` stories done, no open decision),
+//        else refuse with exit 2. When the slot checks keep it back beside a story under way (local, one the runner
+//        would carry on, or in the cloud), hold it: write a held cloud record (no session), start the story's watcher,
+//        which fires it once those stories land, print the hold line and exit 0, pushing and firing nothing. Else
+//        push `main` when it is ahead of `origin/main` (never pull or rebase it); fire the routine once with `<id>`
+//        (and `--ceiling N`), never retried; write the story's cloud record (tmp/state/queues/cloud/<id>.json); start
+//        the story's watcher detached, and print the session URL and the watcher's log path. `--again` fires a new
+//        session on a story whose session was lost or whose held record stopped: it replaces the record's session
+//        and starts a watcher only when none is alive; it refuses a record still held
 //      npm run run-story -- --in-cloud <id> [--ceiling N]   the run, in the cloud session: refuse with `payload
 //        rejected` and exit 2, before anything else, unless the line matches the payload's pattern and names a story in
 //        docs/backlog/stories/; run `npm ci` when node_modules is missing; then the runner's steps on the one story,
@@ -23,6 +26,8 @@
 //        remove the cloud record, exit 0); a stop on the branch or a failed landing keeps the record and exits 3
 //      npm run run-story -- <id> --land   land once with the watcher's code, without polling; refuses unless the branch
 //        says `merging`
+//      npm run run-story -- <id> --cancel   remove a cloud record that never fired (a held launch) and end its
+//        watcher's process group; refuses a record that fired, since a session is running
 //      npm run run-story -- --status [<id>]   each story with a cloud record (one story's with an id): its session URL,
 //        when it was fired, whether its watcher is alive, and the branch's status, phase and any stop
 // A story in the cloud counts as under way: `next` and the runner's `pick` pass it over, and the launch's slot checks
@@ -42,7 +47,7 @@ import { git, makeWorktree, readUsage, worktreePath } from "./lib/run-queue-proc
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./lib/run-queue-settings.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
-import { launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
+import { cancel, launch, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-record.ts";
 import { landByHand, WATCH_POLL_MS, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
@@ -154,6 +159,8 @@ async function main(): Promise<number> {
       return watchStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
     case "land":
       return landByHand(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+    case "cancel":
+      return cancel(REPO_ROOT, args.id, { kill: (pid, signal) => process.kill(pid, signal), log: (line) => console.log(line) });
     case "in-cloud":
       return inCloud(args);
   }

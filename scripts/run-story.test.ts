@@ -5,12 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { type Story, type StoryState, storyText, writeStory } from "./lib/backlog.ts";
+import { type Story, type StoryState, storyText, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR } from "./lib/plan-paths.ts";
 import { type Git, git as realGit } from "./lib/run-queue-procs.ts";
 import type { StoryRun } from "./lib/run-queue-state.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
-import { launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
+import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLogPath, type CloudRecord, readCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
 import { landByHand, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { writeLock } from "./lib/runner-lock.ts";
@@ -119,20 +119,114 @@ describe("run-story launch", () => {
     }
   });
 
-  it("refuses a story slotBlock holds beside a story in the cloud or the running runner's", async () => {
+  it("holds a story slotBlockers keeps back beside a story in the cloud or the running runner's, pushing and firing nothing", async () => {
     stories(inEpic("a"), inEpic("b"), inEpic("c", { status: "running" }), lone("d"));
     writeCloudRecord(root, "b", record());
+    const w = fakes({ ahead: 1 });
+    assert.equal(await launch(root, launchArgs("a", { ceiling: 30 }), w.deps), 0);
+    assert.match(w.lines.join("\n"), /run-story: a held for b, c \(same epic as b\); the watcher fires it once b, c lands/);
+    assert.deepEqual([w.fires, w.gitCalls], [[], []], "nothing pushed or fired");
+    const held = { by: ["b", "c"], why: "same epic as b", since: "2026-12-07T10:00:00.000Z", ceiling: 30 };
+    assert.deepEqual(readCloudRecord(root, "a"), { session: null, url: null, fired: null, watcher: 4242, held });
+    assert.equal(w.spawns.length, 1, "a watcher started");
+    assert.deepEqual(w.spawns[0]!.args, ["scripts/run-story.ts", "--watch", "a"]);
+    assert.match(w.lines.join("\n"), /tmp\/logs\/queue\/a-cloud\.log/);
+
+    rmSync(join(root, "tmp"), { recursive: true, force: true });
+    stories(inEpic("c"));
+    writeLock(root, { pid: process.pid, started: null, merged: [], stories: ["c"] });
+    const v = fakes();
+    assert.equal(await launch(root, launchArgs("a"), v.deps), 0);
+    assert.match(v.lines.join("\n"), /a held for c \(same epic as c\)/);
+    assert.deepEqual(v.fires, []);
+    assert.equal(await launch(root, launchArgs("d"), v.deps), 0, "a lone story runs beside them");
+    assert.deepEqual(v.fires, ["d"]);
+  });
+
+  it("does not hold a story back for a held record that waits for it", async () => {
+    stories(inEpic("a"), inEpic("b"));
+    writeCloudRecord(root, "b", record({ session: null, url: null, fired: null, held: { by: ["a"], why: "same epic as a", since: "2026-12-06T09:00:00.000Z", ceiling: null } }));
     const w = fakes();
+    assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
+    assert.deepEqual(w.fires, ["a"]);
+  });
+
+  it("still refuses every other block with exit 2 beside a hold, and a missing .env key", async () => {
+    stories(inEpic("a"), inEpic("b"), inEpic("n", { after: ["ghost"] }));
+    writeCloudRecord(root, "b", record());
+    const w = fakes();
+    w.deps.routine = () => "ROUTINE_TOKEN is missing from .env";
     assert.equal(await launch(root, launchArgs("a"), w.deps), 2);
-    assert.match(w.lines.join("\n"), /a not launched: same epic as b$/);
+    assert.match(w.lines.join("\n"), /a not launched: ROUTINE_TOKEN is missing from \.env$/);
+    assert.equal(readCloudRecord(root, "a"), null, "no held record");
+    assert.deepEqual([w.fires, w.gitCalls, w.spawns], [[], [], []]);
+
+    const v = fakes();
+    assert.equal(await launch(root, launchArgs("n"), v.deps), 2);
+    assert.match(v.lines.join("\n"), /n not launched: after ghost \(no such story\)$/);
+    assert.equal(readCloudRecord(root, "n"), null);
+    assert.deepEqual([v.fires, v.spawns], [[], []]);
+  });
+
+  it("holds beside a sibling the stopped runner would carry on, and fires once that sibling is parked", async () => {
+    stories(inEpic("a"), inEpic("s", { status: "running" }));
+    const w = fakes();
+    assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
+    assert.match(w.lines.join("\n"), /a held for s \(same epic as s\)/);
     assert.deepEqual(w.fires, []);
 
     rmSync(join(root, "tmp"), { recursive: true, force: true });
-    writeLock(root, { pid: process.pid, started: null, merged: [], stories: ["c"] });
+    writeStoryState(root, "s", { stop: { reason: "an open decision", at: "2026-12-06T09:00:00.000Z", parked: true } });
     const v = fakes();
-    assert.equal(await launch(root, launchArgs("a"), v.deps), 2);
-    assert.match(v.lines.join("\n"), /a not launched: same epic as c$/);
-    assert.equal(await launch(root, launchArgs("d"), v.deps), 0, "a lone story runs beside them");
+    assert.equal(await launch(root, launchArgs("a"), v.deps), 0);
+    assert.deepEqual(v.fires, ["a"]);
+    assert.equal(readCloudRecord(root, "a")!.fired, "2026-12-07T10:00:00.000Z");
+  });
+
+  it("cancels a record that never fired, ending its watcher's process group, and refuses a fired one or none", () => {
+    stories(lone("a"), lone("f"));
+    const kills: [number, string][] = [];
+    const lines: string[] = [];
+    const deps = { kill: (pid: number, signal: NodeJS.Signals) => void kills.push([pid, signal]), log: (line: string) => void lines.push(line) };
+    const held = { by: ["x"], why: "same epic as x", since: "2026-12-06T09:00:00.000Z", ceiling: null };
+    writeCloudRecord(root, "a", record({ session: null, url: null, fired: null, watcher: process.pid, held }));
+    assert.equal(cancel(root, "a", deps), 0);
+    assert.equal(readCloudRecord(root, "a"), null);
+    assert.deepEqual(kills, [[-process.pid, "SIGTERM"]]);
+    assert.match(lines.join("\n"), /a cancelled/);
+
+    kills.length = 0;
+    writeCloudRecord(root, "f", record({ watcher: process.pid }));
+    assert.equal(cancel(root, "f", deps), 2);
+    assert.match(lines.join("\n"), /f not cancelled: .*a session is running/);
+    assert.ok(readCloudRecord(root, "f"), "the fired record is kept");
+    assert.equal(cancel(root, "ghost", deps), 2);
+    assert.match(lines.join("\n"), /ghost not cancelled: no cloud record for ghost/);
+    assert.deepEqual(kills, []);
+  });
+
+  it("refuses --again on a held record with no stop, and launches a stopped held record afresh", async () => {
+    stories(lone("a"), inEpic("e"), inEpic("o"));
+    const held = { by: ["x"], why: "same epic as x", since: "2026-12-06T09:00:00.000Z", ceiling: 20 };
+    writeCloudRecord(root, "a", record({ session: null, url: null, fired: null, held }));
+    const w = fakes();
+    assert.equal(await launch(root, launchArgs("a", { again: true }), w.deps), 2);
+    assert.match(w.lines.join("\n"), /a not launched: a is still held$/);
+    assert.deepEqual(w.fires, []);
+
+    writeCloudRecord(root, "a", record({ session: null, url: null, fired: null, held, stop: "the fire failed: HTTP 500" }));
+    const v = fakes();
+    assert.equal(await launch(root, launchArgs("a", { again: true }), v.deps), 0);
+    assert.deepEqual(v.fires, ["a"]);
+    assert.deepEqual(readCloudRecord(root, "a"), { session: "session_new", url: "https://claude.ai/code/session_new", fired: "2026-12-07T10:00:00.000Z", watcher: 4242 });
+
+    writeCloudRecord(root, "o", record());
+    writeCloudRecord(root, "e", record({ session: null, url: null, fired: null, held, stop: "the fire failed: HTTP 500" }));
+    const u = fakes();
+    assert.equal(await launch(root, launchArgs("e", { again: true }), u.deps), 0, "the fresh launch holds again");
+    assert.deepEqual(u.fires, []);
+    const again = readCloudRecord(root, "e")!;
+    assert.deepEqual([again.held?.by, again.stop], [["o"], undefined]);
   });
 
   it("pushes main when it is ahead of origin/main, and never pulls or rebases it", async () => {
@@ -226,6 +320,7 @@ describe("run-story launch", () => {
     assert.deepEqual(parseStoryArgs(["--in-cloud", "a", "--ceiling", "1"]), { mode: "in-cloud", id: "a", ceiling: 1 });
     assert.deepEqual(parseStoryArgs(["--watch", "a"]), { mode: "watch", id: "a" });
     assert.deepEqual(parseStoryArgs(["a", "--land"]), { mode: "land", id: "a" });
+    assert.deepEqual(parseStoryArgs(["a", "--cancel"]), { mode: "cancel", id: "a" });
     assert.deepEqual(parseStoryArgs(["--status"]), { mode: "status", id: null });
     assert.deepEqual(parseStoryArgs(["--status", "a"]), { mode: "status", id: "a" });
     for (const bad of [
@@ -238,6 +333,9 @@ describe("run-story launch", () => {
       ["a", "--watch", "--again"],
       ["a", "--land", "--ceiling", "5"],
       ["a", "--cloud", "--land"],
+      ["--cancel"],
+      ["a", "--cancel", "--again"],
+      ["a", "--cancel", "--ceiling", "5"],
       ["A", "--cloud"],
       ["a", "--cloud", "--force"],
     ]) {
