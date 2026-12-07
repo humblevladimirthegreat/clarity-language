@@ -117,6 +117,7 @@ section {
 
 .banner[hidden],
 .answer[hidden],
+.story-actions[hidden],
 button[hidden] {
   display: none;
 }
@@ -190,6 +191,21 @@ dl.fields dd {
 ul {
   margin: 0.25rem 0;
   padding-left: 1.25rem;
+}
+
+/* The status panel's cloud list: one entry per story, its session link wrapping anywhere. */
+.cloud-entry {
+  margin-bottom: 0.35rem;
+}
+
+.cloud-entry .session-link {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.cloud-facts {
+  font-size: 0.9rem;
 }
 
 table {
@@ -485,6 +501,15 @@ pre.log {
   margin: 0 0 0.5rem;
   font-family: var(--mono);
   font-size: 0.8rem;
+}
+
+.story-actions {
+  margin: 0 0 0.5rem;
+}
+
+button.cloud-run:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .story-facts {
