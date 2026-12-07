@@ -429,3 +429,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that run `--prose` on pages they did not touch, or a `grammar rows` failure on no verdict that a worker still meets in a scoped verify after running it
 - **Status:** trial
 - **Runs:**
+
+### OPT-021 Planner waits for its research units' answers
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `76b8f95d9`, `tips-from_cloud-launch-hold.md` #1
+- **Cause:** while its four research units ran, the planner read the same files and ranges itself (calls 13 to 21), so that ground was paid for twice (about 160k weighted tokens, 120k avoidable)
+- **Change:** `.claude/agents/planner.md`: *Research* step 2, while the units run, read none of the files named in their prompts and wait for the answers
+- **Expected:** about 120k weighted tokens per run whose planner starts research units
+- **Watch:** the planner's Read and `sed -n` calls between starting its research units and their answers: whether any reads a file a unit's prompt names, and the tokens those calls cost
+- **Harm:** a planner that idles past its units and then reads more after the answers than before, or a plan that misses a fact the early reads used to catch
+- **Status:** trial
+- **Runs:**
