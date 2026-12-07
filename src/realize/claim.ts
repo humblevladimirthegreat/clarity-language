@@ -17,7 +17,8 @@ import { placeSays } from "./frames-say.js";
 import { earlyPieces } from "./frames-order.js";
 import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
-import { OPENING_ORDER, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
+import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
+import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { liftRanges } from "./terms-range.js";
 import { joinedBody } from "./clause-join.js";
@@ -81,6 +82,37 @@ function withRestMarks(pieces: readonly string[], marks: ReadonlyMap<string, str
     out.push(piece);
   }
   return out;
+}
+
+/**
+ * The position the grammar rows `ids` place their piece in (`prefer.preferSlot`, realizer.md#code), one of `positions`.
+ * The rows of one piece name one position; throws, naming the rows, when they name two or one outside `positions`.
+ */
+function rowsPosition<P extends string>(ids: readonly string[], positions: Readonly<Record<P, unknown>>): P {
+  const named = new Set(ids.map((id) => preferOf(id).preferSlot));
+  const [slot] = named;
+  if (named.size !== 1 || slot === undefined || !Object.hasOwn(positions, slot)) {
+    throw new Error(`realizer rows: ${ids.join(", ")} place one piece in ${[...named].join(", ") || "no position"}, not one position here`);
+  }
+  return slot as P;
+}
+
+/** `words` filled in at the position the rows `ids` name; throws when another piece already holds that position. */
+function placeAt<P extends string>(filled: Partial<Record<P, readonly string[]>>, positions: Readonly<Record<P, unknown>>, ids: readonly string[], words: readonly string[]): void {
+  const position = rowsPosition(ids, positions);
+  if (filled[position]) throw new Error(`realizer rows: ${ids.join(", ")} place a piece in ${position}, which another piece holds`);
+  filled[position] = words;
+}
+
+/** The frame slots that hold a body position's words under the position's own name. */
+type WordSlot = { [K in keyof FrameSlots]: FrameSlots[K] extends string[] ? K : never }[keyof FrameSlots] & BodyPosition;
+
+/** The word slots, for {@link slotWords}. */
+const WORD_SLOTS: Readonly<Record<WordSlot, true>> = { stanceList: true, zones: true, restrictors: true, grounds: true };
+
+/** The frame slot that holds the words of the position the rows `ids` name (`prefer.preferSlot`). */
+function slotWords(slots: FrameSlots, ids: readonly string[]): string[] {
+  return slots[rowsPosition(ids, WORD_SLOTS)];
 }
 
 // ── Stages ──
@@ -164,7 +196,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClau
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
   const { style, tags } = said;
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
-  for (const term of listClauses) slots.stanceList.push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
+  for (const term of listClauses) slotWords(slots, ["sentence.hCoordPart.hJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
   const hinges = placeHinges(slots, (term) => (term.kind === "clause" ? standIns.clause(term, "bl") : standIns.phrase(term, "bl")));
   const says = placeSays(slots);
   const { first: early, afterFramed: framedEarly } = earlyPieces(view, slots.early, new Set(framed.keys()));
@@ -289,7 +321,13 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClau
   // A claim's adverb on a verb list goes before the subject, where it covers every joined verb; between the subject and
   // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
   const front = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
-  const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, before, verb, predicate, after, standInClause: standIns.trailing };
+  const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, standInClause: standIns.trailing };
+  // The roles before the verb (the subject's and object's rows name one position: they are one group), the verb, the
+  // predicate and the roles after it go where their rows place them.
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.zCoord", "sentence.unit.dCoord"], before);
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.vpCoord"], verb);
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.predicate"], predicate);
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.bCoord"], after);
   const context: BodyContext = { slots, said, early, framedEarly, late, hinges, says, details: front.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
   const fill = (position: BodyPosition): readonly string[] => {
     const filled = core[position] ?? bodyPieceTable()[position]?.(context);
@@ -319,8 +357,12 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClau
 function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[], restMarks: ReadonlyMap<string, string>): string {
   const { opening, actWords, sentenceMark } = slots;
   const { front, polar, linkers, topics } = said;
-  const words: Record<OpeningPosition, readonly string[]> = { opening, front, actWords, polar, linker: linkers, topic: topics, body };
-  const pieces = OPENING_ORDER.flatMap((position) => words[position]);
+  const words: Partial<Record<OpeningPosition, readonly string[]>> = { polar, linker: linkers, topic: topics, body };
+  // The calls and reactions, the discourse hook and the act words go where their rows place them.
+  placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.turnWord"], opening);
+  placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Hook"], front);
+  placeAt(words, OPENING_POSITIONS, ["sentence.leftEdge.Force"], actWords);
+  const pieces = OPENING_ORDER.flatMap((position) => words[position] ?? []);
   if (!pieces.length) throw noRule("an empty claim");
   if (sentenceMark && (opening.length || actWords.length || polar.length)) throw noRule("a sentence tone mark before the opening /y/ words");
   return [...(sentenceMark ? [sentenceMark] : []), ...withRestMarks(pieces, restMarks)].join(" | ");
