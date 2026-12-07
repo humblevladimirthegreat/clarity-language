@@ -677,6 +677,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lint-sidebar-pages.ts`
 - `scripts/llm-eval.ts`
 - `scripts/move-heading.ts`
+- `scripts/outline.ts`
 - `scripts/pad-exercise-spoiler-blanks.ts`
 - `scripts/page-lines.ts`
 - `scripts/page-readers.ts`
