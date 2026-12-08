@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "scope-traits.md",
   "priority": 3,
   "after": [
