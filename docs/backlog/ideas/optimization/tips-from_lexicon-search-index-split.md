@@ -32,7 +32,7 @@ The run cost about 1.3M weighted tokens: the planner 0.5M, the P1 conductor 0.5M
 
    Confidence: **high**. The dry run reproduced the crash in the conductor's call 20.
 
-   **Tier:** unattended
+   **Tier:** needs-user: it edits `planner.md`, which the unattended kinds do not list (only the `worker`, `conductor` and `checkpoint-writer` agent files), and it applies the first clause of OPT-018, a deferred entry whose trigger was not met
 
 ## Open questions
 
@@ -45,14 +45,3 @@ The run cost about 1.3M weighted tokens: the planner 0.5M, the P1 conductor 0.5M
 
 2. **Should OPT-018 be promoted whole instead?** Its trigger (a planner that applied and restored its story's change, or a check spent on a wrong count) was not met: this planner applied nothing and gave no wrong count. **Recommendation:** no (**medium** confidence). Apply only the dry-run sentence, and leave OPT-018's count clause on its own trigger.
 
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit: the 3 worker runs were two runs of a move unit (L1) and a tooling unit (M1)
-- OPT-011: not exercised, no conductor Bash call ran to its timeout (the longest, the `engine-diff` save, took 343 s of 600 s, 229 s of it behind the conductor's own baseline), the background baseline had ended before L1 launched, and the process exited 0.3 s after its last entry
-- OPT-016: not exercised, no continuation: the first L1 worker committed nothing and its worktree was removed. The L1 rerun started in a fresh worktree, its `--save --reuse` reused the record at once, and `--diff` accepted it
-- OPT-017: not exercised, trigger not met: no unit corrected a move target or an anchor. L1's lost run was a `move-decl` crash, and the planner's `deps --split` target was right
-- OPT-018: not exercised, trigger not met: the planner (36 calls) wrote only the plan and its state file, and no check went on a count of its. It also ran no `move-decl -- --dry-run`, which is finding 1 (about 95k)
-- OPT-020: not exercised, no worker edited prose on a judged grammar page: L1's scoped verify passed with 0 pages
-- OPT-021: not exercised, the planner started no research unit (0 subagents)
-- OPT-022: not exercised, no test run hung: every worker test-file call (M1's on `scripts/move-decl.test.ts` and the L1 rerun's 2) ran under `timeout 90`, each ended in under 5 s, and none was cut off
-- OPT-023: not exercised, the planner's one `brief --phase P1 --write` (call 34) and the conductor's two briefs printed a brief line with `[split]`, never *no units to brief*
