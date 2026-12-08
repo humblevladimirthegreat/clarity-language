@@ -58,10 +58,15 @@ export function storyStage(input: StageInput): Stage {
   if (input.stop) return { word: `${input.stop.parked ? "parked" : "stopped"} at ${statusWord(input, false).word}`, tone: "warn", title };
   if (input.held) return { word: "held", tone: "warn", title };
   if (input.idle) {
-    const at = input.step ?? input.phase ?? "its first phase";
+    const at = input.step ?? (input.phase === null ? "its first phase" : phaseWord(input.phase));
     return { word: `goes on at ${at}${input.running ? "" : " on the next launch"}`, tone: "warn", title };
   }
   return { ...statusWord(input, true), title };
+}
+
+/** A phase as the stage word writes it: one stored as a bare number (`2`) as `P2`, any other as stored. */
+function phaseWord(phase: string): string {
+  return /^\d+$/.test(phase) ? `P${phase}` : phase;
 }
 
 /**
@@ -79,7 +84,7 @@ function statusWord(input: StageInput, withRest: boolean): Omit<Stage, "title"> 
       return { word: "starting", tone: null };
     case "running":
       if (input.phase === null) return { word: "starting", tone: "ok" };
-      return { word: `${input.phase}${withRest && input.rest ? " (rest)" : ""}`, tone: "ok" };
+      return { word: `${phaseWord(input.phase)}${withRest && input.rest ? " (rest)" : ""}`, tone: "ok" };
     case "finishing":
       return { word: END_STEP_WORDS[input.step ?? "merge"], tone: "ok" };
     default:

@@ -18,6 +18,12 @@ describe("storyStage", () => {
       { word: "held", tone: "warn", title: "status: planned; held for s-other: a.ts, b.ts" },
     ],
     ["a running story at its phase", { status: "running", phase: "P2" }, { word: "P2", tone: "ok", title: "status: running" }],
+    ["a running story at a phase stored as a bare number", { status: "running", phase: "2" }, { word: "P2", tone: "ok", title: "status: running" }],
+    [
+      "an idle running story at a phase stored as a bare number",
+      { status: "running", phase: "2", idle: true },
+      { word: "goes on at P2", tone: "warn", title: "status: running" },
+    ],
     ["a running story resting after its phase", { status: "running", phase: "P2", rest: true }, { word: "P2 (rest)", tone: "ok", title: "status: running" }],
     ["a finishing story at its audit", { status: "finishing", step: "audit" }, { word: "auditing", tone: "ok", title: "status: finishing" }],
     ["a finishing story at its retro", { status: "finishing", step: "retro" }, { word: "retro", tone: "ok", title: "status: finishing" }],

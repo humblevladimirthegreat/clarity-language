@@ -207,9 +207,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   const fail = (what: string): never => {
     throw new Error(what);
   };
-  // `merging` is the old name of `finishing`, read here only: the old runner that runs the story renaming it writes
-  // `merging` into that story's file after its last phase, and the verify before its merge checks the file with this code.
-  const status = raw.status === "merging" ? "finishing" : raw.status;
+  const status = raw.status;
   if (!STORY_STATUSES.includes(status as StoryStatus)) fail(`status \`${String(status)}\` is not one of ${STORY_STATUSES.join(", ")}`);
   if (raw.epic !== null && (typeof raw.epic !== "string" || !raw.epic.trim())) fail("`epic` must be an epic's file name or null");
   if (raw.priority !== null && !(typeof raw.priority === "number" && Number.isFinite(raw.priority))) fail("`priority` must be a number or null");
