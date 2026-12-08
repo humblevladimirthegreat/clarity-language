@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-joins.md",
-  "priority": null,
+  "priority": 3,
   "after": [
     "simplify-joins-endings-arity"
   ],
