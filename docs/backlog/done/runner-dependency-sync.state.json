@@ -3,8 +3,6 @@
     "P1",
     "P2"
   ],
-  "phase": "P2",
-  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -36,6 +34,19 @@
     },
     {
       "step": "phase P2",
+      "points": 0
+    },
+    {
+      "step": "retro",
+      "points": 1,
+      "exit": 0
+    },
+    {
+      "step": "optimize",
+      "points": 0
+    },
+    {
+      "step": "rebase",
       "points": 0
     }
   ],
