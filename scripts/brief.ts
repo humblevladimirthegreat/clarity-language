@@ -12,7 +12,8 @@
  * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). With `--as ID` (one unit, no `--phase`; ID is no plan unit's id) it
  * briefs the unit under the id ID, a continuation: the brief file, the notes file and the worktree path use ID, the
  * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. It prints one line per brief: the path, its size in lines, and its
- * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
+ * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. After those lines
+ * it prints on stderr one line per `large` unit, saying what the tag asks for (`largeAdvice`). Without
  * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
@@ -72,6 +73,15 @@ export function stubFiles(files: readonly string[], base: string): string[] {
 
 /** A unit whose **May edit** line names more files than this outside the editor notes gets the warning `large`. */
 export const LARGE_MAX_FILES = 15;
+
+/** The line `brief` prints on stderr, after the summary lines, for a unit with the warning `large`: what the tag asks of the planner. */
+export function largeAdvice(unit: PlanUnit): string {
+  const count = (unit.mayEdit ?? []).filter(outsideEditorNotes).length;
+  return (
+    `${unit.id}: ${count} files on May edit. Units this wide have needed a second worker. Split it into units that share no file, ` +
+    `or move its tests to a unit of the next wave, or say on its line why one worker finishes it.`
+  );
+}
 
 const outsideEditorNotes = (file: string): boolean => !isEditorNote(file);
 
@@ -387,6 +397,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
     const waveIds = jobs.filter((j) => !j.tail).map(idOf);
     const paths = waveIds.length ? unitPaths(cwd, waveIds) : [];
     const worktreeOf = new Map(waveIds.map((id, i) => [id, paths[i]!]));
+    const advice: string[] = [];
     for (const job of jobs) {
       const id = idOf(job);
       const wt = job.tail ? null : worktreeOf.get(id)!;
@@ -414,6 +425,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         ...missing.map((id) => `link #${id} not found`),
         ...cited.missing.map((cite) => `cite ${cite}`),
       ];
+      if (warnings.includes("large")) advice.push(largeAdvice(job.unit));
       if (!args.write) {
         process.stdout.write(text);
         if (warnings.length) console.error(`warnings: ${warnings.join("; ")}`);
@@ -425,6 +437,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
       writeFileSync(outFile, text);
       console.log(`${out} ${text.split("\n").length - 1} lines${warnings.length ? `  ${warnings.map((w) => `[${w}]`).join(" ")}` : ""}`);
     }
+    for (const line of advice) console.error(line);
     return 0;
   } catch (error) {
     if (!(error instanceof BriefError) && !(error instanceof UnitWorktreeError)) throw error;

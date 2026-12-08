@@ -12,6 +12,7 @@ import {
   citedSections,
   DEFAULT_RESERVED,
   jobsFor,
+  largeAdvice,
   linkedSections,
   main,
   planSource,
@@ -323,6 +324,15 @@ describe("warnings", () => {
     assert.ok(!unitWarnings(unit("L2", { mayEdit: files(15) }), []).includes("large"));
     const notes = unit("L3", { mayEdit: [...files(15), "docs/meta/m.md", "docs/plans/p.md"] });
     assert.ok(!unitWarnings(notes, []).includes("large"));
+  });
+
+  it("large: the advice line names the unit, its file count and the three answers", () => {
+    const files = Array.from({ length: 26 }, (_, i) => `scripts/f${i}.ts`);
+    assert.equal(
+      largeAdvice(unit("R1", { mayEdit: [...files, "docs/plans/p.md"] })),
+      "R1: 26 files on May edit. Units this wide have needed a second worker. Split it into units that share no file, " +
+        "or move its tests to a unit of the next wave, or say on its line why one worker finishes it.",
+    );
   });
 
   it("survey: items that each read different code, none of it on the May edit line", () => {
