@@ -5,9 +5,16 @@ import { loadDefaultTables } from "../parse/index.js";
 import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
 import { grammar as holder } from "./knowing/holder.js";
-import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, SlotTemplate, TranslationRow } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SlotTemplate, TranslationRow } from "./types.js";
 
 const tables = loadDefaultTables();
+
+/** A copy of a fixture with the given fields left out. */
+function omit<T extends object, K extends keyof T>(obj: T, ...keys: K[]): Omit<T, K> {
+  const out = { ...obj };
+  for (const key of keys) delete out[key];
+  return out;
+}
 
 const PAGE = ["# Fixture", "", "## Ends {#ends}", "", "A sentence *ends* in a", "period.", "", "## Other", "", "Nothing here.", ""].join("\n");
 const DECISIONS = ["# Decisions", "", "## Ruled out {#ruled-out}", "", "No.", "", "| ID | Decision |", "|----|----------|", "| D-7 | No. |", ""].join("\n");
@@ -139,14 +146,14 @@ describe("grammar row statuses", () => {
 
   it("passes an open row with a note and a closed row whose decision is an anchor of design-decisions.md", () => {
     assert.deepEqual(statusOf(open), []);
-    assert.deepEqual(statusOf({ ...open, status: "closed", note: undefined, decision: "ruled-out" }), []);
+    assert.deepEqual(statusOf({ ...omit(open, "note"), status: "closed", decision: "ruled-out" }), []);
     assert.deepEqual(statusOf({ ...open, status: "closed", decision: "design-decisions.md#ruled-out" }), []);
     assert.deepEqual(statusOf({ ...open, status: "closed", decision: "D-7" }), []);
     assert.match(statusOf({ ...open, status: "closed", decision: "D-8" })[0]!, /^status: decision D-8: no such row in the design-decisions.md table/);
   });
 
   it("reports an open row with no note, a closed row with no decision, and a decision that is no anchor", () => {
-    assert.match(statusOf({ ...open, note: undefined })[0]!, /^status: an open row needs a note/);
+    assert.match(statusOf(omit(open, "note"))[0]!, /^status: an open row needs a note/);
     assert.match(statusOf({ ...open, status: "closed" })[0]!, /^status: a closed row needs a decision/);
     assert.match(statusOf({ ...open, status: "closed", decision: "gone" })[0]!, /^status: decision design-decisions.md#gone: no such anchor/);
     assert.match(statusOf({ ...open, status: "closed", decision: "fixture.md#ends" })[0]!, /^status: decision fixture.md#ends: not an anchor of design-decisions.md/);
@@ -161,15 +168,15 @@ describe("grammar row statuses", () => {
 
   it("keeps open and closed for rejection rows, and a cite on every other row", () => {
     assert.match(statusOf({ ...open, id: "token.fixture" })[0]!, /^status: status open is for a rejection row/);
-    assert.match(statusOf({ ...base, cite: undefined })[0]!, /^cite: a row with status allowed needs a cite/);
+    assert.match(statusOf(omit(base, "cite"))[0]!, /^cite: a row with status allowed needs a cite/);
     assert.match(statusOf({ ...base, status: "unruled", note: "x" })[0]!, /^status: note goes on an open or closed row/);
     assert.deepEqual(statusOf({ ...base, status: "unruled" }), []);
   });
 
   it("checks a word rule's status and its exceptions", () => {
     const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, accept: [], reject: ["zazozon vowurol?"] };
-    const file = (wordRule: GrammarFile["wordRules"]): GrammarFile => ({ file: "src/grammar/fixture.ts", wordRules: wordRule });
-    const run = (wordRule: GrammarFile["wordRules"]) => checkGrammarFiles([file(wordRule)], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}`);
+    const file = (wordRule: NonNullable<GrammarFile["wordRules"]>): GrammarFile => ({ file: "src/grammar/fixture.ts", wordRules: wordRule });
+    const run = (wordRule: NonNullable<GrammarFile["wordRules"]>) => checkGrammarFiles([file(wordRule)], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}`);
     assert.deepEqual(run([{ ...rule, status: "open", note: "no reading yet" }]), []);
     assert.deepEqual(run([{ ...rule }]), ["rule cite"]);
     const exceptions = [
@@ -181,7 +188,7 @@ describe("grammar row statuses", () => {
 
   it("reports two word rules with one id or one feature, across files", () => {
     const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, status: "open" as const, note: "n", accept: [], reject: ["zazozon vowurol?"] };
-    const file = (name: string, wordRules: GrammarFile["wordRules"]): GrammarFile => ({ file: `src/grammar/${name}.ts`, wordRules });
+    const file = (name: string, wordRules: NonNullable<GrammarFile["wordRules"]>): GrammarFile => ({ file: `src/grammar/${name}.ts`, wordRules });
     const run = (...files: GrammarFile[]) => checkGrammarFiles(files, { tables, readPage }).findings.map((f) => `${f.file} ${f.row} ${f.kind} ${f.message}`);
     assert.deepEqual(run(file("a", [rule, { ...rule, id: "other", feature: "g" }])), []);
     assert.deepEqual(run(file("a", [rule]), file("b", [{ ...rule, feature: "g" }])), ["src/grammar/b.ts rule field word rule id rule: also a word rule of src/grammar/a.ts"]);
@@ -344,14 +351,14 @@ describe("grammar row statuses", () => {
       { id: "genitiveHost", status: "noStatus" },
       { id: "blNoHost", status: "noRow" },
     ]);
-    const uncited = [fileWith({ ...base, id: "polar", rejection: "polarOrder", cite: undefined })];
+    const uncited = [fileWith({ ...omit(base, "cite"), id: "polar", rejection: "polarOrder" })];
     assert.deepEqual(rejectionStatuses(uncited, ["polarOrder"]), [{ id: "polarOrder", status: "noStatus" }]);
   });
 
   it("holds a family row's boundary cells to the boundary table", () => {
     const family = holder.families.find((f) => f.family === "holder")!;
     const cite = { anchor: "fixture.md#ends" };
-    const run = (boundaryCells: FamilyRow["boundaryCells"]) =>
+    const run = (boundaryCells: NonNullable<FamilyRow["boundaryCells"]>) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", families: [{ ...family, boundaryCells }] }], { tables, readPage }).findings.filter((f) => f.kind === "boundary");
     assert.deepEqual(run([{ nested: "member", verdict: "blocks", cite }, { nested: "grounds", verdict: "passes", via: "link", cite }]), []);
     const wrong = run([{ nested: "member", verdict: "passes", via: "copy", cite }, { nested: "grounds", verdict: "passes", via: "nesting", cite }]);
@@ -582,7 +589,7 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...bound, bind: { kind: "noun" } } as unknown as ConstructionRow), ["bind kind noun is not in BIND_KINDS"]);
     assert.deepEqual(fieldsOf({ ...bound, shape: "partner" }), ["bind goes on a reach or predicate row, not shape partner"]);
     assert.deepEqual(fieldsOf({ ...bound, predicate: "enforceBindings" }), ["bind goes on a row with no predicate: the reader reads the condition, not the code"]);
-    assert.deepEqual(fieldsOf({ ...bound, rejection: undefined }), ["bind goes on a row with a rejection: the reader raises it"]);
+    assert.deepEqual(fieldsOf(omit(bound, "rejection")), ["bind goes on a row with a rejection: the reader raises it"]);
   });
 
   it("reads a slot's number body: bounds that bound, tails apart from notTails, and a value on a plain body", () => {
@@ -616,19 +623,20 @@ describe("grammar row fields", () => {
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
     const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
+    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }];
     const after: ConstructionRow = {
       ...partner,
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: afterExcept },
     };
     assert.deepEqual(fieldsOf(sides), []);
     assert.deepEqual(fieldsOf(after), []);
     const skipSide = "partner skipSide goes on a row's both-sides partner with skip";
     const except = "partner except goes on a row's adjacent partner after the word, required or forbidden, with no scope";
-    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, skip: undefined } }), [skipSide]);
+    assert.deepEqual(fieldsOf({ ...sides, partner: omit(sides.partner!, "skip") }), [skipSide]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, skipSide: "after" } }), [skipSide]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, scope: "unitList" } }), [except]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, need: "optional" } }), [except]);
-    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: after.partner!.except } }), [except]);
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: afterExcept } }), [except]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, except: [] } }), ["partner except names no pair; omit it"]);
     // A hosted partner's amount and grounds, and an except pair's amount, on the word after the host only.
     const hosted = { ...after.partner!, amount: { body: { sign: ["+" as const] } }, grounds: false, except: [{ ...after.partner!.except![0]!, amount: { body: {} } }] };
@@ -720,11 +728,11 @@ describe("grammar row coverage", () => {
   });
 
   it("names a family's text-order pairs from its textCites", () => {
-    const family = holder.families.find((f) => f.family === "holder")!;
+    const family: FamilyRow = holder.families.find((f) => f.family === "holder")!;
     const cites = [{ anchor: "fixture.md#ends" }];
     const named = (textCites: FamilyRow["textCites"]) => {
       const pairs = ["hinge×holder", "holder×say", "binder×holder", "holder×holder"].map((id) => ({ id, anchors: ["fixture.md#other"] }));
-      const items = coverage("fixture.md", [{ file: "src/grammar/fixture.ts", families: [{ ...family, composesWith: undefined, members: undefined, textCites }] }], { ...registries, pair: pairs });
+      const items = coverage("fixture.md", [{ file: "src/grammar/fixture.ts", families: [{ ...omit(family, "composesWith", "members", "textCites"), ...(textCites && { textCites }) }] }], { ...registries, pair: pairs });
       return items.filter((i) => i.kind === "pair" && i.named).map((i) => i.id);
     };
     assert.deepEqual(named(undefined), []);

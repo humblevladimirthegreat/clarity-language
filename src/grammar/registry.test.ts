@@ -151,7 +151,8 @@ describe("registry field check", () => {
   });
 
   it("fails an entry with no anchor: no taughtAt or messageAt, and a row that sits nowhere", () => {
-    const open = row({ status: "open", note: "no reading yet", cite: undefined, rejection: "polarOrder", noSpelling: true, summary: "a line", message: "one" });
+    const open = row({ status: "open", note: "no reading yet", rejection: "polarOrder", noSpelling: true, summary: "a line", message: "one" });
+    delete open.cite;
     assert.deepEqual(findings(file([open])), [
       "fixture.row [registry] a message needs messageAt where the row has no cite",
       "fixture.row [registry] a summary needs taughtAt where the row has no cite",

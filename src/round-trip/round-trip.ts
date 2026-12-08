@@ -25,7 +25,7 @@ export type Verdict ="ok" | "different" | "unsettled" | `gap:${GapKind}` | `skip
  * part of every reading, which the ratchet counts: unlike `key`, it does not move as the realizer gets further. A gap
  * trip carries its gap's `error`, non-enumerable (`keepError`), for `gapSite`.
  */
-export type Trip = { source: string; ageben: string; verdict: Verdict; key: string; partKeys: string[]; gloss?: string; realized?: string; path?: string; detail?: string; error?: Error };
+export type Trip = { source: string; ageben: string; verdict: Verdict; key: string; partKeys: string[]; gloss?: string; realized?: string; path?: string; detail?: string | undefined; error?: Error };
 
 /** The key of a trip with no reading to file it under. */
 export const NO_KEY = "(none)";

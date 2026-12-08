@@ -117,7 +117,7 @@ export function spellGloss(gloss: string, key: string, tables: ClassifyTables, o
 function inContext(gloss: string, tables: ClassifyTables, options: RealizeOptions): string | undefined {
   const context = options.context ?? [];
   if (!context.length) return undefined;
-  const joined = spell({ gloss: [...context.map((line) => line.gloss), gloss].join(" . "), english: "" }, tables, { phrase: options.phrase });
+  const joined = spell({ gloss: [...context.map((line) => line.gloss), gloss].join(" . "), english: "" }, tables, { ...(options.phrase !== undefined && { phrase: options.phrase }) });
   const earlier = `${context.map((line) => line.ageben).join(" ")} `;
   return joined?.startsWith(earlier) ? joined.slice(earlier.length) : undefined;
 }
