@@ -34,7 +34,7 @@ export type StepCost = {
   exit?: number | undefined;
   /**
    * Set on a `retro` entry the retro gate (`retroGate`, `retro-gate.ts`) skipped, with `usd: 0`: why, as
-   * `small: $3.10, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
+   * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
 };

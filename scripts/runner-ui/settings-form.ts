@@ -8,7 +8,7 @@
  */
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro", "retroMinUsd"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or the select) and whether it is checked (the checkbox). */
@@ -25,7 +25,6 @@ export function settingsBody(field: SettingsField, input: InputState): Record<st
   switch (field) {
     case "ceiling":
     case "stories":
-    case "retroMinUsd":
       return { [field]: numberOrNull(input.value) };
     case "parallel":
       return { parallel: Number(input.value) };
@@ -48,7 +47,6 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null): 
   switch (field) {
     case "ceiling":
     case "stories":
-    case "retroMinUsd":
       return { value: runKeyText(settings?.[field]), checked: false };
     case "parallel":
       return { value: String(settings?.parallel ?? 1), checked: false };

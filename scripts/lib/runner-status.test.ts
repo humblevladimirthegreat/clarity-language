@@ -16,7 +16,7 @@ import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts"
 
 let root = mainCheckout("");
 
-const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, retroMinUsd: null, ceiling: 40, stories: 2, reload: false, skipRetro: false };
+const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, ceiling: 40, stories: 2, reload: false, skipRetro: false };
 
 function story(id: string, status: Story["status"], epic: string | null): Story {
   return { id, status, epic, priority: 1, size: 1, defer_until: null, after: [], related: [], body: "" };

@@ -486,7 +486,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1, retro min $10"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1"), w.lines.join("\n"));
   });
 
   it("the settings file's ceiling is the run's ceiling", async () => {
@@ -942,7 +942,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
     // alpha's merge wrote stories 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1, retro min \$10$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1$/.test(l)));
     assert.equal(w.limits, "{ stories: 3 ");
   });
 
@@ -1251,7 +1251,7 @@ describe("run-queue and the optimize launcher", () => {
   });
 
   it("skips the retro and the optimize of a small story with no incident, records the skip, and merges", async () => {
-    const w = world(["alpha"]);
+    const w = world(["alpha"], { small: true, planPhases: 1 });
     w.usage = [10];
     smallRun(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -1262,14 +1262,14 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.detached, [], "no optimize");
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "done");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" });
+    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small: $3.10 < $10, no incident)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small story, no incident)"), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
   });
 
-  it("runs the retro of a quiet story that cost retroMinUsd or more", async () => {
-    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+  it("runs the retro of a quiet story that is not small", async () => {
+    const w = world(["alpha"]);
     w.usage = [10];
     smallRun(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -1278,12 +1278,12 @@ describe("run-queue and the optimize launcher", () => {
       ["planner", "retro"],
     );
     assert.equal(w.detached.length, 1, "the optimize follows");
-    assert.ok(w.lines.includes("run-queue: retro for alpha runs ($3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: retro for alpha runs (not a small story)"), w.lines.join("\n"));
     assert.ok(!w.story("alpha").spent!.some((e) => e.skipped !== undefined));
   });
 
-  it("skips the retro and the optimize of a story with skipRetro over retroMinUsd, naming the gate's reason, and merges", async () => {
-    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+  it("skips the retro and the optimize of a story with skipRetro that is not small, naming the gate's reason, and merges", async () => {
+    const w = world(["alpha"]);
     w.usage = [10];
     smallRun(w);
     writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
@@ -1295,12 +1295,12 @@ describe("run-queue and the optimize launcher", () => {
     assert.equal(alpha.status, "done");
     assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: $3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: not a small story)"), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
   });
 
   it("logs the short skip line for a story with skipRetro that the gate would skip too", async () => {
-    const w = world(["alpha"]);
+    const w = world(["alpha"], { small: true, planPhases: 1 });
     w.usage = [10];
     smallRun(w);
     writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
@@ -1310,7 +1310,7 @@ describe("run-queue and the optimize launcher", () => {
   });
 
   it("gates a story without skipRetro as before while another story carries it", async () => {
-    const w = world(["alpha", "beta"], { settings: { retroMinUsd: 3 } });
+    const w = world(["alpha", "beta"]);
     w.usage = [10];
     smallRun(w);
     writeStory(w.root, { ...readStory(w.root, "beta"), skipRetro: true });
@@ -1319,13 +1319,13 @@ describe("run-queue and the optimize launcher", () => {
       w.agents.filter((a) => a.role === "retro").map((a) => a.id),
       ["alpha"],
     );
-    assert.ok(w.lines.includes("run-queue: retro for alpha runs ($3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: retro for alpha runs (not a small story)"), w.lines.join("\n"));
     assert.equal(w.story("beta").spent!.find((e) => e.step === "retro")!.skipped, "skipRetro on the story");
     assert.deepEqual(w.merges, ["alpha", "beta"]);
   });
 
   it("counts skipRetro set on the main checkout's story file after the last phase and before the retro", async () => {
-    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+    const w = world(["alpha"]);
     w.usage = [10];
     smallRun(w);
     w.afterPhase = (count) => {
@@ -1364,7 +1364,7 @@ describe("run-queue and the optimize launcher", () => {
   });
 
   it("runs the retro of a small story that had a stop recorded and resumed", async () => {
-    const w = world(["alpha"]);
+    const w = world(["alpha"], { small: true, planPhases: 1 });
     w.usage = [97.5];
     smallRun(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);

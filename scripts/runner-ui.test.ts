@@ -262,24 +262,6 @@ describe("runner-ui server", () => {
     }
   });
 
-  it("writes retroMinUsd alone, keeping the run keys, clears it on null, and refuses a bad one leaving the file as it was", async () => {
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: null }))).status, 200);
-    const read = () => parseSettings(readFileSync(settingsPath(root), "utf8")) as RunnerSettings;
-    const ok = await send("POST", "/api/control/settings", JSON.stringify({ retroMinUsd: 12.5 }));
-    assert.equal(ok.status, 200);
-    assert.match(JSON.parse(ok.text).message, /: retro min \$12\.5$/);
-    assert.deepEqual([read().retroMinUsd, read().ceiling], [12.5, 80]);
-    const before = readFileSync(settingsPath(root), "utf8");
-    for (const v of [-1, "ten", true]) {
-      const bad = await send("POST", "/api/control/settings", JSON.stringify({ retroMinUsd: v }));
-      assert.equal(bad.status, 409);
-      assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "retroMinUsd must be null or a number of dollars, 0 or more" });
-      assert.equal(readFileSync(settingsPath(root), "utf8"), before);
-    }
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ retroMinUsd: null }))).status, 200);
-    assert.equal(read().retroMinUsd, null);
-  });
-
   it("refuses a stop or a reload when the runner is not running", async () => {
     for (const [path, body] of [["/api/control/stop", { when: "now" }], ["/api/control/reload", {}]] as const) {
       const got = await send("POST", path, JSON.stringify(body));
@@ -635,23 +617,20 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
-    assert.deepEqual(settingsBody("retroMinUsd", typed("12.5")), { retroMinUsd: 12.5 }, "retroMinUsd alone");
-    assert.deepEqual(settingsBody("retroMinUsd", typed(" ")), { retroMinUsd: null }, "an emptied retroMinUsd clears it");
   });
 
   it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
-    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, retroMinUsd: 4.5 };
+    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
     assert.deepEqual(all.get("ceiling"), { value: "80", checked: false });
     assert.deepEqual(all.get("stories"), { value: "1", checked: false }, "a stories a merge counted down shows");
     assert.deepEqual(all.get("parallel"), { value: "2", checked: false });
     assert.deepEqual(all.get("skipRetro"), { value: "", checked: true });
-    assert.deepEqual(all.get("retroMinUsd"), { value: "4.5", checked: false });
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro", "retroMinUsd"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro"], "the input being edited is left alone, the others refresh");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("retroMinUsd")], [typed(""), typed(""), typed("1"), typed(""), typed("")]);
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
   });
 
   it("shows Stop now pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {

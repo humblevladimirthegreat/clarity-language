@@ -49,21 +49,21 @@ describe("run-queue single story", () => {
   });
 
   it("records a skipped retro for a small story with no incident, and runs neither the retro nor the optimize", async () => {
-    const w = world(["alpha"]);
+    const w = world(["alpha"], { small: true, planPhases: 1 });
     smallRun(w);
     assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "finishing");
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" });
+    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small: $3.10 < $10, no incident)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small story, no incident)"), w.lines.join("\n"));
     assert.deepEqual(trail(w).slice(-2), ["alpha: finishing: the retro and the optimize are recorded", "push run/alpha"], "the skip is committed and pushed");
   });
 
   it("records a skipped retro for a cloud story with skipRetro, and runs neither the retro nor the optimize", async () => {
-    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+    const w = world(["alpha"]);
     smallRun(w);
     writeStory(w.root, storyOf("alpha", { skipRetro: true }));
     assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
@@ -72,7 +72,7 @@ describe("run-queue single story", () => {
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
     assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
-    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: $3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: not a small story)"), w.lines.join("\n"));
     assert.deepEqual(trail(w).slice(-2), ["alpha: finishing: the retro and the optimize are recorded", "push run/alpha"], "the skip is committed and pushed");
   });
 

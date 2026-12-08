@@ -8,9 +8,10 @@ function report(phase: string, over: Partial<GateReport> = {}): GateReport {
   return { phase, outcome: "DONE", incidents: "none", ...over };
 }
 
-/** A small, quiet story ($3.10 over a planning and one phase, its report clean); `over` changes what a case needs. */
+/** A small, quiet story (a planning and one phase, its report clean); `over` changes what a case needs. */
 function story(over: Partial<GateInput> = {}): GateInput {
   return {
+    small: true,
     spent: [
       { step: "planning", usd: 1.2 },
       { step: "phase P1", usd: 1.9 },
@@ -22,42 +23,32 @@ function story(over: Partial<GateInput> = {}): GateInput {
   };
 }
 
-const SETTINGS: GateSettings = { retroMinUsd: 10, skipRetro: false };
-const SKIP = { kind: "skip", reason: "small: $3.10, no incident", log: "small: $3.10 < $10, no incident" };
+const SETTINGS: GateSettings = { skipRetro: false };
+const SKIP = { kind: "skip", reason: "small story, no incident", log: "small story, no incident" };
+const NOT_SMALL = { kind: "run", why: "not a small story" };
 
 describe("retroGate", () => {
   it("skips a small story with no incident", () => assert.deepEqual(retroGate(story(), SETTINGS), SKIP));
-  it("runs a story over the minimum", () => {
+  it("runs a story that is not small, however little it cost", () => {
     const spent = [
-      { step: "planning", usd: 4.4 },
-      { step: "phase P1", usd: 8 },
+      { step: "planning", usd: 0.1 },
+      { step: "phase P1", usd: 0.2 },
     ];
-    assert.deepEqual(retroGate(story({ spent }), SETTINGS), { kind: "run", why: "$12.40 ≥ $10" });
+    assert.deepEqual(retroGate(story({ small: false, spent }), SETTINGS), NOT_SMALL);
   });
-  it("runs a story exactly at the minimum", () => {
-    const spent = [
-      { step: "planning", usd: 3.3 },
-      { step: "phase P1", usd: 3.3 },
-      { step: "audit", usd: 3.4, shared: true },
-    ];
-    assert.deepEqual(retroGate(story({ spent }), SETTINGS), { kind: "run", why: "$10.00 ≥ $10" });
-  });
-  it("prints the minimum as its settings number", () => {
-    assert.deepEqual(retroGate(story(), { retroMinUsd: 12.5, skipRetro: false }), {
-      kind: "skip",
-      reason: "small: $3.10, no incident",
-      log: "small: $3.10 < $12.5, no incident",
-    });
-  });
-  it("runs every retro when the gate is off", () => {
-    assert.deepEqual(retroGate(story(), { retroMinUsd: 0, skipRetro: false }), { kind: "run", why: "the gate is off" });
-  });
-  it("runs when a step has no cost recorded", () => {
+  it("runs a story that is not small with a step that has no cost recorded", () => {
     const spent = [{ step: "planning" }, { step: "phase P1", usd: 1.9 }];
-    assert.deepEqual(retroGate(story({ spent }), SETTINGS), { kind: "run", why: "a step has no cost recorded" });
+    assert.deepEqual(retroGate(story({ small: false, spent }), SETTINGS), NOT_SMALL);
+  });
+  it("skips a small story with a step that has no cost recorded", () => {
+    const spent = [{ step: "planning" }, { step: "phase P1", usd: 1.9 }];
+    assert.deepEqual(retroGate(story({ spent }), SETTINGS), SKIP);
+  });
+  it("skips a story that is not small under skipRetro", () => {
+    assert.deepEqual(retroGate(story({ small: false }), { skipRetro: true }), { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
   });
   it("skips under skipRetro, even over an incident", () => {
-    const verdict = retroGate(story({ stops: 2, reports: [report("P1", { outcome: "PARTIAL" })] }), { retroMinUsd: 10, skipRetro: true });
+    const verdict = retroGate(story({ stops: 2, reports: [report("P1", { outcome: "PARTIAL" })] }), { skipRetro: true });
     assert.deepEqual(verdict, { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
   });
 
