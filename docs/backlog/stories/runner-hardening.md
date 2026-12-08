@@ -8,8 +8,7 @@
   ],
   "related": [],
   "size": 7,
-  "defer_until": null,
-  "reload": true
+  "defer_until": null
 }
 ---
 Fix the queue runner's open bugs and harden its types against the bug classes behind them, in one story. Several stories touching the runner would each reload it after merging, so this one is kept whole: when the planner's budget is short, it trims the phases instead of handing back a carryover story, where it can.

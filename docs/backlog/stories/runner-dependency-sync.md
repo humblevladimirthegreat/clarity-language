@@ -8,7 +8,8 @@
     "runner-hardening"
   ],
   "size": 2,
-  "defer_until": null
+  "defer_until": null,
+  "reload": true
 }
 ---
 Keep every checkout the queue runner builds in matched to its own `package-lock.json`. When the installed packages are out of date, the runner runs `npm ci` by itself, so a stale `node_modules` never shows up as a failed verify.
