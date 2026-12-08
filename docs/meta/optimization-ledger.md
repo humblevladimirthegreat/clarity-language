@@ -807,3 +807,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - last-phase-plan-cleanup 2026-12-08: helped, the 1 conductor finished the plan's last phase, removed the plan with `git rm` in 8b639b3c4 (*the plan lands*; no run-state folder existed), and the runner did not stop on *the plan was not consolidated away* (exit 0); 1 call, 4 s. The removal was the next-to-last commit: the follow-ups line came after it, in d50e384f7
   - md-balance-headless-editor 2026-12-08: helped, the 1 conductor finished the plan's last phase and removed the plan in the phase's last commit, 6585c8e6e (no run-state folder existed); 3 calls (20 to 22), and the runner logged `DONE` with no *the plan was not consolidated away* stop
+
+### OPT-034 Planner looks for a kept plan before its research
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `57e96b2d4`, `tips-from_find-mass-edit.md` #1
+- **Cause:** a stop set while the planner ran fell before the plan check, so the next launch started a planner with the same prompt; it started five research units matching the first planner's questions (427k) before it found the committed plan, then edited and committed it a second time (about 830k weighted tokens and 2.7 critical-path minutes); the runner's side is the `stop-before-plan-check-replans` opportunity
+- **Change:** `.claude/agents/planner.md`: *Research* opens with the kept-plan case: a committed plan and a `planned` result file mean no research units, only `plan-check`, `brief --phase` and a `git diff --stat` over the **May edit** files, fixing only what they name, and research only for units the diff touches
+- **Expected:** about 750k weighted tokens per run whose planner launch meets a finished plan left by a stop
+- **Watch:** planner launches that meet a plan already committed on the branch: whether they start research units, read the planning page whole, or edit the plan beyond what `plan-check`, `brief` or the diff named, and the tokens they cost
+- **Harm:** a planner that keeps a plan the diff or check showed stale and the phase fails on it, or one that skips research for a story with no kept plan
+- **Status:** trial
+- **Runs:**
