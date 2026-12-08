@@ -1,0 +1,298 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
+import type { LinkView } from '../lib/mind-map-layout.ts'
+
+const props = defineProps<{
+  node: MapNode
+  english: boolean
+  folded: boolean
+  outlined: boolean
+  /** How each link reads (`linkView` in the layout library): its label, and where its target sits when a fold hides it. */
+  linkView?: (link: CrossLink) => LinkView
+}>()
+
+const emit = defineEmits<{
+  toggle: []
+  point: [target: { node: string } | { pair: number } | null]
+  reveal: [path: string[]]
+}>()
+
+/** The label shown large: the Ageben word, or in `english` mode its gloss (the word itself when it has none). */
+const main = computed(() => (props.english && props.node.gloss ? props.node.gloss : props.node.label))
+/** The line below: the gloss under the Ageben word; nothing in `english` mode, where the word goes to the title. */
+const below = computed(() => (props.english ? '' : props.node.gloss))
+const ageben = computed(() => (props.english && main.value !== props.node.label ? props.node.label : ''))
+const emoji = computed(() => (props.node.kind === 'topic' ? props.node.emoji : undefined))
+
+/** ① for 1, up to ⑳; past that the number in parentheses. */
+function pairGlyph(n: number): string {
+  return n >= 1 && n <= 20 ? String.fromCodePoint(0x2460 + n - 1) : `(${n})`
+}
+const pairMark = computed(() => (props.node.pairMarker === undefined ? '' : pairGlyph(props.node.pairMarker)))
+
+type BadgeItem = { order: false; family: string; text: string } | { order: true; text: string; name: string }
+
+/**
+ * The badges in their order, with an *order not settled* marker after the later badge of each `unordered` pair:
+ * between the two when they are neighbours, naming both when they are not.
+ */
+const badgeItems = computed<BadgeItem[]>(() => {
+  const { badges, unordered } = props.node
+  const items: BadgeItem[] = []
+  badges.forEach((badge, i) => {
+    items.push({ order: false, family: badge.family, text: badge.text })
+    for (const [a, b] of unordered) {
+      const first = Math.min(a, b)
+      const last = Math.max(a, b)
+      const left = badges[first]?.text
+      const right = badges[last]?.text
+      if (last !== i || left === undefined || right === undefined) continue
+      const name = `order not settled between ${left} and ${right}`
+      // A neighbour pair's marker sits between the two badges, so it moves before the later one.
+      if (last === first + 1) items.splice(items.length - 1, 0, { order: true, text: '⇄ order not settled', name })
+      else items.push({ order: true, text: `⇄ order not settled: ${left} / ${right}`, name })
+    }
+  })
+  return items
+})
+
+const LINK_WORDS: Partial<Record<CrossLink['kind'], string>> = {
+  anaphor: 'refers to',
+  answer: 'answers',
+  standIn: 'stands for',
+  standInBack: 'stands for',
+  hookResume: 'resumes',
+  listener: 'addressed to',
+  addressees: 'addressed to',
+}
+/** Each link with its label and the path to its target when a fold hides it. */
+const links = computed(() =>
+  props.node.crossLinks.map((link) => {
+    const view = props.linkView?.(link)
+    return { link, label: view?.label ?? link.label, where: view?.alsoIn?.join(' > ') ?? '' }
+  }),
+)
+function linkName(link: CrossLink, label: string, where: string): string {
+  const shown = where ? `, folded away in ${where}` : ''
+  return `${LINK_WORDS[link.kind] ?? 'linked to'} ${label}${shown}: show it`
+}
+</script>
+
+<template>
+  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]" :title="ageben || undefined">
+    <div class="head">
+      <span v-if="node.role" class="role" :title="`role ${node.role}`">{{ node.role }}</span>
+      <span v-if="emoji" class="emoji" aria-hidden="true">{{ emoji }}</span>
+      <span class="label">{{ main }}</span>
+      <span v-if="ageben" class="sr-only">, Ageben {{ ageben }}</span>
+      <button
+        v-if="pairMark"
+        type="button"
+        class="pair"
+        :title="`respectively, pair ${node.pairMarker}`"
+        :aria-label="`respectively, pair ${node.pairMarker}: show its partners`"
+        @mouseenter="emit('point', { pair: node.pairMarker! })"
+        @mouseleave="emit('point', null)"
+        @focus="emit('point', { pair: node.pairMarker! })"
+        @blur="emit('point', null)"
+        @click.stop="emit('point', { pair: node.pairMarker! })"
+      >
+        {{ pairMark }}
+      </button>
+    </div>
+    <div v-if="below && below !== main" class="gloss">{{ below }}</div>
+    <ul v-if="badgeItems.length" class="badges" aria-label="frames">
+      <li
+        v-for="(item, i) in badgeItems"
+        :key="i"
+        :class="item.order ? 'order' : `badge family-${item.family}`"
+        :title="item.order ? item.name : item.family"
+      >
+        <template v-if="item.order"><span aria-hidden="true">{{ item.text }}</span><span class="sr-only">{{ item.name }}</span></template>
+        <template v-else>{{ item.text }}</template>
+      </li>
+    </ul>
+    <ul v-if="node.crossLinks.length" class="links" aria-label="links">
+      <li v-for="({ link, label, where }, i) in links" :key="i">
+        <button
+          type="button"
+          class="link"
+          :class="[`link-${link.kind}`, { 'folded-away': where }]"
+          :title="linkName(link, label, where)"
+          :aria-label="linkName(link, label, where)"
+          @mouseenter="emit('point', { node: link.to })"
+          @mouseleave="emit('point', null)"
+          @focus="emit('point', { node: link.to })"
+          @blur="emit('point', null)"
+          @click.stop="emit('reveal', link.path)"
+        >
+          → {{ label }}<span v-if="where" class="also"> (also in: {{ where }})</span>
+        </button>
+      </li>
+    </ul>
+    <button
+      v-if="folded && node.count > 0"
+      type="button"
+      class="more"
+      tabindex="-1"
+      :aria-label="`unfold ${node.count} more`"
+      @click.stop="emit('toggle')"
+    >
+      +{{ node.count }}
+    </button>
+    <button
+      v-else-if="node.children.length"
+      type="button"
+      class="fold"
+      tabindex="-1"
+      aria-label="fold"
+      @click.stop="emit('toggle')"
+    >
+      −
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.mm-node {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 18rem;
+  padding: 0.3rem 1.6rem 0.35rem 0.55rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+.mm-node.kind-root,
+.mm-node.kind-topic {
+  background: var(--vp-c-bg-mute);
+  font-weight: 600;
+}
+.mm-node.kind-unparsed {
+  border-style: dashed;
+  border-color: var(--vp-c-text-3);
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+  font-style: italic;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.mm-node.outlined {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.role {
+  flex: none;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.label {
+  overflow-wrap: anywhere;
+}
+.gloss {
+  color: var(--vp-c-text-2);
+  font-size: 0.78rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.badges,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.badges li.badge {
+  margin: 0;
+  padding: 0 0.35rem;
+  border: 1px solid var(--vp-c-brand-soft);
+  border-radius: 999px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-text-1);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+.badges li.family-unknown {
+  border-color: var(--vp-c-warning-1);
+  background: var(--vp-c-warning-soft);
+}
+.badges li.order {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.links li {
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.link,
+.pair {
+  padding: 0 0.3rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-brand-1);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+.link.folded-away {
+  border-style: dashed;
+}
+.also {
+  color: var(--vp-c-text-2);
+}
+.link:hover,
+.pair:hover,
+.link:focus-visible,
+.pair:focus-visible {
+  border-color: var(--vp-c-brand-1);
+}
+.more,
+.fold {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  min-width: 1.2rem;
+  padding: 0 0.2rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.more {
+  color: var(--vp-c-brand-1);
+}
+</style>

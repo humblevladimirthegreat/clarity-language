@@ -33,3 +33,5 @@ export { WITHDRAWALS, inForce, inForceReport } from "./in-force.js";
 export type { InForceOptions, InForceReport, Withdrawal, WithdrawalForm, WithdrawalRow } from "./in-force.js";
 export { ACTION_PARTS, readActions } from "./actions.js";
 export type { ActionCall, ActionEntry, ActionGap, ActionGive, ActionNeed, ActionPart, ActionPartRow, ActionRecord, ActionRole, ActionTag, ActionYield, RolePlace } from "./actions.js";
+export { topicStretches } from "./topic-stretches.js";
+export type { StretchTopic, TopicStretch } from "./topic-stretches.js";

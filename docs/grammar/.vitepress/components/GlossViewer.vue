@@ -10,7 +10,9 @@ import {
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
 import { previewPhonemes } from '@tts-browser'
+import { mindMap, type MapNode } from '@mind-map'
 import GlossOverlay from './GlossOverlay.vue'
+import MindMap from './MindMap.vue'
 
 const ERROR_IDLE_MS = 1000
 const COPIED_MS = 1200
@@ -55,6 +57,19 @@ const morphLine = computed(() => {
     return morphGlossLine(text.value, tables.value)
   } catch {
     return ''
+  }
+})
+
+/** Which view shows the passage; not stored, so each visit opens on the gloss. */
+const view = ref<'gloss' | 'map'>('gloss')
+
+/** The mind map of the parse `inspectText` already made (built only while the Map view shows). */
+const tree = computed<MapNode | null>(() => {
+  if (!tables.value || !text.value.trim()) return null
+  try {
+    return mindMap(text.value, result.value.parsed, { tables: tables.value })
+  } catch {
+    return null
   }
 })
 
@@ -164,7 +179,14 @@ onBeforeUnmount(() => {
     </p>
     <p v-if="status === 'error'" class="warn">Could not load lexicon. {{ errorMessage }}</p>
     <p v-else-if="deferredParseError" class="warn" role="status">{{ deferredParseError }}</p>
-    <GlossOverlay v-if="status === 'ready'" :result="result" />
+    <div v-if="status === 'ready'" class="view-switch" role="group" aria-label="View">
+      <button type="button" :aria-pressed="view === 'gloss'" @click="view = 'gloss'">Gloss</button>
+      <button type="button" :aria-pressed="view === 'map'" @click="view = 'map'">Map</button>
+    </div>
+    <GlossOverlay v-if="status === 'ready' && view === 'gloss'" :result="result" />
+    <ClientOnly v-if="status === 'ready' && view === 'map' && tree">
+      <MindMap :tree="tree" />
+    </ClientOnly>
     <p v-if="status === 'ready' && morphLine" class="morph">
       <span class="morph-label">Morph gloss</span>
       <code>{{ morphLine }}</code>
@@ -236,6 +258,32 @@ textarea:focus {
   flex: 1 1 16rem;
   color: var(--vp-c-text-2);
   font-size: 0.85rem;
+}
+
+.view-switch {
+  display: inline-flex;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view-switch button {
+  padding: 0.3rem 0.85rem;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.view-switch button + button {
+  border-left: 1px solid var(--vp-c-divider);
+}
+
+.view-switch button[aria-pressed='true'] {
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-weight: 500;
 }
 
 .hint {

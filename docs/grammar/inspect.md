@@ -20,6 +20,23 @@ Some words frame the whole clause, such as a stance or an intention. When the se
 
 <GlossViewer />
 
+Click **Map** to see the passage drawn as a tree of boxes, called nodes, that you can fold. The tree starts at the passage's topic. Under the topic each sentence has one node, and under each sentence are its roles (subject, object and so on). Those two layers show at first, and the details below them start folded.
+
+| On the map | What it shows |
+|------------|---------------|
+| A badge on a node, such as *reported* or *although* | Marks something that changes the claim, such as whose claim it is or how sure it is. That's why it stays visible when the branch is folded. |
+| A line labelled with the joining word | Spans the items of a list or a join, and holds anything they share. |
+| A marker (→) on a pronoun, an answer, or a stand-in (a word that stands for a clause) | Names the node that the word points to. When that node is inside a folded branch, the marker says *also in* and gives the path to it. |
+| A numbered marker (①, ②) | Pairs a member of one list with the member of another list that goes with it. Both carry the same number. |
+| Raw text in a node | Holds a sentence that doesn't parse, in its place in the tree. |
+
+| Control | What it does |
+|---------|--------------|
+| **Gloss** / **Map** | Switches between the word-by-word gloss and the tree. |
+| **Layers** | Sets how many layers show, from 1 to 3, with the rest folded. It starts at 2. Your browser remembers the choice. |
+| **English labels** | Shows each node's English gloss in place of the Ageben word. |
+| A node | Folds or unfolds when you click its fold button, or press Enter or Space on it. The arrow keys move between nodes. |
+
 ## English helper
 <!-- Agent summary: Input = English. Output, clause by clause = the roots and grammar sections that could express each word; suggestions only, never the finished sentence. Word with several jobs (by, for, could) → all shown side by side; pick by meaning. Dashed suggestion = not a dictionary match: a related WordNet word, a pattern the lessons teach, or a compound built for this word. Words with no suggestion are listed at the end. Force a reading with a suffix: saw/n, saw/v, light/adj, fast/adv. -->
 

@@ -15,6 +15,10 @@
     "hash": "52b4215ad74c",
     "reads": []
   },
+  "docs/grammar/.vitepress/lib/mind-map-layout.test.ts": {
+    "hash": "efa3a7d52193",
+    "reads": []
+  },
   "docs/grammar/.vitepress/lib/pitch-detect.test.ts": {
     "hash": "c09c7c29bedc",
     "reads": []
@@ -1804,6 +1808,10 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/topic-stretches.test.ts": {
+    "hash": "529acec46b2a",
+    "reads": []
+  },
   "src/interpret/translate-acts.test.ts": {
     "hash": "39675e2c21a6",
     "reads": []
@@ -1990,6 +1998,30 @@
   },
   "src/lint/word-order.test.ts": {
     "hash": "e8f44f53d063",
+    "reads": []
+  },
+  "src/mind-map/audit.test.ts": {
+    "hash": "a64bc7afa642",
+    "reads": []
+  },
+  "src/mind-map/build.test.ts": {
+    "hash": "d533510250de",
+    "reads": []
+  },
+  "src/mind-map/cli.test.ts": {
+    "hash": "b0f01c5f42ca",
+    "reads": []
+  },
+  "src/mind-map/links.test.ts": {
+    "hash": "3f7341477357",
+    "reads": []
+  },
+  "src/mind-map/map.test.ts": {
+    "hash": "3b7ee276089f",
+    "reads": []
+  },
+  "src/mind-map/place.test.ts": {
+    "hash": "58b870c61162",
     "reads": []
   },
   "src/name-respell.test.ts": {

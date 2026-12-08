@@ -1,0 +1,123 @@
+/**
+ * The mind map's entry (`mind-map-view.md`): a passage's text and parse to its placed tree. It reads the parse
+ * (`readParse`), splits the readings into topic stretches, builds the tree, and lays the link layer onto it. Browser-safe:
+ * the caller passes the lexicon tables; nothing here loads them.
+ *
+ * A passage with a sentence that does not parse still maps: the text is split where the parser counts sentences (each
+ * end mark, `sentenceIndexes` in src/parse/tokenize.ts), each sentence is parsed alone to find the ones that fail, and
+ * the rest are parsed together, so links between them survive. Each failure is a *doesn't parse* leaf in its place.
+ */
+import { readParse } from "../interpret/read.js";
+import { topicStretches } from "../interpret/topic-stretches.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { parseWithTables } from "../parse/parse-core.js";
+import { lowerNative } from "../parse/span-scan.js";
+import { segmentUtterance } from "../parse/tokenize.js";
+import type { ParseResult } from "../parse/types.js";
+import { buildMap } from "./build.js";
+import { linkLayer } from "./links.js";
+import { placeLinks } from "./place.js";
+import type { MapNode } from "./types.js";
+
+export type { Badge, Bracket, BuiltMap, CrossLink, MapNode, MapStretch, Source } from "./types.js";
+
+type Unparsed = { at: number; text: string };
+
+/**
+ * The passage's mind map. With `parsed`, its tree as read; without it, the text is parsed with `tables` (once when it
+ * parses), and a sentence that fails is a *doesn't parse* leaf before the sentence after it. Without `parsed` or
+ * `tables` nothing can be read: the root holds each sentence as such a leaf.
+ */
+export function mindMap(text: string, parsed: ParseResult | undefined, options: { tables?: ClassifyTables } = {}): MapNode {
+  const { tables } = options;
+  if (parsed) return place(parsed, [], tables);
+  if (!tables) return buildMap([], sentences(text).map((s) => ({ at: 0, text: s }))).root;
+  const whole = tryParse(text, tables);
+  if (whole) return place(whole, [], tables);
+
+  // Each sentence alone: a failure becomes a leaf; the rest are parsed together, in text order.
+  const alone = sentences(text).map((s) => ({ text: s, result: tryParse(s, tables) }));
+  const join = (list: typeof alone): string => list.map((s) => s.text).join(" ");
+  let kept = alone.filter((s) => s.result);
+  let rest = kept.length ? tryParse(join(kept), tables) : undefined;
+  if (kept.length && !rest) {
+    // Sentences that parse alone but not together: keep each that still parses after the ones kept before it.
+    const grown: typeof kept = [];
+    for (const sentence of kept) {
+      const result = tryParse(join([...grown, sentence]), tables);
+      if (!result) continue;
+      grown.push(sentence);
+      rest = result;
+    }
+    kept = grown;
+  }
+  // A sentence that fails alone may lean on the ones before it (a tag recall): it is kept when the rest parse with it.
+  for (const sentence of alone) {
+    if (sentence.result || !rest) continue;
+    const candidate = alone.filter((s) => s === sentence || kept.includes(s));
+    const result = tryParse(join(candidate), tables);
+    if (!result) continue;
+    kept = candidate;
+    rest = result;
+  }
+  const unparsed: Unparsed[] = [];
+  let readings = 0;
+  for (const sentence of alone) {
+    if (!kept.includes(sentence)) unparsed.push({ at: readings, text: sentence.text });
+    else readings += sentence.result ? topCount(sentence.result) : 1;
+  }
+  return place(rest ?? { utterances: [] }, unparsed, tables);
+}
+
+/** The placed tree of a parse, with the given leaves for the sentences left out of it. */
+function place(parsed: ParseResult, unparsed: Unparsed[], tables: ClassifyTables | undefined): MapNode {
+  const readings = readParse(parsed, tables ? { tables } : {});
+  return placeLinks(buildMap(topicStretches(readings), unparsed, tables), linkLayer(readings));
+}
+
+function tryParse(text: string, tables: ClassifyTables): ParseResult | undefined {
+  try {
+    return parseWithTables(text, tables);
+  } catch {
+    return undefined;
+  }
+}
+
+/** How many top-level readings a parse reads to: one per sentence body, and one for an utterance with none. */
+function topCount(parsed: ParseResult): number {
+  return parsed.utterances.reduce((sum, u) => sum + Math.max(u.bodies.length, 1), 0);
+}
+
+/**
+ * The passage's sentences as written, each with its end mark: the text cut after each end mark the tokenizer peels
+ * (a new sentence for `sentenceIndexes`). A tail with no end mark is a sentence too.
+ */
+function sentences(text: string): string[] {
+  const trimmed = text.trim();
+  const lower = lowerNative(trimmed);
+  if (lower.length !== trimmed.length) return trimmed ? [trimmed] : [];
+  const out: string[] = [];
+  let start = 0;
+  let cursor = 0;
+  for (const segment of segmentUtterance(trimmed)) {
+    const find =
+      segment.kind === "word"
+        ? segment.text
+        : segment.kind === "tone"
+          ? segment.mark
+          : segment.kind === "islandEdge"
+            ? segment.open
+              ? "{"
+              : "}"
+            : undefined;
+    const at = find === undefined ? lower.slice(cursor).search(/[.?!]/) + cursor : lower.indexOf(find, cursor);
+    if (at < cursor) return trimmed ? [trimmed] : [];
+    cursor = at + (find?.length ?? 1);
+    if (segment.kind !== "punct") continue;
+    out.push(trimmed.slice(start, cursor).trim());
+    start = cursor;
+  }
+  const tail = trimmed.slice(start).trim();
+  if (tail) out.push(tail);
+  return out.filter(Boolean);
+}
