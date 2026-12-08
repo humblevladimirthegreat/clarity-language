@@ -2,13 +2,14 @@
  * Standing epics (`backlog.md#standing-epics`): an epic in `epics/ready/` with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
  * the `## Kinds` table, decides when a standing epic is due a refill (`backlog.md#refill`), and builds the
- * refill story's id, frontmatter and plan. `backlog.ts` calls it, and it calls back only `readStoryState` there, from inside
- * a function, so the two modules load in either order; no CLI.
+ * refill story's id, frontmatter and plan, and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
+ * and it calls back only `readStoryState` and `loadBacklog` there, from inside functions, so the two modules load in
+ * either order; no CLI.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Backlog, readStoryState, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
+import { type Backlog, loadBacklog, readStoryState, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 
 /** The **Standing:** line's two numbers. */
 export type Standing = {
@@ -79,10 +80,97 @@ export function sourceItems(root: string, source: string): number {
 /** The lines of section `## title` of a text, up to the next `## ` heading; null when it has none. */
 function h2Section(text: string, title: string): string[] | null {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const range = h2Range(lines, title);
+  return range ? lines.slice(...range) : null;
+}
+
+/** The index range `[start, end)` of the body of section `## title` in `lines`, up to the next `## ` heading; null when it has none. */
+function h2Range(lines: string[], title: string): [number, number] | null {
   const start = lines.findIndex((l) => new RegExp(`^##\\s+${title}\\s*$`).test(l));
   if (start < 0) return null;
   const end = lines.findIndex((l, i) => i > start && /^#{1,2}\s/.test(l));
-  return lines.slice(start + 1, end < 0 ? lines.length : end);
+  return [start + 1, end < 0 ? lines.length : end];
+}
+
+/** An item of a **Source:** file that a story already quotes: its date, where it was found, its text, and the quoting story's id. */
+export type QuotedItem = { date: string; where: string; text: string; story: string };
+
+/** What {@link pruneQuotedItems} found: the quoted items in file order, and the file's text without them. */
+export type ItemsPrune = { quoted: QuotedItem[]; text: string };
+
+/** Text compared as an item: surrounding straight or curly double quotes and whitespace trimmed, inner whitespace runs as one space. */
+const itemKey = (text: string): string =>
+  text
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^["“”]+|["“”]+$/g, "")
+    .trim();
+
+/** A bullet's date, where it was found and text: `- <date> (<where>): <text>`, split at the first `): `; null for a bullet of another shape. */
+function itemParts(bullet: string): { date: string; where: string; text: string } | null {
+  const at = bullet.indexOf("): ");
+  if (at < 0) return null;
+  const head = bullet.slice(0, at).match(/^-\s+(\S+)\s+\((.*)$/s);
+  return head ? { date: head[1]!, where: head[2]!, text: bullet.slice(at + 3) } : null;
+}
+
+/** The bullets of `lines` from `from` to `to`, each with its indented continuation lines: start index, end index (exclusive) and joined text. */
+function bullets(lines: string[], from: number, to: number): { start: number; end: number; text: string }[] {
+  const out: { start: number; end: number; text: string }[] = [];
+  for (let i = from; i < to; i++) {
+    if (!/^- /.test(lines[i]!)) continue;
+    let end = i + 1;
+    while (end < to && /^\s+\S/.test(lines[end]!)) end++;
+    out.push({ start: i, end, text: lines.slice(i, end).map((l) => l.trim()).join(" ") });
+    i = end - 1;
+  }
+  return out;
+}
+
+/**
+ * The item texts quoted in a story body's `**Items**` lists, as {@link itemKey}s: the bullets after each line that starts
+ * `**Items**`, up to the next line that is neither a bullet, a bullet's indented continuation nor blank.
+ */
+function storyQuotes(body: string): string[] {
+  const lines = body.replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\*\*Items\*\*/.test(lines[i]!)) continue;
+    let end = i + 1;
+    while (end < lines.length && (/^- /.test(lines[end]!) || /^\s+\S/.test(lines[end]!) || lines[end]!.trim() === "")) end++;
+    for (const b of bullets(lines, i + 1, end)) {
+      const parts = itemParts(b.text);
+      if (parts) out.push(itemKey(parts.text));
+    }
+    i = end - 1;
+  }
+  return out;
+}
+
+/**
+ * The items of the `## Items` section of source file `source` (repo-relative, under `root`) that a story under
+ * `docs/backlog/stories/` or `docs/backlog/done/` quotes in an `**Items**` list (`backlog.md#follow-ups`), each with the
+ * first such story, and the file's text with those bullets removed, every other line kept byte for byte. A missing
+ * file or section quotes nothing, and its text is the file's (empty when missing).
+ */
+export function pruneQuotedItems(root: string, source: string): ItemsPrune {
+  const file = join(root, source);
+  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const lines = text.split("\n");
+  const range = h2Range(lines, "Items");
+  if (!range) return { quoted: [], text };
+  const quotedBy = new Map<string, string>();
+  for (const story of loadBacklog(root).stories) for (const key of storyQuotes(story.body)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
+  const quoted: QuotedItem[] = [];
+  const drop = new Set<number>();
+  for (const b of bullets(lines, ...range)) {
+    const parts = itemParts(b.text.replace(/\r/g, ""));
+    const story = parts ? quotedBy.get(itemKey(parts.text)) : undefined;
+    if (!parts || story === undefined) continue;
+    quoted.push({ date: parts.date, where: parts.where, text: itemKey(parts.text), story });
+    for (let i = b.start; i < b.end; i++) drop.add(i);
+  }
+  return { quoted, text: lines.filter((_, i) => !drop.has(i)).join("\n") };
 }
 
 const cells = (row: string): string[] =>

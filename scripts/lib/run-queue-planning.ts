@@ -8,10 +8,10 @@ import { relative, join } from "node:path";
 import { z } from "zod";
 
 import type { QueueRun } from "../run-queue.ts";
-import { REFILL_KIND } from "./backlog-standing.ts";
+import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
 import { parseStoryText, writeStory, readStory, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
-import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan-paths.ts";
+import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, storyFile } from "./plan-paths.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
@@ -355,16 +355,34 @@ async function planRefill(tr: QueueRun, id: string): Promise<void> {
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
   await syncWorktree(tr, id, cwd);
   let plan: { file: string; message: string };
+  let pruned: { source: string; removed: number } | null;
   try {
     plan = writeRefillPlan(cwd, story, tr.deps.now().toISOString().slice(0, 10));
+    pruned = pruneRefillSource(cwd, story.epic);
   } catch (e) {
     return tr.stop(id, `could not write the refill plan: ${(e as Error).message}`);
   }
-  const add = tr.deps.git(cwd, "add", "--", plan.file);
-  const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", plan.message, "--", plan.file) : add;
+  if (pruned) tr.deps.log(`run-queue: ${id} refill: removed ${pruned.removed} follow-up item(s) a story already quotes`);
+  const paths = pruned && existsSync(join(cwd, pruned.source)) ? [plan.file, pruned.source] : [plan.file];
+  const add = tr.deps.git(cwd, "add", "--", ...paths);
+  const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", plan.message, "--", ...paths) : add;
   if (!commit.ok) return tr.stop(id, `committing the refill plan in the run worktree failed: ${commit.out.trim()}`);
   tr.deps.log(`run-queue: ${id} refill plan written from ${story.epic}; no planner, no plan check`);
   await accept(tr, id, cwd, { outcome: "planned", carryover: null }, ", refill plan from the epic");
+}
+
+/**
+ * Removes from the **Source:** file of refill epic `epic` in the run worktree `cwd` each item a story already quotes
+ * (`backlog.md#follow-ups`: a `union` merge can bring a removed item back), writing the file when it removed any; null
+ * when the epic has no **Source:** line.
+ */
+function pruneRefillSource(cwd: string, epic: string | null): { source: string; removed: number } | null {
+  const file = epic === null ? null : epicFile(cwd, epic);
+  const source = file === null ? undefined : epicStanding(readFileSync(file, "utf8"))?.source;
+  if (source === undefined) return null;
+  const { quoted, text } = pruneQuotedItems(cwd, source);
+  if (quoted.length) writeFileSync(join(cwd, source), text);
+  return { source, removed: quoted.length };
 }
 
 /**

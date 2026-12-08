@@ -43,6 +43,11 @@ describe("plan check", () => {
     assert.deepEqual(planIssues(bare.root, bare.plan).issues, ["unit A1 (phase 1): no May edit line", "unit A2 (phase 1): agent line without model", "unit A2 (phase 1): agent line without effort"]);
   });
 
+  it("names a unit whose item tells the worker to commit", () => {
+    const c = checkout(planOf([unit("A1", "Edit `src/a.ts`. Commit the two files together."), unit("A2", "Edit.", "`src/b.ts`")]));
+    assert.deepEqual(planIssues(c.root, c.plan).issues, ["unit A1 (phase 1): an item tells the worker to commit"]);
+  });
+
   it("names two units of one wave that share a file, but not a shared folder", () => {
     const file = checkout(planOf([unit("A1", "Edit."), unit("A2", "Edit.")]));
     assert.deepEqual(planIssues(file.root, file.plan).issues, ["unit A1 (phase 1): shares `src/a.ts` with unit A2 of the same wave", "unit A2 (phase 1): shares `src/a.ts` with unit A1 of the same wave"]);

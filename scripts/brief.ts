@@ -29,7 +29,7 @@
  * none. Then the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
  * digest; and `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -119,12 +119,18 @@ const isSurvey = (unit: PlanUnit, files: readonly string[]): boolean => {
   return true;
 };
 
+/** A reproduction line: `→` after a backticked command (`npm run`, `npm test`, `node scripts/`, `npx `). */
+const isReproduction = (line: string): boolean => /`(?:npm run|npm test|node scripts\/|npx )[^`]*`.*→/.test(line);
+
+/** A sentence that opens with the word *Commit*, right after an item marker (`(1)`, `1.`) or a sentence end. */
+const tellsToCommit = (paragraph: string): boolean => /(?:\(\d+\)|[.!?])\s+Commit\b/.test(paragraph);
+
 /** The summary-line warnings for `unit`; `wave` holds the other units of its wave (none for a tail unit). */
 export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
   const out: string[] = [];
   const files = unit.mayEdit ?? [];
   const outside = files.filter(outsideEditorNotes).length;
-  const reproductions = unit.paragraph.split("\n").filter((line) => line.includes("→")).length;
+  const reproductions = unit.paragraph.split("\n").filter(isReproduction).length;
   if ((unit.items.length > 2 && outside > 1) || (reproductions >= 2 && outside > 5)) out.push("split");
   if (outside > LARGE_MAX_FILES) out.push("large");
   if (isSurvey(unit, files)) out.push("survey");
@@ -139,32 +145,59 @@ export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[
     if (!/\bmodel\b/.test(unit.agentLine)) out.push("shape: agent line without model");
     if (!/\beffort\b/i.test(unit.agentLine)) out.push("shape: agent line without effort");
   }
+  if (!unit.conductor && tellsToCommit(unit.paragraph)) out.push("shape: an item tells the worker to commit");
   return out;
+}
+
+/** The repo paths of the files named `name` under `docs/meta/` of `root`, at any depth. */
+function metaFiles(root: string, name: string): string[] {
+  const dir = join(root, "docs/meta");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .map((path) => path.split("\\").join("/"))
+    .filter((path) => posix.basename(path) === name)
+    .map((path) => `docs/meta/${path}`);
 }
 
 /**
  * The procedure part from an agent line: each linked file (as a repo path, from `planDir`) with the
- * headings written after its link, or the line's own text when it links none (*No procedure.*).
+ * headings written after its link, and each `` `name.md` `` in backticks that no link covers and that names
+ * exactly one file under `root`'s `docs/meta/`, with the headings written after it; or the line's own text when
+ * it names none (*No procedure.*).
  */
-export function procedureLines(agentLine: string, planDir: string, wt: string | null): string[] {
+export function procedureLines(agentLine: string, planDir: string, wt: string | null, root: string): string[] {
   const effort = /\beffort\b[^.]*\.\s*/i.exec(agentLine);
   const rest = (effort ? agentLine.slice(effort.index + effort[0].length) : agentLine.replace(/^[^.]*\.\s*/, "")).trim();
   const links = [...rest.matchAll(/\[[^\]]*\]\(([^)#\s]+\.md)(#[^)\s]*)?\)/g)];
-  if (!links.length) {
+  const linked = new Set(links.map((link) => posix.basename(link[1]!)));
+  type Named = { index: number; length: number; file: string; anchor?: string };
+  const named: Named[] = links.map((link) => ({
+    index: link.index!,
+    length: link[0].length,
+    file: posix.normalize(posix.join(planDir, link[1]!)),
+    ...(link[2] ? { anchor: link[2] } : {}),
+  }));
+  for (const name of rest.matchAll(/`([^`/\s]+\.md)`/g)) {
+    if (linked.has(name[1]!)) continue;
+    const found = metaFiles(root, name[1]!);
+    if (found.length === 1) named.push({ index: name.index!, length: name[0].length, file: found[0]! });
+  }
+  named.sort((a, b) => a.index - b.index);
+  if (!named.length) {
     if (rest) return [rest];
     return ["The agent line names none: take the file from `AGENTS.md`'s *Procedures* table (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`)."];
   }
-  const lines = links.map((link, i) => {
-    const file = posix.normalize(posix.join(planDir, link[1]!));
-    const end = i + 1 < links.length ? links[i + 1]!.index! : rest.length;
+  const lines = named.map((link, i) => {
+    const file = link.file;
+    const end = i + 1 < named.length ? named[i + 1]!.index : rest.length;
     let what = rest
-      .slice(link.index! + link[0].length, end)
+      .slice(link.index + link.length, end)
       .trim()
       .replace(/^[,;:]\s*/, "")
       .replace(/(\s*(\band\b|\bor\b|[,;.]))+$/, "")
       .trim();
     what = what.replace(/^\(([^()]*)\)/, "$1").trim();
-    if (!what && link[2]) what = `\`${link[2]}\``;
+    if (!what && link.anchor) what = `\`${link.anchor}\``;
     const outline = `\`npm run -s outline -- ${wt ? "<wt>/" : ""}${file}\``;
     return `- \`${file}\`${what ? `, ${what}` : ""}: list its headings with ${outline}, then read only the ranges you need, when the item that needs it starts.`;
   });
@@ -415,7 +448,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         stubs: stubFiles(job.unit.mayEdit ?? [], base),
         linked: sections,
         cited: cited.kind ? { kind: cited.kind, sections: cited.sections } : undefined,
-        procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt),
+        procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt, root),
         reserved: reservedLines(plan, job.unit, job.wave, planPath),
         digest: plan.digest?.text ?? null,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,

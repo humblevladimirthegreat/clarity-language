@@ -1159,6 +1159,39 @@ describe("run-queue standing epics", () => {
     assert.ok(w.lines.includes(`run-queue: refill ${id}: 2 story(ies) written, 1 auto`));
   });
 
+  it("removes from the epic's Source file each item a story quotes, in the refill plan's commit, and logs the count", async () => {
+    const source = "docs/backlog/follow-ups.md";
+    const epic = STANDING_EPIC.replace("**Standing:** stories 5, back-off 7\n", `**Standing:** stories 5, back-off 7\n**Source:** \`${source}\`\n`);
+    const items = (...lines: string[]): string => ["# Follow-ups", "", "## Items", "", ...lines, ""].join("\n");
+    const [quoted, open] = ["- 2026-12-01 (`a.md` P1): fix the dead link", "- 2026-12-02 (`b.md` P1): rename the field"];
+    const quoting = storyOf("old", { status: "done", epic: null, body: `The part.\n\n**Items** (\`${source}\`):\n\n- 2026-12-01 (\`a.md\` P1): "fix the dead link"\n` });
+    const w = standingWorld([written("opt-a", "auto")]);
+    const seed = (root: string): void => {
+      writeStory(root, quoting);
+      writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epic);
+      writeFileSync(join(root, source), items(quoted, open));
+    };
+    seed(w.root);
+    const { makeWorktree } = w.deps;
+    w.deps.makeWorktree = (id) => {
+      const made = makeWorktree(id);
+      seed(w.deps.worktree(id));
+      return made;
+    };
+    const commits: string[][] = [];
+    const hook = w.gitHook!;
+    w.gitHook = (cwd, args) => {
+      if (cwd !== w.root && args[0] === "commit") commits.push(args);
+      return hook(cwd, args);
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const id = w.refill;
+    const plan = commits.find((args) => args[2] === `${id}: plan written from the Refill section of opt.md`);
+    assert.ok(plan?.slice(plan.indexOf("--") + 1).includes(source), JSON.stringify(commits));
+    assert.equal(readFileSync(join(w.deps.worktree(id), source), "utf8"), items(open), "the quoted item is gone, the other stays");
+    assert.ok(w.lines.includes(`run-queue: ${id} refill: removed 1 follow-up item(s) a story already quotes`), w.lines.join("\n"));
+  });
+
   it("an auditor that fails is logged, leaves the new stories with no priority, and the run goes on", async () => {
     const w = standingWorld([written("opt-a", "auto")]);
     w.auditorExit = 1;
