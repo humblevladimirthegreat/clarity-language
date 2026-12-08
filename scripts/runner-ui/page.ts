@@ -522,7 +522,7 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
   return span;
 }
 
-/** One line for an epic's head: its story count, its stories' statuses and its spend. */
+/** One line for an epic's head: its story count, its total forecast phases, its stories' statuses and its spend. */
 function epicSummary(stories: BacklogStoryView[], runningIds: string[]): string {
   if (stories.length === 0) return "no open stories";
   const byStatus = new Map<string, number>();
@@ -534,7 +534,12 @@ function epicSummary(stories: BacklogStoryView[], runningIds: string[]): string 
   const points = stories.reduce((sum, story) => sum + story.spent.points, 0);
   const unmeasured = stories.reduce((sum, story) => sum + story.spent.unmeasured, 0);
   const count = `${stories.length} stor${stories.length === 1 ? "y" : "ies"}`;
-  return `${count} · ${statuses} · spend ${spend({ points, unmeasured })}`;
+  // Each story's size is its forecast in phases; a story with none is counted apart, not as zero.
+  const sized = stories.filter((story) => story.size !== null);
+  const total = sized.reduce((sum, story) => sum + (story.size ?? 0), 0);
+  const unsized = stories.length - sized.length;
+  const phases = `${total} phase${total === 1 ? "" : "s"}${unsized ? ` (${unsized} unsized)` : ""}`;
+  return `${count} · ${statuses} · ${phases} · spend ${spend({ points, unmeasured })}`;
 }
 
 function renderBacklog(view: BacklogView): void {
