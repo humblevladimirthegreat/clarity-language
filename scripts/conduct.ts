@@ -11,9 +11,11 @@
 // session id picked here, with CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 in its environment so it starts without
 // AGENTS.md (`claude -p --agent` ignores the agent file's `omitClaudeMd`), and CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 // so `claude -p` waits for a running worker instead of terminating after 600s. The conductor writes its phase report to tmp/state/full-runs/<name>-phase-<N>.md;
-// the process's own output goes to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one
+// the process runs with `--output-format json`: its result object goes to tmp/logs/conduct-<name>-phase-<N>.json, and its
+// stderr and, at exit, its final text to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one
 // line is appended to tmp/state/full-runs.jsonl (the plan's file name under the key `proposal`, phase, rest, session, start); at exit that line is
-// rewritten in place with end and exit added (a launcher that died keeps the start fields only). One
+// rewritten in place with end and exit added, and the cost fields of the result (`parseResult`: cost_usd from
+// `total_cost_usd`, turns, api_ms, token counts, cost per model; a launcher that died keeps the start fields only). One
 // result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
@@ -28,6 +30,8 @@ import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
+
+import { z } from "zod";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
@@ -110,6 +114,8 @@ export function claudeArgs(args: ConductArgs, session: string, started: Date = n
     "--permission-mode",
     "auto",
     "--strict-mcp-config",
+    "--output-format",
+    "json",
     "--session-id",
     session,
   ];
@@ -146,6 +152,80 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
   });
   if (!found) out.push(JSON.stringify({ session, ...fields }));
   writeFileSync(file, `${out.join("\n")}\n`);
+}
+
+/** The fields of `claude -p --output-format json`'s result object read here; other keys are dropped. */
+const ClaudeResult = z.object({
+  result: z.string().optional(),
+  num_turns: z.number().optional(),
+  duration_api_ms: z.number().optional(),
+  total_cost_usd: z.number().optional(),
+  modelUsage: z
+    .record(
+      z.string(),
+      z.object({
+        inputTokens: z.number().optional(),
+        outputTokens: z.number().optional(),
+        cacheReadInputTokens: z.number().optional(),
+        cacheCreationInputTokens: z.number().optional(),
+        costUSD: z.number().optional(),
+      }),
+    )
+    .optional(),
+});
+
+/** Where a process's JSON result goes: beside its log, `.json` in place of `.log`. */
+export function resultJsonPath(log: string): string {
+  return log.replace(/\.log$/, "") + ".json";
+}
+
+const usd = (n: number) => Math.round(n * 1e6) / 1e6;
+
+/**
+ * The cost fields `recordEnd` adds from a `claude -p --output-format json` result, and its final text. A resumed session
+ * reports its whole cost so far, not the resume's alone, so the fields replace the line's earlier ones. Tokens are summed
+ * over `modelUsage`, which counts every model the session used, its subagents' included. Empty fields when the text holds
+ * no result object (the process died before it printed one).
+ */
+export function parseResult(text: string): { fields: Record<string, unknown>; result: string | null } {
+  const trimmed = text.trim();
+  let json: z.infer<typeof ClaudeResult> | null = null;
+  for (const candidate of [trimmed, trimmed.split("\n").pop() ?? ""]) {
+    try {
+      const parsed = ClaudeResult.safeParse(JSON.parse(candidate));
+      if (parsed.success) {
+        json = parsed.data;
+        break;
+      }
+    } catch {
+      /* try the last line, then give up */
+    }
+  }
+  if (!json || json.total_cost_usd === undefined) return { fields: {}, result: json?.result ?? null };
+  const usage = Object.entries(json.modelUsage ?? {});
+  const sum = (key: "inputTokens" | "outputTokens" | "cacheReadInputTokens" | "cacheCreationInputTokens") => usage.reduce((n, [, u]) => n + (u[key] ?? 0), 0);
+  const fields: Record<string, unknown> = {
+    cost_usd: usd(json.total_cost_usd),
+    turns: json.num_turns,
+    api_ms: json.duration_api_ms,
+    input_tokens: sum("inputTokens"),
+    output_tokens: sum("outputTokens"),
+    cache_read_tokens: sum("cacheReadInputTokens"),
+    cache_write_tokens: sum("cacheCreationInputTokens"),
+    models: Object.fromEntries(usage.map(([model, u]) => [model, usd(u.costUSD ?? 0)])),
+  };
+  return { fields, result: json.result ?? null };
+}
+
+/**
+ * Reads a finished process's JSON result from `jsonFile`, appends its final text to `log` (so the log reads as the plain
+ * text output did), and returns the cost fields for `recordEnd`; empty when the file is missing or holds no result.
+ */
+export function finishOutput(jsonFile: string, log: string): Record<string, unknown> {
+  if (!existsSync(jsonFile)) return {};
+  const { fields, result } = parseResult(readFileSync(jsonFile, "utf8"));
+  if (result !== null) appendFileSync(log, `${result}\n`);
+  return fields;
 }
 
 /** The result line printed when the process exits. */
@@ -185,10 +265,12 @@ async function main(): Promise<void> {
   mkdirSync(dirname(report), { recursive: true });
   mkdirSync(dirname(log), { recursive: true });
   const logFd = openSync(log, "w");
+  const json = resultJsonPath(log);
+  const jsonFd = openSync(json, "w");
   const start = new Date();
   const runs = tmpPath("state", "full-runs.jsonl");
   recordStart(runs, { proposal: `${args.name}.md`, phase: args.phase, rest: args.rest, session, start: start.toISOString() });
-  const child = spawn("claude", claudeArgs(args, session), { cwd: REPO_ROOT, env: claudeEnv(), stdio: ["ignore", logFd, logFd] });
+  const child = spawn("claude", claudeArgs(args, session), { cwd: REPO_ROOT, env: claudeEnv(), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {
@@ -198,9 +280,10 @@ async function main(): Promise<void> {
     child.on("close", (code, signal) => resolve(code ?? (signal ? 128 : 1)));
   });
   closeSync(logFd);
+  closeSync(jsonFd);
   const end = new Date();
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
-  recordEnd(runs, session, { end: end.toISOString(), exit, report: reportRel(args.name, args.phase) });
+  recordEnd(runs, session, { end: end.toISOString(), exit, report: reportRel(args.name, args.phase), ...finishOutput(json, log) });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));
   process.exit(ok ? exit : exit || 1);
 }

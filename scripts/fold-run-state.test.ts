@@ -9,6 +9,9 @@ describe("fold-run-state", () => {
     const earlier = '{"session":"s0","start":"2026-12-01T10:00:00Z","end":"2026-12-01T10:20:00Z","exit":0}';
     assert.deepEqual(mergeJsonl([[finished], [started, earlier]], "start", sessionKey), [earlier, finished]);
     assert.deepEqual(mergeJsonl([[started], [finished]], "start", sessionKey), [finished]);
+    const resumed = '{"session":"s1","start":"2026-12-02T10:00:00Z","end":"2026-12-02T11:00:00Z","exit":0,"cost_usd":3}';
+    assert.deepEqual(mergeJsonl([[finished], [resumed]], "start", sessionKey), [resumed]);
+    assert.deepEqual(mergeJsonl([[resumed], [finished]], "start", sessionKey), [resumed]);
   });
 
   it("drops exact duplicate usage readings and sorts by captured_at seconds", () => {

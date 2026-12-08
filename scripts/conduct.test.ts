@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
-import { buildPrompt, claudeArgs, claudeEnv, parseArgs, recordEnd, recordStart, reportRel, resultLine, versionAtLeast } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, finishOutput, parseArgs, parseResult, recordEnd, recordStart, reportRel, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -52,7 +52,7 @@ describe("conduct arguments", () => {
     assert.match(buildPrompt({ ...args, phase: "P5a" }, UUID), /^Carry out phase P5a of .*full-run-costs-phase-P5a\.md/);
     const flags = claudeArgs(args, UUID);
     assert.equal(flags[0], "-p");
-    assert.deepEqual(flags.slice(2), ["--agent", "conductor", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--session-id", UUID]);
+    assert.deepEqual(flags.slice(2), ["--agent", "conductor", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
   });
 
   it("starts the process without AGENTS.md, keeping the rest of the environment", () => {
@@ -82,6 +82,61 @@ describe("conduct run record", () => {
     assert.equal(lines.length, 2);
     assert.deepEqual(lines[0], { proposal: "a.md", phase: 1, session: "s1", start: "t1", end: "t3", exit: 0, report: "r.md" });
     assert.deepEqual(lines[1], { proposal: "a.md", phase: 2, session: "s2", start: "t2" });
+  });
+
+  // The shape `claude -p --output-format json` prints (trimmed); a resume reports the session's totals so far.
+  const result = (cost: number, opusCache: number) =>
+    JSON.stringify({
+      type: "result",
+      result: "phase report written",
+      num_turns: 40,
+      duration_api_ms: 900000,
+      total_cost_usd: cost,
+      usage: { input_tokens: 2 },
+      modelUsage: {
+        "claude-opus-5-5": { inputTokens: 100, outputTokens: 20, cacheReadInputTokens: opusCache, cacheCreationInputTokens: 50, costUSD: cost - 0.25 },
+        "claude-sonnet-5-5": { inputTokens: 10, outputTokens: 2, cacheReadInputTokens: 5, cacheCreationInputTokens: 1, costUSD: 0.25 },
+      },
+    });
+
+  it("reads cost, turns and per-model tokens from the JSON result", () => {
+    const { fields, result: text } = parseResult(`${result(1.2345678, 1000)}\n`);
+    assert.equal(text, "phase report written");
+    assert.deepEqual(fields, {
+      cost_usd: 1.234568,
+      turns: 40,
+      api_ms: 900000,
+      input_tokens: 110,
+      output_tokens: 22,
+      cache_read_tokens: 1005,
+      cache_write_tokens: 51,
+      models: { "claude-opus-5-5": 0.984568, "claude-sonnet-5-5": 0.25 },
+    });
+  });
+
+  it("gives no cost fields for output that holds no result object", () => {
+    assert.deepEqual(parseResult(""), { fields: {}, result: null });
+    assert.deepEqual(parseResult("Error: something broke"), { fields: {}, result: null });
+    assert.deepEqual(parseResult(JSON.stringify({ type: "result", result: "x" })), { fields: {}, result: "x" });
+  });
+
+  it("appends the result text to the log, and a resume's totals replace the first launch's", () => {
+    const dir = mkdtempSync(join(tmpdir(), "conduct-"));
+    const f = join(dir, "full-runs.jsonl");
+    const log = join(dir, "a-planner.log");
+    assert.equal(resultJsonPath(log), join(dir, "a-planner.json"));
+    writeFileSync(log, "a warning on stderr\n");
+    recordStart(f, { proposal: "a.md", role: "planner", session: "s1", start: "t1" });
+    writeFileSync(resultJsonPath(log), result(2, 1000));
+    recordEnd(f, "s1", { end: "t2", exit: 0, ...finishOutput(resultJsonPath(log), log) });
+    assert.equal(readFileSync(log, "utf8"), "a warning on stderr\nphase report written\n");
+    writeFileSync(resultJsonPath(log), result(3, 5000));
+    recordEnd(f, "s1", { end: "t3", exit: 0, ...finishOutput(resultJsonPath(log), log) });
+    const [line] = read(f);
+    assert.equal(line.cost_usd, 3);
+    assert.equal(line.cache_read_tokens, 5005);
+    assert.equal(line.end, "t3");
+    assert.deepEqual(finishOutput(join(dir, "missing.json"), log), {});
   });
 });
 

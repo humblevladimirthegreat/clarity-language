@@ -5,7 +5,7 @@
  *   npm run fold-run-state -- .claude/worktrees/<name>
  *
  * Merges the run checkout's tmp/state/full-runs.jsonl (one line per executor session; the line
- * with the exit fields wins), tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a
+ * with the exit fields wins, the later end when both have them, as a resumed session's does),tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a
  * union, exact duplicates dropped) into this checkout's, each in time order, and copies its phase
  * reports (tmp/state/full-runs/*.md) when this checkout has none of that name or an older one. Prints one summary line.
  */
@@ -26,7 +26,10 @@ function timeOf(line: string, key: string): number {
   }
 }
 
-/** Unions JSONL lines, keyed by `keyOf` (a finished line, one with `end`, beats an unfinished one), sorted stably by `timeKey`. */
+/**
+ * Unions JSONL lines, keyed by `keyOf` (a finished line, one with `end`, beats an unfinished one, and of two finished
+ * lines the later `end` wins), sorted stably by `timeKey`.
+ */
 export function mergeJsonl(lists: string[][], timeKey: string, keyOf: (line: string) => string): string[] {
   const byKey = new Map<string, Row>();
   for (const list of lists)
@@ -35,7 +38,9 @@ export function mergeJsonl(lists: string[][], timeKey: string, keyOf: (line: str
       const key = keyOf(line);
       const row = { line, time: timeOf(line, timeKey), finished: line.includes('"end":') };
       const had = byKey.get(key);
-      if (!had || (row.finished && !had.finished)) byKey.set(key, row);
+      // Of two finished lines, the later end wins: a resumed session's line carries the whole session's cost.
+      const later = row.finished && had?.finished === true && timeOf(row.line, "end") > timeOf(had.line, "end");
+      if (!had || (row.finished && !had.finished) || later) byKey.set(key, row);
     }
   return [...byKey.values()].sort((a, b) => a.time - b.time).map((r) => r.line);
 }

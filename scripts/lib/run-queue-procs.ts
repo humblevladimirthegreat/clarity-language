@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { recordEnd, recordStart } from "../conduct.ts";
+import { finishOutput, recordEnd, recordStart, resultJsonPath } from "../conduct.ts";
 
 export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -100,6 +100,8 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
     "--permission-mode",
     "auto",
     "--strict-mcp-config",
+    "--output-format",
+    "json",
     ...id,
   ];
 }
@@ -119,15 +121,20 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   if (!launch.resume) recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
   const fd = openSync(log, "w");
+  // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
+  const json = resultJsonPath(log);
+  const jsonFd = openSync(json, "w");
   // The retro's and the applier's agent files omit AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
   const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
-  const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", fd, fd], detached: true }));
+  const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", jsonFd, fd], detached: true }));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
     child.on("close", (code, signal) => resolve(code ?? (signal ? 128 : 1)));
   });
   closeSync(fd);
-  recordEnd(runs, session, { end: new Date().toISOString(), exit });
+  closeSync(jsonFd);
+  // A resumed session's result reports the whole session's cost, so its fields replace the first launch's.
+  recordEnd(runs, session, { end: new Date().toISOString(), exit, ...finishOutput(json, log) });
   let parsed: unknown | null = null;
   if (existsSync(result) && statSync(result).mtimeMs >= start.getTime()) {
     try {
