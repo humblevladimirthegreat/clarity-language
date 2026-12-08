@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-feelings-sakes.md",
-  "priority": null,
+  "priority": 3,
   "after": [
     "simplify-feelings-sakes-bars-once"
   ],
