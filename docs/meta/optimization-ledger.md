@@ -433,9 +433,9 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-020 Workers check a judged page's absolutes before the scoped verify
 
 - **Tier:** unattended
-- **Applied:** 2026-12-07, `b4cfa9168`, `tips-from_ending-grades-principle.md` #1
-- **Cause:** a new sentence with *always*, *never*, *only*, *every* or *no* on a judged grammar page had no verdict, so the `grammar rows` job failed; T1 and the style tail S9 each learned it from a scoped verify, reworded and ran the verify again (about 100k weighted tokens, 80k avoidable, and 3.9 critical-path minutes)
-- **Change:** `.claude/agents/worker.md`: after writing or rewording prose on a page under `docs/grammar/`, run `npm run -s grammar-rows -- --prose <page>.md` before the scoped verify, and reword or give a verdict to a sentence it counts *with no verdict*
+- **Applied:** 2026-12-07, `b4cfa9168`, `tips-from_ending-grades-principle.md` #1; extended 2026-12-08, `3f0e37ce4`, `tips-from_simplify-page-fixes.md` #1
+- **Cause:** a new sentence with *always*, *never*, *only*, *every* or *no* on a judged grammar page had no verdict, so the `grammar rows` job failed; T1 and the style tail S9 each learned it from a scoped verify, reworded and ran the verify again (about 100k weighted tokens, 80k avoidable, and 3.9 critical-path minutes). In simplify-page-fixes four agents met it again, or broke a noise entry by rewording the sentence it quotes, and spent 2 to 4 calls each finding the `no verdict` line among about 130 passing `(judged)` lines in the verify log (about 134k weighted tokens, 95k avoidable, 2.7 critical-path minutes)
+- **Change:** `.claude/agents/worker.md`: after writing or rewording prose on a page under `docs/grammar/`, run `npm run -s grammar-rows -- --prose <pages>` before the scoped verify, and reword or give a verdict to a sentence it counts *with no verdict*, and fix each noise entry it lists; on a failed `grammar rows` job, grep the log for `no verdict on a judged page`
 - **Expected:** about 40k weighted tokens and up to 1 critical-path minute for each worker that would have hit it
 - **Watch:** workers whose scoped verify fails the `grammar rows` job on a sentence with no verdict, and whether they ran `grammar-rows --prose` on the page before it
 - **Harm:** workers that run `--prose` on pages they did not touch, or a `grammar rows` failure on no verdict that a worker still meets in a scoped verify after running it
@@ -470,11 +470,23 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-023 brief --phase names an empty phase
 
 - **Tier:** unattended
-- **Applied:** 2026-12-07, `cc5916943`, `tips-from_parse-cli-rejection-id.md` #1
-- **Cause:** a phase line whose prose held *no unit* parsed as no wave, so `brief --phase P1 --write DIR` briefed nothing, printed nothing and exited 0; the planner spent 7 calls finding out why (about 77k weighted tokens, 65k avoidable, and 0.4 minutes)
-- **Change:** `scripts/brief.ts`: when `--phase` gives no job, print `phase <id>: no units to brief` on stderr, with the reason when the phase's line reads as no wave, and still exit 0
+- **Applied:** 2026-12-07, `cc5916943`, `tips-from_parse-cli-rejection-id.md` #1; extended 2026-12-08, `15a6d2881`, `tips-from_simplify-page-fixes.md` #2
+- **Cause:** a phase line whose prose held *no unit* parsed as no wave, so `brief --phase P1 --write DIR` briefed nothing, printed nothing and exited 0; the planner spent 7 calls finding out why (about 77k weighted tokens, 65k avoidable, and 0.4 minutes). In simplify-page-fixes the planner's bullet said "no unit needs another's output", and it spent 6 calls on the same silence (about 85k weighted tokens, 70k avoidable)
+- **Change:** `scripts/brief.ts`, `scripts/lib/brief-plan.ts`: when `--phase` gives no job, print `phase <id>: no units to brief` on stderr, with the reason when the phase's line reads as no wave, quoting the words that matched and saying to reword the line if the phase has units, and still exit 0
 - **Expected:** about 65k weighted tokens and 0.4 planning minutes for each plan whose phase line trips the no-wave pattern
 - **Watch:** planner or conductor transcripts where `brief --phase` printed *no units to brief*, and how many calls went on the phase line after it
 - **Harm:** the line on a phase meant to have no units that makes a conductor halt or question it, or a caller that reads `brief`'s stderr and breaks on it
+- **Status:** trial
+- **Runs:**
+
+### OPT-024 Workers run the tests of a changed data file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `858eefd9f`, `tips-from_simplify-page-fixes.md` #3
+- **Cause:** unit H changed cues in `data/closed-words.csv`, but in a wave `verify --changed` ran 0 test files for it, so H reported a pass; `src/closed-words.test.ts` failed P2's first full verify, and the conductor spent a 126 s verify and 4 calls finding the pages (about 56k weighted tokens and 2.5 critical-path minutes)
+- **Change:** `.claude/agents/worker.md`: the scoped check runs no test for a changed `data/` file while unit worktrees exist, so find the tests that read it with `grep -rl`, run them, and report a failure whose fix is off the unit's list
+- **Expected:** about 56k weighted tokens and 2.5 critical-path minutes per run where a unit's data edit breaks a test
+- **Watch:** workers that edit a file under `data/`: whether they run the tests that read it, and full verifies that fail on such a test after the unit reported a pass
+- **Harm:** workers that run long test files for data edits no test reads, or that fix pages off their list to make the test pass
 - **Status:** trial
 - **Runs:**
