@@ -153,3 +153,72 @@ describe("mind-map audit: depth 2 outlines", () => {
     ]);
   });
 });
+
+// Builder and placement failures the audit found (mind-map-view F1), each pinned as fixed.
+describe("mind-map audit: builder fixes", () => {
+  it("a shared genitive sits on the bracket, with its distribute badge", () => {
+    assert.deepEqual(outline("zodozel zogozel zal om bahelan vowurol."), [
+      "root passage",
+      "  clause vowurol (walk) [new member]",
+      "    bracket zal [set] [distribute]: zodozel, zogozel",
+      "      shared detail om (rather.open) +1",
+      "    role z zodozel (dog)",
+      "    role z zogozel (cat)",
+    ]);
+  });
+
+  it("an answer whose blank is only a badge points at the question clause", () => {
+    assert.deepEqual(outline("yel har zahelan vowurol. hanurul."), [
+      "root passage",
+      "  clause vowurol (walk) [question] [restrictor]",
+      "    role z zahelan (Ahelan)",
+      "  clause vowurol (walk) -> answer vowurol",
+      "    detail hanurul (night)",
+    ]);
+  });
+
+  it("respectively over joined verbs: each verb takes its own pair marker", () => {
+    assert.deepEqual(outline("zazozon zalazun zal vowurol veruvol wubam val."), [
+      "root passage",
+      "  clause vowurol veruvol val (walk run and)",
+      "    bracket zal [set]: zazozon, zalazun",
+      "    ① role z zazozon (Azozon)",
+      "    ② role z zalazun (Alazun)",
+      "    bracket val [set]: vowurol, veruvol",
+      "    ① role v vowurol (walk)",
+      "    ② role v veruvol (run)",
+    ]);
+  });
+
+  it("joined verbs sharing an object: the object sits on the verbs' bracket", () => {
+    assert.deepEqual(outline("zazozon vugudol vozedal val dabedal."), [
+      "root passage",
+      "  clause vugudol vozedal val (cooking eat and) [new member]",
+      "    role z zazozon (Azozon)",
+      "    bracket val [set]: vugudol, vozedal",
+      "      shared role d dabedal (popcorn)",
+      "    role v vugudol (cooking)",
+      "    role v vozedal (eat)",
+    ]);
+  });
+
+  it("a verbless clause over a list is worded by the list's shared detail", () => {
+    assert.deepEqual(outline("zodozel zogozel zal garolemx."), [
+      "root passage",
+      "  clause garolemx (heavy-x) [new member]",
+      "    bracket zal [set] [collective]: zodozel, zogozel",
+      "      shared detail garolemx (heavy-x)",
+      "    role z zodozel (dog)",
+      "    role z zogozel (cat)",
+    ]);
+  });
+
+  it("a stand-in draws no marker to the clause it opens, its own child", () => {
+    assert.deepEqual(outline("zazozon vehohel thahum blarl zalazun vowurol halam blarl zahelan vezuvel."), [
+      "root passage",
+      "  clause vehohel (sit) [because]",
+      "    role z zazozon (Azozon)",
+      "    clause b vowurol (walk) +4",
+    ]);
+  });
+});

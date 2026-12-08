@@ -13,6 +13,8 @@ import type { Bracket, BuiltMap, MapNode, Source } from "./types.js";
 
 /** Kinds whose `from` is a pronoun or tag word: its node takes the antecedent's wording. */
 const PRONOUN_KINDS: ReadonlySet<LinkKind> = new Set(["anaphor", "tag"]);
+/** Kinds whose target is the clause the word opens: drawn as the word's node's child already, the tree holds it. */
+const OPENS_KINDS: ReadonlySet<LinkKind> = new Set(["standIn", "standInBack"]);
 /** Nodes at this depth and deeper start folded when they hold any (the builder's rule). */
 const DEFAULT_DEPTH = 2;
 
@@ -81,6 +83,7 @@ class Placer {
       let moved = false;
       for (const item of items) {
         const node = this.nodeOf(item);
+        if (node && bracket.shared.includes(node)) moved = true; // the builder put it there: it still takes the badge
         if (!node || bracket.shared.includes(node) || node === owner) continue;
         const from = this.parent.get(node);
         if (!from) continue;
@@ -167,10 +170,11 @@ class Placer {
   /** Each link as a marker on its start node; a pronoun's node takes its antecedents' wording. */
   links(layer: LinkLayer): void {
     const worded = new Map<MapNode, Place[]>();
-    for (const { kind, from, to } of layer.links) {
-      const target = this.target(to);
+    for (const { kind, from, to, orTo } of layer.links) {
+      const target = this.target(to) ?? (orTo === undefined ? undefined : this.target(orTo));
       const start = target && this.start(from);
       if (!target || !start || start === target.node) continue;
+      if (OPENS_KINDS.has(kind) && this.parent.get(target.node) === start) continue;
       if (start.crossLinks.some((l) => l.kind === kind && l.to === target.node.id)) continue;
       start.crossLinks.push({ kind, to: target.node.id, label: target.label, path: this.path(target.node) });
       const own = worded.has(start) || (start.kind === "role" && isWord(from) && start.label === from.raw);

@@ -13,8 +13,11 @@ import type { Source } from "./types.js";
 export type { Source } from "./types.js";
 
 export type LinkLayer = {
-  /** Cross-links, in text order: each from the word or reading the link starts at to the one it names. */
-  links: { kind: LinkKind; from: Source; to: Source }[];
+  /**
+   * Cross-links, in text order: each from the word or reading the link starts at to the one it names. `orTo` is where
+   * the link points when `to` has no node (an answer's question, when its blank is drawn only as a badge).
+   */
+  links: { kind: LinkKind; from: Source; to: Source; orTo?: Source }[];
   /** Items written once after a join that every member takes: `join` is the join word, `badge` the shared role. */
   shared: { join: object; items: Source[]; badge: string }[];
   /** *Respectively* pairs: one per position, numbered from 1 in text order over the passage. */
@@ -36,11 +39,11 @@ export function linkLayer(readings: Reading[]): LinkLayer {
     if (!ids.has(source)) ids.set(source, ids.size);
     return `o:${ids.get(source)}`;
   };
-  const addLink = (kind: LinkKind, from: Source, to: Source): void => {
+  const addLink = (kind: LinkKind, from: Source, to: Source, orTo?: Source): void => {
     const key = `${kind} ${idOf(from)} ${idOf(to)}`;
     if (seen.has(key)) return;
     seen.add(key);
-    layer.links.push({ kind, from, to });
+    layer.links.push({ kind, from, to, ...(orTo !== undefined ? { orTo } : {}) });
   };
   const paired = new Set<Term>();
   for (const reading of readingTree(readings).keys()) {
@@ -52,7 +55,7 @@ export function linkLayer(readings: Reading[]): LinkLayer {
           bindLinks(link, addLink);
           break;
         case "answer":
-          for (const blank of link.answer?.blanks ?? []) addLink("answer", reading.id, blank);
+          for (const blank of link.answer?.blanks ?? []) addLink("answer", reading.id, blank, link.to);
           break;
         case "shared":
           if (link.shared) layer.shared.push({ join: link.shared.join, items: [link.shared.shared.word], badge: link.shared.role });

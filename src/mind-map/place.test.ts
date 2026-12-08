@@ -71,7 +71,8 @@ describe("placeLinks", () => {
     assert.deepEqual([bracket.from, bracket.to, bracket.join], [0, 1, "zal"]);
     assert.deepEqual(bracket.shared.map((s) => s.label), ["garolemx"]);
     assert.ok(bracket.badges.includes("collective"));
-    assert.equal(map.all.filter((n) => n.label === "garolemx").length, 1);
+    assert.equal(map.all.filter((n) => n.label === "garolemx" && n.kind === "detail").length, 1);
+    assert.equal(clause.label, "garolemx"); // the verbless clause is worded by it
     assert.equal(clause.count, 3);
     assert.equal(map.root.count, 4);
     assert.equal(bracket.shared[0]!.depth, 2);
@@ -97,12 +98,25 @@ describe("placeLinks", () => {
     assert.deepEqual(map.markers(), ["answer vowurol -> zar [passage / vowurol / zar]"]);
   });
 
-  it("starts a stand-in's marker at the node that holds its word when the word has none", () => {
+  it("draws no stand-in marker to the clause the stand-in opens, which is its node's own child", () => {
     const map = place("zazozon vehohel thahum blarl zalazun vowurol halam blarl zahelan vezuvel.");
-    assert.deepEqual(map.markers(), [
-      "standIn vehohel -> vowurol [passage / vehohel / vowurol]",
-      "standIn halam -> vezuvel [passage / vehohel / vowurol / halam / vezuvel]",
-    ]);
+    assert.deepEqual(map.markers(), []);
+    assert.equal(map.find("vowurol").role, "b");
+    assert.deepEqual(map.find("halam").children.map((c) => c.label), ["vezuvel"]);
+  });
+
+  it("points an answer whose blank has no node at the question's clause", () => {
+    const map = place("yel har zahelan vowurol. hanurul.");
+    assert.deepEqual(map.markers(), ["answer vowurol -> vowurol [passage / vowurol]"]);
+  });
+
+  it("gives joined verbs a bracket: pair markers on each verb, a shared object on the bracket", () => {
+    const pairs = place("zazozon zalazun zal vowurol veruvol wubam val.");
+    assert.deepEqual(["vowurol", "veruvol"].map((label) => pairs.find(label).pairMarker), [1, 2]);
+    assert.equal(pairs.root.children[0]!.pairMarker, undefined);
+    const shared = place("zazozon vugudol vozedal val dabedal.");
+    const clause = shared.root.children[0]!;
+    assert.deepEqual(clause.brackets.map((b) => [b.join, b.shared.map((s) => s.label)]), [["val", ["dabedal"]]]);
   });
 
   it("drops a link whose ends have no node, and follows none", () => {

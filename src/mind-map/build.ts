@@ -101,6 +101,16 @@ function glossOf(word: LexWord, tables: ClassifyTables | undefined): string {
   }
 }
 
+/**
+ * A clause's wording when it has no verb and no predicate: the words of the details its role lists share (*the dog and
+ * the cat are heavy together* reads the adjective as the list's shared detail). They stay on the bracket too.
+ */
+function sharedWords(reading: Reading): LexWord[] {
+  const lists = Object.values(reading.claim.roles).filter((t): t is ListTerm => t?.kind === "list");
+  const words = lists.flatMap((l) => (l.sharedDetails ?? []).flatMap((d) => d.words));
+  return words.sort((a, b) => wordAt(a) - wordAt(b));
+}
+
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined): string[] {
   if (!series) return [];
@@ -176,7 +186,7 @@ class Builder {
       return nodes;
     }
     const labelTerms = claim.verb ? [claim.verb] : claim.predicate;
-    const wording = this.wording(labelTerms.flatMap(termWords));
+    const wording = this.wording(labelTerms.length ? labelTerms.flatMap(termWords) : sharedWords(reading));
     const node = this.node("clause", wording.label, wording.gloss, role);
     this.readingNode.set(reading, node);
     this.nodeOf.set(reading.id, node.id);
@@ -189,7 +199,10 @@ class Builder {
       const j = this.badgeIndex(node, b);
       if (i >= 0 && j >= 0) node.unordered.push([i, j]);
     }
-    for (const term of labelTerms) this.absorb(node, term);
+    for (const term of labelTerms) {
+      if (term.kind === "list" && term === claim.verb && term.members.length > 1) this.verbs(own, term);
+      else this.absorb(node, term);
+    }
     this.claimParts(own, reading, labelTerms);
     for (const list of reading.stanceLists ?? []) list.details?.forEach((d) => this.detail(own, d));
     return [node];
@@ -251,6 +264,17 @@ class Builder {
     if ("details" in term) term.details?.forEach((d) => this.detail(sink, d));
   }
 
+  /**
+   * Joined verbs: the clause keeps their wording as its label, and each verb is also a `v` child under the join's
+   * bracket, so what one verb holds (a frame, a pair marker) and what they share have a place of their own.
+   */
+  private verbs(sink: Sink, list: ListTerm): void {
+    this.drawnTerms.add(list);
+    this.nodeOf.set(list, sink.node.id);
+    if (list.join) this.nodeOf.set(list.join, sink.node.id);
+    this.list(sink, list, "v", []);
+  }
+
   /** A term as a role node (a list: its members under a bracket; a clause: its reading). Returns the nodes drawn. */
   term(sink: Sink, term: Term, role: string | undefined): MapNode[] {
     if (this.drawnTerms.has(term)) return [];
@@ -288,18 +312,27 @@ class Builder {
     sink.brackets.push({ bracket, members });
     list.frames?.forEach((f) => this.frameParts(sink, f));
     for (const part of list.parts) part.details?.forEach((d) => this.detail(sink, d));
-    list.sharedDetails?.forEach((d) => this.detail(sink, d));
+    // A detail every member shares is drawn once, on the bracket, with the role the reading gives it as a badge.
+    for (const shared of list.sharedDetails ?? []) {
+      const node = this.detail(sink, shared, bracket.shared);
+      const role = shared.values.role;
+      if (node && role && !bracket.badges.includes(role)) bracket.badges.push(role);
+    }
     if (list.bound) this.detail(sink, list.bound);
     return members;
   }
 
-  /** A detail as a child node: its frames as badges; its own details, hosted term and content below it. */
-  detail(sink: Sink, detail: Detail): void {
-    if (this.drawnDetails.has(detail)) return;
+  /**
+   * A detail as a child node (or, given `onBracket`, as a shared item there): its frames as badges; its own details,
+   * hosted term and content below it. Returns the node, or nothing when the detail was drawn already.
+   */
+  detail(sink: Sink, detail: Detail, onBracket?: MapNode[]): MapNode | undefined {
+    if (this.drawnDetails.has(detail)) return undefined;
     this.drawnDetails.add(detail);
     const wording = this.wording([...detail.words].sort((a, b) => wordAt(a) - wordAt(b)));
     const node = this.node("detail", wording.label, wording.gloss);
-    sink.items.push({ node, at: detailAt(detail) });
+    if (onBracket) onBracket.push(node);
+    else sink.items.push({ node, at: detailAt(detail) });
     this.nodeOf.set(detail, node.id);
     for (const word of detail.words) this.nodeOf.set(word, node.id);
     const own = this.sink(node);
@@ -308,6 +341,7 @@ class Builder {
     if (detail.hosted) this.term(own, detail.hosted, "b");
     for (const reading of detail.content ?? []) this.reading(own, reading, readingAt(reading));
     detail.frames?.forEach((f) => this.frameParts(own, f));
+    return node;
   }
 
   /** Sorts each node's children into text order, places its brackets, and sets depth, fold and count below it. */
@@ -318,7 +352,8 @@ class Builder {
       .sort((a, b) => a.at - b.at || a.i - b.i)
       .map((item) => item.node);
     node.depth = depth;
-    node.count = node.children.reduce((sum, child) => sum + 1 + this.finish(child, depth + 1), 0);
+    const under = [...node.children, ...sink.brackets.flatMap((b) => b.bracket.shared)];
+    node.count = under.reduce((sum, child) => sum + 1 + this.finish(child, depth + 1), 0);
     node.foldedByDefault = depth >= DEFAULT_DEPTH && node.count > 0;
     for (const { bracket, members } of sink.brackets) {
       const at = members.map((m) => node.children.indexOf(m)).filter((i) => i >= 0);
