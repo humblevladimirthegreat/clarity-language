@@ -142,6 +142,17 @@ describe("unit-worktree add", () => {
     assert.equal(readlinkSync(join(path, "node_modules")), join(repo, "node_modules"));
   });
 
+  it("links a run checkout's own node_modules directory, not the main checkout's", () => {
+    const run = join(repo, "run");
+    git(repo, "worktree", "add", "--quiet", "-b", "run/x", run);
+    // The run checkout has packages of its own (what the runner's `npm ci` leaves), not a link to the main checkout's.
+    write(join(run, "node_modules", "only-in-run", "index.js"), "run");
+    const [path] = add(run, "U1");
+    assert.equal(readlinkSync(join(path, "node_modules")), realpathSync(join(run, "node_modules")));
+    assert.ok(existsSync(join(path, "node_modules", "only-in-run", "index.js")), "the run's own package shows");
+    assert.ok(!existsSync(join(path, "node_modules", "pkg")), "the main checkout's package does not");
+  });
+
   it("links .venv when the main checkout has one", () => {
     mkdirSync(join(repo, ".venv"));
     const [path] = add(repo, "U1");
