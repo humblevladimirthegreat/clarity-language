@@ -9,6 +9,7 @@ export const grammar = {
       anchor: "causation.md#if",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       underForce: { anchor: "causation.md#if" },
       textCites: [{ cites: [{ anchor: "dependents.md#hinges" }] }, { cites: [{ anchor: "stand-in-vowels.md#stand-in-back" }], except: ["binder"] }],
       // The members a pair exception tells apart: *if* (`thohem`, rows 5 to 7), *only if* (`thebem`, row 6), *iff*
