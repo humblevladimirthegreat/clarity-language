@@ -23,33 +23,8 @@ The run cost about 10.0M weighted tokens and 80.6 minutes: planning 8.1 minutes 
 
 ## Sketch
 
-1. **A `large` warning in `scripts/brief.ts`.** In `unitWarnings`, add `large` when a unit's **May edit** line names more than 15 files outside the editor notes, and name it in the header comment's list of warnings. In this plan it fires on F3 (22) and M4 (24) and on none of the other eight (11 at most). Confidence: medium. The planner had already seen that F3 was large, so the tag alone may not change a plan; with the rule below it would.
-   **Tier:** unattended
-
-2. **A rule for a unit that cannot be split by file.** In `docs/meta/procedures/planning.md`, beside the `split` rule: a unit whose items cannot each end green on their own (a rewrite of a module's core types, say) is planned as a sequence of units over phases, never as one unit with continuations. The first unit adds the new types beside the old ones, the next units convert the callers and share no file, so they run at once, and the last removes the old types. The same sentence says that a plan never tells a unit to commit. Confidence: medium (the P3 conductor's *Inefficient* line asks for the same).
+1. **A rule for a unit that cannot be split by file.** In `docs/meta/procedures/planning.md`, beside the `split` rule: a unit whose items cannot each end green on their own (a rewrite of a module's core types, say) is planned as a sequence of units over phases, never as one unit with continuations. The first unit adds the new types beside the old ones, the next units convert the callers and share no file, so they run at once, and the last removes the old types. The same sentence says that a plan never tells a unit to commit. Confidence: medium (the P3 conductor's *Inefficient* line asks for the same).
    **Tier:** needs-user: a rule on what a plan holds, in `planning.md`
 
-3. **Whole reads of a long code file.** A sentence in `.claude/agents/conductor.md`: when a unit's list holds a code file of over 1,000 lines, the notes say to list it with `npm run -s outline -- FILE` and read ranges, never the whole file. Confidence: low (one worker in 18; the rule is already in the worker's file).
+2. **Whole reads of a long code file.** A sentence in `.claude/agents/conductor.md`: when a unit's list holds a code file of over 1,000 lines, the notes say to list it with `npm run -s outline -- FILE` and read ranges, never the whole file. Confidence: low (one worker in 18; the rule is already in the worker's file).
    **Tier:** deferred: a later retro finds another worker that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges
-
-## Open questions
-
-1. **Should `split` fire less often?** It fired on 8 of 10 units here, each with more than two items over more than one file, and the planner acted on none. The options: leave it and add `large` (sketch 1); or raise its bound, so that it fires only where a plan should change. **Recommendation:** leave it and add `large`, since changing `split` changes a rule the user set in `planning.md`. Confidence: medium.
-2. **Where does `large` start?** 15 files separates this plan's units cleanly, on one run's numbers. A bound on the number of items, or on the lines of the files named, would track a worker's context more closely but costs more to compute. **Recommendation:** 15 files, moved when a later retro shows a miss. Confidence: low.
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit in the plan
-- OPT-011: not exercised, no Bash call of the 4 conductors ran to its timeout (the longest, the full verify, took 75 s), and each process exited within 1 s of its last entry
-- OPT-016: not exercised, no unit of the plan runs `engine-diff`
-- OPT-017: not exercised, no unit spent 5 calls correcting a line number or an anchor the plan gave
-- OPT-018: not exercised, the planner applied no change in the worktree
-- OPT-020: not exercised, no unit touched a judged page
-- OPT-021: helped, between starting its 8 research units (04:19:07) and their answers (04:20:09) the planner made 3 calls (`unit-cap`, a `git show`, a grep of the follow-ups, about 1k tokens), none on a file a unit's prompt named, then waited
-- OPT-022: helped, all 47 `npm test -- FILE` calls of the 15 workers that ran tests ran under `timeout` (90 to 290 s); no exit 124, so no hung run and no passing file cut off
-- OPT-023: not exercised, the planner's 2 rounds of `brief --phase` (4 phases each) printed a brief line for every unit, never *no units to brief*
-- OPT-024: not exercised, no worker edited a file under `data/`
-- OPT-025: not exercised, no `grammar rows` failure
-- OPT-026: not exercised, `npm run run-queue` ran the plan, with no runner session
-- OPT-027: not exercised, the 4 conductors exited 0
-- OPT-028: promote, 4 Edits refused with *has not been read yet* in 3 workers of P3, each on `scripts/lib/run-queue-life.ts` after a `cat` of it: F3 (call 28), its first continuation (calls 12 and 13) and its second (call 14)
