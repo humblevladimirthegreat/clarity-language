@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 22 grammar row cites (src/grammar/)
-- #stand-in-back: 6 construction homes, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 10 grammar row cites (src/grammar/)
+- #stand-in-back: 6 construction homes, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 1 canonical choice, 10 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-vowels.md
 -->
 
