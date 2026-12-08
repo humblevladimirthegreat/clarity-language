@@ -16,22 +16,28 @@ Inbound links: npm run page-refs -- word-reach.md
 
 # How far a word reaches {#word-reach}
 
-In English you often have to guess how far a word reaches: in *I doubt Azozon said the dog runs*, only context tells you whether you doubt the saying or the running. In Ageben a few rules settle it, and you've met them one page at a time. This page puts them side by side: how far each kind of word reaches, which of two words covers the other, what gets into a dependent, an island, or a quote, whose view each word gives, and what carries past a period.
+In English you often have to guess how far a word reaches: in *I doubt Azozon said the dog runs*, only context tells you whether you doubt the saying or the running. In Ageben a few rules settle it, and you've met them one page at a time. This page puts them side by side: how far each kind of word reaches, which of two words covers the other, how each word stands to the claim, what gets into a dependent, an island, or a quote, whose view each word gives, what carries past a period, and what two words of the same kind do together.
 
-### From one word to past the period {#reach-sizes}
-<!-- Agent summary: reach = the stretch of talk a word is about; five sizes, told by the word's spelling and place. One word: a tone mark written onto a word (`zazozon ?dodozel vayebel.` = unsure about just the dog). A phrase: the binder inside an island's braces (`zazozon { hogugem zodozel gerulol } vayebel.`: `hogugem` reaches only the red dog, not the seeing). A clause: a stance word, a channel, a feeling or sake word on `/th/`, an intention adverb; it stays in its clause when another clause is joined (`thevemem zazozon vowurol xam zalazun veruvol.` = only the walking is in doubt). Rest of the sentence: the act word, which reaches every clause of a join (`yel zazozon vowurol xam zalazun veruvol.` = both asked); an *every* phrase or a newly mentioned noun, from its place onward; a bound tag. A rest-of-sentence phrase also reaches into the sentence a stand-in in it points to (`zual gogozel vezuvel thahum blarl. zogozer guzemel.`: `zogozer` = each cat in turn). Past the period: a channel carried forward (`zalazun thebam vudurul. zalazun veruvol.` = the running is hearsay too), the topic, what `-rth` and a hook on `-r` point back to. -->
+### Reach: from one word to past the period {#reach-sizes}
+<!-- Agent summary: reach = the stretch of talk a word is about; seven values, smallest first, told by the word's spelling and place. **word**: the one word it is written on: a tone mark written onto a word (`zazozon ?dodozel vayebel.` = unsure about just the dog). **operand**: the word or run it attaches to, not the clause; takes no part in clause order: `uom` with its stance (`zazozon vowurol uom thagom thomam.` = only the plan is gone against; `thomam` still on the claim), a `/th/` join right after stance words (`zazozon vowurol thomam thul.` = denies the maybe), a `u` list join (its list), `/w/` on the next adjective, a restrictor's occasion list. **span**: what its braces or brackets hold: an island's binder (`zazozon { hogugem zodozel gerulol } vayebel.`: `hogugem` reaches only the red dog), a tone mark before a bracket. **clause**: its own clause, not a joined one: a stance word, a channel, a feeling or sake word on `/th/`, an intention adverb (`thevemem zazozon vowurol xam zalazun veruvol.` = only the walking is in doubt). **onward**: from its place to the period, into later join clauses and the sentence a stand-in there points to: an *every* phrase, a newly mentioned noun, a bound tag, a free-standing tone mark (`zual gogozel vezuvel thahum blarl. zogozer guzemel.`: `zogozer` = each cat in turn). **sentence**: every clause of the turn: the act word, a call (`yel zazozon vowurol xam zalazun veruvol.` = both asked). **talk**: past the period: a carried channel (`zalazun thebam vudurul. zalazun veruvol.` = the running is hearsay too), the topic, what `-rth` and a hook on `-r` point back to. Shared: a newer *onward* or *talk* word of the same kind ends the old one; the smaller reach wins for its word (`! zazozon ?vowurol.` = only the walking sounds unsure). -->
 
-When you read a sentence, the question to ask of each word is what it's about. The stretch of talk a word is about is its **reach**. Each kind of word has one of five reaches, and its spelling and its place tell you which. Once you know the reach, you know what a word adds to the sentence and what it leaves alone.
+When you read a sentence, the question to ask of each word is what it's about. The stretch of talk a word is about is its **reach**. Each kind of word has one of seven reaches, and its spelling and its place tell you which. Once you know the reach, you know what a word adds to the sentence and what it leaves alone.
 
-| Reach | Words with that reach | Example | Taught in |
-|-------|-----------------------|---------|-----------|
-| One word | A tone mark written onto a word | `zazozon ?dodozel vayebel.` *Azozon saw a dog, I think* (unsure about just the dog) | [Tone marks](tone-marks.md#showing-your-tone) |
-| A phrase | The binder inside an island's braces | `zazozon { hogugem zodozel gerulol } vayebel.` *Azozon saw what was possibly a red dog* | [Scope islands](scope-islands.md#scope-islands) |
-| A clause | A stance word, a channel, a feeling or sake word on `/th/`, an intention adverb | `thevemem zazozon vowurol xam zalazun veruvol.` *I doubt Azozon walks, and Alazun runs* (only the walking is in doubt) | [Which word covers which](/clause#which-covers-which), [clause joins](/joins#clause-joins) |
-| The rest of the sentence | The act word; an *every* phrase or a newly mentioned noun, from its place onward; a bound tag | `zual godozel dogozel vayebel.` *Every dog sees a cat* (each dog may see a different cat) | [Speech acts](/speech-moves#speech-act-statement-question-command), [everything](/joins#everything-ua), [bound tags](universals-domains.md#bound-tags) |
-| Past the period | A channel carried forward, the topic, what `-rth` and a hook on `-r` point back to | `zalazun thebam vudurul. zalazun veruvol.` *Alazun left, so they say. Alazun ran* (the running is hearsay too) | [Carrying a channel forward](evidentiality.md#carry-forward), [topic](topic.md#topic) |
+| Reach | What the word is about | Words with that reach | Example | Taught in |
+|-------|------------------------|-----------------------|---------|-----------|
+| **word** | The one word it's written on | A tone mark written onto a word | `zazozon ?dodozel vayebel.` *Azozon saw a dog, I think* (unsure about just the dog) | [Tone marks](tone-marks.md#showing-your-tone) |
+| **operand** | The word or run of words it attaches to, not the clause | `uom` with its stance, a `/th/` join right after stance words, a `u` list join, `/w/` on the next adjective, a restrictor's occasion list | `zazozon vowurol thomam thul.` *Azozon walks, and not just maybe.* | [Contrary to](contrary-to.md#contrary-to-stance), [how far a stance join reaches](verb-and-stance-joins.md#stance-join-reach) |
+| **span** | What its braces or brackets hold | The binder inside an island's braces, a tone mark before a bracket | `zazozon { hogugem zodozel gerulol } vayebel.` *Azozon saw what was possibly a red dog* | [Scope islands](scope-islands.md#scope-islands) |
+| **clause** | Its own clause | A stance word, a channel, a feeling or sake word on `/th/`, an intention adverb | `thevemem zazozon vowurol xam zalazun veruvol.` *I doubt Azozon walks, and Alazun runs* (only the walking is in doubt) | [Which word covers which](/clause#which-covers-which), [clause joins](/joins#clause-joins) |
+| **onward** | From its place to the period | An *every* phrase, a newly mentioned noun, a bound tag, a free-standing tone mark | `zual godozel dogozel vayebel.` *Every dog sees a cat* (each dog may see a different cat) | [Everything](/joins#everything-ua), [bound tags](universals-domains.md#bound-tags) |
+| **sentence** | Every clause of the turn | The act word, a call | `yel zazozon vowurol xam zalazun veruvol.` *Does Azozon walk, and does Alazun run?* (both are asked) | [Speech acts](/speech-moves#speech-act-statement-question-command), [call someone](/speech-moves#vocative) |
+| **talk** | Later sentences, past the period | A channel carried forward, the topic, what `-rth` and a hook on `-r` point back to | `zalazun thebam vudurul. zalazun veruvol.` *Alazun left, so they say. Alazun ran* (the running is hearsay too) | [Carrying a channel forward](evidentiality.md#carry-forward), [topic](topic.md#topic) |
 
-The rows go from the smallest reach to the largest. A tone mark reaches the one word it's written onto, so `?` on `dodozel` says you're unsure about just the dog. Braces mark off a phrase, and the binder, the word inside the braces that applies to the phrase, reaches what the braces hold:
+The rows go from the smallest reach to the largest. A tone mark reaches the one word it's written onto, so `?` on `dodozel` says you're unsure about just the dog.
+
+An operand word is about the word or the run of words it attaches to, and it leaves the clause around it alone. `uom` and the stance after it are one such run: in `zazozon vowurol uom thagom thomam.` *Azozon may be walking, contrary to my plan*, the plan is what the walking goes against, and `thomam` later in the clause still makes the claim a maybe. A `/th/` join right after stance words works on those stance words, so `thul` in `zazozon vowurol thomam thul.` denies the maybe. In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it. Because it's about one word or run, an operand word stays out of the order of the clause's words.
+
+Braces mark off a phrase, and the binder, the word inside the braces that applies to the phrase, reaches what the braces hold:
 
 > `zazozon { hogugem zodozel gerulol } vayebel.`
 >
@@ -55,7 +61,9 @@ A stance word, a channel, a feeling or sake word on `/th/`, and an intention adv
 >
 > "Does Azozon walk, and does Alazun run?" (both are asked)
 
-Three more kinds of word reach from their place to the end of the sentence: an *every* phrase, a noun you mention for the first time, and a bound tag, which is the tag right after a phrase such as *every cat* that names each cat in turn. A phrase with this reach also reaches into the sentence a stand-in in it points to. Here `blarl` points to the next sentence, so the *every* phrase still reaches it, and `zogozer` there is each cat in turn:
+The act word and a call have the reach of the whole turn: all its clauses, from the start.
+
+Three more kinds of word reach from their place to the end of the sentence: an *every* phrase, a noun you mention for the first time, and a bound tag, which is the tag right after a phrase such as *every cat* that names each cat in turn. A tone mark standing on its own, with a space after it, reaches onward too, up to the period or the next mark that stands on its own. A phrase with this reach also reaches into the sentence a stand-in in it points to. Here `blarl` points to the next sentence, so the *every* phrase still reaches it, and `zogozer` there is each cat in turn:
 
 > `zual gogozel vezuvel thahum blarl. zogozer guzemel.`
 >
@@ -65,10 +73,21 @@ Three more kinds of word reach from their place to the end of the sentence: an *
 
 The largest reach goes past the period. A channel on one of your statements carries to your later statements that have no channel of their own: in `zalazun thebam vudurul. zalazun veruvol.` the running is hearsay too, like the leaving. The topic, and what `-rth` and a hook on `-r` point back to, also stay available to later sentences.
 
-### Earlier covers later {#earlier-covers-later}
-<!-- Agent summary: two words that both reach the whole clause: the earlier covers the later = it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem zodozel vowurol.` = the doubt worries you; `thevemem thewemum zodozel vowurol.` = the walking would worry you). An *every* phrase and a first-mention noun take part: `zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat for all. One such word → its place changes nothing; an ordinary adverb (how, when, where) never takes part. Table = words with a rule of their own, checked before text order: the act word is first in its turn and covers the rest; of two act words the first is the act really done; a call changes nothing claimed; a remark (attitude, MIRATIVE, a sake word on the clause, `uom` with its stance) stays the speaker's, outside what is asked; a stance after `uom` = only what the event goes against; a channel is never under an attitude, surprise or cause; a holder's seam word covers its whole clause wherever it sits; a *because* or *if* hinge keeps its clause last; a `/th/` join right after stance words works only on them; FORMER covers a restrictor such as `hual` that comes before it. Neither word in the table → text order. -->
+Two rules connect the reaches. A newer onward or talk word of the same kind ends the old one early: a second tone mark standing on its own ends the first, and a new topic ends the old one. And when two words of one kind both reach a word, the smaller reach wins for that word: in `! zazozon ?vowurol.`, the `!` is about the sentence, but the walking sounds unsure.
 
-Two words that both reach the whole clause need an order, because one of them is about the other. The general rule is that the earlier word **covers** the later one: it's about the later word and the claim together. So swapping two such words changes what you say.
+### Order: earlier covers later {#earlier-covers-later}
+<!-- Agent summary: two words that both reach the whole clause need an order; four values. **text**: the earlier covers the later = it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem zodozel vowurol.` = the doubt worries you; `thevemem thewemum zodozel vowurol.` = the walking would worry you); an *every* phrase and a first-mention noun take part (`zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat for all); one such word → its place changes nothing; the act word is first in its turn, so it covers the rest (`yel zazozon vowurol.`); of two act words the first is the act really done (`yol yel vabuvul dubogal zawan.` = a request). **covers**: a holder's seam word covers its whole clause wherever it sits (`zalazun theyomazozon thugem vudurul.`). **free**: a call changes nothing claimed, before or after a stance word (`yalazun.`). **none**: an ordinary adverb (how, when, where), a name, an *operand* word. A *because* or *if* hinge orders at the place of the clause it links: after it → last (`zazozon vowurol thohem blerulal.`), `blarth` → first. Fixed pairs, one rule: when only one order makes sense, place doesn't matter: a channel covers a hinge (`theyom thahum blarl`); a restrictor covers an *if* hinge (`zazozon hual vowurol thohem blerulal.` = on each occasion, if it rains, Azozon walks); FORMER covers a restrictor such as `hual` before it (`zazozon hual vozuyel helam.`). -->
+
+Two words that both reach the whole clause need an order, because one of them is about the other. Which of four rules a word follows here is its **order**:
+
+| Order | Its rule | Words |
+|-------|----------|-------|
+| **text** | The earlier word covers the later one | Most words that reach the clause: the act word, stance words, channels, attitudes, an *every* phrase, a noun you mention for the first time |
+| **covers** | Covers its whole clause, wherever it sits | The seam word of a holder |
+| **free** | Its place changes nothing claimed | A call |
+| **none** | Takes no part in the order | An ordinary adverb of how, when, or where; a name; an operand word |
+
+Under text order, the earlier word **covers** the later one: it's about the later word and the claim together. So swapping two such words changes what you say.
 
 Put `thewemum` first, and what worries you is your own doubt. Put `thevemem` first, and the doubt covers the worry: the worry is about the walking, if it happens.
 
@@ -100,22 +119,35 @@ An *every* phrase and a noun you mention for the first time take part in the sam
 
 With only one such word in the clause, its place changes nothing. An ordinary adverb of how, when, or where never takes part.
 
-The words in the next table keep a rule of their own in place of text order. Ten rows are easier to learn in groups. Three rows are about place: the act word comes first in its turn, the first of two act words is the act you really do, and a *because* or *if* hinge keeps its clause last. Two rows are words outside the claim, a call and a remark, and two are words that count for their whole clause wherever they sit, a channel and a holder's seam word. The last three rows are each about a pair of words: `uom` and the stance after it, a `/th/` join and the stance words right before it, FORMER and a restrictor that comes before it.
+The act word follows text order too. It comes first in its turn, so it covers the rest, as `yel` does in `yel zazozon vowurol.` *Does Azozon walk?* ([speech acts](/speech-moves#speech-act-statement-question-command)).
 
-| Word | Its rule | Example | Taught in |
-|------|----------|---------|-----------|
-| The act word | First in its turn, so it covers the rest | `yel zazozon vowurol.` *Does Azozon walk?* | [Speech acts](/speech-moves#speech-act-statement-question-command) |
-| Two act words | The first is the act you really do and covers the second | `yol yel vabuvul dubogal zawan.` *Could you punch the box?* (a request) | [Stacking two act words](more-turn-words.md#stacked-acts) |
-| A call | Changes nothing claimed, so it may sit before or after a stance word | `yalazun.` *Alazun!* | [Call someone](/speech-moves#vocative) |
-| A remark: your attitude, MIRATIVE, a sake word on the clause, `uom` with its stance | Stays yours and outside what is asked, though the act word comes first | `yel zazozon vowurol thobatham.` *Is Azozon walking? That would be good for my health.* | [Attitudes](feelings.md#speaker-attitude), [it turns out](mirative.md#mirative), [whose stake](for-a-sake.md#whose-stake), [contrary to](contrary-to.md#contrary-to-stance) |
-| A stance after `uom` | Only that stance is what the event goes against; a stance anywhere else in the clause still applies to the claim | `zazozon vowurol uom thagom thomam.` *Azozon may be walking, contrary to my plan.* | [Contrary to](contrary-to.md#contrary-to-stance) |
-| A channel | Never under your attitude, your surprise, or a cause, wherever it sits: it backs the whole claim | `theyom thahum blarl` *inferred, and it was caused* | [Evidence clause](evidentiality.md#evidence-clause) |
-| The seam word of a holder | Covers its whole clause, wherever it sits | `zalazun theyomazozon thugem vudurul.` *I gather Azozon is watching Alazun leave.* | [What belongs to the holder](holder.md#what-the-holder-covers) |
-| A *because* or *if* hinge | Keeps its clause last, so the words before it cover it | `zazozon vowurol thohem blerulal.` *Azozon walks if it rains.* | [If](/causation#if) |
-| A `/th/` join right after stance words | Works only on those stance words | `zazozon vowurol thomam thul.` *Azozon walks, and not just maybe.* | [How far a stance join reaches](verb-and-stance-joins.md#stance-join-reach) |
-| FORMER with a restrictor such as `hual` | Covers the restrictor though it comes after it | `zazozon hual vozuyel helam.` *Azozon always used to sing.* (no claim about now) | [A pattern that used to hold](residue-and-former.md#former-climate) |
+Of two different act words, the first is the act you really do and covers the second: `yol yel vabuvul dubogal zawan.` is a request, *Could you punch the box?* ([stacking two act words](more-turn-words.md#stacked-acts)). The same act word said twice is a different case, in Doubling below.
 
-When you meet two words that both reach the whole clause, check this table first. Text order decides only when neither word is in it.
+The seam word of a holder covers its whole clause, wherever it sits: in `zalazun theyomazozon thugem vudurul.` *I gather Azozon is watching Alazun leave*, it comes after `zalazun` and still covers it ([what belongs to the holder](holder.md#what-the-holder-covers)). A call changes nothing claimed, so it may sit before or after a stance word, as in `yalazun.` *Alazun!* ([call someone](/speech-moves#vocative)).
+
+A *because* or *if* hinge takes its place in the order from the clause it links. In `zazozon vowurol thohem blerulal.` *Azozon walks if it rains*, that clause comes after the hinge, so the hinge counts as last, and the words before it cover it ([if](/causation#if)). When the hinge links an earlier sentence through `blarth`, it counts as first instead ([pointing back](stand-in-vowels.md#stand-in-back)).
+
+A few pairs keep one order wherever they sit, under one rule: **when only one order makes sense, place doesn't matter**.
+
+- A channel covers a *because* or *if* hinge, since it backs the whole claim, the cause included: `theyom thahum blarl` *inferred, and it was caused* ([evidence clause](evidentiality.md#evidence-clause)).
+- A restrictor covers an *if* hinge, since the condition holds on each occasion. `zazozon hual vowurol thohem blerulal.` *Azozon always walks if it rains* says that each time it rains, Azozon walks.
+- FORMER covers a restrictor such as `hual`, though it comes after it: `zazozon hual vozuyel helam.` *Azozon always used to sing* (no claim about now, [a pattern that used to hold](residue-and-former.md#former-climate)).
+
+### Layer: how a word stands to the claim {#layer}
+<!-- Agent summary: layer = how a word stands to the claim; four values. **act**: makes the turn's act and covers the body words that are not remarks: the act word, a greeting. **remark**: your comment on the claim, yours and outside what is asked, though the act word comes first: an attitude, MIRATIVE, a sake word on the clause, `uom` with its stance (`yel zazozon vowurol thobatham.` asks only about the walking). **ground**: backs or frames the whole claim: a channel, a holder and its seam word, NOTIONAL; it starts a frame your later statements carry; it is not under a remark wherever it sits (the two commute); in a question it is turned to the listener (`yel zazozon thugem vowurol.` = can you see Azozon walking?). **claim**: part of what is claimed and asked: MAY, a hinge, an intention, a restrictor, the event. -->
+
+Some words make the claim, and others stand around it: they make the act, comment on the claim, or back it. How a word stands to the claim is its **layer**, and it tells you what a question asks, what stays yours, and what carries to your next statements.
+
+| Layer | What it does | Words |
+|-------|--------------|-------|
+| **act** | Makes the turn's act, and covers the words of the body that aren't remarks | The act word, a greeting |
+| **remark** | Your comment on the claim: it stays yours and outside what is asked, though the act word comes first | Your attitude, MIRATIVE, a sake word on the clause, `uom` with its stance |
+| **ground** | Backs or frames the whole claim: it starts a frame that carries to your later statements, and in a question it's turned to the listener | A channel, a holder and its seam word, NOTIONAL |
+| **claim** | Part of what is claimed, and what a question asks | MAY, a hinge, an intention, a restrictor, and the event itself |
+
+A remark is your comment, so a question leaves it out. In `yel zazozon vowurol thobatham.` *Is Azozon walking? That would be good for my health*, the listener answers about the walking, and the health remark stays yours ([attitudes](feelings.md#speaker-attitude), [it turns out](mirative.md#mirative), [whose stake](for-a-sake.md#whose-stake), [contrary to](contrary-to.md#contrary-to-stance)).
+
+A channel backs the whole claim instead of being part of it. So it's not under your attitude or your surprise, wherever it sits: the two commute. It starts a frame your later statements carry, as in [Reach](#reach-sizes) above. In a question it's turned to the listener: `yel zazozon thugem vowurol.` asks whether you can see Azozon walking.
 
 ### What gets into a box {#boxes}
 <!-- Agent summary: box = a stretch that keeps words apart from the sentence around it; each kind sets which outside words reach in and whether inside words reach out. Clause in a join (`… xam …`): in = the act word, an *every* phrase or bound tag from earlier in the sentence, a channel carried from an earlier sentence; out = a stance word, a channel or a holder in another clause. Dependent (after `darl`, `blarl` and the other stand-ins): in = the holder of the clause around it, an *every* phrase or bound tag, a carried channel; out = the speaker's act word and main-sentence stance words (`thevemem zazozon vezuyol balazun darl zodozel veruvol.` = the telling is doubted, nothing is said about the dog); a channel is different: it backs everything the sentence claims, so it reaches the clause after a hinge's `blarl`; a stance word inside the dependent belongs to the inner sentence, so under a saying verb it is part of what was said (`zazozon vezuyol balazun darl zodozel thevemem veruvol.` = Azozon tells Alazun he doubts the dog runs); the speaker's own doubt of the inner claim goes in a sentence of its own. Island (`{ … }`): everything that reaches the clause gets in; its binder reaches only the island. Quote (`d[…]`): closed both ways, keeps its own act word, tone mark and frame (`thevemem zazozon d[zalazun vowurol] vezuyol.` = the saying is doubted, not the walking). Aside (`th(…)`): in = only a pronoun or other pointer back; nothing reaches out; it takes its own act word, a question in it is wondered aloud, a reply answers the outer sentence (`zazozon vowurol th(yel zalazun vezuvel).`). A carried channel covers everything the later statement claims: every clause of a join, the dependents and islands inside it, never a quote. -->
@@ -130,7 +162,7 @@ Some stretches of a sentence keep words apart from the sentence around them: a c
 | A quote | `d[…]` | Nothing | Everything in your sentence: the quote keeps its own act word, tone mark, and frame |
 | An aside | `th(…)` | Only a pronoun or other pointer back to earlier words | Everything else, and nothing in the aside reaches out |
 
-You saw the first row in [From one word to past the period](#reach-sizes): in a join, `yel` reaches both clauses, and `thevemem` stays in the clause it's in.
+You saw this in [Reach: from one word to past the period](#reach-sizes): in a join, `yel` reaches both clauses, and `thevemem` stays in the clause it's in.
 
 A dependent only fills a role in the main sentence. So your act word and your stance words in the main sentence are about the main claim, and they say nothing about the inner sentence ([dependent clauses](/dependents#dependent-clauses)):
 
@@ -287,6 +319,29 @@ A goodbye ends the conversation, so every row of the table ends there for the se
 > "Alazun here, I have time." "Is Azozon walking?" "Yes. I'm off now."
 
 A quote also begins with nothing carried in: inside it, `-rth` and a hook on `-r` point back only within the quoted words, and your frame does not carry in.
+
+### Doubling: the same kind twice {#doubling}
+<!-- Agent summary: doubling = what two words of the same kind in one clause do together; three values. **intensify**: the same word twice is stronger, and the two commute: an act word (`yul yul vozuyul.` = don't sneak, I mean it; still forbids), a tone mark (`zazozon ??dodozel vayebel.` = very unsure about the dog). **nest**: the earlier covers the later, as in text order: stance words, intentions, binders (`thevemem thomam zazozon vowurol.` = the doubt covers the maybe). **free**: the two commute: calls, and remarks with each other. Two different act words are not doubling: text order, the first is the act really done. -->
+
+When two words of the same kind meet in one clause, what the pair says depends on the kind. That is its **doubling**, and it has one of three values:
+
+| Doubling | What two of them do | Words |
+|----------|---------------------|-------|
+| **intensify** | The same word twice is stronger, and the two commute | An act word, a tone mark |
+| **nest** | The earlier covers the later, as in text order | Stance words, intentions, binders |
+| **free** | The two commute | Calls, and your remarks with each other |
+
+The same act word said twice is one act, said more insistently: `yul yul vozuyul.` *Don't sneak, I mean it* still forbids ([doubling an act word](more-turn-words.md#doubled-act)). A doubled tone mark is a stronger tone, so `??` in `zazozon ??dodozel vayebel.` is very unsure about the dog ([tone marks](tone-marks.md#showing-your-tone)). Two different act words aren't a doubling: they follow text order, and the first is the act you really do.
+
+Two stance words nest, so the earlier one covers the later:
+
+> `thevemem thomam zazozon vowurol.`
+>
+> th-doubt | th-MAY | z-Azozon | v-walk
+>
+> "I doubt that Azozon may be walking." (the doubt covers the maybe)
+
+Two of your remarks, such as an attitude and a sake word on the clause, are both your comment on the same claim, so either order says the same.
 
 ### Practice {#intermediate-practice}
 
