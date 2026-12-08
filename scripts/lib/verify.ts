@@ -118,7 +118,69 @@ function lintKeys(label: string, lines: readonly string[]): ErrorKey[] {
 /** The key of a `path` line: the file and line number are dropped, so the key survives edits above it. */
 function pathKey(label: string, text: string): ErrorKey {
   const path = PATH_LINE.exec(text)!;
-  return `${label} | ${path[1]} | ${stripLineNumbers(text.slice(path[0].length).trim())}`;
+  let rest = text.slice(path[0].length).trim();
+  if (label === "tsc" || label.startsWith("tsc ")) rest = sortQuotedUnions(rest);
+  return `${label} | ${path[1]} | ${stripLineNumbers(rest)}`;
+}
+
+/**
+ * A tsc message with the top-level members of each single-quoted type sorted, so a union that
+ * tsc prints in another order (`'"b" | "d"'`, then `'"d" | "b"'`) keys the same. A union nested
+ * in brackets or a generic keeps its order.
+ */
+function sortQuotedUnions(message: string): string {
+  let out = "";
+  let i = 0;
+  while (i < message.length) {
+    if (message[i] !== "'") {
+      out += message[i++];
+      continue;
+    }
+    const end = quotedTypeEnd(message, i + 1);
+    if (end < 0) return out + message.slice(i);
+    out += `'${sortTopLevelUnion(message.slice(i + 1, end))}'`;
+    i = end + 1;
+  }
+  return out;
+}
+
+/** The index of the `'` that closes a quoted type starting at `from`, skipping string literals in it; -1 when none. */
+function quotedTypeEnd(text: string, from: number): number {
+  let quote = "";
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i]!;
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "`") quote = ch;
+    else if (ch === "'") return i;
+  }
+  return -1;
+}
+
+/** The type's members split on top-level ` | `, sorted and joined again. */
+function sortTopLevelUnion(type: string): string {
+  const members: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < type.length; i++) {
+    const ch = type[i]!;
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "`") quote = ch;
+    else if ("(<{[".includes(ch)) depth++;
+    else if (")}]".includes(ch) || (ch === ">" && type[i - 1] !== "=")) depth = Math.max(0, depth - 1);
+    else if (depth === 0 && type.startsWith(" | ", i)) {
+      members.push(type.slice(start, i));
+      start = i + 3;
+      i += 2;
+    }
+  }
+  if (members.length === 0) return type;
+  members.push(type.slice(start));
+  return members.sort().join(" | ");
 }
 
 /**
