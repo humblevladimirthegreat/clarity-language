@@ -16,7 +16,9 @@ import {
   opportunityLines,
   parseLedger,
   setOpportunityStatus,
+  triageLines,
 } from "./optimization-ledger.ts";
+import type { ProbeEvidence } from "./lib/ledger-probe.ts";
 
 const KNOWN = new Set(["abc1234", "def5678", "1234abc"]);
 const known = (sha: string) => KNOWN.has(sha);
@@ -382,6 +384,73 @@ describe("gitHasCommit", () => {
   });
 });
 
+describe("triageLines", () => {
+  const EVIDENCE: ProbeEvidence = {
+    agentTypes: ["conductor", "worker"],
+    hooks: [],
+    bash: Array.from({ length: 7 }, (_, i) => ({ command: `npm run engine-diff -- --diff ${i}`, agentType: "worker" })),
+    reads: [],
+    edits: [{ path: "scripts/outline.ts", agentType: "worker" }],
+    reportLines: [],
+  };
+  const TRIAGE = page(
+    [],
+    [
+      entry("OPT-001 Trim outlines", "trial", { Probe: "`worker: edit scripts/*.ts`" }),
+      entry("OPT-002 Cache the sweep", "kept", { Probe: "`agent worker`" }),
+      entry("OPT-003 Batch probes", "deferred: until a plan runs more than 20 probes", { Probe: "`bash /reading\\.mjs probe/`" }),
+      entry("OPT-005 Skip round-trip", "regressed"),
+      entry("OPT-007 Scope engine-diff", "dormant (was trial)", { Probe: "`bash /engine-diff/`", Watch: "engine-diff runs per unit", Harm: "a unit misses a diff" }),
+      entry("OPT-008 Fewer style passes", "dormant (was deferred: a later retro finds another)", { Probe: "`agent style-editor`" }),
+    ],
+  );
+  const lines = triageLines(parseLedger(TRIAGE), EVIDENCE);
+  const section = (id: string) => {
+    const from = lines.findIndex((l) => l.startsWith(`### ${id} `));
+    if (from < 0) return null;
+    const to = lines.indexOf("", from + 2);
+    return lines.slice(from, to);
+  };
+
+  it("lists a matched entry with its Watch, Harm and the evidence", () => {
+    assert.equal(lines[0], "## Ledger triage");
+    assert.deepEqual(section("OPT-001"), [
+      "### OPT-001 Trim outlines",
+      "",
+      "- **Status:** trial",
+      "- **Watch:** outline calls per worker in the token report",
+      "- **Harm:** workers miss a section",
+      "- **Probe:** `worker: edit scripts/*.ts`",
+      "- **Matched:**",
+      "  - edit (worker): scripts/outline.ts",
+    ]);
+  });
+
+  it("gives an entry its probe rules out the ready not exercised line, and lists nothing else for it", () => {
+    assert.ok(lines.includes("OPT-003: not exercised, probe matched nothing"));
+    assert.ok(lines.includes("OPT-008: not exercised, probe matched nothing"));
+    assert.equal(section("OPT-003"), null);
+    assert.ok(lines.indexOf("OPT-003: not exercised, probe matched nothing") > lines.indexOf("Ruled out by their probes:"));
+  });
+
+  it("lists an entry with no probe as no probe", () => {
+    assert.deepEqual(section("OPT-005")?.slice(2), ["- **Status:** regressed", "- **Watch:** outline calls per worker in the token report", "- **Harm:** workers miss a section", "- **Probe:** no probe"]);
+  });
+
+  it("lists a dormant entry whose probe matches, its evidence capped at 5 lines", () => {
+    const dormant = section("OPT-007")!;
+    assert.deepEqual(dormant.slice(2, 5), ["- **Status:** dormant (was trial)", "- **Watch:** engine-diff runs per unit", "- **Harm:** a unit misses a diff"]);
+    assert.equal(dormant.filter((l) => l.startsWith("  - bash (worker): ")).length, 5);
+    assert.equal(dormant.at(-1), "  - … 2 more left out");
+  });
+
+  it("runs no probe of a kept entry, and never judges an entry", () => {
+    assert.equal(section("OPT-002"), null);
+    assert.ok(!lines.some((l) => l.startsWith("OPT-002")));
+    assert.ok(!lines.some((l) => /\b(helped|no effect|promote)\b|harm:/i.test(l.replace(/\*\*Harm:\*\*/, ""))), lines.join("\n"));
+  });
+});
+
 describe("main", () => {
   const run = (argv: string[], file?: string) => {
     const out: string[] = [];
@@ -413,5 +482,29 @@ describe("main", () => {
   it("rejects no flag or an unknown flag", () => {
     assert.equal(run([]).code, 2);
     assert.equal(run(["--all"]).code, 2);
+  });
+
+  it("is the --triage flag, which takes one story id", () => {
+    const dir = mkdtempSync(join(tmpdir(), "optimization-ledger-"));
+    try {
+      const file = join(dir, "ledger.md");
+      writeFileSync(file, page([], [entry("OPT-001 Trim outlines", "trial", { Probe: "`agent planner`" })]));
+      const asked: string[] = [];
+      const none: ProbeEvidence = { agentTypes: ["worker"], hooks: [], bash: [], reads: [], edits: [], reportLines: [] };
+      const out: string[] = [];
+      const code = main(["--triage", "alpha"], { file, print: (line) => out.push(line), storyEvidence: (id) => (asked.push(id), none) });
+      assert.equal(code, 0);
+      assert.deepEqual(asked, ["alpha"]);
+      assert.equal(out[0], "## Ledger triage");
+      assert.equal(out.at(-1), "OPT-001: not exercised, probe matched nothing");
+      assert.equal(run(["--triage"], file).code, 2);
+      assert.equal(run(["--triage", "a", "b"], file).code, 2);
+      const failed: string[] = [];
+      const missing = main(["--triage", "nope"], { file, print: (line) => failed.push(line), storyEvidence: () => { throw new Error("token-report: no story nope"); } });
+      assert.equal(missing, 1);
+      assert.deepEqual(failed, ["token-report: no story nope"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -10,8 +10,20 @@
  *   `edit <glob>`           an Edit or Write of a matching repo-relative path
  *   `report /<regex>/[i]`   a phase report line matches
  *
- * Any clause but `agent` may be limited to one agent type, as `worker: bash /engine-diff/`.
+ * Any clause but `agent` may be limited to one agent type, as `worker: bash /engine-diff/`; a
+ * limited clause matches only evidence of that agent type. Phase reports are the conductor's, so
+ * a limited `report` clause matches only as `conductor: report /…/`.
+ *
+ * `storyEvidence` gathers a story's evidence (`optimization-ledger -- --triage`), and `matchProbe`
+ * runs a probe over it.
  */
+import fs from "node:fs";
+import path from "node:path";
+
+import { tmpRel } from "../../src/tmp-paths.ts";
+import { clipTo } from "./build-output.ts";
+import { hookFires, type Analysis } from "./token-report-parse.ts";
+import type { StoryRun } from "./token-report-story.ts";
 
 /** The clause kinds, in the order the grammar lists them. */
 export const PROBE_KINDS = ["agent", "hook", "bash", "read", "edit", "report"] as const;
@@ -101,4 +113,119 @@ export function parseProbe(text: string): Probe | string {
     rest = rest.slice(joiner[0].length);
   }
   return { text: source, clauses };
+}
+
+// ── Matching ──
+
+/** The width an evidence line is clipped to. */
+const EVIDENCE_WIDTH = 200;
+
+/** Whether a clause's agent limit lets evidence of `agentType` through. */
+const allows = (clause: ProbeClause, agentType: string | null) => clause.agentType === null || clause.agentType === agentType;
+
+/** The evidence lines one clause matches, in evidence order. */
+function clauseLines(clause: ProbeClause, evidence: ProbeEvidence): string[] {
+  const by = (agentType: string | null) => (agentType ? ` (${agentType})` : "");
+  switch (clause.kind) {
+    case "agent":
+      return evidence.agentTypes.includes(clause.type) ? [`agent ${clause.type}`] : [];
+    case "hook":
+      return evidence.hooks.filter((h) => h.hook === clause.name && allows(clause, h.agentType)).map((h) => `hook ${h.hook}${by(h.agentType)}`);
+    case "bash":
+      return evidence.bash.filter((b) => allows(clause, b.agentType) && clause.regex.test(b.command)).map((b) => `bash${by(b.agentType)}: ${b.command}`);
+    case "read":
+    case "edit": {
+      const rows = clause.kind === "read" ? evidence.reads : evidence.edits;
+      return rows.filter((r) => allows(clause, r.agentType) && path.matchesGlob(r.path, clause.glob)).map((r) => `${clause.kind}${by(r.agentType)}: ${r.path}`);
+    }
+    case "report":
+      return allows(clause, "conductor") ? evidence.reportLines.filter((l) => clause.regex.test(l)).map((l) => `report: ${l.trim()}`) : [];
+  }
+}
+
+/**
+ * The evidence lines a probe matched, each once (with `(×N)` when it matched more than once),
+ * clipped; empty when no clause matched.
+ */
+export function matchProbe(probe: Probe, evidence: ProbeEvidence): string[] {
+  const counts = new Map<string, number>();
+  for (const clause of probe.clauses) {
+    for (const line of clauseLines(clause, evidence)) counts.set(line, (counts.get(line) ?? 0) + 1);
+  }
+  return [...counts].map(([line, n]) => clipTo(line.replace(/\s+/g, " "), EVIDENCE_WIDTH) + (n > 1 ? ` (×${n})` : ""));
+}
+
+// ── A story's evidence ──
+
+/** A Bash command's words and operators, quotes removed; a redirect is one token. */
+const SHELL_TOKEN = /\d*>>?&?\d*|\d*<<?-?|&&|\|\||[|;&]|'[^']*'|"(?:[^"\\]|\\.)*"|[^\s'"|;&<>]+/g;
+const OPERATOR = /^(?:&&|\|\||[|;&])$/;
+const REDIRECT = /^\d*(?:>>?&?\d*|<<?-?)$/;
+const unquote = (token: string) => (/^(['"]).*\1$/s.test(token) ? token.slice(1, -1) : token);
+
+/** The paths a Bash command reads with `cat` or `sed -n`, as written. */
+export function bashReadPaths(command: string): string[] {
+  const segments: string[][] = [[]];
+  for (const token of command.match(SHELL_TOKEN) ?? []) {
+    if (OPERATOR.test(token)) segments.push([]);
+    else segments.at(-1)!.push(token);
+  }
+  const paths: string[] = [];
+  for (const segment of segments) {
+    const words: string[] = [];
+    for (let i = 0; i < segment.length; i++) {
+      if (REDIRECT.test(segment[i]!)) {
+        if (!/&\d+$/.test(segment[i]!)) i++;
+        continue;
+      }
+      words.push(unquote(segment[i]!));
+    }
+    const [head, ...args] = words;
+    const operands = args.filter((a) => !a.startsWith("-"));
+    if (head === "cat") paths.push(...operands);
+    else if (head === "sed" && args.includes("-n") && !args.some((a) => /^-\w*i/.test(a))) paths.push(...(args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1)));
+  }
+  return paths.filter(Boolean);
+}
+
+/** A path as the probes see it: relative to the checkout it was in (the main one, or a run or unit worktree under it). */
+export function repoPath(file: string, mainRoot: string): string {
+  if (!path.isAbsolute(file)) return file.replace(/^(?:\.\/)+/, "");
+  const rel = path.relative(mainRoot, file);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) return file;
+  return rel.replace(/^(?:\.claude|tmp)\/worktrees\/[^/]+\//, "");
+}
+
+/**
+ * Story `run`'s evidence for `matchProbe`: the agent types of its sessions (a main session's is
+ * its role) and subagents, the hook fires of its sessions from the main checkout's
+ * `tmp/state/hook-fires.jsonl`, each Bash command, each Read, `cat` or `sed -n` path, each Edit or
+ * Write path, and each non-blank line of its phase reports.
+ */
+export function storyEvidence(run: StoryRun, analyses: Analysis[], mainRoot: string): ProbeEvidence {
+  const roleOf = new Map(run.sessions.map((s) => [s.id, s.role]));
+  const evidence: ProbeEvidence = { agentTypes: [], hooks: [], bash: [], reads: [], edits: [], reportLines: [] };
+  for (const a of analyses) {
+    const agentType = a.sub ? a.type || "unknown" : (roleOf.get(a.session) ?? "unknown");
+    if (!evidence.agentTypes.includes(agentType)) evidence.agentTypes.push(agentType);
+    for (const call of a.toolCalls) {
+      const file = typeof call.input.file_path === "string" ? call.input.file_path : "";
+      if (call.name === "Bash" && typeof call.input.command === "string") {
+        evidence.bash.push({ command: call.input.command, agentType });
+        for (const p of bashReadPaths(call.input.command)) evidence.reads.push({ path: repoPath(p, mainRoot), agentType });
+      } else if (call.name === "Read" && file) evidence.reads.push({ path: repoPath(file, mainRoot), agentType });
+      else if ((call.name === "Edit" || call.name === "Write" || call.name === "NotebookEdit") && file) evidence.edits.push({ path: repoPath(file, mainRoot), agentType });
+    }
+  }
+  const sessions = run.sessions.map((s) => s.id);
+  if (sessions.length) {
+    for (const f of hookFires(path.join(mainRoot, tmpRel("state", "hook-fires.jsonl")), sessions)) {
+      evidence.hooks.push({ hook: f.hook, agentType: f.agentType || (f.agent ? null : (roleOf.get(f.session) ?? null)) });
+    }
+  }
+  for (const report of run.reports) {
+    if (!fs.existsSync(report)) continue;
+    evidence.reportLines.push(...fs.readFileSync(report, "utf8").split("\n").filter((l) => l.trim()));
+  }
+  return evidence;
 }

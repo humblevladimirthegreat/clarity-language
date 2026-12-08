@@ -10,6 +10,9 @@
  *   npm run -s optimization-ledger -- --dormant        sets `dormant` each trial or deferred entry with a probe and 10
  *                                                       trailing `not exercised` runs, and brings a dormant one whose last
  *                                                       run says otherwise back to its earlier status
+ *   npm run -s optimization-ledger -- --triage <id>    runs each trial, deferred, regressed or dormant entry's probe over
+ *                                                       story <id>'s run: the entries to judge, then a ready
+ *                                                       `not exercised` line per entry its probe ruled out
  *
  * `--check` prints one line per problem and exits 1 when there is any. The page has an
  * `## Opportunities` and an `## Entries` section; each item is an H3 with one `- **Field:** value`
@@ -23,7 +26,8 @@ import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { clip } from "./lib/build-output.ts";
-import { parseProbe, type Probe } from "./lib/ledger-probe.ts";
+import { matchProbe, parseProbe, storyEvidence, type Probe, type ProbeEvidence } from "./lib/ledger-probe.ts";
+import { mainCheckoutRoot, resolveStory, storyAnalyses } from "./lib/token-report-story.ts";
 
 /** The ledger page, absolute. */
 export const LEDGER_PATH = join(REPO_ROOT, "docs", "meta", "optimization-ledger.md");
@@ -524,12 +528,61 @@ export function setDormantStatuses(page: string = LEDGER_PATH): DormantChange[] 
   return changes;
 }
 
-const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --dormant | --set <key> <status>";
+/** The statuses whose entries `--triage` runs. */
+const TRIAGED = ["trial", "deferred", "regressed", "dormant"];
+/** The matched evidence lines `--triage` prints per entry. */
+const TRIAGE_EVIDENCE = 5;
+
+/**
+ * The `--triage` section: each trial, deferred, regressed or dormant entry the retro must judge
+ * (its probe matched the story's evidence, or it has no probe) with its **Watch:** and **Harm:**
+ * in full and the evidence matched (5 lines at most) or `no probe`, then a ready watch line per
+ * entry its probe ruled out. A probe only rules an entry out; it judges nothing else.
+ */
+export function triageLines(ledger: Ledger, evidence: ProbeEvidence): string[] {
+  const judge: string[] = [];
+  const ruledOut: string[] = [];
+  for (const e of ledger.entries) {
+    if (!e.status || !TRIAGED.includes(e.status.kind)) continue;
+    const matched = e.probe ? matchProbe(e.probe, evidence) : [];
+    if (e.probe && !matched.length) {
+      ruledOut.push(`${e.id}: not exercised, probe matched nothing`);
+      continue;
+    }
+    const shown = matched.slice(0, TRIAGE_EVIDENCE).map((line) => `  - ${line}`);
+    if (matched.length > TRIAGE_EVIDENCE) shown.push(`  - … ${matched.length - TRIAGE_EVIDENCE} more left out`);
+    const probe = e.probe
+      ? [`- **Probe:** ${e.probeText}`, "- **Matched:**", ...shown]
+      : [`- **Probe:** no probe${e.probeProblem ? ` (malformed: ${e.probeProblem})` : ""}`];
+    judge.push(`### ${e.id} ${e.title}`, "", `- **Status:** ${entryStatusLabel(e.status)}`, `- **Watch:** ${e.watch}`, `- **Harm:** ${e.harm}`, ...probe, "");
+  }
+  return [
+    "## Ledger triage",
+    "",
+    "Entries to judge (a probe matched, or no probe):",
+    "",
+    ...(judge.length ? judge : ["none", ""]),
+    "Ruled out by their probes:",
+    "",
+    ...(ruledOut.length ? ruledOut : ["none"]),
+  ];
+}
+
+const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --dormant | --set <key> <status> | --triage <story id>";
 
 export interface MainOptions {
   file?: string | undefined;
   print?: (line: string) => void;
   commitExists?: (sha: string) => boolean;
+  /** Story `id`'s evidence for `--triage`; by default read from the main checkout's files. */
+  storyEvidence?: (id: string) => ProbeEvidence;
+}
+
+/** Story `id`'s evidence, read through `resolveStory` and its transcripts from the main checkout (a run worktree finds it). */
+function readStoryEvidence(id: string): ProbeEvidence {
+  const mainRoot = mainCheckoutRoot();
+  const run = resolveStory(mainRoot, id);
+  return storyEvidence(run, storyAnalyses(run), mainRoot);
 }
 
 /**
@@ -552,6 +605,26 @@ export function main(argv: string[], options: MainOptions = {}): number {
       return 1;
     }
     print(`${key}: ${rest.join(" ")}`);
+    return 0;
+  }
+  if (argv[0] === "--triage") {
+    const [, id, ...rest] = argv;
+    if (!id || rest.length) {
+      print(USAGE);
+      return 2;
+    }
+    const label = relative(REPO_ROOT, file) || file;
+    if (!existsSync(file)) {
+      print(`${label}: missing`);
+      return 1;
+    }
+    try {
+      const evidence = (options.storyEvidence ?? readStoryEvidence)(id);
+      triageLines(parseLedger(readFileSync(file, "utf8")), evidence).forEach((line) => print(line));
+    } catch (error) {
+      print((error as Error).message);
+      return 1;
+    }
     return 0;
   }
   const flags = new Set(argv);

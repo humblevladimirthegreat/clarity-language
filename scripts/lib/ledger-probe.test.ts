@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseProbe, type Probe } from "./ledger-probe.ts";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { bashReadPaths, matchProbe, parseProbe, repoPath, storyEvidence, type Probe, type ProbeEvidence } from "./ledger-probe.ts";
+import type { Analysis } from "./token-report-parse.ts";
+import type { StoryRun } from "./token-report-story.ts";
 
 const parsed = (text: string): Probe => {
   const probe = parseProbe(text);
@@ -71,6 +77,126 @@ describe("parseProbe", () => {
       const result = parseProbe(text);
       assert.equal(typeof result, "string", `${text} parsed`);
       assert.match(result as string, message, text);
+    }
+  });
+});
+
+const EVIDENCE: ProbeEvidence = {
+  agentTypes: ["conductor", "worker"],
+  hooks: [
+    { hook: "deny-prettier", agentType: "worker" },
+    { hook: "deny-prettier", agentType: "worker" },
+    { hook: "read-cap", agentType: null },
+  ],
+  bash: [
+    { command: "cd /wt && npm run engine-diff -- --diff", agentType: "worker" },
+    { command: "npm run verify -- --changed", agentType: "conductor" },
+  ],
+  reads: [
+    { path: "docs/grammar/verbs.md", agentType: "worker" },
+    { path: "scripts/token-report.mjs", agentType: "conductor" },
+  ],
+  edits: [{ path: "src/parse/lexer.ts", agentType: "worker" }],
+  reportLines: ["- **Outcome:** done", "*Inefficient:* a continuation re-read the brief"],
+};
+
+const matches = (text: string) => matchProbe(parsed(text), EVIDENCE);
+
+describe("matchProbe", () => {
+  it("matches each clause kind against its evidence, and not against other evidence", () => {
+    const cases: [string, string[]][] = [
+      ["`agent worker`", ["agent worker"]],
+      ["`agent planner`", []],
+      ["`hook deny-prettier`", ["hook deny-prettier (worker) (×2)"]],
+      ["`hook deny-edit`", []],
+      ["`bash /engine-diff/`", ["bash (worker): cd /wt && npm run engine-diff -- --diff"]],
+      ["`bash /round-trip/`", []],
+      ["`bash /VERIFY/i`", ["bash (conductor): npm run verify -- --changed"]],
+      ["`read docs/grammar/**/*.md`", ["read (worker): docs/grammar/verbs.md"]],
+      ["`read docs/meta/*.md`", []],
+      ["`edit src/**/*.ts`", ["edit (worker): src/parse/lexer.ts"]],
+      ["`edit docs/grammar/**`", []],
+      ["`report /continuation/`", ["report: *Inefficient:* a continuation re-read the brief"]],
+      ["`report /heavy lock/`", []],
+    ];
+    for (const [probe, lines] of cases) assert.deepEqual(matches(probe), lines, probe);
+  });
+
+  it("matches when any clause does, listing each clause's lines", () => {
+    assert.deepEqual(matches("`agent planner` or `edit src/**/*.ts` or `agent worker`"), ["edit (worker): src/parse/lexer.ts", "agent worker"]);
+    assert.deepEqual(matches("`agent planner` or `hook deny-edit`"), []);
+  });
+
+  it("lets an agent-limited clause match only evidence of that agent type", () => {
+    assert.deepEqual(matches("`worker: bash /engine-diff/`"), ["bash (worker): cd /wt && npm run engine-diff -- --diff"]);
+    assert.deepEqual(matches("`conductor: bash /engine-diff/`"), []);
+    assert.deepEqual(matches("`worker: bash /verify/`"), []);
+    assert.deepEqual(matches("`conductor: read **/*.mjs`"), ["read (conductor): scripts/token-report.mjs"]);
+    assert.deepEqual(matches("`worker: read **/*.mjs`"), []);
+    assert.deepEqual(matches("`conductor: edit src/**`"), []);
+    assert.deepEqual(matches("`conductor: hook deny-prettier`"), []);
+    assert.deepEqual(matches("`worker: hook read-cap`"), [], "a fire with no agent type passes no limit");
+    assert.deepEqual(matches("`conductor: report /Outcome/`"), ["report: - **Outcome:** done"]);
+    assert.deepEqual(matches("`worker: report /Outcome/`"), [], "phase reports are the conductor's");
+  });
+});
+
+describe("bashReadPaths and repoPath", () => {
+  it("finds the paths of cat and sed -n, not of other commands or of redirects", () => {
+    assert.deepEqual(bashReadPaths("cd /wt && cat scripts/a.ts docs/b.md | head -5"), ["scripts/a.ts", "docs/b.md"]);
+    assert.deepEqual(bashReadPaths("sed -n '1,40p' 'docs/meta/x.md' 2>&1; sed -n -e 5p src/y.ts"), ["docs/meta/x.md", "src/y.ts"]);
+    assert.deepEqual(bashReadPaths("sed -i 's/a/b/' src/z.ts && cat > tmp/scratch/s.mjs <<'EOF'"), []);
+    assert.deepEqual(bashReadPaths("grep -n foo scripts/a.ts && head scripts/b.ts"), []);
+  });
+
+  it("makes a path relative to the checkout it was in", () => {
+    assert.equal(repoPath("/repo/scripts/a.ts", "/repo"), "scripts/a.ts");
+    assert.equal(repoPath("/repo/.claude/worktrees/run/docs/b.md", "/repo"), "docs/b.md");
+    assert.equal(repoPath("/repo/tmp/worktrees/run.X1/src/c.ts", "/repo"), "src/c.ts");
+    assert.equal(repoPath("./src/c.ts", "/repo"), "src/c.ts");
+    assert.equal(repoPath("/home/node/notes.md", "/repo"), "/home/node/notes.md");
+  });
+});
+
+describe("storyEvidence", () => {
+  it("reads agent types, tool calls, the story's hook fires and its phase reports", () => {
+    const root = mkdtempSync(join(tmpdir(), "ledger-probe-"));
+    try {
+      mkdirSync(join(root, "tmp", "state"), { recursive: true });
+      writeFileSync(
+        join(root, "tmp", "state", "hook-fires.jsonl"),
+        [
+          { t: "x", hook: "deny-prettier", kind: "deny", session: "s1", agent: "a1", agentType: "worker" },
+          { t: "x", hook: "read-cap", kind: "nudge", session: "s1" },
+          { t: "x", hook: "deny-edit", kind: "deny", session: "other" },
+        ]
+          .map((r) => JSON.stringify(r))
+          .join("\n"),
+      );
+      const report = join(root, "s-phase-1.md");
+      writeFileSync(report, "# Phase 1\n\n- **Outcome:** done\n");
+      const run = { sessions: [{ id: "s1", role: "conductor" }], reports: [report] } as unknown as StoryRun;
+      const call = (name: string, input: Record<string, string>) => ({ name, input });
+      const analyses = [
+        { session: "s1", sub: false, type: "", toolCalls: [call("Bash", { command: `cd ${root} && cat docs/a.md` }), call("Read", { file_path: join(root, "src", "b.ts") })] },
+        { session: "s1", sub: true, type: "worker", toolCalls: [call("Edit", { file_path: join(root, "tmp/worktrees/run.X1/src/c.ts") }), call("Grep", { pattern: "x" })] },
+      ] as unknown as Analysis[];
+      assert.deepEqual(storyEvidence(run, analyses, root), {
+        agentTypes: ["conductor", "worker"],
+        hooks: [
+          { hook: "deny-prettier", agentType: "worker" },
+          { hook: "read-cap", agentType: "conductor" },
+        ],
+        bash: [{ command: `cd ${root} && cat docs/a.md`, agentType: "conductor" }],
+        reads: [
+          { path: "docs/a.md", agentType: "conductor" },
+          { path: "src/b.ts", agentType: "conductor" },
+        ],
+        edits: [{ path: "src/c.ts", agentType: "worker" }],
+        reportLines: ["# Phase 1", "- **Outcome:** done"],
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });
