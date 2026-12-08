@@ -24,24 +24,3 @@ The run cost $14.84 and about 4.8M weighted tokens: planning $4.68 (1.42M, 8 min
 ## Measurement note
 
 The retro pack listed P2's and P3's conductor sessions (`6dbd8dfd`, `579fff03`) as *unknown, not in a spent step* with `exit ?`. As a result, *Phases* gave no critical path or heavy-lock line for P2 or P3, and this retro measured them from their gaps alone. P1's session was attributed. This may come from the P1 step being run again as *rebase before phase P1, the user's decisions* after the hold. It is not a cost finding, but the next retro of a run with a user hold will measure its later phases in the same blind way.
-
-## Ledger watch
-
-- OPT-003: not exercised, probe matched nothing
-- OPT-011: not exercised, 0 Bash calls ran to their timeout in the 3 conductors, and the 3 matched `$f` calls had their variable set
-- OPT-016: not exercised, the one continuation (N1's second run) ran no `engine-diff`; only T1, a first run, saved and diffed
-- OPT-017: not exercised, no unit spent 5 calls on a target or anchor; the P1 conductor fixed D1's one broken anchor (`#pointing-back`) in 2 calls
-- OPT-018: not exercised, the planner applied no change in its worktree (its matched call was `move-decl --help`)
-- OPT-023: not exercised, all 3 phases had units, and the planner's 2 `brief --phase` loops and the conductor's 1 printed no *no units to brief*
-- OPT-024: not exercised, probe matched nothing
-- OPT-025: not exercised, probe matched nothing
-- OPT-026: not exercised, a run-queue run with no runner session
-- OPT-027: not exercised, probe matched nothing
-- OPT-030: not exercised, D2 and one research unit read only 2 ranges (17 and 13 lines) of the 1,156-line `src/interpret/read.ts`
-- OPT-031: helped, the P1 conductor ran `git status --short` (call 14) before its start save (86.7 s), and T1's `--save --reuse` printed `record reused` at once
-- OPT-032: not exercised, the planner's `brief --phase` runs printed no `split` warning (call 47's stderr filter printed nothing)
-- OPT-034: not exercised, probe matched nothing
-- OPT-035: not exercised, no `large` advice line on the planner's 2 `brief --phase` loops
-- OPT-036: no effect, 2 consolidations (the P1 conductor's calls 67 to 69, the P2 conductor's calls 41 to 43) were committed with 0 `plan-check` runs; the later conductors found no unit paragraphs missing
-- OPT-037: not exercised, probe matched nothing
-- OPT-038: not exercised, probe matched nothing
