@@ -333,7 +333,7 @@ A few words keep a rule of their own, which their pages give:
 |------|--------------|
 | A speech-act word, such as the one that makes a question | Comes first in its turn, so it covers the rest |
 | A *because* or *if* word | Keeps its clause last, so the words before it cover it. To put it over them, say its clause first and point back to it |
-| A word that only gives your own feeling, your surprise, whose good the act serves, or the plan or expectation the event goes against | Stays yours, even in a question: the question asks only about the claim |
+| A word that only gives your own feeling, your surprise, whose good the act serves, or the plan or expectation the event goes against | Stays outside what a question asks: the question asks only about the claim |
 | A word naming whose view the clause gives | Covers the whole clause, wherever it sits |
 | A join word (a word that closes a list, such as *and* or *not*) right after stance words | Works only on those stance words, so it covers nothing else |
 
@@ -365,7 +365,7 @@ Layer is how a word stands to the claim:
 
 Owner is whose the word is:
 
-- **speaker**: yours, even when the clause gives someone else's view: the speech-act word and the words in the table's third row.
+- **speaker**: yours, even when the clause gives someone else's view: the speech-act word and a word that gives just your own feeling.
 - **view**: whoever's view the clause gives. That is yours by default, as `thevemem` is above, and the other person's when a whose-view word names someone.
 
 Carry is who can still use a word with *talk* reach after the period:

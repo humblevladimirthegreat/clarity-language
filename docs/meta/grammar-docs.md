@@ -278,6 +278,15 @@ The explanation is written for people. An agent that needs only a section's rule
   - **The English helper:** its prompt carries the summary and form lines of each section its analysis links, up to a character cap.
 - **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. Retie respells a summary with its page, as it does the page's own text. The build checks the format, the placement and the coverage, and fails a backticked form that the section does not hold ([what the build checks](doc-style.md#what-the-build-checks)). The section is its text up to the next heading of its level or higher, subsections and row block included, fenced code not; whitespace does not count. The check sets aside letter notation (`/th/`), a pattern with `…`, and a span the summary lint reads as English (`vowel`, or a placeholder such as `ROOT` alone). A miss is fixed in the summary, never in the section. `npm run -s lint:agent-summaries -- --forms` lists every miss without failing.
 
+## Trait badges
+<a id="trait-badges"></a>
+
+Each heading that teaches a scope-taking word carries a badge: one visible line that says the word's traits in plain words, each linked to its definition in the [glossary](../grammar/beginner/clause.md#which-covers-which).
+
+- **Where it sits.** After the heading's agent summary and its grammar-rows block, as a generated region between a `<!-- trait-badge … -->` line and `<!-- /trait-badge -->`.
+- **Where it comes from.** `npm run grammar-rows -- --render --write` writes it from the rows. Which headings carry one, and what a badge says when a heading holds several words, are in [the rows' tools](grammar-tables.md#tools).
+- **Never by hand.** A badge that reads wrong is fixed in the rows, or in the labels in `src/grammar/trait-badge.ts`, then rendered again. The build fails on a badge that is missing or stale.
+
 ## Beginner stage shape
 <a id="beginner-stage-shape"></a>
 <a id="beginner-band-shape"></a>
