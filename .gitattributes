@@ -11,5 +11,6 @@ scripts/lib/test-times.tsv merge=union
 # a merge keeps both sides' lines; the reader drops a line both sides added, and order carries no meaning.
 src/grammar/agent-rulings.tsv merge=union
 # Follow-ups (docs/meta/procedures/backlog.md#follow-ups): one item per line, appended by conductors, the retro and the
-# user on any branch, and removed by the refill, so a merge keeps both sides' lines; the next refill drops a duplicate.
+# user on any branch, and removed by the refill, so a merge keeps both sides' lines; the next refill drops a duplicate,
+# and a line a story already quotes, which a union merge may have brought back.
 docs/backlog/follow-ups.md merge=union
