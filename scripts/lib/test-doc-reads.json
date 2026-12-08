@@ -673,6 +673,10 @@
     "hash": "a184a3bbaaf0",
     "reads": []
   },
+  "scripts/lib/token-report-story.test.ts": {
+    "hash": "aea61ccb17db",
+    "reads": []
+  },
   "scripts/lib/token-report.test.ts": {
     "hash": "78b298ca0839",
     "reads": []
