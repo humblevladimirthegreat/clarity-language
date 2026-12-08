@@ -241,6 +241,81 @@ function diagnosticKeys(service: ts.LanguageService, file: string): Map<string, 
   return out;
 }
 
+// ── Imports the refactor cannot carry ──
+
+/** An import the refactor cannot carry: its text, its local names, and its span in FROM. */
+type HiddenImport = { text: string; names: string[]; start: number; end: number };
+
+/** The local names an import declaration binds. */
+function importNames(s: ts.ImportDeclaration): ts.Identifier[] {
+  const c = s.importClause;
+  const b = c?.namedBindings;
+  return [...(c?.name ? [c.name] : []), ...(b && ts.isNamespaceImport(b) ? [b.name] : b ? b.elements.map((e) => e.name) : [])];
+}
+
+/**
+ * FROM's imports that the moved block (`pos`..`end`) uses and whose target, alias resolved, has no parent
+ * and is not a module: a default import of a class a package declares unexported and exports as `default`.
+ * TypeScript's Move to file asserts on them (it takes a parentless symbol for a module), so they are hidden
+ * from it and copied to TO verbatim.
+ */
+function unparentedImports(service: ts.LanguageService, file: string, pos: number, end: number): HiddenImport[] {
+  const program = service.getProgram();
+  const sf = program?.getSourceFile(file);
+  if (!program || !sf) return [];
+  const checker = program.getTypeChecker();
+  const used = new Set<ts.Symbol>();
+  walk(sf, (n) => {
+    if (!ts.isIdentifier(n) || n.getStart(sf) < pos || n.end > end) return;
+    const sym = checker.getSymbolAtLocation(n);
+    if (sym) used.add(sym);
+  });
+  const out: HiddenImport[] = [];
+  for (const s of sf.statements) {
+    if (!ts.isImportDeclaration(s)) continue;
+    const ids = importNames(s);
+    const hit = ids.some((id) => {
+      const sym = checker.getSymbolAtLocation(id);
+      if (!sym || !used.has(sym) || !(sym.flags & ts.SymbolFlags.Alias)) return false;
+      const target = checker.getAliasedSymbol(sym);
+      // The unknown symbol (an unresolved import) has no declarations.
+      return !!target.declarations?.length && !(target as ts.Symbol & { parent?: ts.Symbol }).parent && !(target.flags & ts.SymbolFlags.Module);
+    });
+    if (hit) out.push({ text: s.getText(sf), names: ids.map((id) => id.text), start: s.getStart(sf), end: s.end });
+  }
+  return out;
+}
+
+/** Blank out spans of a text, newlines kept, so every other position holds. */
+function blankSpans(text: string, spans: { start: number; end: number }[]): string {
+  return [...spans].sort((a, b) => b.start - a.start).reduce((t, s) => t.slice(0, s.start) + t.slice(s.start, s.end).replace(/[^\n]/g, " ") + t.slice(s.end), text);
+}
+
+/** Add the hidden imports TO does not already bind, verbatim, before TO's first import (or its first statement). */
+function addHiddenImports(file: string, text: string, hidden: HiddenImport[]): string {
+  const sf = parse(file, text);
+  const have = topNames(sf);
+  const add = hidden.filter((h) => !h.names.some((n) => have.has(n))).map((h) => h.text);
+  if (!add.length) return text;
+  const first = sf.statements.find(ts.isImportDeclaration) ?? sf.statements[0];
+  if (!first) return `${text.trimEnd()}${text.trim() ? "\n" : ""}${add.join("\n")}\n`;
+  const at = first.getStart(sf);
+  return `${text.slice(0, at)}${add.join("\n")}\n${text.slice(at)}`;
+}
+
+/** Drop from FROM each hidden import none of whose names its remaining code uses. */
+function dropUnusedHidden(file: string, text: string, hidden: HiddenImport[]): string {
+  const sf = parse(file, text);
+  const used = new Set(sf.statements.filter((s) => !ts.isImportDeclaration(s)).flatMap((s) => [...referencedIn(s)]));
+  const spans: { start: number; end: number }[] = [];
+  for (const s of sf.statements) {
+    if (!ts.isImportDeclaration(s) || !hidden.some((h) => h.text === s.getText(sf))) continue;
+    if (importNames(s).some((id) => used.has(id.text))) continue;
+    spans.push({ start: lineStart(text, s.getStart(sf)), end: text[s.end] === "\n" ? s.end + 1 : s.end });
+  }
+  return spans.sort((a, b) => b.start - a.start).reduce((t, s) => t.slice(0, s.start) + t.slice(s.end), text);
+}
+
 // ── Methods to functions ──
 
 function walk(node: ts.Node, visit: (n: ts.Node) => void): void {
@@ -580,7 +655,10 @@ export function planMove(opts: MoveOptions): MoveResult {
   const gathered = `${cut.trimEnd()}\n\n`;
   const block = pieces.map((p) => p.text).join("\n\n");
   set(from, `${gathered}${block}\n`);
-  const edits = service.getEditsForRefactor(from, FORMAT, { pos: gathered.length, end: gathered.length + block.length }, "Move to file", "Move to file", PREFERENCES, { targetFile: to });
+  // Same-length blanks: the refactor's changes to FROM still apply to `gathered` as written.
+  const hidden = unparentedImports(service, from, gathered.length, gathered.length + block.length);
+  if (hidden.length) set(from, blankSpans(`${gathered}${block}\n`, hidden));
+  const edits =service.getEditsForRefactor(from, FORMAT, { pos: gathered.length, end: gathered.length + block.length }, "Move to file", "Move to file", PREFERENCES, { targetFile: to });
   if (!edits || edits.edits.length === 0) return { ok: false, refused: ["TypeScript's Move to file refactor does not apply here"] };
   // Every change to one file is against its text before the refactor, even across entries.
   const changes = new Map<string, ts.TextChange[]>();
@@ -610,6 +688,10 @@ export function planMove(opts: MoveOptions): MoveResult {
   });
   const head = toNext.slice(0, firstMoved.getFullStart()).trimEnd();
   next.set(to, `${head ? `${head}\n\n` : ""}${texts.join("\n\n")}\n`);
+  if (hidden.length) {
+    next.set(to, addHiddenImports(to, next.get(to)!, hidden));
+    next.set(from, dropUnusedHidden(from, next.get(from)!, hidden));
+  }
   const fromEnding = specifierEnding(fromText, from);
   for (const [file, text] of next) next.set(file, fixSpecifiers(file, text, file === to && !toExists ? fromEnding : specifierEnding(read(file) ?? text, file), file === to && !toExists ? "" : (read(file) ?? "")));
   // Checks: no line on only one side, no new type error in an edited file.
