@@ -21,7 +21,7 @@ export type RunnerLock = z.infer<typeof runnerLockSchema>;
 
 /**
  * The steps a story goes through once its phases are done, each its own status in the runner UI: a refill's audit, the
- * retro, the optimize, then the rebase and merge into main (`run-queue-phases.ts`). The story file says `merging`
+ * retro, the optimize, then the rebase and merge into main (`run-queue-phases.ts`). The story file says `finishing`
  * through all of them.
  */
 export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;

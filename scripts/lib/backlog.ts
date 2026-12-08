@@ -18,8 +18,8 @@ import { epicStanding, refillDue, refillId, type Standing } from "./backlog-stan
 import type { MainCheckout } from "./checkouts.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 
-export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
-export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "merging", "done"];
+export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
+export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
 export type StoryAudit = "auto" | "review";
 export const STORY_AUDITS: readonly StoryAudit[] = ["auto", "review"];
 
@@ -192,7 +192,10 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   const fail = (what: string): never => {
     throw new Error(what);
   };
-  if (!STORY_STATUSES.includes(raw.status as StoryStatus)) fail(`status \`${String(raw.status)}\` is not one of ${STORY_STATUSES.join(", ")}`);
+  // `merging` is the old name of `finishing`, read here only: the old runner that runs the story renaming it writes
+  // `merging` into that story's file after its last phase, and the verify before its merge checks the file with this code.
+  const status = raw.status === "merging" ? "finishing" : raw.status;
+  if (!STORY_STATUSES.includes(status as StoryStatus)) fail(`status \`${String(status)}\` is not one of ${STORY_STATUSES.join(", ")}`);
   if (raw.epic !== null && (typeof raw.epic !== "string" || !raw.epic.trim())) fail("`epic` must be an epic's file name or null");
   if (raw.priority !== null && !(typeof raw.priority === "number" && Number.isFinite(raw.priority))) fail("`priority` must be a number or null");
   for (const key of ["after", "related"] as const) if (raw[key] !== undefined && !isStringArray(raw[key])) fail(`\`${key}\` must be a list of story ids`);
@@ -208,7 +211,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
   return {
     ...raw,
-    status: raw.status as StoryStatus,
+    status: status as StoryStatus,
     epic: raw.epic as string | null,
     priority: raw.priority as number | null,
     after: (raw.after as string[] | undefined) ?? [],

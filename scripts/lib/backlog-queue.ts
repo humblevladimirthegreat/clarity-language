@@ -45,7 +45,7 @@ function isOpen(status: StoryStatus): boolean {
     case "todo":
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "done":
       return false;
@@ -61,7 +61,7 @@ function begun(status: StoryStatus): boolean {
       return false;
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
     case "done":
       return true;
     default:

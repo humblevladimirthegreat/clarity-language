@@ -14,7 +14,7 @@ import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } f
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { addCost, addFinished, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, storyOf, toDone, toMergeStep, toMerging, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
+import { addCost, addFinished, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
@@ -37,7 +37,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   for (;;) {
     const text = planText(cwd, id);
     if (text === null) {
-      await tr.setStatus(id, (r) => toMerging(narrow(r, "running")), "merging");
+      await tr.setStatus(id, (r) => toFinishing(narrow(r, "running")), "finishing");
       return;
     }
     const phases = planPhases(text);
@@ -183,7 +183,7 @@ function handChanged(tr: QueueRun, id: string, files: string[]): string[] {
 }
 
 /**
- * Whether story `s` has run all its phases: it is `merging`, or `running` with its plan gone from its run worktree (the
+ * Whether story `s` has run all its phases: it is `finishing`, or `running` with its plan gone from its run worktree (the
  * last phase's consolidation deletes it). Such a story only merges, so the drift check never holds it.
  */
 function phasesDone(tr: QueueRun, s: StoryRun): boolean {
@@ -194,7 +194,7 @@ function phasesDone(tr: QueueRun, s: StoryRun): boolean {
       return false;
     case "running":
       return planText(tr.deps.worktree(s.id), s.id) === null;
-    case "merging":
+    case "finishing":
     case "done":
       return true;
     default:
@@ -337,16 +337,16 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * The end of a cloud run at `merging` (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
+ * The end of a cloud run at `finishing` (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
  * `mergePrep`, whose transcripts are only in the cloud, then the state file committed and the branch pushed, retried.
  * The rebase, the verify and the merge are the landing's.
  */
 export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
   await mergePrep(tr, id);
   // Logged before the flush, so the state file's `cloudLog` ends with it.
-  tr.deps.log(`run-queue: ${id} reached merging in the cloud; the landing merges it`);
+  tr.deps.log(`run-queue: ${id} reached finishing in the cloud; the landing merges it`);
   tr.flush(id);
-  await tr.commitStory(id, "merging: the retro and the optimize are recorded");
+  await tr.commitStory(id, "finishing: the retro and the optimize are recorded");
   tr.mode.push(tr, id, true);
 }
 
@@ -394,7 +394,7 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
     const epic = closeEpic(root, story);
     if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
     // `toDone` drops the phase, the merge step, the stop and the hold.
-    await tr.setStatus(id, (r) => toDone(narrow(r, "merging")), ledger.files.length ? `merged, opportunity ${story.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
+    await tr.setStatus(id, (r) => toDone(narrow(r, "finishing")), ledger.files.length ? `merged, opportunity ${story.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${id} merged into main`);
 }
@@ -421,14 +421,14 @@ function closeEpic(root: string, story: Story): { files: string[]; line: string 
   }
 }
 
-/** Whether the merge of story `id`, merging, has ended `step` (in this pass or an earlier, stopped one). */
+/** Whether the merge of story `id`, at `finishing`, has ended `step` (in this pass or an earlier, stopped one). */
 function mergeReached(tr: QueueRun, id: string, step: MergeStep): boolean {
-  return mergeProgress(narrow(tr.get(id), "merging").life.merge) >= mergeProgress(step);
+  return mergeProgress(narrow(tr.get(id), "finishing").life.merge) >= mergeProgress(step);
 }
 
 /** Records that the merge of story `id` has ended `step`, in its state file. */
 function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
-  tr.update(id, (r) => toMergeStep(narrow(r, "merging"), step));
+  tr.update(id, (r) => toMergeStep(narrow(r, "finishing"), step));
 }
 
 /**
@@ -440,7 +440,7 @@ function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = `run/${id}`;
-  let owed = narrow(tr.get(id), "merging").life.merge === "unverified";
+  let owed = narrow(tr.get(id), "finishing").life.merge === "unverified";
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
   // rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
   for (let rebases = 0; ; ) {
@@ -608,7 +608,7 @@ function spentLine(tr: QueueRun, id: string): string {
  * that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
  */
 async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
-  const story = narrow(tr.get(id), "running", "merging");
+  const story = narrow(tr.get(id), "running", "finishing");
   if (stepDone(tr, id, "audit") || story.life.refill) return;
   const added = refillAdded((...args) => tr.deps.git(cwd, ...args), id);
   // Counted before the auditor, which turns an `auto` story that fails to `review`.
@@ -623,7 +623,7 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     tr.spend(id);
   } else tr.deps.log(`run-queue: the refill ${id} added no story; no audit`);
-  tr.update(id, (r) => setRefill(narrow(r, "running", "merging"), outcome));
+  tr.update(id, (r) => setRefill(narrow(r, "running", "finishing"), outcome));
   tr.deps.log(`run-queue: refill ${id}: ${outcome.written} story(ies) written, ${outcome.auto} auto`);
 }
 

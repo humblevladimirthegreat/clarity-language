@@ -23,11 +23,11 @@ describe("run-queue single story", () => {
     writeStoryState(w.root, id, { phases: ["P1", "P2"], phase: "P2", rest: false, finished: ["P1"], ...state });
   };
 
-  it("runs a todo story to merging, pushing after the plan, each phase and the end, with the retro and the optimize and no merge", async () => {
+  it("runs a todo story to finishing, pushing after the plan, each phase and the end, with the retro and the optimize and no merge", async () => {
     const w = world(["alpha"]);
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 0);
-    assert.equal(w.story("alpha").status, "merging");
+    assert.equal(w.story("alpha").status, "finishing");
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
     assert.deepEqual(trail(w), [
       "alpha: planned: 2 phase(s)",
@@ -37,8 +37,8 @@ describe("run-queue single story", () => {
       "push run/alpha",
       "alpha: phase P2 DONE",
       "push run/alpha",
-      "alpha: merging",
-      "alpha: merging: the retro and the optimize are recorded",
+      "alpha: finishing",
+      "alpha: finishing: the retro and the optimize are recorded",
       "push run/alpha",
     ]);
     assert.ok(w.agents.some((a) => a.role === "retro"));
@@ -77,7 +77,7 @@ describe("run-queue single story", () => {
     assert.equal(exit, 0);
     assert.deepEqual(w.phases, ["alpha:P2"]);
     assert.ok(!w.agents.some((a) => a.role === "planner"));
-    assert.equal(w.story("alpha").status, "merging");
+    assert.equal(w.story("alpha").status, "finishing");
   });
 
   it("writes no other story's state file when it orders the stories under way", async () => {
@@ -109,7 +109,7 @@ describe("run-queue single story", () => {
     await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     const log = w.story("alpha").cloudLog!;
     assert.equal(log.length, CLOUD_LOG_LINES);
-    assert.equal(log.at(-1), "run-queue: alpha reached merging in the cloud; the landing merges it");
+    assert.equal(log.at(-1), "run-queue: alpha reached finishing in the cloud; the landing merges it");
     assert.ok(log.includes("run-queue: alpha phase P2 DONE"));
     // The settings line came before the story was taken up.
     assert.ok(w.lines[0]!.startsWith("run-queue: limits:"));
@@ -124,7 +124,7 @@ describe("run-queue single story", () => {
     w.gitHook = (_cwd, args) => (args[0] === "push" ? { ok: false, out: "fatal: unable to access origin\nmore", reason: "other" } : null);
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 1);
-    assert.equal(w.story("alpha").status, "merging");
+    assert.equal(w.story("alpha").status, "finishing");
     assert.deepEqual(w.pauses.filter((ms) => ms === PUSH_PAUSE_MS).length, PUSH_RETRIES);
     assert.ok(w.lines.includes("run-queue: push failed: fatal: unable to access origin"));
   });

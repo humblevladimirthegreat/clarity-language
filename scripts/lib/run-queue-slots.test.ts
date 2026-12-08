@@ -298,8 +298,8 @@ describe("run-queue-slots", () => {
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => mutual[s.id] ?? {})], [["three", "two"]], "two stories held for each other do not wait");
   });
 
-  it("waitingStories: a merging story held by drift does not wait, one held otherwise does", () => {
-    const backlog = checkout([lone("one", { status: "running" }), lone("two", { status: "merging" }), lone("three", { status: "merging" })]);
+  it("waitingStories: a finishing story held by drift does not wait, one held otherwise does", () => {
+    const backlog = checkout([lone("one", { status: "running" }), lone("two", { status: "finishing" }), lone("three", { status: "finishing" })]);
     const states: Record<string, StoryState> = {
       two: { held: { by: "one", paths: ["scripts/a.ts"], why: "drift", at: "2026-12-07" } },
       three: { held: { by: "one", paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } },

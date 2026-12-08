@@ -53,9 +53,9 @@ describe("RunStore", () => {
     assert.equal(readStory(root, "a").status, "planned");
     assert.deepEqual(readStoryState(root, "a"), { takenUp: NOW.toISOString(), phases: ["P1"], phase: "P1", rest: false, small: true });
     assert.deepEqual(store.get("a"), run);
-    const merging: StoryRun = { ...run, life: { status: "merging", phases: ["P1"], phase: "P1", merge: "cleaned", takenUp: NOW.toISOString() } };
-    store.update("a", () => merging);
-    const done = store.update("a", (r) => toDone(narrow(r, "merging")));
+    const finishing: StoryRun = { ...run, life: { status: "finishing", phases: ["P1"], phase: "P1", merge: "cleaned", takenUp: NOW.toISOString() } };
+    store.update("a", () => finishing);
+    const done = store.update("a", (r) => toDone(narrow(r, "finishing")));
     assert.deepEqual(done.left.map((f) => f.slice(root.length + 1)).sort(), ["docs/backlog/stories/a.md", "docs/backlog/stories/a.state.json"]);
     assert.ok(storyFile(root, "a").includes("/done/"));
     assert.deepEqual(readStoryState(root, "a"), { takenUp: NOW.toISOString(), phases: ["P1"] });

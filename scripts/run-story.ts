@@ -16,16 +16,16 @@
 //        with `--resume` semantics (a recorded stop is cleared and logged), in the clone, which is the main checkout
 //        and the run worktree at once, on `run/<id>` (from `origin/run/<id>` when the branch is there, a re-fire after
 //        a lost session, else `origin/main`); the ceiling is `--ceiling`, else the runner's default from a reading at
-//        start; push the branch after the plan, each phase and at the end; at `merging` run the audit, the retro and
+//        start; push the branch after the plan, each phase and at the end; at `finishing` run the audit, the retro and
 //        the optimize, push and exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the
 //        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to the
 //        state file's `cloudLog`
 //      npm run run-story -- --watch <id>   the story's watcher, local, which the launch starts: poll `run/<id>` on
-//        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `merging` with
+//        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `finishing` with
 //        the retro recorded (the existing `merge` under the merge lock, then push `main`, delete `origin/run/<id>`,
 //        remove the cloud record, exit 0); a stop on the branch or a failed landing keeps the record and exits 3
 //      npm run run-story -- <id> --land   land once with the watcher's code, without polling; refuses unless the branch
-//        says `merging`
+//        says `finishing`
 //      npm run run-story -- <id> --cancel   remove a cloud record that never fired (a held launch) and end its
 //        watcher's process group; refuses a record that fired, since a session is running
 //      npm run run-story -- --status [<id>]   each story with a cloud record (one story's with an id): its session URL,

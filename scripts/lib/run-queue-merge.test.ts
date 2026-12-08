@@ -21,10 +21,10 @@ describe("merge: the merge lock and a recorded retro", () => {
     mergeLockPoll.ms = poll;
   });
 
-  /** A world whose story alpha is at `merging`, its retro and optimize recorded under `spent`, and its merge, not yet run. */
-  function merging(): { w: World; run: () => Promise<void> } {
+  /** A world whose story alpha is at `finishing`, its retro and optimize recorded under `spent`, and its merge, not yet run. */
+  function finishing(): { w: World; run: () => Promise<void> } {
     const w = world(["alpha"]);
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     writeStoryState(w.root, "alpha", {
       spent: [
         { step: "phase P1", points: 2 },
@@ -45,7 +45,7 @@ describe("merge: the merge lock and a recorded retro", () => {
   }
 
   it("merges a story whose retro and optimize are recorded without running either, and releases the lock", async () => {
-    const { w, run } = merging();
+    const { w, run } = finishing();
     await run();
     assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
@@ -55,7 +55,7 @@ describe("merge: the merge lock and a recorded retro", () => {
   });
 
   it("commits the move to done without the state file's old path when that path was never tracked (a cloud story)", async () => {
-    const { w, run } = merging();
+    const { w, run } = finishing();
     // Only the story file is tracked in stories/: git ls-files names it alone.
     w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "ls-files" ? { ok: true, out: args.filter((a) => a === "docs/backlog/stories/alpha.md").join("\n") } : null);
     await run();
@@ -65,7 +65,7 @@ describe("merge: the merge lock and a recorded retro", () => {
   });
 
   it("logs a commit git refuses instead of dropping it", async () => {
-    const { w, run } = merging();
+    const { w, run } = finishing();
     w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "commit" && args[2] === "alpha: merged" ? { ok: false, out: "error: something refused", reason: "other" } : null);
     await run();
     assert.ok(w.lines.some((l) => l === 'run-queue: alpha commit "merged" failed, its files are left uncommitted: error: something refused'));
@@ -73,7 +73,7 @@ describe("merge: the merge lock and a recorded retro", () => {
 
   it("runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
     for (const exit of [1, undefined]) {
-      const { w, run } = merging();
+      const { w, run } = finishing();
       writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
       await run();
       assert.equal(w.story("alpha").status, "done");
@@ -83,26 +83,26 @@ describe("merge: the merge lock and a recorded retro", () => {
   });
 
   it("records the retro's exit in its spent entry, and runs the optimize after a retro recorded with exit 0", async () => {
-    const failed = merging();
+    const failed = finishing();
     writeStoryState(failed.w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }] });
     failed.w.retroExit = 2;
     await failed.run();
     assert.equal(failed.w.story("alpha").spent!.find((e) => e.step === "retro")!.exit, 2);
     assert.deepEqual(failed.w.detached.filter((d) => d.includes("optimize")), []);
-    const recorded = merging();
+    const recorded = finishing();
     writeStoryState(recorded.w.root, "alpha", { spent: [{ step: "retro", points: 1, exit: 0 }] });
     await recorded.run();
     assert.equal(recorded.w.detached.filter((d) => d.includes("optimize")).length, 1);
   });
 
   it("waits while the lock names another live pid, and merges once it is removed", async () => {
-    const { w, run } = merging();
+    const { w, run } = finishing();
     const file = lockNaming(w, process.ppid);
     let settled = false;
     const done = run().finally(() => (settled = true));
     await sleep(50);
     assert.equal(settled, false);
-    assert.equal(w.story("alpha").status, "merging");
+    assert.equal(w.story("alpha").status, "finishing");
     assert.deepEqual(w.lines.filter((l) => l.includes("merge lock held")), [`run-queue: merge lock held by pid ${process.ppid}; waiting`]);
     rmSync(file);
     await done;
@@ -111,7 +111,7 @@ describe("merge: the merge lock and a recorded retro", () => {
   });
 
   it("takes over a lock whose pid is dead", async () => {
-    const { w, run } = merging();
+    const { w, run } = finishing();
     const dead = spawnSync(process.execPath, ["-e", ""]).pid!;
     lockNaming(w, dead);
     await run();
@@ -126,14 +126,14 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   type Fault = (cwd: string, args: string[]) => GitResult | null;
 
   /**
-   * A world whose story alpha is at `merging` with `state`, and whose git keeps the ancestry of main and `run/alpha`:
+   * A world whose story alpha is at `finishing` with `state`, and whose git keeps the ancestry of main and `run/alpha`:
    * the merge puts the branch in main and main past the branch, a rebase puts the branch past main, and git refuses to
    * run in a removed worktree. `fault` answers a git call first. `run` merges as a fresh runner process does.
    */
-  function merging(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: string; run: () => Promise<void> } {
+  function finishing(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: string; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     writeStoryState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }], ...state });
     mkdirSync(wt, { recursive: true });
     let inMain = false;
@@ -171,7 +171,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   const folds = (calls: string[]) => calls.filter((c) => c === "fold-run-state").length;
 
   it("goes on past a merge main already holds when a crash came before anything was recorded", async () => {
-    const { w, wt, run } = merging(
+    const { w, wt, run } = finishing(
       {},
       once(
         (cwd, args) => args.join(" ") === "rev-parse HEAD",
@@ -191,7 +191,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   });
 
   it("stops on a failed fold before the worktree is removed, and folds again on resume", async () => {
-    const { w, wt, run } = merging();
+    const { w, wt, run } = finishing();
     const npm: string[] = [];
     let fail = true;
     w.npmHook = (_cwd, script) => {
@@ -204,7 +204,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.ok(existsSync(wt), "the run worktree, and its run state, stay");
     assert.ok(!w.mainGit.some((a) => a[0] === "worktree"));
     assert.equal(w.story("alpha").merge, "merged");
-    assert.equal(w.story("alpha").status, "merging");
+    assert.equal(w.story("alpha").status, "finishing");
     await run();
     assert.equal(w.story("alpha").status, "done");
     assert.equal(merges(w), 1);
@@ -213,7 +213,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   });
 
   it("goes on at the removal after git worktree remove refused, without folding again", async () => {
-    const { w, wt, run } = merging({}, once((cwd, args) => cwd === w.root && args[0] === "worktree", () => ({ ok: false, out: "fatal: contains modified files", reason: "other" })));
+    const { w, wt, run } = finishing({}, once((cwd, args) => cwd === w.root && args[0] === "worktree", () => ({ ok: false, out: "fatal: contains modified files", reason: "other" })));
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
     await assert.rejects(run(), /git worktree remove .* refused: fatal: contains modified files/);
@@ -226,7 +226,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   });
 
   it("goes on at the branch's deletion after git branch -d refused, with the worktree already removed", async () => {
-    const { w, run } = merging({}, once((cwd, args) => cwd === w.root && args[0] === "branch", () => ({ ok: false, out: "error: the branch is not fully merged", reason: "other" })));
+    const { w, run } = finishing({}, once((cwd, args) => cwd === w.root && args[0] === "branch", () => ({ ok: false, out: "error: the branch is not fully merged", reason: "other" })));
     await assert.rejects(run(), /git branch -d run\/alpha refused/);
     await run();
     assert.equal(w.story("alpha").status, "done");
@@ -239,7 +239,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   });
 
   it("only marks the story done when its merge was recorded as cleaned", async () => {
-    const { w, wt, run } = merging({ merge: "cleaned" });
+    const { w, wt, run } = finishing({ merge: "cleaned" });
     rmSync(wt, { recursive: true });
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
@@ -256,10 +256,10 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
 describe("merge: a finished epic", () => {
   const EPIC = "docs/backlog/epics/ready/alpha-epic.md";
 
-  /** A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `merging`, its retro and optimize recorded. */
-  function merging(epicText?: string, others: string[] = []): { w: World; run: () => Promise<void>; done: () => string[] } {
+  /** A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `finishing`, its retro and optimize recorded. */
+  function finishing(epicText?: string, others: string[] = []): { w: World; run: () => Promise<void>; done: () => string[] } {
     const w = world(["alpha"]);
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     for (const id of others) writeStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" });
     if (epicText !== undefined) writeFileSync(join(w.root, EPIC), epicText);
     writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }] });
@@ -273,7 +273,7 @@ describe("merge: a finished epic", () => {
   }
 
   it("deletes the epic of the last story merged, in the done commit", async () => {
-    const { w, run, done } = merging();
+    const { w, run, done } = finishing();
     await run();
     assert.equal(w.story("alpha").status, "done");
     assert.equal(existsSync(join(w.root, EPIC)), false);
@@ -285,7 +285,7 @@ describe("merge: a finished epic", () => {
     const decided = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
     const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1, back-off 2\n\n## Problem\n";
     for (const [text, others] of [[undefined, ["beta"]], [decided, []], [standing, []]] as const) {
-      const { w, run, done } = merging(text, [...others]);
+      const { w, run, done } = finishing(text, [...others]);
       await run();
       assert.equal(w.story("alpha").status, "done");
       assert.equal(existsSync(join(w.root, EPIC)), true);

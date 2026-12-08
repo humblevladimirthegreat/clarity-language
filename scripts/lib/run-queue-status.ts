@@ -34,7 +34,7 @@ function shown(status: StoryStatus): boolean {
     case "todo":
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "done":
       return false;

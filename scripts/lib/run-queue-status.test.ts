@@ -141,7 +141,7 @@ describe("run-queue status", () => {
     const statuses = new Map(items.flatMap((i) => i.stories.map((s) => [s.id, s.status] as const)));
     assert.deepEqual(
       STORY_STATUSES.map((status) => statuses.get(`s-${status}`) ?? null),
-      ["todo", "planned", "running", "merging", null],
+      ["todo", "planned", "running", "finishing", null],
     );
   });
 

@@ -37,14 +37,14 @@ const isLink = (path: string) => lstatSync(path, { throwIfNoEntry: false })?.isS
 
 describe("run-queue: npm ci after the merge rebase", () => {
   /**
-   * A world whose story alpha is at `merging`, its retro and optimize recorded, with main ahead of `run/alpha`: the
+   * A world whose story alpha is at `finishing`, its retro and optimize recorded, with main ahead of `run/alpha`: the
    * rebase brings in a lockfile change and a `src/` file, so the verify runs. `order` records the `npm ci` and npm
    * script calls as they come.
    */
-  function merging(): { w: World; wt: string; link: string; order: string[]; run: () => Promise<void> } {
+  function finishing(): { w: World; wt: string; link: string; order: string[]; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     writeStoryState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }] });
     mkdirSync(wt, { recursive: true });
     const link = linkModules(w, wt);
@@ -70,7 +70,7 @@ describe("run-queue: npm ci after the merge rebase", () => {
   }
 
   it("replaces the link and runs npm ci in the worktree before the verify, and the merge goes on", async () => {
-    const { w, wt, link, order, run } = merging();
+    const { w, wt, link, order, run } = finishing();
     await run();
     assert.deepEqual(w.npmCis, [{ checkout: wt, log: npmCiLog(w.root, "alpha") }]);
     assert.equal(order.indexOf(`ci ${wt}`), 0, "npm ci comes first");
@@ -81,11 +81,11 @@ describe("run-queue: npm ci after the merge rebase", () => {
   });
 
   it("stops the story when npm ci fails, and never verifies", async () => {
-    const { w, wt, order, run } = merging();
+    const { w, wt, order, run } = finishing();
     w.npmCiHook = () => false;
     await assert.rejects(run(), (e: Error) => e.message.includes(`npm ci failed in ${wt} (package.json and package-lock.json may disagree); see ${npmCiLog(w.root, "alpha")}`));
     assert.ok(!order.includes("verify"));
-    assert.equal(w.story("alpha").status, "merging");
+    assert.equal(w.story("alpha").status, "finishing");
   });
 });
 

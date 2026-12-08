@@ -109,7 +109,7 @@ describe("backlog: story files", () => {
   it("setStoryStatus moves a story and its state file to done/ and back, naming the paths they left", () => {
     const b = checkout([story("a")]);
     writeStoryState(root, "a", { phases: ["P1"] });
-    assert.deepEqual(setStoryStatus(root, "a", "merging"), []);
+    assert.deepEqual(setStoryStatus(root, "a", "finishing"), []);
     const open = [join(b.root, STORIES_DIR, "a.md"), join(b.root, STORIES_DIR, "a.state.json")];
     assert.deepEqual(setStoryStatus(root, "a", "done"), open);
     assert.ok(open.every((f) => !existsSync(f)));
@@ -496,6 +496,14 @@ describe("backlog: validate", () => {
     ];
     for (const re of expect) assert.ok(messages.some((m) => re.test(m)), `${re} in\n${messages.join("\n")}`);
     assert.equal(messages.length, expect.length, messages.join("\n"));
+  });
+
+  it("reads a story file that says `merging`, the old name, as finishing, and passes it", () => {
+    const b = checkout([story("m", { status: "finishing" })]);
+    writeFileSync(storyFile(b.root, "m"), readFileSync(storyFile(b.root, "m"), "utf8").replace('"status": "finishing"', '"status": "merging"'));
+    assert.match(readFileSync(storyFile(b.root, "m"), "utf8"), /"status": "merging"/);
+    assert.equal(readStory(b.root, "m").status, "finishing");
+    assert.deepEqual(validate(loadBacklog(b.root)), []);
   });
 
   it("reports a duplicate id", () => {

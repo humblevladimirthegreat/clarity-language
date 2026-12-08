@@ -22,24 +22,24 @@ const every = (state: StoryState): Record<string, StoryState> => Object.fromEntr
 describe("underWayNow", () => {
   it("carries on with each status past todo, never a todo story with no stop and never a done one", () => {
     const u = underWayNow(backlog(), [], stateFrom({}), new Set());
-    assert.deepEqual(ids(u.inSlot), ["s-merging", "s-planned", "s-running"]);
+    assert.deepEqual(ids(u.inSlot), ["s-finishing", "s-planned", "s-running"]);
     assert.deepEqual(u.waiting, []);
     assert.deepEqual(u.cloud, []);
   });
 
   it("carries on with a stopped story of each open status, and with none parked", () => {
-    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(stopped(false))), new Set()).inSlot), ["s-merging", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(stopped(false))), new Set()).inSlot), ["s-finishing", "s-planned", "s-running", "s-todo"]);
     assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(stopped(true))), new Set()).inSlot), []);
   });
 
   it("keeps a story of each open status the lock or the cloud names, and drops a done one", () => {
     const all = STORY_STATUSES.map((s) => `s-${s}`);
     const inLock = underWayNow(backlog(), all, stateFrom(every(stopped(true))), new Set());
-    assert.deepEqual(ids(inLock.inSlot), ["s-merging", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual(ids(inLock.inSlot), ["s-finishing", "s-planned", "s-running", "s-todo"]);
     const inCloud = underWayNow(backlog(), [], stateFrom({}), new Set(all));
-    assert.deepEqual(ids(inCloud.cloud), ["s-merging", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual(ids(inCloud.cloud), ["s-finishing", "s-planned", "s-running", "s-todo"]);
     assert.deepEqual(ids(inCloud.inSlot), []);
-    assert.deepEqual(ids(allUnderWay(inCloud)), ["s-merging", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual(ids(allUnderWay(inCloud)), ["s-finishing", "s-planned", "s-running", "s-todo"]);
   });
 
   it("holds a story of each open status off a slot while it waits for one in the lock, and never a done one", () => {
@@ -49,7 +49,7 @@ describe("underWayNow", () => {
     const u = underWayNow(b, ["s-holder"], stateFrom(every(held)), new Set());
     assert.deepEqual(
       u.waiting.map((w) => [w.story.id, w.by]).sort(),
-      [["s-merging", "s-holder"], ["s-planned", "s-holder"], ["s-running", "s-holder"], ["s-todo", "s-holder"]],
+      [["s-finishing", "s-holder"], ["s-planned", "s-holder"], ["s-running", "s-holder"], ["s-todo", "s-holder"]],
     );
     assert.deepEqual(ids(u.inSlot), ["s-holder"]);
   });

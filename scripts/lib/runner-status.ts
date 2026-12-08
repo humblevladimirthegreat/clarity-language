@@ -54,7 +54,7 @@ export type RunnerSlot = {
  * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
- * slot, a reload): its file says `running` or `merging`, yet no slot, hold or cloud record has it, so it goes on only
+ * slot, a reload): its file says `running` or `finishing`, yet no slot, hold or cloud record has it, so it goes on only
  * when a runner takes it up again; it is listed whether or not the runner runs. `staleCode` is the lock's stale-code
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
  * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock.
@@ -162,7 +162,7 @@ function open(status: StoryStatus): boolean {
     case "todo":
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "done":
       return false;
@@ -171,11 +171,11 @@ function open(status: StoryStatus): boolean {
   }
 }
 
-/** Whether a story with `status` is under way, so it shows as idle when no slot holds it: `running` and `merging`. */
+/** Whether a story with `status` is under way, so it shows as idle when no slot holds it: `running` and `finishing`. */
 function underWay(status: StoryStatus): boolean {
   switch (status) {
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "todo":
     case "planned":
@@ -186,10 +186,10 @@ function underWay(status: StoryStatus): boolean {
   }
 }
 
-/** The step an idle story with `status` goes on at: `endStep()` for a `merging` one, else none (a `running` one goes on at its phase). */
+/** The step an idle story with `status` goes on at: `endStep()` for a `finishing` one, else none (a `running` one goes on at its phase). */
 function idleStep(status: StoryStatus, endStep: () => EndStep): EndStep | null {
   switch (status) {
-    case "merging":
+    case "finishing":
       return endStep();
     case "todo":
     case "planned":
@@ -202,7 +202,7 @@ function idleStep(status: StoryStatus, endStep: () => EndStep): EndStep | null {
 }
 
 /**
- * The end step a `merging` story goes on at when taken up again: the first of a refill's audit, the retro and the
+ * The end step a `finishing` story goes on at when taken up again: the first of a refill's audit, the retro and the
  * optimize that its `spent` does not record (`mergePrep` skips each recorded one; `skipRetro` skips the retro and the
  * optimize), else the merge.
  */
@@ -223,7 +223,7 @@ function cap(env: NodeJS.ProcessEnv): number {
 
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
- * slot's story (`merging: retro` and the like once its phases are done; with
+ * slot's story (`finishing: retro` and the like once its phases are done; with
  * `, held for <by>: <paths>` on a held one), `, <id> held off a slot for <by> (<status>, phase <P>): <paths>` for each
  * held story that waits, the stories merged in this run, and, when `parallel` is above 1, the workers
  * line. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then

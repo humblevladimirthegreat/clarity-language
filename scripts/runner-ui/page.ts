@@ -350,7 +350,7 @@ function cloudValue(value: CloudValue): Child {
   return value.tone ? el("span", value.tone, value.text) : value.text;
 }
 
-/** The badge word for each step after a story's phases, which its file calls `merging` throughout. */
+/** The badge word for each step after a story's phases, which its file calls `finishing` throughout. */
 const END_STEP_WORDS: Record<NonNullable<RunnerSlot["step"]>, string> = { audit: "auditing", retro: "retro", optimize: "optimizing", merge: "merging" };
 
 /**
@@ -367,7 +367,7 @@ function slotStep(slot: RunnerSlot): [string, string | undefined] {
       return ["starting", undefined];
     case "running":
       return ["running", "ok"];
-    case "merging":
+    case "finishing":
       return [END_STEP_WORDS[slot.step ?? "merge"], "ok"];
     case null:
       return ["unreadable", "warn"];

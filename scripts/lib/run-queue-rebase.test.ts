@@ -10,13 +10,13 @@ import { world, type World } from "./run-queue-world.ts";
 
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
   /**
-   * A world whose story alpha is at `merging`, its worktree made; `git` answers a git call first, and `merger` is the
+   * A world whose story alpha is at `finishing`, its worktree made; `git` answers a git call first, and `merger` is the
    * run-merger's result file. `rebase` rebases as the merge does.
    */
   function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; rebase: () => Promise<string[]> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     mkdirSync(wt, { recursive: true });
     w.gitHook = (cwd, args) => git(cwd, args.join(" "));
     const agent = w.deps.agent;
