@@ -512,10 +512,9 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
 
 /**
  * Sets `tr.reloadAfter` when the story just merged asks the runner to reload on its new code (story
- * `runner-reload-after-story.md`): its `"reload": true`, or a merge commit whose diff touches the runner's code. Above
- * `parallel` 1 a code change alone does not reload (story `runner-no-auto-reload-parallel.md`): it is logged and noted
- * in the lock as stale code. Read right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read
- * leaves only the flag.
+ * `runner-reload-after-story.md`): its `"reload": true` only. A merge commit whose diff touches the runner's code
+ * does not reload by itself, at any `parallel`: it is logged and noted in the lock as stale code. Read right after the
+ * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
  */
 function reloadCheck(tr: QueueRun, id: string): void {
   const { root } = tr.deps;
@@ -526,12 +525,11 @@ function reloadCheck(tr: QueueRun, id: string): void {
     if (!head.ok || !sha) throw new Error(head.out.trim() || "no merge commit");
     files = changedFiles(root, [`${sha}^1`, sha], tr.deps.gitRaw);
   } catch (e) {
-    tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); only the story flag can reload`);
+    tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); no stale-code note for this merge`);
   }
-  const parallel = tr.settings.parallel;
-  const { reason, skipped } = reloadDecision(tr.get(id).spec.reload === true, files, tr.runnerFiles, parallel);
+  const { reason, skipped } = reloadDecision(tr.get(id).spec.reload === true, files, tr.runnerFiles);
   if (skipped.length) {
-    tr.deps.log(skipLine(id, skipped, parallel));
+    tr.deps.log(skipLine(id, skipped));
     tr.deps.staleCode(id, skipped);
   }
   if (reason === null) return;

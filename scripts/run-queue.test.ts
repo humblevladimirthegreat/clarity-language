@@ -647,21 +647,17 @@ describe("run-queue loop", () => {
     assert.ok(w.lines.includes("run-queue: reload after alpha: story flag"));
   });
 
-  it("a merge that changes the runner's code reloads, and one that changes only docs goes on", async () => {
+  it("a merge that changes the runner's code does not reload: it logs the skip and notes the code as stale", async () => {
     const hook = (files: string) => (_cwd: string, args: string[]) =>
       args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true as const, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" ? { ok: true as const, out: files } : null;
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.gitHook = hook("scripts/lib/runner-lock.ts\0docs/meta/procedures/queues.md\0");
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
-    assert.equal(w.story("beta").status, "todo");
-    assert.ok(w.lines.includes("run-queue: reload after alpha: the merge changed scripts/lib/runner-lock.ts"));
-    const d = world(["alpha", "beta"]);
-    d.usage = [10];
-    d.gitHook = hook("docs/meta/procedures/queues.md\0");
-    assert.equal(await new QueueRun(d.deps, { resume: false }).run(), 0);
-    assert.deepEqual(d.merges, ["alpha", "beta"]);
-    assert.ok(!d.lines.some((l) => l.includes("reload after")));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.merges, ["alpha", "beta"]);
+    assert.ok(!w.lines.some((l) => l.includes("reload after")));
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha changed the runner's code (scripts/lib/runner-lock.ts); no reload without")), w.lines.join("\n"));
+    assert.deepEqual(w.staleMarks, ["alpha scripts/lib/runner-lock.ts", "beta scripts/lib/runner-lock.ts"]);
   });
 
   it("stories 1 ends the run after a flagged story's merge with no reload", async () => {

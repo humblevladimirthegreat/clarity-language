@@ -313,7 +313,7 @@ describe("run-queue parallel slots", () => {
     releaseTwo();
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one", "three", "two"]);
-    const skip = "run-queue: one changed the runner's code (scripts/lib/runner-lock.ts); no reload at parallel 2, so the runner goes on with its launch code until a reload (--reload or the runner UI)";
+    const skip = "run-queue: one changed the runner's code (scripts/lib/runner-lock.ts); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)";
     assert.equal(w.lines.filter((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: ") === skip).length, 1, w.lines.join("\n"));
     assert.ok(!w.lines.some((l) => l.includes("reload after")), w.lines.join("\n"));
     assert.deepEqual(w.staleMarks, ["one scripts/lib/runner-lock.ts"]);

@@ -13,8 +13,7 @@ import { END_STEPS, type EndStep } from "./story-stage.ts";
  * pid's process started (`processStartTicks`), so a reused pid is told from the holder; `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
  * under way, one per slot, while the runner works on any; `step <id> <step>`, the end-of-story step a story under way is
- * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note (story
- * `runner-no-auto-reload-parallel.md`): the first merge that changed the runner's code with no reload, and the runner
+ * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (story `runner-stop-at-time-and-story.md`): the
  * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
  * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when

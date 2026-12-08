@@ -1,6 +1,6 @@
 // When the runner reloads after a story (the story `runner-reload-after-story.md`): the runner's own code, as the closure
-// of relative imports from `scripts/run-queue.ts`, the reason a merged story gives to reload on its new code, and,
-// above `parallel` 1, the code change it skips instead (story `runner-no-auto-reload-parallel.md`).
+// of relative imports from `scripts/run-queue.ts`, the reason a flagged story gives to reload on its new code, and
+// the code change a story without the flag skips instead: a code change alone never reloads the runner.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -39,33 +39,21 @@ function nameFiles(files: string[]): string {
 }
 
 /**
- * Why the runner reloads after a merged story, or null when it does not (story `runner-reload-after-story.md`): the
- * story's `"reload": true` (`flag`), and the merge's `changed` files that are in the runner's `code`, sorted, five
- * named and the rest counted. Both reasons are joined with `; `. Above `parallel` 1 the runner asks it only for a story
- * with the flag (`reloadDecision`), whose reason then also names any runner files the merge changed.
+ * Whether a merged story reloads the runner: only on the story's `"reload": true` (`flag`), never on a code change
+ * alone, at any `parallel`. With the flag, `reason` is `story flag`, plus `; the merge changed <files>` when the
+ * merge's `changed` files include any of the runner's `code` (sorted, five named and the rest counted), and `skipped`
+ * is empty. Without it, `reason` is null and `skipped` is the runner files the merge changed, sorted, which the runner
+ * logs and notes as stale in its lock.
  */
-export function reloadReason(flag: boolean, changed: string[], code: ReadonlySet<string>): string | null {
-  const reasons: string[] = [];
-  if (flag) reasons.push("story flag");
+export function reloadDecision(flag: boolean, changed: string[], code: ReadonlySet<string>): { reason: string | null; skipped: string[] } {
   const hit = changed.filter((f) => code.has(f)).sort();
-  if (hit.length) reasons.push(`the merge changed ${nameFiles(hit)}`);
-  return reasons.length ? reasons.join("; ") : null;
+  if (!flag) return { reason: null, skipped: hit };
+  return { reason: hit.length ? `story flag; the merge changed ${nameFiles(hit)}` : "story flag", skipped: [] };
 }
 
-/**
- * Whether a merged story reloads the runner, at the runner's `parallel` (story `runner-no-auto-reload-parallel.md`).
- * At `parallel` 1, or with the story's `flag`, `reason` is `reloadReason`'s and `skipped` is empty. Above 1 without
- * the flag a code change alone does not reload: `reason` is null and `skipped` is the runner files the merge changed,
- * sorted, which the runner logs and notes as stale in its lock.
- */
-export function reloadDecision(flag: boolean, changed: string[], code: ReadonlySet<string>, parallel: number): { reason: string | null; skipped: string[] } {
-  if (flag || parallel <= 1) return { reason: reloadReason(flag, changed, code), skipped: [] };
-  return { reason: null, skipped: changed.filter((f) => code.has(f)).sort() };
-}
-
-/** The log line for a code change `id` merged that did not reload the runner at `parallel` (`reloadDecision`). */
-export function skipLine(id: string, files: string[], parallel: number): string {
-  return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); no reload at parallel ${parallel}, so the runner goes on with its launch code until a reload (--reload or the runner UI)`;
+/** The log line for a code change `id` merged that did not reload the runner (`reloadDecision`). */
+export function skipLine(id: string, files: string[]): string {
+  return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)`;
 }
 
 /** The stale-code note `--status` and the runner UI show: the first merge `by` that skipped a reload, and the files so far. */

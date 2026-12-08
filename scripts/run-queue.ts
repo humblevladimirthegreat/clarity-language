@@ -69,10 +69,10 @@
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
 // budget check, after a PARTIAL phase's rest), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
 // far, for `--status`; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
-// A story's `"reload": true`, at any `parallel`, ends the child between stories the same way; so does a merge that
-// changes a file in the runner's import closure, but only at `parallel` 1. Above 1 that merge alone does not reload:
-// the runner logs `run-queue: <id> changed the runner's code (<files>); no reload at parallel <n>, so the runner goes
-// on with its launch code until a reload (--reload or the runner UI)` and keeps a stale-code note in the lock, which
+// A story's `"reload": true` ends the child between stories the same way. Nothing else reloads it: a merge that
+// changes a file in the runner's import closure, at any `parallel`, only makes the runner log `run-queue: <id> changed
+// the runner's code (<files>); no reload without the story's reload flag, so the runner goes on with its launch code
+// until a reload (--reload or the runner UI)` and keep a stale-code note in the lock, which
 // `--status` and the runner UI show as `runner code changed since launch (by <id>: <files>); reload to pick it up`
 // until any reload, whose new child starts a fresh lock.
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -471,7 +471,7 @@ export class QueueRun {
   readonly mainLock = new Mutex();
   /** True inside `onMain`'s held section, so a write nested in it runs at once instead of waiting on itself. */
   readonly holding = new AsyncLocalStorage<boolean>();
-  /** The runner's code as it stood at launch: a merge that changes one of these files reloads the runner. */
+  /** The runner's code as it stood at launch: a merge that changes one of these files leaves a stale-code note. */
   readonly runnerFiles: ReadonlySet<string>;
   /** The merged story that asks for a reload before the next story, and why; null when none does. */
   reloadAfter: { id: string; reason: string } | null = null;
@@ -783,7 +783,7 @@ export class QueueRun {
           return 0;
         }
         // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
-        // A merged story's flag, or a merge that changed the runner's code, reloads here too, so the next story runs on it.
+        // A merged story's reload flag reloads here too, so the next story runs on its code.
         if ((reload || this.reloadAfter) && !stopOf(this.get(id).life)) {
           if (this.reloadAfter) this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}`);
           if (reload) this.deps.log(`run-queue: reload in the settings file; starting again before ${id}`);
