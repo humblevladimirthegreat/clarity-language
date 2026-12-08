@@ -98,3 +98,5 @@ Fix three places where the realizer cannot write a sentence the grammar has, or 
    - (b) Fix the collision as `glosses.md#round-trip` says, in a unit before P2. Either give the stand-in labels their own glosses (for example a `.content` suffix), or reword the three noun senses in the lexicon. Then accept the key under the page's rule, since its other trips are new coverage.
    - (c) Keep the variant corpus from mapping a stand-in's series onto `ae`, `ue` and `uo`. That loses coverage of taught forms.
    - **Recommendation:** (medium) (b), with the stand-in side renamed. It fixes a published gloss that merges two forms, and it touches only closed labels, not the lexicon. Which label the learner sees is the user's choice.
+
+   **User decision (2026-12-08):** accepted: (b), with the stand-in side renamed. Fix the collision in a unit before P2, then accept the key under the page's rule.
