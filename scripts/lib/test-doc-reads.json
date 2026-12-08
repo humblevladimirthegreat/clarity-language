@@ -16,7 +16,7 @@
     "reads": []
   },
   "docs/grammar/.vitepress/lib/mind-map-layout.test.ts": {
-    "hash": "48bcd00311c4",
+    "hash": "efa3a7d52193",
     "reads": []
   },
   "docs/grammar/.vitepress/lib/pitch-detect.test.ts": {
@@ -2001,11 +2001,11 @@
     "reads": []
   },
   "src/mind-map/audit.test.ts": {
-    "hash": "3a4ab51a7115",
+    "hash": "a64bc7afa642",
     "reads": []
   },
   "src/mind-map/build.test.ts": {
-    "hash": "3912211a8fda",
+    "hash": "d533510250de",
     "reads": []
   },
   "src/mind-map/cli.test.ts": {
@@ -2021,7 +2021,7 @@
     "reads": []
   },
   "src/mind-map/place.test.ts": {
-    "hash": "fabe70c04e0a",
+    "hash": "58b870c61162",
     "reads": []
   },
   "src/name-respell.test.ts": {
