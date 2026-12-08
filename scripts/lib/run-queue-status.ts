@@ -7,7 +7,7 @@ import { assertNever } from "./assert-never.ts";
 import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story, type StoryStatus } from "./backlog.ts";
 import { REFILL_KIND, refillDue } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
-import { isHeld, readCloudRecord } from "./run-story-record.ts";
+import { isHeld, readCloudRecordChecked } from "./run-story-record.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { spentTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
@@ -117,9 +117,12 @@ export type BacklogStoryView = {
   cloudReady: boolean;
   /**
    * Its cloud record: `held` while the launch waits on the slot checks (the cloud record's `held`, not the state
-   * file's), `running` while it has none of its own stops, `stopped` once it has, held or not; null with no record.
+   * file's), `running` while it has none of its own stops, `stopped` once it has, held or not; `unusable` when its
+   * file does not parse or fails its schema (`cloudError` says why); null with no record.
    */
-  cloud: "running" | "held" | "stopped" | null;
+  cloud: "running" | "held" | "stopped" | "unusable" | null;
+  /** Why its cloud record is not usable (`readCloudRecordChecked`'s `why`) when `cloud` is `unusable`; else null. */
+  cloudError: string | null;
   /** For a cloud-safe story with no record, the slot checks' reason a launch would hold on now; else null. */
   cloudBlock: string | null;
 };
@@ -150,7 +153,8 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
   const state = readStoryState(backlog.root, story.id);
   const r = readiness(backlog, story);
   const stop = shownStop(backlog, story, state);
-  const record = readCloudRecord(backlog.root, story.id);
+  const read = readCloudRecordChecked(backlog.root, story.id);
+  const record = read.ok ? read.record : null;
   return {
     id: story.id,
     status: story.status,
@@ -166,7 +170,8 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     reload: story.reload === true,
     skipRetro: story.skipRetro === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
-    cloud: record === null ? null : record.stop ? "stopped" : isHeld(record) ? "held" : "running",
+    cloud: !read.ok ? "unusable" : record === null ? null : record.stop ? "stopped" : isHeld(record) ? "held" : "running",
+    cloudError: read.ok ? null : read.why,
     cloudBlock: story.cloud === true && record === null ? holdWhy(backlog, story.id) : null,
   };
 }
@@ -214,11 +219,12 @@ function endStep(backlog: Backlog, story: Story, skipRetro: boolean): EndStep | 
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
  * `step`) and any stop's reason; any other by its status, phase and any stop. A story not done that carries
- * `skipRetro` ends with ` (no retro)`.
+ * `skipRetro` ends with ` (no retro)`. A story whose cloud record is not usable ends with `; cloud record unusable: <why>`.
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null): string {
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
-  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
+  const unusable = s.cloud === "unusable" ? `; cloud record unusable: ${s.cloudError}` : "";
+  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}${unusable}`;
   if (underWay(s.status)) {
     const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: false, running: false, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${ready}`;

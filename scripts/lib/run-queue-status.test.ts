@@ -8,6 +8,7 @@ import { mainCheckout } from "./checkouts.ts";
 import { type Backlog, loadBacklog, type Story, STORY_STATUSES, writeStory, writeStoryState } from "./backlog.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
+import { cloudRecordPath } from "./run-story-record.ts";
 
 let root = mainCheckout("");
 
@@ -88,6 +89,7 @@ describe("run-queue status", () => {
       skipRetro: false,
       cloudReady: true,
       cloud: null,
+      cloudError: null,
       cloudBlock: null,
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }, null]);
@@ -195,5 +197,19 @@ describe("run-queue status", () => {
     const backlog = loadBacklog(root);
     backlog.today = "2026-12-05";
     assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
+  });
+
+  it("shows a story whose cloud record does not parse as unusable, with why, in the view and on its `--status` line", () => {
+    const backlog = checkout();
+    const file = cloudRecordPath(root, "z");
+    mkdirSync(join(file, ".."), { recursive: true });
+    writeFileSync(file, "{");
+    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    const z = stories.get("z")!;
+    assert.equal(z.cloud, "unusable");
+    assert.match(z.cloudError ?? "", /z\.json is not usable: /);
+    assert.deepEqual([stories.get("a")!.cloud, stories.get("a")!.cloudError], [null, null]);
+    const line = statusLines(backlog, noLedger()).find((l) => l.startsWith("  z:"))!;
+    assert.equal(line, `  z: todo; ready; cloud record unusable: ${z.cloudError}`);
   });
 });

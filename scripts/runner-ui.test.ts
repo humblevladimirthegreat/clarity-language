@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR, storyStateFile } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
-import { landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
+import { cloudRecordPath, landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 import {
   backlogWhere,
@@ -224,7 +224,7 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "skipRetro must be true or false" });
   });
 
-  it("writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
+  it("bug K: writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
     const file = '{"ceiling": 80, "stories": 1, "parallel": 2, "skipRetro": true}';
     writeSettings(root, parseSettings(file) as RunnerSettings);
     const read = () => {
@@ -519,6 +519,18 @@ describe("runner-ui server", () => {
     assert.equal(await storyCloud(), "stopped");
   });
 
+  it("shows a story whose cloud record does not parse as unusable in the backlog, with why", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText(lone));
+    const file = cloudRecordPath(root, "lone");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "{");
+    const view = JSON.parse((await send("GET", "/api/backlog")).text).items[0].stories[0];
+    assert.equal(view.cloud, "unusable");
+    assert.match(view.cloudError, /lone\.json is not usable: /);
+  });
+
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
@@ -543,7 +555,7 @@ describe("runner-ui server", () => {
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
   });
 
-  it("starts no watcher on a status poll for a record whose landing is under way", async () => {
+  it("bug H: starts no watcher on a status poll for a record whose landing is under way", async () => {
     const dead = spawnSync(process.execPath, ["-e", ""]).pid;
     writeCloudRecord(root, "a", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead });
     const lock = landingLockPath(root, "a");
@@ -637,6 +649,15 @@ describe("runner-ui page", () => {
     assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: false }, null), null);
   });
 
+  it("reads a backlog row whose cloud record is not usable as cloud record unusable, and offers it what no record gets", () => {
+    assert.equal(backlogWhere(null, "unusable"), "cloud record unusable");
+    assert.equal(statusCellText(statusCell({ status: "todo" }, null, "unusable")), "todo (cloud record unusable)");
+    const lone: CloudStory = { id: "lone", cloudReady: true, cloudSafe: true, cloud: "unusable", cloudBlock: null };
+    assert.deepEqual(cloudAction(lone), cloudAction({ ...lone, cloud: null }));
+    assert.equal(cloudAction({ ...lone, cloudReady: false }), null);
+    assert.equal(cloudAction({ ...lone, cloudSafe: false }), null);
+  });
+
   it("shows a finishing story in its retro as retro, on its card, its backlog cell and its epic's summary, never as finishing", () => {
     const slot: CardSlot & { id: string } = {
       id: "s",
@@ -691,7 +712,7 @@ describe("runner-ui page", () => {
   /** An input holding `value`, checked or not. */
   const typed = (value: string, checked = false): InputState => ({ value, checked });
 
-  it("sends only the settings field that changed", () => {
+  it("bug K: sends only the settings field that changed", () => {
     assert.deepEqual(settingsBody("ceiling", typed(" 80 ")), { ceiling: 80 });
     assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
@@ -704,7 +725,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("stopAt", typed(""), now), { stopAt: null }, "a cleared picker clears stopAt");
   });
 
-  it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
+  it("bug K: a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
     const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, fableOverride: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
