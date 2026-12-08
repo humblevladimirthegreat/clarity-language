@@ -10,6 +10,7 @@ import { landmarkOf, leafOf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
+import { hostedNewMember } from "./frames-binder.js";
 import type { FrameSlots } from "./frames.js";
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
@@ -215,7 +216,11 @@ export function stancePlace(view: MeaningReading, index: number, framed: Readonl
   if (view.frames[index]?.holderHost) return stancePlaceOf(HOLDER_ROW);
   const pairs = coverPairs(view);
   const coveredBy = pairs.some(([over, under]) => under === index && framed.has(over));
-  const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || coversLater(view, under)));
+  // A binder whose new member is a hook's landmark (frames-binder.ts `hostedNewMember`) is written in that landmark's
+  // place, after the stance words, so a frame whose covers reach only such binders does not stand before them.
+  const hostedBinder = (i: number): boolean => view.frames[i]?.family === "binder" && hostedNewMember(view.frames[i]!, view.claim.details) !== undefined;
+  const reachesOnlyHosted = (i: number): boolean => view.order.filter((pair) => pair.over === i && pair.kind !== "wordShape").every((pair) => hostedBinder(pair.under));
+  const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || (coversLater(view, under) && !reachesOnlyHosted(under))));
   if (coveredBy && covers) throw new Unrealized("noRule", "a stance word between two framed nouns");
   return covers ? "early" : stancePlaceOf(STANCE_ROW);
 }
