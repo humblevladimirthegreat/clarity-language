@@ -82,6 +82,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### stop-before-plan-check-replans
+
+- **Cause:** `queueRunChecked` (`scripts/lib/run-queue-planning.ts`) checks for a stop before the first plan check, so a stop set while the planner runs leaves the story `todo` with a committed plan, and the next launch starts a new planner with the same prompt, which plans the story again, research included; `tips-from_md-balance-headless-editor.md` saw the same cause one story earlier at about 75k weighted tokens (medium confidence: read from the code and both logs, the change not tried)
+- **Estimate:** about 830k weighted tokens and 2.7 critical-path minutes per run, 1 retro, about 830k weighted tokens and 2.7 critical-path minutes in total
+- **Fix size:** small, about 5 lines in `queueRunChecked` (call `checkStop` only before a revision's launch) and one test; it is the runner's machinery, so it is for the user
+- **Source:** `tips-from_find-mass-edit.md`
+- **Notified:** 2026-12-08, about 830k weighted tokens and 2.7 critical-path minutes
+- **Status:** open
+
 ## Entries
 
 <!--
