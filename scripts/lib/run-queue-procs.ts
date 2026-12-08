@@ -13,7 +13,8 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { finishOutput, recordEnd, recordStart, resultJsonPath } from "../conduct.ts";
+import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionField } from "../conduct.ts";
+import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 
 export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -119,7 +120,9 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   for (const file of [log, result, runs]) mkdirSync(dirname(file), { recursive: true });
   const start = new Date();
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
-  if (!launch.resume) recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
+  // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
+  const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd);
+  if (!launch.resume) recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
   const fd = openSync(log, "w");
   // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
   const json = resultJsonPath(log);
@@ -134,7 +137,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   closeSync(fd);
   closeSync(jsonFd);
   // A resumed session's result reports the whole session's cost, so its fields replace the first launch's.
-  recordEnd(runs, session, { end: new Date().toISOString(), exit, ...finishOutput(json, log) });
+  recordEnd(runs, session, { end: new Date().toISOString(), exit, ...finishOutput(json, log), ...sessionLineStats(launch.cwd, headStart) });
   let parsed: unknown | null = null;
   if (existsSync(result) && statSync(result).mtimeMs >= start.getTime()) {
     try {

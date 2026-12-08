@@ -15,7 +15,9 @@
 // stderr and, at exit, its final text to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one
 // line is appended to tmp/state/full-runs.jsonl (the plan's file name under the key `proposal`, phase, rest, session, start); at exit that line is
 // rewritten in place with end and exit added, and the cost fields of the result (`parseResult`: cost_usd from
-// `total_cost_usd`, turns, api_ms, token counts, cost per model; a launcher that died keeps the start fields only). One
+// `total_cost_usd`, turns, api_ms, token counts, cost per model; a launcher that died keeps the start fields only), and
+// the git line counts of what the session committed (`head_start` on the start line; `head_end`, files_changed,
+// lines_added, lines_removed, lines_modified at exit; scripts/lib/git-line-stats.ts). One
 // result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
@@ -34,6 +36,7 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
 import { nextPhase, planPhases } from "./lib/run-queue-state.js";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.js";
@@ -170,6 +173,20 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
   writeFileSync(file, `${out.join("\n")}\n`);
 }
 
+/** The string field `key` of one session's line in the JSONL file, or null when the line or the field is missing. */
+export function sessionField(file: string, session: string, key: string): string | null {
+  if (!existsSync(file)) return null;
+  for (const l of readFileSync(file, "utf8").split("\n")) {
+    try {
+      const o = JSON.parse(l) as Record<string, unknown>;
+      if (o.session === session) return typeof o[key] === "string" ? (o[key] as string) : null;
+    } catch {
+      /* skip a line that is not JSON */
+    }
+  }
+  return null;
+}
+
 /** The fields of `claude -p --output-format json`'s result object read here; other keys are dropped. */
 const ClaudeResult = z.object({
   result: z.string().optional(),
@@ -288,7 +305,8 @@ async function main(): Promise<void> {
   const jsonFd = openSync(json, "w");
   const start = new Date();
   const runs = tmpPath("state", "full-runs.jsonl");
-  recordStart(runs, { proposal: `${args.name}.md`, phase: args.phase, rest: args.rest, session, start: start.toISOString() });
+  const headStart = gitHead(REPO_ROOT);
+  recordStart(runs, { proposal: `${args.name}.md`, phase: args.phase, rest: args.rest, session, start: start.toISOString(), head_start: headStart });
   const child = spawn("claude", claudeArgs(args, session, start, last), { cwd: REPO_ROOT, env: claudeEnv(), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
@@ -302,7 +320,7 @@ async function main(): Promise<void> {
   closeSync(jsonFd);
   const end = new Date();
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
-  recordEnd(runs, session, { end: end.toISOString(), exit, report: reportRel(args.name, args.phase), ...finishOutput(json, log) });
+  recordEnd(runs, session, { end: end.toISOString(), exit, report: reportRel(args.name, args.phase), ...finishOutput(json, log), ...sessionLineStats(REPO_ROOT, headStart) });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));
   process.exit(ok ? exit : exit || 1);
 }
