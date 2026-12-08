@@ -1,5 +1,4 @@
-import type MarkdownIt from 'markdown-it'
-import type StateCore from 'markdown-it/lib/rules_core/state_core.mjs'
+import type { MarkdownRenderer } from 'vitepress'
 import { hasSelfSlot } from '../../../../src/learner-name.ts'
 
 /**
@@ -9,7 +8,7 @@ import { hasSelfSlot } from '../../../../src/learner-name.ts'
  * - a free-standing `SELF` in plain text (a morph-gloss line: `z-SELF`) → `<SelfGloss>`.
  * Static HTML shows the default (`eman` / `speaker`); the components swap in the chosen name.
  */
-export function learnerNameSlots(md: MarkdownIt): void {
+export function learnerNameSlots(md: MarkdownRenderer): void {
   const codeInline = md.renderer.rules.code_inline
   md.renderer.rules.code_inline = (tokens, idx, options, env, self) => {
     const content = tokens[idx]!.content
@@ -30,7 +29,7 @@ export function learnerNameSlots(md: MarkdownIt): void {
     return `<div class="language-ageben"><span class="lang">ageben</span><pre><code>${body}</code></pre></div>\n`
   }
 
-  md.core.ruler.push('learner_name_gloss', (state: StateCore) => {
+  md.core.ruler.push('learner_name_gloss', (state) => {
     for (const block of state.tokens) {
       if (block.type !== 'inline' || !block.children) continue
       const out: typeof block.children = []
