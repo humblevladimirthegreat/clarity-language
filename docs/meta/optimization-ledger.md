@@ -146,6 +146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ending-grades-principle 2026-12-07: not exercised, neither phase had a rows unit (the 8 units were one parser unit, six page units and the style tail), and no brief summary line carried a `probe` warning
   - cloud-launch-hold 2026-12-07: not exercised, no rows unit (8 workers, all on `scripts/` code and procedure pages)
   - parse-cli-rejection-id 2026-12-07: not exercised, the run had one code unit and no rows unit
+  - simplify-page-fixes 2026-12-08: not exercised, no rows unit and no worker read engine code at its cap
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -292,6 +293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ending-grades-principle 2026-12-07: not exercised, no Bash call of either conductor ran to its timeout (the longest were the `engine-diff` save, 387 s, and `unit-worktree add`, 272 s), and the two processes ended 0.6 s and 0.9 s after their last entry
   - cloud-launch-hold 2026-12-07: not exercised, 0 Bash calls ran to their timeout in 3 conductors, and each process exited within 0.4 s of its report with no background task left
   - parse-cli-rejection-id 2026-12-07: not exercised, no conductor Bash call ran to its timeout (the longest, the `engine-diff` save, took 244 s of a 600 s timeout), the one background task (the 159 s baseline) had ended before R1 launched, and the process exited 0.3 s after its transcript's last entry
+  - simplify-page-fixes 2026-12-08: helped, 0 Bash calls ran to a timeout in 2 conductors (88 calls); P2 call 37 guarded its file variable with `[ -n "$f" ]`; both processes exited within 1 s of the final report
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -372,6 +374,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ending-grades-principle 2026-12-07: not exercised, no unit had a continuation; E1, the one unit that ran `engine-diff`, ran `--diff` once as a first worker
   - cloud-launch-hold 2026-12-07: not exercised, no continuation and no unit that ran `engine-diff`
   - parse-cli-rejection-id 2026-12-07: not exercised, no continuation ran
+  - simplify-page-fixes 2026-12-08: not exercised, no continuation worker and no unit ran `engine-diff`
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -392,6 +395,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ending-grades-principle 2026-12-07: not exercised, no unit corrected a move target or an anchor; the phase 2 conductor spent 3 calls (26 to 28) after the merge retargeting one link to `consonants.md#ending-exceptions`, under the trigger's 5
   - cloud-launch-hold 2026-12-07: not exercised, no unit moved a declaration or spent calls correcting an anchor
   - parse-cli-rejection-id 2026-12-07: not exercised, R1 spent 1 call (`sed -n 277p`) on the anchor line its plan gave, which was right
+  - simplify-page-fixes 2026-12-08: not exercised, no unit corrected a move target or an anchor its plan gave it
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -411,6 +415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ending-grades-principle 2026-12-07: not exercised, the planner wrote only the plan and its state file in 43 calls and applied nothing under `src/`, `data/` or `docs/grammar/`
   - cloud-launch-hold 2026-12-07: not exercised, the planner edited only the plan (32 calls) and no check was spent on a planner's count
   - parse-cli-rejection-id 2026-12-07: not exercised, the planner probed `parse.mjs` on the unchanged tree and applied nothing, and no later check went on a count of its
+  - simplify-page-fixes 2026-12-08: not exercised, the planner applied no change in the worktree and gave no trial count
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -429,6 +434,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ending-grades-principle 2026-12-07: helped, 0 refused Edits in 8 workers, against 11 in 5 of 13 in the run that raised it; W1 ran `sed -i` on want-and-decide.md (call 5), read one line of it with Read in the next response (call 7), and its 6 Edits went through
   - cloud-launch-hold 2026-12-07: helped, 0 refused Edits in 8 workers over 53 Edit calls; W1 read the file again after each Bash edit (calls 9 to 11 and 32 to 34)
   - parse-cli-rejection-id 2026-12-07: helped, 0 refused Edits in 1 worker: R1 read the lines of `grammar-tables.md` with Read (call 8) before its one Edit (call 9), and no result holds *modified since read* or *has not been read yet*. It changed the three code files with two scratch scripts (calls 5 and 6) and made no Edit on them afterwards.
+  - simplify-page-fixes 2026-12-08: helped, 0 refused Edits in 9 worker and tail transcripts (185 calls); B read `phonotactics.md` after its scratch-script edit (calls 30 to 33) and F after its `sed -i` (calls 9 to 13)
 
 ### OPT-020 Workers check a judged page's absolutes before the scoped verify
 
@@ -489,4 +495,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that edit a file under `data/`: whether they run the tests that read it, and full verifies that fail on such a test after the unit reported a pass
 - **Harm:** workers that run long test files for data edits no test reads, or that fix pages off their list to make the test pass
 - **Status:** trial
+- **Runs:**
+
+### OPT-025 A failed grammar rows job lists only its no-verdict lines
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `45383b623`, `tips-from_simplify-page-fixes.md` #1
+- **Cause:** a failed `grammar rows` job in `verify --changed` lists about 130 passing `grammar-rows --prose <page> (judged)` lines as new and hides the one `no verdict` line, so four agents spent 2 to 4 calls each on the log (part of about 95k avoidable weighted tokens; low confidence, since other code may read those keys)
+- **Change:** `scripts/verify.ts`: in `--changed`, a failed `grammar rows` job lists only its `no verdict` lines as new
+- **Expected:** a few calls per worker whose scoped verify fails on `grammar rows`, beyond what OPT-020 saves
+- **Watch:** workers that spend 3 or more calls finding a `no verdict` sentence in the verify log
+- **Harm:** a failed `grammar rows` job whose cause the shorter list hides, or code that read the dropped keys
+- **Status:** deferred: a later retro finds another worker that spent 3 or more calls finding a `no verdict` sentence in the verify log
 - **Runs:**
