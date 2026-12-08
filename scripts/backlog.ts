@@ -230,7 +230,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
       }
     }
     out.push(`parallel ${parallel} (${source})`);
-    const slots = fillSlots(backlog, parallel, busy, heldOff);
+    const slots = fillSlots(backlog, parallel, busy, heldOff, inCloud(backlog.root));
     slots.forEach((slot, i) => {
       const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${pickText(slot)} under way` : `${pickText(slot)} next`;
       out.push(`slot ${i + 1}: ${what}`);
@@ -241,7 +241,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     if (slots.some((s) => s.kind === "refill")) return out;
   } else for (const story of under) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
-  const ahead = queueAhead(backlog, args.count, taken);
+  const ahead = queueAhead(backlog, args.count, taken, inCloud(backlog.root));
   if (args.slots && ahead.length) out.push("then:");
   ahead.forEach((pick, i) => {
     out.push(`${i + 1}. ${pickText(pick)}`);

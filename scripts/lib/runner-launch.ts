@@ -2,8 +2,10 @@
 // the launcher started as `npm run run-queue` starts it, detached in its own process group with its output discarded,
 // so a run outlives the UI and its terminal. The launcher writes its log itself (tmp/logs/queue/runner.log).
 import { spawn } from "node:child_process";
-import { join, relative } from "node:path";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { loadBacklog, readStoryState } from "./backlog.ts";
+import { logStamp } from "./run-queue-args.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { launchRefusal, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 
@@ -20,6 +22,8 @@ function hasStoppedStory(root: string): boolean {
  * makes with no flags: the run keys come from the settings file. A Start passes `--skip-retro` when the file sets
  * `skipRetro`, which a launch without `--resume` would otherwise clear. A refusal returns the runner's message and
  * starts nothing; so does a Resume when no open story has a stop. `o.spawn` stands in for `node:child_process`'s in tests.
+ * A spawn that throws, or returns no pid, is a failure. Its `error` event, which comes after `spawn` returns, is
+ * written to the runner log, so a failed spawn never crashes the runner UI.
  */
 export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof spawn }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
@@ -31,8 +35,29 @@ export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof 
   const settings = readSettings(settingsPath(root));
   const skipRetro = !o.resume && typeof settings === "object" && settings !== null && settings.skipRetro;
   const args = ["scripts/run-queue.ts", ...(o.resume ? ["--resume"] : []), ...(skipRetro ? ["--skip-retro"] : [])];
-  const child = (o.spawn ?? spawn)(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, detached: true, stdio: "ignore", env });
+  const logRel = relative(root, runnerLogPath(root));
+  let child: ReturnType<typeof spawn>;
+  try {
+    child = (o.spawn ?? spawn)(join(root, "node_modules", ".bin", "tsx"), args, { cwd: root, detached: true, stdio: "ignore", env });
+  } catch (e) {
+    const message = `the runner did not start: ${(e as Error).message}`;
+    logFailure(root, message);
+    return { ok: false, message };
+  }
+  child.on("error", (e) => logFailure(root, e.message));
   child.unref();
+  if (child.pid === undefined) return { ok: false, message: `the runner did not start; its log is ${logRel}` };
   const verb = o.resume ? "resumed" : "started";
-  return { ok: true, message: `${verb} the runner, pid ${child.pid}; its log is ${relative(root, runnerLogPath(root))}`, pid: child.pid };
+  return { ok: true, message: `${verb} the runner, pid ${child.pid}; its log is ${logRel}`, pid: child.pid };
+}
+
+/** Appends a failed launch from the runner UI to the runner log; a log that cannot be written is passed over. */
+function logFailure(root: string, why: string): void {
+  const log = runnerLogPath(root);
+  try {
+    mkdirSync(dirname(log), { recursive: true });
+    appendFileSync(log, `${logStamp()} run-queue: the launch from the runner UI failed: ${why}\n`);
+  } catch {
+    // The failure is already in the caller's result or the UI's own output; a log that cannot be written adds nothing.
+  }
 }

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { writeStory, writeStoryState, type StoryStatus } from "./backlog.ts";
 import { launchRunner } from "./runner-launch.ts";
-import { writeLock } from "./runner-lock.ts";
+import { runnerLogPath, writeLock } from "./runner-lock.ts";
 import { setRunKeys } from "./run-queue-settings.ts";
 
 type Call = { command: string; args: string[]; options: Record<string, unknown> };
@@ -18,7 +18,7 @@ function stubSpawn(): { spawn: typeof spawn; calls: Call[]; unrefs: () => number
   let unrefs = 0;
   const fake = (command: string, args: string[], options: Record<string, unknown>) => {
     calls.push({ command, args, options });
-    return { pid: 4242, unref: () => void unrefs++ };
+    return { pid: 4242, unref: () => void unrefs++, on: () => undefined };
   };
   return { spawn: fake as unknown as typeof spawn, calls, unrefs: () => unrefs };
 }
@@ -109,5 +109,23 @@ describe("launchRunner", () => {
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
     assert.equal(stub.calls.length, 0);
+  });
+
+  it("survives a failed spawn: returns the failure and logs the error event to the runner log", async () => {
+    setRunKeys(root, { ceiling: null, plans: 2 });
+    // No node_modules/.bin/tsx under the temp root, so the real spawn fails with ENOENT after it returns.
+    const out = launchRunner(root, { resume: false });
+    assert.deepEqual(out, { ok: false, message: "the runner did not start; its log is tmp/logs/queue/runner.log" });
+    const log = runnerLogPath(root);
+    for (let i = 0; i < 100 && !(existsSync(log) && readFileSync(log, "utf8").includes("ENOENT")); i++) await new Promise((r) => setTimeout(r, 20));
+    assert.match(readFileSync(log, "utf8"), /run-queue: the launch from the runner UI failed: .*ENOENT/);
+  });
+
+  it("returns a spawn that throws as a failure", () => {
+    setRunKeys(root, { ceiling: null, plans: 2 });
+    const throwing = (() => {
+      throw new Error("spawn EACCES");
+    }) as unknown as typeof spawn;
+    assert.deepEqual(launchRunner(root, { resume: false, spawn: throwing }), { ok: false, message: "the runner did not start: spawn EACCES" });
   });
 });

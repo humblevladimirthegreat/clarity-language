@@ -8,6 +8,7 @@ import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseArgs, run } from "./backlog.ts";
 import { readStory, type Story, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./lib/plan-paths.ts";
+import { writeCloudRecord } from "./lib/run-story-record.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 
 let root = "";
@@ -164,6 +165,14 @@ describe("backlog: next, ready, show", () => {
       "slot 2: g (f.md, p1) under way",
       "slot 3: c (lone, p5) next",
     ]);
+  });
+
+  it("passes over a story under way in the cloud in --slots and --count, as plain next does", () => {
+    checkout([story("a"), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
+    writeCloudRecord(root, "a", { session: "s", url: null, fired: "2026-12-07T00:00:00Z", watcher: null });
+    assert.deepEqual(cli("next").lines, ["g (f.md, p1)"]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: g (f.md, p1) next", "slot 2: c (lone, p5) next"]);
+    assert.deepEqual(cli("next", "--count", "3").lines, ["1. g (f.md, p1)", "2. c (lone, p5)", "then no story is ready"]);
   });
 
   it("lists the ready stories, all or in one epic", () => {
