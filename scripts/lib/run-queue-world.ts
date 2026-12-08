@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import type { Deps } from "../run-queue.ts";
+import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
@@ -35,8 +36,8 @@ export function storyOf(id: string, front: Partial<Story> = {}): Story {
 }
 
 /** A temp checkout holding the given stories. */
-export function backlogRoot(stories: Story[]): string {
-  const root = mkdtempSync(join(tmpdir(), "run-queue-"));
+export function backlogRoot(stories: Story[]): MainCheckout {
+  const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-")));
   for (const s of stories) writeStory(root, s);
   return root;
 }
@@ -49,7 +50,7 @@ function writeEpic(root: string, name: string, priority: number | null, dir = EP
 
 export type World = {
   deps: Deps;
-  root: string;
+  root: MainCheckout;
   usage: number[];
   phases: string[];
   /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
@@ -160,7 +161,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   };
   let stop = false;
   const mergedBranches = new Set<string>();
-  const worktree = (id: string) => join(root, "wt", id);
+  const worktree = (id: string) => runCheckout(join(root, "wt", id));
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
   w.deps = {
     root,
@@ -244,7 +245,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
  * Sets story `id`'s life in the checkout at `root` through the store, so its schema and the backlog's checks see it
  * (a state no variant allows throws): a test's run part way through its life. Returns the run written.
  */
-export function putRun(root: string, id: string, life: Life): StoryRun {
+export function putRun(root: MainCheckout, id: string, life: Life): StoryRun {
   return new RunStore(root).update(id, (run) => ({ ...run, life })).run;
 }
 

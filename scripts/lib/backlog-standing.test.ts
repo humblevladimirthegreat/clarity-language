@@ -3,17 +3,18 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, explainNext, loadBacklog, next, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { epicKinds, epicStanding, refillDue, refillId, refillPlanText, refillStoryFront, setsPriorityByRule } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 
-let root = "";
+let root = mainCheckout("");
 
 function cleanup(): void {
   if (root) rmSync(root, { recursive: true, force: true });
-  root = "";
+  root = mainCheckout("");
 }
 
 const STANDING = "**Standing:** stories 5, back-off 7";
@@ -85,7 +86,7 @@ function story(id: string, spec: Partial<Story> = {}): Story {
 
 /** A checkout with standing epic `opt.md` (priority `priority`, or none), `stories`, and each refill state of `states`. */
 function checkout(stories: Story[], priority: number | null = 9, states: Record<string, { at: string; written: number; auto: number }> = {}): Backlog {
-  root = mkdtempSync(join(tmpdir(), "backlog-standing-"));
+  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-standing-")));
   mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `${priority === null ? "" : `**Priority:** ${priority}\n`}${STANDING}`));
   for (const s of stories) writeStory(root, s);

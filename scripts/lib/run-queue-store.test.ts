@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 
 import { readStory, readStoryState, type StoryStatus, writeStory } from "./backlog.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
@@ -13,8 +14,8 @@ const NOW = new Date("2026-12-07T10:00:00.000Z");
 const roots: string[] = [];
 
 /** A checkout holding stories `ids`, each with `status` and, when given, a state file. */
-function checkout(stories: { id: string; status: StoryStatus; state?: object }[]): string {
-  const root = mkdtempSync(join(tmpdir(), "run-store-"));
+function checkout(stories: { id: string; status: StoryStatus; state?: object }[]): MainCheckout {
+  const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-store-")));
   roots.push(root);
   for (const s of stories) {
     writeStory(root, { id: s.id, status: s.status, after: [], related: [], epic: null, priority: null, size: null, defer_until: null, body: "Body.\n" });

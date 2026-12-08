@@ -75,6 +75,7 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "./lib/assert-never.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, storyDecisionSettled, type Backlog, type NextResult, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
@@ -138,12 +139,13 @@ import { mergeJsonl, sessionKey } from "./fold-run-state.ts";
 
 /** Everything the loop does outside its own state, so a test can put fakes in its place. */
 export type Deps = {
-  /** The main checkout. */
-  root: string;
+  /** The main checkout: the story files and their state files, and the commits of them. */
+  root: MainCheckout;
   now(): Date;
   log(line: string): void;
   usage(cwd: string, label: string): Reading | null;
-  worktree(id: string): string;
+  /** Story `id`'s run worktree (in the cloud, the clone). */
+  worktree(id: string): RunCheckout;
   makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
@@ -1280,7 +1282,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(mainCheckout(REPO_ROOT), { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ file: machineLoadLog(mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT), stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

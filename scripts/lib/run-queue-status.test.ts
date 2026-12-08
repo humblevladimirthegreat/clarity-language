@@ -3,12 +3,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, STORY_STATUSES, writeStory, writeStoryState } from "./backlog.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 
-let root = "";
+let root = mainCheckout("");
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -26,7 +27,7 @@ function epic(name: string, header: string): [string, string] {
 
 /** An epic at p2 with a story on its first phase that spent some points and a story after it, and a lone story at p1. */
 function checkout(): Backlog {
-  root = mkdtempSync(join(tmpdir(), "run-queue-status-"));
+  root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
   for (const [rel, text] of [epic("e.md", "**Priority:** 2\n")]) {
     mkdirSync(join(root, rel, ".."), { recursive: true });
     writeFileSync(join(root, rel), text);
@@ -51,7 +52,7 @@ const noLedger = (): string => join(root, "no-ledger.md");
 describe("run-queue status", () => {
   afterEach(() => {
     if (root) rmSync(root, { recursive: true, force: true });
-    root = "";
+    root = mainCheckout("");
   });
 
   it("orders the top-level items by priority, a lone story before a later epic", () => {

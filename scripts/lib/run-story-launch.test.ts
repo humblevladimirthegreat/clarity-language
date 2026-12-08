@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { mainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
@@ -59,10 +60,10 @@ const launchArgs = (id: string) => ({ mode: "launch", id, again: false, ceiling:
 const record = (over: Partial<CloudRecord> = {}): CloudRecord => ({ session: "session_old", url: "https://claude.ai/code/session_old", fired: "2026-12-06T09:00:00.000Z", watcher: null, ...over });
 
 describe("run-story launch checks", () => {
-  let root = "";
+  let root = mainCheckout("");
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "run-story-launch-"));
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-launch-")));
     const epic = join(root, EPICS_READY_DIR, "e.md");
     mkdirSync(join(epic, ".."), { recursive: true });
     writeFileSync(epic, "# e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");

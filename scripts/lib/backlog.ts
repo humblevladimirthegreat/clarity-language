@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
+import type { MainCheckout } from "./checkouts.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
@@ -273,7 +274,7 @@ function rehome(root: string, id: string, status: StoryStatus): string[] {
  * file and its state file move to the folder that status belongs in (`storyDir`); returns the paths they left, for
  * the caller's commit, or none.
  */
-export function setStoryStatus(root: string, id: string, status: StoryStatus): string[] {
+export function setStoryStatus(root: MainCheckout, id: string, status: StoryStatus): string[] {
   if (!STORY_STATUSES.includes(status)) throw new Error(`story \`${id}\`: status \`${status}\` is not one of ${STORY_STATUSES.join(", ")}`);
   const file = storyFile(root, id);
   const text = readFileSync(file, "utf8");
@@ -345,7 +346,7 @@ export function readStoryState(root: string, id: string): StoryState {
 }
 
 /** Writes story `id`'s execution state, which `stateFileSchema` must accept, so the runner never writes a file it would refuse to read. */
-export function writeStoryState(root: string, id: string, state: StoryState): void {
+export function writeStoryState(root: MainCheckout, id: string, state: StoryState): void {
   checkedState(root, id, state);
   const file = storyStateFile(root, id);
   mkdirSync(dirname(file), { recursive: true });

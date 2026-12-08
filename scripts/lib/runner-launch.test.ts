@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { mainCheckout } from "./checkouts.ts";
 
 import { writeStory, writeStoryState, type StoryStatus } from "./backlog.ts";
 import { launchRunner } from "./runner-launch.ts";
@@ -28,14 +29,14 @@ function addStory(root: string, id: string, status: StoryStatus): void {
 }
 
 describe("launchRunner", () => {
-  let root = "";
+  let root = mainCheckout("");
   const saved = { child: process.env.RUN_QUEUE_CHILD, reloaded: process.env.RUN_QUEUE_RELOADED };
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "runner-launch-"));
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-launch-")));
   });
   afterEach(() => {
     rmSync(root, { recursive: true, force: true });
-    root = "";
+    root = mainCheckout("");
     for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded]] as const) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

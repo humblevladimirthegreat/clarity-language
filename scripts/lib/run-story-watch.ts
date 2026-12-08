@@ -9,6 +9,7 @@
 // ever pulls or rebases `main`. The watcher of a held record (cloud-launch-hold.md#spec, point 2) first checks once a
 // minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
 // this file comes in through `WatchDeps`, so tests need no network.
+import type { RunCheckout } from "./checkouts.ts";
 import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
@@ -34,7 +35,7 @@ export type WatchDeps = {
   /** Adds and seeds the run worktree of story `id` with branch `run/<id>` from `start` (`makeWorktree`). */
   makeWorktree(id: string, start: string): GitResult;
   /** The run worktree's path of story `id`. */
-  worktree(id: string): string;
+  worktree(id: string): RunCheckout;
   /**
    * The runner's `merge` of `run`, run worktree to `main`, starting from `run` as the branch holds it: null once merged,
    * the reason of the stop it recorded when it stopped; throws on any other failure.

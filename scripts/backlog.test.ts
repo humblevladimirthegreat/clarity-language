@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { mainCheckout } from "./lib/checkouts.ts";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseArgs, run } from "./backlog.ts";
@@ -11,7 +12,7 @@ import { EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./lib/plan-paths
 import { writeCloudRecord } from "./lib/run-story-record.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 
-let root = "";
+let root = mainCheckout("");
 
 const LEDGER_REL = relative(REPO_ROOT, LEDGER_PATH);
 
@@ -27,7 +28,7 @@ const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null
 
 /** A checkout with epics `e.md` (p1) and `f.md` (p2) in ready/, `r.md` in refining/, and the stories. */
 function checkout(stories: Story[]): string {
-  root = mkdtempSync(join(tmpdir(), "backlog-cli-"));
+  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
   const epics: [string, string][] = [
     [`${EPICS_READY_DIR}/e.md`, "**Priority:** 1\n"],
     [`${EPICS_READY_DIR}/f.md`, "**Priority:** 2\n"],
@@ -45,7 +46,7 @@ const cli = (...argv: string[]) => run(argv, root);
 
 function cleanup(): void {
   if (root) rmSync(root, { recursive: true, force: true });
-  root = "";
+  root = mainCheckout("");
 }
 
 describe("backlog: parseArgs", () => {

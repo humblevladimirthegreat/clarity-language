@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { type Deps, QueueRun } from "../run-queue.ts";
+import { cloneCheckouts } from "./checkouts.ts";
 import { readStory } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
@@ -46,11 +47,12 @@ export function catchSigterm(): void {
  * limits are `limitsText` and never written, no lock is told of merges or stories, and the runner's own code is not
  * watched, since nothing in the cloud reloads.
  */
-export function cloudDeps(root: string, id: string, limitsText: string): Deps {
+export function cloudDeps(clone: string, id: string, limitsText: string): Deps {
+  const { main: root, run } = cloneCheckouts(clone);
   const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
   return {
     ...deps,
-    worktree: () => root,
+    worktree: () => run,
     makeWorktree: (story) => checkoutRun(root, story, deps.git),
     limits: () => limitsText,
     writeLimits: () => {},

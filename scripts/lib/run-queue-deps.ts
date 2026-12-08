@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 import type { Deps } from "../run-queue.ts";
+import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { planIssues } from "./plan-check.ts";
 import { planFile } from "./plan-paths.ts";
@@ -28,7 +29,7 @@ export type QueueDepsOptions = {
 };
 
 /** The real `Deps` for the main checkout `root`. */
-export function queueDeps(root: string, opts: QueueDepsOptions): Deps {
+export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
   const settingsFile = settingsPath(root);
   return {
     root,
@@ -40,7 +41,7 @@ export function queueDeps(root: string, opts: QueueDepsOptions): Deps {
     now: () => new Date(),
     log: (line) => console.log(`${logStamp()} ${line}`),
     usage: readUsage,
-    worktree: (id) => worktreePath(id, root),
+    worktree: (id) => runCheckout(worktreePath(id, root)),
     makeWorktree: (id) => makeWorktree(id, root),
     agent: runAgent,
     subagents: subagentSpans,

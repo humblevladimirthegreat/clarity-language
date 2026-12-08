@@ -8,11 +8,12 @@ import { existsSync } from "node:fs";
 import { relative } from "node:path";
 
 import { loadBacklog, setStoryStatus, writeStoryState } from "./backlog.ts";
+import type { MainCheckout } from "./checkouts.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
 import { backlogProblems, loadRun, parseRun, RunError, saveParts, type StoryRun } from "./run-queue-life.ts";
 
 export class RunStore {
-  constructor(readonly root: string) {}
+  constructor(readonly root: MainCheckout) {}
 
   /** Story `id`'s run as its two files hold it; throws a `RunError` when they do not parse. */
   get(id: string): StoryRun {

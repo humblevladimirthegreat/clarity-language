@@ -40,6 +40,7 @@ import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
 import { logStamp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
@@ -66,13 +67,13 @@ export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS,
  * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
  * (`LANDING_SETTINGS`) that neither stop nor reload: the runner's settings file is the runner's.
  */
-function watchDeps(root: string): WatchDeps {
+function watchDeps(root: MainCheckout): WatchDeps {
   const settings = LANDING_SETTINGS;
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopRequested: () => false, unitCap: unitCap() });
   return {
     git,
     makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),
-    worktree: (id) => worktreePath(id, root),
+    worktree: (id) => runCheckout(worktreePath(id, root)),
     merge: async (run) => {
       const tr = new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false });
       // The run as the branch holds it goes on main first: the merge reads it there and records its steps and stop there.
@@ -178,9 +179,9 @@ async function main(): Promise<number> {
       return 0;
     }
     case "watch":
-      return watchStory(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+      return watchStory(REPO_ROOT, args.id, watchDeps(mainCheckout(REPO_ROOT)));
     case "land":
-      return landByHand(REPO_ROOT, args.id, watchDeps(REPO_ROOT));
+      return landByHand(REPO_ROOT, args.id, watchDeps(mainCheckout(REPO_ROOT)));
     case "cancel":
       return cancel(REPO_ROOT, args.id, { kill: (pid, signal) => process.kill(pid, signal), log: (line) => console.log(line) });
     case "in-cloud":

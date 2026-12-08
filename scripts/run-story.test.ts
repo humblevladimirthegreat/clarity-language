@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { mainCheckout, runCheckout } from "./lib/checkouts.ts";
 
 import { type Story, type StoryState, storyText, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR } from "./lib/plan-paths.ts";
@@ -74,10 +75,10 @@ const launchArgs = (id: string, extra: { again?: boolean; ceiling?: number | nul
   ({ mode: "launch", id, again: extra.again ?? false, ceiling: extra.ceiling ?? null }) as const;
 
 describe("run-story launch", () => {
-  let root = "";
+  let root = mainCheckout("");
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "run-story-"));
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-")));
     const epic = join(root, EPICS_READY_DIR, "e.md");
     mkdirSync(join(epic, ".."), { recursive: true });
     writeFileSync(epic, "# e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
@@ -423,7 +424,7 @@ function watchFakes(o: {
       worktrees.push(`${id} ${start}`);
       return { ok: true, out: "" };
     },
-    worktree: (id) => `/wt/${id}`,
+    worktree: (id) => runCheckout(`/wt/${id}`),
     merge: async (story) => {
       merged.push(story);
       return (o.mergeFn ? await o.mergeFn(story) : null) ?? null;
@@ -450,10 +451,10 @@ function watchFakes(o: {
 const RETRO: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 1 }] };
 
 describe("run-story watcher", () => {
-  let root = "";
+  let root = mainCheckout("");
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "run-story-watch-"));
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-watch-")));
     writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
   });
 
