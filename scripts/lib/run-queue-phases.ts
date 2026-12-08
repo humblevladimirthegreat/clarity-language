@@ -3,10 +3,12 @@
  * merge, the rebases onto `main`, the audit, the retro and the optimize step. `scripts/run-queue.ts` calls them,
  * with its `QueueRun` passed as `tr`.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { relative, join } from "node:path";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { basename, relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
+import { finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { epicFile } from "./plan-paths.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { resultPath } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
@@ -309,9 +311,35 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
     tr.previous = story.id;
     const ledger = closeOpportunity(root, story.spec);
     if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
-    await tr.setStatus(story, "done", ledger.files.length ? `merged, opportunity ${story.spec.opportunity} done` : "merged", ledger.files);
+    const epic = closeEpic(root, story.spec);
+    if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
+    await tr.setStatus(story, "done", ledger.files.length ? `merged, opportunity ${story.spec.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${story.id} merged into main`);
+}
+
+/**
+ * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
+ * epics*): on `delete`, the epic's file is deleted and its path returned, for the done commit to carry the deletion; on
+ * `review`, a line saying it waits for the user, and nothing deleted.
+ */
+function closeEpic(root: string, story: Story): { files: string[]; line: string | null } {
+  if (story.epic === null) return { files: [], line: null };
+  const verdict = finishedEpic(loadBacklog(root), story.epic, story.id);
+  const file = epicFile(root, story.epic);
+  if (verdict === null || file === null) return { files: [], line: null };
+  const name = basename(file);
+  switch (verdict) {
+    case "review":
+      return { files: [], line: `${name} is finished, but its Status line holds Decided by agent entries: it stays for the user's review` };
+    case "delete":
+      rmSync(file);
+      return { files: [relative(root, file)], line: `${name} is finished: its file is deleted in ${story.id}'s done commit` };
+    default: {
+      const never: never = verdict;
+      return never;
+    }
+  }
 }
 
 /** The steps of a merge, in their order, as `StoryState.merge` records the last one that ended. */

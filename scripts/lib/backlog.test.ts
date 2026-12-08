@@ -10,6 +10,7 @@ import {
   epicDependencies,
   epicPriority,
   explainNext,
+  finishedEpic,
   landed,
   loadBacklog,
   next,
@@ -186,6 +187,34 @@ describe("backlog: story files", () => {
     assert.equal(landed(b.root, "d.md"), true);
     const r = checkout([], [epic("e.md", ""), ["docs/backlog/rejected/d.md", "# D\n"]]);
     assert.equal(landed(r.root, "d.md"), false);
+  });
+
+  it("tells a finished epic: delete, review, or null while it is open, empty, refining or standing", () => {
+    const b = checkout(
+      [
+        story("a", { status: "done" }),
+        story("b", { status: "planned" }),
+        story("c", { epic: "d.md", status: "done" }),
+        story("s1", { epic: "s.md", status: "done" }),
+        story("r1", { epic: "r.md", status: "done" }),
+        story("g1", { epic: "gone.md", status: "done" }),
+      ],
+      [
+        epic("e.md", "**Priority:** 1\n"),
+        [`${EPICS_READY_DIR}/d.md`, "# d.md\n\n**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02.\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n## Problem\n"],
+        epic("s.md", "**Standing:** stories 1, back-off 2\n"),
+        [`${EPICS_REFINING_DIR}/r.md`, "# r.md\n\n**Status:** REFINING\n\n## Problem\n"],
+        epic("n.md", "**Priority:** 1\n"),
+      ],
+    );
+    assert.equal(finishedEpic(b, "e.md"), null);
+    assert.equal(finishedEpic(b, "e", "b"), "delete");
+    assert.equal(finishedEpic(b, "e.md", "a"), null);
+    assert.equal(finishedEpic(b, "d.md"), "review");
+    assert.equal(finishedEpic(b, "s.md"), null);
+    assert.equal(finishedEpic(b, "r.md"), null);
+    assert.equal(finishedEpic(b, "n.md"), null);
+    assert.equal(finishedEpic(b, "gone.md"), null);
   });
 
   it("reads a missing stories folder as an empty backlog", () => {

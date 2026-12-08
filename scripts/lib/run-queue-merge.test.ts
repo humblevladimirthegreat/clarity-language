@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -251,5 +251,47 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(merges(w), 0);
     assert.deepEqual(npm, []);
     assert.ok(!w.mainGit.some((a) => a[0] === "worktree" || a[0] === "branch"));
+  });
+});
+
+describe("merge: a finished epic", () => {
+  const EPIC = "docs/backlog/epics/ready/alpha-epic.md";
+
+  /** A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `merging`, its retro and optimize recorded. */
+  function merging(epicText?: string, others: string[] = []): { w: World; run: () => Promise<void>; done: () => string[] } {
+    const w = world(["alpha"]);
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });
+    for (const id of others) writeStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" });
+    if (epicText !== undefined) writeFileSync(join(w.root, EPIC), epicText);
+    writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }] });
+    mkdirSync(w.deps.worktree("alpha"), { recursive: true });
+    const tr = new QueueRun(w.deps, { resume: false });
+    const done = (): string[] => {
+      const commit = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged")!;
+      return commit.slice(commit.indexOf("--") + 1);
+    };
+    return { w, run: () => merge(tr, storyRun(w.root, readStory(w.root, "alpha"))), done };
+  }
+
+  it("deletes the epic of the last story merged, in the done commit", async () => {
+    const { w, run, done } = merging();
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(existsSync(join(w.root, EPIC)), false);
+    assert.ok(done().includes(EPIC));
+    assert.ok(w.lines.includes("run-queue: alpha-epic.md is finished: its file is deleted in alpha's done commit"));
+  });
+
+  it("keeps an epic with another open story, one with Decided by agent entries, and a standing epic", async () => {
+    const decided = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
+    const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1, back-off 2\n\n## Problem\n";
+    for (const [text, others] of [[undefined, ["beta"]], [decided, []], [standing, []]] as const) {
+      const { w, run, done } = merging(text, [...others]);
+      await run();
+      assert.equal(w.story("alpha").status, "done");
+      assert.equal(existsSync(join(w.root, EPIC)), true);
+      assert.ok(!done().includes(EPIC));
+      assert.equal(w.lines.some((l) => l.includes("for the user's review")), text === decided);
+    }
   });
 });

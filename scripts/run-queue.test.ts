@@ -826,7 +826,7 @@ describe("run-queue loop", () => {
       commits.map((a) => a[2]),
       ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: merging", "alpha: merged"],
     );
-    const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own];
+    const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own, `${EPICS_READY_DIR}/alpha-epic.md`];
     for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);
     for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => done.includes(p)), a.join(" "));
     assert.ok(existsSync(storyStateFile(w.root, "alpha")));
