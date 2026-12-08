@@ -90,7 +90,7 @@ Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/q
 (2) Point 3 of `retro-pack.md#3-the-runner-hands-the-retro-one-file`, per the retro pack bullet: the two commands through the runner's deps (`scripts/lib/run-queue-deps.ts`, with a fake in `scripts/lib/run-queue-world.ts`; add a dep that returns a command's stdout if none does), the file, the log line on a failure, and `retroPrompt`'s `pack` parameter (`scripts/lib/run-queue-prompts.ts` 113). Update the doc comments of `retro` and `retroPrompt`.
 (3) Tests, the story's fourth Definition of Done bullet (`retro-pack.md#definition-of-done`), its runner parts: in `scripts/run-queue.test.ts` beside 1241–1285, a story with `"skipRetro": true` over `retroMinUsd` merges with no retro and no optimize, records `skipped: "skipRetro on the story"`, and logs the gate's reason; one under the minimum logs the short line; one without the field is gated as before; the field set on the world's main story file after the last phase and before the retro counts; the retro's prompt names `tmp/state/full-runs/<id>-retro-pack.md` and the file holds both fake outputs in order; a failing pack command logs its line and the prompt lists the sessions. In `scripts/run-queue-cloud.test.ts` beside 51, a cloud story with the field records the skipped entry. In `scripts/lib/run-queue-prompts.test.ts`, `retroPrompt` with a pack path and with `null`.
 Run `npm test -- scripts/run-queue.test.ts scripts/run-queue-cloud.test.ts scripts/lib/run-queue-prompts.test.ts`, `npm run typecheck` and `npm run verify -- --changed`.
-**May edit:** `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/lib/run-queue-deps.ts`, `scripts/lib/run-queue-world.ts`, `scripts/run-queue.test.ts`, `scripts/run-queue-cloud.test.ts`, `scripts/lib/run-queue-prompts.test.ts`.
+**May edit:** `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/lib/run-queue-deps.ts`, `scripts/lib/run-queue-world.ts`, `scripts/run-queue.ts` (the `Deps` type, for a new dep), `scripts/lib/run-queue-procs.ts` (its implementation), `scripts/run-queue.test.ts`, `scripts/run-queue-cloud.test.ts`, `scripts/lib/run-queue-prompts.test.ts`.
 
 **U1 The `no retro` badge, the toggle and its route, and the `--status` mark** (phase 2).
 Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/queues.md` (*Starting, stopping, resuming*, the runner UI paragraph).
@@ -228,7 +228,7 @@ Messages start `retro-pack T1:` and so on (`retro-pack phase 1:` for a consolida
 5. **Where the dollar table lives.**
    - S1's Steps need dollars, and G1 holds `token-report-parse.ts` in the same wave.
    - **Recommendation:** `INPUT_USD_PER_TOKEN` in `token-report-story.ts` (S1's file); V1 may move it to `token-report-parse.ts` if another section needs it.
-   - Class: autonomous.
+   - Class: autonomous. **Settled** 2026-12-08 as recommended (S1).
 6. **An entry whose watch no probe can test.**
    - The story wants a probe on every open entry; a watch about something no transcript, hook or report shows would get a probe that matches every run or none.
    - **Recommendation:** B1 leaves such an entry with no probe and names it: it then always goes to the retro, which the story allows, and `--check` still passes.
