@@ -1,0 +1,19 @@
+{
+  "takenUp": "2026-12-08T00:25:10.056Z",
+  "sessions": [
+    "980d87f1-1324-4750-ac97-ee250e184ea5"
+  ],
+  "spent": [
+    {
+      "step": "planning",
+      "points": 0,
+      "shared": true
+    }
+  ],
+  "phases": [
+    "P1"
+  ],
+  "phase": "P1",
+  "rest": false,
+  "small": true
+}
