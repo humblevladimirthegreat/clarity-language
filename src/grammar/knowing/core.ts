@@ -215,6 +215,7 @@ export const grammar = {
       anchor: "knowing.md#knowing",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view", doubling: "nest" },
       underForce: { anchor: "want-and-decide.md#whose-intention" },
       holderSeam: { anchor: "holder.md#what-the-holder-covers" },
       seamHost: true,
@@ -230,6 +231,7 @@ export const grammar = {
         {
           id: "channel",
           member: "channel",
+          traits: { layer: "ground", carry: "frame" },
           anchor: "evidentiality.md#evidence-clause",
           cases: [
             { with: "attitude", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },

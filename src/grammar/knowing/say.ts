@@ -166,6 +166,7 @@ export const grammar = {
       anchor: "permission-consent.md#say-words",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       orderCite: { anchor: "permission-consent.md#say-words", quote: "the earlier of the two words covers the later" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "sake", "intention", "ability", "occasion"] }],
       forms: [{ key: "wordFamily:say", reach: "clause", anchor: "permission-consent.md#say-words", note: "Covers the whole clause. Fixed by word shape: reach, whose say (`party`), answer, ending are `values` (`permission-consent.md#say-reach`)" }],

@@ -250,6 +250,7 @@ export const grammar = {
       anchor: "holder.md#naming-a-holder",
       seat: "body",
       order: "covers",
+      traits: { reach: "clause", order: "covers", layer: "ground", owner: "view", carry: "frame" },
       orderCite: {
         anchor: "holder.md#what-the-holder-covers",
         quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
