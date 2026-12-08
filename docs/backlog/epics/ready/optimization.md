@@ -45,7 +45,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 ## Left out
 <a id="left-out"></a>
 
-One line per candidate a refill's synthesizer left out for rank, not for scope: the refill's date, the story id the scout proposed, its kind, the change in one sentence, and the scout file that holds the evidence. That file is gone from the tree once its refill lands; read it with `git show "$(git log -1 --format=%h --diff-filter=D -- PATH)^:PATH"`. Each scout starts from the lines of its own kinds, and the synthesizer keeps the list ([Refill](#refill)).
+One line per candidate a refill's synthesizer left out for rank, not for scope: the refill's date, the story id the scout proposed, its kind, the change in one sentence, and the scout file that holds the evidence. That file is gone from the tree once its refill lands; read it with `git show "$(git log -1 --full-history --format=%h --diff-filter=D -- PATH)^:PATH"`. Each scout starts from the lines of its own kinds, and the synthesizer keeps the list ([Refill](#refill)).
 
 - 2026-12-08, `translate-row-methods-split`, `move`: move the five `Translator` methods that `src/interpret/solve-fns.ts` does not name to a new `src/interpret/translate-row-fills.ts` with `move-decl --method`, about 110 of `translate.ts`'s 1438 lines; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S1.md`
 - 2026-12-08, `resolve-role-pointers-split`, `move`: move the *Role pointers* group of `src/parse/resolve.ts` (lines 403 to 708) to a new `src/parse/resolve-pointers.ts`, 1327 lines to about 1020; evidence `docs/plans/run-state/optimization-refill-2026-12-08/S1.md`
