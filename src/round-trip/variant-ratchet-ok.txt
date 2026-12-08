@@ -102,6 +102,7 @@ already-still-yet.md ef0342ec0f yel huvum vowurol.
 already-still-yet.md ef4d68ff5b zazozon huvum vowurol aom bohahal.
 already-still-yet.md fad2da8c2a yoel huvum vowurol.
 as-of.md 038153c9ed zazozon henam bl_#22,7 habam bludurul vehohel el bohahal.
+as-of.md 05207022eb zalazun thenam blrual thomam vudurul.
 as-of.md 05f39f840c zalazun vowurol am b_#22,7. xalazun haram henam bl=_#22,7 v…
 as-of.md 0b4c4274fb zazozon hunom bl_#22,7 vehohel aon bohahal.
 as-of.md 0bcaad8f8f zazozon henam bl_#22,7 habam bludurul vehohel ael bohahal.
@@ -113,7 +114,9 @@ as-of.md 1cf28d1b55 zazozon hunom bl_#22,7 vehohel aom bohahal.
 as-of.md 27ee8cdb88 zazozon hunom bl_#22,7 vehohel el bohahal.
 as-of.md 281981ebe0 zalazun thubom blral hunom bl_#23,7 vowurol. xazozon thubom…
 as-of.md 2b391b188c zalazun thebam blazurom gregel henam bl_#22,7 vudurul.
+as-of.md 2ef79fbb10 zalazun haram henam bl_#22,7 vudurul. xazozon thubom blrual…
 as-of.md 2fe5c6b8eb zazozon zalazun zoel wunom b_#23,7 gamahum. xalazun wunor g…
+as-of.md 34fa0301e9 zalazun haram henam bl_#22,7 vudurul. xazozon thubom blruel…
 as-of.md 35815844c4 zalazun thebam blazurom grogel henam bl_#22,7 vudurul.
 as-of.md 3e4f895f7c zalazun thebam blazurom gruegel henam bl_#22,7 vudurul.
 as-of.md 409e02bc31 zazozon hunom bl_#22,7 vehohel aol bohahal.
@@ -132,6 +135,8 @@ as-of.md 5c56ac56fd zazozon henam bl_#22,7 vehohel el bohahal.
 as-of.md 60f64dabd9 zalazun thebam blazurom gruagel henam bl_#22,7 vudurul.
 as-of.md 6fc7afbdf1 zalazun thubom blrel hunom bl_#23,7 vowurol. xazozon thubom…
 as-of.md 70eee266a0 zazozon hal vozuyel helam henam bl_#22,7.
+as-of.md 7cdc093eac zalazun thubom blral hunom bl_#23,7 vowurol. xazozon thubom…
+as-of.md 8069330483 zalazun thenam blruel thomam vudurul.
 as-of.md 87665e7fcd zalazun haram henam bl_#22,7 vudurul. xazozon thubom blrel …
 as-of.md 8c5803108d zalazun vowurol aol b_#22,7. xalazun haram henam bl=_#22,7 …
 as-of.md 981ed64d54 zazozon henam bl_#22,7 habam bludurul vehohel aol bohahal.
@@ -151,6 +156,7 @@ as-of.md ccf5e7b118 zazozon hol vozuyel helam henam bl_#22,7.
 as-of.md cdcf9e2a03 zazozon zalazun zal wenam b_#22,7 gamahum. xalazun wenar ga…
 as-of.md cfaf2e64a9 zalazun thenam blral thomam vudurul.
 as-of.md d1396ee2fd zalazun thenam blrel thomam vudurul.
+as-of.md d3cbb746cb zalazun thubom blrual hunom bl_#23,7 vowurol. xazozon thubo…
 as-of.md d4bcd45d99 zazozon henam bl_#22,7 vehohel aol bohahal.
 as-of.md dc42c37691 zalazun vowurol aom b_#22,7. xalazun haram henam bl=_#22,7 …
 as-of.md dcd25b66ef zazozon zalazun zal wunom b_#23,7 gamahum. xalazun wunor ga…
@@ -174,6 +180,7 @@ bars.md 28eae19086 zedudal thudathal zoel grol vuzuvem.
 bars.md 290e640fae zedudal thudatham zoel grel vuzuvem.
 bars.md 2ceb470a4b zedudal thudathar zoel grel vuzuvem.
 bars.md 2dd9cf57a4 zedudal thudatham zol grul vuzuvem.
+bars.md 30f41bfc99 zazozon dodelx thagom doel gruel vozedal.
 bars.md 311a96b2d9 zazozon vezuyol balazun thagom boel hral.
 bars.md 347a148317 zazozon thudatham zuol bruol vavurol.
 bars.md 3549e5d711 zedudal thudathar zol gral vuzuvem.
@@ -184,6 +191,8 @@ bars.md 476e2c1133 zazozon zaol guzemel thubom.
 bars.md 4b05572f21 zazozon thudatham zuol brel vavurol.
 bars.md 4b39184d5f zedudal thudatham zoel grol vuzuvem.
 bars.md 4db85f9f8f zedudal thobatham zoel gohamul.
+bars.md 4fe1e173dc zedudal thudathal zoel gruel vuzuvem.
+bars.md 505cc7a917 zazozon thudatham zol brual vavurol.
 bars.md 50e16b3c0d zazozon dodelx hodaxul doel gral vozedal.
 bars.md 5781887467 zazozon thudatham zuol brul vavurol.
 bars.md 5b06f679c6 zazozon vezuyol balazun thagom buol hral.
@@ -191,19 +200,26 @@ bars.md 5ee47f7aed zanal thugem zoel garolem.
 bars.md 5f67bdcb6a zazozon zoel guzemel thubom.
 bars.md 6758c99956 zazozon zal guzemel thubom.
 bars.md 68050bc064 zazozon dodelx hodaxel doel gral vozedal.
+bars.md 6aa38f9f75 zedudal thudatham zuol gruel vuzuvem.
 bars.md 6b71f7e34d zedudal thobatham blalazun zoel gohamul.
 bars.md 710f68ffef zazozon thudatham zol brel vavurol.
 bars.md 76fd4cf5b1 zazozon thagom zol brel vavurol.
+bars.md 7847cfb5e9 zazozon thudatham zuol bruel vavurol.
 bars.md 85445d8f8f zazozon dodelx thagom dol grul vozedal.
 bars.md 85d1123fd2 zazozon thagom zuol brol vavurol.
 bars.md 951ff42e58 zedudal thobatham zuol gohamul.
+bars.md 9a9cc8863e zazozon thagom zol bruel vavurol.
 bars.md 9c656a38b2 zedudal thudatham zuol grul vuzuvem.
+bars.md 9ffde9880b zazozon thagom zol brual vavurol.
 bars.md aa2c1be885 zazozon dodelx thagom dol grol vozedal.
+bars.md ac50ab47cd zedudal thudatham zol gruel vuzuvem.
 bars.md ad56060c7c zedudal thudathal zoel grel vuzuvem.
 bars.md adcae5e6c5 zedudal thudatham zuol grol vuzuvem.
 bars.md b0bcc2c329 zedudal thudatham zoel grul vuzuvem.
 bars.md b123d46adf zazozon thagom zoel bral vavurol.
 bars.md b12636006f zazozon dodelx thagom dol gruol vozedal.
+bars.md b3b609cb85 zedudal thudatham zoel gruel vuzuvem.
+bars.md b600b00ff9 zedudal thudathar zoel gruel vuzuvem.
 bars.md b87b123b3a zanal al buwen thagom zol garolem.
 bars.md bc7bc0413b zazozon thudatham zol brul vavurol.
 bars.md bd5b4ecb7d zedudal thudathar zoel grol vuzuvem.
@@ -213,6 +229,7 @@ bars.md bfa09cb317 zedudal thudatham zuol gruol vuzuvem.
 bars.md c0999d9153 zanal thebam zoel garolem.
 bars.md c54b8f8fcb zazozon dodelx hodaxal doel grol vozedal.
 bars.md c7aa1af8dc zazozon dodelx hodaxal doel grul vozedal.
+bars.md c7bd1ebca0 zazozon thagom zuol bruel vavurol.
 bars.md cd7501920e zedudal thudatham zol gruol vuzuvem.
 bars.md d474a13809 zedudal thobatham blalazun zuol gohamul.
 bars.md d657bd0427 zazozon thudatham zol brol vavurol.
@@ -225,14 +242,18 @@ bars.md e48480ff7c zedudal thudatham zuol grel vuzuvem.
 bars.md e865c812a8 zazozon thudatham zoel bral vavurol.
 bars.md e9b3772ac9 zazozon thagom zuol bruol vavurol.
 bars.md e9be63d62e zazozon thudatham zuol brol vavurol.
+bars.md ed968a2a1c zazozon thudatham zol bruel vavurol.
 bars.md ededeeff54 zazozon thagom zol brul vavurol.
 bars.md efd817bf13 zanal thugem zuol garolem.
 bars.md f03026d853 zazozon zal bral vavurol thagom.
 bars.md f22ddc89da zanal thebam zuol garolem.
+bars.md f43feca2c7 zazozon thudatham zuol brual vavurol.
 bars.md f659a4323b zazozon thabemalazun zuol guzemel.
 bars.md f6a2c2a4c6 zanal ael buwen thagom zol garolem.
 bars.md f8ac721b9f zedudal thudathal zol gral vuzuvem.
 bars.md faef899339 zazozon thagom zuol brel vavurol.
+bars.md fe1953189e zazozon thagom zuol brual vavurol.
+bars.md fe51f998a2 zazozon dodelx thagom dol gruel vozedal.
 because-and-iff.md 68ce3668f5 zazozon vowurol thezem thohem blurl zalazun vezuvel.
 because-and-iff.md 8d807a68fe zazozon vowurol thoval blurl zalazun vezuvel.
 because-and-iff.md 9409a7c3eb thezem thohem blurl
@@ -400,6 +421,7 @@ comparative-arity.md 31e9eadfd6 zazozon zalazun zol brol vavurol.
 comparative-arity.md 321cb05a2f zalazun zazozon zoel gelazem hredol.
 comparative-arity.md 32d84026cf zogozelx gral vuzuvem xael zodozelx gral vuzuvem.
 comparative-arity.md 3b6d2478d8 zazozon zalazun zuol brul vavurol.
+comparative-arity.md 3bed3e9d9c zogozelx zodozelx zuol gruel vuzuvem.
 comparative-arity.md 3e3f3b20df zogozelx zodozelx zuol grul vuzuvem.
 comparative-arity.md 3fa634146d zogozelx zodozelx zal grul vuzuvem.
 comparative-arity.md 44a3f14559 zalazun zazozon zoel gelazem hrodol.
@@ -418,6 +440,7 @@ comparative-arity.md 59b4a86fd6 zogozelx zodozelx zal grel vuzuvem.
 comparative-arity.md 5ac8c533aa zalazun zazozon zel hahunom vowurol.
 comparative-arity.md 5c7268da0d zogozelx zodozelx zol grol blragel vuzuvem.
 comparative-arity.md 5c9ce90e17 zogozelx zodozelx zol grel vuzuvem.
+comparative-arity.md 5e6363a4bb zogozelx zodozelx zoel gruel vuzuvem.
 comparative-arity.md 63cf83ff43 zalazun zazozon zaol gelazem hrudol.
 comparative-arity.md 66ceb95476 zazozon hrel vowurol xoel zalazun hral vezuvel.
 comparative-arity.md 6920ff0c3a zogozelx zodozelx zuol grol vuzuvem.
@@ -432,12 +455,14 @@ comparative-arity.md 7f7b87a833 zedudal zogudal zol grol vuzuvem.
 comparative-arity.md 8015a31785 zalazun zazozon zol gamahum zal.
 comparative-arity.md 8244727e46 zazozon hral vowurol xoel zalazun hrel vezuvel.
 comparative-arity.md 88720dea0c zogozelx gral vuzuvem xoel zodozelx grol vuzuvem.
+comparative-arity.md 8b4bc17d82 zogozelx zodozelx zal gruel vuzuvem.
 comparative-arity.md 8c473792ad zogozelx zodozelx zoel grul vuzuvem.
 comparative-arity.md 8ccf98f5de zazozon zalazun zoel grel vavurol.
 comparative-arity.md 8f17e7e672 zazozon zalazun zal grol vavurol.
 comparative-arity.md 9006097049 zazozon zalazun zoel gelazem hredol.
 comparative-arity.md 90bcf78cfd zalazun zazozon zal gelazem hrudol.
 comparative-arity.md 9111ae59c4 zalazun zazozon zoel gahunom.
+comparative-arity.md 92b6e8428a zazozon zalazun zuol brual vavurol.
 comparative-arity.md 95abe854ad zazozon hral vowurol xaol zalazun hral vezuvel.
 comparative-arity.md 95e881acc3 zogozelx zodozelx zoel grel vuzuvem.
 comparative-arity.md 988e482af9 zogozelx grel vuzuvem xoel zodozelx gral vuzuvem.
@@ -485,6 +510,7 @@ comparative-arity.md f4bbeb9356 zogozelx zodozelx zol gral blregel vuzuvem.
 comparative-arity.md f5f3df6cee zazozon zalazun zol brel vavurol.
 comparative-arity.md f60a3d8170 zogozelx zodozelx zol grel blragel vuzuvem.
 comparative-arity.md f60b506299 zalazun zal hahunom vowurol.
+comparative-arity.md f9ea7d1dfa zazozon zalazun zuol bruel vavurol.
 comparatives.md 060595efa2 zazozon zalazun zaol gamahum.
 comparatives.md 13d48debc3 zalazun zahelan zaol guzemel.
 comparatives.md 202147b674 zazozon zaol gamahum.
@@ -714,14 +740,17 @@ digitless-exponents.md 2cd6b1a0c1 yael har zodozel veruvol.
 digitless-exponents.md 351ebf7036 yal wrar gelazem zodozel.
 digitless-exponents.md 3d06e96413 zazozon drel vayebel.
 digitless-exponents.md 4c225559ee yal drer zazozon vayebel.
+digitless-exponents.md 4c68b4c33e zazozon thevum blrual vowurol.
 digitless-exponents.md 5275f8245c yaol drar zazozon vayebel.
 digitless-exponents.md 58053b30b5 zazozon dror vayebel.
 digitless-exponents.md 5b27df6de3 yol har zodozel veruvol.
 digitless-exponents.md 5b9576f258 yaol har zodozel veruvol.
 digitless-exponents.md 5ca486bf7f yaol el bror zalazun vehohel.
+digitless-exponents.md 5cca4f3357 zogozelx gruem vehohel.
 digitless-exponents.md 5e1837ec0c yael wrar hadurom zodozel veruvol.
 digitless-exponents.md 6070fe0fe2 yel wrer hadurom zodozel veruvol.
 digitless-exponents.md 63a9615464 zazozon druol vayebel.
+digitless-exponents.md 6889a8590d zogozelx gruel vehohel.
 digitless-exponents.md 6976d789c8 zedudal grol vehohel.
 digitless-exponents.md 6ab9daa661 yel el brer zalazun vehohel.
 digitless-exponents.md 6aef6e38d7 zazozon drur vayebel.
@@ -738,12 +767,15 @@ digitless-exponents.md 992700e0f0 zedudal grul vehohel.
 digitless-exponents.md 995130da2b yel her zodozel veruvol.
 digitless-exponents.md 9f211053d1 zogozelx gruom vehohel.
 digitless-exponents.md a20208a21b yel dogozelx grur zazozon vayebel.
+digitless-exponents.md a2930b477b zedudal gruel vehohel.
 digitless-exponents.md a9df494e53 yol drar zazozon vayebel.
 digitless-exponents.md abb9b674f7 yel wrur hadurom zodozel veruvol.
+digitless-exponents.md af68da7310 zazozon druel vayebel.
 digitless-exponents.md b0a1c87216 yel wrur gelazem zodozel.
 digitless-exponents.md b0a9f43ba9 yal dogozelx grar zazozon vayebel.
 digitless-exponents.md b18a97dfc8 yael dogozelx grar zazozon vayebel.
 digitless-exponents.md b1fed77eb3 yal drar zazozon vayebel.
+digitless-exponents.md b2a1461675 zazozon drual vayebel.
 digitless-exponents.md b7a16b758c yol drer zazozon vayebel.
 digitless-exponents.md b945bafa95 yael wrar gelazem zodozel.
 digitless-exponents.md ba9228f5b4 zogozelx grol vehohel.
@@ -756,6 +788,7 @@ digitless-exponents.md d26579e0d9 zogozelx grom vehohel.
 digitless-exponents.md dfdf07d3cf zogozelx grem vehohel.
 digitless-exponents.md f0430d6b33 zogozelx gruol vehohel.
 digitless-exponents.md f148e7cc4d yael drar zazozon vayebel.
+digitless-exponents.md f1a0104807 zazozon thevum blruel vowurol.
 digitless-exponents.md faa87a217b yaol wrar hadurom zodozel veruvol.
 digitless-exponents.md fad7e72f3d zazozon drol vayebel.
 digitless-exponents.md fcb822506f yael drer zazozon vayebel.
@@ -816,6 +849,9 @@ evidentiality.md 24ad0e0123 zalazun thebam bleyel bler vudurul. yal zuwen vanam 
 evidentiality.md 24bc277dc3 zezuyol wawethumael goyom thevum blrul.
 evidentiality.md 2b5bafa7be zalazun thabem thredol vudurul.
 evidentiality.md 2cafdd5f02 zuwen thubom blrul vudurul.
+evidentiality.md 2cfb8b8f5c yel thubom blrual verulal.
+evidentiality.md 2d9b6c2e5a zalazun thaber blruel vudurul.
+evidentiality.md 2dbc94ebed thubom blrual verulal.
 evidentiality.md 2fba969f69 zazozon veduyol thanam blarl zual gwaezeduyol veduyol xam z…
 evidentiality.md 32e9a96476 zalazun thaber blrul vudurul.
 evidentiality.md 3407a4fb56 zalazun thebam vudurul. yul zalazun vezuvel.
@@ -839,9 +875,11 @@ evidentiality.md 6272d10c81 zalazun thebam bleyel blar vudurul. yaol zuwen vanam
 evidentiality.md 640c39225c zalazun vezuyol thawethum thebam.
 evidentiality.md 68a32bc1ee zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol…
 evidentiality.md 68b6d2f3aa zalazun thredol vudurul.
+evidentiality.md 69484b0e55 verulal thubol blrual blarl zugalal gagulel.
 evidentiality.md 6aeb516318 yael thubom blral verulal.
 evidentiality.md 6d74f53206 zual gwaezeduyol veduyol xam zazozon gwozeduyol. xahol zazo…
 evidentiality.md 6df41a140f zalazun thebam bleyel bler vudurul. yal zuwen vanam vul der…
+evidentiality.md 6f48a2a267 thubom blruel verulal.
 evidentiality.md 73771c43b5 zazozon veduyol thanam thohem blarl zual gwazeduyol veduyol…
 evidentiality.md 73e3bf6164 zalazun thebam vudurul. yaol zalazun veruvol. zalazun vozuy…
 evidentiality.md 767933fdfd yul vowurol thebam.
@@ -852,6 +890,8 @@ evidentiality.md 7d847e014f zalazun thebam bleyel bler vudurul.
 evidentiality.md 7fa4f8d98a zalazun thanam thradol vudurul.
 evidentiality.md 8007e0656a yal thubom blral verulal.
 evidentiality.md 804e3fe435 zalazun thebam bleyel blar vudurul. yael zuwen vanam vul de…
+evidentiality.md 80a22f1f05 zazozon theguyom thubom blruel vowurol.
+evidentiality.md 833c590da5 zalazun thaber blrual vudurul.
 evidentiality.md 83fd5101f0 zalazun vezuyol thebam thawethom.
 evidentiality.md 87df0b6116 yel thubom blrel verulal.
 evidentiality.md 8a51b38be1 zalazun thebam vudurul. yal yel zer vegemal.
@@ -864,6 +904,7 @@ evidentiality.md 9778f9466e zalazun thebam vudurul. yol yel zar vegemal.
 evidentiality.md 9874284797 zual gwozeduyol veduyol xam zazozon gwazeduyol. xahol zazoz…
 evidentiality.md 99335eb1ee zezuyol wawethomel goyom thevum blrul.
 evidentiality.md 9dec88c4e4 yoel zalazun varuyol. thebam.
+evidentiality.md 9e7fe67e54 zazozon theguyom thubom blrual vowurol.
 evidentiality.md 9ea1a963e1 zalazun thebam bleyel blar vudurul. yal zuwen vanam darl za…
 evidentiality.md a0f5bb52a0 zalazun vezuyol thebam thawethum.
 evidentiality.md a82900f6a6 zalazun thebam bleyel blar vudurul. yel zuwen vanam derl za…
@@ -879,11 +920,13 @@ evidentiality.md bbd9dfddbe zalazun thradol vudurul.
 evidentiality.md bd17faeed1 yaol thubom blral verulal.
 evidentiality.md c09773e08b zalazun thebam bleyel blur vudurul.
 evidentiality.md c14cbcab5a zalazun thebam thradol vudurul.
+evidentiality.md c2bb20e31a zuwen thubom blruel vudurul.
 evidentiality.md c6f1b234e3 zalazun thebam bleyel blar vudurul. yal zuwen vanam vael de…
 evidentiality.md cccaff1f15 zual gwazeduyol veduyol xam zazozon gwozeduyol. xahol zazoz…
 evidentiality.md ce7fa40e53 zalazun thebam vudurul. yel yel zar vegemal.
 evidentiality.md d0c9f9c338 yael vowurol thebam.
 evidentiality.md d324ac1a88 zazozon veduyol thanam blarl zual gwozeduyol veduyol xaem z…
+evidentiality.md d776c0b602 verulal thubol blruel blarl zugalal gagulel.
 evidentiality.md de3dad65d2 yal zalazun varuyol. thebam.
 evidentiality.md e0cd36ec9b yael zalazun varuyol. thebam.
 evidentiality.md e1abe24523 zezuyol wawethamel goyom thevum blrul.
@@ -891,6 +934,7 @@ evidentiality.md e1af48dd0c yel thubom blrul verulal.
 evidentiality.md e1d5341465 zalazun thebam bleyel blar vudurul. yal zuwen vanam val der…
 evidentiality.md e5bad084e9 yoel vowurol thebam.
 evidentiality.md e5e1e1ea54 zalazun thebam vudurul. yaol zalazun vezuvel.
+evidentiality.md e689f9a3f4 zuwen thubom blrual vudurul.
 evidentiality.md e887c8e16a zazozon theguyom thubom blrul vowurol.
 evidentiality.md e92e01ace4 yaol zalazun varuyol. thebam.
 evidentiality.md eac075fd88 zalazun vezuyol thebam thawethem.
@@ -1391,19 +1435,27 @@ for-a-sake.md dbd8c728af zazozon vezuyol thawetham blalazun.
 for-a-sake.md e3fd9b6788 yael zazozon vowurol thobatham.
 for-a-sake.md eb148316e0 zuwen vezuyol thuwathel thawethom.
 for-a-sake.md f4aaac1faa zabowam wawethal goyom blalazun.
+generations.md 106187316b zalazun gruewamol bleyel g#1e-1 blazozon vowurol.
 generations.md 162bf15671 zazozon zalazun zal gruwamol.
+generations.md 170287cf22 zalazun gruawamol blazozon vowurol.
 generations.md 1968a18c0e zalazun gruwamol blazozon vowurol.
 generations.md 319d3680cc zeyelx grawubal blalazun vehohel.
 generations.md 353b1b4049 zazozon zalazun zal grewamol.
+generations.md 3e32b529b7 zeyelx gruawubal blalazun vehohel.
+generations.md 4500a6e69a zalazun gruawamol bleyel g#1e-1 blazozon vowurol.
+generations.md 47b47558a4 zeyelx gruawabal blalazun vehohel.
 generations.md 523a2030ba zazozon zalazun zal grawamol.
 generations.md 72aae948ee zalazun grewamol bleyel g#1e-1 blazozon vowurol.
 generations.md 885073c875 zalazun grawamol bleyel g#1e-1 blazozon vowurol.
 generations.md 88641a986e zalazun grawamol blazozon vowurol.
 generations.md 8940b4aabb zeyelx gruwubal blalazun vehohel.
+generations.md 93a9adc677 zeyelx gruewabal blalazun vehohel.
+generations.md 9670c4008c zalazun gruewamol blazozon vowurol.
 generations.md ae72b0f9fe zeyelx grewabal blalazun vehohel.
 generations.md bcce01a175 zazozon zalazun zaol growamol.
 generations.md bd840c2e34 zalazun gruwamol bleyel g#1e-1 blazozon vowurol.
 generations.md c5f7cf775c zeyelx gruwabal blalazun vehohel.
+generations.md c7f1b3fc6e zeyelx gruewubal blalazun vehohel.
 generations.md ec061e0973 zalazun grewamol blazozon vowurol.
 generations.md fc4acc51ec zeyelx grawabal blalazun vehohel.
 here-there.md 011034c0b9 zalazun vezuvel aol bayan.
@@ -1589,6 +1641,7 @@ holder.md 7456ae8783 zazozon vowurol thol thevumazozon.
 holder.md 75008e730d thomam thuwathumaom theyomalazun.
 holder.md 79a7e31671 wawethum goyom zerl zalazun wawethum goyom theyomazozon.
 holder.md 8886965bfc zonal wawethumol goyom blalazun theyomazozon.
+holder.md 9070e9a74a zalazun thebamazozon blrual vudurul.
 holder.md 92c0632b89 zazozon vowurol thal thevumazozon.
 holder.md 95de68167d zonal wawethumaol goyom blalazun theyomazozon.
 holder.md 97798acddb zalazun thebamazozon blrul vudurul.
@@ -1604,6 +1657,7 @@ holder.md df4751a0ce zawan vebal hel thevumayan.
 holder.md e54896f036 zalazun thebamazozon blrol vudurul.
 holder.md f235023dd8 zawan vebal hol thevumayan.
 holder.md f6ffb91204 wawetham goyom zarl zalazun wawethum goyom theyomazozon.
+holder.md f76d0e3410 zalazun thebamazozon blruel vudurul.
 hook-compounds.md 0b63b40371 zazozon goexuvuvul.
 hook-compounds.md 0f92576276 zazozon vowurol al bezahol.
 hook-compounds.md 100dcb905a zalazun gemxowurolul.
@@ -2886,10 +2940,12 @@ more-numeric-prefixes.md a180f0f0c7 zalazun druedoyezaxonom varuyol.
 more-numeric-prefixes.md a26b853587 zazozon durahal gruobal vayebel.
 more-numeric-prefixes.md a49636013a zalazun druegethemomomoxobeval vayebel.
 more-numeric-prefixes.md ad5e55fa97 zazozon drebadoxezuyol vayebel.
+more-numeric-prefixes.md b223ecebc4 zalazun druogethemomomoxobeval vayebel.
 more-numeric-prefixes.md c86a5578b2 zazozon durahal grebal vayebel.
 more-numeric-prefixes.md d09a6afcbb zalazun drogethemomomoxobeval vayebel.
 more-numeric-prefixes.md d4d4cf3690 zalazun druebaxobewom varuyol.
 more-numeric-prefixes.md d841906b46 zalazun drugethemomomoxobeval vayebel.
+more-numeric-prefixes.md de93e86d7a zazozon druewagexadowem vebal.
 more-numeric-prefixes.md e0428f0605 zalazun dobewom grebal varuyol.
 more-numeric-prefixes.md e05e9fb950 zalazun drebaxobewom varuyol.
 more-numeric-prefixes.md e2d02e68c0 zazozon drubaxurahal vayebel.
@@ -3213,6 +3269,7 @@ number-roles.md ce3895f3df xruadol zazozon veruvol.
 number-roles.md fc38a3aa4d zahelan vruagel.
 numbers.md 01e49d0edc zalazun danalx grugel varuyol.
 numbers.md 0711d9ef14 zragel el zrazal
+numbers.md 0cb43ae482 zruawal oel zrazal
 numbers.md 0e57923e80 ruagel.
 numbers.md 132ed47b57 zogozelx gregel.
 numbers.md 176e9eba88 zragel uel zruzal
@@ -3275,6 +3332,7 @@ numbers.md cbff913822 zalazun danalx grogel varuyol.
 numbers.md cc67f2b17b zalazun danal gruegel varuyol.
 numbers.md cd486ec7fd zazozon danalx gruozal vayebel.
 numbers.md ceaa99ef13 zrawal aol zrazal
+numbers.md d0eddf7c36 zogozelx gruel vuzuvem.
 numbers.md d554fc9c54 zrawal uel zruazal
 numbers.md d6b14e180c zragel en zrazal
 numbers.md d7731f3187 zazozon danalx gruazal vayebel.
@@ -3301,10 +3359,12 @@ numeric-derivation.md 39f2d9c00b zalazun druwuxonom varuyol.
 numeric-derivation.md 3dfc5aa5b7 zazozon druobadoxurahal vayebel.
 numeric-derivation.md 43699f987e zrewaxolamal vuzuvem.
 numeric-derivation.md 482c00d5dd zazozon drogexezuyol vayebel.
+numeric-derivation.md 4c9860838a zazozon druewaxazulam vayebel.
 numeric-derivation.md 4f2f38a444 zazozon dezuyolx gruagel vayebel.
 numeric-derivation.md 597b8389ef zazozon drubaxubewal vayebel.
 numeric-derivation.md 5ab9b82922 zazozon drobadoxurahal vayebel.
 numeric-derivation.md 5b26050d17 zazozon drodoxabewom vayebel.
+numeric-derivation.md 6215ebb228 zazozon druewuxolamal vayebel.
 numeric-derivation.md 67e9a28b60 zazozon dezuyolx gruegel vayebel.
 numeric-derivation.md 6da293908f zazozon drewaxolamal vayebel.
 numeric-derivation.md 6dde792c89 zazozon dezuyolx grogel vayebel.
@@ -3326,23 +3386,28 @@ numeric-derivation.md a790f93ae5 zazozon druomoxaram vayebel.
 numeric-derivation.md b05b1489b6 zalazun druwaxonom varuyol.
 numeric-derivation.md b14d6daa86 zazozon drabadoxurahal vayebel.
 numeric-derivation.md b38ce482b7 zazozon dregemxezuyol vayebel.
+numeric-derivation.md b6afb06c98 zalazun druewaxonom varuyol.
 numeric-derivation.md b72b335360 zazozon dredoxabewom vayebel.
 numeric-derivation.md c3d0094b8a zazozon druodoxabewom vayebel.
 numeric-derivation.md cbc6e190c1 zazozon druemomxaram vayebel.
+numeric-derivation.md cc4f70cdee zazozon druewaxolamal vayebel.
 numeric-derivation.md cfab43a913 zazozon druegexezuyol vayebel.
 numeric-derivation.md d00fb8a65c zazozon drubadoxurahal vayebel.
 numeric-derivation.md d0e7a28a2e zazozon druogemxezuyol vayebel.
 numeric-derivation.md d62e0337ba zazozon drugexezuyol vayebel.
 numeric-derivation.md d7c6d9e1d9 zazozon druogexezuyol vayebel.
 numeric-derivation.md d8d51cd7c2 zazozon drowaxolamal vayebel.
+numeric-derivation.md dab8385481 zahelan gruewuxahuyayel.
 numeric-derivation.md dec8e348bd zazozon druwaxazulam vayebel.
 numeric-derivation.md e441148df4 zazozon druedoxabewom vayebel.
 numeric-derivation.md ee438850b6 zazozon drobaxubewal vayebel.
+numeric-derivation.md f31ca1d6ce zruewaxolamal vuzuvem.
 numeric-derivation.md f3f81384d6 zazozon dregexezuyol vayebel.
 numeric-derivation.md f7aa11867d zazozon druebadoxurahal vayebel.
 numeric-derivation.md f7be29b6b2 zazozon dezuyolx gregel vayebel.
 numeric-derivation.md f886045803 zazozon drumomxaram vayebel.
 numeric-derivation.md f912892c57 zalazun drawuxonom varuyol.
+numeric-derivation.md fc16650894 zalazun druewuxonom varuyol.
 numeric-derivation.md fc5f7dac72 zahelan grawuxahuyayel.
 numeric-derivation.md fdf848ba5b zazozon dremomxaram vayebel.
 of-relations.md 28d79088dd zal gaham blanaham vowurol.
@@ -3376,16 +3441,21 @@ open-ranges.md 575d251fdf z+13 aol z+19
 open-ranges.md 59b02dc3ed zragel oer zruazal
 open-ranges.md 5ca362c831 zruwal uel zruazal
 open-ranges.md 5fa45e6064 zazozon dogozelx gruwal uel grazal vayebel.
+open-ranges.md 61ce6a682e zrazal oel zruawal
 open-ranges.md 647f659418 zruwal am zrazal
+open-ranges.md 663dedb662 zruawal uel zrazal
 open-ranges.md 67b15bf96b zrazal al zrawal
 open-ranges.md 6c1fbf2d26 z+13 al z+19
 open-ranges.md 6d76533835 zragel uer zruazal
+open-ranges.md 7d0ee74c10 zazozon dogozelx gruawal uel grazal vayebel.
+open-ranges.md 7de35fe62b zrazal oem zruawal
 open-ranges.md 8179e5c53a zrazal oem zruwal
 open-ranges.md 8dbd735245 zruwal uel zruzal
 open-ranges.md 98d606dc4d zruagel oer zrazal
 open-ranges.md a03656247f zazozon dogozelx gragel oer gruazal vayebel.
 open-ranges.md a526d5a5ba zrazal am zrawal
 open-ranges.md a7c3a01154 zazozon dogozelx gruagel oer grazal vayebel.
+open-ranges.md abb63b1471 zazozon dogozelx grazal oel gruawal vayebel.
 open-ranges.md ad1c149be8 zragel aor zrazal
 open-ranges.md adc8224b56 zrazal oel zruwal
 open-ranges.md cc88e85058 zrazal aom zrawal
@@ -4041,6 +4111,7 @@ residue-and-former.md 444e6bf2f4 thevum zazozon hal vozuyel helam.
 residue-and-former.md 4f5af4c2a6 zazozon hel vozuyel helam.
 residue-and-former.md 500b668c9b zazozon hael vozuyel helam.
 residue-and-former.md 51f5a4aa29 zazozon hal vozuyel helam.
+residue-and-former.md 84adc118a8 thubom blrual zazozon hual vozuyel helam.
 residue-and-former.md 8d9def278c zazozon hoel vozuyel helam.
 residue-and-former.md 8f8e7e04c0 zazozon hel vozuyel.
 residue-and-former.md 9f20a27ab4 thubom blrul zazozon hual vozuyel helam.
@@ -4461,6 +4532,7 @@ same-role-words.md d90c565c3d yel zor vowurol. zazozon ewem zahelan.
 same-role-words.md f946ada6be yol abam zar zazozon vowurol.
 say-amounts.md 0573afa4d1 zogozelx grogel vehohel.
 say-amounts.md 06bb3a4e3c zazozon herom bloel gazurom vowurol.
+say-amounts.md 08ded570e3 zeyelx thubom zol gruel.
 say-amounts.md 09fcfdd044 zazozon vowurol. aom zalazun vowurol.
 say-amounts.md 0a54068ed3 zogozelx gruogel vehohel.
 say-amounts.md 10b7de9456 zogozelx g+100% aom g+50% vehohel.
@@ -4536,6 +4608,7 @@ say-amounts.md cb083b6d4f z+3 el z+5
 say-amounts.md cff66415a8 zanal thubom zoel guderem.
 say-amounts.md d0632a3a4e zazozon zem vowurol.
 say-amounts.md d60c42d3b3 zazozon zaom vowurol.
+say-amounts.md dd7c692ed9 zrazal oer zruawal
 say-amounts.md e054ca785d zazozon thubom zuol huzubam danal varuyoxal.
 say-amounts.md e6076e69ba zogozelx g+100% aor g+50% vehohel.
 say-amounts.md e681c8d5a0 zazozon vowurol. el zalazun vowurol.
@@ -4569,6 +4642,7 @@ say-people-places.md 327638a028 zazozon dodozel vayebel el babahal. zodozer veru
 say-people-places.md 33f611834f zazozon gewem blalazun gel.
 say-people-places.md 3427056963 zalazun dohahal vayebel. zazozon vezuvel aon bohahar.
 say-people-places.md 3453f1b6e9 zazozon vowurol hun blalazun.
+say-people-places.md 38caad79c9 zeyel guvugel gruawamol blazozon
 say-people-places.md 38fab8ce9b zazozon gewem blalazun gael.
 say-people-places.md 392858573b zazozon danal voen.
 say-people-places.md 3a5c5dbe9b zuvugem zemugem zaom
@@ -4617,6 +4691,7 @@ say-people-places.md b8090fd631 zwaezeluyol varuyol.
 say-people-places.md b89f8329e3 zazozon gewem blalazun gaol.
 say-people-places.md c32d7d43bf zeyel guvugel grawamol blazozon
 say-people-places.md c506790a46 zazozon dagayul gwaezehohel vayebel.
+say-people-places.md c63835b570 zeyel guvugel gruewamol blazozon
 say-people-places.md c943b30a85 zazozon dalazun vevum vol. zevur gubedem.
 say-people-places.md cd0cfd4045 zazozon dodozel vayebel aol babahal. zodozer veruvol.
 say-people-places.md ce0d00a0cb zazozon danal vun.
@@ -4746,6 +4821,7 @@ say-reasons.md 05ea66b52d zanal gagebem goel.
 say-reasons.md 069f3af9fc zebobemalawol gebobemobezel gaol.
 say-reasons.md 071232d35d thawethomom blazozon.
 say-reasons.md 09bb7ffead thawethomel blazozon.
+say-reasons.md 09ea834649 thubom blrual hunom bl_#22,7 verulal. xazozon thubom blral …
 say-reasons.md 0a77bc9e3d zezuyol gegugel gel.
 say-reasons.md 0b37b69dbf thawethamem blazozon thawethumum blazozon.
 say-reasons.md 0d3e237af3 zonal wuwathomam goyom.
@@ -4782,6 +4858,7 @@ say-reasons.md 2953cadf85 zebobemalawol gebobemobezel goel.
 say-reasons.md 29eb2734f3 zohel galewul haram theyom blrul hunom blarl zalazun vuduru…
 say-reasons.md 2baf03f8db thavewom zuwen thomam vevemel thudatham.
 say-reasons.md 2d77616314 zazozon vevemel thudathom blwozor.
+say-reasons.md 2f2a795b0c zohel galewul haram theyom blrual hunom blarl zalazun vudur…
 say-reasons.md 2f84ec7284 thawethumem blazozon thawethamum blazozon.
 say-reasons.md 348b7c8ae4 zezuyol wawethomel goyom thenam blezuyol.
 say-reasons.md 35504c46f1 zonal wawethumol goyom blalazun thahum blarl zalazun vezuyo…
@@ -4798,6 +4875,7 @@ say-reasons.md 3c1726c5a2 zalazun demebol vewal bazozon heham blodel thudatham b
 say-reasons.md 3ce2216344 zohel galewul haram theyom blrel hunom blarl zalazun theyur…
 say-reasons.md 3d02cd6adb zazozon zalazun zal gozuyel.
 say-reasons.md 3d3fdadcba zazozon dalazun vegewom vael. zazozon theyomazozon thagom d…
+say-reasons.md 3d4ea2c20b thubom blral hunom bl_#22,7 verulal. xazozon thubom blrual …
 say-reasons.md 3db1350294 zewal wodethumar goyom themem.
 say-reasons.md 3f5d74916a zazozon vowurol val thanam thohem blarl zazozon vezuvel.
 say-reasons.md 3f7e88a2c5 thawethomar thahum blarl zalazun vezuyol.
@@ -4834,6 +4912,7 @@ say-reasons.md 59208241a0 zezuyol wawethumael goyom thevum thenam blezuyol.
 say-reasons.md 5c11e1cbd1 zonal wawethumal goyom blalazun thomam thahul blarl zalazun…
 say-reasons.md 5cbca34cc2 zezuyol wuwathurar goyom hual.
 say-reasons.md 5f9e23b64d zezuyol thomam wuwathuraer goyom thebal blral.
+say-reasons.md 5fdfa934d5 zohel galewul haram theyom blruel hunom blarl zalazun theyu…
 say-reasons.md 608f643fd6 zezuyol wawethomem goyom blazozon thahum blerulal.
 say-reasons.md 6218f2fb75 zezuyol wawethumom goyom blazozon thahum blerulal.
 say-reasons.md 64617ebf9b hol zerulal gohem blugalal.
@@ -4846,6 +4925,7 @@ say-reasons.md 6b99a102e9 zonal zezuyol zaol gurothal.
 say-reasons.md 6f7aa5eaa6 wawethumaem goyom zarl zalazun theyum vudurul.
 say-reasons.md 6f85035f56 zazozon hol vezuyol helam henam bl_#22,7.
 say-reasons.md 709d902c79 zonal zezuyol zol gurothul.
+say-reasons.md 70bf88fca5 zohel galewul haram theyom blruel hunom blarl zalazun vudur…
 say-reasons.md 716ddea1f9 thawethamam thahul blarl zuwen vezuyol.
 say-reasons.md 74c78614ef zalazun haram vudurul thawethumaom.
 say-reasons.md 77111b5ed0 zonal wawethumaer goyom.
@@ -4879,6 +4959,7 @@ say-reasons.md 96ad720af2 zazozon havem vanam durl zodozel veruvol.
 say-reasons.md 9840207178 zezuyol thomam wuwathurur goyom thebal blrel.
 say-reasons.md 9adf4b659a zezuyol wuwathorur goyom hual.
 say-reasons.md 9b42a083f7 thawethumaem thahul blarl zuwen vezuyol.
+say-reasons.md 9c573c5e45 theguyom thaber blruawum huvum verulal.
 say-reasons.md 9d304d7b62 theguyom thaber blruwum huvum verulal.
 say-reasons.md 9d7e646e79 zalazun haram vudurul thawethamam.
 say-reasons.md a06f88f8e8 thawethamoem blazozon.
@@ -4886,6 +4967,7 @@ say-reasons.md a09e9739f6 zezuyol thomam wuwathorur goyom thaber blral.
 say-reasons.md a404d27a09 zazozon hal vezuyol helam henam bl_#22,7.
 say-reasons.md a60842effd zazozon hael vezuyol helam henam bl_#22,7.
 say-reasons.md a634af4f10 wawethumem goyom zarl zalazun theyum vudurul.
+say-reasons.md a814ad350e zohel galewul haram theyom blrual hunom blarl zalazun theyu…
 say-reasons.md a9196c9102 zonal wawethumor goyom.
 say-reasons.md a9be6528cf thomam thuwathuraor thaber blral.
 say-reasons.md a9fd1c4d63 zewal wodethamer goyom themem.
@@ -4926,6 +5008,7 @@ say-reasons.md d22c394947 zonal wuwathamaem goyom.
 say-reasons.md d2b7de29d1 zebobemalawol gebobemobezel gel.
 say-reasons.md d4116330a8 zewal wodethamor goyom themem.
 say-reasons.md d7c646d273 zalazun vudurul val thawethamam.
+say-reasons.md d958568f74 theguyom thaber blruewum huvum verulal.
 say-reasons.md d9d6b83da4 zazozon vevemel thudathem blwuzor.
 say-reasons.md dad835d402 zalazun demebol vewal bazozon hulurom thudathom.
 say-reasons.md dbc4e67d11 zalazun haram vudurul thawethomam.
@@ -4985,6 +5068,7 @@ say-tense.md 1129dee399 zazozon theyom blazurom gremol vowurol.
 say-tense.md 193ae429a8 zodozel gwedayebexul.
 say-tense.md 1a1a322df3 zazozon hwuvem vowurol vul.
 say-tense.md 1d9d068680 zodozel gwaodayebexal.
+say-tense.md 1ea7475f1a zazozon thubom blruel vowurol.
 say-tense.md 206a2937d3 zazozon thebam blazurom grobal vowurol.
 say-tense.md 210122d685 zazozon hwevam vowurol vul.
 say-tense.md 214e711e0c zazozon hel vezuyol helam.
@@ -4996,6 +5080,7 @@ say-tense.md 296777f58a zazozon thubom blrel vowurol.
 say-tense.md 2ac4fd4547 zazozon vowurol hwovor.
 say-tense.md 32cf56b3a5 yoel zawan vowurol.
 say-tense.md 333e9bace1 zazozon thawethem blwuzor vezuyol vael.
+say-tense.md 36877ab15d zazozon thubom blrual vowurol.
 say-tense.md 3bf6d4f37a yaol zawan vowurol.
 say-tense.md 3cb482b3ae zazozon thevum blazurom gruebal vowurol.
 say-tense.md 3e293adf75 zodozel gwadayebexul.
@@ -5292,39 +5377,66 @@ spans.md f9507b50b9 yol zazozon vowurol th(zalazun vezuvel).
 special-values.md 00482fb2f5 zodozel grabal vowurol.
 special-values.md 01d1294f22 xruwal zazozon vehohel.
 special-values.md 01ef0eb039 zalelx gremowal vuzuvem.
+special-values.md 06152fcca9 xruewal zazozon vehohel.
 special-values.md 081710d4a0 zodozel threwal vowurol.
+special-values.md 08f58c9205 zazozon hruewal vowurol.
+special-values.md 0b0aed0730 zodozel gruewul vowurol.
 special-values.md 0b0bfcd4ec zalazun degewam vrewal.
 special-values.md 0def91edea zalelx gromowal vuzuvem.
 special-values.md 0f44ae777a zegewam vruwal.
 special-values.md 1154aa365e zodozel thremol vowurol.
+special-values.md 18067186bd theyom blruewum verulal.
 special-values.md 24d5d7e04e zodozel thremowal vowurol.
 special-values.md 268e7c818e zalazun degewam vrowul.
 special-values.md 2a552eaa4d zodozel grebawal vowurol.
+special-values.md 2dc18722f8 zazozon thevum blruawul vowurol.
+special-values.md 2e0f0d141b zegewam vruawal.
 special-values.md 2ef73c8e30 zalazun degewam vrawul.
 special-values.md 346356edda zalazun degewam vruwal.
 special-values.md 3516f9cbb7 zalazun degewam vrumowal.
 special-values.md 388f17d133 zogozelx grewal vuzuvem.
 special-values.md 39646372cb zodozel grabawal vowurol.
+special-values.md 3a47bb2c2d zodozel gruamowal vowurol.
 special-values.md 3c35d5ea98 zazozon hrewal vowurol.
+special-values.md 3d326d8454 zalazun degewam vruewul.
+special-values.md 40765210d4 zazozon thevum blruewul vowurol.
 special-values.md 40b2a1f526 zogozelx growam vuzuvem.
 special-values.md 420650f5a2 zogozelx gruwam vuzuvem.
 special-values.md 45e9f8a6a9 zogozelx grebawal vuzuvem.
+special-values.md 4633c78a00 zalazun degewam vruawul.
 special-values.md 4b0312ae31 zodozel gramowal vowurol.
+special-values.md 4b180bcb54 theyom blruawul verulal.
+special-values.md 5148641bbc zalelx gruemowal vuzuvem.
 special-values.md 525e4928a7 zodozel gruebal vowurol.
+special-values.md 5320248122 theyom blruewul verulal.
+special-values.md 553a32f176 zazozon thevum blruewum vowurol.
+special-values.md 5ac0fe3565 zalelx gruamowal vuzuvem.
 special-values.md 5b184101da zodozel gruwal vowurol.
 special-values.md 5b548a321d zazozon hrowul vehohel.
 special-values.md 5cc2e4925e xrewal zazozon vehohel.
 special-values.md 5d8512f554 zodozel wrawul gonumul vowurol.
+special-values.md 5dedb2c3ab zalazun degewam vruemowal.
 special-values.md 5f517b79c4 zogozelx gruwal vuzuvem.
+special-values.md 6593c41e3f zazozon hruewul vowurol.
 special-values.md 66c6c2ea96 theyom blruwum verulal.
+special-values.md 67fe976dd4 zegewam vruewal.
 special-values.md 69e224b3ea zodozel grawal vowurol.
 special-values.md 6aebd7fb68 zazozon hrabawal vehohel.
+special-values.md 6b836c9134 zalazun degewam vruawal.
+special-values.md 70fe1e26b2 zodozel gruawal vowurol.
+special-values.md 76408c57a5 zazozon hruawul vehohel.
+special-values.md 782aa879b2 zazozon thevum blruawum vowurol.
 special-values.md 78df4d935e zazozon hrebawal vehohel.
+special-values.md 8b8c2412fd zodozel gruemowal vowurol.
 special-values.md 8c2b08dfb3 xruwul zodozel vowurol.
+special-values.md 8f720a8ef0 zodozel gruabawal vowurol.
+special-values.md 92964235d0 zalazun degewam vruewal.
 special-values.md 944803cd08 zogozelx grubawal vuzuvem.
 special-values.md 949b4c58fb xrawul zodozel vowurol.
 special-values.md 954eb3e493 zalelx gruemol vuzuvem.
+special-values.md 99aa766263 theyom blruawum verulal.
 special-values.md 9bc776375a zodozel grubawal vowurol.
+special-values.md 9c1690b18a xruawul zodozel vowurol.
 special-values.md 9c2e56065e zalelx gruamol vuzuvem.
 special-values.md 9cd5ea9c2e zazozon hrawul vowurol.
 special-values.md 9eb969ae3a zalelx gruomol vuzuvem.
@@ -5334,22 +5446,39 @@ special-values.md a5814f03b3 zodozel gruwul vowurol.
 special-values.md a8e5b8bd7a xrawal zazozon vehohel.
 special-values.md ab4045ed39 zalelx gromol vuzuvem.
 special-values.md af37460bf2 zogozelx grobawal vuzuvem.
+special-values.md b20951338c zazozon hruabawal vehohel.
 special-values.md b3fea6b64e zazozon hruwul vowurol.
+special-values.md b41cdc09d5 xruewul zodozel vowurol.
 special-values.md b7f19383ea zogozelx growal vuzuvem.
 special-values.md b91b5269da zodozel grawul vowurol.
+special-values.md bb9f1f2855 zogozelx gruewam vuzuvem.
+special-values.md bcbe8bdf35 zodozel gruewal vowurol.
+special-values.md bd6ce1e684 zogozelx gruebawal vuzuvem.
+special-values.md beec36e542 zogozelx gruewal vuzuvem.
 special-values.md c547bdb8c1 zegewam vrowal.
+special-values.md c62fab2193 xruawal zazozon vehohel.
+special-values.md cc4f10c91a zazozon hruawal vowurol.
 special-values.md ccb83de5ed zazozon hruwal vowurol.
 special-values.md cde453c360 zegewam vrewal.
 special-values.md d023dc2b09 zazozon hrubawal vehohel.
+special-values.md d2ec82989c zogozelx gruawam vuzuvem.
+special-values.md d7ba073be1 zodozel gruebawal vowurol.
+special-values.md dd0c6a10e9 zodozel gruawul vowurol.
 special-values.md de9b1f0a3f zogozelx grewam vuzuvem.
+special-values.md dee8ca80ba zalazun degewam vruamowal.
 special-values.md e47c1fd25b zodozel gremowal vowurol.
+special-values.md e5fdcabd6f zazozon hruewul vehohel.
 special-values.md e6396e6676 zodozel grebal vowurol.
 special-values.md e68c48bb3a zalazun degewam vrowal.
 special-values.md eccb128ac1 zalazun degewam vromowal.
 special-values.md eed79043b2 zodozel grewal vowurol.
+special-values.md efd43081f3 zogozelx gruabawal vuzuvem.
+special-values.md f077b2d2a6 zazozon hruebawal vehohel.
 special-values.md f19138fd2d zalazun degewam vremowal.
 special-values.md fa677c8c82 zalelx gremol vuzuvem.
 special-values.md fb33d46f3c zodozel gruabal vowurol.
+special-values.md fd416e4afa zazozon hruawul vowurol.
+special-values.md fdbaeb8dfb zogozelx gruawal vuzuvem.
 special-values.md fe515e1b4f zodozel grumowal vowurol.
 speech-moves.md 022fd565b0 yel vabuvul dubogal.
 speech-moves.md 1101013923 yalazun yul vowurol.
@@ -5462,6 +5591,7 @@ stance-bars.md 760380c739 zedudal hwudam zol grol.
 stance-bars.md 76576788d7 zedudal hwudom zol gral.
 stance-bars.md 76db401c2f zuam gwuzadamul thubom zoel hral vabezum.
 stance-bars.md 7a33e28079 zedudal hwuvom blalazun zol gral.
+stance-bars.md 7d350b0dba zubobal hodaxul zol gruel.
 stance-bars.md 7e723c4537 zuam gwaezadamul thubom zol hral vabezum.
 stance-bars.md 7ed9773c03 zazozon zaol gelazem thevum.
 stance-bars.md 81201afd10 zubobal hodaxol zol grul.
@@ -5986,7 +6116,9 @@ usually-vs-must.md f4f4feda39 zaom gogozel guzemel.
 usually-vs-must.md f81a9a4761 thanal zal gwozeduyol veduyol.
 vague-amounts.md 029e80b741 zazozon zaol hral vowurol thubom.
 vague-amounts.md 1e54a733fc zogozelx thubom zuol gruol vuzuvem.
+vague-amounts.md 232ac5b7e3 zogozelx thubom zol gruel vuzuvem.
 vague-amounts.md 2c4a9439a5 zogozelx thubom zuol grul vuzuvem.
+vague-amounts.md 3331c626df zazozon thubom zol bruel vavurol.
 vague-amounts.md 3727707cf2 zazozon thubom zoel bral vavurol.
 vague-amounts.md 3a2f4107ef zogozelx thubom zol grul vuzuvem.
 vague-amounts.md 41b77153a6 zazozon thubom zoel hral vowurol.
@@ -5999,6 +6131,8 @@ vague-amounts.md 90db585ab4 zazozon zel hral vowurol thubom.
 vague-amounts.md 9184a70d0f zazozon thubom zol brul vavurol.
 vague-amounts.md 966d03ed55 zazozon zul hral vowurol thubom.
 vague-amounts.md 9c0d6c4bbd zogozelx thubom zuol grel vuzuvem.
+vague-amounts.md ab7d9bd4f8 zazozon thubom zol brual vavurol.
+vague-amounts.md adf531a463 zogozelx thubom zuol gruel vuzuvem.
 vague-amounts.md d1155fc1f8 zazozon thubom zol brol vavurol.
 vague-amounts.md d35a876235 zazozon zael hral vowurol thubom.
 vague-amounts.md d542945bd7 zogozelx thubom zoel gral vuzuvem.

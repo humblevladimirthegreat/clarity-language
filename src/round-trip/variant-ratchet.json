@@ -15,9 +15,9 @@
 
   "carry:channel": 0,
 
-  "claim": 65,
+  "claim": 52,
 
-  "edge:force": 60,
+  "edge:force": 59,
 
   "edge:polar": 25,
 
@@ -31,7 +31,7 @@
 
   "hookJob:resume": 2,
 
-  "hookJob:span": 45,
+  "hookJob:span": 40,
 
   "hookJob:zone": 0,
 
@@ -61,17 +61,17 @@
 
   "joinSeries:ua": 5,
 
-  "joinSeries:uo": 13,
+  "joinSeries:uo": 4,
 
-  "lexReading:number": 13,
+  "lexReading:number": 9,
 
-  "lexReading:number:th": 33,
+  "lexReading:number:th": 35,
 
-  "lexReading:restrictor": 15,
+  "lexReading:restrictor": 14,
 
   "lexReading:sake": 0,
 
-  "lexReading:standIn": 38,
+  "lexReading:standIn": 34,
 
   "lexReading:standInBack": 34,
 
@@ -87,7 +87,7 @@
 
   "overlay:clause_hinge:th": 41,
 
-  "overlay:evidential:th": 73,
+  "overlay:evidential:th": 35,
 
   "overlay:former_climate:h": 0,
 
@@ -95,7 +95,7 @@
 
   "overlay:locative:h": 0,
 
-  "overlay:may:th": 5,
+  "overlay:may:th": 3,
 
   "overlay:mirative:th": 0,
 
@@ -113,23 +113,23 @@
 
   "reading:verbSharedNoun": 0,
 
-  "shared:distribute": 8,
+  "shared:distribute": 7,
 
-  "shared:equative": 12,
+  "shared:equative": 7,
 
   "shared:kind": 4,
 
   "shared:ordinary": 203,
 
-  "shared:scale": 25,
+  "shared:scale": 17,
 
   "slot:dependent": 0,
 
-  "slot:grounds": 5,
+  "slot:grounds": 3,
 
   "slot:listener": 21,
 
-  "slot:newMember": 150,
+  "slot:newMember": 117,
 
   "slot:tag": 18,
 
@@ -137,7 +137,7 @@
 
   "unit:h": 16,
 
-  "unit:linker": 27,
+  "unit:linker": 17,
 
   "unit:writingSpan": 0,
 
