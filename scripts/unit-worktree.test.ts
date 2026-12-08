@@ -88,6 +88,9 @@ function makeFixture(): string {
   git(dir, "config", "user.name", "test");
   git(dir, "config", "user.email", "test@example.com");
   git(dir, "config", "commit.gpgsign", "false");
+  // No `git maintenance run --auto` after a commit or merge: its lock file in `.git/objects` can outlive the
+  // command, so a copy (makeRepo) or a removal (dropRepo) that runs at once fails with ENOENT. Copies keep the setting.
+  git(dir, "config", "maintenance.auto", "false");
   commit(dir, ".gitignore", "node_modules\n.venv\ntmp/\n");
   commit(dir, "a.txt", "one\n");
   mkdirSync(join(dir, "node_modules", "pkg"), { recursive: true });
@@ -180,6 +183,13 @@ describe("unit-worktree add", () => {
     addUnits(repo, ["U1"]);
   });
 
+  it("does not refuse a changed story state file, which the run queue writes while the story runs", () => {
+    commit(repo, "docs/backlog/stories/x.state.json", "{}\n");
+    write(join(repo, "docs", "backlog", "stories", "x.state.json"), '{"phase": 1}\n');
+    const [path] = add(repo, "U1");
+    assert.ok(existsSync(path));
+  });
+
   it("refuses an existing branch or a bad ID before making any worktree", () => {
     git(repo, "branch", "unit/U2");
     assert.throws(() => addUnits(repo, ["U1", "U2"]), /unit\/U2 already exists/);
@@ -258,6 +268,15 @@ describe("unit-worktree merge", () => {
     assert.ok(existsSync(join(repo, ".git", "CHERRY_PICK_HEAD")));
   });
 
+  it("does not refuse a changed story state file, and leaves it changed", () => {
+    commit(repo, "docs/backlog/stories/x.state.json", "{}\n");
+    const [u1] = add(repo, "U1");
+    commit(u1, "b.txt", "b\n");
+    write(join(repo, "docs", "backlog", "stories", "x.state.json"), '{"phase": 1}\n');
+    assert.deepEqual(mergeUnits(repo, ["U1"]), { ok: true, picked: [{ id: "U1", commits: 1 }] });
+    assert.equal(git(repo, "status", "--porcelain"), "M docs/backlog/stories/x.state.json");
+  });
+
   it("refuses a missing branch", () => {
     assert.throws(() => mergeUnits(repo, ["U9"]), /no branch unit\/U9/);
   });
@@ -293,7 +312,7 @@ describe("unit-worktree merge --generate", () => {
 
   const message = (rev: string) => git(repo, "log", "-1", "--format=%B", rev);
 
-  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word", () => {
+  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word and english-helper-wordnet", () => {
     const [u1] = add(repo, "U1");
     commit(u1, "b.txt", "b\n");
     const before = git(repo, "rev-parse", "HEAD");
@@ -308,16 +327,18 @@ describe("unit-worktree merge --generate", () => {
       },
     });
     const steps = runGenerators(repo, "plan-x", "Co-Authored-By: A <a@example.com>", picked, run);
-    assert.deepEqual(ran, ["grammar-rows", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
+    assert.deepEqual(ran, ["grammar-sets", "grammar-rows", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
     assert.deepEqual(
       steps.map((step) => [step.script, step.result]),
       [
         ["generate:word", "skipped"],
+        ["grammar-sets", "nothing"],
         ["grammar-rows", "committed"],
         ["unassigned-rows", "nothing"],
         ["page-readers", "committed"],
         ["cheat-sheet-blocks", "nothing"],
         ["realizer-tables", "nothing"],
+        ["english-helper-wordnet", "skipped"],
       ],
     );
     assert.equal(message("HEAD"), "plan-x: npm run page-readers -- --write\n\nCo-Authored-By: A <a@example.com>");
@@ -342,7 +363,7 @@ describe("unit-worktree merge --generate", () => {
       "unassigned-rows",
     );
     const steps = runGenerators(repo, "plan-y", undefined, picked, run);
-    assert.deepEqual(ran, ["generate:word", "grammar-rows", "unassigned-rows"]);
+    assert.deepEqual(ran, ["generate:word", "grammar-sets", "grammar-rows", "unassigned-rows"]);
     assert.deepEqual(steps.at(-1), { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" });
     assert.equal(message("HEAD"), "plan-y: npm run generate:word");
     assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "src/generated/word-parser.js");
@@ -352,12 +373,49 @@ describe("unit-worktree merge --generate", () => {
   it("names each generator's command as run", () => {
     assert.deepEqual(POST_MERGE_GENERATORS.map(generatorCommand), [
       "npm run generate:word",
+      "npm run grammar-sets -- --write",
       "npm run grammar-rows -- --render --write",
       "npm run unassigned-rows -- --write",
       "npm run page-readers -- --write",
       "npm run cheat-sheet-blocks -- --write",
       "npm run realizer-tables -- --write",
+      "npm run english-helper-wordnet",
     ]);
+  });
+
+  it("runs english-helper-wordnet when a picked commit touches a lexicon file it reads", () => {
+    const [u1] = add(repo, "U1");
+    commit(u1, "data/lexicon-overlays.csv", "root,gloss\n");
+    const before = git(repo, "rev-parse", "HEAD");
+    mergeUnits(repo, ["U1"]);
+    const picked = git(repo, "rev-list", `${before}..HEAD`).split("\n");
+    const { run, ran } = fakeRunner({
+      "english-helper-wordnet": (checkout) => write(join(checkout, "src", "generated", "english-wordnet.json"), "{}\n"),
+    });
+    const steps = runGenerators(repo, "plan-z", undefined, picked, run);
+    assert.equal(ran.at(-1), "english-helper-wordnet");
+    assert.deepEqual(steps.at(-1), { script: "english-helper-wordnet", result: "committed", sha: git(repo, "rev-parse", "--short", "HEAD") });
+    assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "src/generated/english-wordnet.json");
+  });
+
+  it("names the commit by the plan's file name, and leaves a story's state file out and still modified", () => {
+    commit(repo, "docs/backlog/stories/x.state.json", "{}\n");
+    const [u1] = add(repo, "U1");
+    commit(u1, "b.txt", "b\n");
+    write(join(repo, "docs", "backlog", "stories", "x.state.json"), '{"phase": 1}\n');
+    const before = git(repo, "rev-parse", "HEAD");
+    mergeUnits(repo, ["U1"]);
+    const picked = git(repo, "rev-list", `${before}..HEAD`).split("\n");
+    const { run } = fakeRunner({
+      "page-readers": (checkout) => {
+        write(join(checkout, "a.txt"), "read by\n");
+        write(join(checkout, "docs", "backlog", "stories", "x.state.json"), '{"phase": 2}\n');
+      },
+    });
+    runGenerators(repo, "docs/plans/active/x.md", undefined, picked, run);
+    assert.equal(message("HEAD"), "x.md: npm run page-readers -- --write");
+    assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "a.txt");
+    assert.equal(git(repo, "status", "--porcelain"), "M docs/backlog/stories/x.state.json");
   });
 });
 

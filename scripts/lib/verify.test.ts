@@ -68,6 +68,33 @@ describe("splitJobs and jobKeys", () => {
     assert.deepEqual(jobKeys(jobs[3]!), ["tsc vitepress | src/a.ts | error TS2345: bad"]);
   });
 
+  describe("tsc union order", () => {
+    const key = (label: string, message: string) => jobKeys({ label, ok: false, lines: [`src/a.ts(3,5): ${message}`] });
+    const typeError = (type: string) => `error TS2322: Type '${type}' is not assignable to type '"a"'.`;
+
+    it("keys two messages that differ only in union order the same", () => {
+      assert.deepEqual(key("tsc", typeError('"b" | "d"')), key("tsc", typeError('"d" | "b"')));
+      assert.deepEqual(key("tsc runner-ui", typeError('"b" | "d"')), key("tsc runner-ui", typeError('"d" | "b"')));
+    });
+
+    it("keys two messages that differ in a member differently", () => {
+      assert.notDeepEqual(key("tsc", typeError('"b" | "d"')), key("tsc", typeError('"b" | "e"')));
+    });
+
+    it("keeps a union nested in a generic as it is", () => {
+      assert.notDeepEqual(key("tsc", typeError('Array<"b" | "d">')), key("tsc", typeError('Array<"d" | "b">')));
+      assert.match(key("tsc", typeError('Array<"d" | "b"> | "c"'))[0]!, /'"c" \| Array<"d" \| "b">'/);
+    });
+
+    it("leaves a string literal holding a quote or a bar whole", () => {
+      assert.match(key("tsc", typeError(`"x | y" | "don't"`))[0]!, /'"don't" \| "x \| y"'/);
+    });
+
+    it("leaves other jobs' keys as they were", () => {
+      assert.match(key("lint ageben", typeError('"d" | "b"'))[0]!, /'"d" \| "b"'/);
+    });
+  });
+
   it("gives a failed job with no recognizable line one fallback key", () => {
     assert.deepEqual(jobKeys({ label: "lint game", ok: false, lines: ["", "boom at step 3"] }), ["lint game | boom at step N"]);
   });

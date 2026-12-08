@@ -37,7 +37,7 @@ export function baselineWarning(text: string | null, fork: string): string | nul
   } catch {
     saved = null;
   }
-  if (typeof saved !== "string" || !saved) return "baseline has no head: run verify -- --baseline --reuse first";
+  if (typeof saved !== "string" || !saved) return "baseline has no head: the parent checkout runs verify -- --baseline --reuse";
   return saved === fork ? null : `baseline from ${saved.slice(0, 12)}, the unit forked from ${fork.slice(0, 12)}`;
 }
 

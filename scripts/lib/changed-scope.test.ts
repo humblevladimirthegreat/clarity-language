@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { jobKeys } from "./verify.ts";
 
 /** The three fields the earlier tests compare. */
 const core = (s: ChangedScope) => ({ pages: s.pages, tests: s.tests, corpus: s.corpus });
-/** A scope for a code change that touches no tracked doc. */
-const full = (s: { pages: string[]; tests: string[]; corpus: boolean }): ChangedScope => ({ ...s, code: true, docs: [] });
+/** A scope for a code change that touches no tracked doc, with a change in every `tsc -p` project. */
+const full = (s: { pages: string[]; tests: string[]; corpus: boolean }): ChangedScope => ({ ...s, code: true, docs: [], projects: [...TSC_PROJECTS] });
 
 /** A working tree holding exactly these files. */
 const tree = (...files: string[]) => {
@@ -140,7 +140,7 @@ describe("scopedJobs", () => {
   it("never writes cheat sheet blocks and runs no site build, game lint, eslint or flashcards", () => {
     const jobs = scopedJobs(full({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"], corpus: false }));
     assert.ok(!jobs.some((j) => j.args.includes("--write")));
-    for (const label of ["docs:publish", "lint game", "eslint", "flashcards", "tsc vitepress"]) {
+    for (const label of ["docs:publish", "lint game", "eslint", "flashcards"]) {
       assert.ok(!jobs.some((j) => j.label === label), label);
     }
   });
@@ -201,14 +201,24 @@ describe("regeneratedBlockKeys: grammar-rows blocks", () => {
     assert.ok(!regeneratedBlockKeys(keys, ["src/grammar/hooks/joined.ts", "docs/grammar/beginner/joins.md"]).has(missing));
   });
 
-  it("does not explain a block on a page the change edited, nor one with no row or inventory change", () => {
-    assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/grammar/knowing/holder.ts", "docs/grammar/intermediate/holder.md"]).size, 0);
-    assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/parse/word.ts"]).size, 0);
+  it("does not explain a block on a page the change edited, nor one with no row or inventory change, only the frame", () => {
+    assert.deepEqual([...regeneratedBlockKeys([head, holder, foot], ["src/grammar/knowing/holder.ts", "docs/grammar/intermediate/holder.md"])].sort(), [foot, head].sort());
+    assert.deepEqual([...regeneratedBlockKeys([head, holder, foot], ["src/parse/word.ts"])].sort(), [foot, head].sort());
   });
 
   it("keeps a check finding when the blocks are explained", () => {
     const finding = "grammar rows | findings: | src/grammar/knowing/holder.ts x [cite] y";
     assert.ok(!regeneratedBlockKeys([summary, finding, head, holder, foot], ["data/closed-words.csv"]).has(finding));
+  });
+
+  it("leaves only a real finding beside the judged-page lines, whatever changed", () => {
+    const finding = "grammar rows | no verdict on a judged page (back it by a row's cite, or add a prose.noise or prose.pending entry): | docs/grammar/intermediate/x.md:N #holder [unquoted] It always holds.";
+    const judged = ["intermediate/aa.md", "advanced/bb.md", "beginner/cc.md"].map((p) => `grammar rows | grammar-rows --prose ${p} (judged)`);
+    const keys = [summary, "grammar rows | grammar-rows --prose", ...judged, "grammar rows | list in tmp/logs/grammar-rows-prose.txt", finding];
+    for (const changed of [["docs/grammar/intermediate/x.md"], ["src/grammar/knowing/holder.ts"]]) {
+      const got = regeneratedBlockKeys(keys, changed);
+      assert.deepEqual(keys.filter((k) => !got.has(k)), [finding]);
+    }
   });
 });
 
@@ -260,7 +270,7 @@ describe("regeneratedBlockKeys: read-by blocks and --prose lines, keyed as verif
     assert.ok(![...got].some((k) => k.startsWith("page readers | ")));
   });
 
-  it("keeps a missing block and a prose finding, and their jobs' frames", () => {
+  it("keeps a missing block and its job's frame, and a prose finding but not the grammar-rows frame", () => {
     const keys = [
       ...readers(`${x}: read-by block stale`, `${y}: read-by block missing`),
       ...rows([x], ["no verdict on a judged page (back it by a row's cite, or add a prose.noise or prose.pending entry):", `  ${x}:12 #holder [unquoted] It always holds.`]),
@@ -270,7 +280,8 @@ describe("regeneratedBlockKeys: read-by blocks and --prose lines, keyed as verif
     assert.ok(left.includes(`page readers | Read-by blocks (N) | ${y}: read-by block missing`));
     assert.ok(left.includes("page readers | Read-by blocks (N)") && left.includes("page readers | Fix"));
     assert.ok(left.some((k) => k.startsWith("grammar rows | no verdict on a judged page") && k.endsWith("It always holds.")));
-    assert.ok(left.includes("grammar rows | Grammar row blocks (N)") && left.includes("grammar rows | grammar-rows --prose"));
+    const frame = ["grammar rows | Grammar row blocks (N)", "grammar rows | grammar-rows --prose", "grammar rows | list in tmp/logs/grammar-rows-prose.txt"];
+    assert.ok(!left.some((k) => frame.includes(k) || k.includes("(judged)")));
   });
 
   it("explains the list-past-the-cap line unless a changed grammar page could be among the unprinted ones", () => {
@@ -287,7 +298,7 @@ describe("changedScope: docs and code", () => {
     const notes = "docs/meta/interpreter.md";
     const reader = "src/interpret/classes.test.ts";
     const scope = changedScope([notes], tree(notes, reader), undefined, (docs) => (docs.includes(notes) ? [reader, "src/gone.test.ts"] : []));
-    assert.deepEqual(scope, { pages: [], tests: [reader], corpus: false, code: false, docs: [notes] });
+    assert.deepEqual(scope, { pages: [], tests: [reader], corpus: false, code: false, docs: [notes], projects: [] });
     assert.ok(!scopedJobs(scope).some((j) => j.label === "tsc"));
     assert.deepEqual(scopedJobs(scope).at(-1)!.args.slice(-1), [reader]);
   });
@@ -300,11 +311,35 @@ describe("changedScope: docs and code", () => {
     assert.ok(scopedJobs(scope).some((j) => j.label === "tsc"));
   });
 
+  it("a change under the vitepress or runner-ui project runs its tsc job, and a change elsewhere neither", () => {
+    const labels = (path: string) => scopedJobs(changedScope([path], tree(path))).map((j) => j.label).filter((l) => l.startsWith("tsc "));
+    assert.deepEqual(labels("docs/grammar/.vitepress/theme/index.ts"), ["tsc vitepress"]);
+    assert.deepEqual(labels("scripts/runner-ui/src/app.ts"), ["tsc runner-ui"]);
+    assert.deepEqual(labels("scripts/runner-ui.ts"), []);
+    assert.deepEqual(labels("src/a.ts"), []);
+  });
+
   it("a source edit selects the tests that import it directly, besides its sibling", () => {
     const src = "src/grammar/hooks/discourse.ts";
     const importers = (source: string) => (source === src ? ["src/grammar/expand.test.ts", "src/gone.test.ts"] : []);
     const scope = changedScope([src], tree(src, "src/grammar/hooks/discourse.test.ts", "src/grammar/expand.test.ts"), undefined, undefined, importers);
     assert.deepEqual(scope.tests, ["src/grammar/expand.test.ts", "src/grammar/hooks/discourse.test.ts"]);
+  });
+
+  it("a new file selects the tests that list its folder, and a file in another folder does not", () => {
+    const lister = "src/realize/meaning.test.ts";
+    const folders = (dir: string) => (dir === "src/realize" ? [lister, "src/gone.test.ts"] : []);
+    const scoped = (path: string) => changedScope([path], tree(path, lister), undefined, undefined, undefined, folders).tests;
+    assert.deepEqual(scoped("src/realize/x.ts"), [lister]);
+    assert.deepEqual(scoped("src/realize/fixtures/x.json"), []);
+    assert.deepEqual(scoped("src/interpret/x.ts"), []);
+  });
+
+  it("a changed test or Markdown file asks for no folder listers", () => {
+    const asked: string[] = [];
+    const paths = ["src/a.test.ts", "docs/grammar/a.md"];
+    changedScope(paths, tree(...paths), undefined, undefined, undefined, (dir) => (asked.push(dir), []));
+    assert.deepEqual(asked, []);
   });
 
   it("a changed test file asks for no importers", () => {

@@ -104,6 +104,11 @@ describe("unit baseline", () => {
     assert.equal(readUnitBaseline(unit).warning, null);
   });
 
+  it("warns that the parent checkout reruns a baseline with no head", () => {
+    writeBaseline(repo, JSON.stringify({ result: "parent" }));
+    assert.equal(readUnitBaseline(unit).warning, "baseline has no head: the parent checkout runs verify -- --baseline --reuse");
+  });
+
   describe("while the parent's baseline runs", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
     let dir = "";
     const started: ChildProcess[] = [];

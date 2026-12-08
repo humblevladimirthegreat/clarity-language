@@ -29,9 +29,15 @@ export function reuseDecision(record: LastFull | undefined, changed: readonly st
   if (!record) return { reuse: false, reason: "no record of a full run" };
   const sha = record.head.slice(0, 12);
   if (changed === null) return { reuse: false, reason: `the last full run's commit ${sha} no longer exists` };
-  const committed = changed.find(outsideReusable);
-  if (committed !== undefined) return { reuse: false, reason: `${committed} changed since ${sha}` };
-  const local = dirty.find(outsideReusable);
-  if (local !== undefined) return { reuse: false, reason: `${local} has uncommitted changes` };
+  const [committed, ...committedRest] = changed.filter(outsideReusable);
+  if (committed !== undefined) {
+    const reason = committedRest.length === 0 ? `${committed} changed since ${sha}` : `${committed} and ${committedRest.length} more paths changed since ${sha}`;
+    return { reuse: false, reason };
+  }
+  const [local, ...localRest] = dirty.filter(outsideReusable);
+  if (local !== undefined) {
+    const reason = localRest.length === 0 ? `${local} has uncommitted changes` : `${local} and ${localRest.length} more paths have uncommitted changes`;
+    return { reuse: false, reason };
+  }
   return { reuse: true };
 }

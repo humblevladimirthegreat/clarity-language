@@ -25,10 +25,22 @@ describe("reuseDecision", () => {
     assert.match(!decision.reuse ? decision.reason : "", /docs\/meta\/interpreter\.md changed since 0123456789ab/);
   });
 
+  it("refuses when several paths changed, counting the rest", () => {
+    const decision = reuseDecision(record, ["docs/meta/interpreter.md", `${PLANS_ACTIVE_DIR}/plan.md`, "src/parser.ts", "scripts/verify.ts"], []);
+    assert.equal(decision.reuse, false);
+    assert.equal(!decision.reuse ? decision.reason : "", "docs/meta/interpreter.md and 2 more paths changed since 0123456789ab");
+  });
+
   it("refuses when a src/ path is dirty", () => {
     const decision = reuseDecision(record, [], ["src/parser.ts"]);
     assert.equal(decision.reuse, false);
     assert.match(!decision.reuse ? decision.reason : "", /src\/parser\.ts has uncommitted changes/);
+  });
+
+  it("refuses when several paths are dirty, counting the rest", () => {
+    const decision = reuseDecision(record, [], ["src/parser.ts", "tmp/scratch/probe.ts", "src/lexer.ts"]);
+    assert.equal(decision.reuse, false);
+    assert.equal(!decision.reuse ? decision.reason : "", "src/parser.ts and 1 more paths have uncommitted changes");
   });
 
   it("refuses with no record", () => {

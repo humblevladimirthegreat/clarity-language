@@ -1,7 +1,8 @@
 /**
  * The record and diff logic of `npm run engine-diff` (scripts/engine-diff.ts): what one engine run
  * gave, keyed by kind and sentence, and the differences between two runs, counted by kind.
- * Pure but for `unitRecord`, which looks for the record's file: no engine; the script feeds it.
+ * Pure but for `unitRecord` and `unitRecordPath`, which look for the record's file and ask git, through
+ * `unitOwner`, whether the checkout is a unit worktree: no engine; the script feeds it.
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
