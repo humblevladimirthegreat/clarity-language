@@ -14,7 +14,7 @@ import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { tableOf } from "./entries.js";
 import { DETAIL_ENTRIES } from "./tables.generated.js";
-import { preferOf } from "./rows.js";
+import { besideHost, preferOf } from "./rows.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
 
@@ -154,14 +154,6 @@ export function detailsAt(out: PlacedDetails, id: string, part?: string): string
   return out[list];
 }
 
-/** `words` beside `host`, on the side row `id`'s `preferSlot` names (`beforeHost`, `afterHost`). */
-export function besideHost(id: string, host: string, words: readonly string[]): string[] {
-  const slot = preferOf(id).preferSlot;
-  if (slot === "beforeHost") return [...words, host];
-  if (slot === "afterHost") return [host, ...words];
-  throw new Error(`realizer rows: ${id} places its word at ${slot ?? "no position"}, not beside its host`);
-}
-
 let detailTable: Readonly<Partial<Record<string, DetailRealizer>>> | undefined;
 
 /**
@@ -190,7 +182,7 @@ export function hookWord(detail: MeaningDetail, table: Record<string, string>, w
     if (!writers.restrictor) throw noRule(`${detail.key} with its own frame`);
     return writers.restrictor(frame);
   });
-  return unit([...degrees, ...besideHost("sentence.hookUnit.W", label, restrictors)]);
+  return unit([...degrees, ...besideHost("sentence.hookUnit.W", [label], restrictors)]);
 }
 
 /**

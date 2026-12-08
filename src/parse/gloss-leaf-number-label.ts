@@ -45,6 +45,9 @@ const NAMED_NUMBER: Record<string, string> = {
   "some-label": "_",
   "negative-label": "#_",
   "plus-minus-bound": "+-",
+  // A bare `rue` / `rua` glosses as its marker (no page gives it a reading).
+  "#_": "#_",
+  "+-": "+-",
   "start-place": "#e-",
   "starting-with": "#e-",
   "last-place": "#e",
@@ -107,8 +110,9 @@ function writtenNumbers(label: string, pos: string): Written[] {
   if (date) return [{ marker: "_#", body: date[1]! }];
   const code = label.match(/^_(.+)$/);
   if (code) return [{ marker: "_", body: code[1]! }];
-  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `#--1e0`).
-  const joined = label.match(/^([#+-])-(.+)$/);
+  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `#--1e0`, `+--e-`); a
+  // two-letter marker first, so `+--e-` is `rua` with `e-`.
+  const joined = label.match(/^(#_|\+-|#-|[#+-])-(.+)$/);
   if (joined) return [{ marker: joined[1]!, body: bodyOf(joined[2]!) }];
   if (/^\d[\d.,e%-]*(?:yo|yu)?$/.test(label)) return [{ marker: "+", body: bodyOf(label) }];
   return [];

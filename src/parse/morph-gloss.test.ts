@@ -353,13 +353,20 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zazozon vezuyol barn zalazun vehohel.", "z-Azozon | v-tell | b-statement | z-Alazun | v-sit");
     expectLine("zazozon vayebel dorn vehohel.", "z-Azozon | v-see | d-command | v-sit");
     expectLine("zazozon vayebel daorn zahelan vehohel.", "z-Azozon | v-see | d-confirmation | z-Ahelan | v-sit");
-    expectLine("zazozon vayebel duorn zahelan vehohel.", "z-Azozon | v-see | d-denial | z-Ahelan | v-sit");
-    expectLine("zazozon vayebel daern zazozon vehohel.", "z-Azozon | v-see | d-agreement | z-Azozon | v-sit");
-    expectLine("zazozon vayebel duern vehohel.", "z-Azozon | v-see | d-decline | v-sit");
+    expectLine("zazozon vayebel duorn zahelan vehohel.", "z-Azozon | v-see | d-denial-that | z-Ahelan | v-sit");
+    expectLine("zazozon vayebel daern zazozon vehohel.", "z-Azozon | v-see | d-agreement-to | z-Azozon | v-sit");
+    expectLine("zazozon vayebel duern vehohel.", "z-Azozon | v-see | d-refusal-to | v-sit");
     expectLine("zazozon vayebel duarn zahelan vehohel.", "z-Azozon | v-see | d-premise-rejection | z-Ahelan | v-sit");
     expectLine("zazozon vayebel darn.", "z-Azozon | v-see | d-statement");
     // Two vowels on -n is the name of a list there (join-limits.md#allowed-joins-by-pos).
     expectLine("zazozon vayebel dodozel dalazun daon.", "z-Azozon | v-see | NAME[d-dog | d-Alazun | d-in-order]");
+  });
+
+  it("a stand-in's gloss differs from the noun that shares its meaning (stand-in-roles.md#speech-act-verbs)", () => {
+    const gloss = (word: string) => morphGlossLine(word, tables);
+    assert.notEqual(gloss("daern"), gloss("danumom"));
+    assert.notEqual(gloss("duern"), gloss("doduhom"));
+    assert.notEqual(gloss("duorn"), gloss("dobebum"));
   });
 
   it("a verbless clause's predicate stays a clause-level sister of its subject", () => {

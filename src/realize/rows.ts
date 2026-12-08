@@ -5,6 +5,7 @@
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, Preference } from "../grammar/types.js";
+import { Unrealized } from "./gaps.js";
 
 /** A grammar row's id and its preference. */
 export type PreferRow = { id: string; prefer: Preference };
@@ -63,3 +64,17 @@ export function preferOf(id: string): Preference {
   if (!prefer) throw new Error(`realizer rows: no grammar row ${id} with a prefer`);
   return prefer;
 }
+
+/**
+ * The side of its host that grammar row `id` puts its word on (realizer.md#code): the row's `preferSlot`, `beforeHost`
+ * or `afterHost`. Any other value is a `noRule` gap naming the row: no word here is placed elsewhere.
+ */
+export function hostSide(id: string): "before" | "after" {
+  const slot = preferOf(id).preferSlot;
+  if (slot === "beforeHost") return "before";
+  if (slot === "afterHost") return "after";
+  throw new Unrealized("noRule",`${id} placing its word at ${slot ?? "no preferSlot"}, not beside its host`);
+}
+
+/** `word` beside `host`, on the side grammar row `id` names (`hostSide`). */
+export const besideHost = (id: string, host: readonly string[], word: readonly string[]): string[] => (hostSide(id) === "before" ? [...word, ...host] : [...host, ...word]);

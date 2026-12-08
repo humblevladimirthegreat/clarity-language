@@ -10,6 +10,8 @@ import { landmarkOf, leafOf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
+import { hostedNewMember } from "./frames-binder.js";
+import { actOrder } from "./acts.js";
 import type { FrameSlots } from "./frames.js";
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
@@ -207,15 +209,22 @@ export type StancePlace = "early" | "late";
  * A stance word's place (clause.md#stance-th: "place it anywhere"; clause.md#which-covers-which: the earlier word
  * covers the later): `early` when it covers a framed noun (`framed`, frame indices), else `late`, after the roles as
  * the pages write it; also `early` when it covers a frame that goes first in the body (frames-order.ts), so it stands
- * before that frame. A stance word covered by one framed noun and covering another fits neither slot, so it is a gap.
+ * before that frame. In verb-first order (`verbFirst`, speech-moves.md#act-word-order) a restrictor comes right after
+ * the verb, before `late`, so a stance word that covers one is `early` too (`yol huvum vowurol hual`). A stance word
+ * covered by one framed noun and covering another fits neither slot, so it is a gap.
  */
-export function stancePlace(view: MeaningReading, index: number, framed: ReadonlySet<number>): StancePlace {
+export function stancePlace(view: MeaningReading, index: number, framed: ReadonlySet<number>, verbFirst = false): StancePlace {
   // A holder seam word covers every word the holder owns, whether that word comes before it or after it
   // (holder.md#what-the-holder-covers), so it stays after the roles, as the pages write it.
   if (view.frames[index]?.holderHost) return stancePlaceOf(HOLDER_ROW);
   const pairs = coverPairs(view);
   const coveredBy = pairs.some(([over, under]) => under === index && framed.has(over));
-  const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || coversLater(view, under)));
+  // A binder whose new member is a hook's landmark (frames-binder.ts `hostedNewMember`) is written in that landmark's
+  // place, after the stance words, so a frame whose covers reach only such binders does not stand before them.
+  const hostedBinder = (i: number): boolean => view.frames[i]?.family === "binder" && hostedNewMember(view.frames[i]!, view.claim.details) !== undefined;
+  const reachesOnlyHosted = (i: number): boolean => view.order.filter((pair) => pair.over === i && pair.kind !== "wordShape").every((pair) => hostedBinder(pair.under));
+  const restrictor = (i: number): boolean => verbFirst && view.frames[i]?.key === "lexReading:restrictor";
+  const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || restrictor(under) || (coversLater(view, under) && !reachesOnlyHosted(under))));
   if (coveredBy && covers) throw new Unrealized("noRule", "a stance word between two framed nouns");
   return covers ? "early" : stancePlaceOf(STANCE_ROW);
 }
@@ -325,11 +334,12 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   const { view, tables, holders } = slots;
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
+  const verbFirst = actOrder(slots.acts) !== "statement";
   for (const index of stanceOrder(view, slots.stances)) {
     const write = (): void => {
       const grounds = offsetGroundsOf(view, view.frames[index]!);
       const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds);
-      const place = stancePlace(view, index, framedNouns);
+      const place = stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
       // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there.
       if (view.frames[holders.get(index) ?? -1]?.values.reach === "expectation") {

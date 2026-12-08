@@ -7,7 +7,8 @@ import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
-import { plainWord, landmarkOf, type RolePos, roleTerm, besideHost, unit } from "./terms.js";
+import { plainWord, landmarkOf, type RolePos, roleTerm, unit } from "./terms.js";
+import { besideHost } from "./rows.js";
 import type { Ending } from "./words.js";
 
 /**

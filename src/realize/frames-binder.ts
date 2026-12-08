@@ -37,6 +37,15 @@ export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDe
 }
 
 /**
+ * The details of each stance frame's hosted term (evidentiality.md#source: `thebam blazozon el bubogal`, *according to
+ * Azozon at a box*): a hook there hangs on the channel's `bl-` word, which writes its landmark with it (`landmarkOf`), so
+ * a new member that landmark brings in is written there too (`hostedNewMember`).
+ */
+export function stanceHostedDetails(frames: readonly MeaningFrame[]): MeaningDetail[] {
+  return frames.flatMap((f) => (f.family === "stance" && f.hosted?.kind === "thing" ? (f.hosted.details ?? []) : []));
+}
+
+/**
  * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
  * the list's join writes it.
  */
@@ -89,7 +98,8 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   }
   const ending = frame.values.ending;
   // A hook's landmark or hosted phrase brings in a new member as a role's noun does (joins.md#new-member-in-a-statement).
-  const hosted = hostedNewMember(frame, claim.details);
+  // So does a landmark of a stance word's hosted phrase (`thebam blazozon el bubogal`), which the stance word writes.
+  const hosted = hostedNewMember(frame, claim.details) ?? hostedNewMember(frame, stanceHostedDetails(slots.view.frames));
   if (hosted) {
     if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
     slots.hostedEndings.set(hosted, ending);

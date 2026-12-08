@@ -15,7 +15,8 @@ import type { ClassifyTables } from "../../src/parse/classify.js";
 import type { ParseResult } from "../../src/parse/types.js";
 import { morphGlossLine } from "../../src/parse/morph-gloss.js";
 import type { MeaningReading } from "../../src/realize/meaning.js";
-import { realize, type Line, type Realized } from "../../src/realize/realize.js";
+import type { Realized } from "../../src/realize/realize.js";
+import { realizeViews } from "../../src/round-trip/round-trip.js";
 import { dealShares, mergeShares, parseValue, realizeValue, textValue } from "./engine-diff-record.js";
 
 /** A throw's rejection id, or its class when it carries none. */
@@ -53,18 +54,11 @@ export async function solveValue(probe: ProbeCase, tables: ClassifyTables): Prom
 export type RealizeItem = { meanings: MeaningReading[]; phrase: boolean };
 
 /**
- * A text's readings realized in order, as the round trip realizes them (`realizeAll`, src/round-trip/round-trip.ts):
- * each spelled with the lines before it as context, the last of a phrase with no end mark; the joined glosses and
- * spellings, or the first gap.
+ * A text's readings realized in order, by the round trip's own loop (`realizeViews`, src/round-trip/round-trip.ts):
+ * the joined glosses and spellings, or the first gap.
  */
 function realizeItem(item: RealizeItem, tables: ClassifyTables): Realized {
-  const lines: Line[] = [];
-  for (const [index, view] of item.meanings.entries()) {
-    const out = realize(view, tables, { phrase: item.phrase && index === item.meanings.length - 1, context: lines });
-    if ("gap" in out) return out;
-    lines.push(out);
-  }
-  return { gloss: lines.map((line) => line.gloss).join(" | "), ageben: lines.map((line) => line.ageben).join(" ") };
+  return realizeViews(item.meanings, tables, item.phrase);
 }
 
 /** A text's realize value: the realized spelling and gloss, the gap's kind and key, or the throw's first line. */
