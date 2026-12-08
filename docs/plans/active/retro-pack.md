@@ -1,6 +1,6 @@
 # Retro pack: `token-report` measures a story, the ledger triages by probe, and a `skipRetro` story field
 
-**Status:** IN PROGRESS, 2026-12-08: phase 1 under way. Planned by the run queue. Decided by agent: 2026-12-08, the dormant streak counts the trailing **Runs:** sub-items whose verdict is `not exercised`, and the earlier status is kept as `dormant (was …)` (open decision 3; medium, not flagged; carried out in `58ee247df`).
+**Status:** IN PROGRESS, 2026-12-08: phase 1 done (T1 split `token-report.mjs` into `token-report-parse.ts` and `token-report-sections.ts`, output byte-identical; K1 the `skipRetro` field, `setStorySkipRetro`, `backlog new --skip-retro`, the refine section; L1 `ledger-probe.ts` with `parseProbe`, the `Probe` field, `dormant`, `dormantChanges`/`--dormant`; full verify PASS); phase 2 next. Planned by the run queue. Decided by agent: 2026-12-08, the dormant streak counts the trailing **Runs:** sub-items whose verdict is `not exercised`, and the earlier status is kept as `dormant (was …)` (open decision 3; medium, not flagged; carried out in `58ee247df`).
 
 **Story:** `retro-pack.md`
 
@@ -10,7 +10,7 @@
 
 ## Implementation plan
 
-Five phases. Phase 1 is one wave of three units: the `token-report` split into typed modules with no change in output (T1), the `skipRetro` field in the backlog's code (K1), and the ledger's probe grammar and `dormant` status (L1). Phase 2 is one wave of four: `--story` resolution with its Steps and Phases sections (S1), `--gaps` and the Flags section (G1), the runner's retro step (RQ1), and the runner UI's badge and toggle (U1). Phase 3 is one wave of three, the CLI's `--story` and `--retro` (R1), `--triage` (X1) and the docs (D1), then the tail V1, which runs the Definition of Done's `token-report` proofs. Phase 4 is one wave of two, the probe backfill (B1) and the `--triage` proofs (P1). Phase 5 is the trial: the new retro agent reruns on two past stories (TR1, TR2). At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+Five phases; phase 1 is done (see the Status line). Phase 2 is one wave of four: `--story` resolution with its Steps and Phases sections (S1), `--gaps` and the Flags section (G1), the runner's retro step (RQ1), and the runner UI's badge and toggle (U1). Phase 3 is one wave of three, the CLI's `--story` and `--retro` (R1), `--triage` (X1) and the docs (D1), then the tail V1, which runs the Definition of Done's `token-report` proofs. Phase 4 is one wave of two, the probe backfill (B1) and the `--triage` proofs (P1). Phase 5 is the trial: the new retro agent reruns on two past stories (TR1, TR2). At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 The story is runner and retro tooling only (design authority *none*). No unit touches `docs/grammar/`, `say-*.md`, `english.md`, `src/english-helper/` or `src/realize/`, and none adds a doc example, so there is no style tail, no recall check (paused) and no round-trip check.
 
@@ -47,11 +47,6 @@ Where the code stands today (checked 2026-12-08).
 
 ### Phases
 
-- **Phase 1, the split, the field, the probe grammar.** Units: T1, K1, L1. Then the steps in [after each merge](#after-each-merge).
-  - Ownership: T1 holds `token-report.mjs`, its two new modules and its test; K1 holds the backlog's code and tests; L1 holds the ledger tool, the new probe module and their tests. They share no file.
-  - None needs another's output: K1 and L1 touch nothing `token-report` holds; T1 changes no output.
-  - The phase ends here because S1 and G1 build on T1's modules, RQ1 and U1 on K1's field and setter, and X1 on L1's `parseProbe`.
-  - `brief` warns `split` on T1 and L1. They stand: T1 is one move whose modules compile only together and whose proof is the old tests; L1's probe module and the ledger tool share one type, and the tool's tests read both.
 - **Phase 2, the story's measurements, the runner and the UI.** Units: S1, G1, RQ1, U1. Then the steps in [after each merge](#after-each-merge).
   - Ownership: S1 holds the new `token-report-story.ts`, `usage-window-deltas.ts`, `usage-window.ts` and the new story test; G1 holds `token-report.mjs`, `token-report-parse.ts`, `token-report-sections.ts` and `token-report.test.ts`; RQ1 holds the runner's retro step, prompts and tests; U1 holds the status views and the runner UI. They share no file.
   - S1 builds to `Transcript`/`Analysis` as T1 left them and adds its dollar table to its own module first if G1 has not ([Open decisions](#open-decisions) 5); RQ1 calls the two commands by name and fakes them in tests; U1 reads K1's field and setter.
@@ -72,29 +67,6 @@ Where the code stands today (checked 2026-12-08).
 ### Units
 
 Every brief's **Reserved** list holds the files the other units of its wave may edit, and the conductor's files: `AGENTS.md`, everything under `.claude/`, `scripts/lib/test-doc-reads.json` and every `*.generated.ts`.
-
-**T1 Split `token-report.mjs` into typed modules, output unchanged** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/code-layout.md` (*Limits*, *Splitting a file*).
-(1) Before any edit, save the output of `node scripts/token-report.mjs --since 2026-12-07`, `-- --session <a session id from docs/backlog/done/runner-one-stop.state.json> --dir ~/.claude/projects/-workspaces-clarity-language--claude-worktrees-runner-one-stop`, and the same with `--calls --top 5`, to `tmp/scratch/token-report-before-*.txt`.
-(2) Move the code into `scripts/lib/token-report-parse.ts` and `scripts/lib/token-report-sections.ts` per the split bullet in [fixed for every unit](#fixed-for-every-unit), typed for `npm run typecheck` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), each with a header sentence and a doc comment on each export. `token-report.mjs` keeps its header comment, `parseArgs`, the selection and the print order. Change no behaviour: the 11 cases of `scripts/lib/token-report.test.ts` pass unchanged, and step (1)'s commands give byte-identical output (`diff`).
-(3) Add `scripts/lib/token-report-parse.test.ts`: `weight` on one usage object, `kindOf` on a Read, an Edit, a check Bash and a scratch Bash, and `analyse` on a three-call fixture transcript (its call rows and longest gap).
-Run `npm test -- scripts/lib/token-report.test.ts scripts/lib/token-report-parse.test.ts`, `npm run typecheck` and `npm run verify -- --changed`.
-**May edit:** `scripts/token-report.mjs`, `scripts/lib/token-report-parse.ts`, `scripts/lib/token-report-sections.ts`, `scripts/lib/token-report-parse.test.ts`, `scripts/lib/token-report.test.ts`.
-
-**K1 The `skipRetro` story field in the backlog's code** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*, *Refinement*).
-(1) Point 5 of `retro-pack.md#5-a-skipretro-story-field`, its first and third bullets: the field, its check and `setStorySkipRetro` in `scripts/lib/backlog.ts`, `backlog new --skip-retro` in `scripts/backlog.ts`, and the `no retro (skipRetro):` section in `scripts/lib/backlog-refine.ts`, all per the `skipRetro` bullet in [fixed for every unit](#fixed-for-every-unit).
-(2) Tests, the story's fourth Definition of Done bullet (`retro-pack.md#definition-of-done`), its backlog parts: in `scripts/lib/backlog.test.ts`, the field written back in place after `global`, `"skipRetro": "yes"` refused with its message (the table beside 193), and `setStorySkipRetro` setting and clearing it and returning the old value; in `scripts/backlog.test.ts`, `--skip-retro` parsed (beside 86) and written only when given (beside 262 and 270); in `scripts/lib/backlog-refine.test.ts`, a story carrying it listed under `no retro (skipRetro):`, and a done one not.
-Run `npm test -- scripts/lib/backlog.test.ts scripts/backlog.test.ts scripts/lib/backlog-refine.test.ts`, `npm run typecheck` and `npm run verify -- --changed`.
-**May edit:** `scripts/lib/backlog.ts`, `scripts/backlog.ts`, `scripts/lib/backlog-refine.ts`, `scripts/lib/backlog.test.ts`, `scripts/backlog.test.ts`, `scripts/lib/backlog-refine.test.ts`.
-
-**L1 The probe grammar, the `dormant` status and `--dormant`** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/optimizations.md` (*The ledger*, *Watch verdicts*, *Lifecycle*).
-(1) Point 2 of `retro-pack.md#2-ledger-triage-by-probe-in-the-ledgers-tool`, its first and fifth bullets: write `scripts/lib/ledger-probe.ts` with `parseProbe` per the probe bullet in [fixed for every unit](#fixed-for-every-unit), and the `Probe`, `ProbeClause` and `ProbeEvidence` types (`ProbeEvidence = { agentTypes: string[]; hooks: { hook: string; agentType: string | null }[]; bash: { command: string; agentType: string }[]; reads: { path: string; agentType: string }[]; edits: { path: string; agentType: string }[]; reportLines: string[] }`), so X1 adds `matchProbe` to the same module.
-(2) In `scripts/optimization-ledger.ts`: `Probe` an optional field after `Harm` (`ENTRY_FIELDS` 35–36, `fieldTexts` 194–207), parsed into `e.probe` (`Probe | null`); `checkLedger` reports a malformed probe as `OPT-NNN: bad probe: <message>`; the `dormant` status (27–29, `parseEntryStatus` 219–247, with its earlier status kept); `openLines` leaves it out; `--dormant` per the `dormant` bullet, as an exported pure `dormantChanges(ledger): { id: string; from: string; to: string }[]` plus the page rewrite, which touches only those Status lines (as `setOpportunityStatus` 414–430 does); the usage string 432.
-(3) Tests, the story's second Definition of Done bullet (`retro-pack.md#definition-of-done`), its probe and dormant parts: `scripts/lib/ledger-probe.test.ts` (each clause kind parses, an agent limit parses, each malformed shape is refused with its message); in `scripts/optimization-ledger.test.ts`, an entry with no probe passes `--check`, a bad one fails it, a `dormant (was trial)` entry parses and is left out of `--open`, and `dormantChanges` sets an entry on its tenth trailing `not exercised` (not on its ninth), never sets one with no probe, and brings a dormant one back to its earlier status when its last run is `helped`.
-Run `npm test -- scripts/lib/ledger-probe.test.ts scripts/optimization-ledger.test.ts`, `npm run -s optimization-ledger -- --check`, `npm run typecheck` and `npm run verify -- --changed`.
-**May edit:** `scripts/lib/ledger-probe.ts`, `scripts/lib/ledger-probe.test.ts`, `scripts/optimization-ledger.ts`, `scripts/optimization-ledger.test.ts`.
 
 **S1 Story resolution, the Steps and Phases sections, and the window deltas** (phase 2).
 Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/code-layout.md` (*Splitting a file*, for `npm run move-decl`).
@@ -226,7 +198,6 @@ At the end of phase 5, the story's Definition of Done (`retro-pack.md#definition
 
 The conductor commits each unit in its own worktree after its scoped check, then merges it with `unit-worktree merge`. A unit that changes nothing makes no commit. T1's move is one commit with no other change.
 
-- **Phase 1:** about five: T1, K1, L1, the test-doc-reads record if any, the consolidation.
 - **Phase 2:** about six: S1, G1, RQ1, U1, the test-doc-reads record if any, the consolidation.
 - **Phase 3:** about seven: R1, X1, D1, the agent files, the docs touch-up, V1, the consolidation.
 - **Phase 4:** about three: B1, P1, the consolidation.
@@ -239,11 +210,11 @@ Messages start `retro-pack T1:` and so on (`retro-pack phase 1:` for a consolida
 1. **How `token-report.mjs` is split.**
    - The story says to split it with `npm run move-decl`, but that tool does not see an `.mjs`, the script exports nothing and runs at import, and `--triage` must import its parsing.
    - **Recommendation:** move the parse and section code by hand into typed `.ts` modules the `.mjs` imports (Node strips the types, as it does for `plan-paths.ts` today), in one commit proven by unchanged tests and byte-identical output; `move-decl` for the `.ts`-to-`.ts` move of `usage-window`'s code.
-   - Class: autonomous.
+   - Class: autonomous. **Settled** 2026-12-08 as recommended (T1).
 2. **The probe's clause separator.**
    - The story gives the clause kinds but no separator, and a regex may hold `;` or `|`.
    - **Recommendation:** each clause in backticks, joined by ` or `.
-   - Class: autonomous.
+   - Class: autonomous. **Settled** 2026-12-08 as recommended (L1).
 3. **How the applier counts 10 retros in a row and keeps the earlier status.**
    - The ledger has no streak field; a retro whose only watch lines are `not exercised` writes no tips file (`optimizations.md` 12), so those runs never reach **Runs:**.
    - **Recommendation:** count the trailing **Runs:** sub-items whose verdict is `not exercised`, which makes an entry dormant later than ten retros, never sooner; keep the earlier status in the status text, `dormant (was …)`, so `--dormant` can restore it; the applier runs `--dormant` rather than editing statuses by hand.

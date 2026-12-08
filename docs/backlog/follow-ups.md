@@ -7,3 +7,6 @@ An item belongs here when it needs no design decision and about one phase of wor
 Add an item as one bullet at the end of `## Items`: the date, where it was found in parentheses (a plan and phase, a retro, or *user*), then what is wrong and where, with file and line when known. Git merges this file by keeping both sides' lines (`.gitattributes`).
 
 ## Items
+
+- 2026-12-07 (`run-story-in-cloud.md` P4): the steps only the user can take, since no phase may fire a routine and the cloud clones `origin`, which has `scripts/run-story.ts` only after this story merges. Set up the routine `ageben run-story` (environment, API trigger, token, `AGEBEN_ROUTINE_ID` and `AGEBEN_ROUTINE_TOKEN` in `.env`, the saved prompt from `scripts/lib/run-story-routine.md`), as `docs/meta/procedures/queues.md` § A story in the cloud says. Then run one small story from the runner UI's **Run in cloud** through its automatic landing, and write into that section how long the session lived, in place of its *not measured yet*.
+- 2026-12-08 (`retro-pack.md` P1): `scripts/token-report.mjs` now compares `--since`/`--until` as Dates (`listTranscripts` in `scripts/lib/token-report-parse.ts`), so an unparseable value filters nothing instead of failing; `parseArgs` should refuse a value `new Date()` cannot read.
