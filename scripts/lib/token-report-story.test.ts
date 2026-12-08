@@ -1,0 +1,164 @@
+// Resolves a synthetic story run (a main checkout and project folders built here, no real transcripts) and prints
+// its Steps and Phases sections.
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, it } from "node:test";
+
+import { phaseLines, repoProjectDirs, resolveStory, sessionSteps, stepLines, storyAnalyses, type HeavyRun, type StoryRun } from "./token-report-story.ts";
+import type { Reading } from "./usage-window-deltas.ts";
+
+const ID = "demo";
+const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
+/** Session ids: a revise planner, a trim planner, phase 1's conductor and its crashed first launch, a merger, a retro, an applier. */
+const S = { plan: "p0000000-1", trim: "t0000000-1", c1: "c1000000-1", crashed: "x0000000-1", merger: "m0000000-1", retro: "r0000000-1", applier: "a0000000-1" };
+
+/** A transcript from `from` to `to`: one API call at each end, `input` input tokens each, on `model`. */
+function transcript(from: string, to: string, input = 1000, model = "claude-opus-5-5"): string {
+  return (
+    [from, to]
+      .map((t, i) => JSON.stringify({ type: "assistant", timestamp: at(t), message: { id: `msg_${i}`, model, usage: { input_tokens: input }, content: [{ type: "text", text: "ok" }] } }))
+      .join("\n") + "\n"
+  );
+}
+
+const jsonl = (rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
+
+let root: string;
+let projects: string;
+let run: StoryRun;
+
+before(() => {
+  root = mkdtempSync(join(tmpdir(), "story-root-"));
+  projects = mkdtempSync(join(tmpdir(), "story-projects-"));
+  const slug = root.replace(/[^A-Za-z0-9]/g, "-");
+  const mainDir = join(projects, slug);
+  const runDir = join(projects, `${slug}--claude-worktrees-${ID}`);
+  const otherDir = join(projects, "-elsewhere-repo");
+  for (const d of [mainDir, runDir, otherDir]) mkdirSync(d, { recursive: true });
+
+  const done = join(root, "docs", "backlog", "done");
+  mkdirSync(done, { recursive: true });
+  writeFileSync(join(done, `${ID}.md`), `---\n${JSON.stringify({ status: "done", epic: "big.md", priority: 1 }, null, 2)}\n---\n\nBody.\n`);
+  const spent = ["planning", "trim", "rebase before phase 1", "phase 1", "rebase", "retro", "optimize"].map((step) => ({ step, points: step === "phase 1" ? 2 : 0 }));
+  writeFileSync(join(done, `${ID}.state.json`), JSON.stringify({ phases: ["1"], spent, sessions: [S.plan, S.trim, S.crashed, S.c1] }, null, 2));
+
+  const state = join(root, "tmp", "state");
+  mkdirSync(join(state, "full-runs"), { recursive: true });
+  writeFileSync(join(state, "full-runs", `${ID}-phase-1.md`), "# Phase 1\n");
+  writeFileSync(
+    join(state, "full-runs.jsonl"),
+    jsonl([
+      { proposal: `${ID}.md`, role: "planner", tag: "revise", session: S.plan, start: at("10:00"), end: at("10:10"), exit: 0, cost_usd: 1 },
+      { proposal: `${ID}.md`, role: "planner", tag: "trim", session: S.trim, start: at("10:10"), end: at("10:15"), exit: 0 },
+      { proposal: `${ID}.md`, phase: "1", rest: false, session: S.crashed, start: at("10:16") },
+      { proposal: `${ID}.md`, phase: "1", rest: false, session: S.c1, start: at("10:20"), end: at("10:50"), exit: 0, report: `tmp/state/full-runs/${ID}-phase-1.md` },
+      { proposal: `${ID}.md`, role: "run-merger", session: S.merger, start: at("10:51"), end: at("10:52"), exit: 0 },
+      { proposal: `${ID}.md`, role: "retro", session: S.retro, start: at("10:53"), end: at("11:00"), exit: 0 },
+      { proposal: `opt-${ID}.md`, role: "optimization-applier", session: S.applier, start: at("11:01"), end: at("11:05"), exit: 0 },
+      { proposal: "other.md", role: "planner", session: "o0000000-1", start: at("10:00"), end: at("10:05"), exit: 0 },
+    ]),
+  );
+
+  writeFileSync(join(mainDir, `${S.plan}.jsonl`), transcript("10:00", "10:10", 125000));
+  writeFileSync(join(otherDir, `${S.crashed}.jsonl`), transcript("10:16", "10:18"));
+  writeFileSync(join(runDir, `${S.trim}.jsonl`), transcript("10:10", "10:15"));
+  writeFileSync(join(runDir, `${S.c1}.jsonl`), transcript("10:20", "10:50"));
+  writeFileSync(join(runDir, `${S.merger}.jsonl`), transcript("10:51", "10:52"));
+  writeFileSync(join(runDir, `${S.retro}.jsonl`), transcript("10:53", "11:00", 1000, "claude-fable-5-2"));
+  writeFileSync(join(runDir, `${S.applier}.jsonl`), transcript("11:01", "11:05"));
+  const subs = join(runDir, S.c1, "subagents");
+  mkdirSync(subs, { recursive: true });
+  for (const [name, from, to] of [["u1", "10:25", "10:35"], ["u2", "10:30", "10:45"]] as const) {
+    writeFileSync(join(subs, `agent-${name}.jsonl`), transcript(from, to));
+    writeFileSync(join(subs, `agent-${name}.meta.json`), JSON.stringify({ agentType: "worker", description: `unit ${name}` }));
+  }
+  process.env.TOKEN_REPORT_PROJECTS = projects;
+  run = resolveStory(root, ID);
+});
+
+after(() => {
+  delete process.env.TOKEN_REPORT_PROJECTS;
+  rmSync(root, { recursive: true, force: true });
+  rmSync(projects, { recursive: true, force: true });
+});
+
+describe("resolveStory", () => {
+  it("lists the main checkout's project folder first, then its worktrees', and no other repo's", () => {
+    const dirs = repoProjectDirs(root).map((d) => d.slice(projects.length + 1));
+    const slug = root.replace(/[^A-Za-z0-9]/g, "-");
+    assert.deepEqual(dirs, [slug, `${slug}--claude-worktrees-${ID}`]);
+  });
+
+  it("finds sessions across the main folder and a worktree folder", () => {
+    const file = (id: string) => run.sessions.find((s) => s.id === id)?.file ?? null;
+    assert.match(file(S.plan)!, new RegExp(`${root.replace(/[^A-Za-z0-9]/g, "-")}/${S.plan}\\.jsonl$`));
+    assert.match(file(S.c1)!, /--claude-worktrees-demo\/c1000000-1\.jsonl$/);
+  });
+
+  it("reads a done story's state and epic from done/", () => {
+    assert.equal(run.epic, "big.md");
+    assert.match(run.storyFile, /docs\/backlog\/done\/demo\.md$/);
+    assert.deepEqual(run.state.phases, ["1"]);
+  });
+
+  it("lists a session with no transcript in this repo's folders as missing", () => {
+    assert.deepEqual(run.missing, [S.crashed]);
+    assert.equal(run.sessions.find((s) => s.id === S.crashed)?.file, null);
+  });
+
+  it("takes the retro's and the applier's sessions from session records the state does not name", () => {
+    const roles = Object.fromEntries(run.sessions.map((s) => [s.id, s.role]));
+    assert.equal(roles[S.retro], "retro");
+    assert.equal(roles[S.applier], "optimization-applier");
+    assert.equal(roles[S.c1], "conductor");
+    assert.ok(!run.sessions.some((s) => s.id === "o0000000-1"));
+    assert.equal(run.fullRuns.length, 7);
+    assert.deepEqual(run.reports, [join(root, "tmp", "state", "full-runs", `${ID}-phase-1.md`)]);
+  });
+});
+
+describe("steps", () => {
+  it("maps a trim planner to trim, a revise planner to planning, and a merger to the rebase step after the phase", () => {
+    const spent = run.state.spent!.map((e) => e.step);
+    const step = (id: string) => spent[sessionSteps(run).get(id) ?? -1];
+    assert.equal(step(S.plan), "planning");
+    assert.equal(step(S.trim), "trim");
+    assert.equal(step(S.c1), "phase 1");
+    assert.equal(step(S.merger), "rebase");
+    assert.equal(step(S.retro), "retro");
+    assert.equal(step(S.applier), "optimize");
+  });
+
+  it("prints each step's sessions with dollars, the recorded cost, the tag and the window share", () => {
+    const window = (label: string, used: number, t: string): Reading => ({ captured_at: Date.parse(at(t)) / 1000, source: "probe", session_id: null, label, rate_limits: { seven_day: { used_percentage: used, resets_at: 2e9 } } });
+    const readings = [window(`before ${ID}.md phase 1`, 10, "10:16"), window(`after ${ID}.md phase 1`, 12, "10:50")];
+    const lines = stepLines(run, storyAnalyses(run), readings);
+    assert.equal(lines[0], "## Steps");
+    const planner = lines.find((l) => l.includes(S.plan.slice(0, 8)))!;
+    assert.match(planner, /planner: \$1\.00 \(recorded \$1\.00\) · 250k weighted · 10 min · exit 0 · claude-opus-5-5 · tag revise/);
+    assert.ok(lines.indexOf(planner) === lines.indexOf("planning: 0 pts") + 1);
+    assert.ok(lines.some((l) => /^phase 1: 2 pts · window 7d \+2, 5h –, 34 min$/.test(l)));
+    assert.ok(lines.some((l) => /x0000000 conductor 1: \$\? · no transcript/.test(l)));
+    assert.ok(lines.includes(`No transcript: ${S.crashed}`));
+  });
+});
+
+describe("phaseLines", () => {
+  it("gives a phase's critical path and the minutes its checkouts waited on the heavy lock", () => {
+    const heavy = (checkout: string, asked: string, waitedMs: number): HeavyRun => ({ checkout, command: "scripts/build.mjs", asked: at(asked), waitedMs, ranMs: 60000, exit: 0, slotsHeld: 1, slots: 2 });
+    const rows = [
+      heavy(join(root, ".claude", "worktrees", ID), "10:30", 120000),
+      heavy(join(root, "tmp", "worktrees", `${ID}.U1`), "10:40", 60000),
+      heavy(join(root, ".claude", "worktrees", `${ID}x`), "10:40", 600000),
+      heavy(join(root, ".claude", "worktrees", ID), "11:30", 600000),
+    ];
+    const lines = phaseLines(run, storyAnalyses(run), rows);
+    assert.deepEqual(lines, [
+      "## Phases",
+      "",
+      'phase 1: 30 min · 2 launches · critical path 25 min (conductor 10 min + slowest unit 15 min, worker "unit u2") · heavy lock: waited 3.0 min over 2 runs (ran 2 min)',
+    ]);
+  });
+});
