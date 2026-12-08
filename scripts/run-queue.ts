@@ -110,9 +110,11 @@ import {
 import { addCloudLog, addSpent, asOpen, clearStop, heldOf, phaseOf, recordStop, saveParts, stopOf, storyOf, takeUp, type StoryRun } from "./lib/run-queue-life.ts";
 import { RunStore } from "./lib/run-queue-store.ts";
 import {
+  clearedStops,
   launchSettings,
   leftoverKeys,
   limitsLine,
+  markStopAfter,
   NO_RUN_KEYS,
   NO_STANDING,
   parseSettings,
@@ -123,11 +125,13 @@ import {
   standingKeys,
   standingLine,
   standingOf,
+  storyStanding,
   writeSettings,
   type LaunchFlags,
   type QueueSettings,
   type RunnerSettings,
 } from "./lib/run-queue-settings.ts";
+import { nextTimeOfDay } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, heldReason, parallelBlock, slotBlock, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { refillStory } from "./lib/run-queue-standing.ts";
 import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
@@ -1343,6 +1347,15 @@ async function main(): Promise<void> {
     console.log(runnerLine(runnerStatus(REPO_ROOT)));
     return;
   }
+  if (args.mode === "stop" && args.stopAfter !== undefined) {
+    const marked = markStopAfter(REPO_ROOT, args.stopAfter, storyStanding(loadBacklog(REPO_ROOT), args.stopAfter) === "open");
+    if (typeof marked === "string") {
+      console.error(marked);
+      process.exit(2);
+    }
+    console.log(`run-queue: stop after ${args.stopAfter}, in ${relative(REPO_ROOT, settingsPath(REPO_ROOT))}: ${limitsLine(marked)}`);
+    return;
+  }
   if (args.mode === "reload" || args.mode === "stop") {
     const asked = args.mode === "reload" ? askReload(REPO_ROOT) : askStop(REPO_ROOT, args.when ?? "now");
     if (!asked.ok) {
@@ -1362,7 +1375,7 @@ async function main(): Promise<void> {
   const settingsRel = relative(REPO_ROOT, settingsFile);
   const existing = readSettings(settingsFile);
   // launchRefusal passed, so there is a limit to run with.
-  const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded, args.resume)!;
+  let limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded, args.resume)!;
   if (process.env[QUEUE_CHILD_ENV] !== "1") {
     // The runner runs in the foreground, in a child whose output (its children's included) this process copies to the
     // terminal and to the runner's log; the checks above already ran here. A child that exits RELOAD_EXIT is started
@@ -1423,6 +1436,10 @@ async function main(): Promise<void> {
   const mergedBefore = held.lock.merged.length;
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
+  const cleared = clearedStops(limits, { now: new Date(), reloaded, storyStatus: (id) => storyStanding(loadBacklog(REPO_ROOT), id) });
+  for (const note of cleared.notes) console.log(`run-queue: ${settingsRel}: ${note}`);
+  limits = cleared.limits;
+  if (args.stopAt !== undefined) limits.stopAt = nextTimeOfDay(args.stopAt, new Date())!.toISOString();
   if (typeof existing !== "string" && existing?.stories === 0 && limits.stories === null) console.log(`run-queue: ${settingsRel} held stories 0; this launch set it to null (no cap)`);
   const leftover = existsSync(settingsFile) ? leftoverKeys(readFileSync(settingsFile, "utf8")) : [];
   if (leftover.length) console.log(`run-queue: dropped ${leftover.join(", ")} from ${settingsRel}: this runner no longer reads ${leftover.length === 1 ? "it" : "them"}`);

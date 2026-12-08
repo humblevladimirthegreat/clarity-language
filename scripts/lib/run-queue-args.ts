@@ -5,22 +5,10 @@
 import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelRefusal, parallelWord, parseAgentSetting } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { USAGE } from "./runner-lock.ts";
+import { nextTimeOfDay } from "./runner-stops.ts";
 
-const STAMP_PARTS = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZoneName: "shortGeneric",
-});
-
-/** A log line's time stamp in the machine's local time zone, to the minute, with the zone's generic code: 2026-12-05 10:34 ET. */
-export function logStamp(at = new Date()): string {
-  const part = Object.fromEntries(STAMP_PARTS.formatToParts(at).map((p) => [p.type, p.value]));
-  return `${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute} ${part.timeZoneName}`;
-}
+/** The log stamp lives with the settings, whose `limitsLine` shows a `stopAt` with it; importers keep this path. */
+export { logStamp } from "./run-queue-settings.ts";
 
 export type QueueArgs = {
   mode: "run" | "stop" | "reload" | "status";
@@ -33,6 +21,10 @@ export type QueueArgs = {
   planner?: { model: string; effort: string };
   checker?: { model: string; effort: string };
   when?: StopWhen;
+  /** `--stop after-story <id>`: the story to stop after. */
+  stopAfter?: string;
+  /** `--stop-at HH:MM`: the local time of day to start no new story from, as typed. */
+  stopAt?: string;
 };
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
@@ -45,8 +37,16 @@ export function parseArgs(argv: string[]): QueueArgs {
     else if (arg === "--stop") {
       out.mode = "stop";
       const word = argv[i + 1];
-      if (word !== undefined && isStopWhen(word)) out.when = argv[++i] as StopWhen;
-      else if (word !== undefined && !word.startsWith("--")) throw new Error(`--stop takes ${STOP_WHENS.join(", ")}, not ${word}\n${USAGE}`);
+      if (word !== undefined && isStopWhen(word)) {
+        out.when = argv[++i] as StopWhen;
+        const id = argv[i + 1];
+        if (out.when === "after-story" && id !== undefined && !id.startsWith("--")) out.stopAfter = argv[++i]!;
+      } else if (word !== undefined && !word.startsWith("--")) throw new Error(`--stop takes ${STOP_WHENS.join(", ")}, not ${word}\n${USAGE}`);
+    }
+    else if (arg === "--stop-at") {
+      const word = argv[++i];
+      if (word === undefined || nextTimeOfDay(word, new Date()) === null) throw new Error(`--stop-at takes HH:MM, not ${word ?? "nothing"}\n${USAGE}`);
+      out.stopAt = word;
     }
     else if (arg === "--status") out.mode = "status";
     else if (arg === "--reload") out.mode = "reload";

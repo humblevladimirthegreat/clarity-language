@@ -6,12 +6,14 @@ import { afterEach, describe, it } from "node:test";
 
 import {
   askRunner,
+  clearedStops,
   countedMerge,
   formatSettings,
   isStopWhen,
   launchSettings,
   leftoverKeys,
   limitsLine,
+  markStopAfter,
   NO_RUN_KEYS,
   NO_STANDING,
   parseAgentSetting,
@@ -29,8 +31,9 @@ import {
   writeSettings,
   type RunLimits,
   type RunnerSettings,
+  type StoryStanding,
 } from "./run-queue-settings.ts";
-import { parseArgs } from "./run-queue-args.ts";
+import { logStamp, parseArgs } from "./run-queue-args.ts";
 import { USAGE } from "./runner-lock.ts";
 
 /** Settings with every standing key unset and the given run keys. */
@@ -70,7 +73,7 @@ describe("run-queue settings file", () => {
     assert.match(parseSettings('{"stories": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ planner: { model: "opus", effort: "max" }, phasePrice: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "ceiling", "stories", "reload", "skipRetro"]);
+    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter"]);
   });
 
   it("ignores a retroMinUsd a settings file still holds, and drops it on the next write", () => {
@@ -86,18 +89,18 @@ describe("run-queue settings file", () => {
     assert.equal(limitsLine(parseSettings("{}") as RunnerSettings, 70), "ceiling 70% (default), stories no cap");
   });
 
-  it("ignores an older runner's plans, stop and stopAfter, so a leftover plans is no stories cap", () => {
-    const old = '{"ceiling": 90, "plans": 3, "stop": true, "stopAfter": {"when": "plan", "plans": 4}}';
+  it("ignores an older runner's plans and stop, so a leftover plans is no stories cap", () => {
+    const old = '{"ceiling": 90, "plans": 3, "stop": true}';
     assert.deepEqual(parseSettings(old), settingsOf({ ceiling: 90 }));
     assert.deepEqual(parseSettings('{"plans": 2}'), settingsOf({}), "a leftover plans alone: no cap and the run's default ceiling");
     assert.deepEqual(parseSettings('{"stories": 1, "stop": "after-phase"}'), settingsOf({ stories: 1 }), "a stop is not read, whatever it holds");
-    assert.deepEqual(leftoverKeys(old), ["plans", "stop", "stopAfter"]);
+    assert.deepEqual(leftoverKeys(old), ["plans", "stop"]);
     assert.deepEqual(leftoverKeys('{"stories": 1, "later": true}'), []);
     assert.deepEqual(leftoverKeys("{"), []);
   });
 
-  it("drops a leftover plans, stop or stopAfter at the next write, whichever writes it", () => {
-    const old = '{"ceiling": 90, "plans": 3, "stop": true, "stopAfter": {"when": "phase", "plans": 3}}';
+  it("drops a leftover plans or stop at the next write, whichever writes it", () => {
+    const old = '{"ceiling": 90, "plans": 3, "stop": true}';
     const writers: [string, () => unknown][] = [
       ["setRunKeys", () => setRunKeys(root, { skipRetro: true })],
       ["setStandingKeys", () => setStandingKeys(root, { parallel: 2 })],
@@ -211,7 +214,7 @@ describe("run-queue settings file", () => {
     assert.deepEqual(setRunKeys(root, { stories: 5 }), settingsOf({ stories: 5, skipRetro: true }));
   });
 
-  it("a launch writes its settings, and --status and --stop read and write them in place, never a stop or stopAfter", () => {
+  it("a launch writes its settings, and --status and --stop read and write them in place, never a stop", () => {
     checkout();
     writeSettings(root, settingsOf({ phasePrice: 2, ceiling: 75 }));
     assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)", "limits: ceiling 75%, stories no cap"]);
@@ -221,8 +224,62 @@ describe("run-queue settings file", () => {
     for (const when of STOP_WHENS) {
       askRunner(root, (s) => stopLimits(s, when, 1));
       const keys = Object.keys(JSON.parse(readFileSync(settingsPath(root), "utf8")));
-      assert.ok(!keys.includes("stop") && !keys.includes("stopAfter"), when);
+      assert.ok(!keys.includes("stop"), when);
     }
+  });
+
+  it("reads stopAt as an ISO timestamp with its zone and stopAfter as a story id, and refuses anything else", () => {
+    const at = "2026-12-08T18:00:00.000Z";
+    const good = settingsOf({ ceiling: 90, stopAt: at, stopAfter: "alpha-rest" });
+    assert.deepEqual(parseSettings(formatSettings(good)), good, "round-trips");
+    assert.deepEqual(parseSettings('{"stopAt": "2026-12-08T13:00:00-05:00"}'), settingsOf({ stopAt: "2026-12-08T13:00:00-05:00" }), "an offset is a zone");
+    for (const bad of ["18", '"2026-12-08T18:00:00"', '"2026-12-08"', '"tomorrow"', '"2026-13-45T99:00:00Z"', "true"]) {
+      assert.equal(parseSettings(`{"stopAt": ${bad}}`), "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z", bad);
+    }
+    for (const bad of ["3", '"../alpha"', '"a/b"', '""', '{"when": "plan", "plans": 4}']) {
+      assert.equal(parseSettings(`{"stopAfter": ${bad}}`), "stopAfter must be null or a story id", bad);
+    }
+    const stamp = logStamp(new Date(at));
+    assert.equal(limitsLine(good), `ceiling 90%, stories no cap, stop at ${stamp}, stop after alpha-rest`);
+  });
+
+  it("clearedStops clears a passed stopAt and a done or missing stopAfter, as the launch is a reload's or not", () => {
+    const now = new Date(2026, 11, 8, 17, 0);
+    const past = new Date(2026, 11, 8, 16, 0).toISOString();
+    const future = new Date(2026, 11, 8, 18, 0).toISOString();
+    const status = (s: StoryStanding) => () => s;
+    const clear = (k: Partial<RunLimits>, reloaded: boolean, s: StoryStanding = "open") => clearedStops(settingsOf(k), { now, reloaded, storyStatus: status(s) });
+    const passed = clear({ stopAt: past }, false);
+    assert.equal(passed.limits.stopAt, null);
+    assert.equal(passed.notes.length, 1);
+    assert.match(passed.notes[0]!, /^stop at .* had passed; this launch cleared it$/);
+    assert.deepEqual(clear({ stopAt: past }, true), { limits: settingsOf({ stopAt: past }), notes: [] }, "a reload keeps it");
+    assert.deepEqual(clear({ stopAt: future }, false), { limits: settingsOf({ stopAt: future }), notes: [] }, "a future one stays");
+    assert.deepEqual(clear({ stopAfter: "alpha" }, false, "done"), { limits: settingsOf({}), notes: ["stop after alpha: the story is done; this launch cleared it"] });
+    assert.deepEqual(clear({ stopAfter: "alpha" }, true, "done"), { limits: settingsOf({ stopAfter: "alpha" }), notes: [] }, "a reload keeps a done one");
+    assert.deepEqual(clear({ stopAfter: "alpha" }, false, "missing"), { limits: settingsOf({}), notes: ["stop after alpha names no story; this launch cleared it"] });
+    assert.deepEqual(clear({ stopAfter: "alpha" }, true, "missing"), { limits: settingsOf({}), notes: ["stop after alpha names no story; this launch cleared it"] }, "a reload clears a missing one too");
+    assert.deepEqual(clear({ stopAfter: "alpha" }, false, "open"), { limits: settingsOf({ stopAfter: "alpha" }), notes: [] });
+  });
+
+  it("--stories keeps both stops, and --stop clear takes off stopAfter and leaves stopAt", () => {
+    const at = "2026-12-08T18:00:00.000Z";
+    const file = settingsOf({ ceiling: 90, stories: 3, stopAt: at, stopAfter: "alpha" });
+    assert.deepEqual(launchSettings(file, { stories: 2 }), settingsOf({ stories: 2, stopAt: at, stopAfter: "alpha" }));
+    assert.deepEqual(launchSettings(file, { ceiling: 80 }), settingsOf({ ceiling: 80, stopAt: at, stopAfter: "alpha" }));
+    assert.deepEqual(launchSettings({ ...file, stories: 0 }, {}), settingsOf({ ceiling: 90, stopAt: at, stopAfter: "alpha" }), "a stories 0 taken back keeps them");
+    assert.deepEqual(stopLimits(file, "clear"), settingsOf({ ceiling: 90, stopAt: at }));
+  });
+
+  it("markStopAfter writes stopAfter, leaving stories, and refuses a story that is not open", () => {
+    checkout();
+    writeSettings(root, settingsOf({ ceiling: 90, stories: 2 }));
+    assert.deepEqual(markStopAfter(root, "alpha", true), settingsOf({ ceiling: 90, stories: 2, stopAfter: "alpha" }));
+    assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ ceiling: 90, stories: 2, stopAfter: "alpha" }));
+    assert.equal(markStopAfter(root, "beta", false), "run-queue: no open story beta");
+    assert.equal((readSettings(settingsPath(root)) as RunnerSettings).stopAfter, "alpha", "nothing written");
+    assert.deepEqual(setRunKeys(root, { stopAt: "2026-12-08T18:00:00.000Z" }), settingsOf({ ceiling: 90, stories: 2, stopAt: "2026-12-08T18:00:00.000Z", stopAfter: "alpha" }));
+    assert.match(setRunKeys(root, { stopAt: "soon" }) as string, /^stopAt must be/);
   });
 
   it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
