@@ -1,6 +1,6 @@
 // The plain-words badge (`scope-traits.md#badges`): one visible line under each heading that teaches a scope-taking
-// word, rendered from the rows' traits (traits.ts), such as *Reach: the word after it · Order: takes no part · Yours,
-// outside what a question asks*. The headings are the anchors of every family row, member row and form
+// word, rendered from the rows' traits (traits.ts), such as *Reach: the word it attaches to · Order: takes no part · Your own
+// comment, outside what a question asks*. The headings are the anchors of every family row, member row and form
 // (badgeHeadings), but those BADGE_SKIP names. Each word at a heading has traits: a family row its own, a member row its
 // effective traits, a form those of the member it ties to (by the member's overlay kind or its `keys`), else its
 // family's; a form whose reach is not `clause` takes its own reach and order `none` (the epic's restatement 2). A
@@ -106,7 +106,7 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
     name: "Reach",
     values: {
       word: label("the one word it's on"),
-      operand: label("the word after it"),
+      operand: label("the word it attaches to"),
       span: label("what its brackets hold"),
       clause: label("the whole claim"),
       onward: label("from its place to the period"),
@@ -119,14 +119,14 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
     values: {
       text: label("the earlier covers the later"),
       covers: label("covers all it owns, wherever it sits"),
-      free: label("either order"),
+      free: label("either order says the same"),
       none: label("takes no part"),
     },
   },
   layer: {
     values: {
       act: label("Makes the sentence a statement, a question or another act"),
-      remark: label("Yours, outside what a question asks"),
+      remark: label("Your own comment, outside what a question asks"),
       ground: label("Backs or frames the claim"),
       claim: label("Part of the claim"),
     },
@@ -136,9 +136,9 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
   carry: {
     name: "Carry",
     values: {
-      frame: label("your later statements, until a written statement word", "evidentiality.md#carry-forward"),
-      thread: label("either speaker takes it up"),
-      pointer: label("either speaker points back to it"),
+      frame: label("your later statements, until you write out the statement word", "evidentiality.md#carry-forward"),
+      thread: label("either speaker can take it up"),
+      pointer: label("either speaker can point back to it"),
       address: label("each speaker's own"),
     },
   },

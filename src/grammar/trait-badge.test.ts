@@ -7,7 +7,7 @@ import { BADGE_END, BADGE_SKIP, BADGE_START, badgeHeadings, badgeLine, definitio
 
 const GLOSSARY_ROOT = "/clause#which-covers-which";
 const GLOSSARY = "clause.md#which-covers-which";
-const CARRY_FRAME = "your later statements, until a written statement word";
+const CARRY_FRAME = "your later statements, until you write out the statement word";
 const NEST = "with another of its kind, the earlier covers the later";
 
 describe("trait badges", () => {
@@ -18,7 +18,7 @@ describe("trait badges", () => {
   it("renders the contrary family under Contrary to a stance", () => {
     assert.equal(
       lineOf("contrary-to.md"),
-      `*Reach: [the word after it](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT}) · [Yours, outside what a question asks](${GLOSSARY_ROOT})*`,
+      `*Reach: [the word it attaches to](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT}) · [Your own comment, outside what a question asks](${GLOSSARY_ROOT})*`,
     );
   });
 
@@ -75,7 +75,7 @@ describe("trait badges", () => {
   it("gives a /w/ form reach operand and order none", () => {
     assert.equal(
       badgeOf("restrictors.md#on-the-following-adjective-w"),
-      `*Reach: [the word after it](${GLOSSARY}) · Order: [takes no part](${GLOSSARY}) · [Part of the claim](${GLOSSARY})*`,
+      `*Reach: [the word it attaches to](${GLOSSARY}) · Order: [takes no part](${GLOSSARY}) · [Part of the claim](${GLOSSARY})*`,
     );
   });
 
@@ -83,11 +83,11 @@ describe("trait badges", () => {
     const heading = badgeHeadings(GRAMMAR_FILES).find((h) => h.anchor === "universality.md#mood-on-one-adjective")!;
     assert.ok(new Set(heading.words.map((w) => w.traits.layer)).size > 1);
     assert.deepEqual(heading.traits, { reach: "operand", order: "none", owner: "view" });
-    assert.equal(badgeOf("universality.md#mood-on-one-adjective"), `*Reach: [the word after it](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT})*`);
+    assert.equal(badgeOf("universality.md#mood-on-one-adjective"), `*Reach: [the word it attaches to](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT})*`);
   });
 
   it("links the frame carry to its definition on the holder page", () => {
-    assert.match(badgeOf("holder.md#naming-a-holder") ?? "", /Carry: \[your later statements, until a written statement word\]\(evidentiality\.md#carry-forward\)/);
+    assert.match(badgeOf("holder.md#naming-a-holder") ?? "", /Carry: \[your later statements, until you write out the statement word\]\(evidentiality\.md#carry-forward\)/);
   });
 
   it("places a badge after the summary and the row blocks, and replaces a stale one", () => {
