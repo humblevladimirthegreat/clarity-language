@@ -11,7 +11,7 @@ Use the runner for work that falls into many plans, where each plan can only be 
 The user starts, resumes and stops the runner from the main checkout, in a terminal, never a session: a session's Bash call is killed after two hours. A hook (`scripts/hooks/deny-run-queue.mjs`) denies a session's call that starts, resumes or stops it, and one that starts [the runner UI](#the-runner-ui) or sends a request to its write routes; `--status` passes. A session that reaches this step gives the user the command instead:
 
 ```
-npm run run-queue -- [--ceiling 90] [--plans 3] [--skip-retro] [--phase-price 1] [--parallel 2] [--planner opus/high] [--checker fable/high]
+npm run run-queue -- [--ceiling 90] [--plans 3] [--skip-retro] [--phase-price 1] [--parallel 2] [--planner opus/high] [--checker opus/medium]
 ```
 
 A run stays in the foreground. The command makes its launch checks (already running, a usable limit, and the [main checkout's packages](#dependency-sync)), then starts the runner again as a child, prints its pid and the log's path (again when it exits), and copies everything the runner prints to the terminal and to the log, `tmp/logs/queue/runner.log`. Each launch appends to the log, after a line with the time and the command. It exits with the runner's code; closing the terminal ends the runner, so start it in `tmux` or `nohup` to outlive one. Ctrl-C is a graceful stop, a second Ctrl-C ends it at once. The lock is `tmp/state/queues/runner.lock`: it holds the runner's pid, the run's start time, the stories under way (one per slot), the step each story whose phases are done is in (audit, retro, optimize or merge), and each story merged in this run, in order, and, once a merge changed the runner's code with no reload, the stale-code note (see **Reload** below).
@@ -109,7 +109,7 @@ A stop on the branch, or a landing that fails, is written into the record's `sto
 
 The **standing keys** carry over from one launch to the next. A missing key or `null` uses the default.
 
-- **`planner`** is the model and effort of the planner, and **`checker`** that of the run merger, the auditor and the retro, the agents that go over a run's work. By default the planner is `{ "model": "opus", "effort": "high" }` and the checker `{ "model": "fable", "effort": "high" }`. `--planner MODEL/EFFORT` and `--checker MODEL/EFFORT` set them.
+- **`planner`** is the model and effort of the planner, and **`checker`** that of the run merger, the auditor and the retro, the agents that go over a run's work. By default the planner is `{ "model": "opus", "effort": "high" }` and the checker `{ "model": "opus", "effort": "high" }`. `--planner MODEL/EFFORT` and `--checker MODEL/EFFORT` set them.
 - **`phasePrice`** is what one phase is forecast to cost, in points of the 7-day window, for the [plan budget check](#the-window). By default 1; `--phase-price N` sets it.
 - **`parallel`** is how many stories may be under way at once, in [slots](#slots): `1` (the default) to `4`; any other value is a bad value. `--parallel N` sets it. The runner reads it each time it would start a story, so lowering it mid-run starts no story while as many are under way as it allows, and the stories under way finish. Whether to raise or lower it is a question for the [load report](#overload).
 

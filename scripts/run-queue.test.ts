@@ -457,7 +457,7 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
     const by = (role: string) => w.agents.find((a) => a.role === role)!;
     assert.deepEqual([by("planner").model, by("planner").effort], ["opus", "high"]);
-    assert.deepEqual([by("retro").model, by("retro").effort], ["fable", "high"]);
+    assert.deepEqual([by("retro").model, by("retro").effort], ["opus", "high"]);
     assert.match(by("planner").prompt, /each forecast at 1 points/);
   });
 

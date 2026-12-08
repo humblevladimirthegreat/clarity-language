@@ -300,7 +300,7 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
   return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.stop ? ", stop asked" : ""}${stopAfter}${limits.reload ? ", reload asked" : ""}`;
 }
 
-/** One line for the log and `--status`: `planner opus/high (default), checker fable/high (default), phase price 2, parallel 1 (default)`. */
+/** One line for the log and `--status`: `planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)`. */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");

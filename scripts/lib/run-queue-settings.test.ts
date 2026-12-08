@@ -79,7 +79,7 @@ describe("run-queue settings file", () => {
     const s = parseSettings('{"plans": 1, "checker": {"model": "opus", "effort": "medium"}, "phasePrice": 2}') as RunnerSettings;
     assert.deepEqual([s.planner, s.checker, s.phasePrice], [null, { model: "opus", effort: "medium" }, 2]);
     assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2, parallel: 1 });
-    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "fable", effort: "high" }, phasePrice: 1, parallel: 1 });
+    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1 });
     assert.match(parseSettings('{"plans": 1, "phasePrice": 0}') as string, /phasePrice must be null or a positive number/);
     assert.match(parseSettings('{"plans": 1, "checker": {"model": "fable"}}') as string, /checker must be null or/);
     assert.equal(standingLine(s), "planner opus/high (default), checker opus/medium, phase price 2, parallel 1 (default)");
@@ -180,7 +180,7 @@ describe("run-queue settings file", () => {
   it("a launch writes its settings, and --status and --stop read and write them in place", () => {
     checkout();
     writeSettings(root, settingsOf({ phasePrice: 2, ceiling: 75 }));
-    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 2, parallel 1 (default)", "limits: ceiling 75%, plans no cap"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)", "limits: ceiling 75%, plans no cap"]);
     const asked = askRunner(root, (s) => stopLimits(s, "after-plan"));
     assert.equal(asked.file, settingsPath(root));
     assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ phasePrice: 2, ceiling: 75, plans: 1, stopAfter: { when: "plan", plans: null } }), "the stop keeps the standing keys");
@@ -188,7 +188,7 @@ describe("run-queue settings file", () => {
 
   it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
     checkout();
-    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker fable/high (default), phase price 1 (default), parallel 1 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 1 (default), parallel 1 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
     assert.deepEqual(askRunner(root, (s) => stopLimits(s, "now")), { file: settingsPath(root), settings: null });
     assert.equal(existsSync(settingsPath(root)), false);
   });
