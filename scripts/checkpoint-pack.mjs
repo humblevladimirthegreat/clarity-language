@@ -13,6 +13,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -29,6 +30,9 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!unit || !band || pages.length === 0) throw new Error("usage: --unit ID --band Beginner|Intermediate|Advanced page.md…");
 const bandLc = band.toLowerCase();
+
+// Hold the heavy lock shared, so a pack never reads a baseline a running verify is writing.
+await holdHeavyLock(ROOT, { shared: true });
 
 function parseCsv(text) {
   const rows = [];
