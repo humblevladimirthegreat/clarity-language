@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, nextPhase, phaseUnits, phaseWave, planPhases, runnable, stepCost, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, nextPhase, phaseUnits, phaseWave, planPhases, reportIncidents, runnable, stepCost, storySpentLine } from "./run-queue-state.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
@@ -104,6 +104,15 @@ describe("run-queue-state", () => {
     writeFileSync(join(root, DONE_STORIES_DIR, "p.md"), "---\nstatus: done\n---\n");
     const status = [`${DONE_STORIES_DIR}/p.state.json`, `${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/q.state.json`].map((path) => ({ code: " M", path }));
     assert.deepEqual(blockingDirtyPaths(status, "p", "", root), [`${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/q.state.json`]);
+  });
+
+  it("reads a phase report's Incidents field, bold or plain, and null when it has none", () => {
+    const bold = "**Outcome:** DONE\n**Units:** 2\n**Incidents:** a continuation for S2; unit S3 started again \n**Inefficient:** none\n";
+    assert.equal(reportIncidents(bold), "a continuation for S2; unit S3 started again");
+    assert.equal(reportIncidents("- Outcome: DONE\n- Incidents: the plan gained a phase\n- Inefficient: none\n"), "the plan gained a phase");
+    assert.equal(reportIncidents("**Outcome:** DONE\n**Incidents:** none\n"), "none");
+    assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
+    assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
   });
 });
 

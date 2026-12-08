@@ -32,6 +32,11 @@ export type StepCost = {
   shared?: true | undefined;
   /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
   exit?: number | undefined;
+  /**
+   * Set on a `retro` entry the retro gate (`retroGate`, `retro-gate.ts`) skipped, with `usd: 0`: why, as
+   * `small: $3.10, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
+   */
+  skipped?: string | undefined;
 };
 
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
@@ -277,6 +282,15 @@ export function reportOutcome(report: string): Outcome | null {
   const m = new RegExp(`\\*\\*Outcome:?\\*\\*:?\\s*\`?(${words})\\b`).exec(report) ?? new RegExp(`^[-*]?\\s*Outcome:\\s*\`?(${words})\\b`, "m").exec(report);
   if (!m) return null;
   return m[1] as Outcome;
+}
+
+/**
+ * A phase report's **Incidents:** field, bold or plain, trimmed, a backtick pair around the whole of it dropped: the continuations, failed or restarted units and plan
+ * changes it names, or `none`. Null when the report has no such line; the retro gate (`retro-gate.ts`) reads it.
+ */
+export function reportIncidents(report: string): string | null {
+  const m = /\*\*Incidents:?\*\*:?[ \t]*(.*)$/m.exec(report) ?? /^[-*]?[ \t]*Incidents:[ \t]*(.*)$/m.exec(report);
+  return m ? m[1]!.trim().replace(/^`(.*)`$/, "$1").trim() : null;
 }
 
 /** A phase report's unit count (its **Units:** field), 0 when it has none. */

@@ -71,6 +71,8 @@ export const stepCostSchema = z.strictObject({
   usd: z.number().optional(),
   shared: z.literal(true).optional(),
   exit: z.number().optional(),
+  /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `small: $3.10, no incident` or `skipRetro`. */
+  skipped: z.string().optional(),
 });
 
 /**
@@ -128,6 +130,10 @@ export const stateFileSchema = z.strictObject({
   /** Every claude session the story started. */
   sessions: z.array(z.string()).optional(),
   stop: stopSchema.optional(),
+  /** How many stops the runner recorded for the story, a cleared one too: a stop is an incident the retro gate reads. */
+  stops: z.number().optional(),
+  /** The id of the carryover story the planner handed back, when it handed one back. */
+  carryover: z.string().optional(),
   refill: refillSchema.optional(),
   held: heldSchema(HOLD_WHYS).optional(),
   /**

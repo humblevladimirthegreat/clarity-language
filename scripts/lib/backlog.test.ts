@@ -136,6 +136,18 @@ describe("backlog: story files", () => {
     assert.deepEqual(readStoryState(b.root, "a"), state);
   });
 
+  it("reads a state file with a stop count, a carryover and a skipped retro, and one written before them", () => {
+    const b = checkout([story("a")]);
+    const file = join(b.root, STORIES_DIR, "a.state.json");
+    const spent = [{ step: "planning", points: 1, usd: 1.2 }, { step: "retro", points: 0, usd: 0, skipped: "small: $1.20, no incident" }];
+    const state = { spent, stops: 2, carryover: "a-rest" };
+    writeFileSync(file, JSON.stringify(state));
+    assert.deepEqual(readStoryState(b.root, "a"), state);
+    const before = { spent: [{ step: "planning", points: 1 }], stop: { reason: "window", at: "x" } };
+    writeFileSync(file, JSON.stringify(before));
+    assert.deepEqual(readStoryState(b.root, "a"), before);
+  });
+
   it("refuses a state file the schema does not take, naming the file and the issue paths", () => {
     const b = checkout([story("a")]);
     const file = join(STORIES_DIR, "a.state.json");
