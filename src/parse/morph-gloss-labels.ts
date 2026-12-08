@@ -116,10 +116,10 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
       o: "command",
       e: "question",
       u: "prohibition",
-      ae: "agreement",
-      ue: "decline",
+      ae: "agreement-to",
+      ue: "refusal-to",
       ao: "confirmation",
-      uo: "denial",
+      uo: "denial-that",
       ua: "premise-rejection",
     };
     return namedContent[series] ?? "sentence-content";
