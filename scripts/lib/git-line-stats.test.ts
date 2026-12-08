@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { recordStart, sessionField } from "../conduct.ts";
-import { countDiff, gitHead, sessionLineStats } from "./git-line-stats.ts";
+import { countDiff, gitHead, lineKinds, pathKind, sessionLineStats, type LineKind } from "./git-line-stats.ts";
 
 describe("git line stats", () => {
   it("counts hunks by their headers, modified as the smaller side of each hunk", () => {
@@ -51,6 +51,52 @@ describe("git line stats", () => {
     assert.equal(stats.head_end, gitHead(dir));
     assert.deepEqual({ ...stats, head_end: undefined }, { head_end: undefined, files_changed: 1, lines_added: 2, lines_removed: 1, lines_modified: 1 });
     assert.deepEqual(sessionLineStats(dir, null), { head_end: gitHead(dir) });
+  });
+
+  it("classifies a path by the first rule that matches", () => {
+    const cases: [string, LineKind][] = [
+      ["src/parse/lexer.ts", "code"],
+      ["scripts/run-queue.ts", "code"],
+      ["docs/grammar/.vitepress/theme/custom.css", "code"],
+      ["docs/grammar/.vitepress/config.mts", "code"],
+      ["src/parse/lexer.test.ts", "test"],
+      ["scripts/find.test.mjs", "test"],
+      ["src/fixtures/a.json", "test"],
+      ["src/realize/leaves.generated.ts", "generated"],
+      ["docs/grammar/cheat-sheets/verbs.md", "generated"],
+      ["docs/grammar/verbs.md", "grammar"],
+      ["docs/meta/interpreter.md", "meta"],
+      [".claude/agents/worker.md", "meta"],
+      ["AGENTS.md", "meta"],
+      ["docs/backlog/stories/x.md", "backlog"],
+      ["docs/plans/ready/x.md", "backlog"],
+      ["data/lexicon.json", "data"],
+      ["package.json", "other"],
+      ["scripts/lib/test-times.tsv", "other"],
+    ];
+    for (const [path, kind] of cases) assert.equal(pathKind(path), kind, path);
+  });
+
+  it("counts lines by kind, with a moved block as moved", () => {
+    const dir = mkdtempSync(join(tmpdir(), "git-line-stats-"));
+    const git = (...args: string[]) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" });
+    git("init", "-q");
+    mkdirSync(join(dir, "src"));
+    const block = Array.from({ length: 20 }, (_, i) => `  const value${i} = computeSomething(${i}, "moved block line");`);
+    writeFileSync(join(dir, "src/a.ts"), ["export function a() {", ...block, "}", ""].join("\n"));
+    writeFileSync(join(dir, "src/b.ts"), ["export function b() {", "}", ""].join("\n"));
+    writeFileSync(join(dir, "notes.md"), "notes\n");
+    git("add", ".");
+    git("commit", "-qm", "start");
+    const start = gitHead(dir) ?? "";
+    writeFileSync(join(dir, "src/a.ts"), ["export function a() {", "}", ""].join("\n"));
+    writeFileSync(join(dir, "src/b.ts"), ["export function b() {", ...block, "  return 1;", "}", "export const c = 2;", "export const d = 3;", ""].join("\n"));
+    git("commit", "-qam", "move");
+    const kinds = lineKinds(dir, start, gitHead(dir) ?? "");
+    assert.deepEqual(kinds?.code, { added: 23, removed: 20, moved: 20 });
+    assert.deepEqual(kinds?.meta, { added: 0, removed: 0, moved: 0 });
+    assert.deepEqual(Object.keys(kinds ?? {}).sort(), ["backlog", "code", "data", "generated", "grammar", "meta", "other", "test"]);
+    assert.equal(lineKinds(dir, start, "0".repeat(40)), null);
   });
 
   it("reads a session's start head back from the run log", () => {

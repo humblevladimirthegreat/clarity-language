@@ -48,3 +48,103 @@ export function sessionLineStats(cwd: string, from: string | null): Record<strin
   if (r.status !== 0) return { head_end: head };
   return { head_end: head, ...countDiff(r.stdout) };
 }
+
+/** What a changed path is, for counting a diff's lines by kind. */
+export type LineKind = "code" | "test" | "grammar" | "meta" | "backlog" | "data" | "generated" | "other";
+
+const LINE_KINDS: LineKind[] = ["code", "test", "grammar", "meta", "backlog", "data", "generated", "other"];
+
+/**
+ * The kind of a repo-relative path, by the first rule that matches: generated output (`*.generated.ts`, and the
+ * cheat-sheet pages, whose generated blocks a `-U0` diff cannot tell apart), tests and fixtures, script and site
+ * source, grammar pages, meta pages (with `.claude/` and the root Markdown), backlog and plans, data, and the rest.
+ * The one classifier: `run-stats` and any later tool that counts lines by kind classify through it.
+ */
+export function pathKind(path: string): LineKind {
+  if (path.endsWith(".generated.ts") || /^docs\/grammar\/cheat-sheets\/[^/]+\.md$/.test(path)) return "generated";
+  if (/\.test\.(?:ts|mjs)$/.test(path) || /(?:^|\/)fixtures\//.test(path)) return "test";
+  if (/^(?:src|scripts|docs\/grammar\/\.vitepress)\//.test(path) && /\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
+  if (path.startsWith("docs/grammar/")) return "grammar";
+  if (path.startsWith("docs/meta/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
+  if (path.startsWith("docs/backlog/") || path.startsWith("docs/plans/")) return "backlog";
+  if (path.startsWith("data/")) return "data";
+  return "other";
+}
+
+/** The lines of one kind: added and removed as `countDiff` counts them, and `moved`, the added lines git matched as moved. */
+export type KindLines = { added: number; removed: number; moved: number };
+
+/** One file of a `-U0` diff: its old and new paths (null for `/dev/null`), its line counts, and its new-side moved lines. */
+type DiffFile = { from: string | null; to: string | null; added: number; removed: number; moved: number };
+
+// Truecolor escapes no other diff line uses, so a moved line is known by its first bytes.
+const MOVED_COLORS = { oldMoved: "#010201", oldMovedAlternative: "#010202", newMoved: "#010203", newMovedAlternative: "#010204" };
+const NEW_MOVED_STARTS = ["\x1b[38;2;1;2;3m", "\x1b[38;2;1;2;4m"];
+
+// eslint-disable-next-line no-control-regex
+const ANSI = /\x1b\[[0-9;]*m/g;
+
+/** A path of a `---` / `+++` header line, without its `a/` or `b/` prefix; null for `/dev/null`. */
+function headerPath(rest: string): string | null {
+  if (rest === "/dev/null") return null;
+  const unquoted = rest.startsWith('"') && rest.endsWith('"') ? rest.slice(1, -1) : rest;
+  return unquoted.replace(/^[ab]\//, "");
+}
+
+/**
+ * Splits a `git diff -U0` text into its files. With `colored`, the text is `--color=always` output: escapes are
+ * stripped before a line is read, and a hunk line that starts with a new-side moved color counts as moved.
+ */
+function diffFiles(text: string, colored: boolean): DiffFile[] {
+  const files: DiffFile[] = [];
+  let file: DiffFile | null = null;
+  let inHunk = false;
+  for (const raw of text.split("\n")) {
+    const line = colored ? raw.replace(ANSI, "") : raw;
+    if (line.startsWith("diff --git ")) {
+      file = { from: null, to: null, added: 0, removed: 0, moved: 0 };
+      files.push(file);
+      inHunk = false;
+      continue;
+    }
+    if (!file) continue;
+    if (!inHunk && line.startsWith("--- ")) file.from = headerPath(line.slice(4));
+    else if (!inHunk && line.startsWith("+++ ")) file.to = headerPath(line.slice(4));
+    const m = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
+    if (m) {
+      inHunk = true;
+      file.removed += m[1] === undefined ? 1 : Number(m[1]);
+      file.added += m[2] === undefined ? 1 : Number(m[2]);
+    } else if (inHunk && colored && NEW_MOVED_STARTS.some((s) => raw.startsWith(s))) file.moved++;
+  }
+  return files;
+}
+
+/**
+ * The lines of `from..to` by the kind of the file they are in (`pathKind`): added and removed as `countDiff` counts
+ * them, removed lines by the old path's kind and added ones by the new path's, and `moved`, the added lines that
+ * `--color-moved=zebra` matched to removed ones (old-side moved lines are part of `removed`). A rename `-M` pairs
+ * counts only its edits. Every kind is present, with zeros when it has no lines; null when git fails.
+ */
+export function lineKinds(cwd: string, from: string, to: string): Record<LineKind, KindLines> | null {
+  const diff = (config: string[], flags: string[]) => {
+    const r = spawnSync("git", ["-c", "core.quotePath=false", ...config, "diff", "-U0", "-M", "--no-ext-diff", ...flags, from, to], { cwd, encoding: "utf8", maxBuffer: 1 << 30 });
+    return r.status === 0 ? r.stdout : null;
+  };
+  const plainText = diff([], ["--no-color"]);
+  if (plainText === null) return null;
+  const colorConfig = Object.entries(MOVED_COLORS).flatMap(([k, v]) => ["-c", `color.diff.${k}=${v}`]);
+  const coloredText = diff(colorConfig, ["--color=always", "--color-moved=zebra"]);
+  if (coloredText === null) return null;
+  const plain = diffFiles(plainText, false);
+  const colored = diffFiles(coloredText, true);
+  const out = Object.fromEntries(LINE_KINDS.map((k) => [k, { added: 0, removed: 0, moved: 0 }])) as Record<LineKind, KindLines>;
+  plain.forEach((f, i) => {
+    const toKind = pathKind(f.to ?? f.from ?? "");
+    const fromKind = pathKind(f.from ?? f.to ?? "");
+    out[toKind].added += f.added;
+    out[fromKind].removed += f.removed;
+    out[toKind].moved += colored[i]?.moved ?? 0;
+  });
+  return out;
+}
