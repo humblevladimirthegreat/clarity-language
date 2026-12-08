@@ -5,17 +5,43 @@
     "P3"
   ],
   "phase": "P1",
-  "rest": false,
+  "rest": true,
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 5,
+      "delta": 1,
+      "model": "opus"
+    }
+  ],
   "finished": [],
   "spent": [
     {
       "step": "planning",
       "points": 0,
       "usd": 4.68
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase P1",
+      "points": 1,
+      "usd": 6.3,
+      "model": "opus"
     }
   ],
   "sessions": [
-    "101c82c2-9898-416c-b47f-8b157afc09b1"
+    "101c82c2-9898-416c-b47f-8b157afc09b1",
+    "4cbb4000-bde5-412e-9bf4-be6a69884770"
   ],
+  "stop": {
+    "reason": "phase P1 BLOCKED; read its report in docs/plans/run-state/realizer-tidy-order/ and its Open decisions in docs/backlog/stories/realizer-tidy-order.md",
+    "at": "2026-12-08T21:46:32.364Z",
+    "parked": true
+  },
+  "stops": 1,
   "takenUp": "2026-12-08T21:13:26.339Z"
 }
