@@ -310,11 +310,13 @@ describe("warnings", () => {
   });
 
   it("split: two reproduction lines and more than five files outside docs/backlog/", () => {
-    const paragraph = "**S4 Two rows.**\n(1) row B: `x` → gap\n(2) row C: `y` → gap";
+    const paragraph = "**S4 Two rows.**\n(1) row B: `npm run realize -- view 'x'` → gap\n(2) row C: `npm run realize -- view 'y'` → gap";
     const six = ["a.ts", "b.ts", "c.ts", "d.ts", "e.ts", "src/realize/f.ts"];
     assert.ok(unitWarnings(unit("S4", { paragraph, mayEdit: six }), []).includes("split"));
     assert.deepEqual(unitWarnings(unit("S5", { paragraph, mayEdit: six.slice(1) }), []), []);
-    const one = "**S1 One row.**\n(1) row A: `x` → gap\n(2) its test";
+    const english = "**S6 Two items.**\n(1) English → Ageben items: the greetings\n(2) English → Ageben items: the farewells";
+    assert.deepEqual(unitWarnings(unit("S6", { paragraph: english, mayEdit: six }), []), []);
+    const one = "**S1 One row.**\n(1) row A: `npm run realize -- view 'x'` → gap\n(2) its test";
     assert.deepEqual(unitWarnings(unit("S1", { paragraph: one, mayEdit: six }), []), []);
   });
 
@@ -382,6 +384,15 @@ describe("warnings", () => {
     assert.deepEqual(unitWarnings(get("A2"), []), ["shape: agent line without model"]);
     assert.deepEqual(unitWarnings(get("B1"), []), []);
   });
+
+  it("shape: an item that tells the worker to commit, unless the unit is the conductor's", () => {
+    const tells = unit("K1", { paragraph: "**K1 Save.**\n(1) Write the file. Commit the file alone." });
+    assert.deepEqual(unitWarnings(tells, []), ["shape: an item tells the worker to commit"]);
+    assert.deepEqual(unitWarnings(unit("K2", { paragraph: "**K2 Save.**\n(1) Commit the file." }), []), ["shape: an item tells the worker to commit"]);
+    assert.deepEqual(unitWarnings(unit("K3", { paragraph: "**K3 Save.**\n(1) Write the file; the conductor commits it." }), []), []);
+    assert.deepEqual(unitWarnings(unit("K4", { paragraph: "**K4 Save.**\n(1) List the files. Commits name them." }), []), []);
+    assert.deepEqual(unitWarnings({ ...tells, conductor: true }, []), []);
+  });
 });
 
 describe("the brief's parts", () => {
@@ -421,11 +432,29 @@ describe("the brief's parts", () => {
   });
 
   it("procedure: each linked file with its headings, or the line's own words", () => {
-    const lines = procedureLines(a1.unit.agentLine, "docs/plans/active", "/wt");
+    const lines = procedureLines(a1.unit.agentLine, "docs/plans/active", "/wt", "/no-checkout");
     assert.equal(lines.length, 2);
     assert.match(lines[0]!, /^- `docs\/meta\/procedures\/conducting\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/conducting\.md`/);
     assert.match(lines[1]!, /^- `docs\/meta\/code-layout\.md`, `#browser-entries`: /);
-    assert.deepEqual(procedureLines(plan.units.find((u) => u.id === "S1")!.agentLine, "d", null), ["No procedure."]);
+    assert.deepEqual(procedureLines(plan.units.find((u) => u.id === "S1")!.agentLine, "d", null, "/no-checkout"), ["No procedure."]);
+  });
+
+  it("procedure: a backticked file name that names one file under docs/meta/, or its own words", () => {
+    const root = mkdtempSync(join(tmpdir(), "brief-procedure-"));
+    for (const file of ["docs/meta/grammar-tables.md", "docs/meta/a/twice.md", "docs/meta/b/twice.md"]) {
+      mkdirSync(join(root, file, ".."), { recursive: true });
+      writeFileSync(join(root, file), "# X\n");
+    }
+    const agent = "Agent `worker`, `model: opus`, effort `high`. Procedure: `grammar-tables.md` (*Tables*) and [drills](../../meta/procedures/drill-generation.md), *Steps*.";
+    const lines = procedureLines(agent, "docs/plans/active", null, root);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0]!, /^- `docs\/meta\/grammar-tables\.md`, \*Tables\*: list its headings with `npm run -s outline -- docs\/meta\/grammar-tables\.md`/);
+    assert.match(lines[1]!, /^- `docs\/meta\/procedures\/drill-generation\.md`, \*Steps\*: /);
+    const none = "Agent `worker`, `model: opus`, effort `high`. Procedure: `nowhere.md`, *Steps*.";
+    assert.deepEqual(procedureLines(none, "docs/plans/active", null, root), ["Procedure: `nowhere.md`, *Steps*."]);
+    const several = "Agent `worker`, `model: opus`, effort `high`. Procedure: `twice.md`.";
+    assert.deepEqual(procedureLines(several, "docs/plans/active", null, root), ["Procedure: `twice.md`."]);
+    rmSync(root, { recursive: true, force: true });
   });
 
   it("puts the nine parts in order, with no worktree for a tail unit", () => {
