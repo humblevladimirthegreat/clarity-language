@@ -31,7 +31,9 @@
 //   --gaps <minutes>   every gap between consecutive API calls of the selected transcripts longer than
 //                      that many minutes (a number, such as 2 or 0.5): its length, when it began, the
 //                      tool call before and after it (number, kind, label clipped to 120 characters),
-//                      and the background Bash runs and Agent calls still running in it
+//                      and the background Bash runs and Agent calls still running in it. With --story,
+//                      then each stretch that long in which none of the run's sessions ran (a hold, the
+//                      queue, a relaunch: in no transcript), with the sessions before and after it
 //   --show <t>:<from>-<to>  only this section: tool calls <from> to <to> of transcript <t> (a subagent id
 //                      prefix, or main for the session given by --session), each with its number, cost,
 //                      the assistant text before it and its tool input (each trimmed to about 300
@@ -56,7 +58,8 @@
 //                      and the Hook fires section over its sessions, from the main checkout's log
 //   --retro            with --story only: the compact view the retro reads, of the whole story (it ignores
 //                      --agent, --calls, --gaps and --show), each capped section keeping its costliest rows
-//                      and ending "… N more left out": Steps; Phases; gaps over 2 minutes (the 30 longest);
+//                      and ending "… N more left out": Steps; Phases; gaps over 2 minutes (the 30 longest),
+//                      then those between the run's sessions;
 //                      the 5 costliest transcripts, each with its 10 costliest calls in --calls row format;
 //                      Flags (the 40 costliest); Recurring shapes (15); Hook fires (20 hook and kind rows);
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
@@ -105,7 +108,7 @@ import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
-import { mainCheckoutRoot, phaseLines, readHeavyRuns, resolveStory, stepLines, storyAnalyses, storyReadings } from "./lib/token-report-story.ts";
+import { mainCheckoutRoot, phaseLines, readHeavyRuns, resolveStory, sessionGapLines, stepLines, storyAnalyses, storyReadings } from "./lib/token-report-story.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -295,4 +298,4 @@ if (opts.session) {
 print(skillLines(all));
 if (opts.calls) print(callLines(all, { top: opts.top, root }));
 print(cacheGapLines(all));
-if (opts.gaps !== undefined) print(gapLines(all, opts.gaps));
+if (opts.gaps !== undefined) print([...gapLines(all, opts.gaps), ...(opts.story ? sessionGapLines(run, inWindow, opts.gaps) : [])]);

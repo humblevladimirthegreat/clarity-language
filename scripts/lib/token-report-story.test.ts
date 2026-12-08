@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { phaseLines, repoProjectDirs, resolveStory, sessionSteps, stepLines, storyAnalyses, type HeavyRun, type StoryRun } from "./token-report-story.ts";
+import { phaseLines, repoProjectDirs, resolveStory, sessionGapLines, sessionSteps, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 const ID = "demo";
@@ -160,5 +160,25 @@ describe("phaseLines", () => {
       "",
       'phase 1: 30 min · 2 launches · critical path 25 min (conductor 10 min + slowest unit 15 min, worker "unit u2") · heavy lock: waited 3.0 min over 2 runs (ran 2 min)',
     ]);
+  });
+});
+
+describe("sessionGapLines", () => {
+  it("lists each stretch over the threshold in which none of the run's sessions ran, and none under it", () => {
+    const lines = sessionGapLines(run, storyAnalyses(run), 2);
+    assert.match(lines[0]!, /^  Between the run's sessions, in no transcript \(a hold, the queue, a relaunch\), over 2 min \(1\): /);
+    assert.deepEqual(lines.slice(1), ["  5.0 min  2026-01-01 10:15  after t0000000 planner, before c1000000 conductor 1"]);
+    assert.deepEqual(sessionGapLines(run, storyAnalyses(run), 10).slice(1), ["  none"]);
+  });
+
+  it("ends a launch with no recorded end at its transcripts' last call, a worker's included", () => {
+    const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "conductor", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null });
+    const analysis = (sessionId: string, sub: boolean, start: string, lastAt: string) =>
+      ({ session: sessionId, sub, depth: sub ? 1 : 0, type: sub ? "worker" : "", desc: sub ? "unit" : "", start: at(start), lastAt: at(lastAt), cost: 0, usd: 0, model: "claude-opus-5-5" }) as unknown as StoryAnalysis;
+    const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: "phase 1", points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };
+    const analyses = [analysis("k0000000-1", false, "10:00", "10:04"), analysis("k0000000-1", true, "10:01", "10:12"), analysis("c2000000-1", false, "10:20", "10:30")];
+    assert.deepEqual(sessionGapLines(killed, analyses, 2).slice(1), ["  8.0 min  2026-01-01 10:12  after k0000000 conductor 1, before c2000000 conductor 1"]);
+    assert.ok(stepLines(killed, analyses).some((l) => /^  k0000000 conductor 1: \$0\.00 · 0 weighted · 12 min · exit \?/.test(l)));
+    assert.match(phaseLines(killed, analyses, [])[2]!, /^phase 1: 22 min · 2 launches · /);
   });
 });

@@ -311,14 +311,22 @@ const dollars = (n: number | null): string => (n === null ? "$?" : `$${n.toFixed
 const minutes = (from: number | null, to: number | null): number | null => (from !== null && to !== null ? (to - from) / 60000 : null);
 const mins = (n: number | null): string => (n === null ? "? min" : `${Math.round(n)} min`);
 
+/**
+ * A session's span in ms: its recorded start and end, else its main transcript's start and the last call of any of
+ * its transcripts (a launch killed with its workers running has no recorded end, and its subagents outlast its own calls).
+ */
+function sessionSpan(s: StorySession, analyses: StoryAnalysis[]): { start: number | null; end: number | null } {
+  const own = analyses.filter((a) => a.session === s.id);
+  const lasts = own.map((a) => ms(a.lastAt)).filter((t): t is number => t !== null);
+  return { start: ms(s.start) ?? ms(own.find((a) => !a.sub)?.start), end: ms(s.end) ?? (lasts.length ? Math.max(...lasts) : null) };
+}
+
 /** A session's transcripts' weighted tokens, dollars (null when one is unpriced), models, and span from its transcripts. */
 function sessionSpend(s: StorySession, analyses: StoryAnalysis[]) {
   const own = analyses.filter((a) => a.session === s.id);
   const usd = own.some((a) => a.usd === null) ? null : own.reduce((n, a) => n + (a.usd ?? 0), 0);
   const models = [...new Set(own.map((a) => a.model).filter(Boolean))];
-  const main = own.find((a) => !a.sub);
-  const start = ms(s.start) ?? ms(main?.start);
-  const end = ms(s.end) ?? ms(main?.lastAt);
+  const { start, end } = sessionSpan(s, analyses);
   return { weighted: own.reduce((n, a) => n + a.cost, 0), usd, models, minutes: minutes(start, end), found: own.length > 0 };
 }
 
@@ -369,6 +377,32 @@ export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Re
   return out;
 }
 
+// ── Gaps between sessions ──
+
+/**
+ * The `--gaps` lines of a story's run that no transcript holds: each stretch over `minutes` in which none of its
+ * sessions ran (a hold, the queue, a relaunch), from the end of the latest session before it to the start of the next.
+ * A session's span is its recorded start and end, else its main transcript's start and its transcripts' last call.
+ */
+export function sessionGapLines(run: StoryRun, analyses: StoryAnalysis[], minutes: number): string[] {
+  const spans = run.sessions.flatMap((s) => {
+    const { start, end } = sessionSpan(s, analyses);
+    return start !== null && end !== null ? [{ s, start, end }] : [];
+  });
+  spans.sort((a, b) => a.start - b.start);
+  const name = (s: StorySession): string => `${s.id.slice(0, 8)} ${s.role}${s.phase ? ` ${s.phase}` : ""}`;
+  const rows: string[] = [];
+  let last: (typeof spans)[number] | null = null;
+  for (const span of spans) {
+    if (last && span.start - last.end > minutes * 60_000) {
+      const from = new Date(last.end).toISOString().slice(0, 16).replace("T", " ");
+      rows.push(`  ${((span.start - last.end) / 60_000).toFixed(1)} min  ${from}  after ${name(last.s)}, before ${name(span.s)}`);
+    }
+    if (!last || span.end > last.end) last = span;
+  }
+  return [`  Between the run's sessions, in no transcript (a hold, the queue, a relaunch), over ${minutes} min (${rows.length}): length, from, the sessions before and after`, ...(rows.length ? rows : ["  none"])];
+}
+
 // ── Phases ──
 
 /** The total of the spans' union, in minutes. */
@@ -406,9 +440,7 @@ export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: 
     let slowest: { minutes: number; label: string } | null = null;
     const spans: [number, number][] = [];
     for (const s of launches) {
-      const main = analyses.find((a) => a.session === s.id && !a.sub);
-      const start = ms(s.start) ?? ms(main?.start);
-      const end = ms(s.end) ?? ms(main?.lastAt);
+      const { start, end } = sessionSpan(s, analyses);
       if (start === null || end === null) continue;
       spans.push([start, end]);
       total += (end - start) / 60000;

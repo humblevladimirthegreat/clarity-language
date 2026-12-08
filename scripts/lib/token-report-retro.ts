@@ -9,7 +9,7 @@ import path from "node:path";
 import { reportInefficient, reportOutcome } from "./run-queue-state.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
-import { phaseLines, resolveStory, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
+import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 /** Each section's cap: rows kept, the costliest first. */
@@ -175,6 +175,7 @@ export function retroLines(input: RetroInput): string[] {
     "",
     ...phaseLines(run, all, input.heavyRuns),
     ...retroGapLines(all),
+    ...sessionGapLines(run, all, RETRO_CAPS.gapMinutes),
     ...retroCallLines(all, input.root),
     ...retroFlagLines(all),
     ...retroShapeLines(all),

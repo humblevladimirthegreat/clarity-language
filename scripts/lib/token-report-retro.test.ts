@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
-import { keepCostliest, reportLines, retroCallLines, retroFlagLines, retroGapLines, retroHookLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
+import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
 import { resolveStory } from "./token-report-story.ts";
 
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
@@ -136,6 +136,13 @@ describe("token-report --retro reports and skipped stories", () => {
     assert.match(lines[0]!, /Skipped since the epic's last retro \(big\.md\)/);
     assert.equal(lines[1], "  skip-one: $2.00 · 45 min · 2 phases · 0 flags · skipped: small: $2.00, no incident");
     assert.equal(lines[2], "  skip-two: $3.00 · 20 min · 2 phases · 0 flags · skipped: skipRetro on the story");
+  });
+
+  it("follows the gaps between calls with the gaps between the run's sessions", () => {
+    const run = resolveStory(root, "current", projects);
+    const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root });
+    const gaps = lines.findIndex((l) => l.startsWith("\n## Gaps over 2 min between calls"));
+    assert.deepEqual(lines.slice(gaps + 1, gaps + 4), ["  none", "  Between the run's sessions, in no transcript (a hold, the queue, a relaunch), over 2 min (0): length, from, the sessions before and after", "  none"]);
   });
 
   it("prints no skipped section for a lone story", () => {
