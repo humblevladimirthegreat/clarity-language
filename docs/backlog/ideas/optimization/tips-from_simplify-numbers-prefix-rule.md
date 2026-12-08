@@ -23,25 +23,3 @@ The run cost $16.92 over about 48 minutes: planning $4.57 (9 min, no revision, t
 ## Open questions
 
 - **Should a stopgap go into the conductor's agent file until the fix lands?** The options are: (a) nothing; (b) one sentence in `.claude/agents/conductor.md`: *a full verify that passes in under a minute ran no build; read `tmp/logs/verify-last.log` before you trust it*. **Recommendation:** (a), confidence **medium**. `npm ci` is one command that removes the cause, and both conductors in this run already caught the 3 s pass on their own. (b) would save the diagnosis calls only if the fix waits for many runs.
-
-## Ledger watch
-
-- OPT-017: not exercised, no unit corrected a move target or anchor from its plan; the 13 `forward-links` calls were routine checks, and B2's 5 calls (11 to 15) went on the `--from/--to` page-key format (0 of 8 units)
-- OPT-020: helped, B2 found its 1 no-verdict sentence with `grammar-rows --check`/`--prose` (calls 61, 68) and fixed it before its scoped verify, which passed first time in 44 s; none of the 7 grammar-page units' scoped verifies failed `grammar rows` on a no-verdict sentence (P2's failure was a cite, M2's a stale block)
-- OPT-024: not exercised, no unit edited `data/`; the probe matched M2's `format-json` on `scripts/site-redirects.json` (0 of 8 units)
-- OPT-025: not exercised, no unit looked for a no-verdict sentence in the verify log; the 5 matched calls looked for `read-by`, `tsc vitepress` and `--render` lines
-- OPT-026: not exercised, a queue run has no runner session (4 sessions: the planner and 3 conductors)
-- OPT-003: not exercised, probe matched nothing
-- OPT-011: not exercised, probe matched nothing
-- OPT-016: not exercised, probe matched nothing
-- OPT-018: not exercised, probe matched nothing
-- OPT-023: not exercised, probe matched nothing
-- OPT-027: not exercised, probe matched nothing
-- OPT-030: not exercised, probe matched nothing
-- OPT-031: not exercised, probe matched nothing
-- OPT-032: not exercised, probe matched nothing
-- OPT-034: not exercised, probe matched nothing
-- OPT-035: not exercised, probe matched nothing
-- OPT-036: not exercised, probe matched nothing
-- OPT-037: not exercised, probe matched nothing
-- OPT-038: not exercised, probe matched nothing
