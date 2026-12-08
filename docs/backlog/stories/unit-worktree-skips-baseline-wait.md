@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": null,
   "priority": 0.25,
   "after": [],
