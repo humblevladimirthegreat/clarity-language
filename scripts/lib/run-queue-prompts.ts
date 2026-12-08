@@ -31,7 +31,7 @@ export type PlannerPromptArgs = {
    * off: `plan` is each plan's path in its run worktree, `footprint` the union of its units' **May edit** entries.
    * Empty or absent when none is; only the fresh `plan` mode reads it.
    */
-  others?: { id: string; plan: string; footprint: string[] }[];
+  others?: { id: string; plan: string; footprint: string[] }[] | undefined;
 };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);

@@ -18,9 +18,9 @@ export type CloudView = {
   fired: string | null;
   watcher: number | null;
   watching: boolean;
-  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string };
-  stop?: string;
-  held?: { by: string[]; why: string; since: string; ceiling: number | null };
+  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string } | undefined;
+  stop?: string | undefined;
+  held?: { by: string[]; why: string; since: string; ceiling: number | null } | undefined;
 };
 
 /** A story's cloud run as the backlog view shows it: under way, stopped on its branch, held, or none. */

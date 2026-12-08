@@ -79,7 +79,7 @@ function jsonBody(body: string): unknown {
 }
 
 /** The error's `reason` (or `type`) and `message` from a JSON error body, as far as the body has them. */
-function errorDetail(body: string): { reason?: string; text?: string } {
+function errorDetail(body: string): { reason?: string | undefined; text?: string | undefined } {
   const parsed = errorBodySchema.safeParse(jsonBody(body));
   if (!parsed.success) return {};
   const { error = {}, reason } = parsed.data;

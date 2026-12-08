@@ -25,7 +25,7 @@ type Reading = {
   session_id: string | null;
   label?: string;
   cost_usd?: number;
-  rate_limits: { five_hour?: UsageWindow; seven_day?: UsageWindow } | null;
+  rate_limits: { five_hour?: UsageWindow | undefined; seven_day?: UsageWindow | undefined } | null;
 };
 
 const SNAPSHOT = tmpPath("state", "rate-limits.json");

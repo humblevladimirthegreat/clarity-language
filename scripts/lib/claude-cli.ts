@@ -54,7 +54,7 @@ export function claude(cwd: string, model: string, system: string, prompt: strin
 
 /** One usage window: the share used (0-100) and when it resets (Unix epoch seconds). */
 export type UsageWindow = { used_percentage: number; resets_at: number };
-export type UsageWindows = { five_hour?: UsageWindow; seven_day?: UsageWindow; cost: number };
+export type UsageWindows = { five_hour?: UsageWindow | undefined; seven_day?: UsageWindow | undefined; cost: number };
 
 /**
  * The account's subscription usage windows, read from the `rate_limit_event` a minimal haiku call

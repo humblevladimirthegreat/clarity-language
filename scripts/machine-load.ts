@@ -24,7 +24,7 @@ import { machineLoadLog, readSamples } from "./lib/machine-load.js";
 const USAGE = "usage: npm run machine-load -- [--since DATE] [--history]";
 
 /** The parsed command line, or a refusal message. */
-function parseArgs(argv: readonly string[]): { since?: string; history: boolean } | string {
+function parseArgs(argv: readonly string[]): { since?: string | undefined; history: boolean } | string {
   let since: string | undefined;
   let history = false;
   for (let i = 0; i < argv.length; i++) {
