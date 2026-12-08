@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { writeStory, writeStoryState } from "./lib/backlog.ts";
 import { newPlanFile } from "./lib/plan-paths.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES, QueueRun } from "./run-queue.ts";
-import { planWith, storyOf, world, type World } from "./lib/run-queue-world.ts";
+import { planWith, smallRun, storyOf, world, type World } from "./lib/run-queue-world.ts";
 
 describe("run-queue single story", () => {
   /** The main checkout's commits, by message, and its pushes, as `push <branch>`, in order. */
@@ -46,6 +46,20 @@ describe("run-queue single story", () => {
     assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
     assert.deepEqual(w.merges, []);
     assert.ok(w.story("alpha").spent!.some((e) => e.step === "retro"));
+  });
+
+  it("records a skipped retro for a small story with no incident, and runs neither the retro nor the optimize", async () => {
+    const w = world(["alpha"]);
+    smallRun(w);
+    assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "finishing");
+    assert.ok(!w.agents.some((a) => a.role === "retro"));
+    assert.deepEqual(w.detached, [], "no optimize");
+    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" });
+    assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small: $3.10 < $10, no incident)"), w.lines.join("\n"));
+    assert.deepEqual(trail(w).slice(-2), ["alpha: finishing: the retro and the optimize are recorded", "push run/alpha"], "the skip is committed and pushed");
   });
 
   it("exits 3 with no stop recorded when a signal ends the run after a phase, the phase pushed", async () => {

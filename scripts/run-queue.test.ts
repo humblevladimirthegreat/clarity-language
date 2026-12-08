@@ -31,7 +31,7 @@ import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
-import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, type World, type WorldOptions } from "./lib/run-queue-world.ts";
+import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
 describe("run-queue state", () => {
   it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
@@ -1247,6 +1247,52 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.detached, []);
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the settings file)"));
     assert.equal(w.story("alpha").status, "done");
+    assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro" }, "the skip is recorded");
+  });
+
+  it("skips the retro and the optimize of a small story with no incident, records the skip, and merges", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    smallRun(w);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(
+      w.agents.map((a) => a.role),
+      ["planner"],
+    );
+    assert.deepEqual(w.detached, [], "no optimize");
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "done");
+    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" });
+    assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small: $3.10 < $10, no incident)"), w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+  });
+
+  it("runs the retro of a quiet story that cost retroMinUsd or more", async () => {
+    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+    w.usage = [10];
+    smallRun(w);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(
+      w.agents.map((a) => a.role),
+      ["planner", "retro"],
+    );
+    assert.equal(w.detached.length, 1, "the optimize follows");
+    assert.ok(w.lines.includes("run-queue: retro for alpha runs ($3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.ok(!w.story("alpha").spent!.some((e) => e.skipped !== undefined));
+  });
+
+  it("runs the retro of a small story that had a stop recorded and resumed", async () => {
+    const w = world(["alpha"]);
+    w.usage = [97.5];
+    smallRun(w);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.ok(w.story("alpha").stop, "the plan budget check stopped it");
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(w.agents.filter((a) => a.role === "retro").length, 1);
+    assert.ok(w.lines.includes("run-queue: retro for alpha runs (a stop was recorded)"), w.lines.join("\n"));
   });
 
   it("retries a main-checkout git write while another process holds index.lock", async () => {

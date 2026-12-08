@@ -54,6 +54,29 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(existsSync(mergeLockPath(w.root)), false);
   });
 
+  it("merges a story stopped after its retro was skipped and resumed, with no second retro and no optimize", async () => {
+    const w = world(["alpha"]);
+    // The skip was recorded, then a stop (counted in `stops`, which the resume keeps) came before the merge; the gate
+    // would now run the retro, but the recorded skip stands.
+    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
+    writeStoryState(w.root, "alpha", {
+      stops: 1,
+      spent: [
+        { step: "planning", points: 1, usd: 1.5 },
+        { step: "phase P1", points: 2, usd: 0.8 },
+        { step: "retro", points: 0, usd: 0, skipped: "small: $2.30, no incident" },
+      ],
+    });
+    mkdirSync(w.deps.worktree("alpha"), { recursive: true });
+    await merge(new QueueRun(w.deps, { resume: true }), "alpha");
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "done");
+    assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
+    assert.deepEqual(w.detached.filter((d) => d.includes("optimize")), []);
+    assert.deepEqual(alpha.spent!.filter((e) => e.step === "retro" || e.step === "optimize"), [{ step: "retro", points: 0, usd: 0, skipped: "small: $2.30, no incident" }]);
+    assert.ok(!w.lines.some((l) => l.includes("retro for alpha")), w.lines.join("\n"));
+  });
+
   it("commits the move to done without the state file's old path when that path was never tracked (a cloud story)", async () => {
     const { w, run } = finishing();
     // Only the story file is tracked in stories/: git ls-files names it alone.

@@ -76,6 +76,8 @@ export type World = {
   gate(id: string, phase: string): () => void;
   /** Appended to each phase report the fake conductor writes, as its `## Open decisions` section. */
   reportBody: string;
+  /** The `Incidents:` field each phase report the fake conductor writes holds (`none` for a quiet run); null for no such line. */
+  incidents: string | null;
   /** The logged processes run: `cwd log command args…`. */
   detached: string[];
   pauses: number[];
@@ -151,6 +153,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return release;
     },
     reportBody: "",
+    incidents: null,
     detached: [],
     pauses: [],
     retroExit: 0,
@@ -233,7 +236,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       else if (outcome === "DONE") writeFileSync(plan(cwd, id), readFileSync(plan(cwd, id), "utf8").replace(new RegExp(`^- \\*\\*${phase},.*\\n`, "m"), ""));
       const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
-      writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n${w.reportBody}`);
+      writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n${w.incidents === null ? "" : `- Incidents: ${w.incidents}\n`}- Inefficient: none\n${w.reportBody}`);
       if (w.signalAfterPhase !== null && w.phases.length >= w.signalAfterPhase) stop = true;
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
@@ -275,6 +278,27 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
  */
 export function putRun(root: MainCheckout, id: string, life: Life): StoryRun {
   return new RunStore(root).update(id, (run) => ({ ...run, life })).run;
+}
+
+/**
+ * Makes the world's runs small and quiet, as the retro gate reads them: each phase report says `Incidents: none`,
+ * and each session records its cost as it ends, the planner $1.50 and each phase's conductor $0.80, so a story of
+ * two phases costs $3.10 before its retro.
+ */
+export function smallRun(w: World): void {
+  w.incidents = "none";
+  const record = (id: string, session: string, usd: number) => w.costs.set(id, new Map([...(w.costs.get(id) ?? []), [session, usd]]));
+  const { agent, phase } = w.deps;
+  w.deps.agent = async (launch) => {
+    const run = await agent(launch);
+    if (launch.role === "planner") record(launch.id, `planner ${run.session}`, 1.5);
+    return run;
+  };
+  w.deps.phase = async (cwd, id, name, rest) => {
+    const run = await phase(cwd, id, name, rest);
+    record(id, `phase ${name}${rest ? " rest" : ""} ${run.session ?? ""}`, 0.8);
+    return run;
+  };
 }
 
 /** Adds lone story `id` to the world's backlog, with a Design authority line. */
