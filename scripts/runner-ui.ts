@@ -6,11 +6,12 @@
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
-// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,cloud,cancel}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,cloud,cancel}`, each answering
 // `{ ok, message }` (200, or 409 for a refusal); `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or
 // an epic's priority in its file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
-// file alone; `cloud` (`{ id, again? }`) runs
+// file alone; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
+// when it names that story; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
@@ -34,7 +35,19 @@ import { loadBacklog, priorityProblem, readStory, readStoryState, setEpicPriorit
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
-import { DEFAULT_PARALLEL, limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type Parallel, type StopWhen } from "./lib/run-queue-settings.ts";
+import {
+  DEFAULT_PARALLEL,
+  limitsLine,
+  markStopAfter,
+  readSettings,
+  setRunKeys,
+  setStandingKeys,
+  settingsPath,
+  STOP_WHENS,
+  storyStanding,
+  type Parallel,
+  type StopWhen,
+} from "./lib/run-queue-settings.ts";
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
@@ -50,7 +63,7 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "skip-retro", "cloud", "cancel"];
+const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "skip-retro", "stop-after", "cloud", "cancel"];
 /** An answer slower than this is logged. */
 const SLOW_MS = 3000;
 /** A request after this long without one is logged, with the gap: the page polls every 2 to 3 seconds. */
@@ -147,6 +160,8 @@ function control(root: string, action: string, body: Record<string, unknown>, de
       return priority(root, body);
     case "skip-retro":
       return skipRetro(root, body, deps.commitStory);
+    case "stop-after":
+      return stopAfter(root, body);
     case "start":
       return replied(deps.launch(root, { resume: false }));
     case "resume":
@@ -158,7 +173,7 @@ function control(root: string, action: string, body: Record<string, unknown>, de
 
 /**
  * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, and
- * the standing key `parallel`. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * the standing key `parallel`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
  * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first,
  * since the parser refuses a new file with no limit; a refused `parallel` leaves the file as they left it.
  */
@@ -166,10 +181,12 @@ function settings(root: string, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
   const parallel = "parallel" in body;
   let limits = "";
-  if (!parallel || "ceiling" in body || "stories" in body || "skipRetro" in body) {
+  if (!parallel || "ceiling" in body || "stories" in body || "skipRetro" in body || "stopAt" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
     const skipRetro = "skipRetro" in body ? (body.skipRetro as boolean) : undefined;
-    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), stories: runKey(body, "stories"), skipRetro });
+    // As is a stopAt that is not a string or null.
+    const stopAt = "stopAt" in body ? (body.stopAt as string | null) : undefined;
+    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), stories: runKey(body, "stories"), skipRetro, stopAt });
     if (typeof set === "string") return replied({ ok: false, message: set });
     limits = limitsLine(set);
   }
@@ -234,6 +251,29 @@ function skipRetro(root: string, body: Record<string, unknown>, commitStory: Com
   } catch (e) {
     return replied({ ok: false, message: (e as Error).message });
   }
+}
+
+/**
+ * Sets (`on` true) or clears the settings file's `stopAfter` for story `name` (`{ name, on }`), as
+ * `docs/meta/procedures/queues.md#the-runner-ui` says: a set writes `name`, moving the mark off any other story; a clear
+ * writes `null` only while the mark names `name`, so a press on a story another press already unmarked changes nothing.
+ * Refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it.
+ */
+function stopAfter(root: string, body: Record<string, unknown>): Answer {
+  const { name, on } = body;
+  if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
+  if (typeof on !== "boolean") return refused(400, "on must be true or false");
+  if (storyStanding(loadBacklog(root), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
+  const file = relative(root, settingsPath(root));
+  if (on) {
+    const set = markStopAfter(root, name, true);
+    return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: set stop after ${name} in ${file}: ${limitsLine(set)}` });
+  }
+  const existing = readSettings(settingsPath(root));
+  if (typeof existing === "string") return replied({ ok: false, message: `run-queue: ${file} is not usable: ${existing}` });
+  if (existing?.stopAfter !== name) return replied({ ok: true, message: `runner-ui: stop after is not set on ${name} in ${file}; nothing to clear` });
+  const set = setRunKeys(root, { stopAfter: null });
+  return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: cleared stop after ${name} in ${file}: ${limitsLine(set)}` });
 }
 
 /**

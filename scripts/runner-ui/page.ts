@@ -25,8 +25,9 @@ import {
   when,
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
-import { noRetroMark, reloadMark, type StoryMark } from "./story-marks.ts";
+import { noRetroMark, reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
 import { epicSummary, phaseParts, spend, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
+import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { EndStep, Stage } from "../lib/story-stage.ts";
 
 // ---- The API's shapes ----
@@ -66,6 +67,8 @@ type RunnerStatus = {
   load: { at: string; line: string; overloaded: string[] } | null;
   /** The stale-code note while the runner runs: a merge changed its code with no reload; null otherwise. */
   staleCode: { by: string; files: string[]; line: string } | null;
+  /** The `stopAfter` story the runner saw under way, which holds new stories until the slots empty; null otherwise. */
+  stopAfterFired: string | null;
 };
 
 type BacklogStoryView = {
@@ -300,8 +303,8 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The status panel: the runner's own rows (with a `code` row in amber after the load while the runner's code is stale),
- * the cards (local slots, then each story in the cloud), then what this run merged. Each stop shows on its story's
- * card. The settings show in the controls, not here; only a settings file the parser refuses shows.
+ * a `stop` row for each of the settings file's `stopAt` and `stopAfter` (`stopNotes`), the cards (local slots, then
+ * each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings show in the controls, not here; only a settings file the parser refuses shows.
  */
 function renderStatus(status: RunnerStatus): void {
   const rows: [string, Child | Child[]][] = [
@@ -311,12 +314,25 @@ function renderStatus(status: RunnerStatus): void {
     ["load", loadEntry(status.load)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
+  for (const note of statusStopNotes(status)) rows.push(["stop", el("span", "warn", note)]);
   if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
   const head = fields(rows);
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
   statusBox.replaceChildren(head, cards, fields([["merged", merged]]));
+}
+
+/** The status words for the settings file's `stopAt` and `stopAfter`, the time in local time (`today 18:00`). */
+function statusStopNotes(status: RunnerStatus): string[] {
+  const settings = status.settings;
+  const keys: StopKeys = {
+    stopAt: typeof settings?.stopAt === "string" ? settings.stopAt : null,
+    stopAfter: typeof settings?.stopAfter === "string" ? settings.stopAfter : null,
+  };
+  const now = new Date();
+  const underWay = status.stories.map((slot) => slot.id);
+  return stopNotes(keys, { running: status.running, underWay, fired: status.stopAfterFired ?? null, now, stamp: (iso) => stopAtLabel(iso, now) });
 }
 
 /** The machine load row: the last sample's time and line, marked when a signal tripped; muted with no sample. */
@@ -390,13 +406,14 @@ function slotCards(status: RunnerStatus): HTMLElement {
 
 /**
  * A card for a story under way: `label`, its id, its stage badge (`storyCardView`; an `idle` one has no slot, and
- * `running` says whether a runner runs) and its `reload` and `no retro` marks, then its epic, phase, stop and hold.
+ * `running` says whether a runner runs) and its `reload` and `no retro` marks, then its epic, phase, stop and hold. Its
+ * id carries the **Stop after** button.
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
   const card = el("div", `slot${toneClass(stage.tone)}`);
   card.append(
-    el("div", "slot-head", label, storyIdCell(slot.id), stageBadge(stage), ...storyMarks(slot)),
+    el("div", "slot-head", label, storyIdCell(slot.id, stopAfterButton(slot.id, slot.status)), stageBadge(stage), ...storyMarks(slot)),
     fields(rows.map(([name, parts]): [string, Child[]] => [name, parts.map(cardText)])),
   );
   return card;
@@ -412,11 +429,14 @@ async function pollStatus(): Promise<void> {
   const status = await getJson<RunnerStatus>("/api/status");
   if (!status) return;
   const runningBefore = runningKey(lastStatus);
+  const markBefore = lastStatus?.settings?.stopAfter ?? null;
   lastStatus = status;
   renderStatus(status);
   renderControls(status);
   // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.
-  if (runningKey(status) !== runningBefore && lastBacklog) renderBacklog(lastBacklog);
+  // So does its Stop after buttons' pressed state, from the settings.
+  const markMoved = (status.settings?.stopAfter ?? null) !== markBefore;
+  if ((runningKey(status) !== runningBefore || markMoved) && lastBacklog) renderBacklog(lastBacklog);
 }
 
 // ---- Backlog ----
@@ -581,6 +601,32 @@ function skipRetroToggle(story: BacklogStoryView, where: "row" | "viewer"): HTML
   return label;
 }
 
+/**
+ * Story `id`'s **Stop after** button, for a story not `done` (none for a done one): pressed while the settings file's
+ * `stopAfter` names it. A press posts `stop-after`, which marks the story (moving the mark off any other) or, on the
+ * pressed button, clears it; the status poll that follows draws the cards and the backlog again, so every button shows
+ * the mark where it now is.
+ */
+function stopAfterButton(id: string, status: string | null): HTMLButtonElement | null {
+  if (status === "done") return null;
+  const pressed = stopAfterPressed(id, lastStatus?.settings ?? null);
+  const button = el("button", "small stop-after", "Stop after");
+  button.type = "button";
+  press(button, pressed);
+  button.title = pressed
+    ? `The runner stops after ${id}; press to clear the mark`
+    : `Stop after ${id}: once it is under way no new story starts, and the runner exits when the slots are empty`;
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    // The status poll draws the backlog again when the mark moved.
+    void post("stop-after", stopAfterBody(id, pressed)).then(() => {
+      button.disabled = false;
+      void pollStatus();
+    });
+  });
+  return button;
+}
+
 function renderBacklog(view: BacklogView): void {
   if (editingPriority()) return;
   const parts: Node[] = [];
@@ -650,7 +696,7 @@ function renderBacklog(view: BacklogView): void {
       const row = el(
         "tr",
         [story.id === shownStory && "shown", live && "live"].filter(Boolean).join(" ") || undefined,
-        el("td", undefined, storyIdCell(story.id, cloudButton(story), skipRetroToggle(story, "row"))),
+        el("td", undefined, storyIdCell(story.id, cloudButton(story), skipRetroToggle(story, "row"), stopAfterButton(story.id, story.status))),
         epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
         status,
         el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
@@ -800,7 +846,8 @@ function renderStory(story: StoryView): void {
 }
 
 /**
- * The shown story's actions: its `reload` and `no retro` marks, its cloud button and its `no retro` toggle; drawn again
+ * The shown story's actions: its `reload` and `no retro` marks, its cloud button, its `no retro` toggle and its
+ * **Stop after** button; drawn again
  * with each backlog render, since the backlog holds its state. None for a story not open in the backlog.
  */
 let storyActions: HTMLDivElement | null = null;
@@ -809,7 +856,8 @@ function renderStoryActions(): void {
   if (!storyActions || !storyBox.contains(storyActions)) return;
   const story = shownStory === null ? null : backlogStory(shownStory);
   const button = story ? cloudButton(story) : null;
-  const actions: Node[] = story ? [...storyMarks(story), ...(button ? [button] : []), skipRetroToggle(story, "viewer")] : [];
+  const stopAfter = story ? stopAfterButton(story.id, story.status) : null;
+  const actions: Node[] = story ? [...storyMarks(story), ...(button ? [button] : []), skipRetroToggle(story, "viewer"), ...(stopAfter ? [stopAfter] : [])] : [];
   storyActions.replaceChildren(...actions);
   storyActions.hidden = actions.length === 0;
 }
@@ -925,6 +973,8 @@ const ceilingInput = byId<HTMLInputElement>("ceiling");
 const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
+const stopAtInput = byId<HTMLInputElement>("stop-at");
+const stopAtShown = byId<HTMLSpanElement>("stop-at-label");
 const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
 const reloadButton = byId<HTMLButtonElement>("reload");
@@ -934,6 +984,7 @@ const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement
   stories: storiesInput,
   parallel: parallelSelect,
   skipRetro: skipRetroInput,
+  stopAt: stopAtInput,
 };
 // The fields typed into and not yet applied (until the input is left), and the fields applied with no answer yet: the
 // poll leaves both as the user left them, and refreshes every other input.
@@ -949,6 +1000,9 @@ function renderControls(status: RunnerStatus): void {
   resumeButton.hidden = status.running || !status.canResume;
   for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings, status.stories.length));
   press(reloadButton, status.running && status.settings?.reload === true);
+  // Beside the time picker, the day and time its `stopAt` resolved to; empty while unset.
+  const stopAt = status.settings?.stopAt;
+  stopAtShown.textContent = typeof stopAt === "string" ? stopAtLabel(stopAt, new Date()) : "";
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
     if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = state.checked;
@@ -977,7 +1031,7 @@ function applySettings(field: SettingsField): void {
 for (const field of SETTINGS_FIELDS) {
   const input = settingsInputs[field];
   input.addEventListener("input", () => typing.add(field));
-  // A number applies on Enter or on leaving its input; the select and the checkbox as soon as they change. Leaving an
+  // A number applies on Enter or on leaving its input; the select, the checkbox and the time picker as soon as they change. Leaving an
   // input typed back to its value (no change) ends the edit too, so the poll refreshes it again.
   input.addEventListener("change", () => applySettings(field));
   input.addEventListener("blur", () => typing.delete(field));

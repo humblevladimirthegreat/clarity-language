@@ -25,7 +25,7 @@ import {
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, statusCell, statusCellText, storyCardView } from "./runner-ui/stage-view.ts";
-import { noRetroMark, reloadMark } from "./runner-ui/story-marks.ts";
+import { noRetroMark, reloadMark, stopAfterBody, stopAfterPressed } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -260,6 +260,58 @@ describe("runner-ui server", () => {
       assert.equal(parallelRefusal(n), `parallel must be 1, 2, 3, 4 or 5, not ${n}`);
       assert.equal(readFileSync(settingsPath(root), "utf8"), before);
     }
+  });
+
+  it("writes stopAt through the settings parser, clears it sent as null, and refuses a bad one", async () => {
+    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+    const read = () => {
+      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      assert.ok(typeof written !== "string");
+      return written;
+    };
+    const asked = read();
+    const at = "2026-12-08T18:00:00.000Z";
+    const set = await send("POST", "/api/control/settings", JSON.stringify({ stopAt: at }));
+    assert.equal(set.status, 200);
+    assert.deepEqual(read(), { ...asked, stopAt: at }, "stopAt alone keeps the other keys");
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ stopAt: "18:00" }));
+    assert.equal(bad.status, 409);
+    assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z" });
+    assert.equal(read().stopAt, at, "a refused stopAt leaves the file as it was");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ stopAt: null }))).status, 200);
+    assert.deepEqual(read(), asked, "null clears stopAt");
+  });
+
+  it("marks a story to stop after, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    const story = (id: string, status: Story["status"]): Story => ({ id, status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
+    for (const s of [story("one", "todo"), story("two", "running"), story("old", "done")]) writeFileSync(join(root, STORIES_DIR, `${s.id}.md`), storyText(s));
+    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
+    const mark = (body: unknown): Promise<Got> => send("POST", "/api/control/stop-after", JSON.stringify(body));
+    const read = () => {
+      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      assert.ok(typeof written !== "string");
+      return written;
+    };
+    const asked = read();
+    assert.equal((await mark({ name: "one", on: true })).status, 200);
+    assert.deepEqual(read(), { ...asked, stopAfter: "one" }, "the mark leaves the other keys");
+    assert.equal((await mark({ name: "two", on: true })).status, 200);
+    assert.equal(read().stopAfter, "two", "marking another story moves the mark");
+    const stray = await mark({ name: "one", on: false });
+    assert.equal(stray.status, 200);
+    assert.equal(read().stopAfter, "two", "a clear for a story not marked changes nothing");
+    assert.equal((await mark({ name: "two", on: false })).status, 200);
+    assert.deepEqual(read(), asked, "a clear on the marked story clears it");
+    for (const name of ["old", "missing"]) {
+      const got = await mark({ name, on: true });
+      assert.equal(got.status, 409, name);
+      assert.deepEqual(JSON.parse(got.text), { ok: false, message: `run-queue: no open story ${name}` });
+    }
+    assert.equal(read().stopAfter, null);
+    assert.equal((await mark({ name: "../x", on: true })).status, 400);
+    assert.equal((await mark({ name: "one", on: "yes" })).status, 400);
+    assert.equal(read().stopAfter, null);
   });
 
   it("refuses a stop or a reload when the runner is not running", async () => {
@@ -617,6 +669,10 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
+    const now = new Date(2026, 11, 8, 12, 0);
+    assert.deepEqual(settingsBody("stopAt", typed("18:00"), now), { stopAt: new Date(2026, 11, 8, 18, 0).toISOString() }, "a time still ahead is today's");
+    assert.deepEqual(settingsBody("stopAt", typed("07:30"), now), { stopAt: new Date(2026, 11, 9, 7, 30).toISOString() }, "a time already passed is tomorrow's");
+    assert.deepEqual(settingsBody("stopAt", typed(""), now), { stopAt: null }, "a cleared picker clears stopAt");
   });
 
   it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
@@ -628,9 +684,29 @@ describe("runner-ui page", () => {
     assert.deepEqual(all.get("parallel"), { value: "2", checked: false });
     assert.deepEqual(all.get("skipRetro"), { value: "", checked: true });
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro", "stopAt"], "the input being edited is left alone, the others refresh");
     const none = refreshedInputs(null, new Set());
     assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
+    assert.deepEqual(none.get("stopAt"), typed(""));
+  });
+
+  it("shows a stopAt in the time picker as its local time while it has not passed, and empty once it has or while unset", () => {
+    const now = new Date(2026, 11, 8, 12, 0);
+    const ahead = { ceiling: 80, stopAt: new Date(2026, 11, 9, 7, 30).toISOString() };
+    assert.deepEqual(refreshedInputs(ahead, new Set(), now).get("stopAt"), typed("07:30"));
+    const gone = { ceiling: 80, stopAt: new Date(2026, 11, 8, 11, 0).toISOString() };
+    assert.deepEqual(refreshedInputs(gone, new Set(), now).get("stopAt"), typed(""));
+    assert.deepEqual(refreshedInputs({ ceiling: 80, stopAt: null }, new Set(), now).get("stopAt"), typed(""));
+    assert.ok(!refreshedInputs(ahead, new Set(["stopAt"] as const), now).has("stopAt"), "a picker being edited is left alone");
+  });
+
+  it("shows Stop after pressed on the marked story only, and a press of it clears the mark", () => {
+    assert.equal(stopAfterPressed("one", { stopAfter: "one" }), true);
+    assert.equal(stopAfterPressed("two", { stopAfter: "one" }), false);
+    assert.equal(stopAfterPressed("one", { stopAfter: null }), false);
+    assert.equal(stopAfterPressed("one", null), false);
+    assert.deepEqual(stopAfterBody("one", false), { name: "one", on: true });
+    assert.deepEqual(stopAfterBody("one", true), { name: "one", on: false });
   });
 
   it("shows Stop now pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {
