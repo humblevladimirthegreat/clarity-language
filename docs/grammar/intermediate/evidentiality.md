@@ -540,7 +540,7 @@ You assert the grounds, the way you assert a cause. If you are not sure of them,
 
 A channel is not part of what you claim, only what backs it. That's why it is never under your feeling, your surprise, a sake or a cause: with an [attitude](feelings.md#speaker-attitude), a word of surprise, a [sake](for-a-sake.md#whose-stake) on the clause (a sake word, or a feeling word for someone's sake), or a cause or condition anywhere in the sentence, the channel still says how you know the whole claim. [MAY](/knowing#may) is different. It is part of the claim, so it keeps [text order](/clause#which-covers-which), where the earlier word covers the later.
 
-So a channel and a sake word on the clause mean the same in either order:
+Here the channel comes before a sake word on the clause and then after it, and both sentences mean the same:
 
 > `zalazun vezuyol thebam thawetham.`
 >

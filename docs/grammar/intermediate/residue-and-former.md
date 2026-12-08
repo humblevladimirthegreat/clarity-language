@@ -118,7 +118,7 @@ Without it, [always](/restrictors) `hual` describes the pattern as it stands now
 
 **Compare with:** PATTERN `thubom` says how you know (from repeated cases). It does not say the pattern is over, and `helam` does not say how you know.
 
-FORMER may also come before `hual`. The earlier word covers the later one, so FORMER covers the restrictor, and the sentence means the same as with FORMER after the verb. FORMER is not one of the occasions `hual` lists: those are occasion words, such as a time of day.
+FORMER may also come before `hual`, and the sentence means the same as with FORMER after the verb. FORMER is not one of the occasions `hual` lists: those are occasion words, such as a time of day.
 
 > `zazozon helam hual vozuyel.`
 >
@@ -139,7 +139,7 @@ FORMER also works as a [comparison bar](bars.md#bars), the value the comparison 
 | `haram` | outcome still in effect | *still counts* / residue | `aral` *money* | 💰: unpaid balance still on the books |
 | `helam` | usual pattern not claimed for now | *former climate* | `elal` *empty-nest* | 🪹: the nesting season is over |
 
-Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER before a restrictor such as `hual` follows that rule (`zazozon helam hual vozuyel`). FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
+Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER before a restrictor such as `hual` follows that rule, so it covers the restrictor (`zazozon helam hual vozuyel`). FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
 
 Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it. In *Alazun has left and is still gone*, RESIDUE is about the whole clause, so it's `haram` and never a `/w/` word before the verb. Both words always end in `-m`. Neither follows the hook `uom` *contrary to* ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against.
 

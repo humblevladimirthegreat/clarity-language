@@ -82,7 +82,7 @@ Two words that both reach the whole clause need an order, because one of them is
 
 | Order | Its rule | Words |
 |-------|----------|-------|
-| **text** | The earlier word covers the later one | Most words that reach the clause: the act word, stance words, channels, attitudes, an *every* phrase, a noun you mention for the first time (a channel and a remark commute instead, as Layer below shows) |
+| **text** | The earlier word covers the later one | Most words that reach the clause: the act word, stance words, channels, attitudes, an *every* phrase, a noun you mention for the first time (a channel with your attitude, your surprise, or a sake on the clause is the exception: either order of the two says the same, as Layer below shows) |
 | **covers** | Covers its whole clause, wherever it sits | The seam word of a holder |
 | **free** | Its place changes nothing claimed | A call |
 | **none** | Takes no part in the order | An ordinary adverb of how, when, or where; a name; an *operand* word |
@@ -131,7 +131,7 @@ A few pairs keep one order wherever they sit, under one rule: when only one orde
 
 - A channel covers a *because* or *if* hinge, since it backs the whole claim, the cause included: `theyom thahum blarl` *inferred, and it was caused* ([evidence clause](evidentiality.md#evidence-clause)).
 - A restrictor covers an *if* hinge, since the condition holds on each occasion. `zazozon hual vowurol thohem blerulal.` *Azozon always walks if it rains* says that each time it rains, Azozon walks.
-- FORMER after the verb covers a `hual` before it: `zazozon hual vozuyel helam.` *Azozon always used to sing* (no claim about now, [a pattern that used to hold](residue-and-former.md#former-climate)). With `helam` before `hual`, the general rule applies instead: the earlier covers the later.
+- FORMER after the verb covers a `hual` before it: `zazozon hual vozuyel helam.` *Azozon always used to sing* (no claim about now, [a pattern that used to hold](residue-and-former.md#former-climate)). With `helam` before `hual`, *text* order applies instead: the earlier covers the later.
 
 ### Layer: how a word stands to the claim {#layer}
 <!-- Agent summary: layer = how a word stands to the claim; four values. **act**: makes the turn's act and covers the body words that are not remarks: the act word, a greeting. **remark**: your comment on the claim, yours and outside what is asked, though the act word comes first: an attitude, MIRATIVE, a sake word on the clause, `uom` with its stance (`yel zazozon vowurol thobatham.` asks only about the walking). **ground**: backs or frames the whole claim: a channel, a holder and its seam word, NOTIONAL; it starts a frame your later statements carry; it is not under an attitude, MIRATIVE or a sake word on the clause wherever it sits (they commute); in a question it is turned to the listener (`yel zazozon thugem vowurol.` = can you see Azozon walking?). **claim**: part of what is claimed and asked: MAY, a hinge, an intention, a restrictor, the event. -->

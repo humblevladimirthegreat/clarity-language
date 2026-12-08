@@ -54,7 +54,7 @@ The fixed pairs keep one order wherever they sit, because when only one order ma
 
 ## Order, continued {#covers-2}
 
-More rows of [earlier covers later](/word-reach#earlier-covers-later): the *remark* words, the seam word, and FORMER after the verb over a `hual` before it.
+More rows of [earlier covers later](/word-reach#earlier-covers-later): the *remark* words, the seam word, and FORMER after the verb, which covers a `hual` before it.
 
 <!-- generated: scope-profiles skip=8 -->
 | Word | Rule | Taught in | Stage |
