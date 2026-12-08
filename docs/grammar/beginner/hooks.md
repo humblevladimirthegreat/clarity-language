@@ -406,7 +406,7 @@ With these, one clause can say where something happens, where it comes from, and
 >
 > "Azozon cooks for a family."
 
-A second memory aid comes from the [join series](joins.md#join-series), the four vowels' meanings in a join (`a` add, `o` rank, `e` pick one, `u` undo). With `a` the landmark includes the act, so `al` is *in*; with `u` the act is taken out of the landmark, so `ul` is *from*. With `e` the act picks one point, so `el` is *at*; with `o` the landmark is ranked first, what the act is meant for, so `ol` is *for*. The English preposition stays the cue to learn; the series is an aid for remembering it.
+A second memory aid comes from the [join series](joins.md#join-series), the four vowels' meanings in a join (`a` add, `o` rank, `e` pick one, `u` undo). With `a` the landmark includes the act, so `al` is *in*, and with `u` the act is taken out of the landmark, so `ul` is *from*. With `e` one point is picked for the act, so `el` is *at*, and with `o` the landmark is ranked first, as what the act is meant for, so `ol` is *for*. The series is there to help your memory, and the English preposition is still the cue to learn.
 
 These hooks take `-l`: the landmark is the exact place, point, source, or goal. To ask *where?*, put `bar`, the blank that asks the listener to fill it in, after the hook (`el bar` *where?*, `ul bar` *where from?*).
 

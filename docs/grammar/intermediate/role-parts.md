@@ -61,7 +61,9 @@ On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word. The
 >
 > "Alazun sees someone's teacher." (a teacher to one person, left unstated)
 
-Two reach vowels can also stack in a pair. A pair with `u` first inverts the other vowel, as a join's *everything but* does, and any other pair combines its two the way the same pair does on [extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m), so you can learn the six as two groups of three. In a pair that starts with `u`, the `u` is every scene and the second vowel is the one set aside: `gwuazeduyol` is *is a teacher type, except this time*, and `gwuezeduyol blalazun` is *is a teacher type, except with Alazun*. With `uo`, the one set aside is the role:
+Two reach vowels can also stack in a pair. A pair with `u` first inverts the other vowel, as a join's *everything but* does. Any other pair combines its two vowels the way the same pair does on [extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m). That gives you two groups of three pairs to learn.
+
+In a pair that starts with `u`, the `u` is every scene and the second vowel is the one set aside: `gwuazeduyol` is *is a teacher type, except this time*, and `gwuezeduyol blalazun` is *is a teacher type, except with Alazun*. With `uo`, the one set aside is the role:
 
 > `zazozon gwuozeduyol.`
 >

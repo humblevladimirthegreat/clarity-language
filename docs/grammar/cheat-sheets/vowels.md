@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- cheat-sheets/vowels.md
 
 How the four vowels are reused. Sounds are on [Sounds and spelling](/cheat-sheets/sounds-spelling). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
-Each family of four vowels reuses the letter order `a`, `o`, `e`, `u` in one of three series: the **size series** (most to none), the **join series** (add, rank, pick one, undo), and the **order series** (first to fourth). A family's **fit cue** says why its series fits the job. The few families that fit their series loosely are under [misfits](#misfits).
+A family is one place in the grammar where the four vowels give four meanings, such as a join or a root's middle vowel. Each family's four meanings follow the letter order `a`, `o`, `e`, `u` in one of three series: the **size series** (most to none), the **join series** (add, rank, pick one, undo), and the **order series** (first to fourth). A family's **fit cue** says why its series fits the job. The few families that fit their series loosely are under [misfits](#misfits).
 
 ## The three series {#scales}
 
@@ -49,13 +49,13 @@ Each family of four vowels reuses the letter order `a`, `o`, `e`, `u` in one of 
 
 <PageBreak />
 
-**Stacks.** A pair with `u` first inverts the other vowel (`ua` *everything but*, `ue` *anything but*, `uo` rank reversed); any other pair combines its two (`ao` *A, then B*, `ae` *and/or*, `oe` tie). The rule is on [joins](/joins#join-series).
+In a stack of two vowels, a pair with `u` first inverts the other vowel (`ua` *everything but*, `ue` *anything but*, `uo` rank reversed); any other pair combines its two (`ao` *A, then B*, `ae` *and/or*, `oe` tie). The rule is on [joins](/joins#join-series).
 
-**Pitch.** The vowels climb from low `a` to high `u` in the order series, and the pitch adds no meaning ([vowel pitch](/phonology#vowel-pitch)).
+The pitch of the vowels rises from low `a` to high `u`, in the order of the order series, and it adds no meaning ([vowel pitch](/phonology#vowel-pitch)).
 
 ### Misfits {#misfits}
 
-These families fit their series loosely. Each has a bridge, a memory aid beside its English cue, or a one-line reason.
+These families fit their series loosely. Each has either a bridge (a memory aid to use beside its English cue) or a one-line reason.
 
 | Misfit | Bridge or reason | Stage |
 |--------|------------------|-------|
@@ -155,7 +155,7 @@ Polar answers (the answers to a yes / no question) stack two of these vowels. Th
 
 ### Stacked extra nouns {#extra-noun-stacks}
 
-The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-intermediate), and the [six more feeling urges](/feelings#emotion-compose) reuse the same stacks. The stacks follow the stack rule ([extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m)): `u` first inverts the other vowel, and the other pairs combine their two. The English is the primary cue.
+The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-intermediate), and the [six more feeling urges](/feelings#emotion-compose) reuse the same stacks. The stacks follow the stack rule ([extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m)): a pair with `u` first inverts the other vowel, and any other pair combines its two. The rule is a memory aid: learn each stack by its English.
 
 | Vowels | Extra-noun (`-l` / `-m`) | Feeling urge (I) | Stage |
 |--------|------------------------------|--------------|-------|

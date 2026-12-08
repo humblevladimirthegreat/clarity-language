@@ -118,7 +118,7 @@ Ten rows are easier to learn in three groups:
 - Path: `oel` *toward*, `ul` *from*, `ual` *out of*, `uel` *through*.
 - Purpose, means, and opposition: `ol` *for*, `aol` *using*, `uol` *against*.
 
-As a memory aid, all six two-vowel hooks follow the stack rule from [joins](joins.md#join-series): a pair with `u` first inverts the other vowel; any other pair combines its two. So `ual` is not in, *out of*; `uol` is not for, *against*; and `uel` is not stopping at, *through*. And `oel` is for plus at, *toward*; `ael` is in plus at, *on*; and `aol` is in plus for, *using*. The English is still the cue to learn; the rule helps you remember it.
+As a memory aid, all six two-vowel hooks follow the stack rule from [joins](joins.md#join-series): a pair with `u` first inverts the other vowel; any other pair combines its two. The three pairs with an inverted vowel read as *not* something: `ual` is not in, *out of*; `uol` is not for, *against*; and `uel` is not stopping at, *through*. The other three add two meanings together: `oel` is for plus at, *toward*; `ael` is in plus at, *on*; and `aol` is in plus for, *using*. Learn each hook by its English, and use the rule when you need help remembering one.
 
 Here are the three two-vowel path hooks with the same walk and the same house. `oel` names where a path *ends*:
 

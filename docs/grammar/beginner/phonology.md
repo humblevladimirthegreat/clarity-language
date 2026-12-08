@@ -45,13 +45,13 @@ To find `u`, start from `a`: keep the tongue centered, close the jaw, and round 
 
 For practice, say `a` and then `u`, back and forth, and check that your tongue stays centered.
 
-The opposites also carry meaning. Where the four vowels give a word four meanings to choose from, `u` is the one that undoes or means none, at the opposite end from `a`. Later pages show which set of four meanings each family of words uses.
+The opposites matter for meaning too. Where a word gives you the four vowels to choose from, each with its own meaning, `u` is the one that undoes or means none, at the opposite end from `a`. Later pages show which set of four meanings each family of words uses.
 
 #### Vowel pitch {#vowel-pitch}
 
 You can also say each vowel on its own **pitch** (how high or low the note is), always the same one: `a` is low, `o` mid-low, `e` mid-high, and `u` high. The pitch tells a listener the same thing as the vowel's sound, so someone who only half-hears a vowel can still tell which one it was. Pitch is optional and adds no meaning of its own. When a vowel's sound and its pitch disagree, trust the sound.
 
-In the order `a`, `o`, `e`, `u`, the pitch rises, and the opposites `a` and `u` are the furthest apart. This rising order is the **order series**: `a` is first, `o` second, `e` third and `u` fourth, and later pages count in this order. When two vowels stand together, a pair that starts with `u` falls in pitch, and the other pairs the grammar uses rise, so the fall echoes the undo that the `u` already says. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
+In the order `a`, `o`, `e`, `u`, the pitch rises, and the opposites `a` and `u` are the furthest apart. This rising order is the **order series**: `a` is first, `o` second, `e` third and `u` fourth, and later pages count in this order. When two vowels stand together, a pair that starts with `u` falls in pitch, and the other pairs the grammar uses rise, so the fall is a second sign of the undo that the `u` already says. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
 
 Voices differ, so a vowel's pitch isn't a fixed note. It's how far the vowel sits above your **home note**, the note you say `a` on, and any comfortable note works.
 
