@@ -209,7 +209,7 @@ export type SelectOptions = {
   count?: number;
   /** Glosses never to pick (the input's own). */
   exclude?: Iterable<string>;
-  weights?: Map<string, number>;
+  weights?: Map<string, number> | undefined;
 };
 
 /** A feature at least this weight (in about a third of the index or fewer) is rare enough to pick an example for. */
@@ -307,7 +307,7 @@ export type PromptOptions = {
   /** Ask for the sentence only, no note. */
   loose?: boolean;
   /** Examples to show (default 4; 0 for legend only). */
-  examples?: number;
+  examples?: number | undefined;
 };
 
 export type PromptContext = {

@@ -21,7 +21,7 @@ import { withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js
 
 export type InspectError = {
   message: string;
-  expected?: string;
+  expected?: string | undefined;
 };
 
 export type InspectWhy = {
@@ -523,7 +523,7 @@ function joinLabel(joins: LexWord[], shared: Map<string, SharedRole>): string {
   return `join ${series}`;
 }
 
-type ConstructionFrame = { indices: number[]; triggers: number[]; joins: LexWord[]; open?: number; close?: number };
+type ConstructionFrame = { indices: number[]; triggers: number[]; joins: LexWord[]; open?: number | undefined; close?: number | undefined };
 
 /** Join / span / island constructions as a handler set over the AST walk ([ast-walk.ts](./ast-walk.ts)). */
 function constructionVisitor(

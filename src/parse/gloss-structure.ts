@@ -33,7 +33,7 @@ export type GlossNode =
   /** `named`: the word's own `.named` is carried by an enclosing `NAME[…]`. */
   | { t: "leaf"; i: number; named?: boolean }
   /** `tone`: a tone mark on the whole group (an island's `!{`). */
-  | { t: "group"; label?: string; kids: GlossNode[]; tone?: string }
+  | { t: "group"; label?: string | undefined; kids: GlossNode[]; tone?: string }
   /** Top-level sentence punctuation boundary (kept so groups never straddle it). */
   | { t: "raw"; text: string; at: number };
 

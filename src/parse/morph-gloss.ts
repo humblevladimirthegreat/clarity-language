@@ -138,7 +138,8 @@ function markIslandTones(nodes: GlossNode[], islandTones: Map<number, string>): 
   for (const node of nodes) {
     if (node.t !== "group") continue;
     const first = firstLeafIndex(node);
-    if (node.label === "SCOPE" && first !== undefined && islandTones.has(first)) node.tone = islandTones.get(first);
+    const tone = first === undefined ? undefined : islandTones.get(first);
+    if (node.label === "SCOPE" && tone !== undefined) node.tone = tone;
     markIslandTones(node.kids, islandTones);
   }
 }
@@ -275,7 +276,7 @@ function analyzeLine(
   text: string,
   tables: ClassifyTables,
   options: MorphGlossOptions = {},
-): { words: LexWord[]; ctxByIndex: MorphGlossContext[]; parsed?: ParseResult } {
+): { words: LexWord[]; ctxByIndex: MorphGlossContext[]; parsed?: ParseResult | undefined } {
   const morphWords = parseWords(text);
   const words = classifyAll(morphWords, tables);
 

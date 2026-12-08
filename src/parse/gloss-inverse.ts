@@ -45,7 +45,7 @@ export type GlossIndex = {
   /** Sake label → sake root (sakes.md#word-shape), for sake words. */
   sakes?: Map<string, string>;
   /** The hostless ability root (`ABIL`, can-and-cant.md#ability), for ability words. */
-  ability?: string;
+  ability?: string | undefined;
 };
 
 export type GlossCollision = { gloss: string; forms: string[] };

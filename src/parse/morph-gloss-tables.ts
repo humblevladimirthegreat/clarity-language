@@ -320,10 +320,10 @@ export class UnknownWordError extends Error {
 }
 
 export type MorphGlossContext = {
-  antecedent?: LexWord;
+  antecedent?: LexWord | undefined;
   fillAsk?: boolean;
   /** The job the parser gave this hook (hooks.md); absent when the line does not parse. */
-  hookJob?: HookJob;
+  hookJob?: HookJob | undefined;
   restrictorListed?: boolean;
   /** `/v/` join-shaped form used as the head of a following dependent sentence. */
   dependentVerb?: boolean;
