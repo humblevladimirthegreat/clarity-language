@@ -954,7 +954,7 @@ Each family that pairs has a profile in `src/parse/scope-profiles.ts` or, for a 
 | self | two frames of the family have a row | `stance`, `intention`, `binder`, `force`, `call` | `already-still-yet.md#stage-of-change`, `intention.md#plan`, `joins.md#everything-ua`, `more-turn-words.md#stacked-acts`, `speech-moves.md#vocative` |
 
 <a id="trait-agreement"></a>
-**Traits.** A family row and a member row state scope traits too ([traits](grammar-tables.md#rows)), and nothing reads them yet. The test in `src/grammar/traits.test.ts` holds each to the profile property or row field that states the same rule, a member by its effective traits. *Both ways* means a row has the trait value exactly when it has the field. `asks` and `carries` reach no profile today: the test reads them from the row.
+**Traits.** A family row and a member row state scope traits too ([traits](grammar-tables.md#rows)), and nothing reads them yet. The test in `src/grammar/traits.test.ts` holds each to the profile property or row field that states the same rule, a member by its effective traits. *Both ways* means a row has the trait value exactly when it has the field. `asks` and `carries` reach no profile today: the test reads them from the row. `npm run grammar-rows -- --check` refuses a family row with no traits, or with one of reach, order, layer and owner missing.
 
 | Trait value | Agrees with | Way |
 |-------------|-------------|-----|

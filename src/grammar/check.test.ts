@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { badPlaceholders, checkGrammarFiles, checkTableRows, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
+import { GRAMMAR_FILES } from "./index.js";
 import { grammar as holder } from "./knowing/holder.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SlotTemplate, TranslationRow } from "./types.js";
 
@@ -465,6 +466,17 @@ describe("grammar row fields", () => {
     partner: { side: "after", need: "forbidden", adjacent: false, scope: "clause", slot: { kind: "hook", endings: ["n"] } },
   };
   const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: ["zazozon vowurol?"] };
+
+  it("holds every family row to stating its traits", () => {
+    const familyFields = (files: readonly GrammarFile[]) =>
+      checkGrammarFiles(files.map((f) => ({ file: f.file, families: f.families ?? [] })), { tables, readPage }).findings.filter((f) => f.kind === "field");
+    const family = holder.families.find((f) => f.family === "holder")!;
+    const bare = familyFields([{ file: "src/grammar/fixture.ts", families: [omit(family, "traits")] }]);
+    assert.deepEqual(bare.map((f) => [f.row, f.message]), [
+      ["family holder", "a family row states its traits: reach, order, layer and owner; see the glossary (clause.md#which-covers-which) and src/grammar/traits.ts"],
+    ]);
+    assert.deepEqual(familyFields(GRAMMAR_FILES), []);
+  });
   const fieldsOf = (row: ConstructionRow) => check(row).findings.filter((f) => f.kind === "field").map((f) => f.message);
 
   it("passes positions, scopes, a count key and a word kind from the closed lists", () => {
