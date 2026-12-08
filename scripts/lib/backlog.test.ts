@@ -8,6 +8,8 @@ import { mainCheckout } from "./checkouts.ts";
 
 import {
   type Backlog,
+  agentDecisionSections,
+  closeFinishedEpic,
   epicDependencies,
   epicPriority,
   explainNext,
@@ -28,7 +30,7 @@ import {
   writeStory,
   writeStoryState,
 } from "./backlog.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { inCloud, writeCloudRecord } from "./run-story-record.ts";
 
 let root = mainCheckout("");
@@ -241,7 +243,7 @@ describe("backlog: story files", () => {
     assert.equal(landed(r.root, "d.md"), false);
   });
 
-  it("bug Q: tells a finished epic: delete, review, or null while it is open, empty, refining or standing", () => {
+  it("bug Q: tells a finished epic, Decided by agent entries or not, and not one that is open, empty, refining or standing", () => {
     const b = checkout(
       [
         story("a", { status: "done" }),
@@ -259,14 +261,28 @@ describe("backlog: story files", () => {
         epic("n.md", "**Priority:** 1\n"),
       ],
     );
-    assert.equal(finishedEpic(b, "e.md"), null);
-    assert.equal(finishedEpic(b, "e", "b"), "delete");
-    assert.equal(finishedEpic(b, "e.md", "a"), null);
-    assert.equal(finishedEpic(b, "d.md"), "review");
-    assert.equal(finishedEpic(b, "s.md"), null);
-    assert.equal(finishedEpic(b, "r.md"), null);
-    assert.equal(finishedEpic(b, "n.md"), null);
-    assert.equal(finishedEpic(b, "gone.md"), null);
+    assert.equal(finishedEpic(b, "e.md"), false);
+    assert.equal(finishedEpic(b, "e", "b"), true);
+    assert.equal(finishedEpic(b, "e.md", "a"), false);
+    assert.equal(finishedEpic(b, "d.md"), true);
+    assert.equal(finishedEpic(b, "s.md"), false);
+    assert.equal(finishedEpic(b, "r.md"), false);
+    assert.equal(finishedEpic(b, "n.md"), false);
+    assert.equal(finishedEpic(b, "gone.md"), false);
+  });
+
+  it("closes a finished epic: its Decided by agent entries go to the audit log, its file is deleted, and it has landed", () => {
+    const status = "**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02. *Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).";
+    const b = checkout([], [[`${EPICS_READY_DIR}/d.md`, `# d.md\n\n${status}\n**Priority:** 1\n\n## Problem\n`], epic("e.md", "**Priority:** 1\n")]);
+    assert.deepEqual(closeFinishedEpic(b.root, "d.md", "2026-12-03"), { files: [AGENT_DECISIONS_FILE, `${EPICS_READY_DIR}/d.md`], moved: true });
+    assert.deepEqual(closeFinishedEpic(b.root, "e", "2026-12-04"), { files: [`${EPICS_READY_DIR}/e.md`], moved: false });
+    assert.equal(landed(b.root, "d.md"), true);
+    assert.equal(landed(b.root, "e.md"), true);
+    const log = readFileSync(join(b.root, AGENT_DECISIONS_FILE), "utf8");
+    assert.ok(log.startsWith("# Agent decisions to review\n"), log);
+    assert.ok(log.endsWith("## epic `d.md`, 2026-12-03\n\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n"), log);
+    assert.deepEqual(agentDecisionSections(b.root), ["epic `d.md`, 2026-12-03"]);
+    assert.deepEqual(closeFinishedEpic(b.root, "gone.md", "2026-12-03"), { files: [], moved: false });
   });
 
   it("reads a missing stories folder as an empty backlog", () => {

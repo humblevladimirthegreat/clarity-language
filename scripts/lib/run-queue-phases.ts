@@ -3,14 +3,14 @@
  * merge, the rebases onto `main`, the audit, the retro and the optimize step. `scripts/run-queue.ts` calls them,
  * with its `QueueRun` passed as `tr`.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { decidedByAgent, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
+import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { EPIC_DIRS, epicFile, planFile, runStateDir } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPIC_DIRS, epicFile, planFile, runStateDir } from "./plan-paths.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { z } from "zod";
 
@@ -250,8 +250,8 @@ export async function skipGonePhase(tr: QueueRun, id: string, phases: RunPhase[]
  * (docs/meta/procedures/conducting.md#consolidate): `git rm` of the plan and its run-state folder, if it has one, in one
  * commit. A *landed* clause goes on the epic's Status line in the same commit, and the plan's *Decided by agent*
  * entries, all unreviewed, move there beside it. With no epic to take the clause (a lone story, an epic file the
- * worktree lacks, or an epic with no Status line) the plan is removed with no clause, and the log says so; when the
- * plan holds entries it stops instead and removes nothing, for the user to move or review them.
+ * worktree lacks, or an epic with no Status line) the plan is removed with no clause, and the log says so; the plan's
+ * entries, if any, then move to the audit log (`logAgentDecisions`) in the same commit.
  */
 export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -264,14 +264,17 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string):
   const target = epic === null ? null : epicFile(cwd, epic);
   const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries ?? undefined);
   const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
-  if ((target === null || text === null) && entries !== null) {
-    return tr.stop(id, `phase ${phase} was the last, but the plan \`${plan}\` was left in the tree, and its Status line holds Decided by agent entries no epic can take (${where}): "${entries}". Move or review them, remove the plan from the run worktree, then resume`);
-  }
   const moved = target === null || text === null ? null : { target, text };
   const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
   if (!rm.ok) await tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`);
   if (moved) writeFileSync(moved.target, moved.text);
-  const paths = moved ? [...removed, relative(cwd, moved.target)] : removed;
+  const logged = !moved && entries !== null ? logAgentDecisions(cwd, `plan \`${plan}\` (${where})`, tr.deps.now().toISOString().slice(0, 10), `*Decided by agent* (\`${plan}\`): ${entries}`) : null;
+  if (logged !== null) {
+    const add = tr.deps.git(cwd, "add", "--", logged);
+    if (!add.ok) await tr.stop(id, `git add of ${logged} refused: ${add.out.trim()}`);
+    tr.deps.log(`run-queue: ${id} the plan's Decided by agent entries moved to ${logged}`);
+  }
+  const paths = [...removed, ...(moved ? [relative(cwd, moved.target)] : []), ...(logged !== null ? [logged] : [])];
   const commit = tr.deps.git(cwd, "commit", "-m", `${id}.md: removed by the runner; phase ${phase}, the plan's last, left it in the tree`, "--", ...paths);
   if (!commit.ok) await tr.stop(id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`);
   tr.deps.log(`run-queue: ${id} phase ${phase} was the last, but the plan was left in the tree; the runner removed it`);
@@ -418,27 +421,23 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
 
 /**
  * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
- * epics*): on `delete`, the epic's file is deleted and its path returned, for the done commit to carry the deletion; on
- * `review`, a line saying it waits for the user, and nothing deleted. An epic a stopped merge already deleted, which
- * git (`git`) still tracks, is passed for the done commit too (`carriedEpicDeletion`), before any verdict.
+ * epics*): its *Decided by agent* entries, if any, move to the audit log and its file is deleted
+ * (`closeFinishedEpic`), and the changed paths are returned for the done commit to carry. An epic a stopped merge
+ * already deleted, which git (`git`) still tracks, is passed for the done commit too (`carriedEpicDeletion`).
  */
 function closeEpic(root: string, story: Story, git: GitRun): { files: string[]; line: string | null } {
   if (story.epic === null) return { files: [], line: null };
   const carried = carriedEpicDeletion(root, story.epic, git);
-  if (carried !== null) return { files: [carried], line: `${basename(carried)} has no file but is tracked: its deletion, carried over from a stopped merge, goes in ${story.id}'s done commit` };
-  const verdict = finishedEpic(loadBacklog(root), story.epic, story.id);
-  const file = epicFile(root, story.epic);
-  if (verdict === null || file === null) return { files: [], line: null };
-  const name = basename(file);
-  switch (verdict) {
-    case "review":
-      return { files: [], line: `${name} is finished, but its Status line holds Decided by agent entries: it stays for the user's review` };
-    case "delete":
-      rmSync(file);
-      return { files: [relative(root, file)], line: `${name} is finished: its file is deleted in ${story.id}'s done commit` };
-    default:
-      return assertNever(verdict, "epic verdict");
+  if (carried !== null) {
+    const files = existsSync(join(root, AGENT_DECISIONS_FILE)) ? [carried, AGENT_DECISIONS_FILE] : [carried];
+    return { files, line: `${basename(carried)} has no file but is tracked: its deletion, carried over from a stopped merge, goes in ${story.id}'s done commit` };
   }
+  const backlog = loadBacklog(root);
+  const file = epicFile(root, story.epic);
+  if (!finishedEpic(backlog, story.epic, story.id) || file === null) return { files: [], line: null };
+  const { files, moved } = closeFinishedEpic(root, story.epic, backlog.today);
+  const entries = moved ? `, its Decided by agent entries moved to ${AGENT_DECISIONS_FILE}` : "";
+  return { files, line: `${basename(file)} is finished: its file is deleted${entries} in ${story.id}'s done commit` };
 }
 
 /**

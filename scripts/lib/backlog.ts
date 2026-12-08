@@ -9,11 +9,11 @@
  * folder reads as holding no story.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { z } from "zod";
 
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
@@ -449,22 +449,57 @@ export function landed(root: string, epic: string): boolean {
   return epicFile(root, epic) === null && !existsSync(join(root, REJECTED_DIR, md(epic)));
 }
 
-/** What a finished epic's file wants: deleting, or the user's review of the *Decided by agent* entries it still holds. */
-export type EpicFinish = "delete" | "review";
-
 /**
- * Whether epic `epic` is finished (`docs/meta/procedures/backlog.md`, *Finished epics*): null while a story naming it is
- * not done, apart from story `doneNow` (the one being merged), while no story names it, while its file is not in
- * `ready/`, and for a standing epic; `review` when its **Status:** paragraph holds *Decided by agent* entries; `delete`
- * otherwise.
+ * Whether epic `epic` is finished (`docs/meta/procedures/backlog.md`, *Finished epics*): false while a story naming it
+ * is not done, apart from story `doneNow` (the one being merged), while no story names it, while its file is not in
+ * `ready/`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
-export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): EpicFinish | null {
+export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): boolean {
   const name = md(epic);
   const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name);
-  if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return null;
+  if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return false;
   const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
-  if (info.folder !== "ready" || info.standing) return null;
-  return /Decided by agent/i.test(statusParagraph(epicText(backlog.root, name) ?? "")) ? "review" : "delete";
+  return info.folder === "ready" && !info.standing;
+}
+
+const AGENT_DECISIONS_HEADER = [
+  "# Agent decisions to review",
+  "",
+  "Each finished epic's *Decided by agent* entries, and each lone story's plan's, moved here when the epic was deleted or the plan removed, so a review never holds up a **Depends on:** line ([agent decisions](../meta/procedures/backlog.md#agent-decisions)). Review a section, then delete it; revert a decision by its commit.",
+  "",
+].join("\n");
+
+/**
+ * Appends `entries` (*Decided by agent* text) to the audit log (`AGENT_DECISIONS_FILE`) under a heading naming `from`
+ * and `date`, creating the log when it is missing; returns the log's path from `root`.
+ */
+export function logAgentDecisions(root: string, from: string, date: string, entries: string): string {
+  const path = join(root, AGENT_DECISIONS_FILE);
+  mkdirSync(dirname(path), { recursive: true });
+  const text = existsSync(path) ? readFileSync(path, "utf8") : AGENT_DECISIONS_HEADER;
+  writeFileSync(path, `${text.trimEnd()}\n\n## ${from}, ${date}\n\n${entries.trim()}\n`);
+  return AGENT_DECISIONS_FILE;
+}
+
+/** The headings of the audit log's sections, each one source still to review; empty when there is no log. */
+export function agentDecisionSections(root: string): string[] {
+  const path = join(root, AGENT_DECISIONS_FILE);
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).trim());
+}
+
+/**
+ * Closes epic `epic` (`backlog.md#finished-epics`): moves the *Decided by agent* part of its **Status:** paragraph,
+ * if it has one, to the audit log (`logAgentDecisions`), then deletes its file. Returns the changed paths from `root`
+ * and whether entries moved; nothing when the epic has no file.
+ */
+export function closeFinishedEpic(root: string, epic: string, date: string): { files: string[]; moved: boolean } {
+  const file = epicFile(root, epic);
+  if (file === null) return { files: [], moved: false };
+  const entries = decidedByAgentText(readFileSync(file, "utf8"));
+  const files = entries === null ? [] : [logAgentDecisions(root, `epic \`${basename(file)}\``, date, entries)];
+  rmSync(file);
+  return { files: [...files, relative(root, file).replace(/\\/g, "/")], moved: entries !== null };
 }
 
 /** The **Status:** paragraph of an epic's text: its line and the lines after it up to a blank line; empty when it has none. */
@@ -482,13 +517,22 @@ function statusParagraph(text: string): string {
  * when it holds none.
  */
 export function decidedByAgent(text: string): string | null {
+  const own = decidedByAgentText(text);
+  if (own === null) return null;
+  const entries = own.replace(/^\*?Decided by agent\*?(\s*\([^)\n]*\))?\s*:?\s*/i, "").trim();
+  return entries || null;
+}
+
+/**
+ * The **Status:** paragraph's text from its first *Decided by agent* marker on, marker and `(file)` kept, up to the
+ * paragraph's next `**Field:**` line; null when it holds none.
+ */
+function decidedByAgentText(text: string): string | null {
   const [status = "", ...rest] = statusParagraph(text).split("\n");
   const field = rest.findIndex((l) => l.startsWith("**"));
   const own = [status, ...(field < 0 ? rest : rest.slice(0, field))].join("\n");
   const at = own.search(/\*?Decided by agent\*?/i);
-  if (at < 0) return null;
-  const entries = own.slice(at).replace(/^\*?Decided by agent\*?(\s*\([^)\n]*\))?\s*:?\s*/i, "").trim();
-  return entries || null;
+  return at < 0 ? null : own.slice(at).trim();
 }
 
 function epicInfo(root: string, epic: string): EpicInfo {

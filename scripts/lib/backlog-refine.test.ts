@@ -8,7 +8,7 @@ import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = mainCheckout("");
 
@@ -135,14 +135,17 @@ describe("backlog-refine: the report", () => {
     assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);
   });
 
-  it("bug Q: lists finished epics, to delete or for the user's review", () => {
+  it("bug Q: lists finished epics, with Decided by agent entries or not, and the audit log's sections", () => {
     repo();
     write(`${EPICS_READY_DIR}/fin.md`, "# fin\n\n**Status:** READY, 2026-12-01. Plan `fin.md` landed 2026-12-02.\n\n**Priority:** 1\n");
     write(`${EPICS_READY_DIR}/kept.md`, "# kept\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`kept.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 2\n");
     write(`${EPICS_READY_DIR}/open.md`, "# open\n\n**Status:** READY\n\n**Priority:** 3\n");
     write(`${EPICS_READY_DIR}/empty.md`, "# empty\n\n**Status:** READY\n\n**Priority:** 4\n");
     for (const s of [story("a", { epic: "fin.md", status: "done" }), story("b", { epic: "kept.md", status: "done" }), story("c", { epic: "open.md", status: "done" }), story("d", { epic: "open.md" })]) writeStory(root, s);
-    assert.deepEqual(sectionOf(report(), "finished epics"), ["fin.md: delete", "kept.md: review"]);
+    assert.deepEqual(sectionOf(report(), "finished epics"), ["fin.md", "kept.md"]);
+    assert.deepEqual(sectionOf(report(), "agent decisions to review"), ["none"]);
+    write(AGENT_DECISIONS_FILE, "# Agent decisions to review\n\nIntro.\n\n## epic `old.md`, 2026-12-01\n\n*Decided by agent* (`old.md`): a choice.\n");
+    assert.deepEqual(sectionOf(report(), "agent decisions to review"), ["epic `old.md`, 2026-12-01"]);
   });
 
   it("lists stories blocked for good and epics with every open story blocked", () => {

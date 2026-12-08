@@ -15,6 +15,8 @@
  *                                         `--global` has it run only with parallel 1, alone; `--skip-retro` skips its retro and optimize
  *   turn-down <id> "<reason>" [--reverted]
  *                                         turns a standing epic's story down, or records a reverted one
+ *   close-epic <name>                     closes a finished epic: moves its Decided by agent entries to the audit log
+ *                                         (`docs/backlog/agent-decisions.md`) and deletes its file (`backlog.md#finished-epics`)
  *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
  *   follow-ups-prune [--write]            the items of the `follow-ups.md` epic's **Source:** file that a story already
  *                                         quotes, each with its story; `--write` removes them (`backlog.md#follow-ups`)
@@ -28,7 +30,9 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import {
   type Backlog,
+  closeFinishedEpic,
   explainNext,
+  finishedEpic,
   loadBacklog,
   next,
   readiness,
@@ -56,6 +60,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- graph [--epic E] [--mermaid]
        npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
+       npm run backlog -- close-epic <name>
        npm run backlog -- refine
        npm run backlog -- follow-ups-prune [--write]`;
 
@@ -80,6 +85,7 @@ export type BacklogArgs =
       skipRetro: boolean;
     }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
+  | { command: "close-epic"; epic: string }
   | { command: "refine" }
   | { command: "follow-ups-prune"; write: boolean };
 
@@ -170,6 +176,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow("--reverted");
       if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`turn-down` takes a story id and a reason: turn-down <id> "<reason>"');
       return { command, id: positional[0]!, reason: positional[1]!.trim(), reverted: flags.has("--reverted") };
+    case "close-epic":
+      allow();
+      if (positional.length !== 1) throw new Error('`close-epic` takes one epic name: close-epic <name>');
+      return { command, epic: md(positional[0]!) };
     case "refine":
       allow();
       positionals(0);
@@ -487,6 +497,14 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   return out;
 }
 
+/** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`); refuses one that is not finished. */
+function closeEpic(root: string, backlog: Backlog, epic: string): string[] {
+  if (epicFile(root, epic) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
+  if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not in \`${EPICS_READY_DIR}/\`, is standing, has no story, or has a story not done`);
+  const { files, moved } = closeFinishedEpic(root, epic, backlog.today);
+  return [moved ? `moved ${epic}'s Decided by agent entries to ${files[0]}` : `${epic} held no Decided by agent entries`, `deleted ${files.at(-1)}`];
+}
+
 /** The `follow-ups.md` epic's **Source:** items a story already quotes, one line each, and their count; `write` removes them. */
 function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[] {
   const epic = backlog.epics.get(FOLLOW_UPS_EPIC);
@@ -527,6 +545,8 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
         return { lines: newStory(root, backlog, args), code: 0 };
       case "turn-down":
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
+      case "close-epic":
+        return { lines: closeEpic(root, backlog, args.epic), code: 0 };
       case "refine":
         return { lines: refineReport(backlog), code: 0 };
       case "follow-ups-prune":

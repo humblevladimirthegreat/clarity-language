@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -11,6 +11,7 @@ import { merge } from "./run-queue-phases.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { world, type World } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
+import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -352,16 +353,26 @@ describe("merge: a finished epic", () => {
     assert.ok(!w.lines.some((l) => l.includes("carried over")));
   });
 
-  it("bug Q: keeps an epic with another open story, one with Decided by agent entries, and a standing epic", async () => {
-    const decided = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
+  it("bug Q: keeps an epic with another open story, and a standing epic", async () => {
     const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1, back-off 2\n\n## Problem\n";
-    for (const [text, others] of [[undefined, ["beta"]], [decided, []], [standing, []]] as const) {
+    for (const [text, others] of [[undefined, ["beta"]], [standing, []]] as const) {
       const { w, run, done } = finishing(text, [...others]);
       await run();
       assert.equal(w.story("alpha").status, "done");
       assert.equal(existsSync(join(w.root, EPIC)), true);
       assert.ok(!done().includes(EPIC));
-      assert.equal(w.lines.some((l) => l.includes("for the user's review")), text === decided);
     }
+  });
+
+  it("deletes a finished epic with Decided by agent entries, moving them to the audit log in the done commit", async () => {
+    const decided = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
+    const { w, run, done } = finishing(decided);
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(existsSync(join(w.root, EPIC)), false);
+    assert.ok(done().includes(EPIC));
+    assert.ok(done().includes(AGENT_DECISIONS_FILE));
+    assert.match(readFileSync(join(w.root, AGENT_DECISIONS_FILE), "utf8"), /\*Decided by agent\* \(`alpha\.md`\): 2026-12-02, a choice/);
+    assert.ok(w.lines.some((l) => l.includes(`Decided by agent entries moved to ${AGENT_DECISIONS_FILE}`)), w.lines.join("\n"));
   });
 });

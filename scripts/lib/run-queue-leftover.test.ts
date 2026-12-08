@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { EPICS_READY_DIR, newPlanFile, planFile, runStateDir } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, newPlanFile, planFile, runStateDir } from "./plan-paths.ts";
 import { readStory, writeStory } from "./backlog.ts";
 import { addLone, planWith, world, type World } from "./run-queue-world.ts";
 
@@ -106,15 +106,23 @@ describe("run-queue: a plan its last phase left in the tree", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
-  it("stops for a lone story whose plan holds Decided by agent entries, and keeps the plan", async () => {
+  it("moves a lone story's plan's Decided by agent entries to the audit log, in the removal commit, with no stop", async () => {
     const lone = make(true);
+    const cwd = lone.deps.worktree("alpha");
+    let paths: string[] = [];
+    lone.gitHook = (at, args) => {
+      if (at === cwd && args[0] === "commit" && args[2] === REMOVED) paths = args.slice(args.indexOf("--") + 1);
+      return null;
+    };
     leaveBehind(lone, 2, `**Status:** READY, 2026-12-01. ${ENTRY}`);
-    assert.equal(await new QueueRun(lone.deps, { resume: false }).run(), 3);
-    const reason = lone.story("alpha").stop!.reason;
-    assert.match(reason, /`alpha\.md`/);
-    assert.ok(reason.includes("2026-12-02, a choice (high, not flagged, `abc123`)."), reason);
-    assert.notEqual(planFile(lone.deps.worktree("alpha"), "alpha"), null);
-    assert.ok(!lone.commits.includes(REMOVED));
+    assert.equal(await new QueueRun(lone.deps, { resume: false }).run(), 0);
+    assert.equal(lone.story("alpha").stop, undefined);
+    assert.equal(planFile(cwd, "alpha"), null);
+    assert.ok(paths.includes(AGENT_DECISIONS_FILE), paths.join(" "));
+    const log = readFileSync(join(cwd, AGENT_DECISIONS_FILE), "utf8");
+    assert.ok(log.includes("## plan `alpha.md` (alpha is a lone story), "), log);
+    assert.ok(log.includes("*Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`)."), log);
+    assert.equal(lone.story("alpha").status, "done");
   });
 
   it("adds the landed clause to its epic's Status line when the plan holds no Decided by agent entries", async () => {

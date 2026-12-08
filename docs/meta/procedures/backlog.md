@@ -218,6 +218,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 | `graph [--epic E]` | Prints the top level, or one epic, as a tree or as a Mermaid block |
 | `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), `--kind`, `--audit` and `--opportunity` a standing epic's story fields, `--reload` the `reload` flag, `--cloud` the `cloud` flag, `--global` the `global` flag, and `--skip-retro` the `skipRetro` flag |
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
+| `close-epic <name>` | Closes a finished epic: moves its *Decided by agent* entries to the audit log and deletes its file ([finished epics](#finished-epics)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 
 The backlog reads both story folders: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, each file sits in the folder its status belongs in, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. A missing priority is not a check, since it only keeps a story from being ready.
@@ -230,12 +231,19 @@ A story is **done** when its plan's run has merged into `main` with `--no-ff` af
 ## Finished epics
 <a id="finished-epics"></a>
 
-An epic is **finished** when it is in `docs/backlog/epics/ready/`, is not a [standing epic](#standing-epics), and at least one story names it and every story that names it is done. `finishedEpic` (`scripts/lib/backlog.ts`) gives a finished epic one of two verdicts:
+An epic is **finished** when it is in `docs/backlog/epics/ready/`, is not a [standing epic](#standing-epics), and at least one story names it and every story that names it is done (`finishedEpic`, `scripts/lib/backlog.ts`). A finished epic is **closed**: the *Decided by agent* part of its **Status:** paragraph, if it has one, moves to the [agent decisions](#agent-decisions) log, and its file is deleted. It then counts as landed for each **Depends on:** line that names it. Unreviewed agent decisions never hold an epic back.
 
-- **review**: its **Status:** paragraph, from that line to the next blank line, holds *Decided by agent* entries. The file stays until the user has reviewed them.
-- **delete**: otherwise. The file is deleted, and the epic then counts as landed for each **Depends on:** line that names it.
+When the runner merges an epic's last story, it closes the epic in the story's done commit. An epic finished outside the runner shows up under *finished epics* at the next [refinement](#refinement), and `npm run backlog -- close-epic <name>` closes it.
 
-When the runner merges an epic's last story and the verdict is **delete**, it deletes the epic's file in the story's done commit. On **review** it logs one line and keeps the file. An epic finished outside the runner, or kept for review, shows up under *finished epics* at the next [refinement](#refinement).
+### Agent decisions
+<a id="agent-decisions"></a>
+
+`docs/backlog/agent-decisions.md` is the audit log of *Decided by agent* entries ([settling a decision](conducting.md#settling-a-decision)) whose epic or plan is gone. It gets one `## ` section per source, named with the date it moved:
+
+- a finished epic's entries, when the epic is closed;
+- a lone story's plan's entries, when the runner removes a plan its last phase left in the tree and no epic can take them.
+
+The entries are copied word for word, with their confidence, flag and commit hash. The user reviews a section, then deletes it. To undo a decision, revert its commit. The refinement report lists the sections still in the log. An audited epic's rulings go to [the ledger](conducting.md#audited-runs) instead, as before.
 
 ## Refinement
 <a id="refinement"></a>
@@ -245,7 +253,8 @@ When the runner merges an epic's last story and the verdict is **delete**, it de
 - stories whose epic changed after the story's last edit (by git dates), or whose epic is in `refining/` or `rejected/`;
 - epics and lone stories with no priority, which wait until they get one;
 - ready epics with no story, and ideas older than 30 days with no epic;
-- **finished epics**: each [finished epic](#finished-epics) with its verdict, `delete` or `review`, for the user to delete it or to review its *Decided by agent* entries;
+- **finished epics**: each [finished epic](#finished-epics) the runner did not close, for `close-epic`;
+- **agent decisions to review**: each section of the [agent decisions](#agent-decisions) log;
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
 - each epic's stories, and the lone stories, with `size` beside what the done ones spent;
 - **awaiting review**: each standing epic's stories not `done` with `priority: null`, with their kind and `audit` label, for the user to give a priority or [turn down](#turning-down);

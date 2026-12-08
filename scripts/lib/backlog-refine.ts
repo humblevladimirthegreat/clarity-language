@@ -9,9 +9,9 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
-import { type Backlog, epicDependencies, epicPriority, finishedEpic, readiness, readStoryState, type Story } from "./backlog.ts";
+import { agentDecisionSections, type Backlog, epicDependencies, epicPriority, finishedEpic, readiness, readStoryState, type Story } from "./backlog.ts";
 import { backOffUntil, REFILL_KIND, refillDue, setsPriorityByRule } from "./backlog-standing.ts";
-import { EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
@@ -214,10 +214,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
 
   const named = new Set(backlog.stories.flatMap((s) => (s.epic === null ? [] : [md(s.epic)])));
   const emptyEpics = epicFiles.filter((e) => e.dir === EPICS_READY_DIR && !named.has(e.name)).map((e) => e.name);
-  const finished = epicFiles.flatMap((e) => {
-    const verdict = e.dir === EPICS_READY_DIR ? finishedEpic(backlog, e.name) : null;
-    return verdict ? [`${e.name}: ${verdict}`] : [];
-  });
+  const finished = epicFiles.filter((e) => e.dir === EPICS_READY_DIR && finishedEpic(backlog, e.name)).map((e) => e.name);
   const ideas = mdFiles(root, IDEAS_DIR).filter((name) => !epicAt.has(name));
   const added = firstAdded(root, ideas.map((name) => `${IDEAS_DIR}/${name}`));
   const now = Date.parse(`${backlog.today}T00:00:00Z`) / 1000;
@@ -252,7 +249,8 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...section("stories to recheck against their epic:", recheck),
     ...section("no priority, not ready until they get one:", noPriority),
     ...section("ready epics with no story:", emptyEpics),
-    ...section("finished epics, every story done (delete the file, or review its Decided by agent entries first):", finished),
+    ...section("finished epics, every story done (`npm run backlog -- close-epic NAME` moves its Decided by agent entries to the audit log and deletes it):", finished),
+    ...section(`agent decisions to review, in ${AGENT_DECISIONS_FILE}:`, agentDecisionSections(root)),
     ...section(`ideas older than ${IDEA_AGE_DAYS} days with no epic:`, oldIdeas),
     ...section("stories blocked on what will never land:", never),
     ...section("epics whose open stories are all blocked:", allBlocked),

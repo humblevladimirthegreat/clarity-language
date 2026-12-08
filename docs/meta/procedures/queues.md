@@ -249,7 +249,6 @@ The runner stops, records why under `stop` in the story's state file, commits th
 | A phase over this machine's [unit cap](planning.md#the-unit-cap), planned where `MAX_WORKERS` was higher | Resumes where the cap allows the phase, or splits the phase in the plan by hand. |
 | A rebase that needs a choice, a rebase git refused for a reason other than a conflict, a failed verify, a refused merge or cleanup | Settles it in the run worktree. |
 | A failed `npm ci` in a run worktree, with the reason `npm ci failed in <checkout> (package.json and package-lock.json may disagree); see <log>` ([dependency sync](#dependency-sync)) | Reads `tmp/logs/queue/<id>-npm-ci.log`, fixes `package.json` or the lockfile, then resumes. |
-| A lone story's plan left in the tree after its last phase, with unreviewed *Decided by agent* entries, named in the stop's reason | Reviews or moves the entries, `git rm`s the plan and its run-state folder in the run worktree, then resumes. |
 | A failed `fold-run-state` at the merge | Reads the runner's log; the worktree and its run state are kept, and `--resume` folds again. |
 | A planner's or the run merger's result file that does not parse (a key it does not know is dropped, so only a missing key or a wrong value counts), named with zod's issue paths | Reads the agent's log the stop points to, then resumes. |
 
