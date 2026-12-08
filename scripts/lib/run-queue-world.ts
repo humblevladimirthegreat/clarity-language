@@ -59,7 +59,11 @@ export type World = {
   commits: string[];
   /** Every git call in the main checkout, as its arguments. */
   mainGit: string[][];
-  stopAfterPhase: number | null;
+  /**
+   * After this many phases have run, the world's `stopRequested` turns true, as the runner's first signal sets it; null
+   * for never. Setting it back to null clears the signal, as a fresh launch has had none.
+   */
+  signalAfterPhase: number | null;
   outcomes: string[];
   /** Per-story phase outcomes, read before the shared `outcomes` queue. */
   outcomesBy: Record<string, string[]>;
@@ -133,7 +137,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     agents: [],
     commits: [],
     mainGit: [],
-    stopAfterPhase: null,
+    signalAfterPhase: null,
     outcomes: [],
     outcomesBy: {},
     usageAt: null,
@@ -225,7 +229,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
       writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n${w.reportBody}`);
-      if (w.stopAfterPhase !== null && w.phases.length >= w.stopAfterPhase) stop = true;
+      if (w.signalAfterPhase !== null && w.phases.length >= w.signalAfterPhase) stop = true;
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
@@ -245,7 +249,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return 0;
     },
     pause: (ms) => w.pauses.push(ms),
-    stopRequested: () => stop,
+    // A fresh launch has had no signal: setting `signalAfterPhase` back to null clears it.
+    stopRequested: () => stop && w.signalAfterPhase !== null,
     limits: () => w.limits,
     writeLimits: (text) => {
       w.limits = text;

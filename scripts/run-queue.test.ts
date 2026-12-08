@@ -510,17 +510,25 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, []);
   });
 
-  it("a graceful stop finishes the running phase and starts no new one", async () => {
+  it("a signal finishes the running phase, starts no new one, records no stop, and the next plain launch finishes", async () => {
     const w = world(["alpha"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
     w.usage = [10];
-    w.stopAfterPhase = 1;
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    w.signalAfterPhase = 1;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const story = w.story("alpha");
     assert.deepEqual(w.phases, ["alpha:P1"]);
     assert.equal(story.phase, "P2");
     assert.equal(story.rest, false);
-    assert.match(story.stop!.reason, /stopped on request, before phase P2/);
-    assert.ok(existsSync(join(runStateDir(join(w.root, "wt", "alpha"), "alpha"), "alpha-phase-P1.md")));
+    assert.equal(story.stop, undefined);
+    assert.ok(lines.includes("run-queue: the run was stopped on request (a signal), 0 stories merged; alpha goes on at phase P2"));
+    // No stop, so no stopping-early move: the phase's report stays where the conductor wrote it.
+    assert.ok(existsSync(join(w.root, "wt", "alpha", "tmp", "state", "full-runs", "alpha-phase-P1.md")));
+    w.signalAfterPhase = null;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.equal(w.story("alpha").status, "done");
   });
 
   it("logs what is left of the backlog after each phase, a partial phase counting as left, and the stories limit", async () => {
@@ -544,10 +552,11 @@ describe("run-queue loop", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["PARTIAL", "DONE"];
-    w.stopAfterPhase = 1;
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    w.signalAfterPhase = 1;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest"]);
     assert.equal(w.story("alpha").phase, "P2");
+    assert.equal(w.story("alpha").stop, undefined);
   });
 
   it("a reload ends the run before the next phase with no stop recorded, and the next run starts that phase", async () => {

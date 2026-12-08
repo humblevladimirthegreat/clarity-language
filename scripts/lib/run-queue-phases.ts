@@ -292,11 +292,14 @@ function withLandedPlan(text: string, plan: string, date: string, entries: strin
 /**
  * Counts a merged story off the settings file's `stories`, so the file says how many more this run may merge. The
  * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
- * drops in the last good limits only.
+ * drops in the last good limits only. The file's own `stories` is counted, not the 0 a signal reads, and when this
+ * count brings it to 0 the run notes it (`countedOut`), so the end line says the limit ran out, not that the run was
+ * stopped on request.
  */
 export function countMerge(tr: QueueRun): Promise<void> {
   return tr.onMain(() => {
-    const { stories } = tr.refreshLimits();
+    tr.refreshLimits();
+    const stories = tr.current.stories;
     if (stories === null) return;
     const next: RunnerSettings = countedMerge(tr.current);
     const text = tr.deps.limits();
@@ -306,6 +309,7 @@ export function countMerge(tr: QueueRun): Promise<void> {
       tr.limitsText = out;
     }
     tr.current = next;
+    if (stories > 0 && next.stories === 0) tr.countedOut = true;
     tr.deps.log(`run-queue: stories limit: ${next.stories} more ${next.stories === 1 ? "story" : "stories"} may merge in this run`);
   });
 }
