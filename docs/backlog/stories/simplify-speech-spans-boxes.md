@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-speech-spans.md",
-  "priority": null,
+  "priority": 2,
   "after": [
     "simplify-speech-spans-turn-words"
   ],
