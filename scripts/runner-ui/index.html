@@ -28,6 +28,7 @@
           <div class="buttons">
             <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>
             <button type="button" data-stop="after-story" aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
+            <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
           </div>
           <div class="buttons">
             <button type="button" id="reload" aria-pressed="false">Reload</button>
@@ -57,14 +58,6 @@
           <button type="button" id="story-close" class="small" hidden>Close</button>
         </div>
         <div id="story"><p class="muted">Open a story from the backlog.</p></div>
-      </section>
-      <section id="logs-part">
-        <h2>Logs</h2>
-        <div class="buttons">
-          <label>log <select id="log-picker"></select></label>
-          <span id="log-info" class="muted"></span>
-        </div>
-        <pre id="log-tail" class="log"></pre>
       </section>
     </main>
   </body>

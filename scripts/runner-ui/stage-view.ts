@@ -50,10 +50,10 @@ export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
 
 /**
  * A slot's stage: an `idle` story is under way with no slot (a `no slot` card), and `running` says whether a local
- * runner runs.
+ * runner runs. A running phase reads as its place in the plan, `2 / 4`.
  */
 export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stage {
-  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, rest: slot.rest, stop: slot.stop, held: slot.held, idle, running, cloud: false });
+  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, phases: slot.phases, rest: slot.rest, stop: slot.stop, held: slot.held, idle, running, cloud: false });
 }
 
 /** A phase as the page shows it, `none yet` before the first, with ` (rest)` after a resting one. */
@@ -61,23 +61,13 @@ export function phaseParts(phase: string | null, rest: boolean): CardText[] {
   return [{ text: phase ?? "none yet" }, ...(rest ? [{ text: " (rest)", tone: "rest" as const }] : [])];
 }
 
-/** A slot's phase with its place in the plan, `P2 (2 of 4)`, or none before the plan passes its check. */
-function slotPhase(slot: CardSlot): CardText[] {
-  if (slot.phases.length === 0) return [{ text: slot.phase ?? "no plan yet", tone: "muted" }, ...(slot.rest ? [{ text: " (rest)", tone: "rest" as const }] : [])];
-  const at = slot.phase === null ? -1 : slot.phases.indexOf(slot.phase);
-  const where = at < 0 ? ` of ${slot.phases.length}` : ` (${at + 1} of ${slot.phases.length})`;
-  return [...phaseParts(slot.phase, slot.rest), { text: where, tone: "muted" }];
-}
-
 /**
- * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, phase,
- * stop and hold. The badge's title gives the file's status, so no row repeats it.
+ * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, stop and
+ * hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
+ * and its word the phase, so no row repeats either.
  */
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
-  const rows: [string, CardText[]][] = [
-    ["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]],
-    ["phase", slotPhase(slot)],
-  ];
+  const rows: [string, CardText[]][] = [["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]]];
   if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "warn" }]]);
   if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);
   return { stage: slotStage(slot, idle, running), rows };
@@ -90,7 +80,7 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
  * stop and hold read as on its card (`slotStage`).
  */
 export function liveStage(live: LiveStory): Stage {
-  return storyStage({ status: live.status, step: live.step, phase: live.phase, rest: live.rest, stop: live.stop, held: live.held, idle: false, running: true, cloud: live.cloud });
+  return storyStage({ status: live.status, step: live.step, phase: live.phase, phases: live.phases, rest: live.rest, stop: live.stop, held: live.held, idle: false, running: true, cloud: live.cloud });
 }
 
 /**

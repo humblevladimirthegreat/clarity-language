@@ -52,7 +52,8 @@ a {
   color: var(--accent);
 }
 
-/* Controls and status on the left, the backlog in the middle, the story viewer on the right; the logs below all three. */
+/* Controls and status on the left, the backlog in the middle, the story viewer on the right; the left column and the
+   story viewer stay in view while the backlog scrolls. */
 main {
   display: grid;
   grid-template-columns: minmax(20rem, 1fr) minmax(26rem, 1.5fr) minmax(24rem, 1.4fr);
@@ -76,6 +77,7 @@ section {
   min-width: 0;
 }
 
+#left-column,
 #story-part {
   position: sticky;
   top: 1rem;
@@ -83,15 +85,12 @@ section {
   overflow: auto;
 }
 
-#logs-part {
-  grid-column: 1 / -1;
-}
-
 @media (max-width: 75rem) {
   main {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  #left-column,
   #story-part {
     position: static;
     max-height: none;
@@ -533,21 +532,6 @@ button.toggle:hover .item-name {
 .answer.refused {
   background: var(--bad-bg);
   color: var(--bad);
-}
-
-pre.log {
-  margin: 0;
-  height: 32rem;
-  overflow: auto;
-  padding: 0.5rem;
-  background: #0a0c0f;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: #e3e6ea;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* The story viewer: its facts, then its Markdown body rendered. */

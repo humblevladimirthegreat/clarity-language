@@ -28,12 +28,13 @@ export function nextEndStep(refill: boolean, spent: readonly { step: string; ski
  * `nextEndStep`'s for an idle story, the record's `seen.step` for a cloud story. `phase` is the phase under way and
  * `rest` whether it rests; `stop` the story's stop, `held` the story it waits for and the paths they share. `idle` says
  * the story is under way with no slot, `running` whether a local runner runs, and `cloud` that the story runs in the
- * cloud.
+ * cloud. `phases`, when given, is the plan's phases in order: a running phase then reads as its place, `2 / 4`.
  */
 export type StageInput = {
   status: string | null;
   step: EndStep | null;
   phase: string | null;
+  phases?: readonly string[] | undefined;
   rest: boolean;
   stop: { parked: boolean } | null;
   held: { by: string; paths: readonly string[] } | null;
@@ -69,6 +70,12 @@ function phaseWord(phase: string): string {
   return /^\d+$/.test(phase) ? `P${phase}` : phase;
 }
 
+/** A running phase's word: its place in the plan, `2 / 4`, when `phases` holds it; else `phaseWord`. */
+function phasePlace(phase: string, phases: readonly string[] | undefined): string {
+  const at = phases ? phases.indexOf(phase) : -1;
+  return at < 0 ? phaseWord(phase) : `${at + 1} / ${phases!.length}`;
+}
+
 /**
  * The word and tone a story's status gives: `todo` `planning`, `planned` (or a cloud story not read yet) `starting`,
  * `running` its phase (` (rest)` added when `withRest`; `starting` with no phase), `finishing` its end step's word (the
@@ -84,7 +91,7 @@ function statusWord(input: StageInput, withRest: boolean): Omit<Stage, "title"> 
       return { word: "starting", tone: null };
     case "running":
       if (input.phase === null) return { word: "starting", tone: "ok" };
-      return { word: `${phaseWord(input.phase)}${withRest && input.rest ? " (rest)" : ""}`, tone: "ok" };
+      return { word: `${phasePlace(input.phase, input.phases)}${withRest && input.rest ? " (rest)" : ""}`, tone: "ok" };
     case "finishing":
       return { word: END_STEP_WORDS[input.step ?? "merge"], tone: "ok" };
     default:

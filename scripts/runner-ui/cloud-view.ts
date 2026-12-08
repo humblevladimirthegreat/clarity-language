@@ -35,7 +35,7 @@ export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; 
 /** What `liveStories` reads of the runner's status. */
 export type LiveSource = {
   running: boolean;
-  stories: { id: string; status: string | null; step: EndStep | null; phase: string | null; rest: boolean; stop: LiveStop | null; held: LiveHold | null }[];
+  stories: { id: string; status: string | null; step: EndStep | null; phase: string | null; phases?: readonly string[] | undefined; rest: boolean; stop: LiveStop | null; held: LiveHold | null }[];
   cloud: CloudView[];
 };
 
@@ -90,13 +90,13 @@ export function cloudStep(record: CloudView): Stage {
 export type CloudValue = { text: string; tone?: "muted" | "warn" | "running"; link?: true };
 
 /**
- * The rows of a cloud card: its branch's phase, any stop, what a held record waits for and since when, its session
- * (none before it fires), when it was fired, and its watcher. The branch's status is the badge's title (`cloudStep`),
- * so no row repeats it.
+ * The rows of a cloud card after its `status` row (the badge, which the page draws first): any stop, what a held record
+ * waits for and since when, its session (none before it fires), when it was fired, and its watcher. The branch's
+ * status is the badge's title and its phase the badge's word (`cloudStep`), so no row repeats either.
  */
 export function cloudRows(record: CloudView): [string, CloudValue][] {
   const stop = effectiveStop(record);
-  const rows: [string, CloudValue][] = [["phase", record.seen ? { text: record.seen.phase ?? "none yet" } : { text: "none yet", tone: "muted" }]];
+  const rows: [string, CloudValue][] = [];
   if (stop !== null) rows.push(["stop", { text: stop, tone: "warn" }]);
   if (record.held) {
     rows.push(["held for", { text: `${record.held.by.join(", ")} (${record.held.why})`, tone: "warn" }]);
@@ -128,13 +128,14 @@ export type LiveHold = { by: string; paths: readonly string[] };
 /**
  * A story under way as the backlog shows it: in a local slot, with its slot's stop and hold, or in the cloud with
  * `status`, `step` and `phase` as its branch last read (and no `stop` or `held`: a cloud story under way has neither).
- * `step` is the end step a `finishing` story goes on at.
+ * `step` is the end step a `finishing` story goes on at, and `phases` a local story's plan phases, when known.
  */
 export type LiveStory = {
   id: string;
   status: string | null;
   step: EndStep | null;
   phase: string | null;
+  phases?: readonly string[] | undefined;
   rest: boolean;
   stop: LiveStop | null;
   held: LiveHold | null;
@@ -148,7 +149,7 @@ export type LiveStory = {
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
-  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, rest: s.rest, stop: s.stop, held: s.held, cloud: false }));
+  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, phases: s.phases, rest: s.rest, stop: s.stop, held: s.held, cloud: false }));
   const cloud = (status?.cloud ?? [])
     .filter((r) => effectiveStop(r) === null && !r.held)
     .map((r) => ({

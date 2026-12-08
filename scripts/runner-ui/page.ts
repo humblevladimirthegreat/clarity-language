@@ -1,8 +1,8 @@
 /**
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
  * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
- * it polls `/api/status` every 3 s, `/api/backlog` and `/api/logs` every 15 s and the chosen log
- * every 2 s, and writes through `POST /api/control/*`, a priority input in the backlog included
+ * it polls `/api/status` every 3 s and `/api/backlog` every 15 s, and writes through
+ * `POST /api/control/*`, a priority input in the backlog included
  * (a poll waits while one has focus). The story viewer reads `/api/story` when a
  * story is opened and again with each backlog poll. The DOM is built with `textContent`, never
  * `innerHTML` from data, but for a story's Markdown body, which `marked` renders with its raw HTML
@@ -112,19 +112,12 @@ type BacklogItemView = {
 
 type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
 
-type LogEntry = { name: string; kind: "runner" | "optimize" | "conductor" | "cloud"; label: string; size: number; mtime: string | number };
-
-type LogChunk = { text: string; from: number; size: number };
-
 type Answer = { ok: boolean; message: string };
 
 type StoryView = { path: string; front: Record<string, unknown>; body: string };
 
 const STATUS_MS = 3000;
 const BACKLOG_MS = 15000;
-const LOG_MS = 2000;
-/** The most lines the tail keeps; older lines are dropped from the front. */
-const TAIL_LINES = 100;
 
 // ---- DOM helpers ----
 
@@ -157,12 +150,6 @@ function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
     dl.append(el("dt", undefined, name), dd);
   }
   return dl;
-}
-
-function bytes(n: number): string {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`;
-  return `${(n / 1024 / 1024).toFixed(1)} MiB`;
 }
 
 function phaseText(phase: string | null, rest: boolean): Child[] {
@@ -257,11 +244,19 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 const answerBox = byId<HTMLDivElement>("answer");
+/** How long a write's answer shows before it hides. */
+const ANSWER_MS = 10_000;
+let answerTimer: ReturnType<typeof setTimeout> | undefined;
 
+/** Shows a write's answer for `ANSWER_MS`; a later answer replaces it and starts the time again. */
 function showAnswer(answer: Answer): void {
   answerBox.hidden = false;
   answerBox.className = `answer ${answer.ok ? "ok" : "refused"}`;
   answerBox.textContent = answer.message;
+  clearTimeout(answerTimer);
+  answerTimer = setTimeout(() => {
+    answerBox.hidden = true;
+  }, ANSWER_MS);
 }
 
 /**
@@ -307,8 +302,9 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The status panel: the runner's own rows (with a `code` row in amber after the load while the runner's code is stale),
- * a `stop` row for each of the settings file's `stopAt` and `stopAfter` (`stopNotes`), the cards (local slots, then
- * each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings show in the controls, not here; only a settings file the parser refuses shows.
+ * a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local slots, then each story in the cloud),
+ * then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
+ * controls, not here; only a settings file the parser refuses shows.
  */
 function renderStatus(status: RunnerStatus): void {
   const rows: [string, Child | Child[]][] = [
@@ -318,7 +314,7 @@ function renderStatus(status: RunnerStatus): void {
     ["load", loadEntry(status.load)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
-  for (const note of statusStopNotes(status)) rows.push(["stop", el("span", "warn", note)]);
+  for (const note of statusStopNotes(status, "stopAt")) rows.push(["stop", el("span", "warn", note)]);
   if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
   if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);
   const head = fields(rows);
@@ -328,12 +324,12 @@ function renderStatus(status: RunnerStatus): void {
   statusBox.replaceChildren(head, cards, fields([["merged", merged]]));
 }
 
-/** The status words for the settings file's `stopAt` and `stopAfter`, the time in local time (`today 18:00`). */
-function statusStopNotes(status: RunnerStatus): string[] {
+/** The status words for the settings file's `stopAt` or `stopAfter` (`key`), the time in local time (`today 18:00`). */
+function statusStopNotes(status: RunnerStatus, key: keyof StopKeys): string[] {
   const settings = status.settings;
   const keys: StopKeys = {
-    stopAt: typeof settings?.stopAt === "string" ? settings.stopAt : null,
-    stopAfter: typeof settings?.stopAfter === "string" ? settings.stopAfter : null,
+    stopAt: key === "stopAt" && typeof settings?.stopAt === "string" ? settings.stopAt : null,
+    stopAfter: key === "stopAfter" && typeof settings?.stopAfter === "string" ? settings.stopAfter : null,
   };
   const now = new Date();
   const underWay = status.stories.map((slot) => slot.id);
@@ -372,7 +368,7 @@ function cloudCard(record: CloudView): HTMLElement {
   const story = action === "again" ? backlogStory(record.id) : null;
   const button = action === "cancel" ? actionButton(cancelAction(record.id)) : story ? cloudButton(story) : null;
   const card = el("div", `slot cloud${toneClass(stage.tone)}`);
-  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id, button), stageBadge(stage)), fields(rows));
+  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id, button)), fields([["status", stageBadge(stage)], ...rows]));
   return card;
 }
 
@@ -410,18 +406,41 @@ function slotCards(status: RunnerStatus): HTMLElement {
 }
 
 /**
- * A card for a story under way: `label`, its id, its stage badge (`storyCardView`; an `idle` one has no slot, and
- * `running` says whether a runner runs) and its `reload` and `no retro` marks, then its epic, phase, stop and hold. Its
- * id carries the **Stop after** button.
+ * A card for a story under way: `label`, its id and its `reload` mark, then its epic, its stage badge as the `status`
+ * row (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner runs), its stop and hold. Its id
+ * carries the **Skip retro** and **Stop after** buttons.
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
   const card = el("div", `slot${toneClass(stage.tone)}`);
+  const [epic, ...rest] = rows.map(([name, parts]): [string, Child | Child[]] => [name, parts.map(cardText)]);
+  const reload = reloadMark(slot);
   card.append(
-    el("div", "slot-head", label, storyIdCell(slot.id, stopAfterButton(slot.id, slot.status)), stageBadge(stage), ...storyMarks(slot)),
-    fields(rows.map(([name, parts]): [string, Child[]] => [name, parts.map(cardText)])),
+    el("div", "slot-head", label, storyIdCell(slot.id, skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status)), reload && markBadge(reload)),
+    fields([...(epic ? [epic] : []), ["status", stageBadge(stage)], ...rest]),
   );
   return card;
+}
+
+/**
+ * Story `id`'s **Skip retro** button on its card, pressed while its `skipRetro` is set (none for a `done` story): a press
+ * writes the other value through `POST /api/control/skip-retro`, which commits the story file, as the backlog's
+ * **no retro** checkbox does.
+ */
+function skipRetroButton(id: string, on: boolean, status: string | null): HTMLButtonElement | null {
+  if (status === "done") return null;
+  const button = el("button", "small", "Skip retro");
+  button.type = "button";
+  press(button, on);
+  button.title = on ? `${id} skips its retro and optimize; press to run them` : `Skip ${id}'s retro and optimize; refused once its retro is recorded`;
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    void post("skip-retro", { name: id, on: !on }).then(() => {
+      button.disabled = false;
+      void pollBacklog();
+    });
+  });
+  return button;
 }
 
 /** What the backlog shows of the stories under way: their ids, statuses, phases, stops and holds, or null when none is. */
@@ -898,82 +917,6 @@ function openStory(id: string | null): void {
 
 storyClose.addEventListener("click", () => openStory(null));
 
-// ---- Logs ----
-
-const picker = byId<HTMLSelectElement>("log-picker");
-const logInfo = byId<HTMLSpanElement>("log-info");
-const tail = byId<HTMLPreElement>("log-tail");
-let logName: string | null = null;
-let logFrom = 0;
-
-/** The last `count` lines of `text`, a final newline not counting as the start of another line. */
-function lastLines(text: string, count: number): string {
-  let cut = text.endsWith("\n") ? text.length - 1 : text.length;
-  for (let k = 0; k < count; k++) {
-    if (cut <= 0) return text;
-    cut = text.lastIndexOf("\n", cut - 1);
-    if (cut < 0) return text;
-  }
-  return text.slice(cut + 1);
-}
-
-function atEnd(): boolean {
-  return tail.scrollTop + tail.clientHeight >= tail.scrollHeight - 4;
-}
-
-/** How the picker names each kind of log. */
-const LOG_KINDS: Record<LogEntry["kind"], string> = {
-  runner: "runner",
-  optimize: "optimize",
-  conductor: "conductor",
-  cloud: "cloud watcher",
-};
-
-function renderLogs(logs: LogEntry[]): void {
-  const keep = logName;
-  const options = logs.map((log) => {
-    const option = el("option", undefined, `${log.label} (${LOG_KINDS[log.kind] ?? log.kind}, ${bytes(log.size)}, ${when(log.mtime)})`);
-    option.value = log.name;
-    return option;
-  });
-  picker.replaceChildren(...options);
-  const chosen = logs.find((log) => log.name === keep) ?? logs[0];
-  if (chosen) picker.value = chosen.name;
-  if ((chosen?.name ?? null) !== logName) chooseLog(chosen?.name ?? null);
-}
-
-function chooseLog(name: string | null): void {
-  logName = name;
-  logFrom = 0;
-  tail.textContent = "";
-  logInfo.textContent = name === null ? "no log" : "";
-  void pollLog();
-}
-
-async function pollLogs(): Promise<void> {
-  const logs = await getJson<LogEntry[]>("/api/logs");
-  if (logs) renderLogs(logs);
-}
-
-async function pollLog(): Promise<void> {
-  const name = logName;
-  if (name === null) return;
-  const from = logFrom;
-  const chunk = await getJson<LogChunk>(`/api/log?name=${encodeURIComponent(name)}&from=${from}`);
-  if (!chunk || name !== logName || from !== logFrom) return;
-  const follow = atEnd();
-  if (chunk.from !== from) tail.textContent = lastLines(chunk.text, TAIL_LINES);
-  else if (chunk.text) tail.textContent = lastLines((tail.textContent ?? "") + chunk.text, TAIL_LINES);
-  logFrom = chunk.size;
-  logInfo.textContent = `${bytes(chunk.size)}${follow ? "" : ", scrolled up: not following"}`;
-  if (follow) tail.scrollTop = tail.scrollHeight;
-}
-
-picker.addEventListener("change", () => chooseLog(picker.value || null));
-tail.addEventListener("scroll", () => {
-  if (atEnd() && logName !== null) logInfo.textContent = bytes(logFrom);
-});
-
 // ---- Controls ----
 
 const form = byId<HTMLFormElement>("settings-form");
@@ -988,6 +931,7 @@ const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
 const reloadButton = byId<HTMLButtonElement>("reload");
 const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
+const stopAfterMark = byId<HTMLButtonElement>("stop-after-mark");
 const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement> = {
   ceiling: ceilingInput,
   stories: storiesInput,
@@ -1010,6 +954,13 @@ function renderControls(status: RunnerStatus): void {
   resumeButton.hidden = status.running || !status.canResume;
   for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings, status.stories.length));
   press(reloadButton, status.running && status.settings?.reload === true);
+  // The `stopAfter` mark, `stop after <id> (waiting)` or `stopping after <id>`: a press clears it.
+  const stopAfter = typeof status.settings?.stopAfter === "string" ? status.settings.stopAfter : null;
+  const [note] = statusStopNotes(status, "stopAfter");
+  stopAfterMark.hidden = stopAfter === null || note === undefined;
+  stopAfterMark.textContent = note ?? "";
+  stopAfterMark.dataset.story = stopAfter ?? "";
+  stopAfterMark.title = stopAfter === null ? "" : `Press to clear the stop after ${stopAfter}, so new stories start again`;
   // Beside the time picker, the day and time its `stopAt` resolved to; empty while unset.
   const stopAt = status.settings?.stopAt;
   stopAtShown.textContent = typeof stopAt === "string" ? stopAtLabel(stopAt, new Date()) : "";
@@ -1060,6 +1011,11 @@ for (const button of stopButtons) {
 
 reloadButton.addEventListener("click", () => void post("reload", { on: reloadButton.getAttribute("aria-pressed") !== "true" }));
 
+stopAfterMark.addEventListener("click", () => {
+  const id = stopAfterMark.dataset.story;
+  if (id) void post("stop-after", stopAfterBody(id, true));
+});
+
 startButton.addEventListener("click", () => {
   if (lastStatus?.running) return;
   if (confirm("Start the runner?")) void post("start", {});
@@ -1089,9 +1045,8 @@ function every(name: string, ms: number, poll: () => Promise<void>): void {
   void tick();
 }
 
-console.info(`${stamp()} page loaded; polling status every ${STATUS_MS / 1000}s, the backlog every ${BACKLOG_MS / 1000}s, the log every ${LOG_MS / 1000}s`);
+console.info(`${stamp()} page loaded; polling status every ${STATUS_MS / 1000}s and the backlog every ${BACKLOG_MS / 1000}s`);
 every("status", STATUS_MS, pollStatus);
 every("backlog", BACKLOG_MS, async () => {
-  await Promise.all([pollBacklog(), pollLogs(), pollStory()]);
+  await Promise.all([pollBacklog(), pollStory()]);
 });
-every("log", LOG_MS, pollLog);

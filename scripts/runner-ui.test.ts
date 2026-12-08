@@ -371,10 +371,16 @@ describe("runner-ui server", () => {
     writeFileSync(file, storyText(lone));
     const set = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1.5 }));
     assert.equal(set.status, 200);
-    assert.match(JSON.parse(set.text).message, /to 1\.5 \(was none\)/);
+    assert.match(JSON.parse(set.text).message, /to 1\.5 \(was none\) in .* and committed it$/);
     assert.equal(readFileSync(file, "utf8"), storyText({ ...lone, priority: 1.5 }));
+    const rel = `${STORIES_DIR}/lone.md`;
+    assert.deepEqual(commits, [{ rel, message: "lone.md: priority 1.5 (runner UI)" }]);
+    const same = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1.5 }));
+    assert.match(JSON.parse(same.text).message, /nothing to commit$/);
+    assert.equal(commits.length, 1);
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: null }))).status, 200);
     assert.equal(readFileSync(file, "utf8"), storyText(lone));
+    assert.deepEqual(commits[1], { rel, message: "lone.md: priority none (runner UI)" });
     const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
     assert.equal(bad.status, 409);
     assert.equal(readFileSync(file, "utf8"), storyText(lone));
@@ -422,6 +428,7 @@ describe("runner-ui server", () => {
     const post = (priority: number | null): Promise<Got> => send("POST", "/api/control/priority", JSON.stringify({ kind: "epic", name: "e.md", priority }));
     assert.equal((await post(3)).status, 200);
     assert.equal(readFileSync(file, "utf8"), withLine("3"));
+    assert.deepEqual(commits, [{ rel: `${EPICS_READY_DIR}/e.md`, message: "e.md: priority 3 (runner UI)" }]);
     writeFileSync(file, withLine("3 (after the pilot)"));
     assert.match(JSON.parse((await post(0.5)).text).message, /to 0\.5 \(was 3\)/);
     assert.equal(readFileSync(file, "utf8"), withLine("0.5 (after the pilot)"));
@@ -600,7 +607,7 @@ describe("runner-ui page", () => {
     const rows = cloudRows(held);
     assert.deepEqual(
       rows.map(([name]) => name),
-      ["phase", "held for", "since", "watcher"],
+      ["held for", "since", "watcher"],
     );
     assert.equal(rows.find(([name]) => name === "held for")?.[1].text, "sib (same epic as sib)");
     assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
@@ -672,7 +679,11 @@ describe("runner-ui page", () => {
     };
     const card = storyCardView(slot, false, true);
     assert.deepEqual(card.stage, { word: "retro", tone: "ok", title: "status: finishing" });
-    assert.deepEqual(card.rows.map(([name]) => name), ["epic", "phase"]);
+    assert.deepEqual(card.rows.map(([name]) => name), ["epic"]);
+    const running = storyCardView({ ...slot, status: "running" }, false, true).stage.word;
+    assert.equal(running, "2 / 2");
+    assert.equal(storyCardView({ ...slot, status: "running", rest: true, phases: ["P1", "P2", "P3"] }, false, true).stage.word, "2 / 3 (rest)");
+    assert.equal(storyCardView({ ...slot, status: "running", phases: [] }, false, true).stage.word, "P2");
     assert.ok(card.rows.every(([, parts]) => parts.every((p) => !p.text.includes("finishing"))), "no row holds the file's status");
     const idle = storyCardView(slot, true, false).stage;
     assert.deepEqual([idle.word, idle.tone], ["goes on at retro on the next launch", "warn"]);
@@ -707,7 +718,7 @@ describe("runner-ui page", () => {
     const stopped = { ...slot, stop: { reason: "verify failed", parked: false } };
     const held = { ...slot, held: { by: "sib", paths: ["src/a.ts"] } };
     for (const [one, word] of [
-      [stopped, "stopped at P2"],
+      [stopped, "stopped at 2 / 2"],
       [held, "held"],
     ] as const) {
       const card = storyCardView(one, false, true).stage;

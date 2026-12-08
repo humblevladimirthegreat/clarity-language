@@ -1,5 +1,5 @@
 // `npm run runner-ui [-- --port N] [--verbose]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
-// status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys (`stories` 0 is a stop), reloads,
+// status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
 // (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
@@ -15,7 +15,7 @@
 // standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that file's priority, a missing or `null` one clearing it,
-// with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
+// with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file, and commits that file alone; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
 // file alone; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
 // when it names that story; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
@@ -32,7 +32,7 @@ import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
@@ -88,7 +88,7 @@ export type StartWatcher = (root: string, id: string) => number | null;
 export type CommitStory = (root: string, rel: string, message: string) => void;
 /**
  * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the commit of a
- * story file the `skip-retro` write makes; tests pass stubs.
+ * backlog file the `priority` and `skip-retro` writes make; tests pass stubs.
  */
 type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; commitStory: CommitStory };
 
@@ -163,7 +163,7 @@ function control(root: string, action: string, body: Record<string, unknown>, de
       return replied(running ? asked : { ok: false, message: asked.message });
     }
     case "priority":
-      return priority(root, body);
+      return priority(root, body, deps.commitStory);
     case "skip-retro":
       return skipRetro(root, body, deps.commitStory);
     case "stop-after":
@@ -211,9 +211,10 @@ function settings(root: string, body: Record<string, unknown>): Answer {
 /**
  * Sets the priority of the story or epic the body names (`{ kind: "story" | "epic", name, priority }`, a null
  * priority for none), rewriting only that value in its file, as `docs/meta/procedures/backlog.md#who-sets-a-priority`
- * lets the user do by hand.
+ * lets the user do by hand, then commits that file alone through `commitStory`; a value the file already holds is no
+ * change and no commit.
  */
-function priority(root: string, body: Record<string, unknown>): Answer {
+function priority(root: string, body: Record<string, unknown>, commitStory: CommitStory): Answer {
   const { kind, name } = body;
   const value = body.priority ?? null;
   if (kind !== "story" && kind !== "epic") return refused(400, "kind must be story or epic");
@@ -224,9 +225,17 @@ function priority(root: string, body: Record<string, unknown>): Answer {
   if (file === null || !existsSync(file)) return refused(404, `no ${kind} named ${JSON.stringify(name)}`);
   const set = kind === "story" ? setStoryPriority : setEpicPriority;
   const p = (n: number | null): string => (n === null ? "none" : String(n));
+  const rel = relative(root, file);
   try {
     const was = set(root, name, value as number | null);
-    return replied({ ok: true, message: `runner-ui: set the priority of ${kind} ${name} to ${p(value as number | null)} (was ${p(was)}) in ${relative(root, file)}` });
+    const done = `set the priority of ${kind} ${name} to ${p(value as number | null)} (was ${p(was)}) in ${rel}`;
+    if (was === value) return replied({ ok: true, message: `runner-ui: ${done}; nothing to commit` });
+    try {
+      commitStory(root, rel, `${basename(rel)}: priority ${p(value as number | null)} (runner UI)`);
+    } catch (e) {
+      return replied({ ok: false, message: `runner-ui: ${done}, but the commit failed: ${(e as Error).message}` });
+    }
+    return replied({ ok: true, message: `runner-ui: ${done} and committed it` });
   } catch (e) {
     return replied({ ok: false, message: (e as Error).message });
   }
@@ -424,7 +433,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher` and `o.commitStory` stand in for the runner's launch,
- * the cloud launch, its cancel, B2's `startWatcher` and the `skip-retro` write's commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
+ * the cloud launch, its cancel, B2's `startWatcher` and the `priority` and `skip-retro` writes' commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
  */
 export async function createRunnerUi(o: {
