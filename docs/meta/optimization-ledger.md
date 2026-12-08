@@ -49,11 +49,11 @@ Notified is none until the first notice.
 ### heavy-slot-wait
 
 - **Cause:** stories run at once share the one heavy slot, so a phase's baseline, `engine-diff` save and full verify wait for other stories' builds, and the workers start after them; `tips-from_who-knows-what.md` (9.9 minutes) and `tips-from_word-shape-leftovers.md` (17.6 minutes) measured the same cause
-- **Estimate:** 10.2 critical-path minutes per run, 1 retro, 10.2 critical-path minutes in total
-- **Fix size:** medium, `scripts/lib/heavy-lock.mjs` and the slots in `docs/meta/procedures/queues.md` (a second slot gated on free memory); it changes how much runs at once, so it is for the user
-- **Source:** `tips-from_ending-grades-principle.md`
-- **Notified:** 2026-12-07, 10.2 critical-path minutes
-- **Status:** open
+- **Estimate:** about 12.2 critical-path minutes per run, 7 retros, 85.7 critical-path minutes in total (ending-grades-principle 10.2, who-knows-what 9.9, word-shape-leftovers 17.6, bounded-evaluator 19.0, mind-map-view 14.4, vowel-series-principle 8.3, scope-traits-glossary 6.3)
+- **Fix size:** small to medium, `scripts/unit-worktree.ts`, `scripts/verify.ts`, `scripts/engine-diff.ts` and the conductor's and worker's agent files: `unit-worktree add` stops waiting for the phase's start baseline, and a unit reads its parent's baseline at its first check. A second slot gated on free memory does not fit: one heavy run takes about 8 to 10 GB at its peak (`tmp/state/machine-load.jsonl`), and two at once ran the 31 GB machine out of memory on 2026-12-07
+- **Source:** `tips-from_ending-grades-principle.md`, `tips-from_who-knows-what.md`, `tips-from_word-shape-leftovers.md`, `tips-from_bounded-evaluator.md`, `tips-from_mind-map-view.md`, `tips-from_vowel-series-principle.md`, `tips-from_scope-traits-glossary.md`
+- **Notified:** 2026-12-07, 85.7 critical-path minutes
+- **Status:** queued: unit-worktree-skips-baseline-wait
 
 ## Entries
 
