@@ -51,13 +51,14 @@ describe("conduct's last phase", () => {
 describe("conduct arguments", () => {
   it("takes a plan by name, file name or path, and defaults to opus at high effort", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${PLANS_ACTIVE_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, model: "opus", effort: "high" });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, model: "opus", effort: "high", fableOverride: false });
     }
     assert.equal(parseArgs([`${PLANS_READY_DIR}/tips-from_unsure-defaults.md`, "1"]).name, "tips-from_unsure-defaults");
   });
 
   it("--rest, --model and --effort, in any position", () => {
-    assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh"]), { name: "x", phase: "3", rest: true, model: "sonnet", effort: "xhigh" });
+    assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh"]), { name: "x", phase: "3", rest: true, model: "sonnet", effort: "xhigh", fableOverride: false });
+    assert.equal(parseArgs(["x", "1", "--fable-override"]).fableOverride, true);
   });
 
   it("takes a lettered phase as the plan names it", () => {
@@ -101,6 +102,12 @@ describe("conduct arguments", () => {
       CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",
       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
+  });
+
+  it("sets FABLE_OVERRIDE=1 only when the override is on", () => {
+    assert.equal(claudeEnv({ PATH: "/bin" }).FABLE_OVERRIDE, undefined);
+    assert.equal(claudeEnv({ PATH: "/bin" }, false).FABLE_OVERRIDE, undefined);
+    assert.equal(claudeEnv({ PATH: "/bin" }, true).FABLE_OVERRIDE, "1");
   });
 
   it("prints one result line, marked FAIL when the report is missing", () => {
