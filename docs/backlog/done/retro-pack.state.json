@@ -6,8 +6,6 @@
     "4",
     "5"
   ],
-  "phase": "5",
-  "rest": false,
   "costs": [
     {
       "phase": "1",
@@ -42,7 +40,6 @@
     "4",
     "5"
   ],
-  "merge": "rebased",
   "spent": [
     {
       "step": "planning",
@@ -104,6 +101,11 @@
       "step": "rebase",
       "points": 0,
       "usd": 0
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "usd": 0
     }
   ],
   "sessions": [
@@ -114,10 +116,6 @@
     "24f32f0d-35fa-429d-a5ed-ad67032ff304",
     "3efa71ad-039a-4acf-8fee-a9e9f9e2bc37"
   ],
-  "stop": {
-    "reason": "git merge --no-ff run/retro-pack refused: error: Your local changes to the following files would be overwritten by merge:\n\tdocs/backlog/follow-ups.md\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed.",
-    "at": "2026-12-08T18:26:31.868Z"
-  },
   "stops": 1,
   "takenUp": "2026-12-08T17:14:45.147Z"
 }
