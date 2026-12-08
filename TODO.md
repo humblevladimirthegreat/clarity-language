@@ -27,7 +27,6 @@ npm run runner-ui
 -migrate to effect v4
 -should state files live in git if it's local?
 -run experiment to downgrade retro to opus/sonnet medium
--fable override
 -track costs by dollar amount, not percentage spend
 -testing prune according to new policy, replace with property testing?
 
