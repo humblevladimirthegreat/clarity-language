@@ -12,7 +12,7 @@
   "reload": true
 }
 ---
-Teach `token-report` to measure a whole story run, triage the ledger by probe, and hand the retro both as one file.
+Teach `token-report` to measure a whole story run, triage the ledger by probe, and hand the retro both as one file; and skip the retro on a repeat of the same template.
 
 **Design authority:** none (runner and retro tooling only; no grammar or site output changes). The settled design is this story's body, agreed with the user on 2026-12-08.
 
@@ -32,6 +32,8 @@ A large story's retro costs 0.5–1.3M weighted tokens ($1.50–6.40). Five were
 4. **Wider waste flags:** it flags only a rerun after a failure.
 
 The ledger triage is a ledger rule, not a token measurement, so it belongs to the ledger's tool.
+
+**Repeats of one template.** The 14 grammar-tables stories (2026-12-05) came from one epic and one batch template, back to back. At least six of their retros (first-leftovers, clause, compounds-pronouns, predication-questions, numbers, comparatives-relations) mostly measured again `tests-run-twice-at-phase-end`, an opportunity already open and not yet fixed, and three re-found `conductor-reads-unused-procedure-steps`. After the first two or three, a retro added little but a running count, at $2–5 each, about $40 in all. The later ones in the batch (feelings-topic, close, close-tables, close-refactor) found new causes, because by then the plans had changed shape. Large one-off stories keep paying for their retro (scope-traits-glossary 5 findings, mind-map-view 4, ageben-spec 4), so the size rule in `retro-skip-small-stories` does not cover this.
 
 ## The design
 
@@ -72,10 +74,23 @@ Right before the retro (`retro` in `scripts/lib/run-queue-phases.ts`, and the cl
 
 Rewrite *Measure* in `.claude/agents/retro.md` around the file: read it first; drill into its costliest transcripts and flags with `token-report --story <id> --show` (and `--calls --top` only on a transcript the file does not list); judge the listed ledger entries, and copy the ruled-out entries' watch lines unchanged. Step 5's instruction to write a scratch script for gaps goes; `--gaps` does it. Keep *What qualifies*, *Write* and *Report* as they are. With no file (a command failed), the agent measures as today, with `--story` in place of hand-found session ids.
 
-### 5. Docs
+### 5. Skip a repeat of the same template
+
+Extend `retroGate` (`scripts/lib/retro-gate.ts`, from `retro-skip-small-stories`) with one more skip, checked after its incident checks, so any incident still runs the retro:
+
+- **A repeat.** A story is a repeat when its epic is not `null` and not a standing epic, and the epic has an earlier story, done in this or an earlier run, whose retro ran (its `spent` has a `retro` entry with no `skipped` reason): the **last retro'd sibling**. The gate compares the story with that sibling.
+- **The retro runs anyway** when any of these holds:
+  - **The plan's shape changed.** The shape is, per phase, the count of units and the agent type of each (`worker`, `checkpoint-writer`, `style-editor`, …), plus the count of phases. Read a landed plan with `git show` on its `<id>.md: planned` commit ([the planner](../../meta/procedures/queues.md#the-planner)). Record the shape in the story's state file when the plan check passes, so the gate compares two recorded shapes and never parses an old plan.
+  - **A fix from the batch has landed.** Since the sibling's retro, a ledger entry whose **Applied:** source is one of the epic's tips files went to `trial` or `kept`, or an opportunity one of the epic's retros found or counted went to `done`. The next run is that fix's first trial, and its watch line needs a retro.
+  - **Too many skips in a row.** Since the last retro'd sibling, the epic has had `retroBatchEvery − 1` stories skipped as repeats. `retroBatchEvery` is a new settings-file key, default `4`, so every fourth story of a batch gets a retro and a slow drift still shows; `1` turns the repeat rule off.
+- **Otherwise it skips,** recording `spent`'s `retro` entry with the reason `repeat of <sibling id>: same shape, <n> skipped` and logging `run-queue: retro and optimize for <id> skipped (repeat of <sibling id>, same shape, no incident)`, as the size rule's skip does.
+- **The next retro covers the skipped.** When a retro runs on a story whose epic had repeats skipped since its last retro'd sibling, `token-report --story <id> --retro` adds one line per skipped story: its cost, minutes, phase count and the number of Flags, so a drift across the skipped stories shows without a full report on each.
+- **Not repeats:** a refill (`kind: "refill"`), a lone story, and the first story of an epic.
+
+### 6. Docs
 
 - [optimizations.md](../../meta/procedures/optimizations.md): the **Probe:** field in the entry's field table, the probe grammar, `--triage`, `dormant` in the status table and the lifecycle, and the applier writing probes.
-- [queues.md](../../meta/procedures/queues.md): the retro's input file before the retro in the loop's step 7, and its log line.
+- [queues.md](../../meta/procedures/queues.md): the retro's input file before the retro in the loop's step 7, and its log line; the repeat rule beside the size rule; `retroBatchEvery` in the settings-file key list (and in the runner UI's settings form, beside `retroMinUsd`).
 - `token-report.mjs`'s header comment: the new flags and sections.
 
 ## Definition of Done
@@ -83,5 +98,6 @@ Rewrite *Measure* in `.claude/agents/retro.md` around the file: read it first; d
 - `npm run -s token-report -- --story runner-one-stop --retro` and `-- --story bounded-evaluator --retro` (both in `docs/backlog/done/`) find every session the story's state file names with no `--dir`, print under 25k tokens, give step costs within 5% of `full-runs.jsonl`'s recorded `cost_usd` where one is recorded, and include in `--gaps` the gaps the original retro wrote down in `tips-from_bounded-evaluator.md`.
 - Tests cover `--story` resolution (sessions across folders, a done story, a missing transcript), `--gaps`, the Flags section's kinds, the `--retro` caps, the probe grammar (parse, refuse, each clause kind, agent limits), `--triage` (a matched entry is listed, an unmatched one gets its ready line, a probe-less one is listed), and the dormant rule (set on the tenth, back on a match, never without a probe).
 - `optimization-ledger -- --check` passes with a probe on every open entry.
+- Tests cover the repeat rule: a repeat with the same shape skips; each override runs the retro (a changed shape, a batch fix landed, the `retroBatchEvery` count reached, an incident); a refill, a lone story and an epic's first story never count as repeats; `retroBatchEvery: 1` turns it off; a settings file with no `retroBatchEvery` reads as `4`. Replayed over the grammar-tables batch's recorded shapes and ledger history (as far as the done stories' state files hold them), the rule's verdicts are listed in the report beside which of those retros found something new.
 - **A trial:** rerun the retro with the new agent file on `runner-one-stop` and `bounded-evaluator`. Report each run's weighted tokens and calls beside the original retro's (0.6M / 17 calls and 1.3M / 42 calls), and list any finding the original made that the rerun missed. The reruns write their tips files under `tmp/scratch/`, uncommitted, never to `docs/backlog/ideas/`, and run on these two stories only, to keep the trial's own cost to about $5.
 - `npm run verify` passes.
