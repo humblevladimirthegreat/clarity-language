@@ -51,6 +51,8 @@ A story's proof commands are its Definition of Done: the planner copies them int
 
 **Recommendation:** (a). A foreign name as a second label (`zazozon gorel bl@<Sam>.`, *Azozon is Sam*) comes naturally, a plain `/b/` already takes the same span, and no cost has been stated for banning it. Take step 4 out of `parse-solve-spec-fixes.md` and write (a) up as an idea, so that the story's other eight items, which need no decision, can run. Confidence: medium.
 
+**User decision (2026-12-08):** accepted: (a). Step 4 is out of `parse-solve-spec-fixes.md`, and (a) is written up as the idea `bl-span-body.md`.
+
 ## Refill
 <a id="refill"></a>
 
