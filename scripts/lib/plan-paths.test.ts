@@ -44,7 +44,7 @@ describe("plan-paths", () => {
     assert.equal(storyStateFile("/r", "s"), join("/r", STORIES_DIR, "s.state.json"));
     assert.equal(STORIES_DIR, "docs/backlog/stories");
     assert.equal(DONE_STORIES_DIR, "docs/backlog/done");
-    assert.deepEqual([storyDir("done"), storyDir("todo"), storyDir("merging")], [DONE_STORIES_DIR, STORIES_DIR, STORIES_DIR]);
+    assert.deepEqual([storyDir("done"), storyDir("todo"), storyDir("finishing")], [DONE_STORIES_DIR, STORIES_DIR, STORIES_DIR]);
   });
 
   it("finds a story file open first, then done, with its state file beside it", () => {

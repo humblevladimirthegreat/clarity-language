@@ -1,0 +1,134 @@
+/**
+ * The runner UI page's stage helpers, with no DOM: what a story card's badge and rows show, the backlog status cell's
+ * text, and an epic head's summary, each through `storyStage`. `page.ts` draws what these return; the tests import this
+ * module directly.
+ */
+
+import { type EndStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import { backlogWhere, type CloudState, type LiveStory } from "./cloud-view.ts";
+
+// ---- The shapes read ----
+
+/** A story's stop as the API gives it: its reason and whether it is parked. */
+export type Stop = { reason: string; parked: boolean };
+
+/** What a story card reads of a runner slot (the API's `RunnerSlot`). */
+export type CardSlot = {
+  epic: string | null;
+  status: string | null;
+  step: EndStep | null;
+  phase: string | null;
+  phases: readonly string[];
+  rest: boolean;
+  stop: Stop | null;
+  held: { by: string; paths: readonly string[] } | null;
+};
+
+/** What a backlog status cell and an epic summary read of a backlog story (the API's `BacklogStoryView`). */
+export type SummaryStory = { id: string; status: string; size: number | null; spent: { points: number; unmeasured: number } };
+
+// ---- Words ----
+
+/** A spend in points, with the stories it could not measure. */
+export function spend(spent: { points: number; unmeasured: number }): string {
+  const points = Number.isInteger(spent.points) ? String(spent.points) : spent.points.toFixed(1);
+  return spent.unmeasured > 0 ? `${points} (+${spent.unmeasured} unmeasured)` : points;
+}
+
+/** A stop's reason, with `(parked)` after a parked one. */
+export function stopText(stop: Stop): string {
+  return stop.parked ? `${stop.reason} (parked)` : stop.reason;
+}
+
+// ---- The story card ----
+
+/** One piece of a card row's value: its text and the class it shows in, if any. */
+export type CardText = { text: string; tone?: "muted" | "warn" | "rest" };
+
+/** A story card: the stage its badge shows (word, tone and hover title), then its rows. */
+export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
+
+/**
+ * A slot's stage: an `idle` story is under way with no slot (a `no slot` card), and `running` says whether a local
+ * runner runs.
+ */
+export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stage {
+  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, rest: slot.rest, stop: slot.stop, held: slot.held, idle, running, cloud: false });
+}
+
+/** A phase as the page shows it, `none yet` before the first, with ` (rest)` after a resting one. */
+export function phaseParts(phase: string | null, rest: boolean): CardText[] {
+  return [{ text: phase ?? "none yet" }, ...(rest ? [{ text: " (rest)", tone: "rest" as const }] : [])];
+}
+
+/** A slot's phase with its place in the plan, `P2 (2 of 4)`, or none before the plan passes its check. */
+function slotPhase(slot: CardSlot): CardText[] {
+  if (slot.phases.length === 0) return [{ text: slot.phase ?? "no plan yet", tone: "muted" }, ...(slot.rest ? [{ text: " (rest)", tone: "rest" as const }] : [])];
+  const at = slot.phase === null ? -1 : slot.phases.indexOf(slot.phase);
+  const where = at < 0 ? ` of ${slot.phases.length}` : ` (${at + 1} of ${slot.phases.length})`;
+  return [...phaseParts(slot.phase, slot.rest), { text: where, tone: "muted" }];
+}
+
+/**
+ * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, phase,
+ * stop and hold. The badge's title gives the file's status, so no row repeats it.
+ */
+export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
+  const rows: [string, CardText[]][] = [
+    ["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]],
+    ["phase", slotPhase(slot)],
+  ];
+  if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "warn" }]]);
+  if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);
+  return { stage: slotStage(slot, idle, running), rows };
+}
+
+// ---- The backlog ----
+
+/** A story under way's stage, from what the runner's status (or its branch, in the cloud) says of it. */
+export function liveStage(live: LiveStory): Stage {
+  return storyStage({ status: live.status, step: live.step, phase: live.phase, rest: live.rest, stop: null, held: null, idle: false, running: true, cloud: live.cloud });
+}
+
+/**
+ * A backlog status cell: the stage word (with its tone and title) of a story under way, the file's status of any
+ * other; then where it is, `in cloud` or `in cloud, held`, when that applies.
+ */
+export type StatusCell = { word: string; tone: Stage["tone"]; title: string | null; where: string | null };
+
+/** The status cell of a backlog story, `live` when it is under way and `cloud` its cloud run's state. */
+export function statusCell(story: Pick<SummaryStory, "status">, live: LiveStory | null, cloud: CloudState): StatusCell {
+  const where = backlogWhere(live, cloud);
+  if (!live) return { word: story.status, tone: null, title: null, where };
+  const stage = liveStage(live);
+  return { word: stage.word, tone: stage.tone, title: stage.title, where };
+}
+
+/** A status cell's text as it reads: `retro`, `retro (in cloud)`, `planned (in cloud, held)`. */
+export function statusCellText(cell: StatusCell): string {
+  return cell.where === null ? cell.word : `${cell.word} (${cell.where})`;
+}
+
+/**
+ * One line for an epic's head: its story count, its stories by stage (a story under way under its stage word, any
+ * other under its file's status: `1 retro, 2 todo`), its total forecast phases and its spend.
+ */
+export function epicSummary(stories: readonly SummaryStory[], live: readonly LiveStory[]): string {
+  if (stories.length === 0) return "no open stories";
+  const byStage = new Map<string, number>();
+  for (const story of stories) {
+    const under = live.find((s) => s.id === story.id);
+    const word = under ? liveStage(under).word : story.status;
+    byStage.set(word, (byStage.get(word) ?? 0) + 1);
+  }
+  const stages = [...byStage].map(([word, n]) => `${n} ${word}`).join(", ");
+  const points = stories.reduce((sum, story) => sum + story.spent.points, 0);
+  const unmeasured = stories.reduce((sum, story) => sum + story.spent.unmeasured, 0);
+  const count = `${stories.length} stor${stories.length === 1 ? "y" : "ies"}`;
+  // Each story's size is its forecast in phases; a story with none is counted apart, not as zero.
+  const sized = stories.filter((story) => story.size !== null);
+  const total = sized.reduce((sum, story) => sum + (story.size ?? 0), 0);
+  const unsized = stories.length - sized.length;
+  const phases = `${total} phase${total === 1 ? "" : "s"}${unsized ? ` (${unsized} unsized)` : ""}`;
+  return `${count} · ${stages} · ${phases} · spend ${spend({ points, unmeasured })}`;
+}

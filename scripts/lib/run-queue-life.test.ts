@@ -23,7 +23,7 @@ import {
   markTrimmed,
   MERGE_STEPS,
   mergeProgress,
-  type Merging,
+  type Finishing,
   nextPhaseOf,
   parseRun,
   recordStop,
@@ -35,7 +35,7 @@ import {
   takeUp,
   toDone,
   toMergeStep,
-  toMerging,
+  toFinishing,
   toPhase,
   toPlanned,
   toRunning,
@@ -68,7 +68,7 @@ describe("the lifecycle schema", () => {
   it("holds each status to its own fields", () => {
     assert.deepEqual(issues(raw("s", { status: "todo", phase: "1" })), ['(root): Unrecognized key: "phase"']);
     assert.match(issues(raw("s", { status: "running", phases: ["1"] }))[0]!, /^phase: /);
-    assert.match(issues(raw("s", { status: "merging", held: { by: "b", paths: [], why: "drift", at: "2026-12-07" } }))[0]!, /^held\.why: /);
+    assert.match(issues(raw("s", { status: "finishing", held: { by: "b", paths: [], why: "drift", at: "2026-12-07" } }))[0]!, /^held\.why: /);
     assert.match(issues(run("s", { status: "done", stop: { reason: "r", at: "2026-12-07T00:00:00.000Z" } }))[0]!, /Unrecognized key: "stop"/);
   });
 
@@ -91,22 +91,22 @@ describe("the transitions", () => {
     assert.deepEqual([moved.life.phase, moved.life.rest, moved.life.finished], ["P2", false, ["P1"]]);
     assert.equal(nextPhaseOf(addFinished(moved, "P2"), [{ name: "P1", kind: "units", units: 2, wave: 2 }, { name: "P2", kind: "units", units: 1, wave: 1 }]), null);
     const drifted = holdFor(moved, "b", ["x.ts"], "drift", NOW);
-    const merging = toMerging(drifted);
-    assert.equal(merging.life.held, undefined);
-    const done = toDone({ ...merging, life: { ...merging.life, merge: "cleaned" } });
-    steps.push(todo, planned, running, moved, drifted, merging, done);
+    const finishing = toFinishing(drifted);
+    assert.equal(finishing.life.held, undefined);
+    const done = toDone({ ...finishing, life: { ...finishing.life, merge: "cleaned" } });
+    steps.push(todo, planned, running, moved, drifted, finishing, done);
     for (const step of steps) assert.deepEqual(issues(step), [], step.life.status);
     assert.deepEqual(Object.keys(done.life).sort(), ["finished", "phases", "status", "takenUp"]);
     assert.deepEqual(saveParts(done), { status: "done", state: { takenUp: "2026-12-07T10:00:00.000Z", phases: ["P1", "P2"], finished: ["P1"] } });
   });
 
   it("hold, lift, stop and clear on the open variants", () => {
-    const merging = run<Merging>("s", { status: "merging", merge: "rebased" });
-    const held = holdFor(merging, "b", ["x.ts"], "overlaps", NOW);
+    const finishing = run<Finishing>("s", { status: "finishing", merge: "rebased" });
+    const held = holdFor(finishing, "b", ["x.ts"], "overlaps", NOW);
     assert.deepEqual(held.life.held, { by: "b", paths: ["x.ts"], why: "overlaps", at: "2026-12-07" });
-    // @ts-expect-error a drift hold on a merging run: its phases are done, so only a planning hold may be on it
-    holdFor(merging, "b", [], "drift", NOW);
-    assert.throws(() => holdFor(merging, "s", [], "footprint", NOW), /never held for itself/);
+    // @ts-expect-error a drift hold on a finishing run: its phases are done, so only a planning hold may be on it
+    holdFor(finishing, "b", [], "drift", NOW);
+    assert.throws(() => holdFor(finishing, "s", [], "footprint", NOW), /never held for itself/);
     assert.equal(liftHold(held).life.held, undefined);
     const stopped = recordStop(held, "the merge failed", NOW, true);
     assert.deepEqual(stopped.life.stop, { reason: "the merge failed", at: NOW.toISOString(), parked: true });
@@ -129,9 +129,9 @@ describe("the transitions", () => {
     assert.deepEqual(costed.life.costs, [{ phase: "P1", units: 2, delta: 3 }]);
     const moved = toPhase(costed, "P2");
     assert.deepEqual([moved.life.phase, moved.life.rest], ["P2", false]);
-    const merging = toMergeStep(setRefill(toMerging(moved), { at: "2026-12-07", written: 1, auto: 0 }), "merged");
-    assert.deepEqual([merging.life.merge, merging.life.refill], ["merged", { at: "2026-12-07", written: 1, auto: 0 }]);
-    for (const step of [started, costed, moved, merging]) assert.deepEqual(issues(step), [], step.life.status);
+    const finishing = toMergeStep(setRefill(toFinishing(moved), { at: "2026-12-07", written: 1, auto: 0 }), "merged");
+    assert.deepEqual([finishing.life.merge, finishing.life.refill], ["merged", { at: "2026-12-07", written: 1, auto: 0 }]);
+    for (const step of [started, costed, moved, finishing]) assert.deepEqual(issues(step), [], step.life.status);
   });
 
   it("add the history: taken up, usage and an exit, sessions once, the cloud log's last lines", () => {

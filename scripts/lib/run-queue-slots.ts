@@ -252,7 +252,7 @@ export function underWayOutside(by: Story | undefined, state: StoryState, holder
 
 /**
  * Whether a story at `status`, held `why`, waits on its hold: any hold before its phases are done; once they are
- * (`merging`), not a drift hold, which its merge lifts when taken up (`queues.md#drift`); a done story never.
+ * (`finishing`), not a drift hold, which its merge lifts when taken up (`queues.md#drift`); a done story never.
  */
 function holdWaits(status: StoryStatus, why: NonNullable<StoryState["held"]>["why"]): boolean {
   switch (status) {
@@ -260,7 +260,7 @@ function holdWaits(status: StoryStatus, why: NonNullable<StoryState["held"]>["wh
     case "planned":
     case "running":
       return true;
-    case "merging":
+    case "finishing":
       return why !== "drift";
     case "done":
       return false;

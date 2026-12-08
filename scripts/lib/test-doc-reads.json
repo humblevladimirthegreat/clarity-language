@@ -649,6 +649,10 @@
     "hash": "46baa9af32af",
     "reads": []
   },
+  "scripts/lib/story-stage.test.ts": {
+    "hash": "5e4066d53310",
+    "reads": []
+  },
   "scripts/lib/sweep.test.ts": {
     "hash": "07b61503cd47",
     "reads": []

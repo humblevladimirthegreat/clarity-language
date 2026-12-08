@@ -403,10 +403,10 @@ describe("backlog: turn-down", () => {
   });
 
   it("refuses a story started, one named in after, a lone story, and an unknown id, and writes nothing", () => {
-    const stories = [standing("p", { status: "planned" }), standing("r", { status: "running" }), standing("g", { status: "merging" }), standing("d", { status: "done" })];
+    const stories = [standing("p", { status: "planned" }), standing("r", { status: "running" }), standing("g", { status: "finishing" }), standing("d", { status: "done" })];
     standingCheckout([...stories, standing("a"), standing("b", { after: ["a"] }), standing("c", { after: ["a"] }), lone("l")]);
     const before = [epicText(), ledgerText()];
-    for (const [id, status] of [["p", "planned"], ["r", "running"], ["g", "merging"]] as const)
+    for (const [id, status] of [["p", "planned"], ["r", "running"], ["g", "finishing"]] as const)
       assert.deepEqual(cli("turn-down", id, "no"), { lines: [`backlog: story \`${id}\` is ${status}: only a story that has not started is turned down`], code: 2 });
     assert.match(cli("turn-down", "d", "no").lines[0]!, /is done: .*takes `--reverted`/);
     assert.deepEqual(cli("turn-down", "a", "no").lines, ["backlog: story `a` is named in `after` by b, c"]);

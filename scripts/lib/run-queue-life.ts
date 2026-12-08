@@ -22,7 +22,7 @@ type Refill = z.infer<typeof refillSchema>;
 // The lifecycle
 
 export { MERGE_STEPS };
-/** A step of a merge, as a `merging` run's `merge` records the last one that ended, in `MERGE_STEPS`' order. */
+/** A step of a merge, as a `finishing` run's `merge` records the last one that ended, in `MERGE_STEPS`' order. */
 export type MergeStep = (typeof MERGE_STEPS)[number];
 
 /**
@@ -96,8 +96,8 @@ const runningSchema = z.strictObject({
  * Its phases done, the merge under way: `merge` is the last of its steps that ended. The phase fields stay from the
  * run until the merge ends. A drift hold is lifted before the merge, so only a planning hold may be on it.
  */
-const mergingSchema = z.strictObject({
-  status: z.literal("merging"),
+const finishingSchema = z.strictObject({
+  status: z.literal("finishing"),
   ...history,
   phases: z.array(z.string()).optional(),
   phase: z.string().optional(),
@@ -128,7 +128,7 @@ const doneSchema = z.strictObject({
  * A story's lifecycle, a variant per status. A stop and a hold occur together only as a stop recorded while the story
  * was held: the hold's date is not after the stop's.
  */
-export const lifeSchema = z.discriminatedUnion("status", [todoSchema, plannedSchema, runningSchema, mergingSchema, doneSchema]).superRefine((life, ctx) => {
+export const lifeSchema = z.discriminatedUnion("status", [todoSchema, plannedSchema, runningSchema, finishingSchema, doneSchema]).superRefine((life, ctx) => {
   if (life.status === "done" || !life.stop || !life.held) return;
   if (life.held.at > life.stop.at.slice(0, 10)) ctx.addIssue({ code: "custom", path: ["held"], message: `held on ${life.held.at}, after the stop recorded at ${life.stop.at}: a stopped story is not held` });
 });
@@ -137,10 +137,10 @@ export type Life = z.infer<typeof lifeSchema>;
 export type Todo = Extract<Life, { status: "todo" }>;
 export type Planned = Extract<Life, { status: "planned" }>;
 export type Running = Extract<Life, { status: "running" }>;
-export type Merging = Extract<Life, { status: "merging" }>;
+export type Finishing = Extract<Life, { status: "finishing" }>;
 export type Done = Extract<Life, { status: "done" }>;
 /** The variants a story may be held or stopped in: every one but `done`. */
-export type Open = Todo | Planned | Running | Merging;
+export type Open = Todo | Planned | Running | Finishing;
 
 /** A story file's frontmatter and body without its status, which is the run's `life.status`. */
 export type StorySpec = { [K in keyof Story as K extends "status" ? never : K]: Story[K] };
@@ -232,7 +232,7 @@ export function narrow<S extends Life["status"]>(run: StoryRun, ...statuses: S[]
 
 /** `run` as an open story, one a hold, a stop or `takenUp` may be set on; throws when it is done. */
 export function asOpen(run: StoryRun): StoryRun<Open> {
-  return narrow(run, "todo", "planned", "running", "merging");
+  return narrow(run, "todo", "planned", "running", "finishing");
 }
 
 /** The stop on `life`; none on a done story. */
@@ -292,13 +292,13 @@ export function toRunning(run: StoryRun<Planned>): StoryRun<Running> {
 }
 
 /** A running story whose phases are done, to merge: a drift hold lifts, since merging first costs the other story only a rebase. */
-export function toMerging(run: StoryRun<Running>): StoryRun<Merging> {
+export function toFinishing(run: StoryRun<Running>): StoryRun<Finishing> {
   const { status: _status, held, ...kept } = run.life;
-  return withLife(run, { ...kept, status: "merging", ...(held && held.why !== "drift" ? { held: { ...held, why: held.why } } : {}) });
+  return withLife(run, { ...kept, status: "finishing", ...(held && held.why !== "drift" ? { held: { ...held, why: held.why } } : {}) });
 }
 
 /** A merged story: its phase, merge step, stop and hold go; its history stays. */
-export function toDone(run: StoryRun<Merging>): StoryRun<Done> {
+export function toDone(run: StoryRun<Finishing>): StoryRun<Done> {
   const { status: _status, phase: _phase, rest: _rest, merge: _merge, stop: _stop, held: _held, ...kept } = run.life;
   return withLife(run, { ...kept, status: "done" });
 }
@@ -365,12 +365,12 @@ export function markTrimmed(run: StoryRun<Planned>): StoryRun<Planned> {
 }
 
 /** The outcome of the refill story `run` is, for the back-off. */
-export function setRefill<L extends Running | Merging>(run: StoryRun<L>, refill: Refill): StoryRun<L> {
+export function setRefill<L extends Running | Finishing>(run: StoryRun<L>, refill: Refill): StoryRun<L> {
   return withLife(run, { ...run.life, refill: { ...refill } });
 }
 
 /** Step `step` of `run`'s merge ended, so a resumed merge goes on from the one after it. */
-export function toMergeStep(run: StoryRun<Merging>, step: MergeStep): StoryRun<Merging> {
+export function toMergeStep(run: StoryRun<Finishing>, step: MergeStep): StoryRun<Finishing> {
   return withLife(run, { ...run.life, merge: step });
 }
 
@@ -411,7 +411,7 @@ function heldBy(life: Life): string | undefined {
     case "todo":
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return life.held?.by;
     case "done":
       return undefined;

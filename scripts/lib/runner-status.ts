@@ -11,8 +11,9 @@ import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-set
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { isRunning, readLock, runnerLogPath, type EndStep } from "./runner-lock.ts";
+import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
 import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
+import { nextEndStep, storyStage, type EndStep, type StageInput } from "./story-stage.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
 import { staleLine } from "./run-queue-reload.ts";
@@ -28,8 +29,9 @@ export type StoryHeld = { by: string; paths: string[] };
  * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
  * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
  * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
- * matter sets `"reload": true`. For an idle story (`RunnerStatus.idle`) `step` is the end step it goes on at, null
- * while it still has phases.
+ * matter sets `"reload": true`. For an idle story (`RunnerStatus.idle`) `step` is the end step it goes on at
+ * (`nextEndStep` over its `spent`), null while it still has phases. `--status` and the page show each slot by its
+ * stage (`storyStage`), built from these fields.
  */
 export type RunnerSlot = {
   id: string;
@@ -54,8 +56,9 @@ export type RunnerSlot = {
  * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
- * slot, a reload): its file says `running` or `merging`, yet no slot, hold or cloud record has it, so it goes on only
- * when a runner takes it up again; it is listed whether or not the runner runs. `staleCode` is the lock's stale-code
+ * slot, a reload): its file says `running` or `finishing`, yet no slot, hold or cloud record has it, so it goes on only
+ * when a runner takes it up again, and its stage says where (`goes on at retro`, or its phase); it is listed whether or
+ * not the runner runs. `staleCode` is the lock's stale-code
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
  * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock.
  */
@@ -133,7 +136,8 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .flatMap((spec) => {
       const state = readStoryState(root, spec.id);
       if (state.stop) return [];
-      const step = idleStep(spec.status, () => nextEndStep(spec.kind === REFILL_KIND, state, skipRetro));
+      // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
+      const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
       return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true }];
     });
   return {
@@ -162,7 +166,7 @@ function open(status: StoryStatus): boolean {
     case "todo":
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "done":
       return false;
@@ -171,11 +175,11 @@ function open(status: StoryStatus): boolean {
   }
 }
 
-/** Whether a story with `status` is under way, so it shows as idle when no slot holds it: `running` and `merging`. */
+/** Whether a story with `status` is under way, so it shows as idle when no slot holds it: `running` and `finishing`. */
 function underWay(status: StoryStatus): boolean {
   switch (status) {
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "todo":
     case "planned":
@@ -184,32 +188,6 @@ function underWay(status: StoryStatus): boolean {
     default:
       return assertNever(status, "story status");
   }
-}
-
-/** The step an idle story with `status` goes on at: `endStep()` for a `merging` one, else none (a `running` one goes on at its phase). */
-function idleStep(status: StoryStatus, endStep: () => EndStep): EndStep | null {
-  switch (status) {
-    case "merging":
-      return endStep();
-    case "todo":
-    case "planned":
-    case "running":
-    case "done":
-      return null;
-    default:
-      return assertNever(status, "story status");
-  }
-}
-
-/**
- * The end step a `merging` story goes on at when taken up again: the first of a refill's audit, the retro and the
- * optimize that its `spent` does not record (`mergePrep` skips each recorded one; `skipRetro` skips the retro and the
- * optimize), else the merge.
- */
-function nextEndStep(refill: boolean, state: StoryState, skipRetro: boolean): EndStep {
-  const done = new Set((state.spent ?? []).map((e) => e.step));
-  const steps: EndStep[] = [...(refill ? (["audit"] as const) : []), ...(skipRetro ? [] : (["retro", "optimize"] as const))];
-  return steps.find((s) => !done.has(s)) ?? "merge";
 }
 
 /** The unit cap for the workers line; a bad `MAX_WORKERS` shows as its default 4 rather than failing the status. */
@@ -222,11 +200,11 @@ function cap(env: NodeJS.ProcessEnv): number {
 }
 
 /**
- * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
- * slot's story (`merging: retro` and the like once its phases are done; with
- * `, held for <by>: <paths>` on a held one), `, <id> held off a slot for <by> (<status>, phase <P>): <paths>` for each
- * held story that waits, the stories merged in this run, and, when `parallel` is above 1, the workers
- * line. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
+ * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<stage>)` for each slot's story
+ * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, held for <by>: <paths>` on a held one),
+ * `, <id> held off a slot for <by>: <paths>` for each held story that waits, `, idle with no slot: <id> (<stage>)` for
+ * the idle stories (`goes on at retro`), the stories merged in this run, and, when `parallel` is above 1, the workers
+ * line. No line shows the file's status beside the stage. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
  * one line for each (`cloudLines`).
  */
@@ -242,18 +220,24 @@ function clock(iso: string): string {
   return logStamp(new Date(iso)).split(" ")[1]!;
 }
 
-/** `, idle with no slot: <id> (<status>, goes on at <step or phase>), …` for the idle stories, or empty with none. */
+/** A slot's stage (`storyStage`), from its own facts: `idle` for an idle story, `running` whether the runner runs. */
+function slotStage(s: RunnerSlot, idle: boolean, running: boolean): string {
+  const input: StageInput = { status: s.status, step: s.step, phase: s.phase, rest: s.rest, stop: s.stop, held: s.held, idle, running, cloud: false };
+  return storyStage(input).word;
+}
+
+/** `, idle with no slot: <id> (<stage>), …` for the idle stories (`goes on at retro`), or empty with none. */
 function idleText(status: RunnerStatus): string {
   if (status.idle.length === 0) return "";
-  return `, idle with no slot: ${status.idle.map((s) => `${s.id} (${s.status}, goes on at ${s.step ?? `phase ${s.phase ?? "none"}`})`).join(", ")}`;
+  return `, idle with no slot: ${status.idle.map((s) => `${s.id} (${slotStage(s, true, status.running)})`).join(", ")}`;
 }
 
 function lockLine(status: RunnerStatus): string {
   const workers = status.parallel > 1 ? `; ${status.workers}` : "";
   if (!status.running) return `not running${idleText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
-  const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}${s.step ? `: ${s.step}` : ""}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
-  const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by} (${s.status}, phase ${s.phase ?? "none"}): ${s.held!.paths.join(", ")}`).join("");
+  const at = status.stories.map((s) => `, at ${s.id} (${slotStage(s, false, true)})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
+  const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by}: ${s.held!.paths.join(", ")}`).join("");
   return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }
 

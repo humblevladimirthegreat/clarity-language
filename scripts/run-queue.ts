@@ -260,7 +260,7 @@ function carried(status: StoryStatus, stop: StoryState["stop"]): boolean {
       return stop !== undefined;
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "done":
       return false;
@@ -294,11 +294,11 @@ export interface RunMode {
   phaseEnded(tr: QueueRun, id: string, message: string): Promise<void>;
   /** Pushes `run/<id>`; a `final` push is the push at the end or a stop's. True when it went through. */
   push(tr: QueueRun, id: string, final?: boolean): boolean;
-  /** The step at `merging`. */
-  finishMerging(tr: QueueRun, id: string): Promise<void>;
+  /** The step at `finishing`. */
+  finishEnd(tr: QueueRun, id: string): Promise<void>;
 }
 
-/** The local runner: the backlog's stories, each rebased onto main as it goes and merged at `merging`; nothing is pushed. */
+/** The local runner: the backlog's stories, each rebased onto main as it goes and merged at `finishing`; nothing is pushed. */
 export class LocalMode implements RunMode {
   readonly rebasesOnResume = true;
   pick(tr: QueueRun, backlog: Backlog): string | null {
@@ -326,7 +326,7 @@ export class LocalMode implements RunMode {
   push(): boolean {
     return true;
   }
-  finishMerging(tr: QueueRun, id: string): Promise<void> {
+  finishEnd(tr: QueueRun, id: string): Promise<void> {
     return merge(tr, id);
   }
 }
@@ -334,7 +334,7 @@ export class LocalMode implements RunMode {
 /**
  * The single-story mode of a cloud session (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
  * the one story `id`, which `pick` takes up once whatever its status; the run ends after it, each step is pushed, and
- * `merging` ends in `cloudFinish` instead of a merge. It never rewrites the branch it pushed: the landing's rebase takes
+ * `finishing` ends in `cloudFinish` instead of a merge. It never rewrites the branch it pushed: the landing's rebase takes
  * main in.
  */
 export class CloudMode implements RunMode {
@@ -364,7 +364,7 @@ export class CloudMode implements RunMode {
   }
 
   /**
-   * The run's exit once its story's slot ends: 0 when it reached `merging` and `cloudFinish` ran, or the stories
+   * The run's exit once its story's slot ends: 0 when it reached `finishing` and `cloudFinish` ran, or the stories
    * limit's count ended it; 3 when it stopped, parked, or was stopped on request (a signal, the session ending, or a
    * `stories` 0 the runner did not write), so a stop on request never reads as a finished story; 1 when the push at the
    * end or a stop's push failed. No story is counted off the settings.
@@ -435,7 +435,7 @@ export class CloudMode implements RunMode {
     return false;
   }
 
-  finishMerging(tr: QueueRun, id: string): Promise<void> {
+  finishEnd(tr: QueueRun, id: string): Promise<void> {
     return cloudFinish(tr, id);
   }
 }
@@ -1153,7 +1153,7 @@ export class QueueRun {
   async stop(id: string, reason: string, parked = false): Promise<never> {
     // The step the stop ends still used the window: record it, so the commit below carries it.
     if (this.open.has(id)) this.spend(id);
-    // A merging story is already consolidated, so its run state would land on main: only a running one moves.
+    // A finishing story is already consolidated, so its run state would land on main: only a running one moves.
     const unmoved = this.get(id).life.status === "running" ? this.moveRunState(id) : null;
     // A run state left uncommitted on the run branch needs the user, so it stops the runner even on a parked stop.
     if (unmoved !== null) {
@@ -1273,7 +1273,7 @@ export class QueueRun {
 
   /**
    * Carries story `id` on from its status, a step per status, each moving it on to the next, until it is `done` or a step
-   * leaves its status as it was (a cloud run's `merging`, which the landing merges).
+   * leaves its status as it was (a cloud run's `finishing`, which the landing merges).
    */
   async advance(id: string, resumed: boolean): Promise<void> {
     for (let before: StoryStatus | null = null; this.get(id).life.status !== before; ) {
@@ -1288,8 +1288,8 @@ export class QueueRun {
         case "running":
           await runPhases(this, id);
           break;
-        case "merging":
-          await this.mode.finishMerging(this, id);
+        case "finishing":
+          await this.mode.finishEnd(this, id);
           break;
         case "done":
           return;

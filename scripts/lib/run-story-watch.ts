@@ -1,5 +1,5 @@
 // The watcher and the landing of a story run in the cloud (run-story-in-cloud.md, sections 4 and 6):
-// `npm run run-story -- --watch <id>` polls `run/<id>` on `origin` and lands the story once the branch says `merging`
+// `npm run run-story -- --watch <id>` polls `run/<id>` on `origin` and lands the story once the branch says `finishing`
 // with the retro recorded; `npm run run-story -- <id> --land` lands once with the same code. The landing adds the run
 // worktree from `origin/run/<id>`, rewrites the branch there so that none of its commits touches the story's file or
 // its state file (the cloud commits them on the branch, a local run never does), and calls the runner's own `merge`
@@ -11,6 +11,7 @@
 // this file comes in through `WatchDeps`, so tests need no network.
 import type { RunCheckout } from "./checkouts.ts";
 import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
 import { parseRun, type StoryRun } from "./run-queue-life.ts";
@@ -18,6 +19,7 @@ import type { FireResult, Routine } from "./run-story-fire.ts";
 import { fireStory, launchBlock } from "./run-story-launch.ts";
 import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
 import { alive } from "./runner-lock.ts";
+import { nextEndStep } from "./story-stage.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
 export const WATCH_POLL_MS = 5 * 60 * 1000;
@@ -103,9 +105,9 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
   return { tip: tip.out.trim(), spec, state };
 }
 
-/** Whether the branch is ready to land: `merging`, with the retro recorded in `spent`. */
+/** Whether the branch is ready to land: `finishing`, with the retro recorded in `spent`. */
 function landable(b: Branch): boolean {
-  return b.spec.status === "merging" && (b.state.spent ?? []).some((e) => e.step === "retro");
+  return b.spec.status === "finishing" && (b.state.spent ?? []).some((e) => e.step === "retro");
 }
 
 /** Writes `stop` into story `id`'s cloud record, when it still has one. */
@@ -156,7 +158,7 @@ export function rewriteStoryFiles(cwd: string, id: string, git: WatchDeps["git"]
 
 /**
  * Lands story `id` from `run/<id>` on `origin` (`run-story-in-cloud.md#4-land-automatically-the-watcher`): refuses
- * (exit 2) unless the branch says `merging` with no stop; else the run worktree from the branch, the rewrite
+ * (exit 2) unless the branch says `finishing` with no stop; else the run worktree from the branch, the rewrite
  * (`rewriteStoryFiles`), the runner's `merge` on the story as the branch holds it, `git push origin main`, the
  * branch deleted on `origin` and the cloud record removed: exit 0. A merge that stops has recorded its stop on `main`
  * as the runner's does; it, or a refused push of `main` (the merge stays on the local `main`), is written into the
@@ -229,7 +231,7 @@ function finishLanding(root: string, id: string, deps: WatchDeps, done: LandingS
 }
 
 /**
- * The landing's merge: refuses (exit 2) unless the branch says `merging` with no stop; else the run worktree from the
+ * The landing's merge: refuses (exit 2) unless the branch says `finishing` with no stop; else the run worktree from the
  * branch, the rewrite and the runner's `merge`, a stop of which is written into the record (exit 3). Null once merged.
  */
 async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number | null> {
@@ -239,8 +241,8 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Bra
     return 2;
   }
   if ("stop" in branch) return failed(root, id, deps, branch.stop);
-  if (branch.spec.status !== "merging") {
-    deps.log(`watch: ${id} not landed: run/${id} says ${branch.spec.status}, not merging`);
+  if (branch.spec.status !== "finishing") {
+    deps.log(`watch: ${id} not landed: run/${id} says ${branch.spec.status}, not finishing`);
     return 2;
   }
   if (branch.state.stop) {
@@ -351,7 +353,7 @@ async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise
  * `stop`: exit 3. On a new tip it fetches the branch,
  * writes what it read into the record's `seen` and logs it. A stop or a park recorded after the session was fired (an
  * older one is the lost session's, which `--again` resumes) is written into the record and logged with the session
- * URL: exit 3. `merging` with the retro recorded lands the story (`landStory`). With no cloud record it exits 2, and
+ * URL: exit 3. `finishing` with the retro recorded lands the story (`landStory`). With no cloud record it exits 2, and
  * once its record is gone (a landing by hand), 0.
  */
 export async function watchStory(root: string, id: string, deps: WatchDeps): Promise<number> {
@@ -409,7 +411,11 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
     // A stop older than the fire is the lost session's, which `--again` resumes: it does not count, nor show in `seen`.
     const recorded = branch.state.stop ?? null;
     const stop = recorded && !(record.fired !== null && recorded.at < record.fired) ? recorded : null;
-    writeCloudRecord(root, id, { ...record, seen: { tip: branch.tip, status, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() } });
+    // The end step a `finishing` branch is at; the local `skipRetro` says nothing about a cloud run, which lands only
+    // with its retro recorded.
+    const step = status === "finishing" ? nextEndStep(branch.spec.kind === REFILL_KIND, branch.state.spent ?? [], false) : null;
+    const seen = { tip: branch.tip, status, step, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() };
+    writeCloudRecord(root, id, { ...record, seen });
     deps.log(seenLine(id, branch));
     if (stop) {
       const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;

@@ -47,7 +47,7 @@ describe("run-queue: a plan its last phase left in the tree", () => {
       return { ok: true, out: " M src/stray.ts\0" };
     };
   };
-  const merged = (on: World): boolean => on.mainGit.some((a) => a[0] === "commit" && a[2] === "alpha: merging");
+  const merged = (on: World): boolean => on.mainGit.some((a) => a[0] === "commit" && a[2] === "alpha: finishing");
 
   beforeEach(() => {
     worlds = [];

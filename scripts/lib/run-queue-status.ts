@@ -1,15 +1,17 @@
 // What `npm run run-queue -- --status` prints before the lock's line (docs/meta/procedures/queues.md): the product
-// backlog by top-level item in priority order, each open story's status, phase, stop and blocks, a standing epic's
+// backlog by top-level item in priority order, each open story's stage or status, stop and blocks, a standing epic's
 // refill state, the planner, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "./assert-never.ts";
 import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story, type StoryStatus } from "./backlog.ts";
-import { refillDue } from "./backlog-standing.ts";
+import { REFILL_KIND, refillDue } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { isHeld, readCloudRecord } from "./run-story-record.ts";
+import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { spentTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
+import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
 
 /** The ledger's open opportunities, one line each. */
@@ -34,7 +36,7 @@ function shown(status: StoryStatus): boolean {
     case "todo":
     case "planned":
     case "running":
-    case "merging":
+    case "finishing":
       return true;
     case "done":
       return false;
@@ -182,24 +184,63 @@ export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): Backlog
   return { items, opportunities: openOpportunities(ledgerFile) };
 }
 
-/** One open story's line: its status, phase and any stop, then `ready` or its blocks. */
-function storyLine(s: BacklogStoryView): string {
+/** Whether a story with `status` is under way: `running` or `finishing`. */
+function underWay(status: StoryStatus): boolean {
+  switch (status) {
+    case "running":
+    case "finishing":
+      return true;
+    case "todo":
+    case "planned":
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
+/**
+ * The end step a `finishing` story is at, null for any other: the first its state's `spent` does not record
+ * (`nextEndStep`), as for an idle story, since the backlog reads no runner lock.
+ */
+function endStep(backlog: Backlog, story: Story, skipRetro: boolean): EndStep | null {
+  if (story.status !== "finishing") return null;
+  return nextEndStep(story.kind === REFILL_KIND, readStoryState(backlog.root, story.id).spent ?? [], skipRetro);
+}
+
+/**
+ * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
+ * `step`) and any stop's reason; any other by its status, phase and any stop.
+ */
+function storyLine(s: BacklogStoryView, step: EndStep | null): string {
+  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}`;
+  if (underWay(s.status)) {
+    const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: false, running: false, cloud: false });
+    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${ready}`;
+  }
   const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
   const stop = s.stop ? `, ${s.stop.parked ? "parked" : "stopped"}: ${s.stop.reason}` : "";
-  return `  ${s.id}: ${s.status}${phase}${stop}; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}`;
+  return `  ${s.id}: ${s.status}${phase}${stop}${ready}`;
 }
 
 /** What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open opportunities. */
 export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
   const view = backlogView(backlog, ledgerFile);
   const out: string[] = [];
+  const read = readSettings(settingsPath(backlog.root));
+  const skipRetro = typeof read !== "string" && !!read?.skipRetro;
+  const stories = new Map(backlog.stories.map((s) => [s.id, s]));
+  const step = (id: string): EndStep | null => {
+    const story = stories.get(id);
+    return story ? endStep(backlog, story, skipRetro) : null;
+  };
   if (!view.items.length) out.push("no open story");
   for (const item of view.items) {
     const notReady = item.notReady ? ", not ready yet" : "";
     const standing = item.standing ? ", standing" : "";
     const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${item.refill ? `, ${item.refill}` : ""}${notReady}`;
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
-    for (const s of item.stories) out.push(storyLine(s));
+    for (const s of item.stories) out.push(storyLine(s, step(s.id)));
   }
   const opportunities = view.opportunities.length ? ["opportunities:", ...view.opportunities.map((l) => `  ${l}`)] : ["opportunities: none"];
   return [...out, ...opportunities];

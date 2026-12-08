@@ -853,10 +853,10 @@ describe("run-queue loop", () => {
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const own = [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`];
-    const commits = w.mainGit.filter((a) => a[0] === "commit" && /^alpha: (planned|running|merging|merged)\b/.test(a[2]!));
+    const commits = w.mainGit.filter((a) => a[0] === "commit" && /^alpha: (planned|running|finishing|merged)\b/.test(a[2]!));
     assert.deepEqual(
       commits.map((a) => a[2]),
-      ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: merging", "alpha: merged"],
+      ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: finishing", "alpha: merged"],
     );
     const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own, `${EPICS_READY_DIR}/alpha-epic.md`];
     for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);

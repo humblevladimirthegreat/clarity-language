@@ -141,7 +141,7 @@ describe("run-queue status", () => {
     const statuses = new Map(items.flatMap((i) => i.stories.map((s) => [s.id, s.status] as const)));
     assert.deepEqual(
       STORY_STATUSES.map((status) => statuses.get(`s-${status}`) ?? null),
-      ["todo", "planned", "running", "merging", null],
+      ["todo", "planned", "running", "finishing", null],
     );
   });
 
@@ -155,5 +155,22 @@ describe("run-queue status", () => {
       "  b: todo; blocked after a (todo)",
       "opportunities: none",
     ]);
+  });
+
+  it("prints a story under way by its stage: a finishing one at its next end step, a stopped running one with the reason", () => {
+    checkout();
+    writeStory(root, lone("f", { status: "finishing", priority: 3 }));
+    writeStoryState(root, "f", { phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] });
+    writeStory(root, lone("r", { status: "running", priority: 4 }));
+    writeStoryState(root, "r", { phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    writeStory(root, lone("q", { status: "running", priority: 5 }));
+    writeStoryState(root, "q", { phase: "P3", rest: true });
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const lines = statusLines(backlog, noLedger());
+    assert.deepEqual(
+      lines.filter((l) => /^ {2}[frq]:/.test(l)),
+      ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 (rest); blocked status running"],
+    );
   });
 });

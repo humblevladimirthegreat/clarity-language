@@ -6,15 +6,17 @@ import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, 
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { effectiveStop } from "../runner-ui/cloud-view.ts";
+import { cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Story } from "./backlog.ts";
 import { alive, unusable } from "./runner-lock.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
+import { END_STEPS } from "./story-stage.ts";
 
 /**
  * A story's cloud record: the session's id and URL, when it was fired, and its watcher's pid (null when none was
- * started). `seen` is what the watcher last read from the branch: its tip, the state file's status, phase and stop, and
- * when. `stop` is a stop the watcher met: the branch's, or a failed landing's. `landing` is the landing's last step
+ * started). `seen` is what the watcher last read from the branch: its tip, the story file's status, the state file's
+ * phase and stop, the end step a `finishing` story goes on at (`step`, null for any other status; a record written
+ * before it has none), and when. `stop` is a stop the watcher met: the branch's, or a failed landing's. `landing` is the landing's last step
  * done, of `merged`, `pushed` and `branch-deleted`.
  *
  * `held` is set while the launch waits on the slot checks (`cloud-launch-hold.md#spec`, point 1): `by` names the
@@ -37,7 +39,16 @@ const cloudRecordSchema = z.object({
   fired: z.string().nullable(),
   watcher: z.number().int().nullable(),
   held: z.object({ by: z.array(z.string()), why: z.string(), since: z.string(), ceiling: z.number().nullable() }).optional(),
-  seen: z.object({ tip: z.string(), status: z.string(), phase: z.string().nullable(), stop: z.string().nullable(), at: z.string() }).optional(),
+  seen: z
+    .object({
+      tip: z.string(),
+      status: z.string(),
+      phase: z.string().nullable(),
+      stop: z.string().nullable(),
+      step: z.enum(END_STEPS).nullable().optional(),
+      at: z.string(),
+    })
+    .optional(),
   stop: z.string().optional(),
   landing: z.enum(LANDING_STEPS).optional(),
 });
@@ -218,15 +229,20 @@ export function cloudViews(root: string): CloudView[] {
   return cloudRecords(root).map(({ id, record }) => ({ ...record, id, watching: record.watcher !== null && alive(record.watcher) }));
 }
 
-/** One line per view (`--status`), or `cloud: none`. */
+/**
+ * One line per view (`--status`), or `cloud: none`. A fired record's line gives the branch's stage as its watcher last
+ * read it (`branch retro`, `branch stopped at P2`, `branch parked at P2`), the word the runner UI's cloud card shows
+ * (`cloudStep`), or `branch not seen` before the watcher has read it.
+ */
 export function cloudLines(views: CloudView[]): string[] {
   if (!views.length) return ["cloud: none"];
   return views.map((v) => {
     const watcher = v.watching ? `watcher ${v.watcher}` : "watcher not watched";
-    const branch = v.seen ? `branch ${v.seen.status} phase ${v.seen.phase ?? "-"}` : "branch not seen";
     const reason = effectiveStop(v);
+    const branch = v.seen ? `branch ${cloudStep(v).word}` : "branch not seen";
     const stop = reason ? `, stop: ${reason}` : "";
     if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}`;
     return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}`;
   });
 }
+

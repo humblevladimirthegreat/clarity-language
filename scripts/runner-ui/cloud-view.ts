@@ -5,10 +5,13 @@
  * the story state file's `held` (a story waiting on footprints), which the page shows on its `off slot` cards.
  */
 
+import { type EndStep, type Stage, storyStage } from "../lib/story-stage.ts";
+
 // ---- The API's shapes ----
 
 /**
- * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch. A
+ * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch
+ * (`step` is the end step a `finishing` story goes on at). A
  * held record (`held` set) has not fired yet: `session`, `url` and `fired` are null until its watcher fires it.
  */
 export type CloudView = {
@@ -18,7 +21,7 @@ export type CloudView = {
   fired: string | null;
   watcher: number | null;
   watching: boolean;
-  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string } | undefined;
+  seen?: { tip: string; status: string; phase: string | null; stop: string | null; step?: EndStep | null | undefined; at: string } | undefined;
   stop?: string | undefined;
   held?: { by: string[]; why: string; since: string; ceiling: number | null } | undefined;
 };
@@ -32,7 +35,7 @@ export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; 
 /** What `liveStories` reads of the runner's status. */
 export type LiveSource = {
   running: boolean;
-  stories: { id: string; status: string | null; phase: string | null; rest: boolean }[];
+  stories: { id: string; status: string | null; step: EndStep | null; phase: string | null; rest: boolean }[];
   cloud: CloudView[];
 };
 
@@ -64,38 +67,36 @@ export function isHeldView(record: CloudView): boolean {
 }
 
 /**
- * What a cloud story is doing, from its stop, its hold and its branch's status as the watcher last read it: a word and
- * the badge tone it shows in, as `slotStep` gives a local one. A cloud session works from the moment it is fired, so
- * every fired run with no stop shows as live, before its first push and while it plans as well; a held one waits.
+ * A cloud story's stage, as `storyStage` gives a local one: from its stop that counts (`effectiveStop`; parked when it
+ * reads `parked on …`), its launch's hold (held for the stories it waits on, with the reason) and its branch's status,
+ * end step and phase as the watcher last read them (`starting` before the first read).
  */
-export function cloudStep(record: CloudView): [string, string | undefined] {
-  if (effectiveStop(record) !== null) return ["stopped", "warn"];
-  if (record.held) return ["held", "warn"];
-  const status = record.seen?.status;
-  switch (status) {
-    case undefined:
-    case "planned":
-      return ["starting", "ok"];
-    case "todo":
-      return ["planning", "ok"];
-    default:
-      return [status, "ok"];
-  }
+export function cloudStep(record: CloudView): Stage {
+  const stop = effectiveStop(record);
+  return storyStage({
+    status: record.seen?.status ?? null,
+    step: record.seen?.step ?? null,
+    phase: record.seen?.phase ?? null,
+    rest: false,
+    stop: stop === null ? null : { parked: stop.startsWith("parked ") },
+    held: record.held ? { by: record.held.by.join(", "), paths: [record.held.why] } : null,
+    idle: false,
+    running: true,
+    cloud: true,
+  });
 }
 
 /** One value on a cloud card: its text, the class it shows in, and whether it is a session link. */
 export type CloudValue = { text: string; tone?: "muted" | "warn" | "running"; link?: true };
 
 /**
- * The rows of a cloud card: its branch's status and phase, any stop, what a held record waits for and since when, its
- * session (none before it fires), when it was fired, and its watcher.
+ * The rows of a cloud card: its branch's phase, any stop, what a held record waits for and since when, its session
+ * (none before it fires), when it was fired, and its watcher. The branch's status is the badge's title (`cloudStep`),
+ * so no row repeats it.
  */
 export function cloudRows(record: CloudView): [string, CloudValue][] {
   const stop = effectiveStop(record);
-  const rows: [string, CloudValue][] = [
-    ["status", record.seen ? { text: record.seen.status } : { text: "branch not read yet", tone: "muted" }],
-    ["phase", record.seen ? { text: record.seen.phase ?? "none yet" } : { text: "none yet", tone: "muted" }],
-  ];
+  const rows: [string, CloudValue][] = [["phase", record.seen ? { text: record.seen.phase ?? "none yet" } : { text: "none yet", tone: "muted" }]];
   if (stop !== null) rows.push(["stop", { text: stop, tone: "warn" }]);
   if (record.held) {
     rows.push(["held for", { text: `${record.held.by.join(", ")} (${record.held.why})`, tone: "warn" }]);
@@ -118,31 +119,33 @@ export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
 
 // ---- The backlog row ----
 
-/** A story under way as the backlog shows it: in a local slot, or in the cloud with `status` and `phase` as its branch last read. */
-export type LiveStory = { id: string; status: string | null; phase: string | null; rest: boolean; cloud: boolean };
+/**
+ * A story under way as the backlog shows it: in a local slot, or in the cloud with `status`, `step` and `phase` as its
+ * branch last read. `step` is the end step a `finishing` story goes on at.
+ */
+export type LiveStory = { id: string; status: string | null; step: EndStep | null; phase: string | null; rest: boolean; cloud: boolean };
 
 /**
  * Every story under way: the local runner's slots, then each story in the cloud with no stop that counts
- * (`effectiveStop`) and no hold. A cloud story runs whether or not the local runner does, so it reads **running** in the
- * backlog either way; a held one has not fired, so it does not.
+ * (`effectiveStop`) and no hold. A cloud story runs whether or not the local runner does, so it reads **under way** in
+ * the backlog either way; a held one has not fired, so it does not.
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
-  const local = slots.map((s) => ({ id: s.id, status: s.status, phase: s.phase, rest: s.rest, cloud: false }));
+  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, rest: s.rest, cloud: false }));
   const cloud = (status?.cloud ?? [])
     .filter((r) => effectiveStop(r) === null && !r.held)
-    .map((r) => ({ id: r.id, status: r.seen?.status ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
+    .map((r) => ({ id: r.id, status: r.seen?.status ?? null, step: r.seen?.step ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
   return [...local, ...cloud];
 }
 
 /**
- * Where a backlog row's story is, in brackets after its status: a story under way gives its status, `in cloud` with its
- * branch's status for a cloud one; a held cloud launch gives `in cloud, held`; any other, null.
+ * Where a backlog row's story is, in brackets after its stage or status: `in cloud` for a story under way in the cloud,
+ * `in cloud, held` for a held cloud launch; null for any other.
  */
 export function backlogWhere(live: LiveStory | null, cloud: CloudState): string | null {
-  if (live?.cloud) return live.status ? `in cloud, ${live.status}` : "in cloud";
-  if (live) return live.status;
-  return cloud === "held" ? "in cloud, held" : null;
+  if (live?.cloud) return "in cloud";
+  return !live && cloud === "held" ? "in cloud, held" : null;
 }
 
 // ---- The cloud buttons ----

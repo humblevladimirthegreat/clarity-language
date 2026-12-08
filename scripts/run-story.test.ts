@@ -531,7 +531,7 @@ describe("run-story watcher", () => {
 
   it("--land refuses a held record: not fired yet", async () => {
     heldBy();
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "merging", state: RETRO } } });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "finishing", state: RETRO } } });
     assert.equal(await landByHand(root, "w", w.deps), 2);
     assert.ok(w.lines.some((l) => /w not landed: not fired yet/.test(l)));
     assert.deepEqual([w.merged, w.worktrees, w.gitCalls], [[], [], []]);
@@ -546,7 +546,7 @@ describe("run-story watcher", () => {
     assert.equal(w.gitCalls.filter((a) => a[0] === "fetch").length, 1);
     const record = readCloudRecord(root, "w")!;
     assert.equal(record.watcher, 777);
-    assert.deepEqual(record.seen, { tip: "aaa", status: "running", phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
+    assert.deepEqual(record.seen, { tip: "aaa", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
     assert.equal(w.lines.filter((l) => /status running, phase P1/.test(l)).length, 1);
     assert.equal(w.lines.filter((l) => /no run\/w on origin yet/.test(l)).length, 1);
     assert.equal(w.merged.length, 0);
@@ -579,7 +579,7 @@ describe("run-story watcher", () => {
 
   it("records a stop naming the file and zod's issue paths for a state file that does not fit its schema", async () => {
     const state = { phase: 3, spent: [{ step: "retro" }] } as unknown as StoryState;
-    for (const status of ["running", "merging"] as const) {
+    for (const status of ["running", "finishing"] as const) {
       writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
       const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status, state } }, ends: 2 });
       assert.equal(await (status === "running" ? watchStory(root, "w", w.deps) : landByHand(root, "w", w.deps)), 3, status);
@@ -590,11 +590,20 @@ describe("run-story watcher", () => {
     }
   });
 
-  it("lands at merging with the retro recorded: merge, push main, delete the branch, remove the record, exit 0", async () => {
-    const w = watchFakes({ tips: ["aaa", "bbb"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P2" } }, bbb: { tip: "bbb", status: "merging", state: RETRO } }, ends: 5 });
+  it("lands at finishing with the retro recorded: merge, push main, delete the branch, remove the record, exit 0", async () => {
+    // seen.step: null while running, retro at finishing with the retro unrecorded, optimize once it is.
+    const steps: (string | null | undefined)[] = [];
+    const seenStep = () => void steps.push(readCloudRecord(root, "w")?.seen?.step);
+    const branches = {
+      aaa: { tip: "aaa", status: "running" as const, state: { phase: "P2" } },
+      ccc: { tip: "ccc", status: "finishing" as const, state: { phase: "P2", spent: [{ step: "P1", points: 2 }] } },
+      bbb: { tip: "bbb", status: "finishing" as const, state: RETRO },
+    };
+    const w = watchFakes({ tips: ["aaa", "ccc", "bbb"], branches, ends: 5, onPause: seenStep, mergeFn: async () => seenStep() });
     assert.equal(await watchStory(root, "w", w.deps), 0);
+    assert.deepEqual(steps, [null, "retro", "optimize"]);
     assert.equal(w.merged.length, 1);
-    assert.equal(w.merged[0]!.life.status, "merging");
+    assert.equal(w.merged[0]!.life.status, "finishing");
     assert.deepEqual(w.merged[0]!.life.spent, RETRO.spent);
     assert.deepEqual(w.worktrees, ["w origin/run/w"]);
     const pushes = w.gitCalls.filter((a) => a[0] === "push").map((a) => a.join(" "));
@@ -620,11 +629,11 @@ describe("run-story watcher", () => {
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     const record = readCloudRecord(root, "w")!;
     assert.equal(record.stop, undefined);
-    assert.deepEqual(record.seen, { tip: "aaa", status: "running", phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
+    assert.deepEqual(record.seen, { tip: "aaa", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
   });
 
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the record", async () => {
-    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     const stops = async () => "the full verify failed after the rebase onto main";
     for (const [o, reason] of [
       [{ mergeFn: stops }, /the full verify failed/],
@@ -639,17 +648,17 @@ describe("run-story watcher", () => {
     }
   });
 
-  it("--land refuses a branch that is not at merging", async () => {
+  it("--land refuses a branch that is not at finishing", async () => {
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P2" } } } });
     assert.equal(await landStory(root, "w", w.deps), 2);
     assert.equal(w.merged.length, 0);
     assert.deepEqual(w.worktrees, []);
-    assert.ok(w.lines.some((l) => /run\/w says running, not merging/.test(l)));
+    assert.ok(w.lines.some((l) => /run\/w says running, not finishing/.test(l)));
     assert.ok(readCloudRecord(root, "w"));
   });
 
   it("--land refuses while the record names a live watcher, and lands once it names a dead one", async () => {
-    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     const record = { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z" };
     writeCloudRecord(root, "w", { ...record, watcher: process.pid });
     const live = watchFakes({ tips: ["aaa"], branches });
@@ -666,7 +675,7 @@ describe("run-story watcher", () => {
   });
 
   it("lands once when a hand --land and a watcher land at once: the second refuses on the landing lock", async () => {
-    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     const stops = async () => "the rebase onto main needs the user";
     const watcher = watchFakes({ tips: ["aaa"], branches, mergeFn: stops, ends: 5, pid: 2 ** 22 + 3 });
     let watched: number | null = null;
@@ -680,7 +689,7 @@ describe("run-story watcher", () => {
   });
 
   it("takes over a landing lock whose pid is dead, and releases the lock after a failed landing", async () => {
-    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     mkdirSync(join(landingLockPath(root, "w"), ".."), { recursive: true });
     writeFileSync(landingLockPath(root, "w"), `${2 ** 22 + 1}\nsince 2026-12-07T08:00:00.000Z\n`);
     const w = watchFakes({ tips: ["aaa"], branches, pushFails: true, pid: process.pid });
@@ -691,7 +700,7 @@ describe("run-story watcher", () => {
   });
 
   it("goes on after the merge when a landing's push of main was refused or main already holds the merge", async () => {
-    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     const first = watchFakes({ tips: ["aaa"], branches, pushFails: true });
     assert.equal(await landStory(root, "w", first.deps), 3);
     assert.equal(first.merged.length, 1);
@@ -754,9 +763,9 @@ describe("run-story watcher", () => {
     put(wt, statePath, '{"phase":"P2"}\n');
     run(wt, "add", "-A");
     run(wt, "commit", "-q", "-m", "code and state");
-    put(wt, storyPath, "merging\n");
+    put(wt, storyPath, "finishing\n");
     run(wt, "add", "-A");
-    run(wt, "commit", "-q", "-m", "merging");
+    run(wt, "commit", "-q", "-m", "finishing");
     put(repo, "b.txt", "main\n");
     run(repo, "add", "-A");
     run(repo, "commit", "-q", "-m", "main moves");
