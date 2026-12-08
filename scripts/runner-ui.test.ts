@@ -3,13 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { spawnSync } from "node:child_process";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
-import { readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
+import { landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 import {
   backlogWhere,
@@ -400,6 +400,19 @@ describe("runner-ui server", () => {
     const status = JSON.parse((await send("GET", "/api/status")).text);
     assert.deepEqual(watchers, ["a"]);
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
+  });
+
+  it("starts no watcher on a status poll for a record whose landing is under way", async () => {
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    writeCloudRecord(root, "a", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead });
+    const lock = landingLockPath(root, "a");
+    mkdirSync(dirname(lock), { recursive: true });
+    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
+    await send("GET", "/api/status");
+    assert.deepEqual(watchers, []);
+    rmSync(lock);
+    await send("GET", "/api/status");
+    assert.deepEqual(watchers, ["a"], "once the landing ends, the poll starts one");
   });
 });
 

@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
-import type { spawn } from "node:child_process";
+import { type spawn, spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { loadBacklog, type Story, writeStory } from "./backlog.ts";
+import { loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 import { type Git, git as realGit } from "./run-queue-procs.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
-import { cloudLogPath, type CloudRecord, readCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import { cloudLogPath, type CloudRecord, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -110,6 +110,27 @@ describe("run-story launch checks", () => {
     assert.deepEqual(w.fires, ["a"]);
   });
 
+  it("counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {
+    for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n`);
+    const held = { held: { by: "x", paths: ["src/a.ts"], why: "footprint" as const, at: "2026-12-07" } };
+    // Each candidate `c<n>` shares its epic with one story under way, `x` (a lone story the runner carries on) apart.
+    stories(lone("x", { status: "running" }), inEpic("c1"), inEpic("h1"), inEpic("c2", { epic: "f.md" }), inEpic("h2", { epic: "f.md", status: "running" }));
+    stories(inEpic("c3", { epic: "g.md" }), inEpic("s3", { epic: "g.md" }), inEpic("c4", { epic: "h.md" }), inEpic("s4", { epic: "h.md", status: "running" }));
+    writeStoryState(root, "h1", held);
+    writeStoryState(root, "h2", held);
+    writeStoryState(root, "s3", { stop: { reason: "window", at: "2026-12-05" } });
+    writeStoryState(root, "s4", { phase: "P2", stop: { reason: "a dirty worktree", at: "2026-12-05" } });
+    const backlog = loadBacklog(root);
+    const holdOf = (id: string) => {
+      const block = launchBlock(root, backlog, id);
+      return block !== null && "hold" in block ? block.hold.by : block;
+    };
+    assert.deepEqual(holdOf("c2"), ["h2"], "held past todo");
+    assert.deepEqual(holdOf("c3"), ["s3"], "stopped at todo");
+    assert.deepEqual(holdOf("c4"), ["s4"], "stopped past todo");
+    assert.deepEqual(holdOf("c1"), ["h1"], "held at todo with no stop");
+  });
+
   it("logs a failed spawn of the watcher to its log, without an unhandled error", () => {
     stories(lone("a"));
     writeCloudRecord(root, "a", record());
@@ -119,5 +140,49 @@ describe("run-story launch checks", () => {
     assert.doesNotThrow(() => child.emit("error", Object.assign(new Error("spawn tsx ENOENT"), { code: "ENOENT" })));
     assert.match(readFileSync(cloudLogPath(root, "a"), "utf8"), /watcher of a not started: spawn tsx ENOENT/);
     assert.equal(readCloudRecord(root, "a")!.watcher, null);
+  });
+
+  /** Writes a landing lock for story `id` held by this live process, as `takeLandingLock` writes one. */
+  const landing = (id: string): void => {
+    const file = landingLockPath(root, id);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
+  };
+
+  it("starts no watcher for a story whose landing is under way", () => {
+    stories(lone("a"));
+    writeCloudRecord(root, "a", record());
+    landing("a");
+    const w = fakes();
+    assert.equal(startWatcher(root, "a", w.deps.spawn), null);
+    assert.deepEqual(w.spawns, []);
+    assert.equal(readCloudRecord(root, "a")!.watcher, null, "the record is left as it was");
+  });
+
+  it("writes the record with the launch's own pid until the watcher's is known: held, again, or fired", async () => {
+    stories(inEpic("a"), inEpic("s"), lone("g"));
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    writeCloudRecord(root, "s", record({ watcher: process.pid }));
+    writeCloudRecord(root, "g", record({ watcher: dead, stop: "the session was lost" }));
+    /** Launches `id`, giving the record's watcher at the spawn of the watcher. */
+    const watcherAtSpawn = async (id: string, again: boolean): Promise<(number | null)[]> => {
+      const w = fakes();
+      const seen: (number | null)[] = [];
+      const fakeSpawn = w.deps.spawn as unknown as (command: string, args: string[]) => unknown;
+      w.deps.spawn = ((command: string, args: string[]) => {
+        seen.push(readCloudRecord(root, id)?.watcher ?? null);
+        return fakeSpawn(command, args);
+      }) as unknown as typeof spawn;
+      assert.equal(await launch(root, { ...launchArgs(id), again }, w.deps), 0, id);
+      assert.equal(readCloudRecord(root, id)!.watcher, 4242, id);
+      return seen;
+    };
+    assert.deepEqual(await watcherAtSpawn("a", false), [process.pid], "held");
+    assert.ok(readCloudRecord(root, "a")!.held, "a is held beside s");
+    assert.deepEqual(await watcherAtSpawn("g", true), [process.pid], "again, over a dead watcher");
+    removeCloudRecord(root, "s");
+    removeCloudRecord(root, "a");
+    assert.deepEqual(await watcherAtSpawn("a", false), [process.pid], "fired");
+    assert.equal(readCloudRecord(root, "a")!.held, undefined);
   });
 });

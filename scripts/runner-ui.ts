@@ -12,7 +12,7 @@
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
-// alive, held records included. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// alive, held records included, and none for one whose landing is under way. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -32,6 +32,7 @@ import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
+import { landingLive } from "./lib/run-story-record.ts";
 
 const DEFAULT_PORT = 4780;
 const HOST = "127.0.0.1";
@@ -206,10 +207,12 @@ async function cancelCloud(root: string, body: Record<string, unknown>, cloudCan
 /**
  * The runner's status, after starting a watcher for each cloud record with no stop whose watcher is not alive. Held
  * records (the cloud record's `held`) are among them: their watcher is what fires them once the slot checks clear.
+ * A record whose landing lock is live (a hand `--land`, or a watcher between its exit and the record's removal) is
+ * passed over, since a watcher started now would land the story a second time.
  */
 function status(root: string, start: StartWatcher): ReturnType<typeof runnerStatus> {
   const first = runnerStatus(root);
-  const dead = first.cloud.filter((v) => !v.watching && !v.stop);
+  const dead = first.cloud.filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) start(root, v.id);
   return dead.length ? runnerStatus(root) : first;
 }
