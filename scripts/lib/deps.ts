@@ -422,7 +422,7 @@ function importExportLines(fileName: string, text: string): Set<number> {
   return skip;
 }
 
-/** The file's header comment: comment lines from line 1 that end at a blank line. */
+/** The file's header comment: comment lines from line 1, ending at the first line that is not a comment. */
 export function headerLines(text: string): Set<number> {
   const lines = text.split("\n");
   const out = new Set<number>();
@@ -431,7 +431,7 @@ export function headerLines(text: string): Set<number> {
     const t = lines[i]!.trim();
     if (t === "") return out;
     const comment = inBlock || t.startsWith("//") || t.startsWith("/*") || t.startsWith("#!");
-    if (!comment) return new Set();
+    if (!comment) return out;
     if (t.startsWith("/*")) inBlock = true;
     if (inBlock && t.includes("*/")) inBlock = false;
     out.add(i + 1);
@@ -600,7 +600,8 @@ export function projectSourceFiles(root = process.cwd()): string[] {
       continue;
     }
     for (const e of entries) {
-      if (!e.isFile() || !SOURCE_FILE.test(e.name) || e.name.endsWith(".d.ts")) continue;
+      // `*.timestamp-*.mjs`: the site build's temp files.
+      if (!e.isFile() || !SOURCE_FILE.test(e.name) || e.name.endsWith(".d.ts") || /\.timestamp-.*\.mjs$/.test(e.name)) continue;
       const path = join(e.parentPath, e.name);
       if (!SKIP_DIR.test(relative(root, path))) out.push(path);
     }
@@ -665,7 +666,13 @@ export function importersOf(target: string, files: string[], options: ts.Compile
   const out: ImportUse[] = [];
   for (const file of files) {
     if (resolve(file) === want) continue;
-    const text = readFileSync(file, "utf8");
+    let text: string;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") continue; // vanished since the listing
+      throw e;
+    }
     if (!text.includes("import") && !text.includes("export")) continue;
     const names = new Set<string>();
     let typeOnly = true;

@@ -6,7 +6,20 @@ import { describe, it } from "node:test";
 
 import ts from "typescript";
 
-import { bannerGroups, checkMove, directImporterIndex, findUses, groupEdges, languageService, parseGroups, splitReport, stronglyConnected } from "./deps.ts";
+import {
+  bannerGroups,
+  checkMove,
+  directImporterIndex,
+  findUses,
+  groupEdges,
+  headerLines,
+  importersOf,
+  languageService,
+  parseGroups,
+  projectSourceFiles,
+  splitReport,
+  stronglyConnected,
+} from "./deps.ts";
 
 describe("directImporterIndex", () => {
   it("maps each imported file to the files that import it with a value import, by path under the root", () => {
@@ -176,5 +189,49 @@ describe("--check-move", () => {
       { side: "-", file: "old.ts", line: 8, text: "  return 2;" },
       { side: "+", file: "b.ts", line: 2, text: "  return 3;" },
     ]);
+  });
+
+  it("drops a new file's header comment that runs straight into code", () => {
+    const moved = ["// b, moved out.", "// Its own file now.", 'import { x } from "./x.ts";', "export function b() {", "  return 2;", "}"].join("\n");
+    const kept = ['import { x } from "./x.ts";', "export function a() {", "  return x;", "}"].join("\n");
+    assert.deepEqual(checkMove("old.ts", old, [{ file: "old.ts", text: kept }, { file: "b.ts", text: moved }]), []);
+  });
+});
+
+describe("headerLines", () => {
+  it("ends a header at the first line that is not a comment", () => {
+    assert.deepEqual([...headerLines(["// one", "// two", 'import { x } from "./x.ts";', "// not header"].join("\n"))], [1, 2]);
+    assert.deepEqual([...headerLines(["/**", " * A block.", " */", "export const a = 1;"].join("\n"))], [1, 2, 3]);
+  });
+
+  it("finds no header when line 1 is code", () => {
+    assert.deepEqual([...headerLines(["export const a = 1;", "// later"].join("\n"))], []);
+  });
+});
+
+describe("importersOf", () => {
+  it("skips a listed file that has vanished", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-importers-"));
+    try {
+      writeFileSync(join(root, "a.ts"), "export const a = 1;\n");
+      writeFileSync(join(root, "b.ts"), 'import { a } from "./a.ts";\nexport const b = a;\n');
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
+      const files = [join(root, "gone.mjs"), join(root, "b.ts")];
+      assert.deepEqual(importersOf(join(root, "a.ts"), files, options), [{ file: join(root, "b.ts"), names: ["a"], typeOnly: false }]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("does not list the site build's timestamp temp files", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-sources-"));
+    try {
+      mkdirSync(join(root, "docs/grammar/.vitepress"), { recursive: true });
+      writeFileSync(join(root, "docs/grammar/.vitepress/config.ts"), "export default {};\n");
+      writeFileSync(join(root, "docs/grammar/.vitepress/config.ts.timestamp-123.mjs"), "export default {};\n");
+      assert.deepEqual(projectSourceFiles(root), [join(root, "docs/grammar/.vitepress/config.ts")]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
