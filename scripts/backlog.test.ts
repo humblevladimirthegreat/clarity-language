@@ -459,3 +459,74 @@ describe("backlog: turn-down", () => {
     assert.equal(epicText(), before);
   });
 });
+
+describe("backlog: follow-ups-prune", () => {
+  afterEach(cleanup);
+
+  const SOURCE = "docs/backlog/follow-ups.md";
+  const ITEMS_LINE = "**Items** (`docs/backlog/follow-ups.md`):";
+  const SOURCE_LINES = [
+    "# Follow-ups",
+    "",
+    "How to add one:",
+    "",
+    "- 2026-12-01 (`x.md` P1): fix the dead link in `y.md`",
+    "",
+    "## Items",
+    "",
+    "- 2026-12-05 (`a.md` P1): fix the dead link in `y.md`",
+    "- 2026-12-05 (`a.md` P2): rename `z` in `w.ts`",
+    "- 2026-12-06 (retro of `b.md`): a long item",
+    "  continued here",
+    "- 2026-12-07 (user): quoted only outside a list",
+    "",
+  ];
+
+  /** A checkout with standing epic `follow-ups.md` naming {@link SOURCE}, the source file, a done story and a todo one quoting items. */
+  function pruneCheckout(): string {
+    checkout([
+      story("d", { status: "done", body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-05 (\`a.md\` P1): "fix the dead link in \`y.md\`"\n\n**Definition of Done:** it passes.\n` }),
+      story("t", {
+        body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-06 (retro of \`b.md\`): “a long item continued here”\n\nThen a paragraph.\n\n- 2026-12-07 (user): "quoted only outside a list"\n`,
+      }),
+    ]);
+    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), `# Follow-ups\n\n**Standing:** stories 40, back-off 7\n**Source:** \`${SOURCE}\`\n\n## Problem\n`);
+    writeFileSync(join(root, SOURCE), SOURCE_LINES.join("\n"));
+    return root;
+  }
+
+  const sourceText = () => readFileSync(join(root, SOURCE), "utf8");
+
+  it("reads its flag", () => {
+    assert.deepEqual(parseArgs(["follow-ups-prune", "--write"]), { command: "follow-ups-prune", write: true });
+    assert.deepEqual(parseArgs(["follow-ups-prune"]), { command: "follow-ups-prune", write: false });
+    assert.throws(() => parseArgs(["follow-ups-prune", "x"]), /takes no argument/);
+  });
+
+  it("lists the items a story quotes in an Items list and writes nothing without --write", () => {
+    pruneCheckout();
+    const out = cli("follow-ups-prune");
+    assert.equal(out.code, 0);
+    assert.deepEqual(out.lines, ["2026-12-05 (`a.md` P1): quoted by d", "2026-12-06 (retro of `b.md`): quoted by t", `2 item(s) of ${SOURCE} a story already quotes`]);
+    assert.equal(sourceText(), SOURCE_LINES.join("\n"));
+  });
+
+  it("with --write, removes the quoted items and keeps every other line byte for byte", () => {
+    pruneCheckout();
+    const out = cli("follow-ups-prune", "--write");
+    assert.equal(out.code, 0);
+    assert.equal(out.lines.at(-1), "removed 2");
+    const kept = SOURCE_LINES.filter((_, i) => ![8, 10, 11].includes(i));
+    assert.equal(sourceText(), kept.join("\n"));
+    assert.match(sourceText(), /rename `z` in `w\.ts`/, "an item no story quotes stays");
+    assert.match(sourceText(), /quoted only outside a list/, "an item quoted outside an Items list stays");
+    assert.deepEqual(cli("follow-ups-prune", "--write").lines, [`0 item(s) of ${SOURCE} a story already quotes`, "removed 0"]);
+  });
+
+  it("says so and exits 0 when the epic is missing or names no Source file", () => {
+    checkout([]);
+    assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` in `docs/backlog/epics/ready/`"], code: 0 });
+    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), "# Follow-ups\n\n**Standing:** stories 40, back-off 7\n\n## Problem\n");
+    assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], code: 0 });
+  });
+});

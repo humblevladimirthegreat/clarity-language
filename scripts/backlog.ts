@@ -16,6 +16,8 @@
  *   turn-down <id> "<reason>" [--reverted]
  *                                         turns a standing epic's story down, or records a reverted one
  *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
+ *   follow-ups-prune [--write]            the items of the `follow-ups.md` epic's **Source:** file that a story already
+ *                                         quotes, each with its story; `--write` removes them (`backlog.md#follow-ups`)
  *
  * Output is a short summary on stdout. The library is `scripts/lib/backlog.ts`; this file only parses flags and prints.
  */
@@ -40,7 +42,7 @@ import {
 } from "./lib/backlog.ts";
 import { fillSlots, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
-import { epicKinds, type Kind, REFILL_KIND } from "./lib/backlog-standing.ts";
+import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
 import { EPICS_READY_DIR, epicFile, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
@@ -54,7 +56,8 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- graph [--epic E] [--mermaid]
        npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
-       npm run backlog -- refine`;
+       npm run backlog -- refine
+       npm run backlog -- follow-ups-prune [--write]`;
 
 export type BacklogArgs =
   | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }
@@ -77,9 +80,13 @@ export type BacklogArgs =
       skipRetro: boolean;
     }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
-  | { command: "refine" };
+  | { command: "refine" }
+  | { command: "follow-ups-prune"; write: boolean };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
+
+/** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes. */
+const FOLLOW_UPS_EPIC = "follow-ups.md";
 
 /** Parses the command line; throws an Error whose message names the problem. */
 export function parseArgs(argv: string[]): BacklogArgs {
@@ -167,6 +174,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow();
       positionals(0);
       return { command };
+    case "follow-ups-prune":
+      allow("--write");
+      positionals(0);
+      return { command, write: flags.has("--write") };
     default:
       throw new Error(command ? `no command \`${command}\`` : "no command");
   }
@@ -476,6 +487,22 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   return out;
 }
 
+/** The `follow-ups.md` epic's **Source:** items a story already quotes, one line each, and their count; `write` removes them. */
+function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[] {
+  const epic = backlog.epics.get(FOLLOW_UPS_EPIC);
+  if (!epic?.standing) return [`no standing epic \`${FOLLOW_UPS_EPIC}\` in \`${EPICS_READY_DIR}/\``];
+  const source = epic.standing.source;
+  if (source === undefined) return [`epic \`${FOLLOW_UPS_EPIC}\` has no **Source:** line`];
+  const { quoted, text } = pruneQuotedItems(root, source);
+  const out = quoted.map((q) => `${q.date} (${q.where}): quoted by ${q.story}`);
+  out.push(`${quoted.length} item(s) of ${source} a story already quotes`);
+  if (write) {
+    if (quoted.length) writeFileSync(join(root, source), text);
+    out.push(`removed ${quoted.length}`);
+  }
+  return out;
+}
+
 /** Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits 2. */
 export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: number } {
   let args: BacklogArgs;
@@ -502,6 +529,8 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
       case "refine":
         return { lines: refineReport(backlog), code: 0 };
+      case "follow-ups-prune":
+        return { lines: followUpsPrune(root, backlog, args.write), code: 0 };
     }
   } catch (e) {
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
