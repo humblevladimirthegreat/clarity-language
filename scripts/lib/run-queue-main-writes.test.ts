@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { loadBacklog, next, readStory, writeStory } from "./backlog.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
-import type { Git } from "./run-queue-procs.ts";
+import type { GitResult } from "./run-queue-procs.ts";
 import { addLone, world, limitsOf, type World } from "./run-queue-world.ts";
 import { QueueRun } from "../run-queue.ts";
 
@@ -15,7 +15,7 @@ const REFUSED = "error: unable to write new index file";
 /** Makes the world's git refuse the calls `refuse` picks, with `REFUSED`; every other call goes to the world's git. */
 function refusing(w: World, refuse: (cwd: string, args: string[]) => boolean): void {
   const git = w.deps.git;
-  w.deps.git = (cwd, ...args): Git => (refuse(cwd, args) ? { ok: false, out: `${REFUSED}\n` } : git(cwd, ...args));
+  w.deps.git = (cwd, ...args): GitResult => (refuse(cwd, args) ? { ok: false, out: `${REFUSED}\n`, reason: "other" } : git(cwd, ...args));
 }
 
 /** A planner that reports a blocking decision, after `edit` wrote it into its run worktree. */

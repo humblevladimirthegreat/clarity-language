@@ -8,7 +8,7 @@ import { dirname, join, relative } from "node:path";
 
 import { readStory, writeStory } from "./backlog.ts";
 import { runStateDir, storyFile } from "./plan-paths.ts";
-import type { Git } from "./run-queue-procs.ts";
+import type { GitResult } from "./run-queue-procs.ts";
 
 /** Whether a section's content is empty or *none*, read the way `hasOpenDecision` in backlog.ts reads it. */
 function isNone(content: string): boolean {
@@ -95,7 +95,7 @@ function filesUnder(dir: string): string[] {
  * the story file with the report's open decisions under its **Open decisions**; and commits those paths alone with
  * `o.git`, which runs in `root`. Returns the committed paths, relative to `root`; throws when a git step fails.
  */
-export function blockerOnMain(o: { git: (...args: string[]) => Git; root: string; worktree: string; id: string; phase: string }): string[] {
+export function blockerOnMain(o: { git: (...args: string[]) => GitResult; root: string; worktree: string; id: string; phase: string }): string[] {
   const from = runStateDir(o.worktree, o.id);
   const to = runStateDir(o.root, o.id);
   const paths: string[] = [];

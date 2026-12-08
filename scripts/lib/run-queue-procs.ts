@@ -10,6 +10,8 @@ import { closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFi
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
+import { z } from "zod";
+
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { recordEnd, recordStart } from "../conduct.ts";
 
@@ -140,12 +142,15 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
 /** One subagent a queue agent's session started: its agent type, its description, and when its transcript begins and ends. */
 export type SubagentSpan = { type: string; description: string; start: Date; end: Date };
 
+/** A subagent transcript's `.meta.json`, the fields read here; Claude Code writes it, and other keys are dropped. */
+const SubagentMeta = z.object({ agentType: z.string().optional(), description: z.string().optional(), spawnDepth: z.number().optional() });
+
 /**
  * The subagents the session `session`, run in `cwd`, started at or after `since` (so a resumed session's earlier
  * ones are left out), earliest first: the session's own, not theirs. Read from Claude Code's transcripts,
  * `<config>/projects/<cwd slug>/<session>/subagents/` (the folder token-report reads): each `.meta.json` gives the type
  * and description, and the first and last timestamps of its `.jsonl` the span. Empty when the folder is missing; an
- * unreadable entry is skipped.
+ * unreadable entry, or a `.meta.json` of another shape, is skipped.
  */
 export function subagentSpans(cwd: string, session: string, since: Date): SubagentSpan[] {
   const config = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
@@ -159,7 +164,9 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
   const spans: SubagentSpan[] = [];
   for (const name of metas) {
     try {
-      const meta = JSON.parse(readFileSync(join(dir, name), "utf8")) as { agentType?: string; description?: string; spawnDepth?: number };
+      const parsed = SubagentMeta.safeParse(JSON.parse(readFileSync(join(dir, name), "utf8")));
+      if (!parsed.success) continue;
+      const meta = parsed.data;
       if ((meta.spawnDepth ?? 1) > 1) continue;
       const text = readFileSync(join(dir, name.replace(/\.meta\.json$/, ".jsonl")), "utf8");
       let first = Infinity;
@@ -201,25 +208,138 @@ export async function runPhase(cwd: string, id: string, phase: string, rest: boo
 
 export type Reading = { used: number; resetsAt: number };
 
+/** The usage script's `--json` output, the fields read here. */
+const UsageJson = z.object({ rate_limits: z.object({ seven_day: z.object({ used_percentage: z.number(), resets_at: z.number() }).optional() }).optional() });
+
 /** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when it fails. */
 export function readUsage(cwd: string, label: string): Reading | null {
   const r = spawnSync("npx", ["--no-install", "tsx", "scripts/usage-window.ts", "--label", label, "--json"], { cwd, encoding: "utf8" });
   if (r.status !== 0) return null;
   try {
-    const json = JSON.parse(r.stdout) as { rate_limits?: { seven_day?: { used_percentage: number; resets_at: number } } };
-    const w = json.rate_limits?.seven_day;
+    const json = UsageJson.safeParse(JSON.parse(r.stdout));
+    if (!json.success) return null;
+    const w = json.data.rate_limits?.seven_day;
     return w ? { used: w.used_percentage, resetsAt: w.resets_at } : null;
   } catch {
     return null;
   }
 }
 
-export type Git = { ok: boolean; out: string };
+/** Why a git command failed, from its exit and its message ({@link classifyGit}). */
+export type GitFailure = "conflict" | "busy" | "dirty" | "no-such-ref" | "spawn" | "other";
+
+/**
+ * One git command's result. `out` is git's stdout when it succeeds (trimmed), and its message when it fails: its
+ * stderr, else its stdout (`git commit` with nothing to commit says so on stdout). A failure also says why.
+ */
+export type GitResult = { ok: true; out: string } | { ok: false; out: string; reason: GitFailure };
+
+/**
+ * The result a fake git gives, whose failure may leave out its reason. Kept as the name `run-story-watch.ts`,
+ * `run-story-launch.ts` and their tests' fakes still use; it goes once they import `GitResult` (the carryover).
+ */
+export type Git = { ok: boolean; out: string; reason?: GitFailure };
+
+/** A git runner: the `git` below, or a fake in its place. */
+export type GitRun = (cwd: string, ...args: string[]) => GitResult;
+
+/** What git prints when another process is writing in the checkout: its index.lock, or its staged changes before a merge. */
+const BUSY = [/index\.lock/, /would be overwritten by merge/];
+const CONFLICT = [/^CONFLICT \(/m, /could not apply/, /Merge conflict in/, /fix conflicts/, /needs merge/, /unmerged files?/i];
+const DIRTY = [
+  /would be overwritten by (checkout|switch|rebase)/,
+  /contains modified or untracked files/,
+  /You have unstaged changes/,
+  /Your index contains uncommitted changes/,
+  /Please commit your changes or stash them/,
+  /untracked working tree files would be/,
+];
+const NO_SUCH_REF = [
+  /unknown revision/,
+  /bad revision/,
+  /Needed a single revision/,
+  /not a valid (object name|ref)/,
+  /invalid (object name|reference|upstream)/,
+  /couldn't find remote ref/,
+  /branch '.*' not found/,
+  /not something we can merge/,
+  /did not match any file\(s\) known to git/,
+];
+
+/**
+ * Why a git command failed: `exit` is null when git did not start, and the message is read from stderr, with stdout
+ * for the conflict lines a merge or rebase prints there. "would be overwritten by merge" reads as busy, not dirty: in
+ * the main checkout it is another process's staged change before its commit, which `gitMain` waits out.
+ */
+export function classifyGit(exit: number | null, stderr: string, stdout = ""): GitFailure {
+  if (exit === null) return "spawn";
+  if (BUSY.some((re) => re.test(stderr))) return "busy";
+  if (CONFLICT.some((re) => re.test(stderr) || re.test(stdout))) return "conflict";
+  if (DIRTY.some((re) => re.test(stderr))) return "dirty";
+  if (NO_SUCH_REF.some((re) => re.test(stderr))) return "no-such-ref";
+  return "other";
+}
+
+/** A fake's result as a `GitResult`: a failure with no reason gets the one the real git's message would. */
+export function asGitResult(r: Git): GitResult {
+  if (r.ok) return { ok: true, out: r.out };
+  return { ok: false, out: r.out, reason: r.reason ?? classifyGit(1, r.out, r.out) };
+}
+
+/** One git command in `cwd`, its stdout untrimmed: what the readers below parse. */
+function gitRaw(cwd: string, ...args: string[]): GitResult {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  const stdout = r.stdout ?? "";
+  const stderr = r.stderr ?? "";
+  if (r.status === 0) return { ok: true, out: stdout };
+  const exit = r.error ? null : (r.status ?? 128);
+  return { ok: false, out: (stderr.trim() || stdout.trim() || r.error?.message) ?? "", reason: classifyGit(exit, stderr, stdout) };
+}
 
 /** One git command in `cwd`. */
-export function git(cwd: string, ...args: string[]): Git {
-  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
-  return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim() };
+export function git(cwd: string, ...args: string[]): GitResult {
+  const r = gitRaw(cwd, ...args);
+  return r.ok ? { ok: true, out: r.out.trim() } : r;
+}
+
+/** A reader's git output, or a throw with git's message when git fails. */
+function mustGit(run: GitRun, cwd: string, args: string[]): string {
+  const r = run(cwd, ...args);
+  if (!r.ok) throw new Error(`git ${args.join(" ")} failed${cwd ? ` in ${cwd}` : ""} (${r.reason}): ${r.out}`);
+  return r.out;
+}
+
+/**
+ * The checkout's changed paths, from `git status --porcelain=v1 -z`: each entry's two-letter code (`" M"`, `"??"`,
+ * `"R "`) and its path, a rename's new one. Throws when git fails.
+ */
+export function statusEntries(cwd: string, run: GitRun = gitRaw): { code: string; path: string }[] {
+  const fields = mustGit(run, cwd, ["status", "--porcelain=v1", "-z"]).split("\0");
+  const entries: { code: string; path: string }[] = [];
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i]!;
+    if (!field) continue;
+    const code = field.slice(0, 2);
+    entries.push({ code, path: field.slice(3) });
+    // A rename or a copy is followed by its old path, as a field of its own.
+    if (code.includes("R") || code.includes("C")) i++;
+  }
+  return entries;
+}
+
+/**
+ * The paths `git diff --name-only -z` lists for `range` in `cwd`: one revision range, or the range with any further
+ * `git diff` arguments (a `--diff-filter`, a `--` and its paths). Throws when git fails.
+ */
+export function changedFiles(cwd: string, range: string | readonly string[], run: GitRun = gitRaw): string[] {
+  const rest = typeof range === "string" ? [range] : [...range];
+  return mustGit(run, cwd, ["diff", "--name-only", "-z", ...rest]).split("\0").filter(Boolean);
+}
+
+/** The commit `ref` names on `origin`, from `git ls-remote`'s stdout; null when origin has no such ref. Throws when git fails. */
+export function remoteTip(root: string, ref: string, run: GitRun = gitRaw): string | null {
+  const line = mustGit(run, root, ["ls-remote", "origin", ref]).split("\n").find((l) => l.trim());
+  return line?.split(/\s+/)[0] ?? null;
 }
 
 /** The run worktree of a plan, under the main checkout. */
@@ -232,7 +352,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
  * (docs/meta/procedures/runs.md#running-in-a-worktree, steps 1 and 2): branch `branch` (`run/<id>` by default),
  * node_modules and .venv linked, tmp/cache and tmp/state copied.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): Git {
+export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): GitResult {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`

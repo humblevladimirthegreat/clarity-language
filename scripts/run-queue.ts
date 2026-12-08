@@ -84,7 +84,7 @@ import {
   readUsage,
   type AgentLaunch,
   type AgentRun,
-  type Git,
+  type GitResult,
   type PhaseRun,
   type Reading,
   type SubagentSpan,
@@ -143,10 +143,10 @@ export type Deps = {
   log(line: string): void;
   usage(cwd: string, label: string): Reading | null;
   worktree(id: string): string;
-  makeWorktree(id: string): Git;
+  makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
-  git(cwd: string, ...args: string[]): Git;
+  git(cwd: string, ...args: string[]): GitResult;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
@@ -204,8 +204,6 @@ export const RELOAD_EXIT = 75;
 /** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
 export const INDEX_LOCK_RETRIES = 3;
 export const INDEX_LOCK_PAUSE_MS = 2000;
-/** What git prints when another process is writing in the main checkout: its index.lock, or its staged changes before a merge. */
-const MAIN_BUSY = ["index.lock", "would be overwritten by merge"];
 
 /** In the single-story mode, how often the push at the end and a stop's push are retried, and how far apart. */
 export const PUSH_RETRIES = 3;
@@ -905,10 +903,10 @@ export class QueueRun {
    * index is retried the same way, since another process (the runner beside a landing) may be between its `git add`
    * and its `git commit`; changes that stay there still stop the merge after the retries.
    */
-  gitMain(...args: string[]): Git {
+  gitMain(...args: string[]): GitResult {
     for (let retry = 0; ; retry++) {
       const r = this.deps.git(this.deps.root, ...args);
-      if (r.ok || !MAIN_BUSY.some((m) => r.out.includes(m)) || retry === INDEX_LOCK_RETRIES) return r;
+      if (r.ok || r.reason !== "busy" || retry === INDEX_LOCK_RETRIES) return r;
       this.deps.pause(INDEX_LOCK_PAUSE_MS);
     }
   }

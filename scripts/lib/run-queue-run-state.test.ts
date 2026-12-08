@@ -47,7 +47,7 @@ describe("the run state a stop moves", () => {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     const git = w.deps.git;
-    w.deps.git = (cwd, ...args) => (cwd === wt && args[0] === "commit" ? { ok: false, out: "fatal: cannot lock ref 'HEAD'\n" } : git(cwd, ...args));
+    w.deps.git = (cwd, ...args) => (cwd === wt && args[0] === "commit" ? { ok: false, out: "fatal: cannot lock ref 'HEAD'\n", reason: "other" } : git(cwd, ...args));
     const run = new QueueRun(w.deps, { resume: false });
     const story = running(w, "alpha");
     phaseLeft(w, "alpha", "P1", [{ proposal: "alpha.md", session: "s-1", start: 1 }]);
@@ -63,7 +63,7 @@ describe("the run state a stop moves", () => {
     const calls: string[] = [];
     w.deps.git = (cwd, ...args) => {
       if (cwd === wt) calls.push(args[0]!);
-      return cwd === wt && args[0] === "add" ? { ok: false, out: "fatal: Unable to create index.lock: File exists" } : git(cwd, ...args);
+      return cwd === wt && args[0] === "add" ? { ok: false, out: "fatal: Unable to create index.lock: File exists", reason: "busy" } : git(cwd, ...args);
     };
     const run = new QueueRun(w.deps, { resume: false });
     const story = running(w, "alpha");

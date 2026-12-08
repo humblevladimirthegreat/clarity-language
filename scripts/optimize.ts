@@ -30,7 +30,7 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
-import { git, killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun, type Git } from "./lib/run-queue-procs.ts";
+import { git, killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun, type GitResult } from "./lib/run-queue-procs.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
@@ -53,9 +53,9 @@ export type Deps = {
   /** This process's pid, written to the lock. */
   pid: number;
   log(line: string): void;
-  git(cwd: string, ...args: string[]): Git;
+  git(cwd: string, ...args: string[]): GitResult;
   worktree(id: string): string;
-  makeWorktree(id: string, branch: string): Git;
+  makeWorktree(id: string, branch: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
   /** Whether a process with this pid is running. */
@@ -222,7 +222,8 @@ async function apply(arg: string, deps: Deps): Promise<number> {
     const base = deps.git(cwd, "merge-base", "main", "HEAD").out;
     const tip = deps.git(root, "rev-parse", "main").out;
     if (!deps.git(cwd, "rebase", "main").ok) {
-      deps.git(cwd, "rebase", "--abort");
+      // The abort only leaves the worktree clean for the next try; the stop below says what failed either way.
+      void deps.git(cwd, "rebase", "--abort");
       return fail("the rebase onto main conflicts");
     }
     if (base !== tip && !(await deps.npm(cwd, "verify", "--since", base))) return fail(`npm run verify -- --since ${base} failed after the rebase onto main; see tmp/logs/verify-last.log in the worktree`);

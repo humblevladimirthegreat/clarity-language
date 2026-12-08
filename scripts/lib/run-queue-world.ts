@@ -6,7 +6,7 @@ import type { Deps } from "../run-queue.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
-import type { AgentLaunch, Git, SubagentSpan, Reading, AgentRun, PhaseRun } from "./run-queue-procs.ts";
+import { asGitResult, type AgentLaunch, type Git, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
 
@@ -202,14 +202,15 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     git: (cwd, ...args) => {
+      // A hook's failure may leave out its reason: it gets the one the real git's message would.
       const hooked = w.gitHook?.(cwd, args);
-      if (hooked) return hooked;
+      if (hooked) return asGitResult(hooked);
       if (cwd === root) w.mainGit.push(args);
       if (args[0] === "commit") w.commits.push(args[2]!);
       if (args[0] === "merge") w.commits.push(args.join(" "));
       // Main holds a run branch once it is merged; every other ancestry check says yes.
       if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
-      if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return { ok: mergedBranches.has(args[2]), out: "" };
+      if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
       // Every path asked about is tracked, as a local story's files are.
       if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
       return { ok: true, out: "" };

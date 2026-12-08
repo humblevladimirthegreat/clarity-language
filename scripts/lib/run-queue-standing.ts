@@ -12,7 +12,7 @@ import { LEDGER_PATH, setOpportunityStatus } from "../optimization-ledger.ts";
 import { parseStoryText, writeStory, type Story, type StoryState } from "./backlog.ts";
 import { PRIORITY_COMMIT_PREFIX, refillPlanText, refillStoryFront } from "./backlog-standing.ts";
 import { epicFile, newPlanFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
-import type { Git } from "./run-queue-procs.ts";
+import { changedFiles, type GitResult } from "./run-queue-procs.ts";
 
 /** A refill `next` names: the standing epic and the refill story's id. */
 export type Refill = { epic: string; id: string };
@@ -53,16 +53,13 @@ export function writeRefillPlan(cwd: string, story: Story, date: string): { file
 
 /**
  * The ids of the stories added on the run branch in `cwd` since it forked from `main`, in the order git lists them;
- * `git` runs in that worktree. The refill story itself was written on `main`, so it is never among them.
+ * `git` runs in that worktree. The refill story itself was written on `main`, so it is never among them. None when the
+ * branch has no merge base with `main`; throws when the diff fails.
  */
-export function refillAdded(git: (...args: string[]) => Git, refillId: string): string[] {
+export function refillAdded(git: (...args: string[]) => GitResult, refillId: string): string[] {
   const base = git("merge-base", "main", "HEAD");
   if (!base.ok || !base.out.trim()) return [];
-  const diff = git("diff", "--name-only", "--diff-filter=A", base.out.trim(), "HEAD", "--", STORIES_DIR);
-  if (!diff.ok) return [];
-  return diff.out
-    .split("\n")
-    .map((l) => l.trim())
+  return changedFiles("", ["--diff-filter=A", base.out.trim(), "HEAD", "--", STORIES_DIR], (_cwd, ...args) => git(...args))
     .filter((l) => l.endsWith(".md"))
     .map((l) => basename(l, ".md"))
     .filter((id) => id !== refillId);

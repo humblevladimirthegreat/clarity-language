@@ -1092,7 +1092,7 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   w.gitHook = (cwd, args) => {
     if (cwd === w.root) return null;
     if (args[0] === "merge-base" && args[1] === "main") return { ok: true, out: "base\n" };
-    if (args[0] === "diff" && args.includes("--diff-filter=A")) return { ok: true, out: [...added.map((s) => `${STORIES_DIR}/${s.id}.md`), `${STORIES_DIR}/${added[0]?.id ?? "x"}.state.json`, ""].join("\n") };
+    if (args[0] === "diff" && args.includes("--diff-filter=A")) return { ok: true, out: [...added.map((s) => `${STORIES_DIR}/${s.id}.md`), `${STORIES_DIR}/${added[0]?.id ?? "x"}.state.json`, ""].join("\0") };
     return null;
   };
   w.deps.agent = async (launch) => {
