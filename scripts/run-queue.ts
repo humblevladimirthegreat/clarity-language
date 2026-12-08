@@ -67,7 +67,7 @@
 // until any reload, whose new child starts a fresh lock.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
-import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -131,6 +131,7 @@ import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseOntoMain, runPhases, merge, cloudFinish, skipGonePhase } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, parseArgs, logStamp } from "./lib/run-queue-args.ts";
+import { mergeJsonl, sessionKey } from "./fold-run-state.ts";
 
 // ── Dependencies ──
 
@@ -919,11 +920,16 @@ export class QueueRun {
   async stop(story: StoryRun, reason: string, parked = false): Promise<never> {
     // The step the stop ends still used the window: record it, so the commit below carries it.
     if (this.open.get(story.id)?.story === story) this.spend(story);
+    // A merging story is already consolidated, so its run state would land on main: only a running one moves.
+    const unmoved = story.spec.status === "running" ? this.moveRunState(story) : null;
+    // A run state left uncommitted on the run branch needs the user, so it stops the runner even on a parked stop.
+    if (unmoved !== null) {
+      reason = `${reason}; committing its run state on the run branch failed: ${unmoved}`;
+      parked = false;
+    }
     story.stop = { reason, at: this.deps.now().toISOString(), ...(parked ? { parked: true } : {}) };
     // Set first, so every other slot ends at its next boundary even while this commit waits on the main checkout.
     if (!parked) this.stopping = true;
-    // A merging story is already consolidated, so its run state would land on main: only a running one moves.
-    if (story.spec.status === "running") this.moveRunState(story);
     this.save(story);
     await this.commitStory(story, `${parked ? "parked" : "stopped"}: ${reason}`);
     // A cloud run's stop lives on its branch: the landing reads it there.
@@ -986,7 +992,8 @@ export class QueueRun {
    * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
    */
   async blocked(story: StoryRun, cwd: string, phase: string): Promise<never> {
-    this.moveRunState(story);
+    const unmoved = this.moveRunState(story);
+    if (unmoved !== null) return this.stop(story, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
     try {
       await this.onMain(() => blockerOnMain({ git: (...a) => this.gitMain(...a), root: this.deps.root, worktree: cwd, id: story.id, phase }));
     } catch (e) {
@@ -995,13 +1002,17 @@ export class QueueRun {
     return this.stop(story,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${story.id}/ and its Open decisions in ${STORIES_DIR}/${story.id}.md`, true);
   }
 
-  /** The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch. */
-  moveRunState(story: StoryRun): void {
+  /**
+   * The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch: the story's launch-log
+   * lines merge into the run-state copy by session, as `fold-run-state` merges them, so a second stop adds no
+   * duplicate. Null once committed (or with nothing to move); git's message when the `add` or `commit` fails.
+   */
+  moveRunState(story: StoryRun): string | null {
     const cwd = this.deps.worktree(story.id);
     const reports = join(cwd, "tmp", "state", "full-runs");
-    if (!existsSync(reports)) return;
+    if (!existsSync(reports)) return null;
     const mine = readdirSync(reports).filter((f) => f.startsWith(`${story.id}-phase-`) && f.endsWith(".md"));
-    if (!mine.length) return;
+    if (!mine.length) return null;
     const dest = runStateDir(cwd, story.id);
     mkdirSync(dest, { recursive: true });
     const moved = mine.map((f) => {
@@ -1013,11 +1024,17 @@ export class QueueRun {
       const lines = readFileSync(log, "utf8")
         .split("\n")
         .filter((l) => l.includes(`"proposal":"${story.id}.md"`));
-      appendFileSync(join(dest, "full-runs.jsonl"), lines.map((l) => `${l}\n`).join(""));
-      moved.push(relative(cwd, join(dest, "full-runs.jsonl")));
+      const copy = join(dest, "full-runs.jsonl");
+      const had = existsSync(copy) ? readFileSync(copy, "utf8").split("\n") : [];
+      const merged = mergeJsonl([had, lines], "start", sessionKey);
+      writeFileSync(copy, merged.map((l) => `${l}\n`).join(""));
+      moved.push(relative(cwd, copy));
     }
-    this.deps.git(cwd, "add", "--", ...moved);
-    this.deps.git(cwd, "commit", "-m", `run state of ${story.id}.md, stopped by the runner`, "--", ...moved);
+    const add = this.deps.git(cwd, "add", "--", ...moved);
+    if (!add.ok) return add.out.trim();
+    const commit = this.deps.git(cwd, "commit", "-m", `run state of ${story.id}.md, stopped by the runner`, "--", ...moved);
+    if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) return commit.out.trim();
+    return null;
   }
 
   async advance(story: StoryRun, resumed: boolean): Promise<void> {
