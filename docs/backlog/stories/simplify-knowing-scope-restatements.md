@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-knowing.md",
-  "priority": null,
+  "priority": 2,
   "after": [
     "simplify-knowing-grade-glosses"
   ],

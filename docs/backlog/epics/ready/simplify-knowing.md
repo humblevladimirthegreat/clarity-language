@@ -1,6 +1,6 @@
 # Simplify the stance frames: knowing, residue, intention
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/knowing-residue-intention.md`.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/knowing-residue-intention.md`. Decided 2026-12-07 (user, recommendations applied, D3 (b) chosen after discussion): D1 (a) the intention stack is taught as earlier-covers-later, reverse stacks read in text order; D2 (a) LIVE takes a zero offset under the one time rule; D3 (b) D-35 stays, universality.md names MIRATIVE as the mood that does not narrow and `wemem` as the degree word for *surprisingly*; D4 (a) narrowed to hope: `uom theguyom` is taught with a solver row, other speaker attitudes after `uom` are rejected and marked open; D5 (a) universality.md becomes `mood-on-one-adjective.md` with a redirect.
 
 **Priority:** 8
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`, `scope-traits.md`.
 
-**Design authority:** Stories 1 and 2 restate, with no reading change: each family's ending table on these pages becomes a gloss row of the ending-grade principle; the ability vowels `xu` / `xe` / `xo` are taught as that scale on the vowel; the two expectation-word holder exceptions become one rule; the offset sign table becomes one rule over a time value per word; `/w/` narrowing of a mood word is taught once; frame carry and the three *against expectation* forms each get one statement. Story 3 changes forms or readings only as the user settles the [open decisions](#open-decisions): the intention stack order (D1), LIVE with a zero offset (D2), MIRATIVE and `wemem` against D-35 (D3), `uom` + a speaker attitude (D4), and the universality page name (D5). Nothing here changes `thogem`, the scale's statement, or any reach, layer or carry value: those are `ending-grades.md`'s and `scope-traits.md`'s.
+**Design authority:** Stories 1 and 2 restate, with no reading change: each family's ending table on these pages becomes a gloss row of the ending-grade principle; the ability vowels `xu` / `xe` / `xo` are taught as that scale on the vowel; the two expectation-word holder exceptions become one rule; the offset sign table becomes one rule over a time value per word; `/w/` narrowing of a mood word is taught once; frame carry and the three *against expectation* forms each get one statement. Story 3 changes forms or readings only as the user settled the [open decisions](#open-decisions): reverse intention stacks are taught with their text-order readings (D1); LIVE with a zero offset is taught (D2); MIRATIVE is named as not narrowing, D-35 unchanged (D3); `uom theguyom` is taught and gets a solver reading, and every other speaker attitude after `uom` is rejected (D4); universality.md is renamed (D5). Nothing here changes `thogem`, the scale's statement, or any reach, layer or carry value: those are `ending-grades.md`'s and `scope-traits.md`'s.
 
 ## Problem
 
@@ -50,7 +50,7 @@ Some stated rules also disagree with the parser: the intention stack order is ta
 
 ### Story 3: settled grammar changes {#grammar-changes}
 
-Carries out whatever the user settles in D1 to D5, each with its grammar-page edit, its rows in `src/grammar/knowing/`, `residue/`, `intention/`, and any parser change, then batches the `design-decisions.md` and `unassigned-reserved.md` edits at its end.
+Carries out the user's rulings on D1 to D5 (each decision's **Decided** line), each with its grammar-page edit, its rows in `src/grammar/knowing/`, `residue/`, `intention/`, and any parser change, then batches the `design-decisions.md` and `unassigned-reserved.md` edits at its end.
 
 ## Open decisions
 
@@ -60,12 +60,14 @@ Carries out whatever the user settles in D1 to D5, each with its grammar-page ed
 - (c) Leave the page as it is.
 
 **Recommendation:** (a) (medium). One ordering rule for every stance word is easier to learn than a fixed slot for three, and *decided to plan* is a real thought; PLAN over WANT is odd but not wrong, so it needs no ban. (b) is defensible if the user finds the reverse readings unhelpful.
+**Decided: (a).** No parser change: the parser already reads the stack in text order.
 
 **D2. LIVE with a zero offset (S6).** dated-channel.md#now and the `channelOffsetSign` message say LIVE takes no offset, yet `zazozon thugem blugorum gramol vowurol.` parses (a non-zero offset on LIVE is rejected).
 - (a) Teach the single rule as it stands in the parser: zero has no sign, so it fits LIVE too, a redundant *right now, in view*.
 - (b) Keep *LIVE takes no offset* as a named exception and make the parser reject zero on LIVE.
 
 **Recommendation:** (a) (medium). It makes the time rule exceptionless, and a second way to say *now* costs the learner nothing; (b) keeps one exception for no gain in meaning.
+**Decided: (a).** The parser's acceptance stays; the `channelOffsetSign` message drops *LIVE takes no offset* and states the one rule.
 
 **D3. MIRATIVE on `/w/` (S7).** D-35 rejects a mirative overlay on `/w/`; `wemem` is the ordinary word *surprisingly*. The audit proposes teaching `wemem` as MIRATIVE's narrowed form, so every mood narrows.
 - (a) Amend D-35: `wemem` is MIRATIVE narrowed to one adjective; `wemel` / `wemer` keep their ordinary readings (a named exception).
@@ -73,15 +75,18 @@ Carries out whatever the user settles in D1 to D5, each with its grammar-page ed
 - (c) No change.
 
 **Recommendation:** (b) (medium). The learner gets the same practical answer as in (a) without a narrowed form whose `-l` and `-r` break the grade pattern; (a) would trade one exception for another.
+**Decided: (b).** mirative.md already teaches `wemem` before an adjective (*surprisingly tired*) and before `al` (*even*); what is missing is on universality.md, whose lists of words that narrow and words that stay name neither MIRATIVE nor why. Story 3 adds MIRATIVE to the words that stay, with D-35's reason, and says what `wemem` covers: the reader takes it as a degree word (`{degree slot:w wemem}`), not a stance like a narrowed channel, so `wemem gadamul` is *tired to an unexpected degree*. *Tired, which I didn't expect* (the fact, not the degree) has no one-adjective form: the learner marks the clause with `themem` or says it in a sentence of its own. D-35 is unchanged.
 
 **D4. `uom` + a speaker attitude.** `zazozon vowurol uom theguyom.` parses (*against my hopes*), and the `zoneKind` message lists *a speaker attitude*, but contrary-to.md#contrary-to-stance and the *Contrary to a stance* design note list only plans, say words and channels.
 - (a) Teach it on contrary-to.md#contrary-to-stance, with its solver reading.
 - (b) Reject it: drop the attitude from the parser's accepted list and its message, with an `unassigned-reserved.md` entry.
 
 **Recommendation:** (a) (low). *Against my hopes* is a clear thought, and an attitude is already the speaker's, as `uom` + stance is. What would settle it: whether the solver has a reading for the pair, and whether it overlaps `themem`.
+**Decided: (a), narrowed to hope.** Probes (2026-12-07) found: the parser takes `uom` before any feeling root on `/th/`, not just hope (`uom tholezem`, `uom thonumum`, `uom thewemum`, `uom thodebem` all parse, with no reading); the solver has no row for the pair (`left noRow hookJob:zone`, so after `zazozon vowurol uom theguyom.` even *does Azozon walk?* is `unknown`, where `uom thagom` writes the claim and `against(…, plan(sp("speaker")))`); and the near form is `uom thalom` *against my wishes* (want-and-decide.md), not `themem`, which says surprise and no wish. The *Contrary to a stance* design note already names *a wish* among what `uom` may follow. So: contrary-to.md#contrary-to-stance teaches `uom theguyom` *against my hopes* beside `uom thalom`, hope adding that the outcome was still open; a solver row writes it as the plan row does, with the hope as what the event goes against; the parser keeps `theguyom` after `uom` and rejects every other speaker attitude, the `zoneKind` message naming hope in place of *a speaker attitude*; `unassigned-reserved.md` marks the other attitudes after `uom` **open** (no natural reading yet), so a later decision can admit one, such as worry (*against my fears*); the design note names hope.
 
 **D5. The universality page name.** `advanced/universality.md`'s H1 is *Mood on one adjective*, and nothing on it is about universality (general claims live on usually-vs-must.md). A page name is public surface.
 - (a) Rename the file to `mood-on-one-adjective.md` with a redirect from the old URL, and fix every inbound link.
 - (b) Keep the file name and accept the mismatch.
 
 **Recommendation:** (a) (high). The URL and sidebar then say what the page teaches, and it becomes the obvious home of the `/w/` member list; the redirect keeps old links working.
+**Decided: (a).**

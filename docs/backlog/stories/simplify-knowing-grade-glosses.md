@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-knowing.md",
-  "priority": null,
+  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,
