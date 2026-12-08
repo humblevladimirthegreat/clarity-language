@@ -1,5 +1,18 @@
-hookJob:clause	32 → 39 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code
-hookJob:span	39 → 41 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code
-overlay:evidential:th	16 → 18 (2026-12-02): coverage: evidentiality.md (P4 regloss made the evidence-clause gloss flat, so its two blaerl variants no longer dedupe against the original; they gapped before; realizer.md Gaps blaerl entry)
-shared:ordinary	186 → 187 (2026-12-02): coverage: comparative-arity.md (realizer-gaps RD-3: the set-join variant of the new grol example in #amount-scale)
-slot:grounds	2 → 3 (2026-12-02): coverage: evidentiality.md (P4 regloss made the evidence-clause gloss flat, so its two blaerl variants no longer dedupe against the original; they gapped before; realizer.md Gaps blaerl entry)
+claim	52 → 65 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin) and new series and form variants, absent from the 2db29cf8e run; no trip that was ok there fails
+edge:force	52 → 60 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin) and new series and form variants, absent from the 2db29cf8e run; no trip that was ok there fails
+hookJob:span	41 → 45 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin) and new series and form variants, absent from the 2db29cf8e run; no trip that was ok there fails
+joinSeries:uo	1 → 13 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+lexReading:number	8 → 13 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin) and new series and form variants, absent from the 2db29cf8e run; no trip that was ok there fails
+lexReading:number:th	9 → 33 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+lexReading:restrictor	14 → 15 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+lexReading:standIn	33 → 38 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+overlay:clause_hinge:th	40 → 41 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+overlay:evidential:th	18 → 73 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin) and new series and form variants, absent from the 2db29cf8e run; no trip that was ok there fails
+overlay:may:th	3 → 5 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+shared:equative	2 → 12 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+shared:ordinary	187 → 203 (2026-12-08): coverage: new join-series variants (`zol`, `zual`, `zuam`, `zar`, `zal` series `→ae`, `→e`, `→u`), absent from the 2db29cf8e run; no trip that was ok there fails
+shared:scale	8 → 25 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+slot:grounds	3 → 5 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
+slot:listener	new → 21 (2026-12-08): new part key: lands on 21 trips that already failed at 2db29cf8e (variants of examples with `zawan`, failing at other keys); every trip filed under it is ok and no listed trip failed
+slot:newMember	126 → 150 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin) and new series and form variants, absent from the 2db29cf8e run; no trip that was ok there fails
+unit:linker	17 → 27 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails

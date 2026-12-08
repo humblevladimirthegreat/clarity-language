@@ -1,5 +1,5 @@
 {
-  "anaphor:content": 12,
+  "anaphor:content": 10,
 
   "anaphor:landmark": 0,
 
@@ -15,23 +15,23 @@
 
   "carry:channel": 0,
 
-  "claim": 52,
+  "claim": 65,
 
-  "edge:force": 52,
+  "edge:force": 60,
 
   "edge:polar": 25,
 
   "edge:vocative": 6,
 
-  "hookJob:clause": 39,
+  "hookJob:clause": 18,
 
-  "hookJob:extraNoun": 56,
+  "hookJob:extraNoun": 36,
 
   "hookJob:genitive": 0,
 
-  "hookJob:resume": 3,
+  "hookJob:resume": 2,
 
-  "hookJob:span": 41,
+  "hookJob:span": 45,
 
   "hookJob:zone": 0,
 
@@ -61,17 +61,17 @@
 
   "joinSeries:ua": 5,
 
-  "joinSeries:uo": 1,
+  "joinSeries:uo": 13,
 
-  "lexReading:number": 8,
+  "lexReading:number": 13,
 
-  "lexReading:number:th": 9,
+  "lexReading:number:th": 33,
 
-  "lexReading:restrictor": 14,
+  "lexReading:restrictor": 15,
 
   "lexReading:sake": 0,
 
-  "lexReading:standIn": 33,
+  "lexReading:standIn": 38,
 
   "lexReading:standInBack": 34,
 
@@ -85,9 +85,9 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 40,
+  "overlay:clause_hinge:th": 41,
 
-  "overlay:evidential:th": 18,
+  "overlay:evidential:th": 73,
 
   "overlay:former_climate:h": 0,
 
@@ -95,7 +95,7 @@
 
   "overlay:locative:h": 0,
 
-  "overlay:may:th": 3,
+  "overlay:may:th": 5,
 
   "overlay:mirative:th": 0,
 
@@ -115,19 +115,21 @@
 
   "shared:distribute": 8,
 
-  "shared:equative": 2,
+  "shared:equative": 12,
 
   "shared:kind": 4,
 
-  "shared:ordinary": 187,
+  "shared:ordinary": 203,
 
-  "shared:scale": 8,
+  "shared:scale": 25,
 
   "slot:dependent": 0,
 
-  "slot:grounds": 3,
+  "slot:grounds": 5,
 
-  "slot:newMember": 126,
+  "slot:listener": 21,
+
+  "slot:newMember": 150,
 
   "slot:tag": 18,
 
@@ -135,7 +137,7 @@
 
   "unit:h": 16,
 
-  "unit:linker": 17,
+  "unit:linker": 27,
 
   "unit:writingSpan": 0,
 
