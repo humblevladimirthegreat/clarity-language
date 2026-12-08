@@ -129,6 +129,9 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("FORMER covers a restrictor wherever it sits; RESIDUE follows text order", () => {
     const [former] = scopeOf("z-Azozon | h-always | v-sing | h-FORMER");
     assert.deepEqual(orders(former!), ["residue>occasion residue-and-former.md#former-climate"]);
+    // Right before the restrictor FORMER ends its occasion run and keeps its frame (restrictors.md#only-when-never-hal).
+    const [before] = scopeOf("z-Azozon | h-FORMER | h-always | v-sing");
+    assert.deepEqual(orders(before!), ["residue>occasion residue-and-former.md#former-climate"]);
     const [residue] = scopeOf("h-RESIDUE | z-Azozon | v-walk | h-always");
     assert.deepEqual(orders(residue!), ["residue>occasion clause.md#which-covers-which"]);
   });

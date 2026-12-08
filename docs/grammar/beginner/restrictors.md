@@ -28,7 +28,7 @@ Use a **restrictor** when you want to say *when* a claim counts: *only when it r
 **Compare with:** a [sake](sakes.md) names what a claim is *for*. A restrictor on `/h/` says *when* it counts.
 
 ### Only when / never (`hal`)
-<!-- Agent summary: *only when X* = occasion words (times or cases, each a content word on `/h/`), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
+<!-- Agent summary: *only when X* = occasion words (times or cases, each a content word on `/h/`), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of occasion words on `/h/` right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
@@ -74,7 +74,7 @@ What makes an `/h/` word an occasion is the restrictor after it. [Adverbs](claus
 >
 > "Azozon walks quickly and quietly."
 
-Put `hal` after those two and they'd be its occasions, because a restrictor's list is the whole run of `/h/` words right before it.
+Put `hal` after those two and they'd be its occasions, because a restrictor's list is the whole run of occasion words on `/h/` right before it.
 
 English *only* has another use that isn't about time. *Only Azozon walks* limits who walks, and for that you put a join after the one name, where closed `-l` says that this one item is the whole list ([how many items](joins.md#standalone-phrase)):
 

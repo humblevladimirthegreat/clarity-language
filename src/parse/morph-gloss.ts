@@ -36,7 +36,7 @@ import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, br
 import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
-import { restrictorOccasions } from "./scope.js";
+import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { parseWords } from "./word.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
 import { houseCast, NUMBER_BLANK, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, type MorphGlossContext, ordinalEnglish } from "./morph-gloss-tables.js";
@@ -314,7 +314,8 @@ function analyzeLine(
   const listedRestrictors = listedRestrictorIndexes(parsed);
   const ctxByIndex = words.map((word, index) => {
     const ctx = contextFor(word, index, words, parsed?.resolve, hookJobs, dependentVerbIndexes.has(index));
-    if (listedRestrictors.has(index)) ctx.restrictorListed = true;
+    const listed = listedRestrictors.get(index);
+    if (listed !== undefined) ctx.restrictorListed = listed;
     if (standaloneIndexes.has(index)) ctx.standaloneJoin = true;
     if (kindIndexes.has(index)) ctx.kindReference = true;
     if (scaleWords.has(index)) ctx.scale = true;
@@ -327,16 +328,18 @@ function analyzeLine(
 
 /**
  * Word indexes of restrictors whose occasion list the reader finds (scope.ts `restrictorOccasions`), so `hal` after an
- * `/h/` word with its `/b/` glosses `h-only-when` as after a bare `/h/` (more-occasions.md#occasions-vs-a-dependent-when).
+ * `/h/` word with its `/b/` glosses `h-only-when` as after a bare `/h/` (more-occasions.md#occasions-vs-a-dependent-when),
+ * mapped to true; and of those right after an `/h/` frame word, which have no list (`helam hual`, *always*), mapped to false.
  */
-function listedRestrictorIndexes(parsed: ParseResult | undefined): Set<number> {
-  const out = new Set<number>();
+function listedRestrictorIndexes(parsed: ParseResult | undefined): Map<number, boolean> {
+  const out = new Map<number, boolean>();
   if (!parsed) return out;
   visitResult(parsed, {
     enter(node) {
       const units = node.kind === "clause" ? node.clause.units : node.kind === "island" ? node.island.units : undefined;
       if (!units) return;
-      for (const word of restrictorOccasions(units).keys()) if (word.at !== undefined) out.add(word.at);
+      for (const word of restrictorOccasions(units).keys()) if (word.at !== undefined) out.set(word.at, true);
+      for (const word of unlistedAfterFrameWord(units)) if (word.at !== undefined) out.set(word.at, false);
     },
   });
   return out;

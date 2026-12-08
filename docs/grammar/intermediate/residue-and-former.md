@@ -72,7 +72,7 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 **Compare with:** after an act that broke a norm, `haram` says only that the outcome is still in effect: the money is still owed, the window still broken. That the act still counts against the person is [fault](/fault#fault) plus [a feeling](/how-you-feel#feeling-word), and both are yours to say.
 
 ### A pattern that used to hold {#former-climate}
-<!-- Agent summary: FORMER = `helam` (`h` + root `ela` + `-m`): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). Never `helam` right before `hual` (that spot = the restrictor's list of occasions): `hual` first, FORMER after the verb. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`. Neither follows `uom`. -->
+<!-- Agent summary: FORMER = `helam` (`h` + root `ela` + `-m`): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). `helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`. Neither follows `uom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/residue/core.ts)
 form helam = FORMER | no job | set overlay.formerClimate
@@ -118,7 +118,13 @@ Without it, [always](/restrictors) `hual` describes the pattern as it stands now
 
 **Compare with:** PATTERN `thubom` says how you know (from repeated cases). It does not say the pattern is over, and `helam` does not say how you know.
 
-Do not write `helam` right before `hual`: that spot holds the restrictor's list of occasions (*always except when …*). Put `hual` first (bare *always*) and FORMER after the verb, as in the examples above with `helam`.
+FORMER may also come before `hual`. The earlier word covers the later one, so FORMER covers the restrictor, and the sentence means the same as with FORMER after the verb. FORMER is not one of the occasions `hual` lists: those are occasion words, such as a time of day.
+
+> `zazozon helam hual vozuyel.`
+>
+> z-Azozon | h-FORMER | h-always | v-sing
+>
+> "Azozon always used to sing." (no claim about now)
 
 FORMER also works as a [comparison bar](bars.md#bars), the value the comparison ranks against: `helam` right before the rank word ranks against how it used to be, *than it used to be*.
 
@@ -133,7 +139,7 @@ FORMER also works as a [comparison bar](bars.md#bars), the value the comparison 
 | `haram` | outcome still in effect | *still counts* / residue | `aral` *money* | 💰: unpaid balance still on the books |
 | `helam` | usual pattern not claimed for now | *former climate* | `elal` *empty-nest* | 🪹: the nesting season is over |
 
-Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER with a restrictor such as `hual` is the exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
+Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER before a restrictor such as `hual` follows that rule (`zazozon helam hual vozuyel`). FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
 
 Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it. In *Alazun has left and is still gone*, RESIDUE is about the whole clause, so it's `haram` and never a `/w/` word before the verb. Both words always end in `-m`. Neither follows the hook `uom` *contrary to* ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against.
 
@@ -213,14 +219,14 @@ z-rabbit | h-RESIDUE | v-departure
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *Azozon always used to sing.* <!-- lint: error -->`zazozon helam hual vozuyel.`
+**1.** *Azozon always used to walk.* <!-- lint: error -->`zazozon hual vowurol uom helam.`
 
 ::: details Show answer
-`zazozon hual vozuyel helam.`
+`zazozon hual vowurol helam.`
 
-z-Azozon | h-always | v-sing | h-FORMER
+z-Azozon | h-always | v-walk | h-FORMER
 
-Do not write **`helam`** right before **`hual`**: that spot holds the restrictor's list of occasions. Put **`hual`** first and FORMER after the verb.
+FORMER does not follow the hook **`uom`** *contrary to*: a pattern that used to hold is not something the walking goes against. Drop **`uom`** and put FORMER on `/h/`.
 :::
 
 **2.** *Ahelan has left and is still gone.* <!-- lint: error -->`zahelan waram vudurul.`

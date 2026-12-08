@@ -102,10 +102,10 @@ describe("reader: one fixture per frame family", () => {
     assert.deepEqual(orders(reading!), ["residue>occasion rule"]);
   });
 
-  it("occasion: a restrictor holds the run of /h/ words right before it, and a FORMER word there is an occasion", () => {
-    const [reading] = read("z-Azozon | h-FORMER | h-always-except | v-sing");
-    assert.deepEqual(families(reading!), ["occasion"]);
-    assert.deepEqual(frame(reading!, "occasion").occasions?.map((d) => d.words[0]!.raw), ["helam"]);
+  it("occasion: a restrictor holds the run of /h/ occasion words right before it; a FORMER word there keeps its frame", () => {
+    const [reading] = read("z-Azozon | h-FORMER | h-always | v-sing");
+    assert.deepEqual(families(reading!), ["residue", "occasion"]);
+    assert.equal(frame(reading!, "occasion").occasions, undefined);
     const [listed] = read("z-Azozon | v-walk | h-haste | h-rain | h-night | h-only-when");
     assert.deepEqual(frame(listed!, "occasion").occasions?.map((d) => d.words[0]!.raw), ["hadurom", "herulal", "hanurul"]);
   });

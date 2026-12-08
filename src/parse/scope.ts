@@ -11,7 +11,7 @@
  * order the pair table gives: the earlier over the later by text order (the decided rule), a fixed order where a
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
-import { fillsStandIn, overlayKey, type ClassifyTables } from "./classify.js";
+import { fillsStandIn, isAsOfOverlay, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
@@ -413,14 +413,38 @@ function rolePhrases(clause: Clause): NpCoord[] {
   });
 }
 
+const NO_BLANKS: ReadonlySet<LexWord> = new Set();
+
+/**
+ * An `/h/` word with a frame reading of its own (FORMER, RESIDUE, an ability word …), or an as-of word, which sets
+ * whose-now (as-of.md#as-of-ledger): never an occasion.
+ */
+function isHFrameWord(unit: Unit | undefined): boolean {
+  if (unit?.kind !== "h" || unit.unit.word.pos !== "h") return false;
+  return isAsOfOverlay(unit.unit.word) || wordFrames(unit.unit, undefined, NO_BLANKS).length > 0;
+}
+
+/**
+ * The `/h/` restrictors right after an `/h/` frame word: no occasion list, since the frame word ends the run before it
+ * starts (`helam hual`, FORMER over *always*), so the gloss reads the restrictor bare.
+ */
+export function unlistedAfterFrameWord(units: readonly Unit[]): LexWord[] {
+  return units.flatMap((unit, k) => {
+    const before = units[k - 1];
+    return unit.kind === "h" && isHRestrictor(unit) && !isHRestrictor(before) && isHFrameWord(before) ? [unit.unit.word] : [];
+  });
+}
+
 /** An `/h/` word that is a restrictor (restrictors.md). */
 function isHRestrictor(unit: Unit | undefined): boolean {
   return unit?.kind === "h" && unit.unit.word.pos === "h" && unit.unit.word.reading === "restrictor";
 }
 
 /**
- * Each `/h/` restrictor's occasion list: the unbroken run of `/h/` words right before it, which it ends the way a join
- * word ends a list (restrictors.md#only-when-never-hal). A word of another role, or an earlier restrictor, ends the run.
+ * Each `/h/` restrictor's occasion list: the unbroken run of occasion words on `/h/` right before it, which it ends the
+ * way a join word ends a list (restrictors.md#only-when-never-hal). A word of another role, an earlier restrictor, or an
+ * `/h/` frame word (`isHFrameWord`: FORMER, RESIDUE, an as-of word …) ends the run: that word keeps its own reading and
+ * pairs with the restrictor by text order (residue-and-former.md#former-climate).
  */
 export function restrictorOccasions(units: readonly Unit[]): Map<LexWord, LexWord[]> {
   const out = new Map<LexWord, LexWord[]>();
@@ -430,6 +454,7 @@ export function restrictorOccasions(units: readonly Unit[]): Map<LexWord, LexWor
     for (let j = k - 1; j >= 0; j--) {
       const before = units[j];
       if (before?.kind !== "h" || before.unit.word.pos !== "h" || isHRestrictor(before)) break;
+      if (isHFrameWord(before)) break;
       list.unshift(before.unit.word);
     }
     if (list.length) out.set(unit.unit.word, list);

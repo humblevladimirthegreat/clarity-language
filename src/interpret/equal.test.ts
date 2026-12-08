@@ -86,8 +86,7 @@ describe("sameReadings: the practice-item cases", () => {
     assert.equal(verdict("zazozon hehohel hayebel huol vowurol.", "zazozon hayebel hehohel huol vowurol."), "different");
   });
 
-  it("an /h/ word right before a restrictor is its occasion; after it, a word of the clause (residue-and-former.md#former-climate)", () => {
-    assert.equal(verdict("zazozon hual vozuyel helam.", "zazozon helam hual vozuyel."), "different");
+  it("an /h/ occasion word right before a restrictor is its occasion; after it, a word of the clause (restrictors.md#only-when-never-hal)", () => {
     assert.equal(verdict("zazozon vowurol herulal hual.", "zazozon herulal hual vowurol."), "same");
   });
 
@@ -123,6 +122,10 @@ describe("sameReadings: frames, islands and pronouns", () => {
 
   it("frame order differing is `different` (universals-domains.md: *every dog sees a cat* and *a cat, every dog sees*)", () => {
     assert.equal(verdict(EVERY, SINGLE), "different");
+  });
+
+  it("FORMER right before a restrictor is no occasion: it covers the restrictor in either order (residue-and-former.md#former-climate)", () => {
+    assert.equal(verdict("z-Azozon | h-always | v-sing | h-FORMER", "z-Azozon | h-FORMER | h-always | v-sing"), "same");
   });
 
   it("a carried holder compares as a written one (holder.md#naming-a-holder)", () => {
