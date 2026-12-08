@@ -645,7 +645,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
 /**
  * The stop the status views show for `story`: its state's stop, or null for a story parked before planning whose
  * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story).
- * A story a phase's `BLOCKED` parked keeps its stop, settled or not: only `--resume` takes it up again.
+ * A story a phase's `BLOCKED` parked keeps its stop, settled or not, until a later launch takes it up again.
  */
 export function shownStop(backlog: Backlog, story: Story, state: StoryState): StoryState["stop"] | null {
   if (!state.stop) return null;

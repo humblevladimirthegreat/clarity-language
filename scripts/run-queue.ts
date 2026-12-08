@@ -11,7 +11,7 @@
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
 //      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
 //   --resume   clear the stop recorded on the stopped story and carry on with it, then with each parked story whose
-//              decision is settled, before asking `next` again
+//              decision is settled, before asking `next` again (a story parked mid-run is taken up without it too)
 //   --ceiling  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
 //              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
 //              The only ceiling: no tracked file holds one.
@@ -38,7 +38,7 @@
 // logged and the last good settings stand. A run needs a limit in the file or a flag; with only stories the ceiling is
 // the 7-day use at launch plus 20, at most 98.
 //
-// Before each story the runner carries on a story already under way (a stopped one only with --resume, a parked one never), else asks
+// Before each story the runner carries on a story already under way (a stopped one only with --resume), then a story parked mid-run whose decisions are settled, else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
 // with none open it exits 0. For each story: make the run worktree, plan the story
 // (the planner agent), check the plan with a script, run the plan budget check on the 7-day window (a small
@@ -51,8 +51,7 @@
 // planner's, or a phase's `BLOCKED`) parks the story instead: the stop is recorded as parked, and the runner goes on
 // with the next story. A phase's `BLOCKED` first lands on main in one commit: the run state and the report's open
 // decisions in the story's body; the epic stays in ready/. A story parked before planning comes back through `next`
-// once its decision is settled on main; one parked mid-run, with `--resume` once each decision in its story's body on
-// main has a **User decision (date):** line: the runner rebases the run branch onto main, notes the restart on the
+// once its decision is settled on main; one parked mid-run, at the next launch (`--resume` or not) once each decision in its story's body on main has a **User decision (date):** line: the runner rebases the run branch onto main, notes the restart on the
 // plan's Status line and reruns the phase with --rest. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
@@ -801,8 +800,9 @@ export class QueueRun {
       }
       this.held = null;
       if (stop) {
-        // A story parked before planning comes back through `next` once its decision is settled, like any ready story.
-        if (!this.resume && !(stop.parked && status === "todo")) {
+        // A parked story comes back once its decision is settled: one parked before planning through `next`, like any
+        // ready story, and one parked mid-run through `pick`'s settled check.
+        if (!this.resume && !stop.parked) {
           this.deps.log(`run-queue: ${id} is stopped (${stop.reason}); answer it, then run again with --resume`);
           // The busy slots end at their next boundary, as after a stop in one of them.
           this.stopping = true;
@@ -850,8 +850,8 @@ export class QueueRun {
 
   /**
    * The story to run: one already under way (past `todo`, or stopped) and not in a slot first, so a stop or a reload
-   * carries on where it was, and `--resume` takes up each of several; then, with `--resume`, a parked story whose decision
-   * is settled; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
+   * carries on where it was, and `--resume` takes up each of several; then a story a phase's `BLOCKED` parked whose
+   * decisions are settled on main, and with `--resume` also one parked before planning whose readiness holds; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
    * `slotBlock` holds back is passed over with its reason, and so is a due refill. A global story is passed over while
    * `parallel` is above 1 (`parallelBlock`), whatever is busy. A parked story is never under way.
    * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
@@ -883,7 +883,8 @@ export class QueueRun {
     const parallel = this.settings.parallel;
     const held = (s: Story): string | null =>
       cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
-    const back = this.resume ? runs.find((r) => stopOf(r.life)?.parked && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && this.settled(r)) : undefined;
+    // A story parked mid-run comes back once settled, `--resume` or not; one parked before planning comes through `next`.
+    const back = runs.find((r) => stopOf(r.life)?.parked && (this.resume || r.life.status !== "todo") && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && this.settled(r));
     if (back) return back.id;
     const result = next(backlog, { exclude: held, refill: busy.length || waiting.size ? "a story is under way" : null });
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
@@ -907,7 +908,7 @@ export class QueueRun {
   }
 
   /**
-   * On `--resume` of a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
+   * On taking up a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
    * onto main, where the user's decision is in the story's body (a conflict goes to the run merger), then notes the
    * restart on the plan's Status line and commits the plan alone in the run worktree
    * (docs/meta/procedures/runs.md#resuming-a-stopped-run). When the plan no longer lists the parked phase (its
@@ -947,7 +948,7 @@ export class QueueRun {
     }
     const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.store.get(s.id)).filter((r) => stopOf(r.life)?.parked);
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${stopOf(r.life)!.reason}`);
-    if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, then launch with --resume (runs.md#resuming-a-stopped-run)`);
+    if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, and the next launch takes it up (no --resume needed)`);
     // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
     const cloud = inCloud(this.deps.root);
     const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
@@ -1187,7 +1188,7 @@ export class QueueRun {
     }
     this.parkedNow.add(id);
     this.deps.log(`run-queue: PARKED ${id} (${status}): ${reason}`);
-    const back = status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${id}.md on main, then launch with --resume to take it up again`;
+    const back = status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${id}.md on main, and the next launch takes it up again (no --resume needed)`;
     this.deps.log(`run-queue: going on with the next story; ${back}`);
     throw new SlotEnd("parked", reason);
   }

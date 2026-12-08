@@ -688,7 +688,7 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: 3 stories merged, no story left in the stories limit; gamma is next"));
   });
 
-  it("a BLOCKED phase lands its run state and open decisions on main and parks its story; --resume takes it up once the story body on main settles each one", async () => {
+  it("a BLOCKED phase lands its run state and open decisions on main and parks its story; the next launch takes it up, with no --resume, once the story body on main settles each one", async () => {
     const w = world(["alpha", "beta"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
@@ -714,9 +714,9 @@ describe("run-queue loop", () => {
     assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
     assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
     assert.ok(w.commits.some((c) => /^alpha: parked: phase P1 BLOCKED/.test(c)));
-    assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, then launch with --resume to take it up again"));
+    assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, and the next launch takes it up again (no --resume needed)"));
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
-    // With a decision still open in the story's body on main, --resume leaves it parked.
+    // With a decision still open in the story's body on main, a launch leaves it parked, --resume or not.
     const decide = (after: RegExp) => {
       const story = readStory(w.root, "alpha");
       assert.match(story.body, after);
@@ -724,10 +724,10 @@ describe("run-queue loop", () => {
     };
     decide(/^2\. \*\*Which page\.\*\*$/m);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
     // Each decision has its line on main.
     decide(/^ {3}- \*\*Recommendation:\*\* \(a\)\.$/m);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a parked story waits for --resume");
     const wt = w.deps.worktree("alpha");
     const inRun: string[] = [];
     let status = "";
@@ -741,7 +741,7 @@ describe("run-queue loop", () => {
     w.afterPhase = (count) => {
       if (count === start + 1) inRun.push("phase");
     };
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "a settled parked story needs no --resume");
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
     const rebase = inRun.indexOf("rebase main");
     const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));

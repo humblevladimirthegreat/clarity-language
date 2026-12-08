@@ -1,7 +1,7 @@
 /**
  * What `npm run run-queue` does with a phase that returned `BLOCKED` (docs/meta/procedures/queues.md#a-parked-story):
  * the open decisions taken from the phase report, the story body they are recorded in, the one commit on `main` that
- * holds the run state and that body, and the Status note the runner writes when `--resume` restarts the phase.
+ * holds the run state and that body, and the Status note the runner writes when it restarts the phase.
  */
 import { copyFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";

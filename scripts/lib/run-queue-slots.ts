@@ -345,11 +345,12 @@ export function carried(status: StoryStatus, stop: StoryState["stop"]): boolean 
 // ── The stops at a start ──
 
 /**
- * Whether a pick takes up a story rather than starting one: one `carried` goes on, and so does a parked one `--resume`
- * takes up. Any other pick, a refill included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
+ * Whether a pick takes up a story rather than starting one: one `carried` goes on, and so does one a phase's `BLOCKED`
+ * parked, with or without `--resume`, and one parked before planning that `--resume` takes up. Any other pick, a refill
+ * included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
  */
 export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: boolean): boolean {
-  return carried(status, stop) || (resume && stop?.parked === true);
+  return carried(status, stop) || (stop?.parked === true && (resume || status !== "todo"));
 }
 
 /**
