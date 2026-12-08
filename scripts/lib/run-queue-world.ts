@@ -83,6 +83,8 @@ export type World = {
   storiesMarks: string[][];
   /** Each end-of-story step the run reported, `<id> <step>`, `-` for a cleared one. */
   stepMarks: string[];
+  /** Each stale-code note the run reported, `<id> <files joined by ,>`. */
+  staleMarks: string[];
   /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
   checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
   /** How often the plan check ran. */
@@ -139,6 +141,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     merges: [],
     storiesMarks: [],
     stepMarks: [],
+    staleMarks: [],
     checkHook: null,
     checks: 0,
     planHook: null,
@@ -218,6 +221,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     merged: (id) => w.merges.push(id),
     stories: (ids) => w.storiesMarks.push([...ids]),
     step: (id, step) => w.stepMarks.push(`${id} ${step ?? "-"}`),
+    staleCode: (id, files) => w.staleMarks.push(`${id} ${files.join(",")}`),
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;

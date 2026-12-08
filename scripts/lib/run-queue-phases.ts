@@ -16,7 +16,7 @@ import { type StoryRun, planPhases, nextPhase, runnable, phaseForecast, reportUn
 import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
-import { reloadReason } from "./run-queue-reload.ts";
+import { reloadDecision, skipLine } from "./run-queue-reload.ts";
 
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
@@ -320,8 +320,10 @@ export async function merge(tr: QueueRun, story: StoryRun): Promise<void> {
 
 /**
  * Sets `tr.reloadAfter` when the story just merged asks the runner to reload on its new code (story
- * `runner-reload-after-story.md`): its `"reload": true`, or a merge commit whose diff touches the runner's code. Read
- * right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves only the flag.
+ * `runner-reload-after-story.md`): its `"reload": true`, or a merge commit whose diff touches the runner's code. Above
+ * `parallel` 1 a code change alone does not reload (story `runner-no-auto-reload-parallel.md`): it is logged and noted
+ * in the lock as stale code. Read right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read
+ * leaves only the flag.
  */
 function reloadCheck(tr: QueueRun, story: StoryRun): void {
   const { root } = tr.deps;
@@ -331,7 +333,12 @@ function reloadCheck(tr: QueueRun, story: StoryRun): void {
   let files: string[] = [];
   if (!head.ok || !sha || !diff.ok) tr.deps.log(`run-queue: ${story.id} merge diff unread (${diff.out.trim() || "no merge commit"}); only the story flag can reload`);
   else files = diff.out.split("\n").map((f) => f.trim()).filter(Boolean);
-  const reason = reloadReason(story.spec.reload === true, files, tr.runnerFiles);
+  const parallel = tr.settings.parallel;
+  const { reason, skipped } = reloadDecision(story.spec.reload === true, files, tr.runnerFiles, parallel);
+  if (skipped.length) {
+    tr.deps.log(skipLine(story.id, skipped, parallel));
+    tr.deps.staleCode(story.id, skipped);
+  }
   if (reason === null) return;
   tr.reloadAfter = { id: story.id, reason };
   // Each story under way in another slot reloads at its next phase.

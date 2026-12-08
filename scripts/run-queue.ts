@@ -158,6 +158,8 @@ export type Deps = {
   stories(ids: string[]): void;
   /** Told the end-of-story step a story under way is in (audit, retro, optimize, merge); null when it leaves them. */
   step(id: string, step: EndStep | null): void;
+  /** Told the runner files merge `id` changed with no reload at `parallel` above 1 (the lock's stale-code note). */
+  staleCode(id: string, files: string[]): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
@@ -1154,7 +1156,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, step: held.step, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ file: machineLoadLog(mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT), stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

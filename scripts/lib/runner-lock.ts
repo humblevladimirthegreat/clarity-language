@@ -10,10 +10,19 @@ import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
  * under way, one per slot, while the runner works on any; `step <id> <step>`, the end-of-story step a story under way is
- * in (`EndStep`), one line per such story. `started` is null and `merged` and `stories` empty in a lock that has no
- * such line; `steps` is left out when there is no `step` line.
+ * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note (story
+ * `runner-no-auto-reload-parallel.md`): the first merge that changed the runner's code with no reload, and the runner
+ * files changed since launch, sorted. `started` is null and `merged` and `stories` empty in a lock that has no such
+ * line; `steps` and `stale` are left out when there is no `step` or `stale` line.
  */
-export type RunnerLock = { pid: number; started: string | null; merged: string[]; stories: string[]; steps?: Record<string, EndStep> };
+export type RunnerLock = {
+  pid: number;
+  started: string | null;
+  merged: string[];
+  stories: string[];
+  steps?: Record<string, EndStep>;
+  stale?: { by: string; files: string[] };
+};
 
 /**
  * The steps a story goes through once its phases are done, each its own status in the runner UI: a refill's audit, the
@@ -154,6 +163,7 @@ export function readLock(root: string): RunnerLock | null {
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
     else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1] as EndStep;
+    else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
   }
   return lock;
 }
@@ -165,6 +175,7 @@ export function lockText(lock: RunnerLock): string {
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
   for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}`);
+  if (lock.stale) lines.push(`stale ${[lock.stale.by, ...lock.stale.files].join(" ")}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -184,13 +195,19 @@ export type HeldLock = {
   stories(ids: string[]): void;
   /** Records the end-of-story step story `id` is in; null clears it. */
   step(id: string, step: EndStep | null): void;
+  /**
+   * Notes that merge `id` changed the runner's `files` with no reload (the lock's `stale` line): the first call names
+   * the merge, and each call adds its files. A reload's child takes a fresh lock, which clears the note.
+   */
+  staleCode(id: string, files: string[]): void;
   /** Leaves the lock to the launcher `ppid` on a reload, keeping the start and the merged ids. */
   handOver(ppid: number): void;
 };
 
 /**
  * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start and merged
- * ids from the lock its launcher holds; any other child starts the run at `now` with none merged.
+ * ids from the lock its launcher holds; any other child starts the run at `now` with none merged. Either starts with no
+ * stale-code note, so a reload clears it.
  */
 export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date()): HeldLock {
   const held = reloaded ? readLock(root) : null;
@@ -213,6 +230,11 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
         if (lock.steps) delete lock.steps[id];
         if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
       } else (lock.steps ??= {})[id] = step;
+      writeLock(root, lock);
+    },
+    staleCode: (id, files) => {
+      lock.stale ??= { by: id, files: [] };
+      lock.stale.files = [...new Set([...lock.stale.files, ...files])].sort();
       writeLock(root, lock);
     },
     handOver: (ppid) => writeLock(root, { pid: ppid, started: lock.started, merged: lock.merged, stories: [] }),

@@ -47,7 +47,7 @@ export function catchSigterm(): void {
  * watched, since nothing in the cloud reloads.
  */
 export function cloudDeps(root: string, id: string, limitsText: string): Deps {
-  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
+  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
   return {
     ...deps,
     worktree: () => root,
@@ -57,6 +57,7 @@ export function cloudDeps(root: string, id: string, limitsText: string): Deps {
     merged: () => {},
     stories: () => {},
     step: () => {},
+    staleCode: () => {},
     runnerCode: () => [],
     stopRequested: () => sigterm,
   };
