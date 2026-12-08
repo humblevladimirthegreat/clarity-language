@@ -12,7 +12,7 @@
  * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). With `--as ID` (one unit, no `--phase`; ID is no plan unit's id) it
  * briefs the unit under the id ID, a continuation: the brief file, the notes file and the worktree path use ID, the
  * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. It prints one line per brief: the path, its size in lines, and its
- * warnings (`split`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
+ * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
  * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
@@ -70,6 +70,9 @@ export function stubFiles(files: readonly string[], base: string): string[] {
     .filter((path) => existsSync(path) && statSync(path).isFile() && lineCount(readFileSync(path, "utf8")) <= STUB_MAX_LINES);
 }
 
+/** A unit whose **May edit** line names more files than this outside the editor notes gets the warning `large`. */
+export const LARGE_MAX_FILES = 15;
+
 const outsideEditorNotes = (file: string): boolean => !isEditorNote(file);
 
 const overlaps = (a: string, b: string): boolean =>
@@ -113,6 +116,7 @@ export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[
   const outside = files.filter(outsideEditorNotes).length;
   const reproductions = unit.paragraph.split("\n").filter((line) => line.includes("→")).length;
   if ((unit.items.length > 2 && outside > 1) || (reproductions >= 2 && outside > 5)) out.push("split");
+  if (outside > LARGE_MAX_FILES) out.push("large");
   if (isSurvey(unit, files)) out.push("survey");
   if (files.some(reachesReader) && !files.some((file) => overlaps(file, "src/realize/"))) out.push("realize");
   for (const other of wave) {

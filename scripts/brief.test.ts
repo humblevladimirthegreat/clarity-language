@@ -317,6 +317,14 @@ describe("warnings", () => {
     assert.deepEqual(unitWarnings(unit("S1", { paragraph: one, mayEdit: six }), []), []);
   });
 
+  it("large: more than 15 files outside the editor notes", () => {
+    const files = (n: number): string[] => Array.from({ length: n }, (_, i) => `scripts/f${i}.ts`);
+    assert.ok(unitWarnings(unit("L1", { mayEdit: files(16) }), []).includes("large"));
+    assert.ok(!unitWarnings(unit("L2", { mayEdit: files(15) }), []).includes("large"));
+    const notes = unit("L3", { mayEdit: [...files(15), "docs/meta/m.md", "docs/plans/p.md"] });
+    assert.ok(!unitWarnings(notes, []).includes("large"));
+  });
+
   it("survey: items that each read different code, none of it on the May edit line", () => {
     const survey = unit("S3", {
       items: [
