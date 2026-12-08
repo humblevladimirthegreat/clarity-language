@@ -359,7 +359,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#quasi-n", quote: "For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts." },
-        { anchor: "numeric-derivation.md#quasi-with-a-number-of-parts", quote: "Spoken, the body is `ru` + `wu` + the digit N: a bare order of magnitude, with no digit before the exponent." },
+        { anchor: "numeric-derivation.md#quasi-with-a-number-of-parts", quote: "Spoken, the body is `ru` + `wu` + the digit N, a [bare order of magnitude](/digitless-exponents#bare-oom)." },
       ],
       accept: ["zruwudoxewum vayebel.", "zruwubaxadowem vayebel."],
       reject: [],
@@ -913,7 +913,6 @@ export const grammar = {
       { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", quote: "with no root, `gruwul` is the", why: "*no root* names a free number, another page's form" },
       { anchor: "numeric-derivation.md#quasi-with-a-number-of-parts", quote: "the commitment is only as if mutual", why: "a reading claim; no form is ruled out" },
       { anchor: "numeric-derivation.md#quasi-with-a-number-of-parts", quote: "with no root, `gruwubal` / `gruwudol` are real negative amounts", why: "*no root* names a free number, another page's form" },
-      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", quote: "`zruhuxemunam` is a message with no frame", why: "*no* is in a gloss" },
       { anchor: "numeric-derivation.md#null-anti-null-by-pos-0-0", quote: "`-exROOT` is *void of ROOT*, which means there is no such kind", why: "a reading claim; no form is ruled out" },
       { anchor: "numeric-derivation.md#null-anti-null-by-pos-0-0", quote: "*Annihilate* with no root is the free number verb `vramowal`.", why: "*no root* names a free number, another page's form" },
       { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", quote: "English can say a kind is wiped out entirely", why: "describes English, not a form" },

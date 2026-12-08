@@ -25,12 +25,12 @@ Inbound links: npm run page-refs -- numeric-derivation.md
 
 # Numeric prefixes {#numeric-derivation-page}
 
-To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The body is the number word without its role letter and its ending. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x` compound, so the word is a kind of the root. (cue: number, then `x`, then the root)
+To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x` compound, so the word is a kind of the root. (cue: number, then `x`, then the root)
 
 The first section gives the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A one-digit body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
-<!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Count body `+N` / `-N` = how many parts, rank body `#N` = which rank; the count bodies on this page have one digit; a label body has as many digits as the code (`zrebadoxurahal` room-12); marker `ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for a label. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
+<!-- Agent summary: Rule: any free number body may precede `x`; the word = the kind ROOT names, at that value of its structure; a `-` body is privative (lacks or undoes that structure). Shape: PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
@@ -47,6 +47,8 @@ row numeric.approx | word | allowed
   accept: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
 -->
+
+**The rule.** Any free [number](/numbers) body may precede `x`. The word is then the kind the root names, at that value of its structure, and a `-` body is privative: the kind lacks or undoes that structure.
 
 English often names a *kind of thing* with a number idea built in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *sample #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role. (cue: the hyphen in *tri-dialogue*)
 
@@ -65,7 +67,7 @@ PoS + NUM + {x|mx} + ROOT + {-l|-m|-n|-r}
 | Piece | Use | Cue |
 |-------|-----|-----|
 | **PoS** | The role letter of the whole word | |
-| **NUM** | Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**). Tables below use [shorthand](/number-markers#writing-preferred-shorthand) (`+e`, `_12`, `+1e`, …), but real words are always spelled out (`rawa`, `rebado`, `rabawa`, …): [writing style](/number-markers#writing-style-numeric-vs-spelled) | it starts with `r`, like every spoken number |
+| **NUM** | Number body: a free number without its role letter and its ending (`grawal` → **`rawa`**), written in tables in [shorthand](/number-markers#writing-preferred-shorthand) (`+e`, `_12`, `+1e`, …) | it starts with `r`, like every spoken number |
 | **seam** | The letters between number and root: `x` the number is exact; `mx` approximately that number | the same `m` as `gragem` *about three* |
 | **ROOT** | Any content root (`V(CV)+`), or an ordinary [`x` compound](/compound-families#ordinary-compound-order), whose last root is the kind | |
 | **Ending** | The root's sense, as on any `x` compound: `-l` its everyday sense, `-m` its abstract sense; or `-n` a name, `-r` a resume | `zrawaxolamam` is the essence of love in its abstract sense, *cherished* |
@@ -94,14 +96,14 @@ The letters between the number and the root are the seam. A plain `x` means the 
 >
 > "Azozon sees a roughly three-part dialogue."
 
-A count body `+N` / `-N` says how many parts the kind has, and a rank body `#N` says which rank it holds. The count bodies on this page have one digit. A label body has as many digits as the code (`zrebadoxurahal` *room-12*). The marker gives the spoken vowel, as on a free number: `ra` for `+`, `ru` for `-`, `ro` for `#`, and `re` for a label.
-
 The finished word behaves as a content word. A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-` word the `l` is syllabic before `r`, as on a hosted number: `blragexezuyol`.
 
 The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that says how you stand toward the whole claim. Read it as you read a stance word built on a plain root ([speech manner](/speech-manner#speech-manner)), with the three-part kind in the place of that root.
 
+The sections below take the bodies in turn. A few get a table of their own, because their sense does not follow from the free number alone: the limit bodies (essence, grain, void, first and final form), *quasi-*, the privative `-N`, and the wiped rank `#0e`. The other bodies are the rule applied, shown with examples.
+
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
-<!-- Agent summary: Digitless body + `x` + ROOT = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra` / `ru` / `ro` + `wa` or `wu`; marker alone: `ra` multi-, `ru` de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
+<!-- Agent summary: Digitless body + `x` + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra` / `ru` / `ro` + `wa` (far end) or `wu` (near end), as on a special value; marker alone: `ra` multi-, `ru` de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
@@ -142,7 +144,7 @@ row numeric.body.de | word | allowed
   accept: zazozon vruxonom.
 -->
 
-English names a kind at a limit: its essence, its smallest grain, its absence, its first or final form, many of it, or its undoing (*essence of love*, *multi-faith*). In Ageben the digitless number words (plus or minus infinity, first or last place, *more than one*) do this as prefixes. Before a root, they say what the kind is, not how many there are.
+English names a kind at a limit: its essence, its smallest grain, its absence, its first or final form, many of it, or its undoing (*essence of love*, *multi-faith*). In Ageben the digitless bodies do this, by [the rule](#numeric-derivation): each is a [special value](special-values.md#special-values) or a bare marker, read as the kind at that limit. Before a root, they say what the kind is, not how many there are.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -157,7 +159,7 @@ English names a kind at a limit: its essence, its smallest grain, its absence, i
 
 The eight bodies are easier to learn spelled out, as four pairs. In three of the pairs a marker is followed by `wa` or `wu`: `rawa` is the essence and `rawu` the grain, `ruwa` is the void and `ruwu` is *quasi-*, `rowu` is the first form and `rowa` the final form. In the fourth pair the marker stands alone before the `x`: `ra` for *multi-* and `ru` for *de-*.
 
-The two halves of a pair differ in one syllable. With the plus marker `ra`, `wa` gives the essence and `wu` gives the grain:
+The two halves of a pair differ in one syllable, `wa` toward the far end and `wu` toward the near end, as on a [special value](special-values.md#special-values). With the plus marker `ra`, `wa` gives the essence and `wu` gives the grain:
 
 > `zazozon drawaxolamal vayebel.`
 >
@@ -171,7 +173,7 @@ The two halves of a pair differ in one syllable. With the plus marker `ra`, `wa`
 >
 > "Azozon sees a grain of love."
 
-With the rank marker `ro`, `wu` is the start-place and `wa` is the last place, so the kind is in its first form or its final form:
+With the rank marker `ro`, `wu` gives the kind's first form and `wa` its final form:
 
 > `zalazun drowuxonom varuyol.`
 >
@@ -191,7 +193,7 @@ The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number
 <a id="quasi"></a>
 <a id="quasi-root"></a>
 <a id="quasi-n"></a>
-<!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
+<!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru` + `wu` + digit, a bare order of magnitude. Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
@@ -234,7 +236,7 @@ Change only the role letter to use it as a noun, verb, adjective, and so on.
 
 #### Quasi- with a number of parts
 
-For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts. Spoken, the body is `ru` + `wu` + the digit N: a bare order of magnitude, with no digit before the exponent. The word says the kind is as if it had that many parts, without claiming it really has them.
+For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts. Spoken, the body is `ru` + `wu` + the digit N, a [bare order of magnitude](/digitless-exponents#bare-oom). The word says the kind is as if it had that many parts, without claiming it really has them.
 
 With `do`, the digit two, after `ruwu`, the commitment is only as if mutual: `zazozon druwudoxabewom vayebel.` is *Azozon sees quasi-mutual commitment*.
 
@@ -243,23 +245,20 @@ With `do`, the digit two, after `ruwu`, the commitment is only as if mutual: `za
 | **`-e-1xROOT`** | quasi-unit / as-if singleton: unit-shaped without being a real one (twin **`+1xROOT`**) | `zruwubaxadowem`: *a quasi-single voice* / as-if primary voice | `-e-` outline + `1` = as-if one |
 | **`-e-2xROOT`** | quasi-dual / imaginary duality: pair/mutual *as if*, not real reciprocity (twin **`+2xROOT`**) | `gruwudoxabewom`: *quasi-mutual commitment*; `zruwudoxewum`: *quasi-pair / as-if partnership* | `-e-` outline + `2` = as-if a pair |
 
-Each of the two has a twin with a plus body, `+1xROOT` or `+2xROOT`, which says the kind really has that many parts. The next table sets `-e-2` beside that twin and beside the other bodies you could confuse it with.
+Each of the two has a twin with a plus body, `+1xROOT` or `+2xROOT`, which says the kind really has that many parts. Set beside that twin and the other minus bodies, with the root for *commitment*:
 
-| Ageben | Use |
-|--------|-----|
-| **`+2xROOT`** | real dual / mutual structure |
-| **`-2xROOT`** | privative: non-reciprocal / one-sided |
-| **`-e-2xROOT`** | quasi-dual: mutuality *as if* / imaginary duality |
-| **`-e-xROOT`** | general quasi (N unnamed) |
-| **`g-e-2`** | free real negative amount, in the order-of-magnitude band −2 |
+- `dradoxabewom` (`+2xROOT`): real mutual commitment
+- `drudoxabewom` (`-2xROOT`, the privative): one-sided commitment
+- `druwudoxabewom` (`-e-2xROOT`): quasi-mutual commitment, mutual *as if*
+- `druwuxabewom` (`-e-xROOT`): quasi-commitment, its number of parts unnamed
 
-**Compare with:** with no root, `gruwubal` / `gruwudol` are real negative amounts in the order-of-magnitude bands −1 / −2. That is the last row of the table, in shorthand.
+**Compare with:** with no root, `gruwubal` / `gruwudol` are real negative amounts in the order-of-magnitude bands −1 / −2.
 
 For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or `-0e-xROOT` (micro-residue, a residue at the tiny end). The role letters work as in the quasi table above.
 
 ### How many parts the kind has (`+N` / `-N`) {#scalar-digit-morphs-n-n}
 <a id="scalar-digit-morphs"></a>
-<!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. Digits: `+1` unit, `+2` dual, `+3` triad, `+4` frame, `+5` hand, `+6` honeycomb, `+7` week cycle, `+8` octet, `+9` near-full, `+0` null. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
+<!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things: `+N` reads *has N parts*; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that N-part structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. No per-digit sense. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
@@ -269,7 +268,7 @@ row numeric.body.parts | word | allowed
   accept: zragexezuyol vayebel.
 -->
 
-English *a pair of…*, *three-part…*, *primary…* can say how many parts the kind has, not how many things the sentence is about. Write a one-digit plus body `+N` before the `x`: spoken, the marker then the digit (`ra` + `ba` for `+1`, spelled as in `zrabaxadowem`). A minus body `-N` (including `-0`, spoken `ru` + digit) is the **privative**: the kind lacks or undoes the `+N` structure (*one-sided* instead of *mutual*).
+English *a pair of…*, *three-part…*, *primary…* can say how many parts the kind has, not how many things the sentence is about. Write a one-digit plus body `+N` before the `x`: spoken, the marker then the digit (`ra` + `ba` for `+1`, spelled as in `zrabaxadowem`). By [the rule](#numeric-derivation), `+N` reads *has N parts*. A minus body `-N` (including `-0`, spoken `ru` + digit) is the **privative**: the kind lacks that N-part structure, or undoes it (*one-sided* instead of *mutual*).
 
 In this pair the marker vowel is the difference. `ra` gives the kind with two sides, and `ru` the kind that lacks them:
 
@@ -285,20 +284,18 @@ In this pair the marker vowel is the difference. `ra` gives the kind with two si
 >
 > "Azozon sees one-sided commitment."
 
-| Ageben | Use | English | `-N` | Privative English | Cue |
-|--------|-----|---------|------|-------------------|-----|
-| **`+1xROOT`** | unit / primary / singleton | `zrabaxadowem`: *a single / primary voice*; SI measure nouns use published unit metaphors instead ([measure phrases](/measures-and-percent#measure-phrases)) | `zrubaxadowem` | *an indistinct / non-singular voice* | `1` = one piece |
-| **`+2xROOT`** | dual / mutual / reciprocal / pair | `gradoxabewom`: *mutual commitment* | `grudoxabewom` | *one-sided commitment* | `2` = two sides |
-| **`+3xROOT`** | triad / triplet / 3-part / ternary | `zragexezuyol`: *a three-part dialogue* | `zrugexogahom` | *non-tripartite institution* | `3` = three parts |
-| **`+4xROOT`** | quad / 4-part / square / frame | `zrahuxuhuyom`: *a four-part / framed judgment* | `zruhuxemunam` | *an unframed message* | `4` = four sides of a frame |
-| **`+5xROOT`** | hand / pentad / agency-set | `zrazaxuwal`: *a handy / five-fold toolkit* | `zruzaxagom` | *a plan without practical grasp* | `5` = fingers of a hand |
-| **`+6xROOT`** | hex / 6-part / honeycomb / pack | `zravoxuvahal`: *a hexagonal / six-part factory* | `zruvoxuhunam` | *an unpacked team* | `6` = honeycomb / six-pack |
-| **`+7xROOT`** | heptad / week-cycle / complete series | `zrarexorudam`: *a seven-fold / week-cycle ritual* | `zrurexorudam` | *a broken-cycle ritual* | `7` = days that close a week |
-| **`+8xROOT`** | octet / 8-part / doubled-quad | `zraluxugohum`: *an octet / eight-part blockage* | `zruluxugohum` | *a non-octet blockage* | `8` = two frames (4+4) |
-| **`+9xROOT`** | ennead / near-full / almost-ten | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* | `9` = one short of ten |
-| **`+0xROOT`** | null / reset / emptied | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) | `0` = empty count |
-
-The Cue column gives each digit a picture to remember its sense by. For 1, 2 and 3 the picture is the count itself: one piece, two sides, three parts. From 4 to 8 it is a thing with that many parts: a frame, a hand, a honeycomb or six-pack, a week, and two frames. 9 is one short of ten, and 0 is the empty count. The privative words use the same pictures: `zrurexorudam` is a ritual with a broken cycle, and `zruhuxemunam` is a message with no frame.
+| Ageben | Coined word | `-N` | Privative English |
+|--------|-------------|------|-------------------|
+| **`+1xROOT`** | `zrabaxadowem`: *a single / primary voice*; SI measure nouns use published unit metaphors instead ([measure phrases](/measures-and-percent#measure-phrases)) | `zrubaxadowem` | *an indistinct / non-singular voice* |
+| **`+2xROOT`** | `gradoxabewom`: *mutual commitment* | `grudoxabewom` | *one-sided commitment* |
+| **`+3xROOT`** | `zragexezuyol`: *a three-part dialogue* | `zrugexogahom` | *non-tripartite institution* |
+| **`+4xROOT`** | `zrahuxuhuyom`: *a four-part / framed judgment* | `zruhuxemunam` | *an unframed message* |
+| **`+5xROOT`** | `zrazaxuwal`: *a handy / five-fold toolkit* | `zruzaxagom` | *a plan without practical grasp* |
+| **`+6xROOT`** | `zravoxuvahal`: *a hexagonal / six-part factory* | `zruvoxuhunam` | *an unpacked team* |
+| **`+7xROOT`** | `zrarexorudam`: *a seven-fold / week-cycle ritual* | `zrurexorudam` | *a broken-cycle ritual* |
+| **`+8xROOT`** | `zraluxugohum`: *an octet / eight-part blockage* | `zruluxugohum` | *a non-octet blockage* |
+| **`+9xROOT`** | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* |
+| **`+0xROOT`** | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) |
 
 **Not the same job as:** a rank body `#N`, which says which order. `+N` says how many parts.
 
@@ -319,16 +316,13 @@ English can call a thing wiped clean (*a wiped debt*) or stubbornly left over (*
 >
 > "Azozon sees a debt that won’t zero."
 
-The role letter says *what kind of thing* is emptied or resists.
+The role letter says *what kind of thing* is emptied or resists, as on any word, and the `-0` word stays the privative, a residue that resists the wipe:
 
-| PoS | `+0x…` | `-0x…` | Examples |
-|-----|--------|--------|----------|
-| **`/z/` `/d/` `/b/`** (noun) | emptied / wiped instance | entity that won’t zero / stubborn residue | `zramoxaram`: *a wiped debt*; `zrumoxaram`: *a debt that won’t zero*; `drumoxevum`: *that memory that won’t blank*; `brumoxodoram`: non-null residue as argument |
-| **`/v/`** (verb) | act of nulling / resetting | act that refuses null / keeps residual | `vramoxodoram`: *to null the score*; `vrumoxodoram`: *to anti-null / refuse to zero the score*; `vramoxuzubam`: *to zero effort*; `vrumoxuzubam`: *to leave effort unzeroable* |
-| **`/ɡ/`** (adjective) | null / reset (ascribed) | non-emptyable / residual (ascribed) | `gramoxodoram`: *null / reset*; `grumoxodoram`: *won’t-null / residual*; `grumoxeguyom`: *hope that won’t go to zero* (vs `gruwaxeguyom` *void of hope*) |
-| **`/h/`** (adverb) | clause framed as reset / zeroed | clause framed as irreducible residue | `hramoxuzubam`: *with effort zeroed*; `hrumoxuzubam`: *with irreducible effort* / *despite any zeroing* |
-| **`/w/`** (extra detail) | host `/ɡ/` graded toward null | host `/ɡ/` graded toward anti-null | `wramoxaram garam`: *debt (ascribed) zeroed*; `wrumoxaram garam`: *debt whose balance is anti-null* |
-| **`/y/`** (interjection) | discourse *Zero it!* / *Null!* | discourse *Won’t zero!* / *Residue stands!* | `yramoxodoram`; `yrumoxodoram` |
+- `zramoxaram`: *a wiped debt*; `zrumoxaram`: *a debt that won’t zero*
+- `vramoxodoram`: *to null the score*; `vrumoxodoram`: *to refuse to zero the score*
+- `gramoxodoram`: *null, reset*; `grumoxodoram`: *residual, won’t null*
+- `hramoxuzubam`: *with effort zeroed*; `hrumoxuzubam`: *with irreducible effort*
+- `yramoxodoram`: *Zero it!*; `yrumoxodoram`: *Won’t zero!*
 
 Keep `+0` apart from the void body `-e`. `-exROOT` is *void of ROOT*, which means there is no such kind, and `+0xROOT` is a resettable instance of that kind. That is why `gruwaxeguyom` is *void of hope*, while `grumoxeguyom` is *hope that won’t go to zero*.
 
