@@ -1,9 +1,31 @@
 /**
  * The record and diff logic of `npm run engine-diff` (scripts/engine-diff.ts): what one engine run
  * gave, keyed by kind and sentence, and the differences between two runs, counted by kind.
- * Pure: no file, no engine; the script feeds it.
+ * Pure but for `unitRecord`, which looks for the record's file: no engine; the script feeds it.
  */
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { unitOwner } from "./heavy-lock.mjs";
+
+/** The record's file in the checkout at `root`. */
+const recordFile = (root: string): string => join(root, "tmp", "state", "engine-diff.json");
+
+/**
+ * Where the checkout at `root` reads its record: its own file when it exists; else, in a unit worktree
+ * (`unitOwner`), its owner's, which `parent` marks: a save there may still be writing it, so the script
+ * reads it only under the owner's lock. Else the own path.
+ */
+export function unitRecord(root: string): { path: string; parent: boolean } {
+  const own = recordFile(root);
+  if (existsSync(own)) return { path: own, parent: false };
+  const owner = unitOwner(root);
+  return owner ? { path: recordFile(owner.owner), parent: true } : { path: own, parent: false };
+}
+
+/** The path of `unitRecord`. */
+export const unitRecordPath = (root: string): string => unitRecord(root).path;
 
 /**
  * What a record holds: a doc example's parse, a same-letter substitution's parse, a reading, a solver verdict, and a
@@ -229,6 +251,8 @@ export type RecordOrigin = {
    * HEAD and those of them touching the grammar pages, src or data; null when it is not an ancestor of HEAD.
    */
   since?: { behind: number; touching: number } | null;
+  /** Inside a unit worktree with no record of its own, the parent checkout's record file it read (`unitRecord`). */
+  file?: string;
 };
 
 const short = (sha: string): string => (sha ? sha.slice(0, 8) : "an unknown commit");
@@ -242,9 +266,10 @@ export function recordProvenance(origin: RecordOrigin): { refuse: string } | { l
   const rec = origin.recordHead;
   if (origin.inWorktree) {
     if (rec && rec === origin.base) return { line: null };
+    const record = origin.file ? `the parent checkout's record ${origin.file}` : "the record";
     return {
       refuse:
-        `engine-diff: the record ran on ${rec ? short(rec) : "an unrecorded tree"}, but this worktree forked from ${short(origin.base)}; it is a stale copy.\n` +
+        `engine-diff: ${record} ran on ${rec ? short(rec) : "an unrecorded tree"}, but this worktree forked from ${short(origin.base)}; it is a stale copy.\n` +
         "Run npm run engine-diff -- --save before your edit (or ask the orchestrator to save on the fork commit).",
     };
   }
