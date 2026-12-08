@@ -470,7 +470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-023 brief --phase names an empty phase
 
 - **Tier:** unattended
-- **Applied:** 2026-12-07, `9b57a597e`, `tips-from_parse-cli-rejection-id.md` #1
+- **Applied:** 2026-12-07, `cc5916943`, `tips-from_parse-cli-rejection-id.md` #1
 - **Cause:** a phase line whose prose held *no unit* parsed as no wave, so `brief --phase P1 --write DIR` briefed nothing, printed nothing and exited 0; the planner spent 7 calls finding out why (about 77k weighted tokens, 65k avoidable, and 0.4 minutes)
 - **Change:** `scripts/brief.ts`: when `--phase` gives no job, print `phase <id>: no units to brief` on stderr, with the reason when the phase's line reads as no wave, and still exit 0
 - **Expected:** about 65k weighted tokens and 0.4 planning minutes for each plan whose phase line trips the no-wave pattern
