@@ -1,6 +1,6 @@
 # Simplify hooks, relations and restrictors
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/hooks-relations.md`.
+**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/hooks-relations.md`. Decided 2026-12-07 (user): [landmark marking](#od-landmark-marking) (a), `bl-` for every landmark; [likeness `-l`](#od-likeness-l) (b), *exactly like* is `wuhuram` + `hewem` / `gewem` / `wewem` and `-l` on a relation word is closed. Open: [page merges](#od-page-merges), [relation grid](#od-relation-grid) (researched), [hook time](#od-hook-time), [as-of carry](#od-asof-carry) (researched, user leaning (a)).
 
 **Priority:** 12
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`.
 
-**Design authority:** Stories `simplify-hooks-relations-restate` and `simplify-hooks-relations-merges` restate and move teaching with **no reading change**: every form keeps its reading and the parser's accept / reject set does not change. The other two stories change forms and readings only as the user settles the open decisions below: the landmark marking of a hook and of `wewem` / `wewel` (decision [landmark marking](#od-landmark-marking)), relation roots on the hook grid ([relation grid](#od-relation-grid)), hook + `barl` time readings ([hook time](#od-hook-time)), the as-of resume window ([as-of carry](#od-asof-carry)) and `hewel` ([likeness `-l`](#od-likeness-l)). Until a decision is settled, its story changes nothing it covers.
+**Design authority:** Stories `simplify-hooks-relations-restate` and `simplify-hooks-relations-merges` restate and move teaching with **no reading change**: every form keeps its reading and the parser's accept / reject set does not change. The other two stories change forms and readings only as the user settles the open decisions below: the landmark marking of a hook and of `wewem` / `wewel` (decision [landmark marking](#od-landmark-marking), decided: `bl-`), relation roots on the hook grid ([relation grid](#od-relation-grid)), hook + `blarl` time readings ([hook time](#od-hook-time)), the as-of resume window ([as-of carry](#od-asof-carry)) and `hewel` ([likeness `-l`](#od-likeness-l), decided: closed `-l`). Until a decision is settled, its story changes nothing it covers.
 
 ## Problem
 
@@ -51,16 +51,16 @@ Story `simplify-hooks-relations-restate`. Every item keeps each form's reading.
 Story `simplify-hooks-relations-merges`, as settled in [page merges](#od-page-merges). No reading change.
 
 - **Abstract landmarks** (S8, quick win 3) becomes a section of extra-noun-hooks, stated as "the landmark's own content grade, as on any noun" (the content scale of `ending-grades.md`).
-- **Exactly like** (S5 merge, quick win 3) becomes one section of relations#likeness, saying plainly that `-l` on the likeness root is *exactly* (`hewel`), against `ewel` *B alone*, as `ending-grades.md` names it.
+- **Exactly like** (S5 merge, quick win 3) becomes one section of relations#likeness, moved as it stands; the readings story then rewrites it for [likeness `-l`](#od-likeness-l) (b).
 - Each removed page leaves a redirect; inbound links are retargeted with `retie-docs`.
 
 ### Landmark marking and hosting {#landmarks}
 
-Story `simplify-hooks-relations-landmarks`, after `simplify-clause-words-attachment`. Carries out [landmark marking](#od-landmark-marking) and [relation grid](#od-relation-grid); whatever is settled, it also teaches S10 once on locative-relations#locative-relations: "a relation with a role letter names its host by letter; a hook names it by position", citing the attachment rule on `clause.md`. If S1 is accepted: hook landmarks take `bl-`, plain `/b/` is only the recipient, `hookJob` asks *what is on the right* (`bl-` → landmark pair; a same-role phrase → between-pair; nothing → `-r` resume) and *what is on the left* (edge → glue; landmark → nests; noun → describes it), and `endsInLandmark` and the recipient branch of `genitiveHost` go. Its footprint reaches past this cluster: every page, cheat sheet and data example with a hook landmark (count with `node scripts/find.mjs` first), `docs/meta/design-decisions.md` (D-22 exception, the *Hooked joins* bullets) and `docs/meta/unassigned-reserved.md`, batched at the story's end.
+Story `simplify-hooks-relations-landmarks`, after `simplify-clause-words-attachment`. Carries out [landmark marking](#od-landmark-marking) and [relation grid](#od-relation-grid); whatever is settled, it also teaches S10 once on locative-relations#locative-relations: "a relation with a role letter names its host by letter; a hook names it by position", citing the attachment rule on `clause.md`. S1 is accepted ([landmark marking](#od-landmark-marking) (a)): hook landmarks take `bl-`, plain `/b/` is only the recipient, `hookJob` asks *what is on the right* (`bl-` → landmark pair; a same-role phrase → between-pair; nothing → `-r` resume) and *what is on the left* (edge → glue; landmark → nests; noun → describes it), and `endsInLandmark` and the recipient branch of `genitiveHost` go. Its footprint reaches past this cluster: every page, cheat sheet and data example with a hook landmark (count with `node scripts/find.mjs` first), `docs/meta/design-decisions.md` (D-22 exception, the *Hooked joins* bullets) and `docs/meta/unassigned-reserved.md`, batched at the story's end.
 
 ### Time and carry readings {#readings}
 
-Story `simplify-hooks-relations-readings`, after the landmark and merge stories. Carries out [hook time](#od-hook-time), [as-of carry](#od-asof-carry) and [likeness `-l`](#od-likeness-l) on hooks#since, hooked-joins#hooked-joins-time, as-of#as-of and relations#likeness, with the matching `design-decisions.md` edits.
+Story `simplify-hooks-relations-readings`, after the landmark and merge stories. Carries out [hook time](#od-hook-time), [as-of carry](#od-asof-carry) and [likeness `-l`](#od-likeness-l) on hooks#since, hooked-joins#hooked-joins-time, as-of#as-of and relations#likeness, with the matching `design-decisions.md` edits. Likeness (decided (b)): relations#likeness teaches *exactly like* as `wuhuram` + `hewem` / `gewem` / `wewem`, and `hewel` / `gewel` / `wewel` read `-l` as closed, B the only model, as `ewel` does; the story probes each `-l` cell's closed reading first, and a cell with no sensible one becomes a reserved spelling instead.
 
 ## Open decisions
 
@@ -80,17 +80,21 @@ A hook's landmark is a plain `/b/`, so the learner must tell it from a recipient
 
 **Recommendation:** (medium) (a), with the story's first phase measuring the affected examples with `find.mjs` and probing each collision, and returning here if a collision has no clean reading. It removes a test, an exception and many restatements that every learner meets at the beginner stage, and it extends `bl-` rather than conflicting with D-51, since a hook has no role letter. (b) if the respelling's size or a collision rules out (a).
 
+**Decided 2026-12-07 (user):** (a), with the recommendation's first phase: measure, probe each collision, and return here if one has no clean reading.
+
 ### Relation roots on the hook grid (bold idea 10(d)) {#od-relation-grid}
 
 *In, on, at, from, toward, through, near* are hooks; *between, across, around, past, along, opposite, beyond* are relation roots (`hedam` …), split by the hook inventory, not by meaning. Options: (a) no change; (b) teach the relation roots as "hooks spelled with a root" beside the hook grid on locative-relations, sharing the grade meanings (`-l` exact, `-m` loose, `-r` resume) and the abstract-landmark rule, with no respelling; (c) respell the landmark-relation roots onto hook-grid vowels.
 
-**Recommendation:** (low) (b). It lets the learner learn one landmark idiom, and it adds no form; (c) would spend hook spellings the grid has no cue for (the inventory's own rejection note). What would settle it: whether the hook grid's vowel cues, applied to *between* or *opposite*, give a guessable cell at all.
+**Research (2026-12-07):** the extra-noun hook grid has no free cell. All ten join-series vowels already carry an extra-noun hook on `-l` and `-m` (`al` / `am`, `ael` / `aem`, `el` / `em`, `oel` / `oem`, `ul` / `um`, `ual` / `uam`, `uel` / `uem`, `aol` / `aom`, `uol` / `uom`, `ol` with `om` *B's*), `-r` is the point-back, and `-n` is a named phrase (`zazozon vehohel aen bohahal.` parses as a name). The vowel cues applied to each relation root land on a taken cell with another meaning: *between* → `uol`, already range *strictly between* on an ordered line; *across* → `uel` *through*; *around* and *past* → `em` *near*; *opposite* → `uol` *against*; *beyond* → `ual` *out of*; *along* gives no cue. Locative-relations already teaches most of these as contrasts (`hohom` vs `uel`, `hevam` vs `em`, `hegalom` vs `em`). So (c) would have to displace a hook or add a vowel stack, and is out.
+
+**Recommendation:** (high) (b): teach each relation root beside the hook a learner would guess for it, as the page's contrasts already do. With [landmark marking](#od-landmark-marking) (a) both take `bl-`, so what is left to teach is the host rule (letter vs position, S10) and that only hooks fuse.
 
 ### Hook time: `ul barl` and the *Hooked joins* time bullet (S6) {#od-hook-time}
 
 The audit's "D-197" is line 197 of `design-decisions.md`, the *Hooked joins* bullet "Time readings only on the `/h/` hooked join": on a free hook a time reading would depend on whether the landmark noun names a time, so a free hook keeps only `ul` *since*. Yet `ul bozulul` *since the thunderstorm* is that kind of reading, and `ul barl` is "the only hook that takes `barl`". Options: (a) keep, and reword the bullet: `ul` + a time noun is plain *from* (open-ended, so still true now), and `barl` marks the event structurally; (b) any extra-noun hook may take `barl`, with the hook's `/h/`-hooked-join time reading (`e` at, `u` from, `oe` until, `a` within, `ue` throughout); (c) move *since* into the time-hinge family (a new hinge + `blarl`).
 
-**Recommendation:** (medium) (b), worded as "hook + `barl` = that hook's time reading on the `/h/` join", so the learner has one time-by-hook rule instead of a free `ul` and an `/h/` join; `barl` marks the event in the syntax, which answers the bullet's reason. If [landmark marking](#od-landmark-marking) takes (a), this is hook + `blarl` and follows from it.
+**Recommendation:** (medium) (b), worded as "hook + `barl` = that hook's time reading on the `/h/` join", so the learner has one time-by-hook rule instead of a free `ul` and an `/h/` join; `barl` marks the event in the syntax, which answers the bullet's reason. [Landmark marking](#od-landmark-marking) took (a), so this is hook + `blarl`; the landmarks story's collision probe covers `ul blarl` against the as-of `blarl` snapshot.
 
 ### As-of resume across sentences (S9) {#od-asof-carry}
 
@@ -98,8 +102,16 @@ The audit's "D-197" is line 197 of `design-decisions.md`, the *Hooked joins* bul
 
 **Recommendation:** (medium) (a). The as-of pages exist to keep claims dated to the right holder's now, and a silent carry would undo that for the learner who forgets it is in force; the record turns an unexplained exception into a stated one.
 
+**Research (2026-12-07):** the limit is taught but not parsed. As-of#as-of says `henar` resumes "in a following `/x/` clause", only after a clause with `henam` + `/b/`, and every example's next sentence opens with a topic word (`xazozon henar`); the one reject row, `asOfResumeBound`, refuses only `henar` + `/b/`. The parser accepts `henar` in a plain next sentence, two sentences later, after `xavedam`, and with no as-of pair before it at all (`zazozon haram henar vowurol.`). So "`/x/` clause" may describe the examples rather than state a rule. The reason given for (a) also needs restating: `henar` is written on every clause it covers, so nothing carries silently; the risk is only which snapshot a `henar` far from its pair picks up. Every option needs an antecedent check in the parser to match its page.
+
+**A date as topic (user's idea, 2026-12-07):** a topic stretch has the bounds a carried whose-now wants: one visible start, an end at any introduce, return, clear or goodbye, and it already resets role-pointer anchors (topic#what-a-topic-change-resets). Against making a date the topic: `/x/` + a number is a cited label (`x_#22,7` parses as agenda item *22,7*, number-roles, marker `re`), so a date topic needs another spelling (an event noun works: `xozulul` parses as a topic); there is one topic at a time, so a dated passage could not also keep a person topic for `zalen`; *as for 22 July* reads as the event's date (`h_#…`), not whose-now; and the claimed / unclaimed split (`henam` / `hunom`) has no topic counterpart. A narrower option takes only the bound: (c) `henar` resumes the latest as-of pair in the current topic stretch, across periods, and a topic change or a goodbye ends it, as it ends role-pointer anchors. That serves (b)'s dated passage, keeps `henar` on each clause, and keeps a stated bound for (a)'s reason.
+
 ### Likeness `-l` (S5 change) {#od-likeness-l}
 
 `ewel` = like B, and B alone (closed set); `hewel` / `gewel` / `wewel` = *exactly* like: same root, same ending, another axis. Options: (a) keep `hewel` as the named irregular cell on `ending-grades.md`'s list, made visible by the merge; (b) read `-l` on relation words as "B is the only one", and give *exactly like* a new form.
 
 **Recommendation:** (medium) (a). *Exactly like* is a common need with a short form now, and (b) adds a form to remove an irregularity the merge already shows plainly.
+
+**Research (2026-12-07):** (b) needs no new form. A degree word before `hewem` grades the likeness (relations#likeness), and `wuhuram` *completely* is one of the six degree words (very-and-slightly#grading-a-quality): `zazozon wuhuram hewem bladozal vowurol.` parses as *completely like a duck*, as do `zazozon wuhuram gewem bladozal.` and `zodozel wuhuram wewem bohahal gelazem vowurol.` *Exactly like* becomes one word longer, built from two rules the learner already has, and the recommendation's objection falls away.
+
+**Decided 2026-12-07 (user):** (b). *Exactly like* is `wuhuram` + `hewem` / `gewem` / `wewem`; `hewel` / `gewel` / `wewel` read `-l` as closed, B the only model, as `ewel` does. The readings story probes each `-l` cell's closed reading, and a cell with no sensible one becomes a reserved spelling.
