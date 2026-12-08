@@ -11,6 +11,7 @@
 // this file comes in through `WatchDeps`, so tests need no network.
 import type { RunCheckout } from "./checkouts.ts";
 import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
 import { parseRun, type StoryRun } from "./run-queue-life.ts";
@@ -18,6 +19,7 @@ import type { FireResult, Routine } from "./run-story-fire.ts";
 import { fireStory, launchBlock } from "./run-story-launch.ts";
 import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
 import { alive } from "./runner-lock.ts";
+import { nextEndStep } from "./story-stage.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
 export const WATCH_POLL_MS = 5 * 60 * 1000;
@@ -409,7 +411,11 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
     // A stop older than the fire is the lost session's, which `--again` resumes: it does not count, nor show in `seen`.
     const recorded = branch.state.stop ?? null;
     const stop = recorded && !(record.fired !== null && recorded.at < record.fired) ? recorded : null;
-    writeCloudRecord(root, id, { ...record, seen: { tip: branch.tip, status, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() } });
+    // The end step a `finishing` branch is at; the local `skipRetro` says nothing about a cloud run, which lands only
+    // with its retro recorded.
+    const step = status === "finishing" ? nextEndStep(branch.spec.kind === REFILL_KIND, branch.state.spent ?? [], false) : null;
+    const seen = { tip: branch.tip, status, step, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() };
+    writeCloudRecord(root, id, { ...record, seen });
     deps.log(seenLine(id, branch));
     if (stop) {
       const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;

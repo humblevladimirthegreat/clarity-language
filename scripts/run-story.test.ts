@@ -546,7 +546,7 @@ describe("run-story watcher", () => {
     assert.equal(w.gitCalls.filter((a) => a[0] === "fetch").length, 1);
     const record = readCloudRecord(root, "w")!;
     assert.equal(record.watcher, 777);
-    assert.deepEqual(record.seen, { tip: "aaa", status: "running", phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
+    assert.deepEqual(record.seen, { tip: "aaa", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
     assert.equal(w.lines.filter((l) => /status running, phase P1/.test(l)).length, 1);
     assert.equal(w.lines.filter((l) => /no run\/w on origin yet/.test(l)).length, 1);
     assert.equal(w.merged.length, 0);
@@ -591,8 +591,17 @@ describe("run-story watcher", () => {
   });
 
   it("lands at finishing with the retro recorded: merge, push main, delete the branch, remove the record, exit 0", async () => {
-    const w = watchFakes({ tips: ["aaa", "bbb"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P2" } }, bbb: { tip: "bbb", status: "finishing", state: RETRO } }, ends: 5 });
+    // seen.step: null while running, retro at finishing with the retro unrecorded, optimize once it is.
+    const steps: (string | null | undefined)[] = [];
+    const seenStep = () => void steps.push(readCloudRecord(root, "w")?.seen?.step);
+    const branches = {
+      aaa: { tip: "aaa", status: "running" as const, state: { phase: "P2" } },
+      ccc: { tip: "ccc", status: "finishing" as const, state: { phase: "P2", spent: [{ step: "P1", points: 2 }] } },
+      bbb: { tip: "bbb", status: "finishing" as const, state: RETRO },
+    };
+    const w = watchFakes({ tips: ["aaa", "ccc", "bbb"], branches, ends: 5, onPause: seenStep, mergeFn: async () => seenStep() });
     assert.equal(await watchStory(root, "w", w.deps), 0);
+    assert.deepEqual(steps, [null, "retro", "optimize"]);
     assert.equal(w.merged.length, 1);
     assert.equal(w.merged[0]!.life.status, "finishing");
     assert.deepEqual(w.merged[0]!.life.spent, RETRO.spent);
@@ -620,7 +629,7 @@ describe("run-story watcher", () => {
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     const record = readCloudRecord(root, "w")!;
     assert.equal(record.stop, undefined);
-    assert.deepEqual(record.seen, { tip: "aaa", status: "running", phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
+    assert.deepEqual(record.seen, { tip: "aaa", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
   });
 
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the record", async () => {
