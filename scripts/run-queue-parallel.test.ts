@@ -687,7 +687,7 @@ describe("run-queue parallel slots", () => {
     await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
     for (const release of releases) release();
     assert.equal(await run, 0);
-    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { step: "phase P1", points: 0, usd: 0, shared: true });
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { step: "phase P1", points: 0, usd: 0, shared: true, model: "opus" });
     const alone = world(["alpha"]);
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);

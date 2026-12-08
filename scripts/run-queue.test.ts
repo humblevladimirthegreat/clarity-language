@@ -200,8 +200,8 @@ describe("run-queue loop", () => {
       return run;
     };
     const phase = w.deps.phase;
-    w.deps.phase = async (cwd, id, name, rest) => {
-      const run = await phase(cwd, id, name, rest);
+    w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
+      const run = await phase(cwd, id, name, rest, model, fableOverride);
       record(id, `phase ${name}`, 2);
       return run;
     };
@@ -211,8 +211,8 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
       { step: "planning", points: 2, usd: 1.5 },
-      { step: "phase P1", points: 3, usd: 2 },
-      { step: "phase P2", points: 5, usd: 2 },
+      { step: "phase P1", points: 3, usd: 2, model: "opus" },
+      { step: "phase P2", points: 5, usd: 2, model: "opus" },
       { step: "retro", points: 1, usd: 0.25, exit: 0 },
       { step: "optimize", points: 0, usd: 0 },
     ]);
@@ -240,8 +240,8 @@ describe("run-queue loop", () => {
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
       { step: "planning", points: 2, usd: 0 },
-      { step: "phase P1", points: 3, usd: 0 },
-      { step: "phase P2", points: 5, usd: 0 },
+      { step: "phase P1", points: 3, usd: 0, model: "opus" },
+      { step: "phase P2", points: 5, usd: 0, model: "opus" },
       { step: "retro", points: 1, usd: 0, exit: 0 },
       { step: "optimize", points: 0, usd: 0 },
       { step: "rebase", points: 2, usd: 0 },
@@ -1108,9 +1108,9 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
     writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
     return made;
   };
-  w.deps.phase = async (cwd, id, name, rest) => {
+  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
     for (const s of added) writeStory(cwd, s);
-    return phase(cwd, id, name, rest);
+    return phase(cwd, id, name, rest, model, fableOverride);
   };
   w.gitHook = (cwd, args) => {
     if (cwd === w.root) return null;
@@ -1230,7 +1230,7 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "queue", "optimize-alpha.log")} npm run -s optimize -- --in-place alpha`]);
+    assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "queue", "optimize-alpha.log")} npm run -s optimize -- --model opus --in-place alpha`]);
     const failed = world(["alpha"]);
     failed.usage = [10];
     failed.retroExit = 1;

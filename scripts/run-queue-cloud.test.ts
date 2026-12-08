@@ -42,7 +42,7 @@ describe("run-queue single story", () => {
       "push run/alpha",
     ]);
     assert.ok(w.agents.some((a) => a.role === "retro"));
-    assert.ok(w.detached.some((d) => d.includes("optimize -- --in-place alpha")));
+    assert.ok(w.detached.some((d) => d.includes("optimize -- --model opus --in-place alpha")));
     assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
     assert.deepEqual(w.merges, []);
     assert.ok(w.story("alpha").spent!.some((e) => e.step === "retro"));

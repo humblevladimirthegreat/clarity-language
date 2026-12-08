@@ -168,7 +168,8 @@ export type Deps = {
   worktree(id: string): RunCheckout;
   makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
-  phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
+  /** Runs phase `phase`'s conductor on `model`, with `--fable-override` when `fableOverride` is on. */
+  phase(cwd: string, id: string, phase: string, rest: boolean, model: string, fableOverride: boolean): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
@@ -588,9 +589,9 @@ export class QueueRun {
         log(`run-queue: ${what} ${ok ? "PASS" : "FAIL"}, ${elapsed(since)}`);
         return ok;
       },
-      phase: async (cwd, id, phase, rest) => {
+      phase: async (cwd, id, phase, rest, model, fableOverride) => {
         const since = base.now();
-        const run = await base.phase(cwd, id, phase, rest);
+        const run = await base.phase(cwd, id, phase, rest, model, fableOverride);
         log(`run-queue: ${id} phase ${phase} conductor ${run.ok ? "finished" : "FAILED"}, ${elapsed(since)}`);
         return run;
       },

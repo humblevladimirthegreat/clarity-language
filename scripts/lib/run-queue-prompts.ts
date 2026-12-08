@@ -112,13 +112,16 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
 /**
  * `spent`: the story's cost line (`storySpentLine`), each step's dollars, planning's included. `pack`: the retro pack's
  * path (`retroPack` of run-queue-phases.ts), named in place of the session list; null, when the pack failed, for the
- * session ids.
+ * session ids. `fableOverride`: the runner's setting for the run, named so Fable spend is not read as a surprise.
  */
-export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string, pack: string | null): string {
+export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string, pack: string | null, fableOverride: boolean): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session, planning included.`,
     pack === null ? `Session ids (planners, conductors, merger): ${sessions.join(", ")}` : `Measurement and ledger triage: ${pack}; read it first`,
     `Each step's cost: ${spent}`,
+    fableOverride
+      ? "The runner's `fableOverride` setting was on: the conductors, their `opus` units and the checker defaults ran on `fable`, so read their spend at Fable prices."
+      : "The runner's `fableOverride` setting was off.",
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");
 }
