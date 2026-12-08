@@ -8,7 +8,7 @@ import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { planIssues } from "./plan-check.ts";
 import { planFile } from "./plan-paths.ts";
-import { git, makeWorktree, npmRun, pause, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
+import { git, gitRaw, makeWorktree, npmRun, pause, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
 import { runnerCode } from "./run-queue-reload.ts";
 import type { EndStep } from "./runner-lock.ts";
 import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
@@ -47,6 +47,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     subagents: subagentSpans,
     phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
     git,
+    gitRaw,
     npm: npmRun,
     runLogged,
     pause,

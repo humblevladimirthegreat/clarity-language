@@ -268,19 +268,16 @@ export function reportInefficient(report: string): string {
 }
 
 /**
- * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/runs.md#after-each-phase,
- * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name, and
- * the story's own state file, which the runner writes: in a cloud run the run tree is the checkout that holds it.
- * `root` is the checkout `status` comes from, where the state file is found beside the story file; the current
- * directory when not given.
+ * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
+ * (docs/meta/procedures/runs.md#after-each-phase, step 3): every path but Markdown editor notes that are not the
+ * running plan and that the plan does not name, and the story's own state file, which the runner writes: in a cloud
+ * run the run tree is the checkout that holds it. `root` is the checkout the entries come from, where the state file
+ * is found beside the story file; the current directory when not given.
  */
-export function blockingDirtyPaths(status: string, planId: string, planText: string, root = "."): string[] {
+export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, planText: string, root = "."): string[] {
   const stateFile = relative(root, storyStateFile(root, planId));
   return status
-    .split("\n")
-    .filter((l) => l.trim())
-    // The git dep trims its output, so the first line may have lost the leading space of its ` M` code.
-    .map((l) => l.replace(/^\s*\S{1,2}\s+/, "").replace(/^.* -> /, "").trim())
+    .map((e) => e.path)
     .filter((path) => {
       if (path === stateFile) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;

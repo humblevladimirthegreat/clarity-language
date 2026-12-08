@@ -275,7 +275,7 @@ export function classifyGit(exit: number | null, stderr: string, stdout = ""): G
 }
 
 /** One git command in `cwd`, its stdout untrimmed: what the readers below parse. */
-function gitRaw(cwd: string, ...args: string[]): GitResult {
+export function gitRaw(cwd: string, ...args: string[]): GitResult {
   const r = spawnSync("git", args, { cwd, encoding: "utf8" });
   const stdout = r.stdout ?? "";
   const stderr = r.stderr ?? "";

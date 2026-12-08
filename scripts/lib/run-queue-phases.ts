@@ -80,7 +80,13 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const outcome = reportOutcome(run.report);
     // Recorded before any stop below, so a `--resume` after one never runs the finished phase again.
     if (outcome === "DONE") tr.update(id, (r) => addFinished(narrow(r, "running"), phase.name));
-    const dirty = blockingDirtyPaths(tr.deps.git(cwd, "status", "--short").out, id, planText(cwd, id) ?? text, cwd);
+    let entries: { code: string; path: string }[] = [];
+    try {
+      entries = statusEntries(cwd, tr.deps.gitRaw);
+    } catch (e) {
+      await tr.stop(id, `the run worktree's status could not be read after phase ${phase.name}: ${(e as Error).message}`);
+    }
+    const dirty = blockingDirtyPaths(entries, id, planText(cwd, id) ?? text, cwd);
     if (dirty.length) await tr.stop(id, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
     if (outcome === null) await tr.stop(id, `the report of phase ${phase.name} has no Outcome`);
     if (outcome === "BLOCKED") await tr.blocked(id, cwd, phase.name);
@@ -127,7 +133,7 @@ function driftCheck(tr: QueueRun, id: string): void {
   if (!slot) return;
   const changed = (of: string): string[] => {
     try {
-      return handChanged(tr, of, changedFiles(tr.deps.root, `main...run/${of}`, tr.deps.git));
+      return handChanged(tr, of, changedFiles(tr.deps.root, `main...run/${of}`, tr.deps.gitRaw));
     } catch (e) {
       // An unread diff finds no overlap, as before; the log says why.
       tr.deps.log(`run-queue: ${id} drift check: ${(e as Error).message}`);
@@ -407,7 +413,7 @@ function reloadCheck(tr: QueueRun, id: string): void {
   let files: string[] = [];
   try {
     if (!head.ok || !sha) throw new Error(head.out.trim() || "no merge commit");
-    files = changedFiles(root, [`${sha}^1`, sha], tr.deps.git);
+    files = changedFiles(root, [`${sha}^1`, sha], tr.deps.gitRaw);
   } catch (e) {
     tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); only the story flag can reload`);
   }
@@ -443,7 +449,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   if (!base.ok) return tr.stop(id, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`);
   let changed: string[];
   try {
-    changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.git);
+    changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.gitRaw);
   } catch (e) {
     return tr.stop(id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`);
   }
@@ -476,7 +482,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   if (narrow(tr.get(id), "running").life.rest || !mainMoved(tr, id)) return;
   let entries: { code: string; path: string }[];
   try {
-    entries = statusEntries(cwd, tr.deps.git);
+    entries = statusEntries(cwd, tr.deps.gitRaw);
   } catch (e) {
     return tr.stop(id, `the run worktree's status could not be read before phase ${phase}: ${(e as Error).message}`);
   }

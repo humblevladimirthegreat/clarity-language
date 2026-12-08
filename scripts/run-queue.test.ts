@@ -100,19 +100,17 @@ describe("run-queue state", () => {
     assert.equal(reportOutcome("- Outcome: STOPPED"), null);
   });
 
+  /** The status entries of `git status --porcelain=v1` lines, as `statusEntries` reads them. */
+  const entries = (...lines: string[]) => lines.map((l) => ({ code: l.slice(0, 2), path: l.slice(3) }));
+
   it("keeps going past another session's notes only", () => {
-    const status = " M docs/meta/notes.md\n?? docs/backlog/ideas/x.md\n M docs/backlog/epics/ready/p.md\n M src/a.ts\n M docs/meta/named.md";
+    const status = entries(" M docs/meta/notes.md", "?? docs/backlog/ideas/x.md", " M docs/backlog/epics/ready/p.md", " M src/a.ts", " M docs/meta/named.md");
     assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/ready/p.md", "src/a.ts", "docs/meta/named.md"]);
   });
 
   it("keeps going past the story's own state file, which a cloud run writes in its run tree", () => {
-    const status = " M docs/backlog/stories/p.state.json\n M docs/backlog/stories/q.state.json";
-    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/backlog/stories/q.state.json"]);
-  });
-
-  it("reads a first line whose leading space the git dep trimmed", () => {
-    const status = "M docs/backlog/stories/p.state.json\nMM src/a.ts\nR  src/b.ts -> src/c.ts";
-    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["src/a.ts", "src/c.ts"]);
+    const status = entries(" M docs/backlog/stories/p.state.json", " M docs/backlog/stories/q.state.json", "R  src/c.ts");
+    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/backlog/stories/q.state.json", "src/c.ts"]);
   });
 
   it("knows which changes reach the build", () => {
@@ -216,9 +214,9 @@ describe("run-queue loop", () => {
     // inside the rebase step.
     w.gitHook = (_cwd, args) =>
       w.phases.length === 2 && args[0] === "merge-base" && args[1] === "--is-ancestor"
-        ? { ok: false, out: "" }
+        ? { ok: false, out: "", reason: "other" }
         : w.phases.length === 2 && args[0] === "rebase"
-          ? { ok: false, out: "CONFLICT (content): Merge conflict in X" }
+          ? { ok: false, out: "CONFLICT (content): Merge conflict in X", reason: "conflict" }
           : null;
     w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
@@ -253,7 +251,7 @@ describe("run-queue loop", () => {
         calls.push(`rebase after ${w.phases.length}`);
         moved = false;
       }
-      return args[0] === "merge-base" && args[1] === "--is-ancestor" && moved ? { ok: false, out: "" } : null;
+      return args[0] === "merge-base" && args[1] === "--is-ancestor" && moved ? { ok: false, out: "", reason: "other" } : null;
     };
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -277,7 +275,7 @@ describe("run-queue loop", () => {
           if (left > 0) left--;
           else behind = false;
         }
-        return args[0] === "merge-base" && args[1] === "--is-ancestor" && behind ? { ok: false, out: "" } : null;
+        return args[0] === "merge-base" && args[1] === "--is-ancestor" && behind ? { ok: false, out: "", reason: "other" } : null;
       };
       w.usage = [10];
       const code = await new QueueRun(w.deps, { resume: false }).run();
@@ -303,9 +301,9 @@ describe("run-queue loop", () => {
       // main moved during P1, and the plain rebase before P2 conflicts.
       w.gitHook = (_cwd, args) =>
         w.phases.length === 1 && args[0] === "merge-base" && args[1] === "--is-ancestor"
-          ? { ok: false, out: "" }
+          ? { ok: false, out: "", reason: "other" }
           : w.phases.length === 1 && args[0] === "rebase" && args[1] === "main"
-            ? { ok: false, out: "CONFLICT (content): Merge conflict in X" }
+            ? { ok: false, out: "CONFLICT (content): Merge conflict in X", reason: "conflict" }
             : null;
       const agent = w.deps.agent;
       w.deps.agent = async (launch) => (launch.role === "run-merger" ? { session: "m", exit: 0, result: { outcome, note: "both sides changed X" }, log: "log" } : agent(launch));
@@ -334,7 +332,7 @@ describe("run-queue loop", () => {
         dirtyOnce = false;
         return { ok: true, out: " M docs/meta/doc-style.md\0" };
       }
-      return args[0] === "merge-base" && args[1] === "--is-ancestor" ? { ok: false, out: "" } : null;
+      return args[0] === "merge-base" && args[1] === "--is-ancestor" ? { ok: false, out: "", reason: "other" } : null;
     };
     w.usage = [10];
     await new QueueRun(w.deps, { resume: false }).run();
@@ -609,7 +607,7 @@ describe("run-queue loop", () => {
 
   it("a merge that changes the runner's code reloads, and one that changes only docs goes on", async () => {
     const hook = (files: string) => (_cwd: string, args: string[]) =>
-      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" ? { ok: true, out: files } : null;
+      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true as const, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" ? { ok: true as const, out: files } : null;
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.gitHook = hook("scripts/lib/runner-lock.ts\0docs/meta/procedures/queues.md\0");
@@ -1242,7 +1240,7 @@ describe("run-queue and the optimize launcher", () => {
     w.gitHook = (cwd, args) => {
       if (cwd !== w.root || args[0] !== "merge" || locked === 0) return null;
       locked--;
-      return { ok: false, out: `fatal: Unable to create '${w.root}/.git/index.lock': File exists.` };
+      return { ok: false, out: `fatal: Unable to create '${w.root}/.git/index.lock': File exists.`, reason: "busy" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.pauses, [INDEX_LOCK_PAUSE_MS]);
@@ -1256,7 +1254,7 @@ describe("run-queue and the optimize launcher", () => {
     w.gitHook = (cwd, args) => {
       if (cwd !== w.root || args[0] !== "merge" || staged === 0) return null;
       staged--;
-      return { ok: false, out: "error: Your local changes to the following files would be overwritten by merge:\n  docs/backlog/stories/beta.md" };
+      return { ok: false, out: "error: Your local changes to the following files would be overwritten by merge:\n  docs/backlog/stories/beta.md", reason: "busy" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.pauses, [INDEX_LOCK_PAUSE_MS, INDEX_LOCK_PAUSE_MS]);

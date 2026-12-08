@@ -7,7 +7,7 @@ import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
-import { classifyGit, type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
+import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
 import type { Life, StoryRun } from "./run-queue-life.ts";
@@ -74,12 +74,8 @@ export type World = {
   pauses: number[];
   /** The retro's exit code. */
   retroExit: number;
-  /**
-   * Answers a git call before the default success, or null to fall through. The answer with an untyped `ok` and no
-   * reason is left for the hooks of `run-queue.test.ts` and `run-queue-cloud.test.ts`, which do not give a
-   * `GitResult` yet; it goes once they do.
-   */
-  gitHook: ((cwd: string, args: string[]) => GitResult | { ok: boolean; out: string } | null) | null;
+  /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
+  gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
   /** Answers an npm script before the default success, or null to fall through. */
   npmHook: ((cwd: string, script: string, args: string[]) => boolean | null) | null;
   /** The settings file's text; null when there is none. */
@@ -167,6 +163,20 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   const mergedBranches = new Set<string>();
   const worktree = (id: string) => runCheckout(join(root, "wt", id));
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
+  /** The fake git, its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
+  const gitRaw = (cwd: string, ...args: string[]): GitResult => {
+    const hooked = w.gitHook?.(cwd, args);
+    if (hooked) return hooked;
+    if (cwd === root) w.mainGit.push(args);
+    if (args[0] === "commit") w.commits.push(args[2]!);
+    if (args[0] === "merge") w.commits.push(args.join(" "));
+    // Main holds a run branch once it is merged; every other ancestry check says yes.
+    if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
+    if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
+    // Every path asked about is tracked, as a local story's files are.
+    if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
+    return { ok: true, out: "" };
+  };
   w.deps = {
     root,
     unitCap: opts.unitCap ?? 4,
@@ -211,21 +221,12 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
+    // Trimmed when it succeeds, as the real `git` is: a reader handed it in place of `gitRaw` loses a first field's space.
     git: (cwd, ...args) => {
-      // A hook's failure that leaves out its reason gets the one the real git's message would.
-      const hooked = w.gitHook?.(cwd, args);
-      if (hooked?.ok) return { ok: true, out: hooked.out };
-      if (hooked) return "reason" in hooked ? hooked : { ok: false, out: hooked.out, reason: classifyGit(1, hooked.out, hooked.out) };
-      if (cwd === root) w.mainGit.push(args);
-      if (args[0] === "commit") w.commits.push(args[2]!);
-      if (args[0] === "merge") w.commits.push(args.join(" "));
-      // Main holds a run branch once it is merged; every other ancestry check says yes.
-      if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
-      if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
-      // Every path asked about is tracked, as a local story's files are.
-      if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
-      return { ok: true, out: "" };
+      const r = gitRaw(cwd, ...args);
+      return r.ok ? { ok: true, out: r.out.trim() } : r;
     },
+    gitRaw,
     npm: async (cwd, script, ...args) => w.npmHook?.(cwd, script, args) ?? true,
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));

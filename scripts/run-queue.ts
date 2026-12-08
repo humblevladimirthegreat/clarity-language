@@ -150,6 +150,8 @@ export type Deps = {
   agent(launch: AgentLaunch): Promise<AgentRun>;
   phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
+  /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
+  gitRaw(cwd: string, ...args: string[]): GitResult;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
