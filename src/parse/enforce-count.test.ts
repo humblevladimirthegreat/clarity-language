@@ -43,8 +43,8 @@ function raised(run: () => void): string | undefined {
   }
 }
 
-const counted = (id: ConstructionRow["rejection"], count: Count): ConstructionRow => ({
-  id: id!,
+const counted = (id: NonNullable<ConstructionRow["rejection"]>, count: Count): ConstructionRow => ({
+  id,
   shape: "placement",
   rejection: id,
   count,

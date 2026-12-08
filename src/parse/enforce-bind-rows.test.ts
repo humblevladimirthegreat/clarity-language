@@ -85,8 +85,10 @@ describe("enforce-bind-rows: the slots name the pronoun", () => {
 describe("enforce-bind-rows: rows the reader refuses", () => {
   it("refuses a row with no bind, no rejection, or a predicate, and a row no grammar file holds a bind on", () => {
     const plain = row("tagUnbound", "tagUnbound", { kind: "tag" });
-    assert.throws(() => readBindRow({ ...plain, bind: undefined }, bound(zwar, "tag")), /no row with a bind and a rejection/);
-    assert.throws(() => readBindRow({ ...plain, rejection: undefined }, bound(zwar, "tag")), /no row with a bind and a rejection/);
+    const { bind: _bind, ...unbound } = plain;
+    const { rejection: _rejection, ...unrejected } = plain;
+    assert.throws(() => readBindRow(unbound, bound(zwar, "tag")), /no row with a bind and a rejection/);
+    assert.throws(() => readBindRow(unrejected, bound(zwar, "tag")), /no row with a bind and a rejection/);
     assert.throws(() => readBindRow({ ...plain, predicate: "enforceBindings" }, bound(zwar, "tag")), /names no predicate/);
     assert.throws(() => readBindRow({ ...plain, slots: [{ xFamily: "role" } as never] }, bound(zwar, "tag")), /cannot read slot field xFamily/);
     // `tagPronoun` keeps its predicate (a fence and host rule, not a binding), so it carries no bind.
