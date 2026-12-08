@@ -7,14 +7,14 @@ Design docs and tooling for [Ageben](https://www.reddit.com/r/ClarityLanguage), 
 The runner plans and runs the product backlog's stories one after another, unattended, in priority order. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. Its settings are in `tmp/state/queues/runner.settings.json`, and [queues.md](docs/meta/procedures/queues.md) covers the rest.
 
 ```bash
-# Start with a limit: --plans (how many plans this run may merge) or --ceiling (the share of the 7-day window
+# Start with a limit: --stories (how many stories this run may merge) or --ceiling (the share of the 7-day window
 # it may fill); with neither, the limits the settings file holds.
 # Runs in the foreground, output to the terminal and tmp/logs/queue/runner.log
-npm run run-queue -- --plans 3
+npm run run-queue -- --stories 3
 
 npm run run-queue -- --status   # the backlog, each story's status and any stop, the settings, whether it is running
-npm run run-queue -- --stop     # graceful stop: the running phase or planner finishes first
-npm run run-queue -- --resume   # carry on after a stop, once its cause is settled
+npm run run-queue -- --stop     # graceful stop at the next step; --stop after-story lets the stories under way merge first
+npm run run-queue -- --resume   # carry on after a recorded stop (a failure or a block), once its cause is settled
 
 # A local page with the status, the backlog and the logs, live, and controls to set the limits,
 # stop, reload, start and resume; it prints its URL (http://127.0.0.1:4780/)
