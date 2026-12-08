@@ -258,7 +258,7 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or
 
 ### How many parts the kind has (`+N` / `-N`) {#scalar-digit-morphs-n-n}
 <a id="scalar-digit-morphs"></a>
-<!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things: `+N` reads *has N parts*; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that N-part structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. No per-digit sense. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
+<!-- Agent summary: A one-digit plus body `+N` before `x` (spoken `ra` + digit) = how many parts the kind has, not how many things: `+N` reads *has N parts*; a minus body `-N` (`ru` + digit) = privative: the kind lacks or undoes that N-part structure. `zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided. No per-digit sense: a coined word may settle on a narrower sense of its count (`zrahuxuhuyom` a framed judgment), which belongs to that word; a newly coined `+N` word = the plain count. `#N` is a different job (which order). `+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter. `-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero. Seam `mx` → nearly wiped (`dramomxaram`). Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
@@ -296,6 +296,8 @@ In this pair the marker vowel is the difference. `ra` gives the kind with two si
 | **`+8xROOT`** | `zraluxugohum`: *an octet / eight-part blockage* | `zruluxugohum` | *a non-octet blockage* |
 | **`+9xROOT`** | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* |
 | **`+0xROOT`** | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) |
+
+Each coined word above has its own English gloss. A coined word may settle on a narrower sense of its count (a *framed* judgment, a *handy* toolkit), and that sense belongs to the word; a new `+N` word you coin reads as the plain count, *has N parts*.
 
 **Not the same job as:** a rank body `#N`, which says which order. `+N` says how many parts.
 
