@@ -1,6 +1,6 @@
 ---
 {
-  "status": "finishing",
+  "status": "done",
   "epic": null,
   "priority": 0.1,
   "after": [],
