@@ -39,14 +39,18 @@ export function partKeys(view: MeaningReading): string[] {
   return keys.length ? [...new Set(keys)] : ["claim"];
 }
 
-/**
- * A text's readings realized in order: the joined glosses and spellings, or the first gap. Each reading is spelled
- * with the lines before it as context (`RealizeOptions.context`). When the text is a phrase (`isPhrase`), its last
- * reading is spelled with no end mark.
- */
+/** A text's readings projected (`project`) and realized in order (`realizeViews`). */
 function realizeAll(readings: Reading[], tables: ClassifyTables, phrase: boolean): Realized {
+  return realizeViews(project(readings, tables), tables, phrase);
+}
+
+/**
+ * A text's projected readings realized in order: the joined glosses and spellings, or the first gap. Each reading is
+ * spelled with the lines before it as context (`RealizeOptions.context`). When the text is a phrase (`isPhrase`), its
+ * last reading is spelled with no end mark.
+ */
+export function realizeViews(views: readonly MeaningReading[], tables: ClassifyTables, phrase: boolean): Realized {
   const lines: Line[] = [];
-  const views = project(readings, tables);
   for (const [index, view] of views.entries()) {
     const out = realize(view, tables, { phrase: phrase && index === views.length - 1, context: lines });
     if ("gap" in out) return out;

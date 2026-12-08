@@ -32,7 +32,7 @@ import { EXTRA_NOUN } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
 import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { spanVerb } from "./terms-literal.js";
-import { preferOf } from "./rows.js";
+import { besideHost, hostSide } from "./rows.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -42,20 +42,6 @@ export const STANDALONE: ListStyle = { standalone: true };
 export const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 // ── Places beside a host ──
-
-/**
- * The side of its host that grammar row `id` puts its word on (realizer.md#code): the row's `preferSlot`, `beforeHost`
- * or `afterHost` (rows.ts). Any other value is a `noRule` gap naming the row: no word here is placed elsewhere.
- */
-export function hostSide(id: string): "before" | "after" {
-  const slot = preferOf(id).preferSlot;
-  if (slot === "beforeHost") return "before";
-  if (slot === "afterHost") return "after";
-  throw noRule(`${id} placing its word at ${slot ?? "no preferSlot"}, not beside its host`);
-}
-
-/** `word` beside `host`, on the side grammar row `id` names (`hostSide`). */
-export const besideHost = (id: string, host: readonly string[], word: readonly string[]): string[] => (hostSide(id) === "before" ? [...word, ...host] : [...host, ...word]);
 
 /** A word the realizer writes only on one side of its host: a `noRule` gap when row `id` names the other side. */
 function onlyOnSide(id: string, side: "before" | "after", what: string): void {

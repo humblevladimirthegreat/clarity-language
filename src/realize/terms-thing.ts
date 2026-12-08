@@ -4,7 +4,8 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
-import { type RolePos, unit, cited, withPlural, thingLeaf, adjectives, plainWord, landmarkOf, hostSide } from "./terms.js";
+import { type RolePos, unit, cited, withPlural, thingLeaf, adjectives, plainWord, landmarkOf } from "./terms.js";
+import { hostSide } from "./rows.js";
 import { type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
