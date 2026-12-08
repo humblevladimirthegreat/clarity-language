@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { QueueRun } from "../run-queue.ts";
+import { EPICS_READY_DIR, newPlanFile, planFile, runStateDir } from "./plan-paths.ts";
+import { addLone, planWith, world, type World } from "./run-queue-world.ts";
+
+const REMOVED = "alpha.md: removed by the runner; phase P2, the plan's last, left it in the tree";
+const LOG = "run-queue: alpha phase P2 was the last, but the plan was left in the tree; the runner removed it";
+const ENTRY = "*Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).";
+
+describe("run-queue: a plan its last phase left in the tree", () => {
+  let w: World;
+  let worlds: World[] = [];
+  /** A world of story `alpha` (in its epic, or a lone story), 2 phases, the 7-day window at 10%. */
+  const make = (lone = false): World => {
+    const made = world(lone ? [] : ["alpha"]);
+    if (lone) addLone(made, "alpha", 1);
+    made.usage = [10];
+    worlds.push(made);
+    return made;
+  };
+  /** After phase `after`, writes the plan back into `alpha`'s run worktree (with `status` for its Status line) and a file in its run-state folder. */
+  const leaveBehind = (on: World, after: number, status = "**Status:** READY"): void => {
+    const before = on.afterPhase;
+    on.afterPhase = (count) => {
+      before?.(count);
+      if (count !== after) return;
+      const cwd = on.deps.worktree("alpha");
+      writeFileSync(newPlanFile(cwd, "alpha"), planWith(2).replace("**Status:** READY", status));
+      mkdirSync(runStateDir(cwd, "alpha"), { recursive: true });
+      writeFileSync(join(runStateDir(cwd, "alpha"), "notes.md"), "notes\n");
+    };
+  };
+  /** Makes `alpha`'s run worktree dirty at the first `git status --porcelain=v1` after phase `after`. */
+  const dirtyAfter = (on: World, after: number): void => {
+    let dirty = false;
+    on.afterPhase = (count) => {
+      if (count === after) dirty = true;
+    };
+    on.gitHook = (cwd, args) => {
+      if (cwd !== on.deps.worktree("alpha") || args[0] !== "status" || args[1] !== "--porcelain=v1" || !dirty) return null;
+      dirty = false;
+      return { ok: true, out: " M src/stray.ts\0" };
+    };
+  };
+  const merged = (on: World): boolean => on.mainGit.some((a) => a[0] === "commit" && a[2] === "alpha: merging");
+
+  beforeEach(() => {
+    worlds = [];
+    w = make();
+  });
+  afterEach(() => {
+    for (const each of worlds) rmSync(each.root, { recursive: true, force: true });
+  });
+
+  it("removes the plan and its run-state folder in one commit, then merges", async () => {
+    leaveBehind(w, 2);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const cwd = w.deps.worktree("alpha");
+    assert.equal(w.story("alpha").stop, undefined);
+    assert.equal(planFile(cwd, "alpha"), null);
+    assert.equal(existsSync(runStateDir(cwd, "alpha")), false);
+    assert.ok(w.commits.includes(REMOVED));
+    assert.ok(w.lines.includes(LOG));
+    assert.ok(merged(w));
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("removes it on a resume after a stop that came after the last phase's DONE report", async () => {
+    dirtyAfter(w, 2);
+    leaveBehind(w, 2);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(w.story("alpha").stop!.reason, /^the run worktree is dirty after phase P2/);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.equal(w.story("alpha").stop, undefined);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.equal(planFile(w.deps.worktree("alpha"), "alpha"), null);
+    assert.ok(w.commits.includes(REMOVED));
+    assert.ok(merged(w));
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("moves the plan's Decided by agent entries to its epic's Status line, in the same commit", async () => {
+    const cwd = w.deps.worktree("alpha");
+    const epic = join(cwd, EPICS_READY_DIR, "alpha-epic.md");
+    let paths: string[] = [];
+    w.gitHook = (at, args) => {
+      if (at === cwd && args[0] === "commit" && args[2] === REMOVED) paths = args.slice(args.indexOf("--") + 1);
+      return null;
+    };
+    leaveBehind(w, 2, `**Status:** READY, 2026-12-01. ${ENTRY}`);
+    const write = w.afterPhase!;
+    w.afterPhase = (count) => {
+      write(count);
+      mkdirSync(join(cwd, EPICS_READY_DIR), { recursive: true });
+      writeFileSync(epic, "# Epic\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n\n## Problem\n");
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(readFileSync(epic, "utf8"), `# Epic\n\n**Status:** READY, 2026-12-01. Plan \`alpha.md\` landed 2026-12-05.\n${ENTRY}\n**Priority:** 1\n\n## Problem\n`);
+    assert.ok(paths.includes(`${EPICS_READY_DIR}/alpha-epic.md`), paths.join(" "));
+    assert.equal(planFile(cwd, "alpha"), null);
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("stops for a lone story whose plan holds Decided by agent entries, and keeps the plan", async () => {
+    const lone = make(true);
+    leaveBehind(lone, 2, `**Status:** READY, 2026-12-01. ${ENTRY}`);
+    assert.equal(await new QueueRun(lone.deps, { resume: false }).run(), 3);
+    const reason = lone.story("alpha").stop!.reason;
+    assert.match(reason, /`alpha\.md`/);
+    assert.ok(reason.includes("2026-12-02, a choice (high, not flagged, `abc123`)."), reason);
+    assert.notEqual(planFile(lone.deps.worktree("alpha"), "alpha"), null);
+    assert.ok(!lone.commits.includes(REMOVED));
+  });
+});

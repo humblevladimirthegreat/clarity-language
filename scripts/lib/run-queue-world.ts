@@ -176,6 +176,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     if (cwd === root) w.mainGit.push(args);
     if (args[0] === "commit") w.commits.push(args[2]!);
     if (args[0] === "merge") w.commits.push(args.join(" "));
+    // `git rm` removes its paths, so a test sees them gone.
+    if (args[0] === "rm") for (const p of args.includes("--") ? args.slice(args.indexOf("--") + 1) : args.slice(1).filter((a) => !a.startsWith("-"))) rmSync(join(cwd, p), { recursive: true, force: true });
     // Main holds a run branch once it is merged; every other ancestry check says yes.
     if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
     if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };

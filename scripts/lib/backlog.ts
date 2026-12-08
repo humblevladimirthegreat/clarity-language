@@ -441,6 +441,21 @@ function statusParagraph(text: string): string {
   return lines.slice(at, end < 0 ? undefined : end).join("\n");
 }
 
+/**
+ * The *Decided by agent* entries on the **Status:** line of a plan's or an epic's text, as they stand after the marker
+ * and its `(file)`, up to the paragraph's next `**Field:**` line (docs/meta/procedures/conducting.md#consolidate); null
+ * when it holds none.
+ */
+export function decidedByAgent(text: string): string | null {
+  const [status = "", ...rest] = statusParagraph(text).split("\n");
+  const field = rest.findIndex((l) => l.startsWith("**"));
+  const own = [status, ...(field < 0 ? rest : rest.slice(0, field))].join("\n");
+  const at = own.search(/\*?Decided by agent\*?/i);
+  if (at < 0) return null;
+  const entries = own.slice(at).replace(/^\*?Decided by agent\*?(\s*\([^)\n]*\))?\s*:?\s*/i, "").trim();
+  return entries || null;
+}
+
 function epicInfo(root: string, epic: string): EpicInfo {
   const name = md(epic);
   const file = epicFile(root, name);

@@ -3,13 +3,13 @@
  * merge, the rebases onto `main`, the audit, the retro and the optimize step. `scripts/run-queue.ts` calls them,
  * with its `QueueRun` passed as `tr`.
  */
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
-import { finishedEpic, loadBacklog, type Story } from "./backlog.ts";
+import { decidedByAgent, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { epicFile } from "./plan-paths.ts";
+import { epicFile, planFile, runStateDir } from "./plan-paths.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { z } from "zod";
 
@@ -42,6 +42,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     }
     const phases = planPhases(text);
     if (await skipGonePhase(tr, id, phases)) partial = false;
+    // A plan with no phase left to run is one its last phase left behind: `skipGonePhase` removed it, so the top merges.
+    if (planText(cwd, id) === null) continue;
     const phase = phases.find((p) => p.name === running().life.phase)!;
     // A plan made on a machine with a higher cap must not run its wider phases here.
     const capped = overCap(phase.name, phaseWave(phase), tr.deps.unitCap);
@@ -116,7 +118,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       const s = narrow(r, "running");
       return toPhase(s, following?.name ?? s.life.phase);
     });
-    if (now !== null && !following) return tr.stop(id, `phase ${phase.name} was the last, but the plan was not consolidated away`);
+    // A plan the last phase left in the tree is removed here, so the loop's top finds it gone and merges.
+    if (now !== null && !following) await landLeftoverPlan(tr, id, phase.name);
     await pushPhase();
   }
 }
@@ -225,10 +228,65 @@ export async function skipGonePhase(tr: QueueRun, id: string, phases: RunPhase[]
   if (!done && phases.some((p) => p.name === old && runnable(p))) return null;
   const finished = finishedOf(tr.update(id, (r) => addFinished(narrow(r, "running"), old)).run.life);
   const next = nextPhase(phases, finished);
-  if (!next) return tr.stop(id, `the plan has no phase ${old} any more, and none with units that ${id} has not finished (finished: ${finished.join(", ") || "none"})`);
+  if (!next) {
+    // No phase is left to run: the plan is one its last phase left behind.
+    await landLeftoverPlan(tr, id, old);
+    return null;
+  }
   tr.update(id, (r) => toPhase(narrow(r, "running"), next.name));
   tr.deps.log(`run-queue: ${id} phase ${old} ${done ? "is finished" : "is no longer in the plan"}; next is ${next.name}, as a fresh phase`);
   return next.name;
+}
+
+/**
+ * Lands the plan of story `id` that its last phase `phase` left in the run worktree, as its consolidation would have
+ * (docs/meta/procedures/conducting.md#consolidate): `git rm` of the plan and its run-state folder, if it has one, in one
+ * commit. The plan's *Decided by agent* entries, all unreviewed, move first to the epic's Status line beside a *landed*
+ * clause, in the same commit; with no epic to take them (a lone story, or an epic file the worktree lacks) it stops
+ * instead and removes nothing, for the user to move or review them.
+ */
+export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string): Promise<void> {
+  const cwd = tr.deps.worktree(id);
+  const file = planFile(cwd, id);
+  if (file === null) return;
+  const plan = basename(file);
+  const removed = [file, runStateDir(cwd, id)].filter((p) => existsSync(p)).map((p) => relative(cwd, p));
+  const entries = decidedByAgent(readFileSync(file, "utf8"));
+  let moved: { target: string; text: string } | null = null;
+  if (entries !== null) {
+    const { epic } = storyOf(tr.get(id));
+    const target = epic === null ? null : epicFile(cwd, epic);
+    const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries);
+    if (target === null || text === null) {
+      const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
+      return tr.stop(id, `phase ${phase} was the last, but the plan \`${plan}\` was left in the tree, and its Status line holds Decided by agent entries no epic can take (${where}): "${entries}". Move or review them, remove the plan from the run worktree, then resume`);
+    }
+    moved = { target, text };
+  }
+  const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
+  if (!rm.ok) await tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`);
+  if (moved) writeFileSync(moved.target, moved.text);
+  const paths = moved ? [...removed, relative(cwd, moved.target)] : removed;
+  const commit = tr.deps.git(cwd, "commit", "-m", `${id}.md: removed by the runner; phase ${phase}, the plan's last, left it in the tree`, "--", ...paths);
+  if (!commit.ok) await tr.stop(id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`);
+  tr.deps.log(`run-queue: ${id} phase ${phase} was the last, but the plan was left in the tree; the runner removed it`);
+}
+
+/**
+ * Epic text `text` with *plan `plan` landed `date`* added to its **Status:** line and `entries` under *Decided by agent*
+ * with the plan's filename on a line after it (and after the Status line's own continuation lines); null when the
+ * epic has no Status line.
+ */
+function withLandedPlan(text: string, plan: string, date: string, entries: string): string | null {
+  const lines = text.split("\n");
+  const at = lines.findIndex((l) => l.startsWith("**Status:**"));
+  if (at < 0) return null;
+  const status = lines[at]!.trimEnd();
+  lines[at] = `${status}${status.endsWith(".") ? "" : "."} Plan \`${plan}\` landed ${date}.`;
+  let end = at + 1;
+  while (end < lines.length && lines[end]!.trim() !== "" && !lines[end]!.startsWith("**")) end++;
+  lines.splice(end, 0, `*Decided by agent* (\`${plan}\`): ${entries}`);
+  return lines.join("\n");
 }
 
 /**
