@@ -1,11 +1,12 @@
 // Plans and runs the stories of the product backlog one after another, unattended (docs/meta/procedures/queues.md).
 //
 // Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--phase-price N]
-//        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]   run the backlog's ready stories, the one
+//        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT] [--stop-at HH:MM]   run the backlog's ready stories, the one
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
 //        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
 //        by each launch), exiting with its code; a child that exits RELOAD_EXIT is started again, on the code as it now stands
-//      npm run run-queue -- --stop [now|after-story|clear]   ask the running runner to stop (default now), or take the ask back
+//      npm run run-queue -- --stop [now|after-story [<id>]|clear]   ask the running runner to stop (default now), after
+//        story <id> (`stopAfter`, written whether or not the runner runs), or take the ask back
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
 //      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
 //   --resume   clear the stop recorded on the stopped story and carry on with it, then with each parked story whose
@@ -58,7 +59,9 @@
 // `--stop after-story` lowers it to the stories under way, and the runner's own count reaches it at the last merge).
 // The end line says which: `N stories merged, no story left in the stories limit`, or that the run was stopped on
 // request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
-// writing the file. A second signal ends every child process group and exits at once.
+// writing the file. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
+// and `stopAfter` (a story) end no slot: from the time, or once the marked story is under way, no new story starts
+// (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired.
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
 // budget check, after a PARTIAL phase's rest), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
@@ -132,7 +135,7 @@ import {
   type RunnerSettings,
 } from "./lib/run-queue-settings.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
-import { Mutex, exceptCloudHolders, heldReason, parallelBlock, slotBlock, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
+import { Mutex, carried, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
 import { refillStory } from "./lib/run-queue-standing.ts";
 import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
@@ -189,6 +192,8 @@ export type Deps = {
   step(id: string, step: EndStep | null): void;
   /** Told the runner files merge `id` changed with no reload at `parallel` above 1 (the lock's stale-code note). */
   staleCode(id: string, files: string[]): void;
+  /** Told the `stopAfter` story once it is seen under way (the lock's fired mark, `stop-after`); null clears it. */
+  stopAfter(id: string | null): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
@@ -253,26 +258,6 @@ function passedOverLines(result: NextResult): string[] {
   if (!result.passedOver.length) return [];
   // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
   return explainNext({ story: null, refill: null, item: null, passedOver: result.passedOver, noPriority: [] }).split("\n").slice(0, -1);
-}
-
-/**
- * Whether `pick` carries on a story not in a slot before any new one: one under way (past `todo`, or stopped), and not
- * parked, so a stop or a reload goes on where it was. A done story is never carried.
- */
-function carried(status: StoryStatus, stop: StoryState["stop"]): boolean {
-  if (stop?.parked) return false;
-  switch (status) {
-    case "todo":
-      return stop !== undefined;
-    case "planned":
-    case "running":
-    case "finishing":
-      return true;
-    case "done":
-      return false;
-    default:
-      return assertNever(status, "story status");
-  }
 }
 
 /**
@@ -496,6 +481,8 @@ export class QueueRun {
   countedOut = false;
   /** The last line `logHold` wrote, so a hold is logged once; cleared once a free slot may take a story again. */
   held: string | null = null;
+  /** The `stopAfter` story once seen under way in a slot (`stopHold`), as the lock records it; a reload's child reads it back. */
+  fired: string | null;
   /** The local runner's steps, or a cloud session's single-story run's (`RunMode`). */
   readonly mode: RunMode;
   /** The log lines `copyLine` took for the cloud story's `cloudLog` since its last write; its next `update` writes them. */
@@ -510,14 +497,16 @@ export class QueueRun {
    * each parked story's whose decision is settled;
    * `merged` is the stories this run merged before a reload; `defaultCeiling` is the ceiling while the settings file sets
    * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given; `single`, the one story a
-   * cloud session runs (`CloudMode`), the local runner (`LocalMode`) when not given.
+   * cloud session runs (`CloudMode`), the local runner (`LocalMode`) when not given; `fired`, the `stopAfter` story a
+   * reload's lock recorded as seen under way, none when not given.
    */
-  constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number; single?: string }) {
+  constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number; single?: string; fired?: string | null }) {
     this.mode = options.single === undefined ? new LocalMode() : new CloudMode(options.single);
     this.store = new RunStore(base.root);
     this.deps = this.logged(base);
     this.resume = options.resume;
     this.merged = options.merged ?? 0;
+    this.fired = options.fired ?? null;
     this.defaultCeiling = options.defaultCeiling ?? DEFAULT_CEILING_MAX;
     this.runnerFiles = new Set(base.runnerCode());
     this.refreshLimits();
@@ -711,6 +700,8 @@ export class QueueRun {
         return exit!;
       }
       const { slot, ok, error } = await Promise.race(this.busy.map((s) => s.done));
+      // Read while the ended story is still in its slot, so a `stopAfter` it carries fires whatever ended it.
+      stopHold(this, null);
       this.busy.splice(this.busy.indexOf(slot), 1);
       try {
         const ended = this.mode.exit(ok, error);
@@ -751,10 +742,11 @@ export class QueueRun {
   /**
    * Starts stories while a slot is free: the first always, another while fewer than `parallel` (read again here) are
    * busy and `stories`, when set, is above the number busy (a signal reads it as 0), and while the settings file asks
-   * for no reload and no merge asked for one. Returns null once no more may start now, or the run's exit code when it
-   * ends here: with none busy, as a lone runner ends between stories (0 when `stories` reads 0, its end line saying
-   * why, as `checkStop`'s does); with some busy, when the story picked is stopped and `--resume` was not given (3, the
-   * busy slots ending at their next boundary).
+   * for no reload and no merge asked for one. A passed `stopAt` or a fired `stopAfter` holds a start but never a story
+   * taken up (`stopHold`, `takenUp`). Returns null once no more may start now, or the run's exit code when it ends here:
+   * with none busy, as a lone runner ends between stories (0 when `stories` reads 0, its end line saying why, as
+   * `checkStop`'s does; 0 when a stop holds the start, `stopsEnd`); with some busy, when the story picked is stopped and
+   * `--resume` was not given (3, the busy slots ending at their next boundary).
    */
   async fill(): Promise<number | null> {
     for (;;) {
@@ -766,7 +758,6 @@ export class QueueRun {
           if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories));
           return null;
         }
-        this.held = null;
       }
       const backlog = loadBacklog(this.deps.root);
       const id = this.mode.pick(this, backlog);
@@ -793,6 +784,14 @@ export class QueueRun {
       const stop = stopOf(this.get(id).life);
       // A story a phase's `BLOCKED` parked: its decision is on main, and the run branch takes it before the phase reruns.
       const unblocked = stop?.parked === true && status !== "todo";
+      // A passed `stopAt` or a fired `stopAfter` holds a start; a story taken up goes on whatever holds.
+      const hold = stopHold(this, backlog);
+      if (hold !== null && !takenUp(status, stop, this.resume)) {
+        if (!busy) return stopsEnd(this, hold, id);
+        this.logHold(hold);
+        return null;
+      }
+      this.held = null;
       if (stop) {
         // A story parked before planning comes back through `next` once its decision is settled, like any ready story.
         if (!this.resume && !(stop.parked && status === "todo")) {
@@ -851,7 +850,8 @@ export class QueueRun {
    * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
    * A held cloud record (the record's `held`, not the state file's) counts as under way too, but never holds back a
    * story named in its own `by` (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed.
-   * Null when no story is ready. The local runner's `pick` (`LocalMode`).
+   * Null when no story is ready. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken
+   * up; any other, a refill included, is a start, which `fill` holds back while a stop holds (`takenUp`).
    */
   pickNext(backlog: Backlog): string | null {
     const busy = this.busy.map((s) => storyOf(this.get(s.id)));
@@ -1465,12 +1465,12 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(mainCheckout(REPO_ROOT), { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(mainCheckout(REPO_ROOT), { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopAfter: held.stopAfter, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ file: machineLoadLog(mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT), stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });
   try {
-    code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling }).run();
+    code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null }).run();
   } finally {
     stopSampler();
     if (code === RELOAD_EXIT) {

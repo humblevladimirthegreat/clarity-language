@@ -69,7 +69,7 @@ export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS,
  */
 function watchDeps(root: MainCheckout): WatchDeps {
   const settings = LANDING_SETTINGS;
-  const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopRequested: () => false, unitCap: unitCap() });
+  const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
   return {
     git,
     makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),

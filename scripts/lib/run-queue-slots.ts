@@ -1,12 +1,16 @@
 // The rules of the runner's slots (the story `runner-parallel-slots.md`): which story may start in a free slot while
 // others are under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
-// (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
+// (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI. Last, the start check of `stopAt`
+// and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "./assert-never.ts";
 import { type Backlog, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { covers } from "./plan-check.ts";
+import { formatSettings, parseSettings, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
+import { startHold } from "./runner-stops.ts";
+import type { QueueRun } from "../run-queue.ts";
 
 // ── Hubs ──
 
@@ -316,4 +320,80 @@ export class Mutex {
     );
     return result;
   }
+}
+
+/**
+ * Whether `pick` carries on a story not in a slot before any new one: one under way (past `todo`, or stopped), and not
+ * parked, so a stop or a reload goes on where it was. A done story is never carried.
+ */
+export function carried(status: StoryStatus, stop: StoryState["stop"]): boolean {
+  if (stop?.parked) return false;
+  switch (status) {
+    case "todo":
+      return stop !== undefined;
+    case "planned":
+    case "running":
+    case "finishing":
+      return true;
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
+// ── The stops at a start ──
+
+/**
+ * Whether a pick takes up a story rather than starting one: one `carried` goes on, and so does a parked one `--resume`
+ * takes up. Any other pick, a refill included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
+ */
+export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: boolean): boolean {
+  return carried(status, stop) || (resume && stop?.parked === true);
+}
+
+/**
+ * Reads `stopAt` and `stopAfter` for the start check (docs/meta/procedures/queues.md#the-settings-file), at each pick
+ * and at each slot's end: the settings again, a `stopAfter` that names no story file in `backlog` cleared (when given),
+ * and the marked story recorded once it is under way in a slot (`run.fired`, and the lock through `deps.stopAfter`).
+ * Why no new story may start (`startHold`), or null.
+ */
+export function stopHold(run: QueueRun, backlog: Backlog | null): string | null {
+  let limits = run.refreshLimits();
+  if (backlog && limits.stopAfter !== null && storyStanding(backlog, limits.stopAfter) === "missing") {
+    run.deps.log(`run-queue: stop after ${limits.stopAfter} names no story; cleared it`);
+    limits = clearStopAfter(run);
+  }
+  const { hold, fires } = startHold(limits, { now: run.deps.now(), underWay: run.busy.map((s) => s.id), fired: run.fired });
+  if (fires !== null && fires !== run.fired) {
+    run.fired = fires;
+    run.deps.stopAfter(fires);
+    run.deps.log(`run-queue: ${fires} is under way; stop after ${fires}: no new story starts`);
+  }
+  return hold;
+}
+
+/**
+ * Ends the run at a start that `hold` holds with no slot busy, `next` the story picked: a fired `stopAfter` is cleared
+ * from the settings file first, and logged. 0, the run's exit code.
+ */
+export function stopsEnd(run: QueueRun, hold: string, next: string): number {
+  const { stopAfter } = run.refreshLimits();
+  if (stopAfter !== null && stopAfter === run.fired) {
+    clearStopAfter(run);
+    run.deps.log(`run-queue: stop after ${stopAfter} is done with; cleared it in the settings file`);
+  }
+  run.deps.log(`run-queue: ${hold}; ${next} is next`);
+  return 0;
+}
+
+/**
+ * Sets the settings file's `stopAfter` to null and keeps its other keys, as `setRunKeys` does, through the run's
+ * `deps` so a test's settings see it; a missing file or one that does not parse is left alone. The settings read again.
+ */
+function clearStopAfter(run: QueueRun): RunnerSettings {
+  const text = run.deps.limits();
+  const parsed = text === null ? null : parseSettings(text);
+  if (parsed !== null && typeof parsed !== "string") run.deps.writeLimits(formatSettings({ ...parsed, stopAfter: null }));
+  return run.refreshLimits();
 }

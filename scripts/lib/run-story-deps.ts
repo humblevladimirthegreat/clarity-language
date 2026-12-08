@@ -50,7 +50,7 @@ export function catchSigterm(): void {
  */
 export function cloudDeps(clone: string, id: string, limitsText: string): Deps {
   const { main: root, run } = cloneCheckouts(clone);
-  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
+  const deps = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => sigterm, unitCap: unitCap() });
   return {
     ...deps,
     worktree: () => run,
@@ -61,6 +61,7 @@ export function cloudDeps(clone: string, id: string, limitsText: string): Deps {
     stories: () => {},
     step: () => {},
     staleCode: () => {},
+    stopAfter: () => {},
     runnerCode: () => [],
     stopRequested: () => sigterm,
   };
