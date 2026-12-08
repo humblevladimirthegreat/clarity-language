@@ -856,3 +856,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** planners that split units one worker would have finished (the tag was wrong twice before: a unit of generated pages, a unit of 16 files), or that merge items or drop files from **May edit** to clear the tag
 - **Status:** trial
 - **Runs:**
+
+### OPT-036 The conductor runs plan-check on the consolidated plan
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `2aed1dd45`, `tips-from_runner-one-stop.md` #2
+- **Cause:** phase 1's conductor consolidated with a scratch script whose pattern ran from `**R1 Rename` to the next heading, so it deleted the unit paragraphs of phases 2 and 3 (155 lines to 104); it checked the commit with `verify`, which reads no plan, and the phase 2 conductor restored the paragraphs from the planner's commit (about 95k weighted tokens and 1.3 critical-path minutes)
+- **Change:** `.claude/agents/conductor.md`: after consolidating, run `npm run -s plan-check -- <plan>` before the commit and restore any unit paragraph it says is missing
+- **Expected:** about 95k weighted tokens and 1.3 critical-path minutes per run whose consolidation deletes a later phase's units
+- **Watch:** conductors that consolidate a plan: whether they ran `plan-check` before the consolidated plan's commit, what it printed, and later conductors that find their phase's unit paragraphs missing
+- **Harm:** conductors that spend calls on `plan-check` issues unrelated to the consolidation, or that edit later phases' units to clear issues the planner left
+- **Status:** trial
+- **Runs:**
