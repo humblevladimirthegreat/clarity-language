@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "finishing",
   "epic": "simplify-numbers.md",
   "priority": 3,
   "after": [
