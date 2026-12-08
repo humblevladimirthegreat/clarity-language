@@ -1,0 +1,16 @@
+{
+  "spent": [
+    {
+      "step": "planning",
+      "points": 0
+    }
+  ],
+  "sessions": [
+    "7e627d66-5af9-4564-8ca7-6ad700d40872"
+  ],
+  "stop": {
+    "reason": "stopped on request (stop in the settings file), before the plan check",
+    "at": "2026-12-08T13:55:49.579Z"
+  },
+  "takenUp": "2026-12-08T13:49:55.463Z"
+}
