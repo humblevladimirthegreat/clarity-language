@@ -74,6 +74,11 @@ export type StoryState = {
    * moves past it.
    */
   finished?: string[];
+  /**
+   * The last step of the merge that ended, so a resumed merge goes on from the step after it: the rebase onto main and
+   * its verify, the merge commit, the fold of the run state, and the removal of the worktree and the branch.
+   */
+  merge?: "rebased" | "merged" | "folded" | "cleaned";
   /** Every step's usage, in the order the steps ran. */
   spent?: StepCost[];
   /** Every claude session the story started. */
@@ -358,6 +363,33 @@ export function setEpicPriority(root: string, epic: string, priority: number | n
 /** Whether epic `epic` has landed: deleted, so no epic folder and not `rejected/` holds a file of that name. */
 export function landed(root: string, epic: string): boolean {
   return epicFile(root, epic) === null && !existsSync(join(root, REJECTED_DIR, md(epic)));
+}
+
+/** What a finished epic's file wants: deleting, or the user's review of the *Decided by agent* entries it still holds. */
+export type EpicFinish = "delete" | "review";
+
+/**
+ * Whether epic `epic` is finished (`docs/meta/procedures/backlog.md`, *Finished epics*): null while a story naming it is
+ * not done, apart from story `doneNow` (the one being merged), while no story names it, while its file is not in
+ * `ready/`, and for a standing epic; `review` when its **Status:** paragraph holds *Decided by agent* entries; `delete`
+ * otherwise.
+ */
+export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): EpicFinish | null {
+  const name = md(epic);
+  const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name);
+  if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return null;
+  const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
+  if (info.folder !== "ready" || info.standing) return null;
+  return /Decided by agent/i.test(statusParagraph(epicText(backlog.root, name) ?? "")) ? "review" : "delete";
+}
+
+/** The **Status:** paragraph of an epic's text: its line and the lines after it up to a blank line; empty when it has none. */
+function statusParagraph(text: string): string {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const at = lines.findIndex((l) => l.startsWith("**Status:**"));
+  if (at < 0) return "";
+  const end = lines.findIndex((l, i) => i > at && l.trim() === "");
+  return lines.slice(at, end < 0 ? undefined : end).join("\n");
 }
 
 function epicInfo(root: string, epic: string): EpicInfo {

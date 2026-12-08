@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
+import { cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Story } from "./backlog.ts";
 import {
   type CloudRecord,
@@ -17,8 +18,12 @@ import {
   cloudViews,
   inCloud,
   isHeld,
+  landingLive,
+  landingLockPath,
   readCloudRecord,
+  readCloudRecordChecked,
   removeCloudRecord,
+  takeLandingLock,
   writeCloudRecord,
 } from "./run-story-record.ts";
 
@@ -43,6 +48,12 @@ describe("run-story-record", () => {
     root = mkdtempSync(join(tmpdir(), "run-story-record-"));
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  /** Writes `data` as story `id`'s record by hand, past the schema `writeCloudRecord` holds it to. */
+  const writeRaw = (id: string, data: unknown): void => {
+    mkdirSync(dirname(cloudRecordPath(root, id)), { recursive: true });
+    writeFileSync(cloudRecordPath(root, id), JSON.stringify(data));
+  };
 
   it("builds its paths under tmp/", () => {
     assert.ok(cloudRecordPath(root, "a").endsWith(join("state", "queues", "cloud", "a.json")));
@@ -81,6 +92,29 @@ describe("run-story-record", () => {
     );
   });
 
+  it("says why a record is not usable, naming its file and zod's issue paths", () => {
+    assert.deepEqual(readCloudRecordChecked(root, "none"), { ok: true, record: null });
+    const file = cloudRecordPath(root, "odd");
+    writeRaw("odd", { ...record(), seen: { tip: "abc", status: 3, phase: null, stop: null, at: "t" } });
+    const read = readCloudRecordChecked(root, "odd");
+    assert.equal(read.ok, false);
+    if (read.ok) return;
+    assert.ok(read.why.startsWith(`${file} is not usable: `), read.why);
+    assert.match(read.why, /seen\.status: /);
+    assert.equal(readCloudRecord(root, "odd"), null, "a record whose `seen` is malformed is skipped");
+    writeFileSync(file, "{ not json");
+    const bad = readCloudRecordChecked(root, "odd");
+    assert.ok(!bad.ok && bad.why.startsWith(`${file} is not usable: `));
+  });
+
+  it("refuses to write a record a read would refuse, and drops a key the schema does not know", () => {
+    assert.throws(() => writeCloudRecord(root, "a", { ...record(), watcher: "42" as unknown as number }), /refused to write .*a\.json is not usable: watcher: /);
+    assert.equal(existsSync(cloudRecordPath(root, "a")), false);
+    const view: CloudView = { ...record(), id: "a", watching: true };
+    writeCloudRecord(root, "a", view);
+    assert.deepEqual(readCloudRecord(root, "a"), record());
+  });
+
   it("names a story with a record `in cloud`", () => {
     writeCloudRecord(root, "a", record());
     const held = inCloud(root);
@@ -100,7 +134,7 @@ describe("run-story-record", () => {
   });
 
   it("skips a record whose `held` is malformed", () => {
-    writeCloudRecord(root, "odd", { ...heldRecord(), held: { by: "x", why: "w", since: "s", ceiling: null } as unknown as CloudRecord["held"] });
+    writeRaw("odd", { ...heldRecord(), held: { by: "x", why: "w", since: "s", ceiling: null } });
     assert.equal(readCloudRecord(root, "odd"), null);
   });
 
@@ -127,9 +161,62 @@ describe("run-story-record", () => {
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch not seen",
       "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch running phase 2, stop: rebase stopped",
     ]);
-    assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "stopped", phase: null, stop: "park" } }]), [
-      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped phase -, stop: park",
+    assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "stopped", phase: null, stop: "park" }, stop: "parked on run/a: park" }]), [
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped phase -, stop: parked on run/a: park",
     ]);
+  });
+
+  it("shows no stop for a record fired again after a stop whose branch still carries the old one", () => {
+    // `--again` dropped the old `stop`; the watcher then read the branch, whose state file still holds the stop the
+    // last session recorded, from before this `fired`.
+    const again: CloudView = { ...record(42), fired: "2026-12-07T12:00:00Z", id: "a", watching: true };
+    const seen = { tip: "abc", status: "running", phase: "2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
+    assert.deepEqual(cloudLines([{ ...again, seen }]), ["cloud: a https://example.test/s1, fired 2026-12-07T12:00:00Z, watcher 42, branch running phase 2"]);
+    assert.deepEqual(cloudStep({ ...again, seen }), ["running", "ok"], "the UI card reads the same stop");
+    assert.equal(effectiveStop({ ...again, seen, stop: "stopped on run/a: verify failed" }), "stopped on run/a: verify failed");
+  });
+
+  it("reads a record's landing step, and skips one whose step is unknown", () => {
+    writeCloudRecord(root, "a", { ...record(), landing: "pushed" });
+    assert.equal(readCloudRecord(root, "a")?.landing, "pushed");
+    writeRaw("odd", { ...record(), landing: "landed" });
+    assert.equal(readCloudRecord(root, "odd"), null);
+  });
+
+  it("takes a landing lock once, holds it while its pid lives, takes over a dead one and releases its own", () => {
+    assert.equal(landingLive(root, "a"), false);
+    const first = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
+    assert.deepEqual(first.ok && first.tookOver, null);
+    assert.equal(landingLive(root, "a"), true);
+    assert.deepEqual(takeLandingLock(root, "a", 4242, "2026-12-07T12:01:00Z"), { ok: false, pid: process.pid, since: "2026-12-07T12:00:00Z" });
+    assert.ok(first.ok);
+    first.release();
+    assert.equal(existsSync(landingLockPath(root, "a")), false);
+    assert.equal(cloudRecords(root).length, 0, "the lock is no cloud record");
+    const dead = deadPid();
+    writeFileSync(landingLockPath(root, "a"), `${dead}\nsince 2026-12-07T08:00:00Z\n`);
+    assert.equal(landingLive(root, "a"), false);
+    const taken = takeLandingLock(root, "a", process.pid, "2026-12-07T12:02:00Z");
+    assert.ok(taken.ok);
+    assert.equal(taken.tookOver, dead);
+    writeFileSync(landingLockPath(root, "a"), `${dead}\nsince 2026-12-07T08:00:00Z\n`);
+    taken.release();
+    assert.equal(existsSync(landingLockPath(root, "a")), true, "a lock no longer its own is left alone");
+  });
+
+  it("counts a landing lock that names no pid yet as held while it is being written", () => {
+    mkdirSync(dirname(landingLockPath(root, "a")), { recursive: true });
+    writeFileSync(landingLockPath(root, "a"), "");
+    assert.equal(landingLive(root, "a"), true);
+    assert.equal(takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z").ok, false);
+  });
+
+  it("reads a landing lock whose first line is no pid as naming none", () => {
+    mkdirSync(dirname(landingLockPath(root, "a")), { recursive: true });
+    writeFileSync(landingLockPath(root, "a"), "-5\nsince 2026-12-07T08:00:00Z\n");
+    assert.equal(landingLive(root, "a"), true, "a young lock naming no pid counts as being written");
+    const taken = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
+    assert.deepEqual(taken.ok ? "taken" : taken, { ok: false, pid: 0, since: "2026-12-07T08:00:00Z" });
   });
 
   it("prints a held record with what it waits for and no URL, with and without a stop", () => {

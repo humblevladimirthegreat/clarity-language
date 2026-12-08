@@ -17,17 +17,19 @@ describe("run-queue standing", () => {
 
   it("lists the story files the run branch added, not the refill's own or a state file, and none with no merge base", () => {
     const calls: string[][] = [];
-    const out = [`${STORIES_DIR}/opt-a.md`, `${STORIES_DIR}/opt-a.state.json`, `${STORIES_DIR}/opt-refill-2026-12-05.md`, `${STORIES_DIR}/opt-b.md`, ""].join("\n");
+    const out = [`${STORIES_DIR}/opt-a.md`, `${STORIES_DIR}/opt-a.state.json`, `${STORIES_DIR}/opt-refill-2026-12-05.md`, `${STORIES_DIR}/opt-b.md`, ""].join("\0");
     const git = (...args: string[]) => {
       calls.push(args);
-      return { ok: true, out: args[0] === "merge-base" ? "abc\n" : out };
+      return { ok: true as const, out: args[0] === "merge-base" ? "abc\n" : out };
     };
     assert.deepEqual(refillAdded(git, "opt-refill-2026-12-05"), ["opt-a", "opt-b"]);
-    assert.deepEqual(calls[1], ["diff", "--name-only", "--diff-filter=A", "abc", "HEAD", "--", STORIES_DIR]);
+    assert.deepEqual(calls[1], ["diff", "--name-only", "-z", "--diff-filter=A", "abc", "HEAD", "--", STORIES_DIR]);
     assert.deepEqual(
-      refillAdded(() => ({ ok: false, out: "" }), "x"),
+      refillAdded(() => ({ ok: false, out: "", reason: "no-such-ref" }), "x"),
       [],
     );
+    const failing = (...args: string[]) => (args[0] === "merge-base" ? { ok: true as const, out: "abc" } : { ok: false as const, out: "fatal: bad object abc", reason: "other" as const });
+    assert.throws(() => refillAdded(failing, "x"), /fatal: bad object abc/, "a diff that fails is no empty list");
   });
 
   it("logs the auditor's result line, a failure, or a run with no result line", () => {

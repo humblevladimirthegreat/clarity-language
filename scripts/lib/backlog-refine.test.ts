@@ -121,6 +121,16 @@ describe("backlog-refine: the report", () => {
     assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);
   });
 
+  it("lists finished epics, to delete or for the user's review", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/fin.md`, "# fin\n\n**Status:** READY, 2026-12-01. Plan `fin.md` landed 2026-12-02.\n\n**Priority:** 1\n");
+    write(`${EPICS_READY_DIR}/kept.md`, "# kept\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`kept.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 2\n");
+    write(`${EPICS_READY_DIR}/open.md`, "# open\n\n**Status:** READY\n\n**Priority:** 3\n");
+    write(`${EPICS_READY_DIR}/empty.md`, "# empty\n\n**Status:** READY\n\n**Priority:** 4\n");
+    for (const s of [story("a", { epic: "fin.md", status: "done" }), story("b", { epic: "kept.md", status: "done" }), story("c", { epic: "open.md", status: "done" }), story("d", { epic: "open.md" })]) writeStory(root, s);
+    assert.deepEqual(sectionOf(report(), "finished epics"), ["fin.md: delete", "kept.md: review"]);
+  });
+
   it("lists stories blocked for good and epics with every open story blocked", () => {
     repo();
     write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");

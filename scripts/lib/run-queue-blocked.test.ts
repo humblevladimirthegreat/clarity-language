@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { readStory, type Story, writeStory } from "./backlog.ts";
 import { blockerOnMain, reportDecisions, settledStatusLine, withDecisions } from "./run-queue-blocked.ts";
-import type { Git } from "./run-queue-procs.ts";
+import { asGitResult, type GitResult } from "./run-queue-procs.ts";
 
 const DECISIONS = ["1. **Copy or cherry-pick?**", "   - (a) copy the files.", "   - (b) cherry-pick the commit.", "", "   **Recommendation:** (a)."].join("\n");
 
@@ -73,10 +73,10 @@ describe("blockerOnMain", () => {
   });
 
   /** Git in `cwd`, with no GIT_* variable of the calling process leaking into the temp repo. */
-  function git(cwd: string, ...args: string[]): Git {
+  function git(cwd: string, ...args: string[]): GitResult {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
     const r = spawnSync("git", args, { cwd, encoding: "utf8", env });
-    return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
+    return asGitResult({ ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}` });
   }
 
   function must(cwd: string, ...args: string[]): string {

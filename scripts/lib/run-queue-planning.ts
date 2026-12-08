@@ -78,6 +78,7 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
   tr.deps.log(`run-queue: ${story.id} planning starts; run worktree ${relative(tr.deps.root, cwd)}`);
   // A worktree kept from a blocked stop carries no commits, so it catches up with the user's answer on main.
   // One whose branch has commits of its own refuses the fast-forward and stays as it was.
+  // The result is ignored on purpose: a refused fast-forward is that case, and the plan starts from the branch as is.
   tr.deps.git(cwd, "merge", "--ff-only", "main");
   const reading = tr.deps.usage(cwd, `before ${story.id}.md planning`);
   if (!reading) return tr.stop(story, "the usage reading failed before planning");
@@ -219,15 +220,38 @@ async function refiningOnMain(tr: QueueRun, story: StoryRun, epic: string, cwd: 
   const edited = join(cwd, from);
   if (!existsSync(edited)) await tr.stop(story, `the planner reported a blocking decision but \`${from}\` is not in the run worktree; read the planner's log`);
   const root = tr.deps.root;
-  await tr.onMain(() => {
+  const refused = await tr.onMain(() => {
+    const was = readFileSync(join(root, from), "utf8");
+    const there = existsSync(join(root, to)) ? readFileSync(join(root, to), "utf8") : null;
     mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
     writeFileSync(join(root, to), readFileSync(edited, "utf8"));
     rmSync(join(root, from));
-    tr.gitMain("add", "--", from, to);
-    tr.gitMain("commit", "-m", `${story.id}: ${name} waits on a user decision, moved to refining`, "--", from, to);
+    const failed = commitOnMain(tr, `${story.id}: ${name} waits on a user decision, moved to refining`, [from, to]);
+    if (failed === null) return null;
+    // A refused move leaves main as it was: the epic back in ready/, refining/ as it was, neither path staged.
+    writeFileSync(join(root, from), was);
+    if (there === null) rmSync(join(root, to));
+    else writeFileSync(join(root, to), there);
+    return failed + unstage(tr, [from, to]);
   });
-  tr.deps.git(cwd, "checkout", "--", from);
+  if (refused !== null) await tr.stop(story, `the planner reported a blocking decision, but moving \`${from}\` to refining/ on main failed: ${refused}`);
+  const undone = tr.deps.git(cwd, "checkout", "--", from);
+  if (!undone.ok) await tr.stop(story, `\`${from}\` moved to refining/ on main, but undoing the planner's edit of \`${from}\` in the run worktree failed: ${undone.out.trim()}`);
   return to;
+}
+
+/** `git add` and `git commit` of `paths` alone in the main checkout; null when both pass, else git's message. */
+function commitOnMain(tr: QueueRun, message: string, paths: string[]): string | null {
+  const add = tr.gitMain("add", "--", ...paths);
+  if (!add.ok) return add.out.trim();
+  const commit = tr.gitMain("commit", "-m", message, "--", ...paths);
+  return commit.ok ? null : commit.out.trim();
+}
+
+/** Unstages `paths` in the main checkout after a refused commit: empty when it did, else a note to add to the stop. */
+function unstage(tr: QueueRun, paths: string[]): string {
+  const reset = tr.gitMain("reset", "-q", "--", ...paths);
+  return reset.ok ? "" : `; unstaging ${paths.join(", ")} failed too: ${reset.out.trim()}`;
 }
 
 /**
@@ -246,13 +270,21 @@ async function decisionOnMain(tr: QueueRun, story: StoryRun, cwd: string): Promi
     body = null;
   }
   if (body === null || body === story.spec.body) return tr.stop(story, `the planner reported a blocking decision but did not write it into \`${rel}\` in the run worktree; read the planner's log`);
-  await tr.onMain(() => {
+  const refused = await tr.onMain(() => {
+    const was = readFileSync(join(root, rel), "utf8");
     writeStory(root, { ...readStory(root, story.id), body });
-    story.spec.body = body;
-    tr.gitMain("add", "--", rel);
-    tr.gitMain("commit", "-m", `${story.id}: waits on a user decision, in its body`, "--", rel);
+    const failed = commitOnMain(tr, `${story.id}: waits on a user decision, in its body`, [rel]);
+    if (failed === null) {
+      story.spec.body = body;
+      return null;
+    }
+    // A refused commit leaves the story file on main as it was, so the stop's own commit does not carry the decision.
+    writeFileSync(join(root, rel), was);
+    return failed + unstage(tr, [rel]);
   });
-  tr.deps.git(cwd, "checkout", "--", rel);
+  if (refused !== null) await tr.stop(story, `the planner reported a blocking decision, but writing the decision into \`${rel}\` on main failed: ${refused}`);
+  const undone = tr.deps.git(cwd, "checkout", "--", rel);
+  if (!undone.ok) await tr.stop(story, `the decision is in \`${rel}\` on main, but undoing the planner's edit of \`${rel}\` in the run worktree failed: ${undone.out.trim()}`);
   return rel;
 }
 
@@ -274,20 +306,18 @@ async function checkReady(tr: QueueRun, story: StoryRun): Promise<void> {
  * plan check. The story is then `planned` as any other.
  */
 async function planRefill(tr: QueueRun, story: StoryRun): Promise<void> {
-  const written = await tr.onMain(() => {
+  const { written, refused } = await tr.onMain(() => {
     const w = writeRefillStory(tr.deps.root, story.spec);
-    if (w) {
-      tr.gitMain("add", "--", w.file);
-      tr.gitMain("commit", "-m", w.message, "--", w.file);
-    }
-    return w;
+    return { written: w, refused: w ? commitOnMain(tr, w.message, [w.file]) : null };
   });
+  if (refused !== null) await tr.stop(story, `committing the refill story on main failed: ${refused}`);
   if (written) tr.deps.log(`run-queue: refill story ${story.id} written for ${story.spec.epic}`);
   await tr.checkStop(story, "planning");
   await checkReady(tr, story);
   const made = await tr.onMain(() => tr.deps.makeWorktree(story.id));
   if (!made.ok) await tr.stop(story, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(story.id);
+  // The result is ignored on purpose: a kept worktree whose branch has its own commits refuses it and stays as it was.
   tr.deps.git(cwd, "merge", "--ff-only", "main");
   let plan: { file: string; message: string };
   try {
@@ -295,8 +325,9 @@ async function planRefill(tr: QueueRun, story: StoryRun): Promise<void> {
   } catch (e) {
     return tr.stop(story, `could not write the refill plan: ${(e as Error).message}`);
   }
-  tr.deps.git(cwd, "add", "--", plan.file);
-  tr.deps.git(cwd, "commit", "-m", plan.message, "--", plan.file);
+  const add = tr.deps.git(cwd, "add", "--", plan.file);
+  const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", plan.message, "--", plan.file) : add;
+  if (!commit.ok) return tr.stop(story, `committing the refill plan in the run worktree failed: ${commit.out.trim()}`);
   tr.deps.log(`run-queue: ${story.id} refill plan written from ${story.spec.epic}; no planner, no plan check`);
   await accept(tr, story, cwd, { outcome: "planned", carryover: null }, ", refill plan from the epic");
 }
@@ -369,6 +400,7 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
   // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
   if (resumed && tr.single === null && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
+      // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       tr.deps.git(cwd, "rebase", "--abort");
       await tr.stop(story, "main moved while the runner was stopped, and the plan does not rebase onto it cleanly");
     }

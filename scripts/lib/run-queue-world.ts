@@ -6,7 +6,7 @@ import type { Deps } from "../run-queue.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
-import type { AgentLaunch, Git, SubagentSpan, Reading, AgentRun, PhaseRun } from "./run-queue-procs.ts";
+import { asGitResult, type AgentLaunch, type Git, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
 
@@ -73,6 +73,8 @@ export type World = {
   retroExit: number;
   /** Answers a git call before the default success, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => Git | null) | null;
+  /** Answers an npm script before the default success, or null to fall through. */
+  npmHook: ((cwd: string, script: string, args: string[]) => boolean | null) | null;
   /** The settings file's text; null when there is none. */
   limits: string | null;
   /** Called after each phase with the count run so far, as the user editing the settings file mid-run. */
@@ -136,6 +138,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     pauses: [],
     retroExit: 0,
     gitHook: null,
+    npmHook: null,
     limits: limitsOf({ ceiling: 98 }, opts.settings),
     afterPhase: null,
     merges: [],
@@ -151,6 +154,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     deps: undefined as unknown as Deps,
   };
   let stop = false;
+  const mergedBranches = new Set<string>();
   const worktree = (id: string) => join(root, "wt", id);
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
   w.deps = {
@@ -198,16 +202,20 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     git: (cwd, ...args) => {
+      // A hook's failure may leave out its reason: it gets the one the real git's message would.
       const hooked = w.gitHook?.(cwd, args);
-      if (hooked) return hooked;
+      if (hooked) return asGitResult(hooked);
       if (cwd === root) w.mainGit.push(args);
       if (args[0] === "commit") w.commits.push(args[2]!);
       if (args[0] === "merge") w.commits.push(args.join(" "));
+      // Main holds a run branch once it is merged; every other ancestry check says yes.
+      if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
+      if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
       // Every path asked about is tracked, as a local story's files are.
       if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
       return { ok: true, out: "" };
     },
-    npm: async () => true,
+    npm: async (cwd, script, ...args) => w.npmHook?.(cwd, script, args) ?? true,
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
       return 0;

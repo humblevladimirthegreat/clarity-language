@@ -47,14 +47,20 @@ export function when(iso: string | number | null): string {
 
 // ---- The cloud card ----
 
-/** The record's stop, its watcher's or its branch's, or null when it has none. */
-export function cloudStop(record: CloudView): string | null {
-  return record.stop ?? record.seen?.stop ?? null;
+/**
+ * The record's stop that counts, or null when it has none: the one stop the card, the backlog and `cloudLines`
+ * (`--status`) read. A stop counts only when it is not older than `fired`, and that is the record's own `stop`: the
+ * watcher writes a branch's stop into it only after checking it against `fired`, a failed fire or landing writes it
+ * after the fire, and a fire (`--again`) drops it. The branch's stop as last read (`seen.stop`) holds no time, so after
+ * **Run again in cloud** it can be the old session's stop, which no longer counts; it is never read as a stop here.
+ */
+export function effectiveStop(record: Pick<CloudView, "fired" | "seen" | "stop">): string | null {
+  return record.stop ?? null;
 }
 
 /** True when the record waits for its launch's hold to lift: `held` set and no stop (the record's `isHeld`). */
 export function isHeldView(record: CloudView): boolean {
-  return record.held !== undefined && cloudStop(record) === null;
+  return record.held !== undefined && effectiveStop(record) === null;
 }
 
 /**
@@ -63,7 +69,7 @@ export function isHeldView(record: CloudView): boolean {
  * every fired run with no stop shows as live, before its first push and while it plans as well; a held one waits.
  */
 export function cloudStep(record: CloudView): [string, string | undefined] {
-  if (cloudStop(record) !== null) return ["stopped", "warn"];
+  if (effectiveStop(record) !== null) return ["stopped", "warn"];
   if (record.held) return ["held", "warn"];
   const status = record.seen?.status;
   switch (status) {
@@ -85,7 +91,7 @@ export type CloudValue = { text: string; tone?: "muted" | "warn" | "running"; li
  * session (none before it fires), when it was fired, and its watcher.
  */
 export function cloudRows(record: CloudView): [string, CloudValue][] {
-  const stop = cloudStop(record);
+  const stop = effectiveStop(record);
   const rows: [string, CloudValue][] = [
     ["status", record.seen ? { text: record.seen.status } : { text: "branch not read yet", tone: "muted" }],
     ["phase", record.seen ? { text: record.seen.phase ?? "none yet" } : { text: "none yet", tone: "muted" }],
@@ -107,7 +113,7 @@ export function cloudRows(record: CloudView): [string, CloudValue][] {
  */
 export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
   if (isHeldView(record)) return "cancel";
-  return cloudStop(record) !== null ? "again" : null;
+  return effectiveStop(record) !== null ? "again" : null;
 }
 
 // ---- The backlog row ----
@@ -116,15 +122,15 @@ export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
 export type LiveStory = { id: string; status: string | null; phase: string | null; rest: boolean; cloud: boolean };
 
 /**
- * Every story under way: the local runner's slots, then each story in the cloud with no stop, its watcher's or its
- * branch's, and no hold. A cloud story runs whether or not the local runner does, so it reads **running** in the
+ * Every story under way: the local runner's slots, then each story in the cloud with no stop that counts
+ * (`effectiveStop`) and no hold. A cloud story runs whether or not the local runner does, so it reads **running** in the
  * backlog either way; a held one has not fired, so it does not.
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
   const local = slots.map((s) => ({ id: s.id, status: s.status, phase: s.phase, rest: s.rest, cloud: false }));
   const cloud = (status?.cloud ?? [])
-    .filter((r) => cloudStop(r) === null && !r.held)
+    .filter((r) => effectiveStop(r) === null && !r.held)
     .map((r) => ({ id: r.id, status: r.seen?.status ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
   return [...local, ...cloud];
 }

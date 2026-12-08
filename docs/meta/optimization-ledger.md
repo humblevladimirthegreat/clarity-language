@@ -149,6 +149,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-page-fixes 2026-12-08: not exercised, no rows unit and no worker read engine code at its cap
   - lexicon-search-index-split 2026-12-07: not exercised, no rows unit: the 3 worker runs were two runs of a move unit (L1) and a tooling unit (M1)
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no rows unit
+  - runner-hardening 2026-12-07: not exercised, no rows unit among the 13 units
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -298,6 +299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-page-fixes 2026-12-08: helped, 0 Bash calls ran to a timeout in 2 conductors (88 calls); P2 call 37 guarded its file variable with `[ -n "$f" ]`; both processes exited within 1 s of the final report
   - lexicon-search-index-split 2026-12-07: not exercised, no conductor Bash call ran to its timeout (the longest, the `engine-diff` save, took 343 s of 600 s, 229 s of it behind the conductor's own baseline), the background baseline had ended before L1 launched, and the process exited 0.3 s after its last entry
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no Bash call ran to its timeout; the two conductors that finished exited 7 s and 9 s after their last call
+  - runner-hardening 2026-12-07: not exercised, no conductor Bash call ran to its timeout, and no background task was open at either conductor's end (exits 1 s and 0 s after the last call)
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -381,6 +383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-page-fixes 2026-12-08: not exercised, no continuation worker and no unit ran `engine-diff`
   - lexicon-search-index-split 2026-12-07: not exercised, no continuation: the first L1 worker committed nothing and its worktree was removed. The L1 rerun started in a fresh worktree, its `--save --reuse` reused the record at once, and `--diff` accepted it
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `engine-diff` and no continuation
+  - runner-hardening 2026-12-07: not exercised, no unit ran `engine-diff`; the one continuation (Q2) was docs and a test
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -404,6 +407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-page-fixes 2026-12-08: not exercised, no unit corrected a move target or an anchor its plan gave it
   - lexicon-search-index-split 2026-12-07: not exercised, trigger not met: no unit corrected a move target or an anchor. L1's lost run was a `move-decl` crash, and the planner's `deps --split` target was right
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no unit moved a declaration or corrected an anchor
+  - runner-hardening 2026-12-07: not exercised, no wrong move target or anchor in the phase reports or in the 6 workers read call by call
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -426,6 +430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-page-fixes 2026-12-08: not exercised, the planner applied no change in the worktree and gave no trial count
   - lexicon-search-index-split 2026-12-07: not exercised, trigger not met: the planner (36 calls) wrote only the plan and its state file, and no check went on a count of its. It also ran no `move-decl -- --dry-run`, which is finding 1 (about 95k)
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no planner agent (the runner planned in-session) and no applied trial
+  - runner-hardening 2026-12-07: not exercised, the planner edited only the plan (39 calls), and no conductor or worker call went on a planner's count
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -460,6 +465,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parse-cli-rejection-id 2026-12-07: not exercised, R1's one page edit was `docs/meta/grammar-tables.md`, not a judged grammar page, and its scoped verify passed with 0 pages
   - lexicon-search-index-split 2026-12-07: not exercised, no worker edited prose on a judged grammar page: L1's scoped verify passed with 0 pages
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no grammar page changed
+  - runner-hardening 2026-12-07: not exercised, no grammar page edited and no `grammar rows` failure
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -474,6 +480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner started no research unit (0 subagents)
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no planner and no research units
+  - runner-hardening 2026-12-07: helped, between starting its 7 research units (calls 14 to 20) and their answers the planner made 3 calls (21 to 23), none on a file a unit's prompt named: a `git log` and two slices of an earlier plan for its shape (about 4.4k result tokens), then it waited
 
 ### OPT-022 Workers run a test file under a time limit
 
@@ -488,6 +495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, no test run hung: every worker test-file call (M1's on `scripts/move-decl.test.ts` and the L1 rerun's 2) ran under `timeout 90`, each ended in under 5 s, and none was cut off
   - runner-no-auto-reload-parallel 2026-12-08: helped, all 11 `npm test -- FILE` calls of the 3 workers that ran tests (R1, M1, S2) ran under `timeout 90` or `timeout 120`, and none hung
+  - runner-hardening 2026-12-07: helped, 14 of 14 workers ran all 83 `npm test -- FILE` calls under `timeout` (90, 120 or 200 s); no exit 124, so no hung run and no passing file cut off
 
 ### OPT-023 brief --phase names an empty phase
 
@@ -502,6 +510,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner's one `brief --phase P1 --write` (call 34) and the conductor's two briefs printed a brief line with `[split]`, never *no units to brief*
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `brief --phase` printed *no units to brief*
+  - runner-hardening 2026-12-07: helped, at planner call 32 `brief --phase P1` printed *no units to brief* and named the phase line's wording; one Edit of that line (call 33) and the rerun (call 37) briefed all 7 units
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -515,6 +524,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no worker edited `data/`
+  - runner-hardening 2026-12-07: not exercised, no worker edited a file under `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -528,6 +538,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another worker that spent 3 or more calls finding a `no verdict` sentence in the verify log
 - **Runs:**
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `grammar rows` failure
+  - runner-hardening 2026-12-07: not exercised, no `grammar rows` failure
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -540,6 +551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a runner that misses a rule outside the slice it read and takes a wrong step, or spends more calls on outline and ranges than the whole page would have cost
 - **Status:** trial
 - **Runs:**
+  - runner-hardening 2026-12-07: not exercised, a queue run with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -551,4 +563,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** conductors killed (exit 143 or 130) by the end of the session that launched them, and the `--rest` conductor's setup cost after one
 - **Harm:** a detached conductor left running after the user meant to stop the run, or a `npm run conduct` call that never exits
 - **Status:** deferred: a later retro finds another conductor killed (exit 143 or 130) by the end of the session that launched it
+- **Runs:**
+  - runner-hardening 2026-12-07: not exercised, both conductors exited 0
+
+### OPT-028 Nudge at a worker's first Bash read of a file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-07, `033c1b456`, `tips-from_runner-hardening.md` #2
+- **Cause:** five of 14 workers each had an Edit refused with *has not been read yet* on a file they had read only through Bash, then read it with Read and made the same Edits again (about 62k weighted tokens); one relapse of the `worker.md` rule OPT-019 put in place
+- **Change:** `scripts/hooks/nudge-read-before-edit.mjs`, `.claude/settings.json`: a nudge-only `PreToolUse` hook for Bash that, on a subagent's first `sed -n`, `cat` or `head` of one file under `scripts/`, `src/` or `docs/`, adds one line of context: Edit and Write refuse a file read only through Bash, so read the ranges you will change with Read; it fires once per agent and never denies
+- **Expected:** about 60k weighted tokens per run whose workers read files through Bash before editing them
+- **Watch:** worker Edits refused with *has not been read yet*, and whether the nudge fired in those workers before the refusal
+- **Harm:** workers that Read whole files they only meant to inspect, or a nudge that fires more than once per agent
+- **Status:** deferred: a later retro finds Edits refused with *has not been read yet* in 3 or more workers of one run
 - **Runs:**

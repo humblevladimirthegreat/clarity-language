@@ -10,7 +10,7 @@ import { relative } from "node:path";
 
 import { readStoryState, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { isEditorNote, storyFile } from "./plan-paths.ts";
+import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
@@ -26,6 +26,8 @@ export type StepCost = {
   points: number | null;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
   shared?: true;
+  /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
+  exit?: number;
 };
 
 /**
@@ -243,15 +245,18 @@ export function reportInefficient(report: string): string {
  * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/runs.md#after-each-phase,
  * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name, and
  * the story's own state file, which the runner writes: in a cloud run the run tree is the checkout that holds it.
+ * `root` is the checkout `status` comes from, where the state file is found beside the story file; the current
+ * directory when not given.
  */
-export function blockingDirtyPaths(status: string, planId: string, planText: string): string[] {
+export function blockingDirtyPaths(status: string, planId: string, planText: string, root = "."): string[] {
+  const stateFile = relative(root, storyStateFile(root, planId));
   return status
     .split("\n")
     .filter((l) => l.trim())
     // The git dep trims its output, so the first line may have lost the leading space of its ` M` code.
     .map((l) => l.replace(/^\s*\S{1,2}\s+/, "").replace(/^.* -> /, "").trim())
     .filter((path) => {
-      if (path === `docs/backlog/stories/${planId}.state.json`) return false;
+      if (path === stateFile) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
       if (path.endsWith(`/${planId}.md`)) return true;
       return planText.includes(path);

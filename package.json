@@ -17,6 +17,7 @@
     "lint:forward-links": "tsx scripts/lint-forward-links.ts",
     "lint:anchors": "tsx scripts/lint-anchors.ts",
     "lint:source-size": "tsx scripts/lint-source-size.ts",
+    "lint:unused-results": "tsx scripts/lint-unused-results.ts",
     "lint:test-hooks": "tsx scripts/lint-test-hooks.ts",
     "lint:prose": "tsx scripts/lint-prose-style.ts",
     "lint:agent-summaries": "tsx scripts/lint-agent-summaries.ts",
@@ -113,7 +114,8 @@
     "d3-hierarchy": "3.1.3",
     "klatt-syn": "1.0.9",
     "lodash-es": "^4.18.1",
-    "minisearch": "^7.2.0"
+    "minisearch": "^7.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.3",

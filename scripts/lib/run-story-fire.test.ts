@@ -60,6 +60,36 @@ describe("run-story fire", () => {
     });
   }
 
+  it("refuses a success body with no usable session id and url, quoting it", async () => {
+    const bodies: [string, () => Response][] = [
+      ["an empty id", () => json(200, { claude_code_session_id: "", claude_code_session_url: "https://claude.ai/code/s1" })],
+      ["a number id", () => json(200, { claude_code_session_id: 1, claude_code_session_url: "https://claude.ai/code/s1" })],
+      ["no url", () => json(200, { claude_code_session_id: "s1" })],
+      ["not JSON", () => new Response("<html>ok</html>", { status: 200 })],
+      ["null", () => json(200, null)],
+    ];
+    for (const [name, reply] of bodies) {
+      const result = await fireRoutine("foo", routine, fakeFetch(reply).fetchFn);
+      assert.equal(result.ok, false, name);
+      if (result.ok) return;
+      assert.match(result.message, /^routine fire returned HTTP 200 without a session id and url: /, name);
+    }
+  });
+
+  it("reads what an error body has of its reason and message, passing over fields of the wrong kind", async () => {
+    const bodies: [string, unknown, string][] = [
+      ["a top-level reason when the error's is no string", { error: { reason: 5, type: "api_error", message: "down" }, reason: "overloaded" }, "routine fire refused: HTTP 503; reason overloaded; down"],
+      ["the error's type when no reason is a string", { error: { type: "api_error", message: 7 } }, "routine fire refused: HTTP 503; reason api_error"],
+      ["nothing from an error that is no object", { error: "boom", reason: "overloaded" }, "routine fire refused: HTTP 503; reason overloaded"],
+      ["nothing from a body that is no object", ["error"], "routine fire refused: HTTP 503"],
+    ];
+    for (const [name, body, message] of bodies) {
+      assert.deepEqual(await fireRoutine("foo", routine, fakeFetch(() => json(503, body)).fetchFn), { ok: false, message }, name);
+    }
+    const notJson = await fireRoutine("foo", routine, fakeFetch(() => new Response("bad gateway", { status: 502 })).fetchFn);
+    assert.deepEqual(notJson, { ok: false, message: "routine fire refused: HTTP 502" });
+  });
+
   it("reports a network error once, without the token", async () => {
     let n = 0;
     const fetchFn = (async () => {

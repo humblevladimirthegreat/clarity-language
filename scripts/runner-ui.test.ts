@@ -3,13 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { spawnSync } from "node:child_process";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
-import { parallelRefusal, parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
-import { readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
+import { parallelRefusal, parseSettings, settingsPath, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 import {
   backlogWhere,
@@ -23,6 +23,7 @@ import {
   launchNote,
   liveStories,
 } from "./runner-ui/cloud-view.ts";
+import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody } from "./runner-ui/settings-form.ts";
 import { reloadMark } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
@@ -198,6 +199,23 @@ describe("runner-ui server", () => {
     const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null, skipRetro: "yes" }));
     assert.equal(bad.status, 409);
     assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "skipRetro must be true or false" });
+  });
+
+  it("writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
+    const file = '{"ceiling": 80, "plans": 1, "stopAfter": {"when": "plan", "plans": 3}, "parallel": 2, "skipRetro": true}';
+    writeSettings(root, parseSettings(file) as RunnerSettings);
+    const read = () => {
+      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      assert.ok(typeof written !== "string");
+      return written;
+    };
+    const asked = read();
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }))).status, 200);
+    assert.deepEqual(read(), { ...asked, parallel: 3 }, "parallel alone keeps the run keys");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70 }))).status, 200);
+    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70 }, "ceiling alone keeps plans, the stop, parallel and skipRetro");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ plans: null }))).status, 200);
+    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, plans: null, stopAfter: null }, "null clears plans, and its stop with it");
   });
 
   it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
@@ -383,6 +401,19 @@ describe("runner-ui server", () => {
     assert.deepEqual(watchers, ["a"]);
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
   });
+
+  it("starts no watcher on a status poll for a record whose landing is under way", async () => {
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    writeCloudRecord(root, "a", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead });
+    const lock = landingLockPath(root, "a");
+    mkdirSync(dirname(lock), { recursive: true });
+    writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
+    await send("GET", "/api/status");
+    assert.deepEqual(watchers, []);
+    rmSync(lock);
+    await send("GET", "/api/status");
+    assert.deepEqual(watchers, ["a"], "once the landing ends, the poll starts one");
+  });
 });
 
 describe("runner-ui page", () => {
@@ -460,5 +491,29 @@ describe("runner-ui page", () => {
     assert.deepEqual(launchNote("run-story: fired lone: https://claude.ai/code/s."), { url: "https://claude.ai/code/s" });
     assert.deepEqual(launchNote("", held), { held: "held for sib (same epic as sib)" });
     assert.equal(launchNote("ok"), null);
+  });
+
+  /** An input holding `value`, checked or not. */
+  const typed = (value: string, checked = false): InputState => ({ value, checked });
+
+  it("sends only the settings field that changed", () => {
+    assert.deepEqual(settingsBody("ceiling", typed(" 80 ")), { ceiling: 80 });
+    assert.deepEqual(settingsBody("plans", typed("")), { plans: null }, "an emptied plans clears it");
+    assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
+    assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
+  });
+
+  it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
+    const settings = { ceiling: 80, plans: 1, parallel: 2, skipRetro: true };
+    const all = refreshedInputs(settings, new Set());
+    assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
+    assert.deepEqual(all.get("ceiling"), { value: "80", checked: false });
+    assert.deepEqual(all.get("plans"), { value: "1", checked: false }, "a plans a merge counted down shows");
+    assert.deepEqual(all.get("parallel"), { value: "2", checked: false });
+    assert.deepEqual(all.get("skipRetro"), { value: "", checked: true });
+    const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
+    assert.deepEqual([...editing.keys()], ["plans", "parallel", "skipRetro"], "the input being edited is left alone, the others refresh");
+    const none = refreshedInputs(null, new Set());
+    assert.deepEqual([none.get("ceiling"), none.get("plans"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
   });
 });

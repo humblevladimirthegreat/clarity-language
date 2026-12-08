@@ -11,9 +11,11 @@ import { type Git, git as realGit } from "./lib/run-queue-procs.ts";
 import type { StoryRun } from "./lib/run-queue-state.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
-import { cloudLogPath, type CloudRecord, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
+import { cloudLogPath, type CloudRecord, landingLive, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
 import { landByHand, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { parseSettings } from "./lib/run-queue-settings.ts";
 import { writeLock } from "./lib/runner-lock.ts";
+import { LANDING_SETTINGS } from "./run-story.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -361,6 +363,7 @@ type WatchWorld = {
  * null for no branch), `show` reads `branches` by the tip fetched last, a push of `main` fails when `pushFails`,
  * `merge` runs `mergeFn`, `main` is `ahead` commits past `origin/main`, the routine's fire answers with `fire` (else a
  * new session), each pause first runs `onPause` with its count, and the `ends`-th pause ends the loop by throwing `end`.
+ * `main`'s copy of the story file says `mainStatus` (none when unset), and the landing's pid is `pid` (777 by default).
  */
 function watchFakes(o: {
   tips: (string | null)[];
@@ -371,6 +374,8 @@ function watchFakes(o: {
   ahead?: number;
   fire?: () => FireResult;
   onPause?: (n: number) => void;
+  mainStatus?: Story["status"];
+  pid?: number;
 }): WatchWorld {
   const fires: string[] = [];
   const gitCalls: string[][] = [];
@@ -394,6 +399,10 @@ function watchFakes(o: {
       return { ok: true, out: "" };
     }
     if (cmd === "rev-parse") return fetched ? { ok: true, out: fetched } : { ok: false, out: "unknown revision" };
+    if (cmd === "show" && args[1]!.startsWith("main:")) {
+      if (o.mainStatus === undefined || args[1]!.endsWith(".state.json")) return { ok: false, out: "no such path" };
+      return { ok: true, out: storyText(lone("w", { status: o.mainStatus })) };
+    }
     if (cmd === "show") {
       const b = fetched ? o.branches[fetched] : undefined;
       if (!b) return { ok: false, out: "no such path" };
@@ -422,7 +431,7 @@ function watchFakes(o: {
     },
     now: () => new Date("2026-12-07T12:00:00Z"),
     log: (line) => void lines.push(line),
-    pid: 777,
+    pid: o.pid ?? 777,
     pollMs: 1,
     fire: async (payload) => {
       fires.push(payload);
@@ -611,6 +620,67 @@ describe("run-story watcher", () => {
     assert.equal(await landByHand(root, "w", dead.deps), 0);
     assert.equal(dead.merged.length, 1);
     assert.equal(readCloudRecord(root, "w"), null);
+  });
+
+  it("lands once when a hand --land and a watcher land at once: the second refuses on the landing lock", async () => {
+    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const stops = async (story: StoryRun) => {
+      story.stop = { reason: "the rebase onto main needs the user", at: "2026-12-07T12:00:00.000Z" };
+      throw new Error("stopped");
+    };
+    const watcher = watchFakes({ tips: ["aaa"], branches, mergeFn: stops, ends: 5, pid: 2 ** 22 + 3 });
+    let watched: number | null = null;
+    const hand = watchFakes({ tips: ["aaa"], branches, pid: process.pid, mergeFn: async () => void (watched = await watchStory(root, "w", watcher.deps)) });
+    assert.equal(await landByHand(root, "w", hand.deps), 0);
+    assert.equal(watched, 2);
+    assert.deepEqual([hand.merged.length, watcher.merged.length, watcher.worktrees], [1, 0, []]);
+    assert.ok(watcher.lines.some((l) => new RegExp(`w not landed: a landing of it is under way, pid ${process.pid} since 2026-12-07T12:00:00.000Z`).test(l)));
+    assert.equal(readCloudRecord(root, "w"), null);
+    assert.equal(landingLive(root, "w"), false, "the lock is released");
+  });
+
+  it("takes over a landing lock whose pid is dead, and releases the lock after a failed landing", async () => {
+    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    mkdirSync(join(landingLockPath(root, "w"), ".."), { recursive: true });
+    writeFileSync(landingLockPath(root, "w"), `${2 ** 22 + 1}\nsince 2026-12-07T08:00:00.000Z\n`);
+    const w = watchFakes({ tips: ["aaa"], branches, pushFails: true, pid: process.pid });
+    assert.equal(await landStory(root, "w", w.deps), 3);
+    assert.equal(w.merged.length, 1);
+    assert.ok(w.lines.some((l) => new RegExp(`took over the landing lock of pid ${2 ** 22 + 1}, which is not alive`).test(l)));
+    assert.equal(existsSync(landingLockPath(root, "w")), false);
+  });
+
+  it("goes on after the merge when a landing's push of main was refused or main already holds the merge", async () => {
+    const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
+    const first = watchFakes({ tips: ["aaa"], branches, pushFails: true });
+    assert.equal(await landStory(root, "w", first.deps), 3);
+    assert.equal(first.merged.length, 1);
+    assert.equal(readCloudRecord(root, "w")?.landing, "merged");
+    const pushes = (w: WatchWorld) => w.gitCalls.filter((a) => a[0] === "push").map((a) => a.join(" "));
+    const retry = watchFakes({ tips: ["aaa"], branches });
+    assert.equal(await landStory(root, "w", retry.deps), 0);
+    assert.deepEqual([retry.merged, retry.worktrees], [[], []]);
+    assert.deepEqual(pushes(retry), ["push origin main", "push origin --delete run/w"]);
+    assert.equal(readCloudRecord(root, "w"), null);
+    // A watcher that died between the merge and the push: no step recorded, but main says done.
+    writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
+    const died = watchFakes({ tips: ["aaa"], branches, mainStatus: "done" });
+    assert.equal(await landByHand(root, "w", died.deps), 0);
+    assert.deepEqual([died.merged, died.worktrees], [[], []]);
+    assert.deepEqual(pushes(died), ["push origin main", "push origin --delete run/w"]);
+    assert.equal(readCloudRecord(root, "w"), null);
+    // Pushed before: only the branch is deleted.
+    writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null, landing: "pushed" });
+    const pushed = watchFakes({ tips: ["aaa"], branches });
+    assert.equal(await landStory(root, "w", pushed.deps), 0);
+    assert.deepEqual(pushes(pushed), ["push origin --delete run/w"]);
+    assert.equal(readCloudRecord(root, "w"), null);
+  });
+
+  it("gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
+    const parsed = parseSettings(LANDING_SETTINGS);
+    assert.notEqual(typeof parsed, "string", String(parsed));
+    assert.equal(typeof parsed === "string" ? null : parsed.plans, 1);
   });
 
   it("rewrites the run branch so that no commit touches the story's files, in a real repo", () => {

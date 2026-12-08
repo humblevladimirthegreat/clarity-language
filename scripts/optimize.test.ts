@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import type { AgentLaunch, AgentRun, Git } from "./lib/run-queue-procs.ts";
+import { asGitResult, type AgentLaunch, type AgentRun, type Git } from "./lib/run-queue-procs.ts";
 import { TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
 
 const SESSION = "0123abcd-0000-4000-8000-000000000000";
@@ -50,7 +50,7 @@ class Fake {
         this.gitCalls.push(`${cwd === this.root ? "root" : "wt"}: ${args.join(" ")}`);
         for (const rule of this.rules) {
           const r = rule(cwd, args);
-          if (r) return r;
+          if (r) return asGitResult(r);
         }
         return { ok: true, out: args[0] === "symbolic-ref" ? "main" : "" };
       },

@@ -11,7 +11,7 @@ import { type Deps, QueueRun } from "../run-queue.ts";
 import { readStory } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
-import type { Git } from "./run-queue-procs.ts";
+import type { GitResult } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
@@ -21,7 +21,7 @@ import { unitCap } from "./unit-cap.ts";
  * Checks out `run/<id>` in the clone `root`: after `git fetch origin`, from `origin/run/<id>` when the branch is on
  * `origin`, else from `origin/main`. When `HEAD` is already `run/<id>`, returns ok and changes nothing.
  */
-export function checkoutRun(root: string, id: string, git: Deps["git"]): Git {
+export function checkoutRun(root: string, id: string, git: Deps["git"]): GitResult {
   const branch = `run/${id}`;
   const head = git(root, "symbolic-ref", "--quiet", "--short", "HEAD");
   if (head.ok && head.out === branch) return { ok: true, out: `on ${branch}` };

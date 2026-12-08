@@ -225,6 +225,16 @@ The backlog reads both story folders: a done story still counts for `after`, for
 
 A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run. A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, moves the story file and its state file to `docs/backlog/done/` in the same commit, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
 
+## Finished epics
+<a id="finished-epics"></a>
+
+An epic is **finished** when it is in `docs/backlog/epics/ready/`, is not a [standing epic](#standing-epics), and at least one story names it and every story that names it is done. `finishedEpic` (`scripts/lib/backlog.ts`) gives a finished epic one of two verdicts:
+
+- **review**: its **Status:** paragraph, from that line to the next blank line, holds *Decided by agent* entries. The file stays until the user has reviewed them.
+- **delete**: otherwise. The file is deleted, and the epic then counts as landed for each **Depends on:** line that names it.
+
+When the runner merges an epic's last story and the verdict is **delete**, it deletes the epic's file in the story's done commit. On **review** it logs one line and keeps the file. An epic finished outside the runner, or kept for review, shows up under *finished epics* at the next [refinement](#refinement).
+
 ## Refinement
 <a id="refinement"></a>
 
@@ -233,6 +243,7 @@ A story is **done** when its plan's run has merged into `main` with `--no-ff` af
 - stories whose epic changed after the story's last edit (by git dates), or whose epic is in `refining/` or `rejected/`;
 - epics and lone stories with no priority, which wait until they get one;
 - ready epics with no story, and ideas older than 30 days with no epic;
+- **finished epics**: each [finished epic](#finished-epics) with its verdict, `delete` or `review`, for the user to delete it or to review its *Decided by agent* entries;
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
 - each epic's stories, and the lone stories, with `size` beside what the done ones spent;
 - **awaiting review**: each standing epic's stories not `done` with `priority: null`, with their kind and `audit` label, for the user to give a priority or [turn down](#turning-down);

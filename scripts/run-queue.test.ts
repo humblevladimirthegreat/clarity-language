@@ -200,7 +200,7 @@ describe("run-queue loop", () => {
       { step: "planning", points: 2 },
       { step: "phase P1", points: 3 },
       { step: "phase P2", points: 5 },
-      { step: "retro", points: 1 },
+      { step: "retro", points: 1, exit: 0 },
       { step: "optimize", points: 0 },
     ]);
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
@@ -223,7 +223,7 @@ describe("run-queue loop", () => {
       { step: "planning", points: 2 },
       { step: "phase P1", points: 3 },
       { step: "phase P2", points: 5 },
-      { step: "retro", points: 1 },
+      { step: "retro", points: 1, exit: 0 },
       { step: "optimize", points: 0 },
       { step: "rebase", points: 2 },
     ]);
@@ -826,7 +826,7 @@ describe("run-queue loop", () => {
       commits.map((a) => a[2]),
       ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: merging", "alpha: merged"],
     );
-    const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own];
+    const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own, `${EPICS_READY_DIR}/alpha-epic.md`];
     for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);
     for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => done.includes(p)), a.join(" "));
     assert.ok(existsSync(storyStateFile(w.root, "alpha")));
@@ -1092,7 +1092,7 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   w.gitHook = (cwd, args) => {
     if (cwd === w.root) return null;
     if (args[0] === "merge-base" && args[1] === "main") return { ok: true, out: "base\n" };
-    if (args[0] === "diff" && args.includes("--diff-filter=A")) return { ok: true, out: [...added.map((s) => `${STORIES_DIR}/${s.id}.md`), `${STORIES_DIR}/${added[0]?.id ?? "x"}.state.json`, ""].join("\n") };
+    if (args[0] === "diff" && args.includes("--diff-filter=A")) return { ok: true, out: [...added.map((s) => `${STORIES_DIR}/${s.id}.md`), `${STORIES_DIR}/${added[0]?.id ?? "x"}.state.json`, ""].join("\0") };
     return null;
   };
   w.deps.agent = async (launch) => {

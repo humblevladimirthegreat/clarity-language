@@ -55,12 +55,18 @@ import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
 
 /**
+ * The settings of the landing's own runner: one plan, as a cloud run's (`cloudLimits`), so the file is usable (a run
+ * needs a limit); every other key its default.
+ */
+export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, plans: 1 });
+
+/**
  * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a
  * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
- * that neither stop nor reload: the runner's settings file is the runner's.
+ * (`LANDING_SETTINGS`) that neither stop nor reload: the runner's settings file is the runner's.
  */
 function watchDeps(root: string): WatchDeps {
-  const settings = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS });
+  const settings = LANDING_SETTINGS;
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopRequested: () => false, unitCap: unitCap() });
   return {
     git,

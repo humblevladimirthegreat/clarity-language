@@ -2,10 +2,11 @@
 // the runner's slots now (`fillSlots`, the stories under way and what each free slot would start, with the slot
 // checks against the stories in the other slots) and the queue after them (`queueAhead`, each story taken counted as
 // merged before the next is chosen). Pure functions over a loaded backlog; `next --slots` and `next --count` print
-// them. The runner's own pick (`QueueRun.pick` in `scripts/run-queue.ts`) does not call this file, so a change to it
-// reloads no runner.
+// them. The stories under way (`underWayNow`) are counted here for them and for a cloud launch's slot check. The
+// runner's own pick (`QueueRun.pick` in `scripts/run-queue.ts`) does not call this file yet, so a change to it reloads
+// no runner.
 import { type Backlog, next, type NextResult, type Story, type StoryState } from "./backlog.ts";
-import { parallelBlock, slotBlock } from "./run-queue-slots.ts";
+import { exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./run-queue-slots.ts";
 
 /**
  * One story the runner holds or would take: `underWay` for one a slot already holds, else `next`'s pick, a story or
@@ -21,22 +22,46 @@ export type EmptySlot = { kind: "none"; result: NextResult | null; reason: strin
 
 export type SlotPick = QueuePick | EmptySlot;
 
+/** The reason a story may not be taken now, as `next`'s `exclude` gives it, or null. */
+type HoldReason = (s: Story) => string | null;
+
+/** The stories under way, as the runner's pick counts them (`queues.md#footprints`); `underWayNow` builds it. */
+export type UnderWay = {
+  /**
+   * In a slot or carried into one, in the order the runner takes them up: the runner's lock's, then each other open
+   * story past `todo` or stopped, not parked, not in the cloud, and not waiting.
+   */
+  inSlot: Story[];
+  /** The held stories that wait off a slot (`waitingStories`), at `todo` or past it, each with the story it waits for. */
+  waiting: { story: Story; by: string }[];
+  /** Each open story with a cloud record, held ones included: never taken up here, it counts for the slot checks. */
+  cloud: Story[];
+};
+
 /**
- * The stories under way, in the order the runner takes them up: those in the runner's lock (`lockStories`, while it
- * runs), then each other story the runner's pick would carry on with, past `todo` or stopped, and not parked.
- * `stateOf` reads a story's state file.
+ * The stories under way, in one place for the launch's slot check, `next --slots` and `next --count`: those in the
+ * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the held ones
+ * that wait off a slot (`waiting`), and the open ones with an id in `cloudIds` (`cloud`; a done story's record left
+ * behind counts for nothing). `stateOf` reads a story's state file. Every story the runner counts for its slot checks
+ * is in one of the three; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
  */
-export function underWay(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState): Story[] {
+export function underWayNow(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState, cloudIds: ReadonlySet<string>): UnderWay {
   const open = backlog.stories.filter((s) => s.status !== "done");
   const byId = new Map(open.map((s) => [s.id, s]));
-  const out: Story[] = lockStories.map((id) => byId.get(id)).filter((s): s is Story => s !== undefined);
+  const lock = lockStories.map((id) => byId.get(id)).filter((s): s is Story => s !== undefined);
+  const holds = waitingStories(backlog, new Set(lock.map((s) => s.id)), stateOf);
+  const inSlot: Story[] = [...lock];
   for (const s of open) {
-    if (out.includes(s)) continue;
+    if (inSlot.includes(s) || holds.has(s.id) || cloudIds.has(s.id)) continue;
     const stop = stateOf(s).stop;
-    if ((s.status !== "todo" || stop) && !stop?.parked) out.push(s);
+    if ((s.status !== "todo" || stop) && !stop?.parked) inSlot.push(s);
   }
-  return out;
+  const waiting = open.flatMap((story) => (holds.has(story.id) && !cloudIds.has(story.id) ? [{ story, by: holds.get(story.id)! }] : []));
+  return { inSlot, waiting, cloud: open.filter((s) => cloudIds.has(s.id)) };
 }
+
+/** Every story in `u`, in a slot, waiting off one, or in the cloud. */
+export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.waiting.map((w) => w.story), ...u.cloud];
 
 /**
  * What each of the runner's `parallel` slots holds or would start now, as the runner fills them: the stories `busy`
@@ -44,8 +69,18 @@ export function underWay(backlog: Backlog, lockStories: readonly string[], state
  * checks against every story in a slot (`slotBlock`), no refill while one is busy, no story beside a refill, and no
  * global story while `parallel` is above 1 (`parallelBlock`).
  * Each held story that waits off a slot (`heldOff`) takes no slot, but counts for the slot checks as one in a slot does.
+ * A story `exclude` gives a reason for (one under way in the cloud) is passed over, as plain `next` passes it over.
+ * Each story in the cloud (`cloud.stories`) counts for the slot checks too, but holds back no refill, and a held cloud
+ * record never holds back a story named in its own `by` (`cloud.heldBy`, as `exceptCloudHolders` reads it).
  */
-export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Story[], heldOff: readonly Story[] = []): SlotPick[] {
+export function fillSlots(
+  backlog: Backlog,
+  parallel: number,
+  busy: readonly Story[],
+  heldOff: readonly Story[] = [],
+  exclude: HoldReason = () => null,
+  cloud: { stories: readonly Story[]; heldBy: ReadonlyMap<string, readonly string[]> } = { stories: [], heldBy: new Map() },
+): SlotPick[] {
   const slots: SlotPick[] = busy.map((story) => ({ kind: "under-way", story }));
   const held: Story[] = [...busy, ...heldOff];
   while (slots.length < parallel) {
@@ -55,7 +90,7 @@ export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Sto
     }
     const inSlot = new Set(held.map((s) => s.id));
     const result = next(backlog, {
-      exclude: (s) => parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, held)),
+      exclude: (s) => exclude(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, exceptCloudHolders([...held, ...cloud.stories], cloud.heldBy, s))),
       refill: held.length ? "a story is under way" : null,
     });
     if (result.story) {
@@ -71,14 +106,15 @@ export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Sto
  * The next `count` stories after `taken`, in the order the runner would take them one at a time: `taken` and each
  * story picked count as merged (status `done`) before the next pick, so a story `after` one of them comes up once it
  * is. A refill ends the list, since its stories are not written yet; so does a pick with none ready. An epic is not
- * counted as landed when its stories are all taken, so a story whose epic waits on it stays blocked.
+ * counted as landed when its stories are all taken, so a story whose epic waits on it stays blocked. A story `exclude`
+ * gives a reason for (one under way in the cloud) is passed over.
  */
-export function queueAhead(backlog: Backlog, count: number, taken: readonly Story[] = []): QueuePick[] {
+export function queueAhead(backlog: Backlog, count: number, taken: readonly Story[] = [], exclude: HoldReason = () => null): QueuePick[] {
   const done = new Set(taken.map((s) => s.id));
   const out: QueuePick[] = [];
   while (out.length < count) {
     const view: Backlog = { ...backlog, stories: backlog.stories.map((s) => (done.has(s.id) ? { ...s, status: "done" } : s)) };
-    const result = next(view);
+    const result = next(view, { exclude });
     if (result.refill) {
       out.push({ kind: "refill", refill: result.refill, result });
       break;

@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { nextPhase, planPhases, storySpentLine } from "./run-queue-state.ts";
+import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { blockingDirtyPaths, nextPhase, planPhases, storySpentLine } from "./run-queue-state.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
@@ -73,5 +77,13 @@ describe("run-queue-state", () => {
     ];
     assert.equal(storySpentLine({ id: "a", spent }), "a used 5.8 points (1 step(s) unmeasured, so at least that): planning 2.0, phase P1 3.3, phase P2 ?, retro 0.5, 3.8 of it shared");
     assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2 }] }), "b used 2.0 points: planning 2.0");
+  });
+
+  it("keeps going past a done story's own state file, which sits beside its story file in done/", () => {
+    const root = mkdtempSync(join(tmpdir(), "dirty-paths-"));
+    mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, DONE_STORIES_DIR, "p.md"), "---\nstatus: done\n---\n");
+    const status = ` M ${DONE_STORIES_DIR}/p.state.json\n M ${STORIES_DIR}/p.state.json\n M ${DONE_STORIES_DIR}/q.state.json`;
+    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), [`${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/q.state.json`]);
   });
 });

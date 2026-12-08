@@ -12,7 +12,7 @@
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
-// alive, held records included. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// alive, held records included, and none for one whose landing is under way. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -32,6 +32,7 @@ import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
+import { landingLive } from "./lib/run-story-record.ts";
 
 const DEFAULT_PORT = 4780;
 const HOST = "127.0.0.1";
@@ -93,9 +94,12 @@ function refused(status: number, message: string): Answer {
   return { status, body: { ok: false, message } };
 }
 
-/** A body key read as a run key: absent is null; any other value goes to the settings parser, which names a bad one. */
-function runKey(body: Record<string, unknown>, key: string): number | null {
-  return (body[key] ?? null) as number | null;
+/**
+ * A body key read as a run key: absent is `undefined`, which keeps the file's value; `null` clears it; any other value
+ * goes to the settings parser, which names a bad one.
+ */
+function runKey(body: Record<string, unknown>, key: string): number | null | undefined {
+  return key in body ? (body[key] as number | null) : undefined;
 }
 
 /** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
@@ -130,9 +134,9 @@ function control(root: string, action: string, body: Record<string, unknown>, la
 }
 
 /**
- * Writes the keys the body gives through the settings parser: the run keys (`ceiling`, `plans`, absent as null, and
- * `skipRetro` when the body has it), and the standing key `parallel` when the body has it. A body with only `parallel`
- * leaves the run keys as they are. The run keys go first, since the parser refuses a new file with no limit; a refused
+ * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `plans` and `skipRetro`, and
+ * the standing key `parallel`. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first, since the parser refuses a new file with no limit; a refused
  * `parallel` leaves the file as they left it.
  */
 function settings(root: string, body: Record<string, unknown>): Answer {
@@ -203,10 +207,12 @@ async function cancelCloud(root: string, body: Record<string, unknown>, cloudCan
 /**
  * The runner's status, after starting a watcher for each cloud record with no stop whose watcher is not alive. Held
  * records (the cloud record's `held`) are among them: their watcher is what fires them once the slot checks clear.
+ * A record whose landing lock is live (a hand `--land`, or a watcher between its exit and the record's removal) is
+ * passed over, since a watcher started now would land the story a second time.
  */
 function status(root: string, start: StartWatcher): ReturnType<typeof runnerStatus> {
   const first = runnerStatus(root);
-  const dead = first.cloud.filter((v) => !v.watching && !v.stop);
+  const dead = first.cloud.filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) start(root, v.id);
   return dead.length ? runnerStatus(root) : first;
 }

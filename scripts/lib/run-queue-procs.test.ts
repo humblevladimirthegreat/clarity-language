@@ -1,0 +1,189 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, it } from "node:test";
+
+import { asGitResult, changedFiles, classifyGit, git, remoteTip, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+
+/** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
+function must(cwd: string, ...args: string[]): string {
+  const r = git(cwd, ...args);
+  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+  return r.out;
+}
+
+describe("run-queue procs: git", () => {
+  let dir = "";
+  let repo = "";
+  const saved: Record<string, string | undefined> = {};
+
+  before(() => {
+    // No GIT_* variable of the calling process (a hook's GIT_DIR, say) may leak into the temp repos.
+    for (const key of Object.keys(process.env).filter((k) => k.startsWith("GIT_"))) {
+      saved[key] = process.env[key];
+      delete process.env[key];
+    }
+    dir = mkdtempSync(join(tmpdir(), "run-queue-procs-"));
+    repo = join(dir, "repo");
+    mkdirSync(repo);
+    must(repo, "init", "-q", "-b", "main");
+    must(repo, "config", "user.name", "t");
+    must(repo, "config", "user.email", "t@example.com");
+    must(repo, "config", "commit.gpgsign", "false");
+    writeFileSync(join(repo, "f.txt"), "one\n");
+    writeFileSync(join(repo, "keep.txt"), "keep\n");
+    must(repo, "add", "-A");
+    must(repo, "commit", "-q", "-m", "base");
+  });
+
+  after(() => {
+    rmSync(dir, { recursive: true, force: true });
+    Object.assign(process.env, saved);
+  });
+
+  it("keeps stdout apart from stderr: a success's out is stdout, a failure's git's message", () => {
+    const branched = git(repo, "checkout", "-q", "-b", "side");
+    assert.deepEqual(branched, { ok: true, out: "" });
+    must(repo, "checkout", "-q", "main");
+    assert.equal(must(repo, "rev-parse", "--abbrev-ref", "HEAD"), "main");
+    const missing = git(repo, "rev-parse", "--verify", "nope");
+    assert.equal(missing.ok, false);
+    assert.equal(missing.out, "fatal: Needed a single revision");
+    // `git commit` with nothing to commit says so on stdout alone.
+    const nothing = git(repo, "commit", "-m", "empty");
+    assert.ok(!nothing.ok && /nothing to commit/.test(nothing.out), nothing.out);
+  });
+
+  it("classifies a conflict, from a merge's stdout and a rebase's stderr", () => {
+    must(repo, "checkout", "-q", "-b", "left", "main");
+    writeFileSync(join(repo, "f.txt"), "left\n");
+    must(repo, "commit", "-q", "-am", "left");
+    must(repo, "checkout", "-q", "-b", "right", "main");
+    writeFileSync(join(repo, "f.txt"), "right\n");
+    must(repo, "commit", "-q", "-am", "right");
+    const merge = git(repo, "merge", "left");
+    assert.ok(!merge.ok && merge.reason === "conflict", JSON.stringify(merge));
+    assert.match(merge.out, /CONFLICT/);
+    must(repo, "merge", "--abort");
+    const rebase = git(repo, "rebase", "left");
+    assert.ok(!rebase.ok && rebase.reason === "conflict", JSON.stringify(rebase));
+    must(repo, "rebase", "--abort");
+    must(repo, "checkout", "-q", "main");
+  });
+
+  it("classifies a dirty tree, a busy index and a missing ref", () => {
+    writeFileSync(join(repo, "f.txt"), "edited\n");
+    const checkout = git(repo, "checkout", "-q", "left");
+    assert.ok(!checkout.ok && checkout.reason === "dirty", JSON.stringify(checkout));
+    must(repo, "checkout", "--", "f.txt");
+
+    writeFileSync(join(repo, ".git", "index.lock"), "");
+    writeFileSync(join(repo, "new.txt"), "new\n");
+    const add = git(repo, "add", "new.txt");
+    rmSync(join(repo, ".git", "index.lock"));
+    rmSync(join(repo, "new.txt"));
+    assert.ok(!add.ok && add.reason === "busy", JSON.stringify(add));
+
+    for (const args of [
+      ["rev-parse", "--verify", "nope"],
+      ["show", "nope:f.txt"],
+      ["rev-parse", "nope"],
+      ["worktree", "add", "-b", "x", join(dir, "wt"), "nope"],
+      ["rebase", "nope"],
+      ["branch", "-d", "nope"],
+    ]) {
+      const r = git(repo, ...args);
+      assert.ok(!r.ok && r.reason === "no-such-ref", `${args.join(" ")}: ${JSON.stringify(r)}`);
+    }
+  });
+
+  it("classifies git that did not start as spawn, and anything else as other", () => {
+    const r = git(join(dir, "no-such-folder"), "status");
+    assert.ok(!r.ok && r.reason === "spawn", JSON.stringify(r));
+    assert.ok(r.out.length > 0, "a spawn failure still says why");
+    assert.equal(classifyGit(null, ""), "spawn");
+    assert.equal(classifyGit(128, "fatal: cannot lock ref 'HEAD'"), "other");
+    assert.equal(classifyGit(1, "error: Your local changes to the following files would be overwritten by merge:"), "busy");
+    assert.equal(classifyGit(1, "error: Your local changes to the following files would be overwritten by checkout:"), "dirty");
+    assert.equal(classifyGit(1, "", "CONFLICT (content): Merge conflict in f.txt"), "conflict");
+  });
+
+  it("gives a fake's failure the reason its message would have, and keeps one it gives", () => {
+    assert.deepEqual(asGitResult({ ok: false, out: "fatal: Unable to create '/r/.git/index.lock': File exists." }), { ok: false, out: "fatal: Unable to create '/r/.git/index.lock': File exists.", reason: "busy" });
+    assert.deepEqual(asGitResult({ ok: false, out: "x", reason: "conflict" }), { ok: false, out: "x", reason: "conflict" });
+    assert.deepEqual(asGitResult({ ok: true, out: "x" }), { ok: true, out: "x" });
+  });
+
+  it("reads status entries: a leading-space code, a path with a space, an untracked file, a rename", () => {
+    writeFileSync(join(repo, "keep.txt"), "changed\n");
+    writeFileSync(join(repo, "with space.txt"), "s\n");
+    must(repo, "mv", "f.txt", "g.txt");
+    const entries = statusEntries(repo);
+    must(repo, "mv", "g.txt", "f.txt");
+    must(repo, "checkout", "--", "keep.txt");
+    rmSync(join(repo, "with space.txt"));
+    assert.deepEqual(
+      [...entries].sort((a, b) => a.path.localeCompare(b.path)),
+      [
+        { code: "R ", path: "g.txt" },
+        { code: " M", path: "keep.txt" },
+        { code: "??", path: "with space.txt" },
+      ],
+    );
+    assert.deepEqual(statusEntries(repo), []);
+  });
+
+  it("reads changed files, a path with a space among them, and further diff arguments", () => {
+    must(repo, "checkout", "-q", "-b", "spaces", "main");
+    writeFileSync(join(repo, "a b.txt"), "x\n");
+    writeFileSync(join(repo, "keep.txt"), "changed\n");
+    must(repo, "add", "-A");
+    must(repo, "commit", "-q", "-m", "spaces");
+    assert.deepEqual(changedFiles(repo, "main..spaces"), ["a b.txt", "keep.txt"]);
+    assert.deepEqual(changedFiles(repo, ["--diff-filter=A", "main", "spaces"]), ["a b.txt"]);
+    assert.deepEqual(changedFiles(repo, "spaces..spaces"), []);
+    must(repo, "checkout", "-q", "main");
+  });
+
+  it("reads a remote tip from stdout, null for a ref origin lacks", () => {
+    const clone = join(dir, "clone");
+    must(dir, "clone", "-q", repo, clone);
+    assert.equal(remoteTip(clone, "refs/heads/main"), must(repo, "rev-parse", "main"));
+    assert.equal(remoteTip(clone, "refs/heads/run/none"), null);
+  });
+
+  it("fails loudly, with git's message, when a reader's git fails", () => {
+    const plain = join(dir, "plain");
+    mkdirSync(plain);
+    assert.throws(() => statusEntries(plain), /not a git repository/);
+    assert.throws(() => changedFiles(repo, "main..nope"), /no-such-ref/);
+    assert.throws(() => remoteTip(repo, "refs/heads/main"), /origin/);
+  });
+});
+
+describe("run-queue procs: subagent spans", () => {
+  it("skips a .meta.json of another shape, as a missing one", () => {
+    const config = mkdtempSync(join(tmpdir(), "run-queue-procs-config-"));
+    const saved = process.env.CLAUDE_CONFIG_DIR;
+    process.env.CLAUDE_CONFIG_DIR = config;
+    try {
+      const cwd = "/w/x";
+      const sub = join(config, "projects", "-w-x", "s1", "subagents");
+      mkdirSync(sub, { recursive: true });
+      const line = (t: string) => `{"timestamp":"${t}"}\n`;
+      writeFileSync(join(sub, "a.meta.json"), JSON.stringify({ agentType: "worker", description: "one" }));
+      writeFileSync(join(sub, "a.jsonl"), line("2026-12-05T01:00:00Z") + line("2026-12-05T02:00:00Z"));
+      writeFileSync(join(sub, "b.meta.json"), JSON.stringify({ agentType: 7 }));
+      writeFileSync(join(sub, "b.jsonl"), line("2026-12-05T01:00:00Z"));
+      writeFileSync(join(sub, "c.meta.json"), "not json");
+      writeFileSync(join(sub, "c.jsonl"), line("2026-12-05T01:00:00Z"));
+      const spans = subagentSpans(cwd, "s1", new Date("2026-12-05T00:00:00Z"));
+      assert.deepEqual(spans, [{ type: "worker", description: "one", start: new Date("2026-12-05T01:00:00Z"), end: new Date("2026-12-05T02:00:00Z") }]);
+    } finally {
+      if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+      else process.env.CLAUDE_CONFIG_DIR = saved;
+      rmSync(config, { recursive: true, force: true });
+    }
+  });
+});

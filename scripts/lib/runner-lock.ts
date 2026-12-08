@@ -2,6 +2,7 @@
 // launches, stops or reloads the runner, each returning the runner's message instead of printing it.
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP_WHENS, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
@@ -13,16 +14,10 @@ import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP
  * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note (story
  * `runner-no-auto-reload-parallel.md`): the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted. `started` is null and `merged` and `stories` empty in a lock that has no such
- * line; `steps` and `stale` are left out when there is no `step` or `stale` line.
+ * line; `steps` and `stale` are left out when there is no `step` or `stale` line. The file stays text; the object
+ * built from its lines goes through `runnerLockSchema`.
  */
-export type RunnerLock = {
-  pid: number;
-  started: string | null;
-  merged: string[];
-  stories: string[];
-  steps?: Record<string, EndStep>;
-  stale?: { by: string; files: string[] };
-};
+export type RunnerLock = z.infer<typeof runnerLockSchema>;
 
 /**
  * The steps a story goes through once its phases are done, each its own status in the runner UI: a refill's audit, the
@@ -31,6 +26,19 @@ export type RunnerLock = {
  */
 export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;
 export type EndStep = (typeof END_STEPS)[number];
+
+/** The schema of the object built from the runner lock's lines (`RunnerLock`); its pid is 0 when it names none. */
+const runnerLockSchema = z.object({
+  pid: z.number().int().nonnegative(),
+  started: z.string().nullable(),
+  merged: z.array(z.string()),
+  stories: z.array(z.string()),
+  steps: z.record(z.string(), z.enum(END_STEPS)).optional(),
+  stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
+});
+
+/** The schema of the object built from the merge lock's first line: the holder's pid, 0 when it names none yet. */
+const mergeLockSchema = z.object({ pid: z.number().int().nonnegative() });
 
 /** The runner's lock: its pid, then its `started`, `merged` and `story` lines (`RunnerLock`). */
 export function lockPath(root = REPO_ROOT): string {
@@ -48,6 +56,12 @@ export function runnerLogPath(root = REPO_ROOT): string {
 /** The log of a merge's optimize for story `id`: tmp/logs/queue/optimize-<id>.log. */
 export function optimizeLogPath(id: string, root = REPO_ROOT): string {
   return join(root, tmpRel("logs", "queue", `optimize-${id}.log`));
+}
+
+/** Why `file` failed its schema: the file, then each of zod's issues with its path (`(top)` for the whole value). */
+export function unusable(file: string, error: z.ZodError): string {
+  const issues = error.issues.map((i) => `${i.path.map(String).join(".") || "(top)"}: ${i.message}`);
+  return `${file} is not usable: ${issues.join("; ")}`;
 }
 
 /** Whether process `pid` is alive. */
@@ -90,13 +104,19 @@ function mergeLockWait(ms: number): Promise<void> {
   });
 }
 
-/** The pid the merge lock `file` names: null when there is no file, 0 when it names none. */
+/**
+ * The pid the merge lock `file` names: null when there is no file, 0 when it names none. A first line that is no pid
+ * (`mergeLockSchema`) counts as naming none, so the lock is taken over once it is older than a lock being written.
+ */
 function mergeLockHolder(file: string): number | null {
+  let pidLine: string;
   try {
-    return Number(readFileSync(file, "utf8").split("\n")[0]!.trim()) || 0;
+    pidLine = readFileSync(file, "utf8").split("\n")[0]!.trim();
   } catch {
     return null;
   }
+  const parsed = mergeLockSchema.safeParse({ pid: pidLine === "" ? 0 : Number(pidLine) });
+  return parsed.success ? parsed.data.pid : 0;
 }
 
 /**
@@ -149,23 +169,36 @@ export const USAGE =
   ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /**
- * The lock under `root`, read; null when there is none. A `merged` line holding one number counts the plans merged
- * instead of naming them, and gives no ids.
+ * The lock under `root`, read through its schema: the lock, null when there is none, or why it is not usable (its file
+ * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
+ * instead of naming them, and gives no ids; a `step` line naming no known step is passed over.
  */
-export function readLock(root: string): RunnerLock | null {
+export function readLockChecked(root: string): { ok: true; lock: RunnerLock | null } | { ok: false; why: string } {
   const file = lockPath(root);
-  if (!existsSync(file)) return null;
+  if (!existsSync(file)) return { ok: true, lock: null };
   const [pidLine = "", ...rest] = readFileSync(file, "utf8").split("\n");
-  const lock: RunnerLock = { pid: Number(pidLine.trim()) || 0, started: null, merged: [], stories: [] };
+  const lock: Omit<RunnerLock, "steps"> & { steps?: Record<string, string> } = {
+    pid: pidLine.trim() === "" ? 0 : Number(pidLine.trim()),
+    started: null,
+    merged: [],
+    stories: [],
+  };
   for (const line of rest) {
     const [key = "", ...values] = line.trim().split(/\s+/);
     if (key === "started" && values[0]) lock.started = values[0];
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
-    else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1] as EndStep;
+    else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1]!;
     else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
   }
-  return lock;
+  const parsed = runnerLockSchema.safeParse(lock);
+  return parsed.success ? { ok: true, lock: parsed.data } : { ok: false, why: unusable(file, parsed.error) };
+}
+
+/** The lock under `root`; null when there is none or it is not usable (`readLockChecked` says why). */
+export function readLock(root: string): RunnerLock | null {
+  const read = readLockChecked(root);
+  return read.ok ? read.lock : null;
 }
 
 /** The lock's text: the pid, then each line that has a value. */
@@ -179,11 +212,13 @@ export function lockText(lock: RunnerLock): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** Writes the lock under `root`. */
+/** Writes the lock under `root`, through its schema: a lock a read would refuse throws, naming the issues. */
 export function writeLock(root: string, lock: RunnerLock): void {
   const file = lockPath(root);
+  const parsed = runnerLockSchema.safeParse(lock);
+  if (!parsed.success) throw new Error(`refused to write ${unusable(file, parsed.error)}`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, lockText(lock));
+  writeFileSync(file, lockText(parsed.data));
 }
 
 /** The lock a runner child holds, and the hooks that rewrite it as the run goes. */
