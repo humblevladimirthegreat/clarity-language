@@ -168,7 +168,7 @@ describe("run-queue: a plan its last phase left in the tree", () => {
     // Like a conductor that folded its parked phase, the plan's only one, into a Done bullet and left the plan.
     const file = newPlanFile(one.deps.worktree("alpha"), "alpha");
     writeFileSync(file, readFileSync(file, "utf8").replace(/^- \*\*P1,.*\n/m, "- **P1 part 1.** Done 2026-12-05.\n").replace(/^\*\*U1.*\n/gm, ""));
-    const story = readStory(one.root, "alpha");
+    const { parked: _parked, ...story } = readStory(one.root, "alpha");
     writeStory(one.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
     assert.equal(await new QueueRun(one.deps, { resume: true }).run(), 0);
     assert.ok(one.commits.includes("alpha.md: removed by the runner; phase P1, the plan's last, left it in the tree"), one.lines.join("\n"));

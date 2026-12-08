@@ -33,6 +33,12 @@ import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-q
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
+/** As the user does once each decision is settled: deletes story `id`'s `parked` flag on main. */
+function unpark(root: string, id: string): void {
+  const { parked: _parked, ...story } = readStory(root, id);
+  writeStory(root, story);
+}
+
 describe("run-queue state", () => {
   it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
     assert.equal(remainingLine([{ phases: ["P1", "P2", "P3"], phase: "P2" }, {}], "b", 1), "left: 1 phase(s) of b; 2 stories after it (1 planned with 2 phase(s), 1 not planned yet)");
@@ -714,9 +720,10 @@ describe("run-queue loop", () => {
     assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
     assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
     assert.ok(w.commits.some((c) => /^alpha: parked: phase P1 BLOCKED/.test(c)));
-    assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, and the next launch takes it up again (no --resume needed)"));
+    assert.equal(readStory(w.root, "alpha").parked, true, "the blocker commit sets the story's `parked` flag");
+    assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, then delete its `parked` flag, and the runner takes it up again at its next pick (no --resume needed)"));
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
-    // With a decision still open in the story's body on main, a launch leaves it parked, --resume or not.
+    // With a decision still open and the flag set, a launch leaves it parked, --resume or not.
     const decide = (after: RegExp) => {
       const story = readStory(w.root, "alpha");
       assert.match(story.body, after);
@@ -726,8 +733,11 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    // Each decision has its line on main.
+    // Each decision has its line on main, but the flag is still set: the story still waits.
     decide(/^ {3}- \*\*Recommendation:\*\* \(a\)\.$/m);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "the flag, not the decision lines, releases the story");
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
+    unpark(w.root, "alpha");
     const wt = w.deps.worktree("alpha");
     const inRun: string[] = [];
     let status = "";
@@ -743,11 +753,49 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "a settled parked story needs no --resume");
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
+    assert.equal(readStory(w.root, "alpha").parked, undefined);
     const rebase = inRun.indexOf("rebase main");
     const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
     assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
     assert.match(status, /^\*\*Status:\*\* READY; 2026-12-05: the user's decisions are recorded under Open decisions in `alpha\.md` on main, and phase P1 restarts with --rest/m);
     assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("takes up a story parked mid-run in the same launch once the user deletes its `parked` flag", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
+    w.afterPhase = (count) => {
+      if (count === 1) w.reportBody = "";
+      // While beta runs, the user settles alpha on main.
+      if (count === 2) {
+        const story = readStory(w.root, "alpha");
+        writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+        unpark(w.root, "alpha");
+      }
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("does not take up a story parked mid-run in the same launch while its `parked` flag stays", async () => {
+    const w = world(["alpha", "beta"]);
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n";
+    w.afterPhase = (count) => {
+      if (count === 1) w.reportBody = "";
+      // Decision lines alone, flag left: the story keeps waiting.
+      if (count === 2) {
+        const story = readStory(w.root, "alpha");
+        writeStory(w.root, { ...story, body: story.body.replace(/Which spelling\.\*\*$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+      }
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
+    assert.equal(w.story("alpha").stop!.parked, true);
   });
 
   it("a parked story whose --resume rebase stops stays parked, and the next --resume rebases, notes and reruns the phase with --rest", async () => {
@@ -761,6 +809,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const story = readStory(w.root, "alpha");
     writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    unpark(w.root, "alpha");
     const wt = w.deps.worktree("alpha");
     let refuse = true;
     const inRun: string[] = [];
@@ -814,6 +863,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const story = readStory(w.root, "alpha");
     writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    unpark(w.root, "alpha");
     let status = "";
     w.gitHook = (cwd, args) => {
       if (cwd === w.deps.worktree("alpha") && args[0] === "commit" && args.includes("--")) status ||= readFileSync(join(cwd, args[args.length - 1]!), "utf8");

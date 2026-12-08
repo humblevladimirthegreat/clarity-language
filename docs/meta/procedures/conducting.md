@@ -35,6 +35,7 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
   - **Low:** a slight lean only, because the options are close or the agent lacks something that would settle it. Name what that is.
 - A settled reading goes on its grammar page. A rejection with a reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
 - **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the epic and its plan, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. The agent applies them all in one pass, with one full `verify`, and records each on the epic's Status line as the user's decision. When that settles the epic's last open decision, it moves the epic to `docs/backlog/epics/ready/`.
+- **Settling a parked story.** A story whose frontmatter has `parked: true` waits on decisions the runner wrote into its body. Recording the user's answer there takes two edits, in one commit on `main`: a **User decision (date):** line under each decision the user settled, and, once no decision in the body is left without one, deleting `parked` from the frontmatter. The flag is what releases the story: the runner takes up a story parked mid-run, and `next` a lone one, only once the flag is gone, so a settled story whose flag stays waits forever. Delete the flag only when every decision is settled; while one is open, leave it and say which one in the reply ([the parked flag](queues.md#the-parked-flag)).
 
 ### Decision classes
 <a id="decision-classes"></a>
@@ -43,7 +44,7 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
 |-------|----------------|--------|
 | **Autonomous** | the conductor | the item's commit, and the grammar page or `design-decisions.md` entry |
 | **Review later** | the conductor; the user looks it over afterwards | its own commit and a *Decided by agent* entry ([settling a decision](#settling-a-decision)) |
-| **Blocking** | the user only | the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/`; in a run, under **Open decisions** in the phase report, which the runner copies into the story's body on `main` |
+| **Blocking** | the user only | the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/`; in a run, under **Open decisions** in the phase report, which the runner copies into the story's body on `main`, setting its `parked` flag ([settling a parked story](#open-decisions)) |
 
 The plan's **Open decisions** hold the first two classes; the epic's hold only blocking ones. The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A plan built from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the conductor.
 

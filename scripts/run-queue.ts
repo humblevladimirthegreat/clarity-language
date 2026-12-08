@@ -50,9 +50,10 @@
 // it, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (the
 // planner's, or a phase's `BLOCKED`) parks the story instead: the stop is recorded as parked, and the runner goes on
 // with the next story. A phase's `BLOCKED` first lands on main in one commit: the run state and the report's open
-// decisions in the story's body; the epic stays in ready/. A story parked before planning comes back through `next`
-// once its decision is settled on main; one parked mid-run, at the next launch (`--resume` or not) once each decision in its story's body on main has a **User decision (date):** line: the runner rebases the run branch onto main, notes the restart on the
-// plan's Status line and reruns the phase with --rest. `--status`, and the runner
+// decisions in the story's body, with its `parked` flag set; the epic stays in ready/. A story parked before planning
+// comes back through `next` once its decision is settled on main; one parked mid-run, at the runner's next pick
+// (`--resume` or not) once the user deletes the flag: the runner rebases the run branch onto main, notes the restart
+// on the plan's Status line and reruns the phase with --rest. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
 // Graceful stop: `stories` 0 ends each slot at its next step boundary (a phase, the retro, the merge; planning is one
@@ -85,7 +86,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "./lib/assert-never.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
-import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyDecisionSettled, type Backlog, type NextResult, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
+import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type NextResult, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
@@ -444,7 +445,10 @@ export class QueueRun {
   /** The story this process ran last, for the next planner. */
   previous: string | null = null;
   resume: boolean;
-  /** The stories parked in this process: none goes on again before the next launch. */
+  /**
+   * The stories parked in this process with no `parked` flag in their story file (a stop kept parked, such as a refused
+   * rebase on taking one up): none goes on again before the next launch. A flagged one waits on its flag instead.
+   */
   readonly parkedNow = new Set<string>();
   /** The last good settings read from the settings file, and the text they were read from. */
   current: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS };
@@ -883,7 +887,8 @@ export class QueueRun {
     const parallel = this.settings.parallel;
     const held = (s: Story): string | null =>
       cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
-    // A story parked mid-run comes back once settled, `--resume` or not; one parked before planning comes through `next`.
+    // A story parked mid-run comes back once its `parked` flag is gone, in this launch or a later one, `--resume` or not;
+    // one parked before planning comes through `next`.
     const back = runs.find((r) => stopOf(r.life)?.parked && (this.resume || r.life.status !== "todo") && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && this.settled(r));
     if (back) return back.id;
     const result = next(backlog, { exclude: held, refill: busy.length || waiting.size ? "a story is under way" : null });
@@ -900,11 +905,11 @@ export class QueueRun {
 
   /**
    * Whether a parked story's decision is settled, read on main: for a story parked before planning, its readiness; for
-   * one a phase's `BLOCKED` parked, a **User decision (date):** line under each decision in its story's body.
+   * one parked mid-run, its story file with no `parked` flag left (`queues.md#a-parked-story`).
    */
   settled(r: StoryRun): boolean {
     if (r.life.status === "todo") return readiness(loadBacklog(this.deps.root), storyOf(r)).ready;
-    return storyDecisionSettled(this.deps.root, storyOf(r));
+    return !storyParked(this.deps.root, r.id);
   }
 
   /**
@@ -948,7 +953,7 @@ export class QueueRun {
     }
     const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.store.get(s.id)).filter((r) => stopOf(r.life)?.parked);
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${stopOf(r.life)!.reason}`);
-    if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, and the next launch takes it up (no --resume needed)`);
+    if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under each decision and no \`parked\` flag: add the lines, delete the flag, and launch again (no --resume needed)`);
     // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
     const cloud = inCloud(this.deps.root);
     const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
@@ -1186,9 +1191,15 @@ export class QueueRun {
       this.deps.log("run-queue: resume with npm run run-queue -- --resume");
       throw new SlotEnd("stop", reason);
     }
-    this.parkedNow.add(id);
+    const flagged = storyParked(this.deps.root, id);
+    if (!flagged) this.parkedNow.add(id);
     this.deps.log(`run-queue: PARKED ${id} (${status}): ${reason}`);
-    const back = status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${id}.md on main, and the next launch takes it up again (no --resume needed)`;
+    const back =
+      status === "todo"
+        ? "it is taken up again once its decision is settled"
+        : flagged
+          ? `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${id}.md on main, then delete its \`parked\` flag, and the runner takes it up again at its next pick (no --resume needed)`
+          : "the next launch takes it up again (no --resume needed)";
     this.deps.log(`run-queue: going on with the next story; ${back}`);
     throw new SlotEnd("parked", reason);
   }

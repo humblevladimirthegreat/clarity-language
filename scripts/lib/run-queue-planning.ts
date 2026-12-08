@@ -289,7 +289,8 @@ function unstage(tr: QueueRun, paths: string[]): string {
 
 /**
  * A blocked planner's lone story: the decision the planner wrote into the story's body in the run worktree goes
- * into the story's body on main, in a commit of that file alone, where it keeps the story from being ready; the run
+ * into the story's body on main, with the story's `parked` flag set, in a commit of that file alone, where both keep
+ * the story from being ready; the run
  * branch's copy is undone. Returns the story file's path.
  */
 async function decisionOnMain(tr: QueueRun, id: string, cwd: string): Promise<string> {
@@ -305,7 +306,7 @@ async function decisionOnMain(tr: QueueRun, id: string, cwd: string): Promise<st
   if (body === null || body === tr.get(id).spec.body) return tr.stop(id, `the planner reported a blocking decision but did not write it into \`${rel}\` in the run worktree; read the planner's log`);
   const refused = await tr.onMain(() => {
     const was = readFileSync(join(root, rel), "utf8");
-    writeStory(root, { ...readStory(root, id), body });
+    writeStory(root, { ...readStory(root, id), parked: true, body });
     const failed = commitOnMain(tr, `${id}: waits on a user decision, in its body`, [rel]);
     if (failed === null) return null;
     // A refused commit leaves the story file on main as it was, so the stop's own commit does not carry the decision.

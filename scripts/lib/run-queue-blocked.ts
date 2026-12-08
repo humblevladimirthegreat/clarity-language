@@ -92,7 +92,7 @@ function filesUnder(dir: string): string[] {
 /**
  * Records a phase's `BLOCKED` on `main`: copies every file of the run worktree's `docs/plans/run-state/<id>/` into the
  * same path of the main checkout `root`, byte for byte; reads the phase report `<id>-phase-<phase>.md` there; writes
- * the story file with the report's open decisions under its **Open decisions**; and commits those paths alone with
+ * the story file with the report's open decisions under its **Open decisions** and its `parked` flag set; and commits those paths alone with
  * `o.git`, which runs in `root`. Returns the committed paths, relative to `root`; throws when a git step fails.
  */
 export function blockerOnMain(o: { git: (...args: string[]) => GitResult; root: string; worktree: string; id: string; phase: string }): string[] {
@@ -106,7 +106,7 @@ export function blockerOnMain(o: { git: (...args: string[]) => GitResult; root: 
   }
   const report = readFileSync(join(to, `${o.id}-phase-${o.phase}.md`), "utf8");
   const story = readStory(o.root, o.id);
-  writeStory(o.root, { ...story, body: withDecisions(story.body, reportDecisions(report)) });
+  writeStory(o.root, { ...story, parked: true, body: withDecisions(story.body, reportDecisions(report)) });
   paths.push(relative(o.root, storyFile(o.root, o.id)));
   for (const args of [
     ["add", "--", ...paths],

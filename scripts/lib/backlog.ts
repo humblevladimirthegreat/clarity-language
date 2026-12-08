@@ -48,6 +48,11 @@ export type StoryFront = StoryLinks & {
   global?: boolean;
   /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#stories`); left out otherwise. */
   skipRetro?: boolean;
+  /**
+   * `true` while the story waits on decisions the runner wrote into its body when it parked it (`queues.md#a-parked-story`):
+   * the runner sets it, and whoever settles the last decision deletes it; left out otherwise.
+   */
+  parked?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
   kind?: string | undefined;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
@@ -220,6 +225,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.cloud !== undefined && typeof raw.cloud !== "boolean") fail("`cloud` must be true or false, or left out");
   if (raw.global !== undefined && typeof raw.global !== "boolean") fail("`global` must be true or false, or left out");
   if (raw.skipRetro !== undefined && typeof raw.skipRetro !== "boolean") fail("`skipRetro` must be true or false, or left out");
+  if (raw.parked !== undefined && raw.parked !== true) fail("`parked` must be true, or left out");
   if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
   if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
   if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
@@ -236,8 +242,8 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "kind", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "kind", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "audit", "opportunity"];
 
 /** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
 export function storyText(story: Story): string {
@@ -646,14 +652,17 @@ export function hasOpenDecision(body: string): boolean {
   return false;
 }
 
+/** The block a story's `parked` flag gives in `readiness` and the runner's logs. */
+export const PARKED_BLOCK = "parked: settle its Open decisions, then delete `parked` from its frontmatter";
+
 /**
- * Whether the story's body at `root` holds no open user decision: its file is missing, or `hasOpenDecision` finds none.
- * For a story in an epic and a lone story alike; the epic's folder plays no part. The runner reads it on `main` for a
- * story a phase's `BLOCKED` parked.
+ * Whether the story file at `root` still has `parked` set, read fresh from disk: false when the file is missing. The
+ * runner reads it on `main` for a story a phase's `BLOCKED` parked; once the user deletes the flag, the runner takes
+ * the story up again (`queues.md#a-parked-story`).
  */
-export function storyDecisionSettled(root: string, story: Story): boolean {
-  const file = storyFile(root, story.id);
-  return !existsSync(file) || !hasOpenDecision(storyFromText(story.id, readFileSync(file, "utf8")).body);
+export function storyParked(root: string, id: string): boolean {
+  const file = storyFile(root, id);
+  return existsSync(file) && storyFromText(id, readFileSync(file, "utf8")).parked === true;
 }
 
 /**
@@ -671,6 +680,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
     else if (other.status !== "done") blocks.push(`after ${id} (${other.status})`);
   }
   if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
+  if (story.parked) blocks.push(PARKED_BLOCK);
   if (story.epic !== null) {
     const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
     if (epic.folder === null) blocks.push(`epic ${epic.name} not found`);
@@ -689,7 +699,8 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
 /**
  * The stop the status views show for `story`: its state's stop, or null for a story parked before planning whose
  * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story).
- * A story a phase's `BLOCKED` parked keeps its stop, settled or not, until a later launch takes it up again.
+ * A story a phase's `BLOCKED` parked keeps its stop, settled or not, until the runner takes it up again once its
+ * `parked` flag is gone.
  */
 export function shownStop(backlog: Backlog, story: Story, state: StoryState): StoryState["stop"] | null {
   if (!state.stop) return null;

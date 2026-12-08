@@ -36,9 +36,10 @@ The script writes the block as JSON indented two spaces. Write it the same way b
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](queues.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its plan and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.
 - **`global`** is `true` for a story whose change reaches across much of the repo, such as a compiler flag that touches every folder of `src/`, so that it conflicts with any other run. The runner starts it only while `parallel` is `1` and no other story is under way, and starts no other story beside it ([slots](queues.md#slots)); it is left out otherwise.
 - **`skipRetro`** is `true` for a story whose run needs no retro and no optimize ([the loop](queues.md#the-loop), step 7): the runner skips both, whatever the retro gate or the settings file says. It is left out otherwise. The runner UI marks such a story with a `no retro` badge until it is done, and its **no retro** toggle sets or clears the field ([the runner UI](queues.md#the-runner-ui)); once the story's retro is recorded, the field no longer changes anything.
+- **`parked`** is `true` while the story waits on decisions the runner wrote into its body when it parked it ([the parked flag](queues.md#the-parked-flag)); it is left out otherwise. The runner sets it. Whoever records the user's answer deletes it, in the same commit as the **User decision** line that settles the last open decision; the runner never clears it. While it is set the story is not ready, and a story parked mid-run is not taken up again.
 - **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](#standing-epics)).
 
-A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it.
+A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it. When the runner wrote the decision, the story also has `parked: true`, which is deleted once the last decision is settled.
 
 ### Links
 <a id="links"></a>
@@ -98,7 +99,7 @@ Every other story an agent writes, with `backlog new` in a planner's split or as
 
 A story is **ready** when all of these hold ([Definition of Ready](planning.md#definition-of-ready) has the epic's and the plan's lists beside it):
 
-- its status is `todo`, it has a priority, every `after` story is `done`, and `defer_until` has passed;
+- its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and it has no `parked` flag;
 - in an epic: the epic is in `docs/backlog/epics/ready/` with a **Priority:** line, and every epic on its **Depends on:** line has landed;
 - a lone story: its body has a **Design authority:** line and no open decision.
 
