@@ -517,3 +517,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a failed `grammar rows` job whose cause the shorter list hides, or code that read the dropped keys
 - **Status:** deferred: a later retro finds another worker that spent 3 or more calls finding a `no verdict` sentence in the verify log
 - **Runs:**
+
+### OPT-026 Runner reads only the slice of another procedure page
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `09e791d2a`, `tips-from_runner-no-auto-reload-parallel.md` #2
+- **Cause:** a session runner read `queues.md` whole (244 lines, 19k tokens) at 61k of context to learn what to do with a story that has no plan, and carried it through 43 more calls, about 105k avoidable weighted tokens; only *The planner* (about 0.6k tokens) touched its question
+- **Change:** `docs/meta/procedures/runs.md`: the *stays lean* list in *Roles* says the runner reads another procedure page only by its outline and the section it needs, never `queues.md` whole
+- **Expected:** about 100k weighted tokens per session run whose runner consults another procedure page
+- **Watch:** runner transcripts: Read or `cat` calls on a whole procedure page (`queues.md` above all), against outline-then-range reads
+- **Harm:** a runner that misses a rule outside the slice it read and takes a wrong step, or spends more calls on outline and ranges than the whole page would have cost
+- **Status:** trial
+- **Runs:**
