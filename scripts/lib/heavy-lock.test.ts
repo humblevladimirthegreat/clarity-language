@@ -4,7 +4,7 @@
 // A holder keeps its lock until the test releases it, so the order the tests check never rests on timing.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
@@ -60,9 +60,14 @@ const started: Holder[] = [];
  * Runs HOLDER as `name`. A `hold` holder keeps its lock until release(), so no assertion depends on
  * how fast a child starts: a test waits for the log line or the waiting line it needs, never a set time.
  */
-function holder(name: string, mode: "hold" | "go", env: Record<string, string> = {}): Holder {
-  const child = spawn(process.execPath, [join(dir, "holder.mjs"), name, mode], {
-    cwd: dir,
+function holder(name: string, mode: "hold" | "go", env: Record<string, string> = {}, cwd = dir): Holder {
+  return spawnHeld([join(dir, "holder.mjs"), name, mode], cwd, env);
+}
+
+/** Runs `node <args>` in `cwd` with the test's lock env and `env` over it, as a Holder that release() lets end. */
+function spawnHeld(args: string[], cwd: string, env: Record<string, string>): Holder {
+  const child = spawn(process.execPath, args, {
+    cwd,
     stdio: ["pipe", "pipe", "pipe"],
     env: {
       ...process.env,
@@ -312,6 +317,79 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
       assert.deepEqual(lines(), ["x start", "y start", "y end"]);
       x.release();
       await x.done;
+    });
+  });
+
+  // scripts/npm-ci.mjs in a temp git checkout that holds a copy of it and of heavy-lock.mjs, the way
+  // the runner runs it while node_modules is gone, with a fake `npm` first on PATH: it appends
+  // `npm start` / `npm end` to the log, records its args and npm_config_allow_scripts in npm.txt,
+  // holds until release() when NPM_HOLD=1, and exits with NPM_EXIT.
+  describe("npm ci", () => {
+    const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const FAKE_NPM = `#!/bin/sh
+echo "npm start" >> "$LOG"
+printf '%s\\n' "$*" "allow_scripts=\${npm_config_allow_scripts-unset}" > "$NPM_RECORD"
+if [ "$NPM_HOLD" = 1 ]; then cat > /dev/null; fi
+echo "npm end" >> "$LOG"
+exit "\${NPM_EXIT:-0}"
+`;
+    let repo = "";
+    let bin = "";
+    const record = () => join(dir, "npm.txt");
+    /** The env of a run in the temp checkout: its own git lock, slotsDir with two slots, the fake npm first on PATH. */
+    const env = (more: Record<string, string> = {}): Record<string, string> => ({
+      HEAVY_LOCK_PATH: "",
+      HEAVY_SLOTS_DIR: slotsDir,
+      HEAVY_SLOTS: "2",
+      PATH: `${bin}:${process.env.PATH}`,
+      NPM_RECORD: record(),
+      npm_config_allow_scripts: "false",
+      ...more,
+    });
+    const npmCi = (more: Record<string, string> = {}) => spawnHeld([join(repo, "scripts", "npm-ci.mjs")], repo, env(more));
+
+    before(() => {
+      repo = join(dir, "ci-checkout");
+      mkdirSync(join(repo, "scripts", "lib"), { recursive: true });
+      copyFileSync(join(SCRIPTS, "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
+      copyFileSync(join(SCRIPTS, "lib", "heavy-lock.mjs"), join(repo, "scripts", "lib", "heavy-lock.mjs"));
+      const git = spawnSync("git", ["init", "--quiet", "-b", "main"], { cwd: repo, encoding: "utf8" });
+      assert.equal(git.status, 0, git.stderr);
+      bin = join(dir, "fake-bin");
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, "npm"), FAKE_NPM);
+      chmodSync(join(bin, "npm"), 0o755);
+    });
+    beforeEach(() => {
+      slotsDir = mkdtempSync(join(dir, "slots-"));
+      rmSync(record(), { force: true });
+    });
+
+    it("holds the checkout's lock and a slot, runs npm ci without npm_config_allow_scripts, and logs the run", async () => {
+      const ci = npmCi({ NPM_HOLD: "1" });
+      await until(() => lines().includes("npm start"));
+      assert.equal(held(), 1);
+      const second = holder("second", "go", { HEAVY_LOCK_PATH: "", HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2" }, repo);
+      await until(waiting(second));
+      assert.match(second.out(), /^waiting for a build or checks on this lock to finish \(.*ci-checkout\/\.git\/heavy\.lock\)$/m);
+      ci.release();
+      const [rc, rs] = await Promise.all([ci.done, second.done]);
+      assert.equal(rc.code, 0, rc.out);
+      assert.equal(rs.code, 0, rs.out);
+      assert.deepEqual(lines(), ["npm start", "npm end", "second start", "second end"]);
+      assert.deepEqual(readFileSync(record(), "utf8").trim().split("\n"), ["ci", "allow_scripts=unset"]);
+      const [run, ...more] = runLog().filter((r) => r.command === "scripts/npm-ci.mjs");
+      assert.ok(run && more.length === 0, `not one npm-ci line: ${JSON.stringify(runLog())}`);
+      assert.equal(run.exit, 0);
+      assert.equal(run.slots, 2);
+      assert.equal(held(), 0);
+    });
+
+    it("exits with npm's exit code", async () => {
+      const rc = await npmCi({ NPM_EXIT: "3" }).done;
+      assert.equal(rc.code, 3, rc.out);
+      assert.deepEqual(lines(), ["npm start", "npm end"]);
+      assert.equal(runLog().find((r) => r.command === "scripts/npm-ci.mjs")?.exit, 3);
     });
   });
 });

@@ -1,5 +1,7 @@
 // Heavy runs, one per checkout and at most HEAVY_SLOTS on the machine: `build.mjs`, a full
-// `npm test` and an `engine-diff` that runs the engines call holdHeavyLock() before their first job. A scoped check (`verify --changed` or
+// `npm test` and an `engine-diff` that runs the engines call holdHeavyLock() before their first job,
+// and so does `scripts/npm-ci.mjs`, the runner's `npm ci`, since it rewrites the packages every check
+// of that checkout reads. A scoped check (`verify --changed` or
 // `--since`) takes the checkout's lock shared: any number of scoped checks run together, but a heavy
 // run waits for them to finish, and they wait for it, so a full run's four test shards never share
 // the machine's memory with a check in the same checkout.
