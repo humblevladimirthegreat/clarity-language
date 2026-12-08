@@ -156,7 +156,7 @@ function standingLines(backlog: Backlog): string[] {
     const due = refillDue(backlog, name, info.standing);
     const state = ready ? `${ready} ready, no refill needed` : due.due ? "due a refill" : `not due: ${due.reason}`;
     const wait = backOffUntil(backlog, name, info.standing);
-    const backOff = wait ? `back-off until ${wait.until} after an empty refill` : "no back-off";
+    const backOff = wait ? `back-off until ${wait.until} after ${wait.empty ? "an empty refill" : "a refill that wrote stories"}` : "no back-off";
     const never = info.priority === null ? ", never next until it has one" : "";
     out.push(`${name} (${p(info.priority)}${never}): ${state}, ${due.awaiting} awaiting review; back-off ${info.standing.backOff} days, ${backOff}`);
   }

@@ -14,7 +14,7 @@ import { type Backlog, readStoryState, type Story, type StoryAudit, type StoryFr
 export type Standing = {
   /** The most stories one refill writes. */
   stories: number;
-  /** The back-off in days after a refill that wrote no story. */
+  /** The back-off in days after a refill that wrote no story; one that wrote stories waits {@link STORIES_BACK_OFF}. */
   backOff: number;
   /** The repo-relative file of the **Source:** line, whose `## Items` the refill reads; absent when the epic names none. */
   source?: string;
@@ -25,6 +25,9 @@ export type Kind = { kind: string; tier: StoryAudit; rules: string };
 
 /** Whether a standing epic is due a refill, or the condition that holds it, in the shape of the `next --explain` log. */
 export type RefillDue = { due: true; awaiting: number } | { due: false; awaiting: number; reason: string };
+
+/** The back-off in days after a refill that wrote stories, counted from that refill's end (`backlog.md#refill`). */
+export const STORIES_BACK_OFF = 2;
 
 /** The `kind` of a refill story. */
 export const REFILL_KIND = "refill";
@@ -122,17 +125,19 @@ function addDays(date: string, days: number): string {
 }
 
 /**
- * The back-off after the epic's last refill: null when it wrote a story or none ran; else the date the next may start,
- * the back-off in days after that empty refill's end.
+ * The back-off after the epic's last refill: null when none ran; else the date the next may start, the **Standing:**
+ * back-off in days after an empty refill's end, or {@link STORIES_BACK_OFF} days after one that wrote stories.
  */
-export function backOffUntil(backlog: Backlog, epic: string, standing: Standing): { until: string } | null {
+export function backOffUntil(backlog: Backlog, epic: string, standing: Standing): { until: string; empty: boolean } | null {
   const last = epicStories(backlog, epic)
     .filter((s) => s.kind === REFILL_KIND && s.status === "done")
     .map((s) => readStoryState(backlog.root, s.id).refill)
     .filter((r): r is NonNullable<StoryState["refill"]> => r !== undefined)
     .sort((a, b) => a.at.localeCompare(b.at))
     .at(-1);
-  return last && last.written === 0 ? { until: addDays(last.at, standing.backOff) } : null;
+  if (!last) return null;
+  const empty = last.written === 0;
+  return { until: addDays(last.at, empty ? standing.backOff : STORIES_BACK_OFF), empty };
 }
 
 /**
@@ -147,7 +152,7 @@ export function refillDue(backlog: Backlog, epic: string, standing: Standing): R
   if (open.length) return { due: false, awaiting, reason: `${open.length} open stor${open.length === 1 ? "y" : "ies"} (${awaiting} awaiting review)` };
   if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return { due: false, awaiting, reason: `no items in ${standing.source}` };
   const wait = backOffUntil(backlog, epic, standing);
-  if (wait && backlog.today < wait.until) return { due: false, awaiting, reason: `back-off until ${wait.until} (empty refill)` };
+  if (wait && backlog.today < wait.until) return { due: false, awaiting, reason: `back-off until ${wait.until} (${wait.empty ? "empty refill" : "refill wrote stories"})` };
   return { due: true, awaiting };
 }
 

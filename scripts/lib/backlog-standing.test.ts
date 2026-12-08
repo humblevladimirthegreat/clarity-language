@@ -201,7 +201,7 @@ describe("backlog-standing: the trigger", () => {
     assert.equal(next(load()).refill?.epic, "opt.md");
   });
 
-  it("keeps the back-off flat after two empty refills in a row, and sets none after a refill that wrote a story", () => {
+  it("keeps the back-off flat after two empty refills in a row, and sets 2 days after a refill that wrote a story", () => {
     const states = {
       "opt-refill-2026-11-01": { at: "2026-11-01", written: 3, auto: 1 },
       "opt-refill-2026-11-20": { at: "2026-11-20", written: 0, auto: 0 },
@@ -211,6 +211,8 @@ describe("backlog-standing: the trigger", () => {
     assert.deepEqual(refillDue(b, "opt.md", b.epics.get("opt.md")!.standing!), { due: false, awaiting: 0, reason: "back-off until 2026-12-08 (empty refill)" });
     assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, back-off until 2026-12-08 (empty refill)");
     const wrote = checkout([refill("opt-refill-2026-12-04")], 9, { "opt-refill-2026-12-04": { at: "2026-12-04", written: 2, auto: 1 } });
+    assert.equal(reason(wrote), "back-off until 2026-12-06 (refill wrote stories)");
+    wrote.today = "2026-12-06";
     assert.equal(next(wrote).refill?.epic, "opt.md");
   });
 
