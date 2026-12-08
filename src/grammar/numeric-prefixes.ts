@@ -676,7 +676,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra"], tails: ["wa", "wu"] } }],
       status: "open",
-      note: "Kind twin of free bands `g+e0` and `g+e-1`: a kind has no band below tens",
+      note: "The prefix rule gives no reading yet: the free bands `g+e0` and `g+e-1` have none in front of a root, since a kind has no band below tens",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -698,7 +698,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra"] } }],
       status: "open",
-      note: "Kind twin of free `…0e0`: zero at any magnitude is zero",
+      note: "The prefix rule gives no reading yet: the free `…0e0` has none in front of a root, since zero at any magnitude is zero",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -720,7 +720,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra", "ru"] } }],
       status: "open",
-      note: "Kind twin of free scale-assert `Ne0`: a numeric prefix has no ambient magnitude to break out of",
+      note: "The prefix rule gives no reading yet: the free scale-assert `Ne0` has none in front of a root, since a numeric prefix has no ambient magnitude to break out of",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -830,7 +830,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ro", "ruo"], tails: ["wa", "wu"] } }],
       status: "open",
-      note: "Kind twin of a free generation (`g#e2`): a generation counts from a focus, and a kind has none",
+      note: "The prefix rule gives no reading yet: a free generation (`g#e2`) has none in front of a root, since a generation counts from a focus, and a kind has none",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -857,7 +857,7 @@ export const grammar = {
       slots: [{ body: { markers: ["ruo"], tails: ["wa", "wu"] } }],
       slotsList: "rejected",
       status: "open",
-      note: "Kind twin of a free special value on `#-` (`gruowal`): `#-` gives no special value, and a kind takes none from it",
+      note: "The prefix rule gives no reading yet: a free special value on `#-` (`gruowal`) has none, so a kind in front of a root takes none from it",
       accept: ["zruobaxezuyol vayebel."],
       reject: ["zruowaxobewom vayebel.", "zruobawaxobewom vayebel.", "zruobadowaxazulam vayebel."],
     },
@@ -866,7 +866,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ru"], tails: ["wa"], percent: true } }],
       status: "open",
-      note: "Kind twin of a free negative band or percent (`g-e3`, `g-1%`): the privative and a negative size or portion compete",
+      note: "The prefix rule gives no reading yet: a free negative band or percent (`g-e3`, `g-1%`) has none in front of a root, since the privative and a negative size or portion compete",
       noWord: true,
       wordShape: {
         scope: "word",
