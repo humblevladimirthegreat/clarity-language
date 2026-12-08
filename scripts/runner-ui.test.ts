@@ -592,8 +592,8 @@ describe("runner-ui page", () => {
     // `--again` dropped the old `stop`; the watcher then read the branch, whose state file still holds the stop the last
     // session recorded, from before this `fired`.
     const again: CloudView = { ...fired, fired: "2026-12-07T12:00:00Z" };
-    const seen = { tip: "abc", status: "running", phase: "2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudStep({ ...again, seen }), { word: "2", tone: "ok", title: "status: running" });
+    const seen = { tip: "abc", status: "running", phase: "P2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
+    assert.deepEqual(cloudStep({ ...again, seen }), { word: "P2", tone: "ok", title: "status: running" });
   });
 
   it("shows a held card's hold and since, no session, and a Cancel that posts cancel with the id", () => {
@@ -645,8 +645,8 @@ describe("runner-ui page", () => {
     assert.deepEqual(liveStories(status).map((s) => s.id), ["live"]);
     assert.equal(backlogWhere(null, "held"), "in cloud, held");
     assert.equal(backlogWhere(null, null), null);
-    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: true }, "running"), "in cloud");
-    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: false }, null), null);
+    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: true }, "running"), "in cloud");
+    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: false }, null), null);
   });
 
   it("reads a backlog row whose cloud record is not usable as cloud record unusable, and offers it what no record gets", () => {
@@ -689,6 +689,34 @@ describe("runner-ui page", () => {
     assert.equal(statusCellText(statusCell({ status: "todo" }, null, null)), "todo");
     const todo = { ...backlog, id: "t", status: "todo", size: null };
     assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 retro, 2 todo · 2 phases (2 unsized) · spend 3");
+  });
+
+  it("shows a stopped or held slot story in its backlog cell as its card does, not by its phase alone", () => {
+    const slot: CardSlot & { id: string } = {
+      id: "s",
+      epic: "e",
+      status: "running",
+      step: null,
+      phase: "P2",
+      phases: ["P1", "P2"],
+      rest: false,
+      stop: null,
+      held: null,
+    };
+    const backlog = { status: "running" };
+    const stopped = { ...slot, stop: { reason: "verify failed", parked: false } };
+    const held = { ...slot, held: { by: "sib", paths: ["src/a.ts"] } };
+    for (const [one, word] of [
+      [stopped, "stopped at P2"],
+      [held, "held"],
+    ] as const) {
+      const card = storyCardView(one, false, true).stage;
+      assert.equal(card.word, word);
+      const [live] = liveStories({ running: true, stories: [one], cloud: [] });
+      assert.ok(live);
+      assert.deepEqual([live.stop, live.held], [one.stop, one.held]);
+      assert.deepEqual(statusCell(backlog, live, null), { word: card.word, tone: card.tone, title: card.title, where: null });
+    }
   });
 
   it("offers Cancel for a held story and confirms a launch the slot checks would hold", () => {

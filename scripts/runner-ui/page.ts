@@ -424,10 +424,10 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   return card;
 }
 
-/** What the backlog shows of the stories under way: their ids, statuses and phases, or null when none is. */
+/** What the backlog shows of the stories under way: their ids, statuses, phases, stops and holds, or null when none is. */
 function runningKey(status: RunnerStatus | null): string | null {
   const live = liveStories(status);
-  return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.status, s.step, s.phase, s.rest, s.cloud])) : null;
+  return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.status, s.step, s.phase, s.rest, s.stop, s.held, s.cloud])) : null;
 }
 
 async function pollStatus(): Promise<void> {

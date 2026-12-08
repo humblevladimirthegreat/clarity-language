@@ -35,7 +35,7 @@ export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; 
 /** What `liveStories` reads of the runner's status. */
 export type LiveSource = {
   running: boolean;
-  stories: { id: string; status: string | null; step: EndStep | null; phase: string | null; rest: boolean }[];
+  stories: { id: string; status: string | null; step: EndStep | null; phase: string | null; rest: boolean; stop: LiveStop | null; held: LiveHold | null }[];
   cloud: CloudView[];
 };
 
@@ -119,11 +119,27 @@ export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
 
 // ---- The backlog row ----
 
+/** A slot story's stop as the runner's status gives it: its reason and whether it is parked. */
+export type LiveStop = { reason: string; parked: boolean };
+
+/** A slot story's hold as the runner's status gives it: the story it waits for and the paths they share. */
+export type LiveHold = { by: string; paths: readonly string[] };
+
 /**
- * A story under way as the backlog shows it: in a local slot, or in the cloud with `status`, `step` and `phase` as its
- * branch last read. `step` is the end step a `finishing` story goes on at.
+ * A story under way as the backlog shows it: in a local slot, with its slot's stop and hold, or in the cloud with
+ * `status`, `step` and `phase` as its branch last read (and no `stop` or `held`: a cloud story under way has neither).
+ * `step` is the end step a `finishing` story goes on at.
  */
-export type LiveStory = { id: string; status: string | null; step: EndStep | null; phase: string | null; rest: boolean; cloud: boolean };
+export type LiveStory = {
+  id: string;
+  status: string | null;
+  step: EndStep | null;
+  phase: string | null;
+  rest: boolean;
+  stop: LiveStop | null;
+  held: LiveHold | null;
+  cloud: boolean;
+};
 
 /**
  * Every story under way: the local runner's slots, then each story in the cloud with no stop that counts
@@ -132,10 +148,19 @@ export type LiveStory = { id: string; status: string | null; step: EndStep | nul
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
-  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, rest: s.rest, cloud: false }));
+  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, rest: s.rest, stop: s.stop, held: s.held, cloud: false }));
   const cloud = (status?.cloud ?? [])
     .filter((r) => effectiveStop(r) === null && !r.held)
-    .map((r) => ({ id: r.id, status: r.seen?.status ?? null, step: r.seen?.step ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
+    .map((r) => ({
+      id: r.id,
+      status: r.seen?.status ?? null,
+      step: r.seen?.step ?? null,
+      phase: r.seen?.phase ?? null,
+      rest: false,
+      stop: null,
+      held: null,
+      cloud: true,
+    }));
   return [...local, ...cloud];
 }
 
