@@ -176,4 +176,31 @@ describe("planEdits", () => {
       assert.equal(out.text, text, name);
     }
   });
+
+  it("reviews a hit whose word shares its chunk with another parsed word and writes nothing", () => {
+    for (const name of FIXTURES) {
+      const { example } = fixture(name, PLAIN);
+      // As in a fused compound, two parsed words sit in one whitespace chunk.
+      const fused = { ...example, words: example.words.map((w, i) => (i === 2 ? { ...w, position: 1 } : w)) };
+      const rewrite = planEdits(fused, [[0, 1]], spec({ order: [2, 1] }), {});
+      assert.deepEqual(rewrite.reviews, [
+        { raw: "zazozon vowurol", message: "word shares its chunk with another parsed word; hit not edited" },
+      ]);
+      assert.equal(rewrite.nextSource, example.source, name);
+    }
+  });
+
+  it("refuses a deliberately wrong example with the reason", () => {
+    for (const name of FIXTURES) {
+      const { example } = fixture(name, PLAIN);
+      const fixed = { ...example, fixed: "struck out" };
+      const rewrite = planEdits(fixed, [[0, 1]], spec({ order: [2, 1] }), {});
+      assert.equal(rewrite.nextSource, example.source, name);
+      assert.deepEqual(rewrite.replacements, []);
+      assert.deepEqual(
+        rewrite.reviews.map((r) => r.message),
+        ["deliberately wrong: struck out", "deliberately wrong: struck out"],
+      );
+    }
+  });
 });

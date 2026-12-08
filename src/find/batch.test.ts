@@ -86,7 +86,8 @@ describe("--batch", () => {
     assert.throws(() => parseFindArgs(["--batch", path]), /:1: docs is not a flag.*paths go on the command line/);
     const bad = batchFile("a\t--values nope\n");
     assert.throws(() => parseFindArgs(["--batch", bad]), /:1: --values needs a key/);
-    for (const rejected of ["--map series=e:o", "--write", "--diff HEAD", "--check-ambiguity", "--batch x"]) {
+    const edits = ["--replace x", "--order 2,1", "--insert-before 1:el", "--insert-after 1:el", "--delete 1"];
+    for (const rejected of ["--map series=e:o", "--write", "--diff HEAD", "--check-ambiguity", "--batch x", ...edits]) {
       const file = batchFile(`a\t--word role=v ${rejected}\n`);
       assert.throws(() => parseFindArgs(["--batch", file]), FindUsageError, rejected);
     }
@@ -97,6 +98,9 @@ describe("--batch", () => {
     assert.throws(() => parseFindArgs(["--batch", file, "--word", "role=z"]), /--word goes in the batch file/);
     assert.throws(() => parseFindArgs(["--batch", file, "--same-clause"]), /--same-clause goes in the batch file/);
     assert.throws(() => parseFindArgs(["--batch", file, "--map", "series=e:o"]), /--batch does not take --map/);
+    for (const edit of [["--replace", "x"], ["--order", "2,1"], ["--insert-before", "1:el"], ["--insert-after", "1:el"], ["--delete", "1"]]) {
+      assert.throws(() => parseFindArgs(["--batch", file, ...edit]), new RegExp(`--batch does not take .*${edit[0]}`));
+    }
     assert.throws(() => parseFindArgs(["--batch", file, "--diff", "HEAD"]), /--batch does not take/);
     assert.throws(() => parseFindArgs(["--batch", batchFile("# nothing\n")]), /holds no query lines/);
     assert.throws(() => parseFindArgs(["--batch"]), /--batch needs a file/);

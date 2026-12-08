@@ -325,17 +325,28 @@ function applyStructure(
   return { nextSource, replacements: replacements.sort((a, b) => a.position - b.position), reviews };
 }
 
+/** A deliberately wrong example keeps its text: each word an edit would touch gets the review instead (as `rewriteExample`). */
+function refuseFixed(example: Example, rewrite: ExampleRewrite): ExampleRewrite {
+  const message = `deliberately wrong: ${example.fixed}`;
+  const touched = [...rewrite.replacements.map((r) => r.from || r.to), ...rewrite.reviews.map((r) => r.raw)];
+  return { nextSource: example.source, replacements: [], reviews: [...new Set(touched)].map((raw) => ({ raw, message })) };
+}
+
 /**
  * Plan one example's edits on its original parse and apply them to the stored span.
  * `hits` holds one array per hit, its terms' word indexes in term order (a `--word`
- * hit is `[i]`). `--map` and `--replace` act on every highlighted word; `--order`,
- * the inserts and the deletes on each hit, a hit that is unplaced, overlaps an
- * earlier hit or shares a chunk being a review and no edit. With an empty spec the
- * result is `rewriteExample(example, hits.flat(), maps)`.
+ * hit is `[i]`). `--map` and `--replace` act on every highlighted word, `words` (the
+ * other queries' highlighted words) included; `--order`, the inserts and the deletes
+ * on each hit, a hit that is unplaced, overlaps an earlier hit or shares a chunk being
+ * a review and no edit. A deliberately wrong example (`fixed`) is never edited: each
+ * word the edits would touch gets the review *deliberately wrong: REASON*. With an
+ * empty spec the result is `rewriteExample(example, hits.flat(), maps)`.
  */
-export function planEdits(example: Example, hits: number[][], spec: EditSpec, maps: FieldMaps): ExampleRewrite {
+export function planEdits(example: Example, hits: number[][], spec: EditSpec, maps: FieldMaps, words: number[] = []): ExampleRewrite {
   const reviews: Review[] = [];
-  const planned = wordChanges(example, hits.flat(), spec, maps, reviews);
-  if (!hasStructuralEdits(spec)) return applyWordChanges(example, planned, reviews);
-  return applyStructure(example, hits, spec, planned, reviews);
+  const planned = wordChanges(example, [...hits.flat(), ...words], spec, maps, reviews);
+  const rewrite = hasStructuralEdits(spec)
+    ? applyStructure(example, hits, spec, planned, reviews)
+    : applyWordChanges(example, planned, reviews);
+  return example.fixed ? refuseFixed(example, rewrite) : rewrite;
 }

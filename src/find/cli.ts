@@ -1,6 +1,6 @@
 /**
- * Search docs examples by parse, not spelling; with `--map`, rewrite matched
- * letter slots. `node scripts/find.mjs --help` lists every key, flag, and how a
+ * Search docs examples by parse, not spelling; with `--map` and the edit flags,
+ * rewrite matched words. `node scripts/find.mjs --help` lists every key, flag, and how a
  * construction ID is built.
  */
 
@@ -9,6 +9,7 @@ import {
   batchQueryOptions,
   FIND_USAGE,
   FindUsageError,
+  isEditRun,
   parseFindArgs,
   passFiles,
   type FileRecord,
@@ -84,7 +85,7 @@ function tallyRows(record: FileRecord): [string, number][] {
 function jsonValue(record: FileRecord, pass: FindOptions): unknown {
   const { results, replacements, skips, reviews } = record;
   if (pass.list) return Object.fromEntries(tallyRows(record));
-  if (pass.maps) return { replacements, skips, reviews };
+  if (isEditRun(pass)) return { replacements, skips, reviews, freeGlosses: record.freeGlosses };
   return results.map(({ shown: _, ...r }) => r);
 }
 
@@ -93,14 +94,24 @@ function countValue(record: FileRecord, pass: FindOptions): number {
   return pass.list ? tallyRows(record).length : record.results.length;
 }
 
-/** Prints one pass's text output (stdout), and a `--map` run's skips and reviews (stderr). */
+/**
+ * Prints one pass's text output (stdout): an edit run's replacements and the rewritten examples
+ * whose free gloss needs a hand check, with its skips and reviews on stderr.
+ */
 function printText(record: FileRecord, pass: FindOptions): void {
   const { results, replacements, skips, reviews } = record;
   if (pass.list) {
     for (const [value, n] of tallyRows(record)) console.log(`${String(n).padStart(6)}  ${value === "" ? '""' : value}`);
-  } else if (pass.maps) {
-    const render = (r: (typeof replacements)[number]) => [`${r.file}:${r.line}  ${r.from} → ${r.to}`];
+  } else if (isEditRun(pass)) {
+    // An insert has no `from`, a delete no `to`.
+    const render = (r: (typeof replacements)[number]) => [`${r.file}:${r.line}  ${r.from || "∅"} → ${r.to || "∅"}`];
     print(formatCapped({ items: replacements, render, file: (r) => r.file, noun: ["replacement", "replacements"], all }));
+    const glosses = record.freeGlosses;
+    if (glosses.length) {
+      const noun = glosses.length === 1 ? "rewritten example" : "rewritten examples";
+      console.log(`check the free gloss (${glosses.length} ${noun}):`);
+      for (const g of glosses) console.log(`${g.file}:${g.line}  ${g.to}  ${g.gloss}`);
+    }
     for (const s of skips) console.error(`${s.file}:${s.line}  skip: ${s.text}`);
     for (const r of reviews) console.error(`${r.file}:${r.line}  review: ${r.raw} (${r.message})`);
   } else if (pass.from) {
