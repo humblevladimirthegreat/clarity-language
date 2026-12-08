@@ -266,7 +266,7 @@ function derive(a: FamilyProfile, b: FamilyProfile): Derived {
     [a, b],
     [b, a],
   ] as const) {
-    const escapes: Partial<Record<"force" | "holder", string>> = { force: x.remark, holder: x.escapes?.holder };
+    const escapes: Partial<Record<"force" | "holder", string | undefined>> = { force: x.remark, holder: x.escapes?.holder };
     for (const escape of ["force", "holder"] as const) {
       const anchor = escapes[escape];
       if (y.family === escape && anchor) return { rule: `escape:${escape}`, row: { pair, kind: "rule", cases: [over(x.family, anchor)] } };

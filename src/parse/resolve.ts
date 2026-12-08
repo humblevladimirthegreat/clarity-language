@@ -44,18 +44,18 @@ import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbl
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
 export type Antecedent =
-  | { kind: "content"; word: LexWord; stem: string; sense?: "l" | "m" }
+  | { kind: "content"; word: LexWord; stem: string; sense?: "l" | "m" | undefined }
   | { kind: "number"; word: LexWord; identity: string }
   | { kind: "roleFrame"; word: LexWord; stem: string };
 
 /** A slot's filler: one word, or a joined group closed by its join word (pronouns.md#role-pointers). */
-type Filler = { words: LexWord[]; join?: LexWord };
+type Filler = { words: LexWord[]; join?: LexWord | undefined };
 
 /** One predicate and the participants a role pointer can read from its clause (pronouns.md#role-pointers). */
 type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Filler>> };
 
 /** An open clause: its own anchor (absent with no predicate) and how many anchors came before it. */
-type OpenClause = { anchor?: Anchor; before: number };
+type OpenClause = { anchor?: Anchor | undefined; before: number };
 
 /** What a tag names: the phrase it was assigned to (or the tag word itself for a new referent), its referent key, and whether the phrase is a name (**-n**), which a tag **-n** needs. */
 /** A tag's holder; `pseudonym` when a `zwan` assigned it (tag-pronouns.md#naming-with-a-tag). */
@@ -97,13 +97,13 @@ export type Ctx = {
   /** A tag after a closed fence, and the group it names. */
   groupTags: Map<LexWord, GroupTag>;
   /** The live bound-tag reach, if any (universals-domains.md#bound-tags). */
-  reach?: BoundReach;
+  reach?: BoundReach | undefined;
   /** Tags that expired with a bound reach and have no holder: a recall is out of scope, not a fallback. */
   expired: Set<TagVowel>;
   /** The last word of the sentence the walk is in, by position: a forward stand-in there carries a bound reach into the next sentence. */
-  lastWord?: LexWord;
+  lastWord?: LexWord | undefined;
   /** The current topic: set only by an `/x/` topic word, cleared by *next*, *by the way*, and goodbye. */
-  topic?: Topic;
+  topic?: Topic | undefined;
   /** Returns that resumed a sentence linker (`xahor` after `xahom`): each is that linker again and sets no topic. */
   linkerReturns: Set<LexWord>;
   /** Names that have greeted; the same greeting again is goodbye. */
@@ -121,7 +121,7 @@ export type Ctx = {
   /** Completed turns, in order; a `y` pointer reads these (role-parts.md#content-of-the-event). */
   turns: { head: LexWord }[];
   /** The utterance the walk is in, until it closes. */
-  currentTurn?: { head?: LexWord };
+  currentTurn?: { head?: LexWord | undefined } | undefined;
   /** The next clause opened with *therefore* / *it follows that*; its event is the previous event's outcome. */
   pendingConsequence: boolean;
   /** This utterance opened with a consequence linker. */
@@ -134,7 +134,7 @@ export type Ctx = {
   /** Blanks owned by a `derl` dependent (the rest of the sentence after it), under any act. */
   innerGaps: LexWord[];
   /** The stand-in of the dependent the walk is inside, if any. */
-  standIn?: LexWord;
+  standIn?: LexWord | undefined;
   question: boolean;
   /** What passes into each aside, noted as the walk reaches it (spans.md#asides-th). */
   asides: Map<LexWord, AsideContext>;
@@ -480,8 +480,8 @@ function isConsequenceLinker(word: LexWord): boolean {
  */
 function anchorOf(clause: Clause): Anchor | undefined {
   let verb: LexWord | undefined;
-  let gPredicate: { word: LexWord; hosted?: Hosted } | undefined;
-  let sharedPredicate: { word: LexWord; hosted?: Hosted } | undefined;
+  let gPredicate: { word: LexWord; hosted?: Hosted | undefined } | undefined;
+  let sharedPredicate: { word: LexWord; hosted?: Hosted | undefined } | undefined;
   const fillers: Anchor["fillers"] = {};
   let unhosted: Filler | undefined;
   clause.units.forEach((unit, index) => {
