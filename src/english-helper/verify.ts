@@ -3,10 +3,12 @@
  * sentence parse, the lexicon check (`parse.mjs --check-lexicon`), and the morph gloss the
  * Inspect page shows. With the helper data it also lines up each content word's sense with the
  * English word whose suggestions named its root, so a parse that reads *ladybug* for *lucky*
- * shows up before the round trip.
+ * shows up before the round trip. {@link readsOrNoParse} is the eval's back-translation gate.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { unknownWords, type UnknownWord } from "../parse/lexicon-check.js";
+import { promptForPassage } from "../parse/llm-passage.js";
+import type { PromptContext } from "../parse/llm-prompt.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { analyzeEnglish, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
@@ -184,6 +186,18 @@ export function verifyDraft(english: string, ageben: string, tables: ClassifyTab
     return { english, ageben, gloss: morphGlossLine(ageben, tables), unknown, ...(data ? { words } : {}), ...(missing.length ? { missingHolder: missing } : {}) };
   } catch (error) {
     return { english, ageben, error: error instanceof Error ? error.message : String(error), unknown: [] };
+  }
+}
+
+/**
+ * The back-translation prompt for a draft that parses, or the reading's refusal as `readError`
+ * (a body with no verb, say): the eval scores such a draft as a no-parse, not as an error.
+ */
+export function readsOrNoParse(draft: string, tables: ClassifyTables, context: PromptContext, weights?: Map<string, number>): { prompt: string } | { readError: string } {
+  try {
+    return { prompt: promptForPassage([draft], tables, { ...context, ...(weights ? { weights } : {}) }, { loose: true }) };
+  } catch (error) {
+    return { readError: error instanceof Error ? error.message : String(error) };
   }
 }
 

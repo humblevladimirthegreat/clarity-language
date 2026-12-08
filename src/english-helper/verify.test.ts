@@ -3,9 +3,10 @@ import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
 import { loadDefaultTables } from "../parse/index.js";
+import { loadPromptContext } from "../parse/llm-examples.js";
 import { analyzeEnglish, type JobSuggestion, type RootSuggestion, type Slot } from "./analyze.js";
 import { loadHelperData } from "./load.js";
-import { verifyDraft } from "./verify.js";
+import { readsOrNoParse, verifyDraft } from "./verify.js";
 
 // test-shard-group: english-helper-data
 
@@ -43,5 +44,19 @@ describe("verifyDraft: someone else's stance", () => {
     const feeling = jobOf(upset, "upset", "say-reasons.md#sake-words").form;
     const draft = `${wordOf(upset, "Alazun")} ${feeling}.`;
     assert.deepEqual(verifyDraft(upset, draft, tables, data).missingHolder, [feeling.split(" ")[0]]);
+  });
+});
+
+describe("readsOrNoParse", () => {
+  const context = loadPromptContext(tables);
+
+  it("gives a draft the reading refuses (no verb) a readError, not a prompt", () => {
+    const out = readsOrNoParse("zazozon", tables, context);
+    assert.ok("readError" in out, JSON.stringify(out).slice(0, 200));
+  });
+
+  it("gives a draft that reads its back-translation prompt", () => {
+    const out = readsOrNoParse("zazozon geyel.", tables, context);
+    assert.ok("prompt" in out && out.prompt.length > 0);
   });
 });

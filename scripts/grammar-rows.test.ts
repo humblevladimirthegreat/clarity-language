@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
-import { badgeDrift, driftLines } from "./grammar-rows.ts";
+import { badgeDrift, driftLines, parseArgs, USAGE } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -79,7 +79,51 @@ describe("grammar-rows --render", () => {
 
   it("refuses to write a grammar file", () => {
     const run = rows("--render", "hooks/joined.ts", "--write");
-    assert.equal(run.status, 1);
+    assert.equal(run.status, 2);
     assert.match(run.err, /--render --write takes pages, not grammar files \(hooks\/joined\.ts\)/);
+    assert.doesNotMatch(run.err, /^\s+at /m);
+  });
+});
+
+describe("grammar-rows arguments", () => {
+  it("takes a name after --write as one more name of --render", () => {
+    assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), parseArgs(["--render", "a.md", "b.md", "--write"]));
+    assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), { render: ["a.md", "b.md"], write: true });
+  });
+
+  it("adds a repeated flag's names to its list", () => {
+    assert.deepEqual(parseArgs(["--check", "a", "--check", "b"]), { check: ["a", "b"] });
+  });
+
+  it("prints the usage on --help and -h, and exits 0", () => {
+    for (const flag of ["--help", "-h"]) {
+      const run = rows(flag);
+      assert.equal(run.status, 0, run.err);
+      assert.equal(run.out.trim(), USAGE);
+    }
+  });
+
+  it("exits 2 on an unknown argument, with one message line and the usage, and no stack", () => {
+    const run = rows("--bogus");
+    assert.equal(run.status, 2);
+    assert.equal(run.err.trim(), `grammar-rows: unknown argument --bogus\n${USAGE}`);
+    assert.doesNotMatch(run.err, /^\s+at /m);
+  });
+
+  it("refuses a page path the page-name lookup does not reach, in one line", () => {
+    for (const flag of ["--prose", "--render"]) {
+      const run = rows(flag, "cheat-sheets/word-reach.md");
+      assert.equal(run.status, 2);
+      assert.equal(
+        run.err.trim(),
+        "grammar-rows: cheat-sheets/word-reach.md is not a grammar stage page; give a page name (word-reach.md) or its path under docs/grammar/<band>/",
+      );
+    }
+  });
+
+  it("takes a stage page's path from the repo root or from docs/grammar/", () => {
+    const run = rows("--prose", "docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md");
+    assert.equal(run.status, 0, run.err);
+    assert.equal(run.out.match(/^grammar-rows --prose word-reach\.md \(judged\):/gm)?.length, 2);
   });
 });

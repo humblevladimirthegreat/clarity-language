@@ -126,7 +126,7 @@ const jobs = [
   // are no faster): the heavy lock keeps scoped checks out while the build runs.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: process.env.TEST_SHARDS ?? "4" })]),
-  run("tsc vitepress", bin("tsc"), ["-p", "docs/grammar/.vitepress"]),
+  run("tsc vitepress", bin("vue-tsc"),["-p", "docs/grammar/.vitepress"]),
   run("tsc runner-ui", bin("tsc"), ["-p", "scripts/runner-ui"]),
   run("lint md balance", "node", ["scripts/lint-md-balance.mjs"]),
   run("lint sidebar", bin("tsx"), ["scripts/lint-sidebar-pages.ts"]),

@@ -1,11 +1,12 @@
 /**
- * Fails on a Markdown link `](page#id)` whose target page publishes no such id.
+ * Fails on a Markdown link `](page#id)` whose target page publishes no such id, and on a relative
+ * `.md` link whose target page does not exist.
  *
- * Scans docs/ (proposals and plans left out), AGENTS.md, TODO.md and README.md, outside fenced code and
- * inline code spans. Grammar links resolve the way the site does (`resolveLinkPage`); other `.md`
- * targets resolve by path. A page's ids are its headings plus `<a id>` tags (grammar-anchors.ts);
- * a retired grammar id with a `hash-redirect.ts` row passes. Pages outside docs/grammar render on
- * GitHub, so their headings' GitHub slugs count too.
+ * Scans docs/ (docs/plans/ and the done stories in docs/backlog/done/ left out), AGENTS.md, TODO.md
+ * and README.md, outside fenced code and inline code spans. Grammar links resolve the way the site
+ * does (`resolveLinkPage`); other `.md` targets resolve by path. A page's ids are its headings plus
+ * `<a id>` tags (grammar-anchors.ts); a retired grammar id with a `hash-redirect.ts` row passes.
+ * Pages outside docs/grammar render on GitHub, so their headings' GitHub slugs count too.
  *
  * Also fails a relative link from a grammar page into a band folder (`beginner/`, `intermediate/`,
  * `advanced/`) other than a bare same-folder name: the site publishes band pages flat, so only the
@@ -19,14 +20,17 @@ import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.ts";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
-import { isNoLinkPath } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, PLANS_ROOT } from "./lib/plan-paths.ts";
 
 const ROOT_FILES = ["AGENTS.md", "TODO.md", "README.md"];
 const SKIP_DIRS = new Set(["node_modules", "proposals", "public", "dist", "cache", ".vitepress"]);
+/** Repo-relative folders read as no link source: plans move between folders, done stories are a frozen record. */
+const SKIP_PATHS = [PLANS_ROOT, `${DONE_STORIES_DIR}/`];
 const EXTERNAL = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 
 export type AnchorLink = { line: number; href: string; id: string };
 export type DeadAnchor = { file: string; line: number; target: string; id: string };
+export type DeadPageLink = { file: string; line: number; href: string; target: string };
 export type BandPathLink = { file: string; line: number; href: string; sitePath: string };
 
 const BAND_DIRS = ["beginner", "intermediate", "advanced"];
@@ -163,11 +167,41 @@ export function deadAnchors(files: readonly string[], read: (file: string) => st
   return out;
 }
 
+/**
+ * Relative `.md` links in the given files whose target page does not exist (`read` returns
+ * `undefined`). A grammar link resolves the way the site does (`resolveLinkPage`, or its plain
+ * path), so one the site reaches is not dead.
+ */
+export function deadPageLinks(files: readonly string[], read: (file: string) => string | undefined): DeadPageLink[] {
+  const out: DeadPageLink[] = [];
+  for (const file of files) {
+    const markdown = read(file);
+    if (markdown === undefined) continue;
+    const text = blankCode(markdown);
+    for (const m of text.matchAll(/\]\(<?([^)\s#>]*)(?:#[^)\s>]*)?>?(?:\s+"[^"]*")?\)/g)) {
+      const href = m[1]!;
+      const path = href.split("?")[0]!;
+      if (path.startsWith("/") || EXTERNAL.test(path) || !path.endsWith(".md")) continue;
+      const target = linkTargetFile(file, href);
+      // The site also reaches a grammar page by its plain path (a cheat sheet's bare same-folder name).
+      if (!target || read(target) !== undefined || read(resolve(dirname(file), path)) !== undefined) continue;
+      out.push({ file, line: text.slice(0, m.index).split("\n").length, href, target });
+    }
+  }
+  return out;
+}
+
+/** Whether `lint:anchors` reads the folder at repo-relative `rel` as a link source: not docs/plans/ or docs/backlog/done/. */
+export function isLinkSourceDir(rel: string): boolean {
+  const path = `${rel.replace(/\\/g, "/").replace(/\/$/, "")}/`;
+  return !SKIP_PATHS.some((root) => path.startsWith(root));
+}
+
 function markdownFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) {
-      const skip = SKIP_DIRS.has(name) || name.startsWith(".") || isNoLinkPath(relative(REPO_ROOT, full));
+      const skip = SKIP_DIRS.has(name) || name.startsWith(".") || !isLinkSourceDir(relative(REPO_ROOT, full));
       if (!skip) markdownFiles(full, out);
     } else if (name.endsWith(".md")) out.push(full);
   }
@@ -186,11 +220,19 @@ function main(): void {
   };
   const dead = deadAnchors(files, read);
   const banded = files.flatMap((file) => bandPathLinks(file, read(file) ?? ""));
-  if (!dead.length && !banded.length) {
-    console.log(`OK: every anchored link in ${files.length} files resolves.`);
+  const missing = deadPageLinks(files, read);
+  if (!dead.length && !banded.length && !missing.length) {
+    console.log(`OK: every page link and anchored link in ${files.length} files resolves.`);
     return;
   }
   process.exitCode = 1;
+  if (missing.length) {
+    console.error(`Dead page links (${missing.length}):`);
+    for (const p of missing) console.error(`  ${relative(REPO_ROOT, p.file)}:${p.line} → ${p.href}`);
+    console.error(
+      "Fix: retarget each link to the page's new path (`git log --follow --name-status -- OLD` names it), or name a removed page in backticks instead of linking it.",
+    );
+  }
   if (banded.length) {
     console.error(`Band-folder paths (${banded.length}):`);
     for (const b of banded) console.error(`  ${relative(REPO_ROOT, b.file)}:${b.line} → ${b.href}: write ${b.sitePath}`);

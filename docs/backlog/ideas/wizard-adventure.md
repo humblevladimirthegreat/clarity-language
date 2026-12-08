@@ -305,7 +305,7 @@ The sandbox keeps a **turn log** the player can export: each line typed, its par
 
 The game lives on the grammar site, as an entry in the **Tools** sidebar group of [`config.ts`](../../grammar/.vitepress/config.ts) beside Lexicon and Inspect, at its own route. It stays out of the top nav until it ships.
 
-Once it ships, it is linked from the Tools sidebar and from one line on [How to learn](../../grammar/introduction.md#how-to-learn), the same exception the terminology page has. Stage pages and level reviews never link to it, as with the recipe track. While it is a proposal, nothing links to it ([proposals](../../meta/procedures/proposals.md)).
+Once it ships, it is linked from the Tools sidebar and from one line on [How to learn](../../grammar/introduction.md#how-to-learn), the same exception the terminology page has. Stage pages and level reviews never link to it, as with the recipe track. While it is a proposal, nothing links to it ([proposals](../../meta/procedures/conducting.md)).
 
 ### Milestone 1 as built {#milestone-1}
 

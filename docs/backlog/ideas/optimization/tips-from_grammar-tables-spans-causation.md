@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-spans-causation run
 
 **Status:** IDEA, 2026-12-05. Written by the run reviewer after the queued run of `grammar-tables-spans-causation.md` (planning and phases P1 to P4, 2026-12-05 05:47 to 07:08).
-**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#rebase-before-the-final-check)
+**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#rebasing-onto-main)
 
 ## Problem
 

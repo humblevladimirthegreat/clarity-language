@@ -32,7 +32,7 @@ Agazan does not mark English articles. The real cut is **introduce** vs **resume
 ## Why not add the ending anyway
 
 - **Introduce vs resume would become article choice.** Translators would put **`-rl`** wherever English has *the*, including every subsequent noun of a familiar kind. The designed definite is resume (the form points at a stem) or name (conventionally unique).
-- **Uniqueness as a presupposition fights existing nudges.** *The problem* / *the solution* as a unique given is what numbered alternatives are meant to keep plural ([why-agazan](../../grammar/why-agazan.md#empowerment)). Single-item and rank joins **assert** “only / top”; they do not smuggle it in an ending.
+- **Uniqueness as a presupposition fights existing nudges.** *The problem* / *the solution* as a unique given is what numbered alternatives are meant to keep plural (`why-agazan.md#empowerment`). Single-item and rank joins **assert** “only / top”; they do not smuggle it in an ending.
 - **`-r` already means “already in play.”** Teaching full-root **`-rl`** as “in play though never said” dilutes that cue for a job situation and **`-n`** already cover.
 - Associative **`-x`** would need **`-rlx` / `-rmx`** next to **`-lx`** (*some*) and **`-rx`** (resume the group), for no extra distinction **`-lx`** plus the scene does not already give.
 

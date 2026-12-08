@@ -494,4 +494,4 @@ Converted (`### Practice`) checkpoints only:
 | [grammar-docs.md](../grammar-docs.md) | Learner prose, house cast |
 | [glosses.md](../glosses.md) | Morph / free English (teaching lines, not spoilers) |
 | [unassigned-reserved.md](../unassigned-reserved.md) | Unused-slot inventory — do not drill; `npm run unassigned-rows -- --taken FORM` checks a form against the reservation rows |
-| [grammar-gaps.md](../grammar-gaps.md) | Untaught helper jobs — do not drill open rows as if taught |
+| `grammar-gaps.md` | Untaught helper jobs — do not drill open rows as if taught |

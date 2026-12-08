@@ -5,8 +5,8 @@ const props = defineProps<{
   token: InspectToken | null
   construction?: InspectConstruction | null
   constructionRaws?: string[]
-  phraseRaws?: string[]
-  phraseGlosses?: string[]
+  phraseRaws?: string[] | undefined
+  phraseGlosses?: string[] | undefined
   highlightedChipIndex?: number | null
   expanded?: boolean
 }>()

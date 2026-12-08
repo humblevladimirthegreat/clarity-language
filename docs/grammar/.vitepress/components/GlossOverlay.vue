@@ -127,7 +127,7 @@ const notes = computed<InspectNotes | null>(() => {
   const parsed = props.result.parsed
   if (!parsed) return null
   try {
-    return inspectNotes(parsed, props.result.tokens, { tables: tables.value ?? undefined })
+    return inspectNotes(parsed, props.result.tokens, tables.value ? { tables: tables.value } : {})
   } catch {
     return null
   }
@@ -206,7 +206,7 @@ function endingClass(token: InspectToken): string {
   return `ending-${token.word.ending}`
 }
 
-function triggerConstruction(index: number): number | undefined {
+function triggerConstruction(index: number): number {
   return constructions.value.findIndex((group) => group.triggerIndices.includes(index))
 }
 

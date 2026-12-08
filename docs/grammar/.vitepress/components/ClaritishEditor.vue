@@ -99,7 +99,7 @@ const enabled = computed(() => new Set(lessonOrder.filter((id) => !off.value.has
 // ---------------------------------------------------------------- glosses
 
 /** A found drop-in's English: its form's gloss, each mark's for a run of tone marks. */
-function glossOf(drop: Pick<FoundDropIn, 'form' | 'marks'>): string {
+function glossOf(drop: { form: FoundDropIn['form']; marks?: FoundDropIn['marks'] | undefined }): string {
   if (drop.marks) {
     const parts = drop.marks.map((m) => glossary[m]?.gloss.join(', ') ?? m)
     return parts.join(' + ') + (drop.form.length > drop.marks.length ? ' (doubled: more)' : '')
@@ -432,7 +432,8 @@ function commandSource(ctx: CompletionContext): CompletionResult | null {
 const offered = computed(() => [...enabled.value].flatMap((id) => formsOfLesson[id] ?? []).filter((f) => /^[\p{Ll}-]/u.test(f)))
 
 function dropInOption(form: string): Completion {
-  return { label: form, detail: glossary[form]?.gloss.join(' · '), type: 'dropin' }
+  const detail = glossary[form]?.gloss.join(' · ')
+  return { label: form, ...(detail === undefined ? {} : { detail }), type: 'dropin' }
 }
 
 function dropInSource(ctx: CompletionContext): CompletionResult | null {

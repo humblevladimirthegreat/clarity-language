@@ -1,7 +1,7 @@
 # Proposal: learner STT (phoneme ASR, no Ageben speech corpus)
 
 **Status:** IDEA  
-**Related:** reverse of `diphone-tts.md`; long-term TODO *speech to text*; parser assumed shipped ([parser-pipeline.md](../meta/parser-pipeline.md))  
+**Related:** reverse of `diphone-tts.md`; long-term TODO *speech to text*; parser assumed shipped ([parser-pipeline.md](../../meta/parser-pipeline.md))  
 **Design authority:** spoken forms stay in the grammar docs ([phonology.md](/phonology), [spans.md](/spans#writing-vs-speech), [numbers.md](/number-markers#writing-preferred-shorthand), [clause.md](/clause#role-letters)). This proposal covers **tooling only**: microphone audio → Ageben letters → optional preferred writing. It does **not** train an Ageben acoustic model.
 
 ## Motivation
@@ -250,4 +250,4 @@ Expect the phoneme model to dwarf the TS glue. Keep it off the critical docs ren
 | Writing vs speech (spans) | [spans.md](/spans#writing-vs-speech) |
 | Number shorthand vs speech | [numbers.md](/number-markers#writing-preferred-shorthand) |
 | Orthography / citation | [phonology.md](/phonology), [word-endings.md](/word-endings#citation-forms) |
-| Parser | [parser-pipeline.md](../meta/parser-pipeline.md) |
+| Parser | [parser-pipeline.md](../../meta/parser-pipeline.md) |

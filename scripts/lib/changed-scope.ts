@@ -31,7 +31,7 @@ export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Reco
  */
 export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean; code: boolean; docs: string[]; projects: string[] };
 
-/** The TypeScript projects build.mjs checks beside the root one, each with its own `tsc -p` job. */
+/** The TypeScript projects build.mjs checks beside the root one, each with its own `tsc -p` job (`vue-tsc -p` for the site, to check its Vue components). */
 export const TSC_PROJECTS: readonly string[] = ["docs/grammar/.vitepress", "scripts/runner-ui"];
 
 /** Files outside the grammar pages that the corpus-only checkpoint checks read: the drill allowlist and the `core` columns. */
@@ -44,7 +44,7 @@ export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
 /** The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match it. */
 export const LINT_JOBS: readonly ScopedJob[] = [
   { label: "tsc", cmd: "node_modules/.bin/tsc", args: [] },
-  { label: "tsc vitepress", cmd: "node_modules/.bin/tsc", args: ["-p", "docs/grammar/.vitepress"] },
+  { label: "tsc vitepress", cmd: "node_modules/.bin/vue-tsc",args: ["-p", "docs/grammar/.vitepress"] },
   { label: "tsc runner-ui", cmd: "node_modules/.bin/tsc", args: ["-p", "scripts/runner-ui"] },
   { label: "lint md balance", cmd: "node", args: ["scripts/lint-md-balance.mjs"] },
   ...[

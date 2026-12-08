@@ -142,5 +142,5 @@ Hard for the reader: tofu in apps that only ship emoji fonts. In-app webfonts do
 ## See also
 
 - `speed-reading-icons.md`, `speed-reading-view.md`
-- [lexicon.md](../grammar/lexicon.md)
+- [lexicon.md](../../grammar/lexicon.md)
 - [`data/lexicon-published.csv`](../../data/lexicon-published.csv)

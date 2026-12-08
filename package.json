@@ -7,7 +7,7 @@
     "generate:word": "peggy --format es --dts --allowed-start-rules start,words,probe_writingSpan,probe_freeNumber,probe_hook,probe_prefixedWord,probe_citation,probe_prefixedX,probe_prefixedPlain,probe_prefixedJoin,probe_numberStem -o src/generated/word-parser.js src/parse/word.peggy",
     "build": "node scripts/build.mjs",
     "dev": "vitepress dev docs/grammar",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p docs/grammar/.vitepress && tsc --noEmit -p scripts/runner-ui",
+    "typecheck": "tsc --noEmit && vue-tsc --noEmit -p docs/grammar/.vitepress && tsc --noEmit -p scripts/runner-ui",
     "grammar-check": "tsx scripts/grammar-check.ts",
     "parse-snapshot": "tsx scripts/parse-snapshot.ts",
     "format-json": "tsx scripts/format-json.ts",
@@ -142,7 +142,8 @@
     "tsx": "^4.23.1",
     "typescript": "^5.9.3",
     "vitepress": "^1.6.4",
-    "vue-eslint-parser": "^10.4.1"
+    "vue-eslint-parser": "^10.4.1",
+    "vue-tsc": "^3.4.1"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,

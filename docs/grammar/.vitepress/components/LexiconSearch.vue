@@ -47,7 +47,7 @@ const results = computed(() => {
   if (status.value !== 'ready' || !index.value) return []
   return searchLexicon(index.value, rows.value, query.value, {
     overlays: overlays.value,
-    overlayIndex: overlayIndex.value ?? undefined,
+    ...(overlayIndex.value ? { overlayIndex: overlayIndex.value } : {}),
   })
 })
 

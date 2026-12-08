@@ -88,7 +88,7 @@ The witness checker itself is the exception: it runs inside the build's `lint ag
 
 A divergence is a witness the page calls for that does not hold: the page says a form is wrong and the parser accepts it, or the reverse. The worker that finds one does not write the witness. It logs the divergence, and the absolutes lint keeps reporting the clause until a ruling lands.
 
-Each divergence is logged with its section, the page's sentence, a reproduction line (`node scripts/parse.mjs --check-lexicon '<text>'` → the gloss or error printed), the two options (the page allows the form; the parser rejects it), and a **Recommendation:** with its confidence. Every one is a [blocking](../../meta/procedures/proposals.md#decision-classes) decision: tightening the parser restricts the language, and loosening the page goes against a grammar page. No sweep waits on a ruling. Rulings are applied by G units in the phase after the user gives them.
+Each divergence is logged with its section, the page's sentence, a reproduction line (`node scripts/parse.mjs --check-lexicon '<text>'` → the gloss or error printed), the two options (the page allows the form; the parser rejects it), and a **Recommendation:** with its confidence. Every one is a [blocking](../../meta/procedures/conducting.md#decision-classes) decision: tightening the parser restricts the language, and loosening the page goes against a grammar page. No sweep waits on a ruling. Rulings are applied by G units in the phase after the user gives them.
 
 ### Layer 2: the section block
 
@@ -144,7 +144,7 @@ These read stage pages only.
 
 ## Implementation plan
 
-Run with subagents, one wave per phase ([running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 9): each wave unit runs at once in its own worktree (`npm run unit-worktree -- add <ID>`), and a dependency between units is always a phase cut. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
+Run with subagents, one wave per phase ([running with subagents](../../meta/procedures/conducting.md#running-with-subagents), step 9): each wave unit runs at once in its own worktree (`npm run unit-worktree -- add <ID>`), and a dependency between units is always a phase cut. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 Units write what later phases need into the run-state folder, `docs/proposals/run-state/checkable-section-rules/`, one file per unit, so no two units of a wave share a file. At consolidation the orchestrator moves each logged divergence into [Open decisions](#open-decisions).
 
@@ -334,7 +334,7 @@ Agent `style-editor` (fresh, made none of the changes), `model: fable`, effort `
 Style review of the `npm run changed-sections -- <rev>` list, `<rev>` being the commit before T1's. Summaries and blocks are not prose and are not reviewed. When the F and G units changed only a few sentences and added no section, the writers' self-check against the [checklist](../../meta/doc-style.md#checklist) stands and no S unit runs.
 **May edit:** the listed sections.
 
-After the last phase's gate, the orchestrator deletes this proposal and its run-state folder per [consolidate](../../meta/procedures/proposals.md#consolidate).
+After the last phase's gate, the orchestrator deletes this proposal and its run-state folder per [consolidate](../../meta/procedures/conducting.md#consolidate).
 
 ### Rule digest (pasted into every brief)
 
@@ -375,13 +375,13 @@ After the last phase's gate, the orchestrator deletes this proposal and its run-
   round-trip --check line if run; skips with reasons; AGENTS.md lines to change; left; inefficient.
 ```
 
-Each brief also states the cap as about 40 tool calls ([step 1](../../meta/procedures/proposals.md#running-with-subagents)). A sweep brief also carries the marker table and its bullets from [layer 1](#layer-1-markers-in-a-hand-written-summary), and the settled field list with what each field derives.
+Each brief also states the cap as about 40 tool calls ([step 1](../../meta/procedures/conducting.md#running-with-subagents)). A sweep brief also carries the marker table and its bullets from [layer 1](#layer-1-markers-in-a-hand-written-summary), and the settled field list with what each field derives.
 
 ### Gates
 
 - At the start of each phase, `npm run verify -- --baseline` (in the background), before `unit-worktree add`.
 - Each unit: its scoped check, `npm run verify -- --changed --allow-generate`, plus `npm test -- FILE` for code it changed, in its worktree. The orchestrator commits the unit on that result.
-- After the merge, in the order of [commits](../../meta/procedures/proposals.md#commits): `cheat-sheet-blocks --write` and `realizer-tables --write` when a G unit ran, the registry edits (a check's line in `checks/index.ts`, its `enforced` flag, `npm run test-doc-reads -- --write FILE…` for each new test file, a G unit's reported rows), `round-trip -- --lower` when a G unit ran, the tail, the rebase onto `main`, then one full `npm run verify -- --allow-generate` against the phase's baseline.
+- After the merge, in the order of [commits](../../meta/procedures/conducting.md#commits): `cheat-sheet-blocks --write` and `realizer-tables --write` when a G unit ran, the registry edits (a check's line in `checks/index.ts`, its `enforced` flag, `npm run test-doc-reads -- --write FILE…` for each new test file, a G unit's reported rows), `round-trip -- --lower` when a G unit ran, the tail, the rebase onto `main`, then one full `npm run verify -- --allow-generate` against the phase's baseline.
 - A check's `enforced` flag is set only in a phase whose `--report NAME` prints zero, and the full verify of that phase runs after it is set.
 - Final gate, in the last phase: that full `npm run verify` passes against an empty baseline, with every check of `checks/index.ts` enforced except `pairings`. It runs the build and the tests, so neither runs again after it.
 - Recall gate (`npm run english-helper-recall -- --check`, its result on the Status line): in phase 6, where A4 edits `src/english-helper/`, and in a phase where a G or F unit edits `say-*.md` or `english.md`.
