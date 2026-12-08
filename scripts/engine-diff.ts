@@ -42,6 +42,12 @@
  * `head` or one other than the fork commit (`tmp/state/unit-fork.json`, else HEAD): it is a stale copy.
  * Outside, it runs, and its last line says how far the record's `head` is behind HEAD.
  *
+ * A unit worktree with no tmp/state/engine-diff.json of its own reads its parent checkout's (`unitRecord`
+ * of engine-diff-record.ts), which the phase's start save may still be writing. `--diff` and `--save` read
+ * it only under the heavy lock, the parent's, so they wait for that save; `--save --reuse` first waits for
+ * the parent's lock to free, then keeps a record that is reusable on the fork by writing it to the unit's
+ * own file. Every save writes the unit's own file.
+ *
  * `--jobs N` splits `sub`, `solve` and `realize` over N child processes (scripts/lib/engine-diff-shard.ts): the
  * parent parses, builds the substitution list, reads, builds the round-trip corpora, and deals each kind's sentences round robin;
  * the values come back in serial order, so the record and the diff do not change. The default is 6,
@@ -93,6 +99,7 @@ import {
   summarize,
   textValue,
   toSaved,
+  unitRecord,
   type EngineRecords,
   type RecordKind,
   type RecordOrigin,
@@ -100,7 +107,7 @@ import {
   type TreeState,
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
-import { holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
+import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
@@ -300,8 +307,9 @@ async function runWith(kinds: readonly RecordKind[], examples: string[], shards:
   return { records, texts, seconds, counts };
 }
 
-function readSaved(): SavedRecords | undefined {
-  return existsSync(SAVED) ? (JSON.parse(readFileSync(SAVED, "utf8")) as SavedRecords) : undefined;
+/** The record at `path` (`unitRecord`: the checkout's own, or in a unit with none, its parent's), or undefined. */
+function readSaved(path: string): SavedRecords | undefined {
+  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as SavedRecords) : undefined;
 }
 
 const ROOT = dirname(TMP_ROOT);
@@ -387,6 +395,48 @@ function recordOrigin(saved: SavedRecords, head: string): RecordOrigin {
   return { ...origin, since: { behind: count([]), touching: count(["--", "docs/grammar", "src", "data"]) } };
 }
 
+/**
+ * The record check of `--diff`: exits 2 when there is no record at `record.path`, when it lacks one of `kinds`, or
+ * when it is a stale copy inside a unit worktree (`recordProvenance`, which names the parent's file when the record
+ * is the parent's); else the line that says where the record came from, or null.
+ */
+function judgeRecord(saved: SavedRecords | undefined, record: { path: string; parent: boolean }, kinds: RecordKind[], head: string): string | null {
+  const where = record.parent ? record.path : shown(record.path);
+  if (!saved) {
+    console.error(`engine-diff: no saved run at ${where}; run --save first`);
+    process.exit(2);
+  }
+  const missing = kinds.filter((k) => !saved.kinds[k]);
+  if (missing.length) {
+    console.error(`engine-diff: the saved run has no ${missing.join(", ")}; run --save --only ${missing.join(",")} first`);
+    process.exit(2);
+  }
+  const provenance = recordProvenance({ ...recordOrigin(saved, head), ...(record.parent ? { file: record.path } : {}) });
+  if ("refuse" in provenance) {
+    console.error(provenance.refuse);
+    process.exit(2);
+  }
+  return provenance.line;
+}
+
+/** Whether this run holds the heavy lock already: the re-run under it, or a run a heavy run started. */
+const underHeavyLock = (): boolean => Boolean(process.env.HEAVY_LOCK_HELD || process.env.HEAVY_CHECKOUT_HELD);
+
+/**
+ * Waits for a run holding the checkout lock exclusive (in a unit worktree, the parent's: its `engine-diff`
+ * save, or a build): takes the lock shared and lets it go at once. Not `holdHeavyLock`'s shared hold, which
+ * keeps the lock for the whole re-run: a full save after a failed reuse takes that lock exclusive, and would
+ * wait on the shared hold it runs under. Without flock or a lock it returns at once.
+ */
+function waitForParentLock(): void {
+  const lock = heavyLockPath(ROOT);
+  if (!lock) return;
+  const free = spawnSync("flock", ["-s", "-n", "-E", "75", lock, "true"], { stdio: "ignore" });
+  if (free.error || free.status !== 75) return;
+  console.error(`waiting for a build or checks in the parent checkout to finish (${lock})`);
+  spawnSync("flock", ["-s", lock, "true"], { stdio: "ignore" });
+}
+
 /** The default job count: 6, and 2 during a wave or inside a unit worktree, where other runs share the machine. */
 function defaultJobs(): number {
   return waveActive(ROOT) || inUnitWorktree(ROOT) ? 2 : 6;
@@ -433,7 +483,12 @@ async function main(): Promise<void> {
   const kinds = parseOnly(flagValue(args, "--only"));
   const jobs = parseJobs(flagValue(args, "--jobs"), defaultJobs());
   const tree = treeState();
-  const saved = readSaved();
+  // In a unit worktree with no record of its own, the record is the parent checkout's, which a save there may
+  // still be writing: a reuse waits for that save first, and any other run reads the record only under the lock.
+  const record = unitRecord(ROOT);
+  const late = record.parent && !reuse;
+  if (record.parent && reuse && !underHeavyLock()) waitForParentLock();
+  let saved = late ? undefined : readSaved(record.path);
   if (reuse) {
     const local = reusable(saved, tree, kinds) ? saved : undefined;
     const shared = local || !tree.inputs ? undefined : readShared(tree.inputs);
@@ -441,32 +496,22 @@ async function main(): Promise<void> {
     if (found) {
       // Named for HEAD, with this tree's inputs key, and filed in the shared store when it is not there yet.
       writeRecord({ ...found, head: tree.head, clean: true, ...(tree.inputs ? { inputs: tree.inputs } : {}) });
-      const where = local ? "" : " from the clone's shared store";
+      const where = !local ? " from the clone's shared store" : record.parent ? ` from ${record.path}` : "";
       const made = found.head === tree.head ? found.head : `${found.head!.slice(0, 8)}, engine inputs unchanged since`;
       console.log(`engine-diff: record reused${where} (${made})`);
       return;
     }
   }
-  if (diff) {
-    if (!saved) {
-      console.error(`engine-diff: no saved run at ${shown(SAVED)}; run --save first`);
-      process.exit(2);
-    }
-    const missing = kinds.filter((k) => !saved.kinds[k]);
-    if (missing.length) {
-      console.error(`engine-diff: the saved run has no ${missing.join(", ")}; run --save --only ${missing.join(",")} first`);
-      process.exit(2);
-    }
-  }
-  const provenance = diff ? recordProvenance(recordOrigin(saved!, tree.head)) : { line: null };
-  if ("refuse" in provenance) {
-    console.error(provenance.refuse);
-    process.exit(2);
-  }
+  let provenance = diff && !late ? judgeRecord(saved, record, kinds, tree.head) : null;
   // A run of the engines holds the harness lock a `--wait` waits on, then is a heavy run: it re-runs this
   // script under the harness lock, the checkout lock and a heavy-build slot, and records itself in the run file.
   await holdHarnessLock(ROOT, "engine-diff");
   await holdHeavyLock(ROOT);
+  if (late) {
+    // Under the parent's lock: a save there has ended, and the re-run reads the record it wrote.
+    saved = readSaved(record.path);
+    if (diff) provenance = judgeRecord(saved, record, kinds, tree.head);
+  }
   recordHarnessRun(RUN_FILE);
   const start = performance.now();
   const run = await runEngines(kinds, docExamples(), jobs);
@@ -483,14 +528,14 @@ async function main(): Promise<void> {
   console.log(`engine-diff: ${timingLine(run, jobs)}; ${total} s in all; full list in ${shown(LOG)}`);
   if (differences.length) {
     if (save) console.log("engine-diff: not saved: the run differs from the record");
-    if (provenance.line) console.log(provenance.line);
+    if (provenance) console.log(provenance);
     process.exit(1);
   }
   if (save) {
     writeSaved(run, saved, tree);
     console.log(`engine-diff: saved ${shown(SAVED)}`);
   }
-  if (provenance.line) console.log(provenance.line);
+  if (provenance) console.log(provenance);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();

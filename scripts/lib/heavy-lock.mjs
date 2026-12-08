@@ -8,7 +8,9 @@
 // The checkout lock is `heavy.lock` in the checkout's own git directory: `.git/` for the main
 // checkout, `.git/worktrees/<name>/` for a run checkout. A unit worktree shares the lock of the
 // checkout that made it: `unit-worktree add` writes UNIT_OWNER_FILE into the unit's git directory
-// (recordUnitOwner). Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
+// (recordUnitOwner). A unit also reads its parent's start baseline (`verify-baseline.json`) and
+// `engine-diff` record when it has none of its own, after taking the parent's lock, so it waits for
+// a baseline or a save still running there. Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
 // slots (default 1), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
 // machine runs at most that many heavy runs at once, whatever the number of run worktrees.
 // The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no slot.
