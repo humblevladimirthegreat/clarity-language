@@ -3,7 +3,9 @@
   "status": "todo",
   "epic": "simplify-joins.md",
   "priority": null,
-  "after": [],
+  "after": [
+    "simplify-joins-adjective-swap"
+  ],
   "related": [
     "simplify-joins-one-join",
     "simplify-joins-endings-arity"
@@ -12,7 +14,9 @@
   "defer_until": null
 }
 ---
-Front joins, as designed in `simplify-joins.md#front-joins`: a join with two or more items goes before them (`zal zazozon zalazun`), with nesting mirrored so groups sit on the right; a standalone join takes `-l-` after its role letter (`dlal` *nothing*); a single-item reading is no longer a join but a modifier word before its head (`/ɡ/` on a noun, `/w/` on an adjective or stance word, `/h/` pinned before a verb), which before a fence takes the whole list (`gul zal zodozel zogozel` *not both*); shared words go before the join. The right-close fence, single-item joins and standalone joins without `-l-` are rejected. Not ready until the user settles the epic's decisions 5 to 10 and the planned `/ɡ/` swap (TODO.md: plain `/ɡ/` before the noun, `gl-` after) has a story for this one to wait on in `after`; decision 10 sets its order against stories 1 and 2.
+Front joins, as designed in `simplify-joins.md#front-joins`: a join with two or more items goes before them (`zal zazozon zalazun`), with nesting mirrored so groups sit on the right; a standalone join takes `-l-` after its role letter (`dlal` *nothing*); a single-item reading is no longer a join but a modifier word before its head (`/ɡ/` on a noun, `/w/` on an adjective or stance word, `/h/` pinned before a verb), which before a fence takes the whole list (`gul zal zodozel zogozel` *not both*); shared words go before the join as plain `/ɡ/` words, replacing the swap's temporary `gl-` spelling after the join. Per the epic's decisions 5 to 10: a word that attaches leftward after the last item belongs to that item; clause joins stay between their clauses, and their standalone forms take `-l-` too (`xlal.`); a `/ɡ/` join word before another `/ɡ/` word opens a list, otherwise it is the operator; `ua`, `ar`, `er`, `ur` as operators read *every*, *some*, *any*, *another* (`gual zodozel` = every dog). The right-close fence, single-item joins and standalone joins without `-l-` are rejected. Runs right after `simplify-joins-adjective-swap`, with no release between them. Not ready until the user settles the form decision 9 leaves open (*everything but X*).
+
+First units, before any grammar edit: the hook audit of decision 5 (a hook with no left-side form goes to the user) and the `find.mjs` count of decision 8 (an `/h/`, `/th/` or `/w/` standalone join with no doc example is dropped).
 
 Pages: `beginner/joins.md`, `beginner/left-bound-adjectives.md`, `intermediate/list-structure.md`, `intermediate/set-joins.md`, `intermediate/rank-joins.md`, `intermediate/universals-domains.md`, `intermediate/verb-and-stance-joins.md`, `intermediate/list-verbs.md`, `intermediate/join-relations.md`, `intermediate/phonotactics.md`, `intermediate/word-reach.md` (the operator row), `advanced/join-limits.md`, the cheat sheets' generated join blocks, and every page with a list example. Code: the join rows in `src/grammar/joins/` and the parser code that finds a list's items; `npm run realizer-tables -- --write`; a `reads.classKey` for each new construction. Doc examples are rewritten with `find.mjs --from REV` and its edit flags. `docs/meta/design-decisions.md` (*Left fences* amended, one entry per settled decision) and `docs/meta/unassigned-reserved.md` (the newly rejected spellings) are batched at the story's end.
 
