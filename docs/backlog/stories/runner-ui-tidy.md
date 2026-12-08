@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "follow-ups.md",
-  "priority": null,
+  "priority": 12,
   "after": [
     "runner-story-stage"
   ],

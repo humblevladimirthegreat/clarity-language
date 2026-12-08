@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "follow-ups.md",
-  "priority": null,
+  "priority": 18,
   "after": [
     "reader-dropped-words",
     "reader-classification-keys"

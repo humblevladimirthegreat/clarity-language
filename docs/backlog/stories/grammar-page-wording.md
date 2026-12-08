@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "follow-ups.md",
-  "priority": null,
+  "priority": 30,
   "after": [],
   "related": [
     "simplify-speech-spans-fold-manner",

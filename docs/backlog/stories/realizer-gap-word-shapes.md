@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "follow-ups.md",
-  "priority": null,
+  "priority": 28,
   "after": [
     "simplify-numbers-prefix-rule"
   ],

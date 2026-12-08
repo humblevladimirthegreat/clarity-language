@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "follow-ups.md",
-  "priority": null,
+  "priority": 32,
   "after": [],
   "related": [
     "simplify-hooks-relations-restate"
