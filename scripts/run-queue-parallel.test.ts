@@ -735,10 +735,10 @@ describe("run-queue parallel slots", () => {
   it("never takes up a held cloud story, past todo or not", () => {
     const w = world(["alpha"]);
     toHeldCloud(w, "alpha", ["beta"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), null);
     writeStory(w.root, storyOf("alpha", { status: "planned" }));
     writeStoryState(w.root, "alpha", { phases: ["P1"], phase: "P1" });
-    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), null);
   });
 
   it("starts no other story of a held cloud story's epic", () => {
@@ -746,7 +746,7 @@ describe("run-queue parallel slots", () => {
     writeStory(w.root, storyOf("alpha", { status: "done" }));
     toHeldCloud(w, "beta", ["alpha"]);
     addLone(w, "lone", 4);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root)), "lone");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), "lone");
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
@@ -754,10 +754,10 @@ describe("run-queue parallel slots", () => {
     const w = heldEpicWorld();
     writeStoryState(w.root, "alpha", { stop: { reason: "waits on a user decision", at: "2026-12-07T00:00:00.000Z", parked: true } });
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), "alpha");
     // Not a story beside it that the record does not wait for.
     writeStory(w.root, storyOf("alpha", { status: "done" }));
-    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), null);
   });
 
   it("carries on an unparked blocker a held cloud story waits for", () => {
@@ -765,7 +765,7 @@ describe("run-queue parallel slots", () => {
     writeStory(w.root, storyOf("alpha", { status: "planned" }));
     writeStoryState(w.root, "alpha", { phases: ["P1"], phase: "P1" });
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root)), "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), "alpha");
   });
 
   it("ends with 0 when only a held cloud story and the stories it holds back are open", async () => {
@@ -790,7 +790,7 @@ describe("run-queue parallel slots", () => {
     const q = new QueueRun(w.deps, { resume: true });
     const taken: string[] = [];
     // Each story picked takes a slot that never ends, as `fill` would start it.
-    for (let s = q.pick(loadBacklog(w.root)); s && taken.length < 5; s = q.pick(loadBacklog(w.root))) {
+    for (let s = q.pickNext(loadBacklog(w.root)); s && taken.length < 5; s = q.pickNext(loadBacklog(w.root))) {
       taken.push(s);
       q.busy.push({ id: s, seq: taken.length, done: new Promise(() => {}) });
     }

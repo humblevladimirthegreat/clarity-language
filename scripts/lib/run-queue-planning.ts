@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import type { QueueRun } from "../run-queue.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { cloudReadiness, parseStoryText, writeStory, readStory, loadBacklog, readiness } from "./backlog.ts";
+import { parseStoryText, writeStory, readStory, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan-paths.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
@@ -325,7 +325,7 @@ async function decisionOnMain(tr: QueueRun, id: string, cwd: string): Promise<st
 async function checkReady(tr: QueueRun, id: string): Promise<void> {
   const backlog = loadBacklog(tr.deps.root);
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
-  const r = tr.single === id ? cloudReadiness(backlog, spec) : readiness(backlog, spec);
+  const r = tr.mode.readiness(backlog, spec);
   if (!r.ready) await tr.stop(id, `the story is not ready to plan: ${r.blocks.join("; ")}`, true);
 }
 
@@ -425,7 +425,7 @@ async function accept(tr: QueueRun, id: string, cwd: string, result: PlannerResu
   });
   tr.deps.log(`run-queue: planned ${id}: ${note}`);
   // A cloud run pushes the plan and its `planned` commit (a refill's plan too) before the first phase.
-  tr.pushRun(id);
+  tr.mode.push(tr, id);
 }
 
 /** The phases of story `run`'s plan not finished yet; none before it is planned. */
@@ -439,7 +439,7 @@ function phasesLeft(run: StoryRun): number {
 export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
   // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
-  if (resumed && tr.single === null && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok) {
+  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");

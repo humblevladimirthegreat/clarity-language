@@ -50,7 +50,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // A story the drift check held waits here for the merge of the story it is held for; the rebase below then takes it in.
     if (!partial) await awaitHold(tr, id, `phase ${phase.name}`);
     partial = false;
-    await rebaseBeforePhase(tr, id, cwd, phase.name);
+    await tr.mode.rebaseBeforePhase(tr, id, cwd, phase.name);
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase.name}`);
     if (!before) return tr.stop(id, `the usage reading failed before phase ${phase.name}`);
     const story = running();
@@ -88,12 +88,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     driftCheck(tr, id);
     // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
     // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
-    const pushPhase = async (): Promise<void> => {
-      if (tr.single === null) return;
-      tr.flush(id);
-      await tr.commitStory(id, `phase ${phase.name} ${outcome}`);
-      tr.pushRun(id);
-    };
+    const pushPhase = (): Promise<void> => tr.mode.phaseEnded(tr, id, `phase ${phase.name} ${outcome}`);
     const now = planText(cwd, id);
     const next = now === null ? [] : planPhases(now);
     // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
@@ -283,7 +278,7 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
   tr.deps.log(`run-queue: ${id} reached merging in the cloud; the landing merges it`);
   tr.flush(id);
   await tr.commitStory(id, "merging: the retro and the optimize are recorded");
-  tr.pushRun(id, true);
+  tr.mode.push(tr, id, true);
 }
 
 /**
@@ -474,10 +469,11 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
  * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
  * partial phase's rest, whose unit worktrees may still branch from the old commits. No verify follows: the next
  * conductor's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
- * A cloud run never rebases here: it never rewrites the branch it pushed, and the landing's rebase takes main in.
+ * The local runner's (`LocalMode`): a cloud run never rebases here, since it never rewrites the branch it pushed, and
+ * the landing's rebase takes main in.
  */
-async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void> {
-  if (tr.single !== null || narrow(tr.get(id), "running").life.rest || !mainMoved(tr, id)) return;
+export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void> {
+  if (narrow(tr.get(id), "running").life.rest || !mainMoved(tr, id)) return;
   let entries: { code: string; path: string }[];
   try {
     entries = statusEntries(cwd, tr.deps.git);
