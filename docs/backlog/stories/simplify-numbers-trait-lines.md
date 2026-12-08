@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "merging",
   "epic": "simplify-numbers.md",
   "priority": 2,
   "after": [
