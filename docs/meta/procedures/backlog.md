@@ -34,6 +34,7 @@ The script writes the block as JSON indented two spaces. Write it the same way b
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise.
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](queues.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its plan and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.
+- **`global`** is `true` for a story whose change reaches across much of the repo, such as a compiler flag that touches every folder of `src/`, so that it conflicts with any other run. The runner starts it only while `parallel` is `1` and no other story is under way, and starts no other story beside it ([slots](queues.md#slots)); it is left out otherwise.
 - **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](#standing-epics)).
 
 A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it.
@@ -213,7 +214,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 | `ready [--epic E]` | Lists the ready stories, or those of one epic |
 | `show <id>` | Prints one story |
 | `graph [--epic E]` | Prints the top level, or one epic, as a tree or as a Mermaid block |
-| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), `--kind`, `--audit` and `--opportunity` a standing epic's story fields, `--reload` the `reload` flag, and `--cloud` the `cloud` flag |
+| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), `--kind`, `--audit` and `--opportunity` a standing epic's story fields, `--reload` the `reload` flag, `--cloud` the `cloud` flag, and `--global` the `global` flag |
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 

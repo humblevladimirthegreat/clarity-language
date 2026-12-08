@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 import { type Backlog, loadBacklog, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, slotBlock, slotBlockers, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -193,6 +193,21 @@ describe("run-queue-slots", () => {
     assert.equal(block(b, "x", "r"), "refill r under way");
     assert.equal(block(b, "x", "y"), null);
     assert.equal(block(b, "x"), null);
+  });
+
+  it("holds a global story beside any other, and any story while a global one is under way", () => {
+    const b = checkout([lone("g", { global: true }), lone("x"), lone("y")]);
+    assert.equal(block(b, "g", "x"), "a global story");
+    assert.equal(block(b, "x", "g"), "global story g under way");
+    assert.equal(block(b, "g"), null);
+    assert.deepEqual(blockers(b, "g", "x", "y"), { why: "a global story", by: ["x", "y"] });
+    assert.deepEqual(blockers(b, "x", "y", "g"), { why: "global story g under way", by: ["g"] });
+  });
+
+  it("parallelBlock holds a global story only while parallel is above 1", () => {
+    assert.equal(parallelBlock(lone("g", { global: true }), 1), null);
+    assert.equal(parallelBlock(lone("g", { global: true }), 2), "global story, runs only with parallel 1 (parallel is 2)");
+    assert.equal(parallelBlock(lone("x"), 3), null);
   });
 
   it("slotBlockers names every sibling under way, with slotBlock's reason", () => {

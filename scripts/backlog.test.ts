@@ -65,6 +65,7 @@ describe("backlog: parseArgs", () => {
       opportunity: null,
       reload: false,
       cloud: false,
+      global: false,
     });
     assert.deepEqual(parseArgs(["new", "s", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
       command: "new",
@@ -78,8 +79,10 @@ describe("backlog: parseArgs", () => {
       opportunity: "k",
       reload: false,
       cloud: false,
+      global: false,
     });
     assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
+    assert.equal((parseArgs(["new", "s", "--global"]) as { global: boolean }).global, true);
   });
 
   it("refuses an unknown command, a stray flag, a missing value and a bad priority", () => {
@@ -149,6 +152,10 @@ describe("backlog: next, ready, show", () => {
     cleanup();
     checkout([story("b"), story("d")]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: free: no story passes the slot checks"]);
+    cleanup();
+    checkout([lone("g", { priority: 1, global: true }), lone("c", { priority: 5 })]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: c (lone, p5) next", "slot 2: free: no story passes the slot checks"]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "1").lines.slice(1), ["slot 1: g (lone, p1) next"]);
     cleanup();
     checkout([story("a", { status: "running" }), story("g", { epic: "f.md", status: "running" }), story("b"), lone("c", { priority: 5 })]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "3").lines, [

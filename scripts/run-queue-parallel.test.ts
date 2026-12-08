@@ -259,6 +259,18 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.merges, ["one"]);
   });
 
+  it("passes over a global story while parallel is above 1, and runs it alone once parallel is 1", async () => {
+    const w = parallelWorld(["one"]);
+    writeStory(w.root, storyOf("big", { epic: null, priority: 0.5, global: true, body: "Do big.\n\n**Design authority:** `docs/meta/big.md`\n" }));
+    w.afterPhase = (count) => {
+      if (count === 1) w.limits = limitsOf({ ceiling: 98 });
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.includes("global story, runs only with parallel 1 (parallel is 2)")), w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "big"]);
+    for (const mark of w.storiesMarks) if (mark.includes("big")) assert.deepEqual(mark, ["big"], `big ran beside another: ${JSON.stringify(w.storiesMarks)}`);
+  });
+
   it("starts no second story once parallel is lowered to 1 mid-run", async () => {
     const w = parallelWorld(["one", "two", "three"]);
     w.afterPhase = (count) => {

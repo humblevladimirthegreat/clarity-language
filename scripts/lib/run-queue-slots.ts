@@ -173,16 +173,17 @@ function epicOf(backlog: Backlog, story: Story): string | null {
 /**
  * What holds `candidate` back from a free slot while the stories `underWay` run, or null when it may start. `why` is
  * the first check that holds it, checked against each of them, in the shape of a `next --explain` reason: the same
- * epic as one under way, an `after` path either way (through other stories too), the candidate a refill, or a refill
- * under way. `by` is the ids of every story under way that holds it back for any of those reasons, in `underWay`'s
- * order: each of the same epic, each with an `after` path either way, each refill, and for a candidate that is itself
- * a refill, every one.
+ * epic as one under way, an `after` path either way (through other stories too), the candidate a refill or global, or
+ * a refill or a global story under way. `by` is the ids of every story under way that holds it back for any of those
+ * reasons, in `underWay`'s order: each of the same epic, each with an `after` path either way, each refill or global
+ * story, and for a candidate that is itself a refill or global, every one.
  */
 export function slotBlockers(backlog: Backlog, candidate: Story, underWay: readonly Story[]): { why: string; by: string[] } | null {
   if (!underWay.length) return null;
   const epic = epicOf(backlog, candidate);
   const after = unblocks(backlog, candidate.id);
   const isRefill = candidate.kind === REFILL_KIND;
+  const alone = (s: Story): boolean => s.kind === REFILL_KIND || s.global === true;
   let first: string | null = null;
   const by: string[] = [];
   for (const other of underWay) {
@@ -191,14 +192,28 @@ export function slotBlockers(backlog: Backlog, candidate: Story, underWay: reado
     else if (unblocks(backlog, other.id).includes(candidate.id)) why = `after path to ${other.id}`;
     else if (after.includes(other.id)) why = `after path from ${other.id}`;
     first ??= why;
-    if (why !== null || isRefill || other.kind === REFILL_KIND) by.push(other.id);
+    if (why !== null || alone(candidate) || alone(other)) by.push(other.id);
   }
   if (first === null && isRefill) first = "a refill";
+  if (first === null && candidate.global === true) first = "a global story";
   if (first === null) {
     const refill = underWay.find((s) => s.kind === REFILL_KIND);
     if (refill) first = `refill ${refill.id} under way`;
   }
+  if (first === null) {
+    const global = underWay.find((s) => s.global === true);
+    if (global) first = `global story ${global.id} under way`;
+  }
   return first === null ? null : { why: first, by: [...new Set(by)] };
+}
+
+/**
+ * What holds `candidate` back from starting at all while the runner's `parallel` is above 1, or null: a global story
+ * (`"global": true`) starts only with `parallel` at 1. One already under way carries on; the slot checks keep every
+ * other story from starting beside it (`slotBlockers`).
+ */
+export function parallelBlock(candidate: Story, parallel: number): string | null {
+  return candidate.global === true && parallel > 1 ? `global story, runs only with parallel 1 (parallel is ${parallel})` : null;
 }
 
 /**

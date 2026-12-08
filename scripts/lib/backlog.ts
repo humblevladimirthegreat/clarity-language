@@ -39,6 +39,11 @@ export type StoryFront = StoryLinks & {
   reload?: boolean;
   /** `true` marks the story safe to run in a cloud session (`queues.md#a-story-in-the-cloud`); left out, the cloud launch refuses it. */
   cloud?: boolean;
+  /**
+   * `true` marks a story whose change reaches across much of the repo (`backlog.md#stories`): the runner starts it only
+   * with `parallel` at 1 and no other story under way, and starts no other story beside it; left out otherwise.
+   */
+  global?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
   kind?: string;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
@@ -155,6 +160,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.defer_until !== undefined && raw.defer_until !== null && !(typeof raw.defer_until === "string" && ISO_DATE.test(raw.defer_until))) fail("`defer_until` must be an ISO date or null");
   if (raw.reload !== undefined && typeof raw.reload !== "boolean") fail("`reload` must be true or false, or left out");
   if (raw.cloud !== undefined && typeof raw.cloud !== "boolean") fail("`cloud` must be true or false, or left out");
+  if (raw.global !== undefined && typeof raw.global !== "boolean") fail("`global` must be true or false, or left out");
   if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
   if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
   if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
@@ -171,8 +177,8 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "kind", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "kind", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "kind", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "kind", "audit", "opportunity"];
 
 /** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
 export function storyText(story: Story): string {

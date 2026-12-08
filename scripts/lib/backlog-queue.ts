@@ -5,7 +5,7 @@
 // them. The runner's own pick (`QueueRun.pick` in `scripts/run-queue.ts`) does not call this file, so a change to it
 // reloads no runner.
 import { type Backlog, next, type NextResult, type Story, type StoryState } from "./backlog.ts";
-import { slotBlock } from "./run-queue-slots.ts";
+import { parallelBlock, slotBlock } from "./run-queue-slots.ts";
 
 /**
  * One story the runner holds or would take: `underWay` for one a slot already holds, else `next`'s pick, a story or
@@ -41,7 +41,8 @@ export function underWay(backlog: Backlog, lockStories: readonly string[], state
 /**
  * What each of the runner's `parallel` slots holds or would start now, as the runner fills them: the stories `busy`
  * first, one slot each (all of them, even past `parallel`), then for each free slot `next`'s pick with the slot
- * checks against every story in a slot (`slotBlock`), no refill while one is busy, and no story beside a refill.
+ * checks against every story in a slot (`slotBlock`), no refill while one is busy, no story beside a refill, and no
+ * global story while `parallel` is above 1 (`parallelBlock`).
  * Each held story that waits off a slot (`heldOff`) takes no slot, but counts for the slot checks as one in a slot does.
  */
 export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Story[], heldOff: readonly Story[] = []): SlotPick[] {
@@ -54,7 +55,7 @@ export function fillSlots(backlog: Backlog, parallel: number, busy: readonly Sto
     }
     const inSlot = new Set(held.map((s) => s.id));
     const result = next(backlog, {
-      exclude: (s) => (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, held)),
+      exclude: (s) => parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, held)),
       refill: held.length ? "a story is under way" : null,
     });
     if (result.story) {
