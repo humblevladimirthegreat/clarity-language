@@ -195,7 +195,7 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 **Compare with:** [quasi-](numeric-derivation.md#quasi) (`ruwu`), which gives the shape of a kind and no amount: `zruwuxahuyayel` is *a quasi-friend*. Use a percent body when you say how much of the kind is there.
 
 ### Rank from the end (`#-N`) {#rank-from-the-end}
-<!-- Agent summary: Stacked marker `ruo` (`#-`) + digit before `x` = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2` second to last (`druodoxobewom`). `ro` counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
+<!-- Agent summary: Example of the prefix rule: a free rank from the end (`#-N`, stacked marker `ruo`) is a body too; before `x` = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2` second to last (`druodoxobewom`). `ro` counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankFromEnd | word | allowed
@@ -204,7 +204,7 @@ row numeric.body.rankFromEnd | word | allowed
   accept: zruobaxezuyol vayebel.
 -->
 
-English *the last draft* and *the second-to-last draft* rank a kind from the end. A rank body `#N` counts from the start: `drobaxobewom` is [*a first draft*](numeric-derivation.md#ordinal-digit-morphs-n). To count back from the end, write the stacked marker `ruo`, written `#-`, in place of `ro`, as on a free number [from the end](stacked-markers.md#from-the-end). A stacked marker is two marker symbols written together. The word then says which rank the kind holds, counted from the last one, so `#-1xROOT` is the last of its kind.
+A free rank [from the end](/stacked-markers#from-the-end-end-relative-ordinal-marker-uo), `#-N` with the stacked marker `ruo`, can be the body of a [numeric prefix](/numeric-derivation#numeric-derivation) too. Before a root, the word says which rank the kind holds, counted back from the last one, so `#-1xROOT` is the last of its kind, as in English *a last draft*. The `ruo` stands where a rank counted from the start has `ro`: `drobaxobewom` is [*a first draft*](numeric-derivation.md#ordinal-digit-morphs-n).
 
 > `zalazun druobaxobewom varuyol.`
 >
@@ -225,7 +225,7 @@ A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to
 **Compare with:** the digitless `#e`, which names the kind's [final form](numeric-derivation.md#limit-polarity-stage), what it is when it is finished: `drowaxonom` is *a story in its final form*. `#-1` gives a place in a run, counted from the end.
 
 ### A label below zero (`#_N`) {#label-below-zero}
-<!-- Agent summary: Stacked marker `rue` (`#_`) + digits before `x` = item −N: a code below zero is part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
+<!-- Agent summary: Example of the prefix rule: a free label below zero (`#_N`, stacked marker `rue`) is a body too; before `x` = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.codeBelowZero | word | allowed
@@ -234,7 +234,7 @@ row numeric.body.codeBelowZero | word | allowed
   accept: zruebaxezuyol vayebel.
 -->
 
-A label body `_N` makes a code [part of the kind](numeric-derivation.md#label-code-sense): `drebadoxurahal` is *room-12*. When the code is a number below zero (*item −1*, *room −1*), write the stacked marker `rue`, written `#_`, in place of `re`. It is the [label below zero](stacked-markers.md#stacked-markers) of a free number. The digits after it are the code, and the word names the kind by that negative code.
+A free [label below zero](/stacked-markers#stacked-markers), `#_N` with the stacked marker `rue`, can be the body of a [numeric prefix](/numeric-derivation#numeric-derivation) too. As with a plain label, the code is [part of the kind](numeric-derivation.md#label-code-sense), and the word names the kind by that code below zero (*item −1*, *room −1*). The `rue` stands where a plain label has `re`: `drebadoxurahal` is *room-12*.
 
 > `zazozon druebaxurahal vayebel.`
 >
