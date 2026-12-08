@@ -6,7 +6,8 @@
 // constant, and a spread may spread one; a spread of anything else is a computed value. A function, a call (`new` and
 // tagged templates included), a template with `${`, a computed key and any other expression are findings.
 // Out of scope: types.ts, index.ts (the list of value imports), check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts,
-// render-reserved.ts, rulings.ts (the agent-rulings ledger's reader; each directly under src/grammar/), *.generated.ts and tests.
+// render-reserved.ts, rulings.ts (the agent-rulings ledger's reader), traits.ts (the trait values and `effectiveTraits`;
+// each directly under src/grammar/), *.generated.ts and tests.
 // A family folder (`src/grammar/hooks/`) is in scope, every file in it.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, posix, relative, sep } from "node:path";
@@ -17,7 +18,7 @@ import { REPO_ROOT } from "../repo-paths.js";
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
 /** Files directly under src/grammar/ that may hold code. */
-const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts"]);
+const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts"]);
 
 const TABLES = "src/grammar";
 const TABLES_DIR = join(REPO_ROOT, TABLES);
