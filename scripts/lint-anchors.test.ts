@@ -3,7 +3,16 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
-import { anchorLinks, bandPathLinks, deadAnchors, githubSlug, linkTargetFile, pageIds } from "./lint-anchors.ts";
+import {
+  anchorLinks,
+  bandPathLinks,
+  deadAnchors,
+  deadPageLinks,
+  githubSlug,
+  isLinkSourceDir,
+  linkTargetFile,
+  pageIds,
+} from "./lint-anchors.ts";
 import { pageKeyFile } from "./lib/link-rewrite.ts";
 
 describe("anchorLinks", () => {
@@ -61,6 +70,37 @@ describe("deadAnchors", () => {
       dead.map((d) => [d.line, d.target, d.id]),
       [[1, joins, "gone"]],
     );
+  });
+});
+
+describe("deadPageLinks", () => {
+  const idea = join(REPO_ROOT, "docs", "backlog", "ideas", "x.md");
+  const meta = join(REPO_ROOT, "docs", "meta", "a.md");
+  const files: Record<string, string> = {
+    [idea]: "[short](../meta/a.md) [live](../../meta/a.md#top) [gone](../../meta/gone.md#x) `[code](../meta/b.md)`",
+    [meta]: "# Top\n[gone](gone.md) [live](../backlog/ideas/x.md) [joins](../grammar/joins.md) [web](https://x.org/a.md)",
+    [pageKeyFile("joins.md")]: "## Here",
+  };
+  it("flags a relative .md link whose target page does not exist, from the backlog and from meta", () => {
+    assert.deepEqual(
+      deadPageLinks([idea, meta], (file) => files[file]).map((p) => [p.file, p.line, p.href]),
+      [
+        [idea, 1, "../meta/a.md"],
+        [idea, 1, "../../meta/gone.md"],
+        [meta, 2, "gone.md"],
+      ],
+    );
+  });
+  it("passes a grammar link the site resolves, by page key or by plain path", () => {
+    const sheet = join(GRAMMAR_DIR, "cheat-sheets", "to-english.md");
+    const hooks = join(GRAMMAR_DIR, "cheat-sheets", "joins-hooks.md");
+    const pages: Record<string, string> = { [sheet]: "[a](joins-hooks.md) [b](../joins.md)", [hooks]: "", ...files };
+    assert.deepEqual(deadPageLinks([sheet], (file) => pages[file]), []);
+  });
+  it("reads the backlog as a link source, but not its done stories or the plans", () => {
+    assert.ok(isLinkSourceDir("docs/backlog") && isLinkSourceDir("docs/backlog/ideas") && isLinkSourceDir("docs/meta"));
+    assert.ok(!isLinkSourceDir("docs/backlog/done") && !isLinkSourceDir("docs/backlog/done/sub"));
+    assert.ok(!isLinkSourceDir("docs/plans") && !isLinkSourceDir("docs/plans/ready"));
   });
 });
 

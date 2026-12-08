@@ -68,7 +68,7 @@ Ageben text → parse → toSpeech (SpeechPlan) → toPhonemes (PhonemePlan) →
 
 | Stage | Input | Output | Owns |
 |-------|--------|--------|------|
-| **Parse** | Surface string | Typed AST | [parser-pipeline.md](../meta/parser-pipeline.md) |
+| **Parse** | Surface string | Typed AST | [parser-pipeline.md](../../meta/parser-pipeline.md) |
 | **`toSpeech`** (`plan.ts`) | AST | Ordered speech tokens + boundary tags + skipped items | Writing↔speech maps in spans / numbers |
 | **`toPhonemes`** (`plan.ts`, `phonemes.ts`) | Speech tokens | Per-word syllables + IPA (`ipa` dotted for display; `ipaPhonemes` undotted stream with boundary punctuation) | [phonology.md](/phonology) letter table only |
 | **`synthesize`** | Phoneme plan | Audio | This proposal |
@@ -103,7 +103,7 @@ The previous Speak UI was removed with Kitten; restore these surfaces when this 
 
 | Surface | Behavior |
 |---------|----------|
-| [Inspect](../grammar/inspect.md) paste box | **Speak Ageben** button beside the existing **IPA:** line; a “Will speak: … / Skipped: …” preview built from `PhonemePlan.words` + `skipped` |
+| [Inspect](../../grammar/inspect.md) paste box | **Speak Ageben** button beside the existing **IPA:** line; a “Will speak: … / Skipped: …” preview built from `PhonemePlan.words` + `skipped` |
 | Inspect card (hover / pinned) | **Speak word** button on the selected word or range; keyboard **`s`** speaks the selection |
 | Name picker (`NameHelper.vue`) | **Say it** on the offered / chosen name (`<name>n.`) |
 | Grammar examples (later) | Play control on fenced `ageben` lines / exercise keys |

@@ -1,6 +1,6 @@
 # Page checks that need no table
 
-**Status:** IDEA, 2026-12-03. Carried from the rejected plan `checkable-section-rules.md` (its units C1 to C5) through the *Later, not planned* list of `executable-grammar-tables.md`. User decision 2026-12-04: the plan is an [audited run](../../meta/procedures/proposals.md#audited-runs); the user audits the grammar afterwards.
+**Status:** IDEA, 2026-12-03. Carried from the rejected plan `checkable-section-rules.md` (its units C1 to C5) through the *Later, not planned* list of `executable-grammar-tables.md`. User decision 2026-12-04: the plan is an [audited run](../../meta/procedures/conducting.md#audited-runs); the user audits the grammar afterwards.
 **Related:** [what the build checks](../../meta/doc-style.md#what-the-build-checks), [marking Ageben](../../meta/grammar-docs.md#marking-ageben), `src/lint/free-english.ts` (`exampleBlocks`), `src/lint/practice-items.ts`, `src/lint/ageben-docs.ts`, `src/lint/learning-order.ts`, [terminology.md](../../grammar/terminology.md); the unit briefs in `checkable-section-rules.md`.
 **Decisions:** *audited*
 

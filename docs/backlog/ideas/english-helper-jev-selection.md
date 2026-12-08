@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-11-13). Nothing is built. Open decisions 1 to 5 wait on the user, and Phase 1 cannot start before decision 1. Phase 2 is the last step of `english-helper-closed-forms.md` (finished 2026-12-01), which waited on Phase 1 here; it runs whether or not the rest of this proposal goes ahead.
 
-**Related:** [English helper quality](../meta/procedures/english-helper.md) ([free metrics](../meta/procedures/english-helper.md#free-metrics), [the worklist](../meta/procedures/english-helper.md#the-worklist-and-where-each-fix-goes), [model eval](../meta/procedures/english-helper.md#model-eval-paid), [next round](../meta/procedures/english-helper.md#next-round)), [`src/english-helper/paradigms.ts`](../../src/english-helper/paradigms.ts), [`src/english-helper/llm-prompt.ts`](../../src/english-helper/llm-prompt.ts), [`scripts/english-helper-recall.ts`](../../scripts/english-helper-recall.ts), [`scripts/english-helper-eval.ts`](../../scripts/english-helper-eval.ts), [`docs/grammar/cheat-sheets/`](../grammar/cheat-sheets/), [`TODO.md`](../../TODO.md) (*use jev for translation?*). Jev: [docs index](https://docs.typesafe.ai/llms.txt), [models and price](https://docs.typesafe.ai/models.md), [known limits](https://docs.typesafe.ai/model-jaggedness.md), [Noul](https://docs.typesafe.ai/primitives/noul.md), [JavaScript SDK](https://docs.typesafe.ai/sdk/javascript.md).
+**Related:** [English helper quality](../../meta/procedures/english-helper.md) ([free metrics](../../meta/procedures/english-helper.md#free-metrics), [the worklist](../../meta/procedures/english-helper.md#the-worklist-and-where-each-fix-goes), [model eval](../../meta/procedures/english-helper.md#model-eval-paid), [next round](../../meta/procedures/english-helper.md#next-round)), [`src/english-helper/paradigms.ts`](../../src/english-helper/paradigms.ts), [`src/english-helper/llm-prompt.ts`](../../src/english-helper/llm-prompt.ts), [`scripts/english-helper-recall.ts`](../../scripts/english-helper-recall.ts), [`scripts/english-helper-eval.ts`](../../scripts/english-helper-eval.ts), [`docs/grammar/cheat-sheets/`](../grammar/cheat-sheets/), [`TODO.md`](../../../TODO.md) (*use jev for translation?*). Jev: [docs index](https://docs.typesafe.ai/llms.txt), [models and price](https://docs.typesafe.ai/models.md), [known limits](https://docs.typesafe.ai/model-jaggedness.md), [Noul](https://docs.typesafe.ai/primitives/noul.md), [JavaScript SDK](https://docs.typesafe.ai/sdk/javascript.md).
 
 **Depends on:** the recall script's dry measure (*Paradigm blocks: dry measure*, in the tree). Phase 1 reuses it, and Phase 2 strips it.
 
@@ -39,7 +39,7 @@ Jev is a model built for that question. It takes a state and typed questions (ye
 - **Jev does not write the sentence.** Word choice, order and spelling stay with the translator model. This answers the `TODO.md` line.
 - No question asks about an Ageben form. Questions are built from the English a cheat sheet row or a recipe row already carries.
 - No Jev call from the site. The Inspect page and the journal editor keep the deterministic helper, and no learner sentence leaves the browser.
-- No new forms, cues on grammar pages, or recipe rows. A feature Jev finds that no cue reaches goes on the worklist, and the ordinary [loop](../meta/procedures/english-helper.md#the-loop) fixes it.
+- No new forms, cues on grammar pages, or recipe rows. A feature Jev finds that no cue reaches goes on the worklist, and the ordinary [loop](../../meta/procedures/english-helper.md#the-loop) fixes it.
 - No trim of the fixed gloss reader core. That is deterministic and stays in the helper's Next round.
 
 ## Design
@@ -88,7 +88,7 @@ A and B share one request per sentence. D and E are separate requests.
 
 ## Implementation plan
 
-Five phases. Each is one session in the orchestrator's own context with no subagents, because the work is a few source files that share one context. At the end of each phase, and if the user says to stop partway, the agent [consolidates the proposal](../meta/procedures/proposals.md#consolidate) before the session ends. Commits follow the user's standing rule: the agent leaves the tree green and uncommitted unless told otherwise. Report the cost of each paid run from the `usage` field of the responses.
+Five phases. Each is one session in the orchestrator's own context with no subagents, because the work is a few source files that share one context. At the end of each phase, and if the user says to stop partway, the agent [consolidates the proposal](../../meta/procedures/conducting.md#consolidate) before the session ends. Commits follow the user's standing rule: the agent leaves the tree green and uncommitted unless told otherwise. Report the cost of each paid run from the `usage` field of the responses.
 
 ### Phase 1: dry measure
 
@@ -116,7 +116,7 @@ The dry measure compared five reaches, a full and a lean rendering, and two ways
    - **Phase 3 not approved.** Every caller left uses sheet reach and `nearest`. Drop `reach`, `fill`, `REACHES`, `Reach`, `CapFill` and the reach `switch`, leaving `paradigmLines(blocks, links, cap)`.
    - **Phase 3 approved.** Its `ranked` fill shows blocks on sheets the analysis does not link, so it needs `fill` and a reach wider than `sheet`. Keep both parameters, with `CapFill` reduced to `"nearest"`, for Phase 3 to widen.
 5. **Tests** ([`paradigms.test.ts`](../../src/english-helper/paradigms.test.ts)). Drop the `line` assertion and the default-style call. If `reach` goes, drop *widens with the reach*, and move the empty-result case in *leaves notation out of the lean line* to the new signature. *Fills a cap nearest first* stays.
-6. **Procedure.** Remove from [english-helper.md](../meta/procedures/english-helper.md) any text that presents the dry measure or the reach CSV as current tooling. Its *Example budget* finding (no reach holds characters per self-contained sentence) is a recorded result and stays.
+6. **Procedure.** Remove from [english-helper.md](../../meta/procedures/english-helper.md) any text that presents the dry measure or the reach CSV as current tooling. Its *Example budget* finding (no reach holds characters per self-contained sentence) is a recorded result and stays.
 
 **Gate:** `npm run verify -- --changed` (it runs `tsc`, which catches unused imports and stale callers), `npm test`, then recall `--check`. No headline metric may move, since the dry measure fed none of them. Only the frame breakdown's shown-block counts may change, through step 3. Put the before and after counts on the Status line.
 
@@ -132,7 +132,7 @@ The dry measure compared five reaches, a full and a lean rendering, and two ways
 
 1. Add the Jev-wanted constructions to example selection, with their weight tuned on *frame shown*.
 2. Add `--jev-labels` to the recall script: for each wild and checkpoint sentence, list the features Jev says the English has that no slot links, as worklist rows of class *feature not reached*.
-3. Update [english-helper.md](../meta/procedures/english-helper.md): the `--jev` flag, the cache, the rule that the baseline is Jev-off, and the labeled worklist.
+3. Update [english-helper.md](../../meta/procedures/english-helper.md): the `--jev` flag, the cache, the rule that the baseline is Jev-off, and the labeled worklist.
 
 **Gate:** `npm test`, then recall `--check`.
 

@@ -105,5 +105,5 @@ Optional hardening for option 2: on `copy`, set clipboard text explicitly from `
 ## See also
 
 - `speed-reading-view.md`
-- [lexicon.md](../grammar/lexicon.md)
+- [lexicon.md](../../grammar/lexicon.md)
 - Published seeds: [`data/lexicon-published.csv`](../../data/lexicon-published.csv)

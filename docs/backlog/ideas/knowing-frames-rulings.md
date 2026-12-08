@@ -1,6 +1,6 @@
 # Rulings for the knowing and residue frames
 
-**Status:** IDEA, 2026-12-04. The differences between page and engine that `grammar-tables-knowing-frames.md` logged and left alone (its decision 3: rulings come in a second proposal), gathered for the proposal that rules them, as `pilot-ruling-leftovers.md` followed `grammar-tables-first-families.md`. Each item names the [audited-run rule](../../meta/procedures/proposals.md#audited-runs) expected to settle it; the ruling proposal confirms or changes it.
+**Status:** IDEA, 2026-12-04. The differences between page and engine that `grammar-tables-knowing-frames.md` logged and left alone (its decision 3: rulings come in a second proposal), gathered for the proposal that rules them, as `pilot-ruling-leftovers.md` followed `grammar-tables-first-families.md`. Each item names the [audited-run rule](../../meta/procedures/conducting.md#audited-runs) expected to settle it; the ruling proposal confirms or changes it.
 **Related:** the batch's run-state folder, deleted with the plan (the source files named below; `git show 6b298cbf:docs/proposals/run-state/grammar-tables-knowing-frames/FILE`), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [solver.md](../../meta/solver.md#translation-table), `grammar-tables-leftovers.md`.
 
 ## Problem
