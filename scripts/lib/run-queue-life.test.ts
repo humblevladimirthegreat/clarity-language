@@ -121,6 +121,30 @@ describe("the transitions", () => {
     assert.deepEqual(issues(again), []);
   });
 
+  it("count each stop, keeping the count when the stop clears", () => {
+    const once = clearStop(recordStop(run<Todo>("s", { status: "todo" }), "stop requested", NOW));
+    assert.deepEqual([once.life.stops, once.life.stop], [1, undefined]);
+    const twice = recordStop(once, "a phase failed", NOW);
+    assert.equal(twice.life.stops, 2);
+    assert.deepEqual(issues(twice), []);
+  });
+
+  it("record the carryover at planning, keep it when a replan hands none back, and keep it and the stops to done", () => {
+    const todo = clearStop(recordStop(run<Todo>("s", { status: "todo" }), "stop requested", NOW));
+    const planned = toPlanned(todo, { phases: ["P1"], small: false, carryover: "s-rest" });
+    assert.deepEqual([planned.life.stops, planned.life.carryover], [1, "s-rest"]);
+    const again = toPlanned(planned, { phases: ["P1", "P2"], small: false });
+    assert.equal(again.life.carryover, "s-rest");
+    assert.equal(toPlanned(planned, { phases: ["P1"], small: false, carryover: "s-more" }).life.carryover, "s-more");
+    const running = toRunning(again);
+    const finishing = toFinishing(running);
+    const done = toDone({ ...finishing, life: { ...finishing.life, merge: "cleaned" } });
+    for (const step of [again, running, finishing, done]) {
+      assert.deepEqual([step.life.stops, step.life.carryover], [1, "s-rest"], step.life.status);
+      assert.deepEqual(issues(step), [], step.life.status);
+    }
+  });
+
   it("record a phase's start, cost, next phase, refill and merge step, each a value the schema takes", () => {
     const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["P1", "P2"], small: false }));
     const started = markStarted(running);

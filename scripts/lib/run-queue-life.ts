@@ -49,12 +49,17 @@ export function mergeProgress(step: MergeStep | undefined): number {
   }
 }
 
-/** What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, a cloud run's log. */
+/**
+ * What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, a
+ * cloud run's log, how many stops were recorded, and the carryover story the planner handed back.
+ */
 const history = {
   spent: z.array(stepCostSchema).optional(),
   sessions: z.array(z.string()).optional(),
   takenUp: z.string().optional(),
   cloudLog: z.array(z.string()).optional(),
+  stops: z.number().optional(),
+  carryover: z.string().optional(),
 };
 
 /** A hold made at planning, which a story keeps until it lifts, into its merge: never a drift hold. */
@@ -275,13 +280,16 @@ function defined<T extends object>(value: T): T {
 /**
  * A todo story planned, or a planned one planned again (a recheck, a trim): its phases, the first to run as a fresh
  * phase, and whether the plan is a small one. Its history, stop and hold stay, and a plan trimmed before stays trimmed.
+ * `carryover`, the id of the carryover story the planner handed back, is recorded; a replan that hands nothing back
+ * keeps the one recorded before.
  */
-export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: string[]; small: boolean }): StoryRun<Planned> {
+export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: string[]; small: boolean; carryover?: string | undefined }): StoryRun<Planned> {
   const first = plan.phases[0];
   if (first === undefined) throw new Error(`${run.id}: a plan with no phase`);
-  const { spent, sessions, takenUp, cloudLog, stop, held } = run.life;
+  const { spent, sessions, takenUp, cloudLog, stops, stop, held } = run.life;
+  const carryover = plan.carryover ?? run.life.carryover;
   const trimmed = run.life.status === "planned" ? run.life.trimmed : undefined;
-  const kept = defined({ spent, sessions, takenUp, cloudLog, stop, held, trimmed });
+  const kept = defined({ spent, sessions, takenUp, cloudLog, stops, carryover, stop, held, trimmed });
   return withLife(run, { ...kept, status: "planned", phases: [...plan.phases], phase: first, rest: false, ...(plan.small ? { small: true } : {}) });
 }
 
@@ -318,12 +326,13 @@ export function liftHold<L extends Open>(run: StoryRun<L>): StoryRun<L> {
   return withLife(run, life as L);
 }
 
-/** Story `run` stopped at `at`, for `reason`; `parked` for a blocking decision the runner passes over. */
+/** Story `run` stopped at `at`, for `reason`; `parked` for a blocking decision the runner passes over. Its `stops` count goes up by one. */
 export function recordStop<L extends Open>(run: StoryRun<L>, reason: string, at: Date, parked = false): StoryRun<L> {
-  return withLife(run, { ...run.life, stop: { reason, at: at.toISOString(), ...(parked ? { parked: true } : {}) } });
+  const stops = (run.life.stops ?? 0) + 1;
+  return withLife(run, { ...run.life, stops, stop: { reason, at: at.toISOString(), ...(parked ? { parked: true } : {}) } });
 }
 
-/** Story `run` going on: its stop cleared. */
+/** Story `run` going on: its stop cleared, its `stops` count kept. */
 export function clearStop<L extends Open>(run: StoryRun<L>): StoryRun<L> {
   const { stop: _stop, ...life } = run.life;
   return withLife(run, life as L);

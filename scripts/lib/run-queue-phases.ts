@@ -14,12 +14,13 @@ import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } f
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { addCost, addFinished, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
+import { addCost, addFinished, addSpent, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
+import { type RunnerSettings, countedMerge, parseSettings, formatSettings, standingOf } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
@@ -325,7 +326,8 @@ function storiesLimitNote(tr: QueueRun, id: string): string {
 
 /**
  * The steps of a merge before its rebase, in the run worktree: the wait for a drift hold, a refill's audit, the
- * retro and the optimize. Each step `spent` already records is skipped.
+ * retro and the optimize. Each step `spent` already records is skipped, and the retro gate (`retro`) may skip the
+ * retro and the optimize, recording the skip in `spent`, so a resume and the landing skip them too.
  */
 export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -629,23 +631,33 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
 
 /**
  * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
- * next planner reads it. A resumed story that already has the step recorded skips it, and so does every story
- * while the settings file's `skipRetro` is set (the optimize then skips too). Its exit is recorded in its `spent`
+ * next planner reads it. A resumed story that already has the step recorded skips it: a recorded skip skips the
+ * optimize too. Else the retro gate (`retroGate`, `queues.md#the-loop`, step 7) decides, on the story's `spent`,
+ * its stops and carryover, the run worktree's phase reports and the settings file read now: a small story with
+ * nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its `spent` gets
+ * a `retro` entry with `usd` 0 and the `skipped` reason. A retro that runs has its exit recorded in its `spent`
  * entry; returns it, or the one recorded earlier (null when that entry has none).
  */
 async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const recorded = (tr.get(id).life.spent ?? []).find((e) => e.step === "retro");
+  if (recorded?.skipped !== undefined) return { kind: "skipped" };
   if (recorded) return { kind: "recorded", exit: recorded.exit ?? null };
-  if (tr.refreshLimits().skipRetro) {
-    tr.deps.log(`run-queue: retro and optimize for ${id} skipped (skipRetro in the settings file)`);
+  const dir = join(cwd, "tmp", "state", "full-runs");
+  const prefix = `${id}-phase-`;
+  const reports = (existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".md")) : []).map((f) => ({ file: f, phase: f.slice(prefix.length, -".md".length), text: readFileSync(join(dir, f), "utf8") }));
+  const { life } = tr.get(id);
+  const limits = tr.refreshLimits();
+  const verdict = retroGate(
+    { spent: life.spent ?? [], stops: life.stops ?? 0, carryover: life.carryover !== undefined, reports: reports.map((r) => ({ phase: r.phase, outcome: reportOutcome(r.text), incidents: reportIncidents(r.text) })) },
+    { retroMinUsd: standingOf(limits).retroMinUsd, skipRetro: limits.skipRetro },
+  );
+  if (verdict.kind === "skip") {
+    tr.update(id, (r) => addSpent(r, { step: "retro", points: 0, usd: 0, skipped: verdict.reason }));
+    tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${verdict.log})`);
     return { kind: "skipped" };
   }
-  const reports = join(cwd, "tmp", "state", "full-runs");
-  const inefficient = existsSync(reports)
-    ? readdirSync(reports)
-        .filter((f) => f.startsWith(`${id}-phase-`) && f.endsWith(".md"))
-        .map((f) => `${f}: ${reportInefficient(readFileSync(join(reports, f), "utf8"))}`)
-    : [];
+  tr.deps.log(`run-queue: retro for ${id} runs (${verdict.why})`);
+  const inefficient = reports.map((r) => `${r.file}: ${reportInefficient(r.text)}`);
   const s = tr.settings;
   await tr.checkStop(id, "the retro");
   tr.deps.step(id, "retro");
@@ -659,7 +671,10 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   return { kind: "ran", exit: run.exit };
 }
 
-/** What `retro` did: ran here with its exit, was recorded earlier with the exit its entry holds, or was skipped. */
+/**
+ * What `retro` did: ran here with its exit, was recorded earlier with the exit its entry holds, or was skipped by
+ * the retro gate, here or in an earlier pass (a `retro` entry with `skipped`); a skip skips the optimize too.
+ */
 type RetroRun = { kind: "ran"; exit: number } | { kind: "recorded"; exit: number | null } | { kind: "skipped" };
 
 /** Whether the optimize may follow `retro`: only a retro that exited 0, here or in an earlier pass. */
@@ -678,7 +693,8 @@ function retroSucceeded(retro: RetroRun): boolean {
 /**
  * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --in-place`), waited for:
  * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner.
- * Skipped, and logged, while another slot is busy.
+ * Skipped, and logged, while another slot is busy, and skipped while the settings file's `skipRetro` is set, even
+ * after a retro that ran before it was set.
  */
 async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun): Promise<void> {
   if (stepDone(tr, id, "optimize") || !retroSucceeded(retro) || tr.refreshLimits().skipRetro) return;

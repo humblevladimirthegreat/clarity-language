@@ -16,7 +16,7 @@ import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts"
 
 let root = mainCheckout("");
 
-const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, ceiling: 40, stories: 2, reload: false, skipRetro: false };
+const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, retroMinUsd: null, ceiling: 40, stories: 2, reload: false, skipRetro: false };
 
 function story(id: string, status: Story["status"], epic: string | null): Story {
   return { id, status, epic, priority: 1, size: 1, defer_until: null, after: [], related: [], body: "" };
@@ -135,6 +135,14 @@ describe("runnerStatus", () => {
     const stopped = runnerStatus(root, {}, 0);
     assert.equal(stopped.idle[0]!.step, "merge");
     assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(goes on at merge on the next launch\), /);
+  });
+
+  it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {
+    writeStory(root, story("s-small", "finishing", "e.md"));
+    writeStoryState(root, "s-small", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.idle.map((x) => [x.id, x.step]), [["s-small", "merge"]]);
+    assert.match(runnerLine(s), /idle with no slot: s-small \(goes on at merge\)/);
   });
 
   it("takes each status in turn: a stop shows on every open story, and only a running or finishing one is idle", () => {

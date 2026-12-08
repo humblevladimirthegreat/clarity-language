@@ -77,6 +77,7 @@ At most about 150 words, these fields only:
 - Blocked: only when `BLOCKED`: the decisions, named in one line
 - Checks: the final verify line, and the recall check when the phase ran it
 - Units: how many ran
+- Incidents: each continuation briefed, each unit that failed or was started again, and each change to the plan's phases or units beyond the consolidation, or `none`
 - Inefficient: anything wasteful in the run, or none
 
 On `BLOCKED`, end the report, after the fields, with an `## Open decisions` section that holds the whole write-up, in the shape an epic's Open decisions take (*Open decisions* in `conducting.md`): each decision numbered, with the problem, its options lettered, and a **Recommendation:** line with its confidence. A stop-and-alert finding goes there too, as a decision with the options you see. The section does not count toward the 150 words; the runner copies it as it stands into the story's body on `main`.

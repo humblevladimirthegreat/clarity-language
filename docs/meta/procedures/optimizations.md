@@ -16,7 +16,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
 Where the launcher starts:
 
 - **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#after-each-phase)).
-- **In a queue**, the queue starts it detached after a retro that exits 0, and goes on to the next story without waiting ([queues.md](queues.md)). Its fixes reach the run after next.
+- **In a queue**, the queue runs it with `--in-place` in the run worktree after a retro that exits 0, and waits for it before the merge ([queues.md](queues.md#the-loop), step 7). Its fixes go in on the run's branch and reach `main` with the story's merge. When the [retro gate](queues.md#the-loop) skips the retro, no optimize runs.
 
 Fixes never land in the middle of a run. A run worktree keeps the tooling it was cut with, so the next run is each fix's first trial.
 

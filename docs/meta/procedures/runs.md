@@ -92,7 +92,10 @@ The runner pays for every report on every later turn, so the conductor keeps it 
 - **Blocked:** only when `BLOCKED`: the decisions, named in one line
 - **Checks:** the final verify line, and the recall check when the phase ran it
 - **Units:** how many ran, for the forecast
+- **Incidents:** each continuation briefed, each unit that failed or was started again, and each change to the plan's phases or units beyond the consolidation, or `none`
 - **Inefficient:** anything wasteful in the run, or none
+
+The runner's [retro gate](queues.md#the-loop) reads **Outcome:** and **Incidents:**: a phase whose report is not `DONE`, or whose **Incidents:** is missing or anything but `none`, makes the story's retro run.
 
 On `BLOCKED` the report ends, after the fields, with an `## Open decisions` section that holds the whole write-up, in the shape an epic's Open decisions take ([open decisions](conducting.md#open-decisions)): each decision numbered, with the problem, its options lettered, and a **Recommendation:** line with its confidence. A stop-and-alert finding goes there too, as a decision with the options the conductor sees. The section does not count toward the 150 words, and the runner copies it into the story's body as it stands ([stopping early](#stopping-early)).
 

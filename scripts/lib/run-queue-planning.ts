@@ -418,12 +418,14 @@ async function accept(tr: QueueRun, id: string, cwd: string, result: PlannerResu
   // The carryover story is written on main and lands in the status commit, so both take the lock as one.
   await tr.onMain(async () => {
     let also: string[] = [];
+    let carryover: string | undefined;
     if (result.carryover?.id && result.carryover.part) {
       const added = writeCarryover(tr.deps.root, storyOf(tr.get(id)), result.carryover);
       note += `, carryover story written as ${added.story.id}`;
       also = added.files;
+      carryover = added.story.id;
     }
-    await tr.setStatus(id, (r) => toPlanned(narrow(r, "todo", "planned"), { phases: phases.map((p) => p.name), small }), `planned: ${note}`, also);
+    await tr.setStatus(id, (r) => toPlanned(narrow(r, "todo", "planned"), { phases: phases.map((p) => p.name), small, carryover }), `planned: ${note}`, also);
   });
   tr.deps.log(`run-queue: planned ${id}: ${note}`);
   // A cloud run pushes the plan and its `planned` commit (a refill's plan too) before the first phase.
