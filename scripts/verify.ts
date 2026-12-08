@@ -30,7 +30,9 @@
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
  * never commit, so that is the unit's whole change). It takes its orchestrator's heavy lock shared
  * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's
- * full build. `--since REV` adds the
+ * full build. In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it
+ * waits for a running baseline first), and warns when that baseline is not from the unit's fork
+ * commit (scripts/lib/unit-baseline.ts). `--since REV` adds the
  * paths that differ between HEAD and its merge base with REV, so a committed branch (or a rebase)
  * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
  * a time under the same labels (`tsc` only when something other than Markdown or plain text
@@ -66,6 +68,7 @@ import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
 import { compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
@@ -373,8 +376,10 @@ function main(): void {
     return;
   }
 
+  // A unit worktree with no baseline of its own reads its orchestrator's; the shared lock taken before main() let a running one end.
+  const read = readUnitBaseline(REPO_ROOT);
   let baseline: Baseline = { saved: "none", fast: false, keys: [] };
-  if (existsSync(BASELINE)) baseline = JSON.parse(readFileSync(BASELINE, "utf8")) as Baseline;
+  if (read.text !== null) baseline = JSON.parse(read.text) as Baseline;
   const result = compare(keys, baseline.keys, ran, options.allowGenerate ? generatePages() : undefined);
   const pass = result.fresh.length === 0;
   const parts = [
@@ -398,6 +403,7 @@ function main(): void {
   const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
   console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
   for (const line of sizeWarnings) console.log(`  ${line}`);
+  if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
   const ordered = byJobOrder(result.fresh);
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
