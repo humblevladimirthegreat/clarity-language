@@ -1,6 +1,6 @@
 # Split the MiniSearch index out of lexicon-search.ts
 
-**Status:** READY, 2026-12-07; planned by the run queue.
+**Status:** READY, 2026-12-07; planned by the run queue. P1 (2026-12-08): L1's `move-decl` call crashed inside TypeScript 5.9's *Move to file* refactor (`Debug Failure … Expected symbol to be a module`, `addTargetFileImports`): `minisearch`'s types declare `MiniSearch` unexported and export it as `export { MiniSearch as default }`, so the class symbol has no parent and TypeScript takes it for a module. Probed: moving `createLexiconIndex` alone crashes; names that do not use `MiniSearch` move; `import { default as … }` crashes too. The conductor added M1, which fixes `move-decl`, before L1 (autonomous: code shape, a script's internals).
 **Epic:** `optimization.md`, the story `lexicon-search-index-split.md` (all of it): move the MiniSearch index and its ranked search, 28 declarations, from `src/lexicon-search.ts` to a new `src/lexicon-index.ts` with `npm run move-decl`, after a new site alias `@lexicon-index` and a split import in `LexiconSearch.vue`. Kind `other`, output unchanged (`optimization.md#charter`); the user decided on 2026-12-07 that the smaller site bundles do not count as changed output. Nothing is handed back.
 **Related:** `src/lexicon-search.ts`, `src/lexicon-index.ts` (new), `docs/meta/code-layout.md`.
 **Depends on:** none.
@@ -22,9 +22,16 @@ Checked on this worktree's fork of `main`, 2026-12-07:
 
 ### Phases
 
-- **P1 The split.** Units: L1. It is the only phase and the only unit, so no file is shared. Before launching L1, the conductor runs, in its own checkout (the pre-change tree), each in its own Bash call in the foreground: `npm run verify -- --baseline --reuse` (it falls back to a full baseline when it cannot reuse), then the "before" commands of [the checks](#checks), and notes `git rev-parse HEAD` as BASE. After the merge, the conductor runs the rest of [the checks](#checks) in order. This is the last phase. `npm run brief` may warn `split` on L1; it is expected: the `.vue` repoint must precede the one `move-decl` call that writes every other file, so the unit cannot split.
+- **P1 The split.** Units: M1, then L1 (L1 needs M1's fix, so they run one after the other, each in its own worktree). It is the only phase. Before launching L1, the conductor runs, in its own checkout (the pre-change tree), each in its own Bash call in the foreground: `npm run verify -- --baseline --reuse` (it falls back to a full baseline when it cannot reuse), then the "before" commands of [the checks](#checks), and notes `git rev-parse HEAD` as BASE. After the merge, the conductor runs the rest of [the checks](#checks) in order. This is the last phase. `npm run brief` may warn `split` on L1; it is expected: the `.vue` repoint must precede the one `move-decl` call that writes every other file, so the unit cannot split.
 
 ### Units
+
+**M1 Teach `move-decl` to move code that uses a default import of an unexported declaration.**
+Agent `worker`, `model: opus`, effort `medium`. No procedure; [code layout](../../meta/code-layout.md) (*Splitting a file*).
+(1) The bug: `npm run -s move-decl -- --dry-run src/lexicon-search.ts createLexiconIndex src/lexicon-index.ts` throws `Error: Debug Failure. False expression: Expected symbol to be a module` from `addImportForModuleSymbol`, called by `addTargetFileImports` in `node_modules/typescript/lib/typescript.js` (about line 148081). There, for each import the moved code needs, `skipAlias(symbol)` gives the target; when its `parent` is `undefined`, TypeScript assumes a module symbol and asserts. `node_modules/minisearch/dist/es/index.d.ts` declares `declare class MiniSearch` unexported and ends with `export { …, MiniSearch as default }`, so the default import `import MiniSearch from "minisearch";` (line 1 of `src/lexicon-search.ts`) hits it. The refactor call is at `scripts/move-decl.ts` about line 583 (`service.getEditsForRefactor(… "Move to file" …)`).
+(2) Fix it in `scripts/move-decl.ts` so the moved text is still copied verbatim and every check `move-decl` makes still runs. One way: before the refactor, find FROM's import declarations whose imported symbol, after `skipAlias`, is not unknown, has no `parent`, and is not a module (`flags & ts.SymbolFlags.Module` is 0), and that the moved block uses; hide them from the language service's copy of FROM, run the refactor, then add each hidden import to TO verbatim (unless TO already imports the name) and keep it in FROM only when FROM's remaining code still uses one of its names (a default import's name, or the specifiers it still uses). Another way that keeps the same result is fine; say which in the report. Never catch the Debug Failure and fall back to a move by hand.
+(3) Add a test to `scripts/move-decl.test.ts` in its fixture style: a fake package under the fixture's `node_modules/` whose `index.d.ts` declares a class unexported and exports it as `export { Foo as default }`, a FROM that default-imports it and uses it in a moved function, and the expected FROM and TO (TO gains the import verbatim; FROM drops it when nothing left uses it). Then `npm test -- scripts/move-decl.test.ts` and, as a probe, `npm run -s move-decl -- --dry-run src/lexicon-search.ts createLexiconIndex src/lexicon-index.ts` (prints the files it would write; it writes nothing). Run `npm run verify -- --changed`.
+**May edit:** `scripts/move-decl.ts`, `scripts/move-decl.test.ts`.
 
 **L1 Move the MiniSearch index and search to `src/lexicon-index.ts`.**
 Agent `worker`, `model: opus`, effort `medium`. No procedure; [code layout](../../meta/code-layout.md) (*Splitting a file*, *Browser entries*). Design: `optimization.md#charter` (output never changes), `optimization.md#kinds`.
@@ -70,8 +77,9 @@ The story's Definition of Done (`lexicon-search-index-split.md`), run by the con
 
 ### Commits
 
+1. M1's commit: `lexicon-search-index-split M1: move-decl moves code using a default import of an unexported declaration`.
 1. L1's commit, the aliases, the component's import and the move: `lexicon-search-index-split L1: move the MiniSearch index to src/lexicon-index.ts`.
 2. The follow-up line for the browser check, alone: `lexicon-search-index-split: follow-up for the browser check`.
 3. The landing commit: the plan's consolidation and removal, and the epic's Status clause.
 
-Expected: 3.
+Expected: 4.
