@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { BADGE_END, BADGE_START } from "../grammar/trait-badge.ts";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
 import { loadDefaultTables } from "../parse/index.ts";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
@@ -18,6 +19,9 @@ const PAGE = [
   "<!-- Agent summary: a sentence never ends in a comma. -->",
   "A sentence always ends in a period. It never ends in `x. no` a comma.",
   "Every clause has a verb.",
+  BADGE_START,
+  "*Reach: the word after it · Order: takes no part · Yours, every time*",
+  BADGE_END,
   "",
   "> `zalazun vezuvel.` is always fine.",
   "",
