@@ -1,6 +1,6 @@
 # Simplify reference: one binding model, one `-x`, one fallback rule
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (open question 6) and the audit `grammar-simplification/reference.md`.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` (open question 6) and the audit `grammar-simplification/reference.md`. Decided 2026-12-07 (user; decision 6 by choice, the rest recommendations applied): (1) (a) the role-pointer reset at a topic change goes; (2) (b) one fallback rule keyed by what the lookup searches for, so `darth` and `er` with nothing before them read *that / there, as we both know*, and a name resume falls back like any resume; (3) (a) every pointing word ends at a goodbye and a quote opens its own windows; (4) (a) `zwalx` = *some new ones, call them A*; (5) (a) pseudonym `-n` introduces only after a person phrase, D-70 and D-74 retired; (6) (b) the inner-subject drop restated as one control rule; (7) (a) a counted object with a set subject leaves apiece or total open, verb `-x` marks the total, and a per-member count is taught.
 
 **Priority:** 11
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
 
-**Design authority:** the [restatements](#restate) and the [binding table](#binding) change no reading. Readings change only as the open decisions settle them: (1) role pointers keep or lose their reset at a topic change; (2) the no-antecedent reading of `-rth` stand-ins (`darth`) and hook `-r` (`er`); (3) whether a goodbye ends, and a quote blocks, whole-stem resume and role pointers; (4) `zwalx` gains a reading or stays rejected; (5) pseudonym `-n` (`zwan`, `zwaon`) introduces only after a person phrase, retiring D-70 and D-74, or keeps its free/held branching; (6) the inner-subject drop after `dorl` / `durl` is restated, kept, or dropped; (7) a set subject with a counted object keeps or loses its apiece default.
+**Design authority:** the [restatements](#restate) and the [binding table](#binding) change no reading. These readings change, as the decisions settled them: (1) role pointers (`zwuzer`, `zwuzar`, `zwuder`) reach across a topic change, and `xazozor` while Azozon is the topic no longer clears anything; (2) `darth` (and the other `-rth` stand-ins, `blarth` included) and hook `-r` (`er`, `ar`, `ur`, `or`) with nothing before them read as the claim or place you both know, and a resume of a name not in the lexicon with no earlier mention (`zamananur`) reads as the person you both know instead of being rejected (`resumeUnbound` goes); (3) whole-stem resume and role pointers end at a goodbye and do not reach into or out of a quote, a resume after a goodbye falling back per (2); (4) `zwalx` becomes accepted, *some new ones, call them A*; (5) bare `zwan` / `zwaon` only recall, a pseudonym is introduced only after a person phrase (`zeyel zwan`), and D-70, D-74 and the pair-on-`-n` table go; (6) no reading change; (7) a set subject with a counted object and no verb `-x` leaves apiece or total open, verb `-x` keeps the total of one shared act, and apiece is said with a per-member count, `hrubal` + `bl-` the member's kind (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.`, *three cats per person*).
 
 ## Problem
 
@@ -54,7 +54,9 @@ No reading change beyond the cells decisions 1 to 3 settle. Story `simplify-refe
 - **The carry list.** word-reach's carry list gains whole-stem resume, role pointers and tags, and sentence-start `xan` among the topic's ending events (audit follow-up). The carry slots in `discourse-slots.ts` gain the matching rows, each cell citing its anchor or marked unstated as today.
 - **Each page keeps its row in words.** pronouns#resume-r, pronouns#role-pointers, tag-pronouns#naming-with-a-tag, topic#topic-pronoun, stand-in-vowels#stand-in-back and the linker section each state their key, selector, window and fallback in one sentence; the table collects them.
 - **One fallback rule** (S2), worded per [decision 2](#od-fallback). topic#topic-pronoun's `zalen`-in-a-cite case is restated as predicted by *a quote has its own windows*, not as an exception.
-- **The topic reset** (S1), per [decision 1](#od-reset): either [topic#topic-resets](../../../grammar/intermediate/topic.md#topic-resets) loses the pointer row and the "repeat the topic to clear anchors" rule, and topic#topic-dependents stops speaking of the current stretch for pointers, or the reset gets a design-decisions entry with its reason and a column in the table.
+- **The topic reset** (S1), per [decision 1](#od-reset) (a): [topic#topic-resets](../../../grammar/intermediate/topic.md#topic-resets) loses the pointer row and the "repeat the topic to clear anchors" rule, topic#topic-dependents stops speaking of the current stretch for pointers, and pronouns#role-pointers drops "only a topic change stops it". The parser and the carry slots stop clearing pointer anchors at an `/x/` word.
+- **The name fallback** (decision 2): pronouns#resume-r states the fallback for any stem, a name included; the `resumeUnbound` row and its check in `src/parse/enforce-binding.ts` go, and the reader links an antecedent-less name resume, `darth` and `er` the way it links `zodozer` today (`anaphor:content`, or a key of its own stated on the row).
+- **The windows** (decision 3): a goodbye ends whole-stem resume and role pointers, and a quote opens its own windows for them, in the parser and the carry slots as on the pages.
 
 ### Tags, pseudonyms and groups {#groups}
 
@@ -77,6 +79,8 @@ Role pointers stop at a topic change ([topic#topic-resets](../../../grammar/inte
 
 **Recommendation:** (medium) (a). The learner loses a reset row, the anchor-clearing rule and one rejection class, and every recency lookup gets one window. The cost is that `zwuzar` (*the other one*) is harder to predict after a long shift; a name or `-r` resume does that job, as it does across any distance now. (b) adds rules to remove one.
 
+**Decided 2026-12-07 (user):** (a).
+
 ### 2. One fallback rule, and `-rth` and hook `-r` with nothing before them {#od-fallback}
 
 The pages state fallbacks one by one: resume falls back to *the one you both know*; pointers, tags and `zalen` are not a sentence with no antecedent. `-rth` and hook `-r` state none, and the parser accepts both with nothing before them (`zazozon vezuyol darth.` and `zalazun vehohel er.` as a first sentence, checked 2026-12-07).
@@ -85,6 +89,10 @@ The pages state fallbacks one by one: resume falls back to *the one you both kno
 - (b) Key by key: a key the shared world can hold (a stem's referent, a place, a claim both know) falls back to it; a key only the talk sets (a part in an earlier sentence, a tag, the topic slot) needs an antecedent. `darth` and `er` keep today's parse, read as *that, as we both know* and *there, the place we both know*.
 
 **Recommendation:** (medium) (b). It is still one rule, it explains every current fallback, and it rejects nothing a learner can say today. (a) is as short, but it takes away an opening *there* and *so* that the parser accepts, and gains the learner nothing they can feel.
+
+**Research (2026-12-07):** both rules agree on every case the pages state (resume and pinned resume fall back; pointers, tags, `zalen` and the sentence-before readers need an antecedent) and differ only on `-rth` and hook `-r`. Both also predict a fallback for a resume of a name, which the page and parser forbid: `zamananur vowurol.` as a first sentence is rejected under `resumeUnbound` ("On a name it doesn't list, `-r` needs the name earlier"), with no reason on record; the house cast resumes (`zazozor`) pass only because their stems are lexicon roots. The reader links `darth` and `er` with nothing before them to nothing today, where `zodozer` gets `anaphor:content`. `er`'s fallback (shared memory) does not compete with here-there's *there* (`em bawan`, `um bayan`, placed by the conversation's people).
+
+**Decided 2026-12-07 (user):** (b), with the name case settled the same way: a name resume with no antecedent falls back to the person you both know, and `resumeUnbound` goes. That makes the one rule hold with no exception and is what decision 3 (a) assumes.
 
 ### 3. Resume and pointers at a goodbye and inside a quote {#od-windows}
 
@@ -96,6 +104,8 @@ No page says whether a goodbye ends whole-stem resume or role pointers, or wheth
 
 **Recommendation:** (medium) (a). The binding table then has one conversation window, and resume loses nothing in practice, because its shared-knowledge fallback already finds a known person. Where the engine's behavior today differs, the story states the change in its commit.
 
+**Decided 2026-12-07 (user):** (a).
+
 ### 4. `zwalx`, a placeholder group {#od-zwalx}
 
 Tag `-x` is allowed only on `-r` and `-n`. `zwalx` is rejected under the `tagPlural` note "a group is tagged through its plural phrase", which speaks of shares and does not explain the placeholder case.
@@ -105,6 +115,8 @@ Tag `-x` is allowed only on `-r` and `-n`. `zwalx` is rejected under the `tagPlu
 
 **Recommendation:** (medium) (a). One host exception goes, and a learner who knows `zodozelx` predicts `zwalx`. (b) keeps a rule whose only stated reason does not apply.
 
+**Decided 2026-12-07 (user):** (a).
+
 ### 5. Pseudonym `-n` assigns like `-l` {#od-pseudonym}
 
 Bare `zwan` brings a person in while tag A is free, recalls while a `zwan` holds it, and is not a sentence while a `-l` holds it (D-70); a pair on `-n` with one tag of each kind is rejected (D-74), with its own table on tag-pronouns#tag-pairs.
@@ -113,6 +125,8 @@ Bare `zwan` brings a person in while tag A is free, recalls while a `zwan` holds
 - (b) Keep the state machine, labelled as an exception on the binding table.
 
 **Recommendation:** (medium) (a). The learner drops a three-way branch and two rejection rules, and every tag letter is assigned the same way. An introduction costs one word (`zeyel`), and the pseudonym's purpose, keeping a real person's name back, is untouched.
+
+**Decided 2026-12-07 (user):** (a).
 
 ### 6. The inner-subject drop after `dorl` / `durl` {#od-drop}
 
@@ -142,3 +156,5 @@ With no verb `-x`, a set subject and a counted object read apiece, while everywh
 - **Other docs.** No cheat sheet, recipe or Claritish page depends on it.
 
 **Recommendation:** (medium-low) (a), together with teaching a per-member count (G-G27's other fix, for instance the `hrubal bleyel` form that already parses), so that verb `-x` keeps one rule and apiece keeps a form. Without a marker, (b) narrowed to and-lists, with the gap fill and the and-list per-member reading of a plain verb as its reason.
+
+**Decided 2026-12-07 (user):** (a), with the per-member count taught: `hrubal` + `bl-` the member's kind after the counted object (`hrubal bleyel`, *per person*), which parses today. No grammar stage page teaches `hrubal` yet (only the recipe `say-amounts.md#per-unit`), so the story places it where the reading order allows, on collectives#verbs-v or a page before it. The solver's member rule (`Translator.members`) gets a guard so a counted object with a plain verb no longer yields per-member claims, and the four apiece examples (collectives and the intermediate review's Pick one) are rewritten.
