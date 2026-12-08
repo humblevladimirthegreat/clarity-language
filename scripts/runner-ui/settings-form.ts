@@ -1,14 +1,14 @@
 /**
  * The runner UI page's settings form, with no DOM: the body a change sends and the values a status poll puts back in
  * the inputs. A change sends only the field the user changed, so a key the runner moved meanwhile (a merge counts
- * `plans` down) is never written back stale; the server keeps every key the body leaves out. A poll refreshes every
+ * `stories` down) is never written back stale; the server keeps every key the body leaves out. A poll refreshes every
  * input the user is not editing, and an edit stops counting as one once its answer comes back, so a refused edit is
  * put back to the server's value on the next poll while its refusal stays shown. `page.ts` reads and writes the
  * inputs; the tests import this module directly.
  */
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "plans", "parallel", "skipRetro"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or the select) and whether it is checked (the checkbox). */
@@ -24,7 +24,7 @@ function numberOrNull(text: string): number | null {
 export function settingsBody(field: SettingsField, input: InputState): Record<string, number | boolean | null> {
   switch (field) {
     case "ceiling":
-    case "plans":
+    case "stories":
       return { [field]: numberOrNull(input.value) };
     case "parallel":
       return { parallel: Number(input.value) };
@@ -46,7 +46,7 @@ function runKeyText(value: unknown): string {
 function shown(field: SettingsField, settings: Record<string, unknown> | null): InputState {
   switch (field) {
     case "ceiling":
-    case "plans":
+    case "stories":
       return { value: runKeyText(settings?.[field]), checked: false };
     case "parallel":
       return { value: String(settings?.parallel ?? 1), checked: false };

@@ -57,10 +57,10 @@ import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
 
 /**
- * The settings of the landing's own runner: one plan, as a cloud run's (`cloudLimits`), so the file is usable (a run
+ * The settings of the landing's own runner: one story, as a cloud run's (`cloudLimits`), so the file is usable (a run
  * needs a limit); every other key its default.
  */
-export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, plans: 1 });
+export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 });
 
 /**
  * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a

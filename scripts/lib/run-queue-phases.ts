@@ -106,7 +106,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // counts as left.
     const finished = finishedOf(tr.get(id).life);
     const left = next.filter((p) => runnable(p) && !finished.includes(p.name)).length;
-    tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases, phase: phaseOf(r.life) })), id, left, plansLimitNote(tr, id))}`);
+    tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases, phase: phaseOf(r.life) })), id, left, storiesLimitNote(tr, id))}`);
     if (outcome === "PARTIAL") {
       partial = true;
       await pushPhase();
@@ -290,14 +290,14 @@ function withLandedPlan(text: string, plan: string, date: string, entries: strin
 }
 
 /**
- * Counts a merged plan off the settings file's `plans`, so the file says how many more this run may merge. The
+ * Counts a merged story off the settings file's `stories`, so the file says how many more this run may merge. The
  * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
  * drops in the last good limits only.
  */
 export function countMerge(tr: QueueRun): Promise<void> {
   return tr.onMain(() => {
-    const { plans } = tr.refreshLimits();
-    if (plans === null) return;
+    const { stories } = tr.refreshLimits();
+    if (stories === null) return;
     const next: RunnerSettings = countedMerge(tr.current);
     const text = tr.deps.limits();
     if (text !== null && typeof parseSettings(text) !== "string") {
@@ -306,17 +306,17 @@ export function countMerge(tr: QueueRun): Promise<void> {
       tr.limitsText = out;
     }
     tr.current = next;
-    tr.deps.log(`run-queue: plans limit: ${next.plans} more plan(s) may merge in this run`);
+    tr.deps.log(`run-queue: stories limit: ${next.stories} more ${next.stories === 1 ? "story" : "stories"} may merge in this run`);
   });
 }
 
-/** When the plans limit ends this run before the plans after story `id`, the note that says so; else empty. */
-function plansLimitNote(tr: QueueRun, id: string): string {
-  const { plans } = tr.refreshLimits();
+/** When the stories limit ends this run before the stories after story `id`, the note that says so; else empty. */
+function storiesLimitNote(tr: QueueRun, id: string): string {
+  const { stories } = tr.refreshLimits();
   const after = tr.after(id).length;
-  const more = plans === null ? after : Math.max(0, plans - 1);
+  const more = stories === null ? after : Math.max(0, stories - 1);
   if (more >= after) return "";
-  return more ? `; the plans limit lets ${more} more merge in this run` : `; the plans limit ends this run after ${id}`;
+  return more ? `; the stories limit lets ${more} more merge in this run` : `; the stories limit ends this run after ${id}`;
 }
 
 /**

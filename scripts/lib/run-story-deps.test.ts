@@ -121,7 +121,7 @@ describe("run-story cloud deps", () => {
     const parsed = parseSettings(cloudLimits(90));
     assert.ok(typeof parsed !== "string", String(parsed));
     assert.equal(parsed.ceiling, 90);
-    assert.equal(parsed.plans, 1);
+    assert.equal(parsed.stories, 1);
   });
 
   it("finds a missing node_modules and the story file", () => {

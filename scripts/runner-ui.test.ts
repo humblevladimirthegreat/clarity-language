@@ -128,7 +128,7 @@ describe("runner-ui server", () => {
   });
 
   it("refuses a write without its own Origin or JSON, and writes nothing", async () => {
-    const body = JSON.stringify({ ceiling: 80, plans: 2 });
+    const body = JSON.stringify({ ceiling: 80, stories: 2 });
     assert.equal((await send("POST", "/api/control/settings", body, { Origin: undefined })).status, 403);
     assert.equal((await send("POST", "/api/control/settings", body, { Origin: "http://evil.example" })).status, 403);
     assert.equal((await send("POST", "/api/control/settings", body, { "Content-Type": "text/plain" })).status, 415);
@@ -151,7 +151,7 @@ describe("runner-ui server", () => {
 
   it("refuses a Host of another name", async () => {
     assert.equal((await send("GET", "/api/status", undefined, { Host: `evil.example:${ui!.port}` })).status, 403);
-    const post = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: 2 }), { Host: "evil.example" });
+    const post = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: 2 }), { Host: "evil.example" });
     assert.equal(post.status, 403);
     assert.equal(existsSync(settingsPath(root)), false);
   });
@@ -185,14 +185,14 @@ describe("runner-ui server", () => {
   });
 
   it("writes the run keys through the settings parser", async () => {
-    const ok = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: 2 }));
+    const ok = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: 2 }));
     assert.equal(ok.status, 200);
     assert.equal(JSON.parse(ok.text).ok, true);
     const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
     assert.ok(typeof written !== "string");
     assert.equal(written.ceiling, 80);
-    assert.equal(written.plans, 2);
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 150, plans: null }));
+    assert.equal(written.stories, 2);
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 150, stories: null }));
     assert.equal(bad.status, 409);
     assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "ceiling must be null or a percentage above 0 and at most 100" });
     const kept = parseSettings(readFileSync(settingsPath(root), "utf8"));
@@ -206,19 +206,19 @@ describe("runner-ui server", () => {
       assert.ok(typeof written !== "string");
       return written;
     };
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: null, skipRetro: true }))).status, 200);
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: null, skipRetro: true }))).status, 200);
     assert.equal(read().skipRetro, true);
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null }))).status, 200);
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null }))).status, 200);
     assert.equal(read().skipRetro, true);
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null, skipRetro: false }))).status, 200);
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null, skipRetro: false }))).status, 200);
     assert.equal(read().skipRetro, false);
-    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, plans: null, skipRetro: "yes" }));
+    const bad = await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70, stories: null, skipRetro: "yes" }));
     assert.equal(bad.status, 409);
     assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "skipRetro must be true or false" });
   });
 
   it("writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
-    const file = '{"ceiling": 80, "plans": 1, "stopAfter": {"when": "plan", "plans": 3}, "parallel": 2, "skipRetro": true}';
+    const file = '{"ceiling": 80, "stories": 1, "parallel": 2, "skipRetro": true}';
     writeSettings(root, parseSettings(file) as RunnerSettings);
     const read = () => {
       const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
@@ -229,14 +229,14 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }))).status, 200);
     assert.deepEqual(read(), { ...asked, parallel: 3 }, "parallel alone keeps the run keys");
     assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70 }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70 }, "ceiling alone keeps plans, the stop, parallel and skipRetro");
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ plans: null }))).status, 200);
-    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, plans: null, stopAfter: null }, "null clears plans, and its stop with it");
+    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70 }, "ceiling alone keeps stories, parallel and skipRetro");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ stories: null }))).status, 200);
+    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, stories: null }, "null clears stories");
   });
 
   it("writes parallel through the settings parser, and refuses a bad one leaving the file as it was", async () => {
-    // A new settings file needs a limit, so the run keys come first, as the page sends them.
-    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, plans: null }))).status, 200);
+    // The run keys first, as the page sends them.
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80, stories: null }))).status, 200);
     for (const n of [2, 3, 4, 5]) {
       const ok = await send("POST", "/api/control/settings", JSON.stringify({ parallel: n }));
       assert.equal(ok.status, 200);
@@ -514,22 +514,22 @@ describe("runner-ui page", () => {
 
   it("sends only the settings field that changed", () => {
     assert.deepEqual(settingsBody("ceiling", typed(" 80 ")), { ceiling: 80 });
-    assert.deepEqual(settingsBody("plans", typed("")), { plans: null }, "an emptied plans clears it");
+    assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
   });
 
   it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
-    const settings = { ceiling: 80, plans: 1, parallel: 2, skipRetro: true };
+    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
     assert.deepEqual(all.get("ceiling"), { value: "80", checked: false });
-    assert.deepEqual(all.get("plans"), { value: "1", checked: false }, "a plans a merge counted down shows");
+    assert.deepEqual(all.get("stories"), { value: "1", checked: false }, "a stories a merge counted down shows");
     assert.deepEqual(all.get("parallel"), { value: "2", checked: false });
     assert.deepEqual(all.get("skipRetro"), { value: "", checked: true });
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["plans", "parallel", "skipRetro"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro"], "the input being edited is left alone, the others refresh");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("plans"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
   });
 });

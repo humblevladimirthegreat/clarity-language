@@ -1,6 +1,6 @@
 // The runner's settings file (docs/meta/procedures/queues.md#the-settings-file): the standing settings (planner,
-// checker, phase price, parallel), which carry over from one launch to the next, and the run's limits (the ceiling, the plans
-// left, a stop, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
+// checker, phase price, parallel), which carry over from one launch to the next, and the run's limits (the ceiling, the stories
+// left, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -9,10 +9,10 @@ import { tmpRel } from "../../src/tmp-paths.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT_PLANNER, validCeiling, type AgentSetting } from "./run-queue-state.ts";
 
 /**
- * When `--stop` asks a stop to take effect: between any two steps (the file's `stop`), before the next phase
- * (`plans` 0), before the next plan (`plans` 1), or `clear`, which turns the file's `stop` off.
+ * What `--stop` writes to the file's `stories`: `now` sets it to 0, `after-story` lowers it to the stories under way,
+ * and `clear` takes the cap off (null).
  */
-export const STOP_WHENS = ["now", "after-phase", "after-plan", "clear"] as const;
+export const STOP_WHENS = ["now", "after-story", "clear"] as const;
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /** The values `parallel` may take: how many stories may be under way at once. */
@@ -38,17 +38,12 @@ export function parallelWord(word: string | undefined): unknown {
 }
 
 /**
- * The run keys; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no plans means no cap). `plans` is how
- * many more plans this run may merge, the running one included: the runner lowers it by one at each merge, 1 lets the
- * running plan merge and ends the run there, and 0 starts no new phase. `stop` stops the runner between any two steps
- * and records it. `stopAfter` records a stop after the phase or the plan, which lowered `plans`, and the `plans` it
- * lowered, so a clear or another stop puts it back. `reload` asks the runner to start itself again on its current code
- * at the next phase or story boundary.
+ * The run keys; null leaves a limit unset (no ceiling means the run's default, `defaultCeiling`; no stories means no cap).
+ * `stories` is how many more stories this run may merge, the running ones included: the runner lowers it by one at each
+ * merge, 1 lets the running story merge and ends the run there, and 0 stops the run, with nothing recorded (`--stop`
+ * writes it). `reload` asks the runner to start itself again on its current code at the next phase or story boundary.
  */
-export type RunLimits = { ceiling: number | null; plans: number | null; stop: boolean; stopAfter: StopAfter | null; reload: boolean; skipRetro: boolean };
-
-/** A stop after the phase or the plan, and the `plans` it lowered (null for no cap). */
-export type StopAfter = { when: "phase" | "plan"; plans: number | null };
+export type RunLimits = { ceiling: number | null; stories: number | null; reload: boolean; skipRetro: boolean };
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
@@ -79,12 +74,12 @@ export function standingOf(keys: StandingKeys): QueueSettings {
 
 /** The run keys of `settings` alone. */
 export function runKeys(settings: RunLimits): RunLimits {
-  const { ceiling, plans, stop, stopAfter, reload, skipRetro } = settings;
-  return { ceiling, plans, stop, stopAfter, reload, skipRetro };
+  const { ceiling, stories, reload, skipRetro } = settings;
+  return { ceiling, stories, reload, skipRetro };
 }
 
-/** Run keys with no limit, no stop, no reload and the retro on. */
-export const NO_RUN_KEYS: RunLimits = { ceiling: null, plans: null, stop: false, stopAfter: null, reload: false, skipRetro: false };
+/** Run keys with no limit, no reload and the retro on. */
+export const NO_RUN_KEYS: RunLimits = { ceiling: null, stories: null, reload: false, skipRetro: false };
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
@@ -93,26 +88,34 @@ export function standingKeys(settings: StandingKeys): StandingKeys {
 }
 
 /**
- * The settings `--stop <when>` writes over `settings`. One stop stands at a time, so each first takes back the one
- * there: `stop` goes off, and a `stopAfter` puts back the `plans` it lowered. Then `now` sets `stop`; `after-phase`
- * lowers `plans` to 0 and `after-plan` to the number of stories `underWay` (1 when none), never raising it, and records
- * the stop and the `plans` it lowered in `stopAfter`; `clear` stops there.
+ * The settings `--stop <when>` writes over `settings`, which change `stories` alone: `now` sets it to 0; `after-story`
+ * lowers it to the number of stories `underWay`, never raising it (so 0 with none under way); `clear` sets it to null,
+ * no cap. Nothing remembers an earlier value.
  */
 export function stopLimits<T extends RunLimits>(settings: T, when: StopWhen, underWay = 0): T {
-  const plans = settings.stopAfter ? settings.stopAfter.plans : settings.plans;
-  const cleared: T = { ...settings, plans, stop: false, stopAfter: null };
-  if (when === "now") return { ...cleared, stop: true };
-  if (when === "clear") return cleared;
-  const cap = when === "after-phase" ? 0 : Math.max(1, underWay);
-  const stopAfter: StopAfter = { when: when === "after-phase" ? "phase" : "plan", plans };
-  return { ...cleared, plans: plans === null ? cap : Math.min(plans, cap), stopAfter };
+  if (when === "now") return { ...settings, stories: 0 };
+  if (when === "clear") return { ...settings, stories: null };
+  return { ...settings, stories: settings.stories === null ? underWay : Math.min(settings.stories, underWay) };
 }
 
-/** A merge counted off `settings`: `plans` one lower, and so is the `plans` a `stopAfter` puts back. */
+/** A merge counted off `settings`: `stories` one lower. */
 export function countedMerge<T extends RunLimits>(settings: T): T {
-  const less = (n: number | null): number | null => (n === null ? null : Math.max(0, n - 1));
-  const stopAfter = settings.stopAfter ? { ...settings.stopAfter, plans: less(settings.stopAfter.plans) } : null;
-  return { ...settings, plans: less(settings.plans), stopAfter };
+  return { ...settings, stories: settings.stories === null ? null : Math.max(0, settings.stories - 1) };
+}
+
+/** The keys an older runner wrote that this one no longer reads: a file that holds one drops it at the next write. */
+export const LEFTOVER_KEYS = ["plans", "stop", "stopAfter"] as const;
+
+/** The `LEFTOVER_KEYS` a settings file's text holds, in that order; none when it is not a JSON object. */
+export function leftoverKeys(text: string): string[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return [];
+  return LEFTOVER_KEYS.filter((key) => key in raw);
 }
 
 /** The runner's settings file, next to its lock. */
@@ -136,7 +139,9 @@ const isAgentSetting = (v: unknown): v is AgentSetting =>
 /**
  * The settings a file's text holds, or a message naming what is wrong with it. A missing key reads as null (a
  * standing key's default, an unset limit); an unknown one is ignored, so a runner on older code still reads a file a
- * newer `--stop` or `--reload` wrote. The run keys must set `ceiling` or `plans`.
+ * newer `--stop` or `--reload` wrote (an older runner's keys, `LEFTOVER_KEYS`, among them). A file that sets neither
+ * `ceiling` nor `stories` is usable too: it reads as the run's default ceiling and no `stories` cap, so `--stop clear`
+ * on a run launched with `--stories N` alone, or a file whose only limit was a leftover `plans`, still runs.
  */
 export function parseSettings(text: string): RunnerSettings | string {
   let raw: unknown;
@@ -157,25 +162,13 @@ export function parseSettings(text: string): RunnerSettings | string {
   if (parallel !== null && !isParallel(parallel)) return parallelRefusal(parallel);
   const ceiling = o.ceiling ?? null;
   if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
-  const plans = o.plans ?? null;
-  if (plans !== null && !(typeof plans === "number" && Number.isInteger(plans) && plans >= 0)) return "plans must be null or a whole number, at least 0";
-  // null is an older file's unset stop.
-  const stop = o.stop ?? false;
-  if (typeof stop !== "boolean") return "stop must be true or false (for a stop after the phase or the plan, set plans to 0 or 1)";
-  const stopAfter = o.stopAfter ?? null;
-  if (stopAfter !== null && !isStopAfter(stopAfter)) return 'stopAfter must be null or { "when": "phase" or "plan", "plans": null or a whole number, at least 0 }';
+  const stories = o.stories ?? null;
+  if (stories !== null && !(typeof stories === "number" && Number.isInteger(stories) && stories >= 0)) return "stories must be null or a whole number, at least 0";
   const reload = o.reload ?? false;
   if (typeof reload !== "boolean") return "reload must be true or false";
   const skipRetro = o.skipRetro ?? false;
   if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
-  if (ceiling === null && plans === null) return "set ceiling or plans: a run needs a limit";
-  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, plans, stop, stopAfter, reload, skipRetro };
-}
-
-function isStopAfter(v: unknown): v is StopAfter {
-  if (typeof v !== "object" || v === null) return false;
-  const { when, plans } = v as StopAfter;
-  return (when === "phase" || when === "plan") && (plans === null || (typeof plans === "number" && Number.isInteger(plans) && plans >= 0));
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, stories, reload, skipRetro };
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
@@ -183,15 +176,15 @@ export function formatSettings(settings: RunnerSettings): string {
   return `${JSON.stringify({ ...standingKeys(settings), ...runKeys(settings) }, null, 2)}\n`;
 }
 
-/** What a launch's flags set: the run keys' `--ceiling`, `--plans` and `--skip-retro`, and the standing keys' `--phase-price`, `--parallel`, `--planner` and `--checker`. */
-export type LaunchFlags = { ceiling?: number | undefined; plans?: number | undefined; skipRetro?: boolean | undefined; phasePrice?: number | undefined; parallel?: Parallel | undefined; planner?: AgentSetting | undefined; checker?: AgentSetting | undefined };
+/** What a launch's flags set: the run keys' `--ceiling`, `--stories` and `--skip-retro`, and the standing keys' `--phase-price`, `--parallel`, `--planner` and `--checker`. */
+export type LaunchFlags = { ceiling?: number | undefined; stories?: number | undefined; skipRetro?: boolean | undefined; phasePrice?: number | undefined; parallel?: Parallel | undefined; planner?: AgentSetting | undefined; checker?: AgentSetting | undefined };
 
 /**
- * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--plans`
- * replaces the run keys, so a limit not passed is unset; with neither, the file's limits stand. Either way the reload
- * is cleared, and so is the stop, except in the launch a reload makes: a stop asked for before it still stands.
- * `skipRetro` is set by `--skip-retro`; otherwise a fresh start clears it, and a `--resume` or a reload keeps the
- * file's. Null when there is no limit to run with.
+ * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--stories`
+ * replaces the run keys, so a limit not passed is unset; with neither, the file's limits stand, except that a
+ * `stories` of 0 becomes null (no cap) in any launch but the one a reload makes, where a stop asked for before the
+ * reload still stands. Either way the reload is cleared. `skipRetro` is set by `--skip-retro`; otherwise a fresh
+ * start clears it, and a `--resume` or a reload keeps the file's. Null when there is no limit to run with.
  */
 export function launchSettings(existing: RunnerSettings | null, flags: LaunchFlags, reloaded = false, resumed = false): RunnerSettings | null {
   const standing: StandingKeys = {
@@ -201,10 +194,10 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     parallel: flags.parallel ?? existing?.parallel ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
-  if (flags.ceiling !== undefined || flags.plans !== undefined) return { ...standing, ...NO_RUN_KEYS, ceiling: flags.ceiling ?? null, plans: flags.plans ?? null, skipRetro };
+  if (flags.ceiling !== undefined || flags.stories !== undefined) return { ...standing, ...NO_RUN_KEYS, ceiling: flags.ceiling ?? null, stories: flags.stories ?? null, skipRetro };
   if (!existing) return null;
-  // A reload keeps a stop; any other launch takes it back, a stop after the phase or the plan with the plans it lowered.
-  const limits = reloaded ? runKeys(existing) : stopLimits(runKeys(existing), "clear");
+  // A reload keeps a stop (stories 0); any other launch takes it back.
+  const limits = reloaded || existing.stories !== 0 ? runKeys(existing) : stopLimits(runKeys(existing), "clear");
   return { ...standing, ...limits, reload: false, skipRetro };
 }
 
@@ -251,22 +244,20 @@ export function writeSettings(root: string, settings: RunnerSettings): void {
 }
 
 /**
- * Sets the run keys `ceiling`, `plans` and `skipRetro` that `keys` gives in the settings file, making the file (all
+ * Sets the run keys `ceiling`, `stories` and `skipRetro` that `keys` gives in the settings file, making the file (all
  * defaults) when there is none. An absent (or `undefined`) key keeps the file's value, and `null` clears it: the UI
- * sends only the key the user changed, so a `plans` a merge counted down is never written back. A `plans` set to a new
- * value drops a `stopAfter`, whose `plans` it replaces. The settings the file then holds, or the message naming why
- * they are refused (nothing is written then).
+ * sends only the key the user changed, so a `stories` a merge counted down is never written back. The settings the
+ * file then holds, or the message naming why they are refused (nothing is written then).
  */
-export function setRunKeys(root: string, keys: { ceiling?: number | null | undefined; plans?: number | null | undefined; skipRetro?: boolean | undefined }): RunnerSettings | string {
+export function setRunKeys(root: string, keys: { ceiling?: number | null | undefined; stories?: number | null | undefined; skipRetro?: boolean | undefined }): RunnerSettings | string {
   const file = settingsPath(root);
   const existing = readSettings(file);
   if (typeof existing === "string") return existing;
   const base: RunnerSettings = existing ?? { ...NO_STANDING, ...NO_RUN_KEYS };
   const skipRetro = keys.skipRetro ?? base.skipRetro;
   const ceiling = keys.ceiling === undefined ? base.ceiling : keys.ceiling;
-  const plans = keys.plans === undefined ? base.plans : keys.plans;
-  const stopAfter = plans === base.plans ? base.stopAfter : null;
-  const checked = parseSettings(formatSettings({ ...base, ceiling, plans, stopAfter, skipRetro }));
+  const stories = keys.stories === undefined ? base.stories : keys.stories;
+  const checked = parseSettings(formatSettings({ ...base, ceiling, stories, skipRetro }));
   if (typeof checked === "string") return checked;
   writeAtomic(file, formatSettings(checked));
   return checked;
@@ -289,15 +280,13 @@ export function setStandingKeys(root: string, keys: Partial<StandingKeys>): Runn
 }
 
 /**
- * One line for the log and `--status`: `ceiling 90%, plans 3 left`, then `, retro skipped`, `, stop asked` (or
- * `, stop after the phase asked`, `, stop after the plan asked`) and `, reload asked` when they are. An unset ceiling
- * shows the run's default when `fallback` gives it, else how the default is made.
+ * One line for the log and `--status`: `ceiling 90%, stories 3 left`, then `, retro skipped` and `, reload asked`
+ * when they are. An unset ceiling shows the run's default when `fallback` gives it, else how the default is made.
  */
 export function limitsLine(limits: RunLimits, fallback: number | null = null): string {
   const unset = fallback === null ? `ceiling default (use at launch + ${DEFAULT_CEILING_HEADROOM}, at most ${DEFAULT_CEILING_MAX}%)` : `ceiling ${fallback}% (default)`;
   const ceiling = limits.ceiling === null ? unset : `ceiling ${limits.ceiling}%`;
-  const stopAfter = limits.stopAfter ? `, stop after the ${limits.stopAfter.when} asked` : "";
-  return `${ceiling}, plans ${limits.plans === null ? "no cap" : `${limits.plans} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.stop ? ", stop asked" : ""}${stopAfter}${limits.reload ? ", reload asked" : ""}`;
+  return `${ceiling}, stories ${limits.stories === null ? "no cap" : `${limits.stories} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.reload ? ", reload asked" : ""}`;
 }
 
 /** One line for the log and `--status`: `planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)`. */

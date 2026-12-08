@@ -143,7 +143,7 @@ function control(root: string, action: string, body: Record<string, unknown>, la
 }
 
 /**
- * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `plans` and `skipRetro`, and
+ * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, and
  * the standing key `parallel`. An absent key keeps the file's value and a `null` one clears it, so the page can send
  * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first, since the parser refuses a new file with no limit; a refused
  * `parallel` leaves the file as they left it.
@@ -152,10 +152,10 @@ function settings(root: string, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
   const hasParallel = "parallel" in body;
   let limits = "";
-  if (!hasParallel || "ceiling" in body || "plans" in body || "skipRetro" in body) {
+  if (!hasParallel || "ceiling" in body || "stories" in body || "skipRetro" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
     const skipRetro = "skipRetro" in body ? (body.skipRetro as boolean) : undefined;
-    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), plans: runKey(body, "plans"), skipRetro });
+    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), stories: runKey(body, "stories"), skipRetro });
     if (typeof set === "string") return replied({ ok: false, message: set });
     limits = limitsLine(set);
   }

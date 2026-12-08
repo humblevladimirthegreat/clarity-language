@@ -47,13 +47,13 @@ describe("launchRunner", () => {
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.equal(out.ok, false);
-    assert.match(out.message, /^run-queue: set a limit: --plans N or --ceiling PERCENT/);
+    assert.match(out.message, /^run-queue: set a limit: --stories N or --ceiling PERCENT/);
     assert.equal(out.pid, undefined);
     assert.equal(stub.calls.length, 0);
   });
 
   it("spawns nothing and returns the runner's message when the runner is already running", () => {
-    setRunKeys(root, { ceiling: null, plans: 2 });
+    setRunKeys(root, { ceiling: null, stories: 2 });
     writeLock(root, { pid: process.pid, started: null, merged: [], stories: [] });
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
@@ -62,7 +62,7 @@ describe("launchRunner", () => {
   });
 
   it("starts the launcher detached, output discarded, with the run-queue variables cleared, and unrefs it", () => {
-    setRunKeys(root, { ceiling: null, plans: 2 });
+    setRunKeys(root, { ceiling: null, stories: 2 });
     process.env.RUN_QUEUE_CHILD = "1";
     process.env.RUN_QUEUE_RELOADED = "1";
     const stub = stubSpawn();
@@ -83,14 +83,14 @@ describe("launchRunner", () => {
   });
 
   it("passes --skip-retro on a start when the settings file sets skipRetro", () => {
-    setRunKeys(root, { ceiling: null, plans: 2, skipRetro: true });
+    setRunKeys(root, { ceiling: null, stories: 2, skipRetro: true });
     const stub = stubSpawn();
     assert.equal(launchRunner(root, { resume: false, spawn: stub.spawn }).ok, true);
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro"]);
   });
 
   it("resumes with --resume when an open story has a stop", () => {
-    setRunKeys(root, { ceiling: null, plans: 2 });
+    setRunKeys(root, { ceiling: null, stories: 2 });
     addStory(root, "stopped-one", "running");
     writeStoryState(root, "stopped-one", { stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } });
     const stub = stubSpawn();
@@ -102,7 +102,7 @@ describe("launchRunner", () => {
   });
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
-    setRunKeys(root, { ceiling: null, plans: 2 });
+    setRunKeys(root, { ceiling: null, stories: 2 });
     addStory(root, "plain", "todo");
     addStory(root, "finished", "done");
     writeStoryState(root, "finished", { stop: { reason: "an old stop", at: "2026-12-01T00:00:00Z" } });
@@ -113,7 +113,7 @@ describe("launchRunner", () => {
   });
 
   it("survives a failed spawn: returns the failure and logs the error event to the runner log", async () => {
-    setRunKeys(root, { ceiling: null, plans: 2 });
+    setRunKeys(root, { ceiling: null, stories: 2 });
     // No node_modules/.bin/tsx under the temp root, so the real spawn fails with ENOENT after it returns.
     const out = launchRunner(root, { resume: false });
     assert.deepEqual(out, { ok: false, message: "the runner did not start; its log is tmp/logs/queue/runner.log" });
@@ -123,7 +123,7 @@ describe("launchRunner", () => {
   });
 
   it("returns a spawn that throws as a failure", () => {
-    setRunKeys(root, { ceiling: null, plans: 2 });
+    setRunKeys(root, { ceiling: null, stories: 2 });
     const throwing = (() => {
       throw new Error("spawn EACCES");
     }) as unknown as typeof spawn;

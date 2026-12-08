@@ -165,7 +165,7 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
 }
 
 export const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N] [--parallel 2] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--phase-price N] [--parallel 2] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
   ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
 
 /**
@@ -288,8 +288,8 @@ export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, pp
 
 /**
  * Why a launch with `flags` may not start, as the runner's message, or null when it may: the runner is already
- * running, the settings file is not usable and no limit is passed, there is no limit at all, or no plan is left
- * (`plans` 0; a reload's child still starts).
+ * running, the settings file is not usable and no limit is passed, or there is no limit at all. A `stories` of 0
+ * does not refuse: the launch takes it back (`launchSettings`), and a reload's child keeps it and ends at its next step.
  */
 export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolean): string | null {
   const { running, pid } = isRunning(root);
@@ -297,13 +297,11 @@ export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolea
   const settingsFile = settingsPath(root);
   const settingsRel = relative(root, settingsFile);
   const existing = readSettings(settingsFile);
-  if (typeof existing === "string" && flags.ceiling === undefined && flags.plans === undefined) {
-    return `run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --plans N or --ceiling PERCENT\n${USAGE}`;
+  if (typeof existing === "string" && flags.ceiling === undefined && flags.stories === undefined) {
+    return `run-queue: ${settingsRel} is not usable (${existing}); fix it, or pass --stories N or --ceiling PERCENT\n${USAGE}`;
   }
   const limits = launchSettings(typeof existing === "string" ? null : existing, flags, reloaded);
-  if (!limits) return `run-queue: set a limit: --plans N or --ceiling PERCENT (no ${settingsRel} to take them from)\n${USAGE}`;
-  // The last run merged every plan its limit allowed; a reload's child still starts, and ends at its next story.
-  if (limits.plans === 0 && !reloaded) return `run-queue: ${settingsRel} has no plan left (plans 0); pass --plans N to run more\n${USAGE}`;
+  if (!limits) return `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${settingsRel} to take them from)\n${USAGE}`;
   return null;
 }
 
@@ -315,7 +313,7 @@ export function askStop(root: string, when: StopWhen): { ok: boolean; message: s
   const { running, pid } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
   const clear = String(when) === "clear";
-  // `after-plan` lets each story under way merge: the lock lists one per slot.
+  // `after-story` lets each story under way merge: the lock lists one per slot.
   const underWay = readLock(root)?.stories.length ?? 0;
   const asked = askRunner(root, (s) => stopLimits(s, when, underWay));
   const rel = relative(root, asked.file);

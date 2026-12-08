@@ -16,7 +16,7 @@ import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts"
 
 let root = mainCheckout("");
 
-const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, ceiling: 40, plans: 2, stop: false, stopAfter: null, reload: false, skipRetro: false };
+const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, ceiling: 40, stories: 2, reload: false, skipRetro: false };
 
 function story(id: string, status: Story["status"], epic: string | null): Story {
   return { id, status, epic, priority: 1, size: 1, defer_until: null, after: [], related: [], body: "" };
@@ -77,7 +77,7 @@ describe("runnerStatus", () => {
       { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false },
       { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false },
     ]);
-    assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 plan\\(s\\) merged in this run$`));
+    assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 stories merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);
     assert.equal(s.settingsError, null);
     assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
@@ -115,7 +115,7 @@ describe("runnerStatus", () => {
     writeStoryState(root, "s-gone", { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
     const s = runnerStatus(root, {}, 0);
     assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "P2"]]);
-    assert.match(runnerLine(s), /, idle with no slot: s-idle \(merging, goes on at retro\), s-later \(running, goes on at phase P2\), 2 plan\(s\) merged/);
+    assert.match(runnerLine(s), /, idle with no slot: s-idle \(merging, goes on at retro\), s-later \(running, goes on at phase P2\), 2 stories merged/);
     writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }, { step: "optimize", points: 0 }] });
     writeLock(root, { pid: 0, started: null, merged: [], stories: [] });
     const stopped = runnerStatus(root, {}, 0);
@@ -144,13 +144,13 @@ describe("runnerStatus", () => {
     assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
     assert.equal(s.parallel, 2);
     assert.equal(s.workers, "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
-    assert.match(runnerLine(s), /, at s-stop \(planned, phase none\), held for s-run: scripts\/a\.ts, src\/, 2 plan\(s\) merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
+    assert.match(runnerLine(s), /, at s-stop \(planned, phase none\), held for s-run: scripts\/a\.ts, src\/, 2 stories merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
   });
 
   it("shows the workers line for any parallel above 1", () => {
     const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
     const three = { ...s, parallel: 3, workers: workersLine(3, 4) };
-    assert.match(runnerLine(three), /, 2 plan\(s\) merged in this run; parallel 3: up to 12 workers at once \(MAX_WORKERS 4 per slot\)$/);
+    assert.match(runnerLine(three), /, 2 stories merged in this run; parallel 3: up to 12 workers at once \(MAX_WORKERS 4 per slot\)$/);
     assert.equal(runnerLine({ ...three, running: false }), "not running; parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
   });
 

@@ -943,7 +943,7 @@ tail.addEventListener("scroll", () => {
 
 const form = byId<HTMLFormElement>("settings-form");
 const ceilingInput = byId<HTMLInputElement>("ceiling");
-const plansInput = byId<HTMLInputElement>("plans");
+const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const startButton = byId<HTMLButtonElement>("start");
@@ -952,7 +952,7 @@ const reloadButton = byId<HTMLButtonElement>("reload");
 const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
 const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement> = {
   ceiling: ceilingInput,
-  plans: plansInput,
+  stories: storiesInput,
   parallel: parallelSelect,
   skipRetro: skipRetroInput,
 };
@@ -961,12 +961,9 @@ const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement
 const typing = new Set<SettingsField>();
 const pending = new Set<SettingsField>();
 
-/** The stop the settings file asks of a running runner, as its button's `data-stop`; null for none. */
+/** The stop the settings file asks of a running runner, as its button's `data-stop`: `now` while `stories` is 0, else null. */
 function stopSet(status: RunnerStatus): string | null {
-  if (!status.running) return null;
-  if (status.settings?.stop === true) return "now";
-  const after = (status.settings?.stopAfter as { when?: unknown } | null | undefined)?.when;
-  return after === "phase" || after === "plan" ? `after-${after}` : null;
+  return status.running && status.settings?.stories === 0 ? "now" : null;
 }
 
 function press(button: HTMLButtonElement, on: boolean): void {

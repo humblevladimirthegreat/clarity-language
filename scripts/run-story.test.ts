@@ -720,7 +720,7 @@ describe("run-story watcher", () => {
   it("gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
     const parsed = parseSettings(LANDING_SETTINGS);
     assert.notEqual(typeof parsed, "string", String(parsed));
-    assert.equal(typeof parsed === "string" ? null : parsed.plans, 1);
+    assert.equal(typeof parsed === "string" ? null : parsed.stories, 1);
   });
 
   it("rewrites the run branch so that no commit touches the story's files, in a real repo", () => {
