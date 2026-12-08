@@ -5,12 +5,12 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
-import { STORY_STATUSES, writeStory, writeStoryState, type Story } from "./backlog.ts";
+import { loadBacklog, STORY_STATUSES, writeStory, writeStoryState, type Story } from "./backlog.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { workersLine } from "./run-queue-slots.ts";
-import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
+import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { cloudLogPath, writeCloudRecord } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
 
@@ -63,257 +63,290 @@ function tearDown(): void {
   root = mainCheckout("");
 }
 
-describe("runnerStatus", () => {
-  beforeEach(setUp);
-  afterEach(tearDown);
+describe("runner-status", () => {
+  describe("runnerStatus", () => {
+    beforeEach(setUp);
+    afterEach(tearDown);
 
-  it("reads the lock, a slot per story under way, the settings and the stops", () => {
-    const s = runnerStatus(root, {}, 0);
-    assert.equal(s.running, true);
-    assert.equal(s.pid, process.pid);
-    assert.equal(s.started, "2026-12-06T10:00:00.000Z");
-    assert.deepEqual(s.merged, ["a", "b"]);
-    assert.deepEqual(s.stories, [
-      { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false, skipRetro: false },
-      { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false, skipRetro: false },
-    ]);
-    assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(parked at starting\\), 2 stories merged in this run$`));
-    assert.deepEqual(s.settings, SETTINGS);
-    assert.equal(s.settingsError, null);
-    assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
-    assert.equal(s.canResume, true);
-    assert.equal(s.parallel, 1);
-    assert.deepEqual(s.cloud, []);
-  });
-
-  it("lists a story in the cloud, with its watcher, after the lock line", () => {
-    writeCloudRecord(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z", watcher: process.pid });
-    writeCloudRecord(root, "s-lost", { session: "s2", url: "https://example.invalid/t", fired: "2026-12-06T09:30:00Z", watcher: null, seen: { tip: "abc", status: "running", phase: "P1", stop: null, at: "2026-12-06T09:40:00Z" } });
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.cloud.map((v) => [v.id, v.watching]), [["s-cloud", true], ["s-lost", false]]);
-    const lines = runnerLine(s).split("\n");
-    assert.equal(lines.length, 3);
-    assert.match(lines[0]!, /^running, pid /);
-    assert.equal(lines[1], `cloud: s-cloud https://example.invalid/s, fired 2026-12-06T09:00:00Z, watcher ${process.pid}, branch not seen`);
-    assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch P1");
-  });
-
-  it("shows a finishing story's end step from the lock", () => {
-    writeStory(root, story("s-run", "finishing", "e.md"));
-    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
-    const s = runnerStatus(root, {}, 0);
-    assert.equal(s.stories[0]!.step, "retro");
-    assert.match(runnerLine(s), /, at s-run \(retro\), /);
-  });
-
-  it("shows each story by its stage alone: no --status line holds the status finishing", () => {
-    writeStory(root, story("s-run", "finishing", "e.md"));
-    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
-    writeStory(root, story("s-idle", "finishing", null));
-    writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }] });
-    writeCloudRecord(root, "s-cloud", { session: "s3", url: "https://example.invalid/c", fired: "2026-12-06T09:00:00Z", watcher: null, seen: { tip: "abc", status: "finishing", phase: "P3", stop: null, step: "optimize", at: "2026-12-06T09:40:00Z" } });
-    const s = runnerStatus(root, {}, 0);
-    const off = { ...s.stories[0]!, id: "s-off", status: "planned" as const, step: null, phase: null, held: { by: "s-run", paths: ["src/"] } };
-    const line = runnerLine({ ...s, held: [off] });
-    assert.match(line, /, at s-run \(retro\), s-off held off a slot for s-run: src\/, idle with no slot: s-idle \(goes on at optimize\), 0 stories merged/);
-    assert.match(line, /\ncloud: s-cloud .+, branch optimizing$/);
-    assert.doesNotMatch(line.replace(/s-[a-z]+/g, "<id>"), /finishing/);
-  });
-
-  it("lists a story set down between steps with no stop as idle, at the end step it goes on at", () => {
-    writeStory(root, story("s-idle", "finishing", "e.md"));
-    writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }] });
-    writeStory(root, story("s-later", "running", null));
-    writeStoryState(root, "s-later", { phases: ["P1", "P2"], phase: "P2" });
-    writeStory(root, story("s-gone", "finishing", null));
-    writeStoryState(root, "s-gone", { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "P2"]]);
-    assert.match(runnerLine(s), /, idle with no slot: s-idle \(goes on at retro\), s-later \(goes on at P2\), 2 stories merged/);
-    writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }, { step: "optimize", points: 0 }] });
-    writeLock(root, { pid: 0, started: null, merged: [], stories: [] });
-    const stopped = runnerStatus(root, {}, 0);
-    assert.equal(stopped.idle[0]!.step, "merge");
-    assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(goes on at merge on the next launch\), /);
-  });
-
-  it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {
-    writeStory(root, story("s-small", "finishing", "e.md"));
-    writeStoryState(root, "s-small", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.idle.map((x) => [x.id, x.step]), [["s-small", "merge"]]);
-    assert.match(runnerLine(s), /idle with no slot: s-small \(goes on at merge\)/);
-  });
-
-  it("takes each status in turn: a stop shows on every open story, and only a running or finishing one is idle", () => {
-    tearDown();
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
-    for (const status of STORY_STATUSES) writeStory(root, story(`s-${status}`, status, null));
-    for (const status of STORY_STATUSES) writeStoryState(root, `s-${status}`, { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
-    const stopped = runnerStatus(root, {}, 0);
-    assert.deepEqual(stopped.stops.map((x) => x.id).sort(), ["s-finishing", "s-planned", "s-running", "s-todo"]);
-    assert.deepEqual(stopped.idle, []);
-    for (const status of STORY_STATUSES) writeStoryState(root, `s-${status}`, { phases: ["P1"], phase: "P1" });
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.stops, []);
-    assert.deepEqual(s.idle.map((x) => [x.id, x.status, x.step]).sort(), [["s-finishing", "finishing", "retro"], ["s-running", "running", null]]);
-    assert.match(runnerLine(s), /^not running, idle with no slot: s-finishing \(goes on at retro on the next launch\), s-running \(goes on at P1 on the next launch\)$/);
-  });
-
-  it("shows a held slot, and the workers line when parallel is 2", () => {
-    writeStoryState(root, "s-stop", { held: { by: "s-run", paths: ["scripts/a.ts", "src/"], why: "footprint", at: "2026-12-06T11:00:00Z" } });
-    write(settingsPath(root), formatSettings({ ...SETTINGS, parallel: 2 }));
-    const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
-    assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
-    assert.equal(s.parallel, 2);
-    assert.equal(s.workers, "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
-    assert.match(runnerLine(s), /, at s-stop \(held\), held for s-run: scripts\/a\.ts, src\/, 2 stories merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
-  });
-
-  it("shows the workers line for any parallel above 1", () => {
-    const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
-    const three = { ...s, parallel: 3, workers: workersLine(3, 4) };
-    assert.match(runnerLine(three), /, 2 stories merged in this run; parallel 3: up to 12 workers at once \(MAX_WORKERS 4 per slot\)$/);
-    assert.equal(runnerLine({ ...three, running: false }), "not running; parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
-  });
-
-  it("shows the load log's last sample on its own line after the lock line", () => {
-    writeSamples(sample("2026-12-06T10:00:00.000Z", ["load"]), sample("2026-12-06T10:05:00.000Z"));
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [] });
-    const lines = runnerLine(s).split("\n");
-    assert.equal(lines.length, 2);
-    assert.match(lines[0]!, /^running, pid /);
-    assert.match(lines[1]!, /^load at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores$/);
-  });
-
-  it("names the signal an overloaded sample tripped", () => {
-    writeSamples(sample("2026-12-06T10:05:00.000Z", ["swap-in"]));
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.load?.overloaded, ["swap-in"]);
-    assert.match(runnerLine(s).split("\n")[1]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
-  });
-
-  it("gives no load with no sample file", () => {
-    const s = runnerStatus(root, {}, 0);
-    assert.equal(s.load, null);
-    assert.equal(runnerLine(s).split("\n").length, 1);
-  });
-
-  it("shows the lock's stale-code note on its own line after the lock line, before the load line", () => {
-    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a"], stories: ["s-run"], stale: { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"] } });
-    writeSamples(sample("2026-12-06T10:05:00.000Z"));
-    const s = runnerStatus(root, {}, 0);
-    const line = "runner code changed since launch (by s-a: scripts/lib/x.ts, scripts/run-queue.ts); reload to pick it up";
-    assert.deepEqual(s.staleCode, { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"], line });
-    const lines = runnerLine(s).split("\n");
-    assert.equal(lines.length, 3);
-    assert.match(lines[0]!, /^running, pid /);
-    assert.equal(lines[1], line);
-    assert.match(lines[2]!, /^load at /);
-  });
-
-  it("gives no stale-code note and no line for a lock without one", () => {
-    const s = runnerStatus(root, {}, 0);
-    assert.equal(s.staleCode, null);
-    assert.doesNotMatch(runnerLine(s), /runner code changed/);
-  });
-
-  it("carries the lock's fired mark while the runner runs, and null for a lock without one or no runner", () => {
-    assert.equal(runnerStatus(root, {}, 0).stopAfterFired, null);
-    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], stopAfter: "s-run" });
-    assert.equal(runnerStatus(root, {}, 0).stopAfterFired, "s-run");
-    writeLock(root, { pid: 0, started: null, merged: [], stories: [], stopAfter: "s-run" });
-    assert.equal(runnerStatus(root, {}, 0).stopAfterFired, null);
-  });
-
-  describe("stop lines", () => {
-    const NOW = new Date("2026-12-06T12:00:00.000Z");
-    const stopLines = (keys: Partial<RunnerSettings>, running = true, fired: string | null = null): string[] => {
+    it("reads the lock, a slot per story under way, the settings and the stops", () => {
       const s = runnerStatus(root, {}, 0);
-      return runnerLine({ ...s, settings: { ...SETTINGS, ...keys }, running, stopAfterFired: fired }, NOW).split("\n").slice(1);
-    };
-
-    it("shows a future stopAt as stop at", () => {
-      assert.match(stopLines({ stopAt: "2026-12-06T18:00:00.000Z" })[0]!, /^stop at \d{4}-\d\d-\d\d \d\d:\d\d /);
+      assert.equal(s.running, true);
+      assert.equal(s.pid, process.pid);
+      assert.equal(s.started, "2026-12-06T10:00:00.000Z");
+      assert.deepEqual(s.merged, ["a", "b"]);
+      assert.deepEqual(s.stories, [
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false, skipRetro: false },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false, skipRetro: false },
+      ]);
+      assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(parked at starting\\), 2 stories merged in this run$`));
+      assert.deepEqual(s.settings, SETTINGS);
+      assert.equal(s.settingsError, null);
+      assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
+      assert.equal(s.canResume, true);
+      assert.equal(s.parallel, 1);
+      assert.deepEqual(s.cloud, []);
     });
 
-    it("shows a passed stopAt as stopping at while the runner runs, stop at otherwise", () => {
-      assert.match(stopLines({ stopAt: "2026-12-06T08:00:00.000Z" })[0]!, /^stopping at /);
-      assert.match(stopLines({ stopAt: "2026-12-06T08:00:00.000Z" }, false)[0]!, /^stop at /);
+    it("lists a story in the cloud, with its watcher, after the lock line", () => {
+      writeCloudRecord(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z", watcher: process.pid });
+      writeCloudRecord(root, "s-lost", { session: "s2", url: "https://example.invalid/t", fired: "2026-12-06T09:30:00Z", watcher: null, seen: { tip: "abc", status: "running", phase: "P1", stop: null, at: "2026-12-06T09:40:00Z" } });
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.cloud.map((v) => [v.id, v.watching]), [["s-cloud", true], ["s-lost", false]]);
+      const lines = runnerLine(s).split("\n");
+      assert.equal(lines.length, 3);
+      assert.match(lines[0]!, /^running, pid /);
+      assert.equal(lines[1], `cloud: s-cloud https://example.invalid/s, fired 2026-12-06T09:00:00Z, watcher ${process.pid}, branch not seen`);
+      assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch P1");
     });
 
-    it("shows a stopAfter waiting, under way and fired", () => {
-      assert.deepEqual(stopLines({ stopAfter: "s-later" }), ["stop after s-later (waiting)"]);
-      assert.deepEqual(stopLines({ stopAfter: "s-run" }), ["stopping after s-run"]);
-      assert.deepEqual(stopLines({ stopAfter: "s-gone" }, true, "s-gone"), ["stopping after s-gone"]);
+    it("shows a finishing story's end step from the lock", () => {
+      writeStory(root, story("s-run", "finishing", "e.md"));
+      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.stories[0]!.step, "retro");
+      assert.match(runnerLine(s), /, at s-run \(retro\), /);
     });
 
-    it("shows no line with neither key set", () => {
-      assert.deepEqual(stopLines({}), []);
+    it("shows each story by its stage alone: no --status line holds the status finishing", () => {
+      writeStory(root, story("s-run", "finishing", "e.md"));
+      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
+      writeStory(root, story("s-idle", "finishing", null));
+      writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }] });
+      writeCloudRecord(root, "s-cloud", { session: "s3", url: "https://example.invalid/c", fired: "2026-12-06T09:00:00Z", watcher: null, seen: { tip: "abc", status: "finishing", phase: "P3", stop: null, step: "optimize", at: "2026-12-06T09:40:00Z" } });
+      const s = runnerStatus(root, {}, 0);
+      const off = { ...s.stories[0]!, id: "s-off", status: "planned" as const, step: null, phase: null, held: { by: "s-run", paths: ["src/"] } };
+      const line = runnerLine({ ...s, held: [off] });
+      assert.match(line, /, at s-run \(retro\), s-off held off a slot for s-run: src\/, idle with no slot: s-idle \(goes on at optimize\), 0 stories merged/);
+      assert.match(line, /\ncloud: s-cloud .+, branch optimizing$/);
+      assert.doesNotMatch(line.replace(/s-[a-z]+/g, "<id>"), /finishing/);
+    });
+
+    it("lists a story set down between steps with no stop as idle, at the end step it goes on at", () => {
+      writeStory(root, story("s-idle", "finishing", "e.md"));
+      writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }] });
+      writeStory(root, story("s-later", "running", null));
+      writeStoryState(root, "s-later", { phases: ["P1", "P2"], phase: "P2" });
+      writeStory(root, story("s-gone", "finishing", null));
+      writeStoryState(root, "s-gone", { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "P2"]]);
+      assert.match(runnerLine(s), /, idle with no slot: s-idle \(goes on at retro\), s-later \(goes on at P2\), 2 stories merged/);
+      writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }, { step: "optimize", points: 0 }] });
+      writeLock(root, { pid: 0, started: null, merged: [], stories: [] });
+      const stopped = runnerStatus(root, {}, 0);
+      assert.equal(stopped.idle[0]!.step, "merge");
+      assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(goes on at merge on the next launch\), /);
+    });
+
+    it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {
+      writeStory(root, story("s-small", "finishing", "e.md"));
+      writeStoryState(root, "s-small", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.idle.map((x) => [x.id, x.step]), [["s-small", "merge"]]);
+      assert.match(runnerLine(s), /idle with no slot: s-small \(goes on at merge\)/);
+    });
+
+    it("takes each status in turn: a stop shows on every open story, and only a running or finishing one is idle", () => {
+      tearDown();
+      root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
+      for (const status of STORY_STATUSES) writeStory(root, story(`s-${status}`, status, null));
+      for (const status of STORY_STATUSES) writeStoryState(root, `s-${status}`, { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
+      const stopped = runnerStatus(root, {}, 0);
+      assert.deepEqual(stopped.stops.map((x) => x.id).sort(), ["s-finishing", "s-planned", "s-running", "s-todo"]);
+      assert.deepEqual(stopped.idle, []);
+      for (const status of STORY_STATUSES) writeStoryState(root, `s-${status}`, { phases: ["P1"], phase: "P1" });
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.stops, []);
+      assert.deepEqual(s.idle.map((x) => [x.id, x.status, x.step]).sort(), [["s-finishing", "finishing", "retro"], ["s-running", "running", null]]);
+      assert.match(runnerLine(s), /^not running, idle with no slot: s-finishing \(goes on at retro on the next launch\), s-running \(goes on at P1 on the next launch\)$/);
+    });
+
+    it("shows a held slot, and the workers line when parallel is 2", () => {
+      writeStoryState(root, "s-stop", { held: { by: "s-run", paths: ["scripts/a.ts", "src/"], why: "footprint", at: "2026-12-06T11:00:00Z" } });
+      write(settingsPath(root), formatSettings({ ...SETTINGS, parallel: 2 }));
+      const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
+      assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
+      assert.equal(s.parallel, 2);
+      assert.equal(s.workers, "parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
+      assert.match(runnerLine(s), /, at s-stop \(held\), held for s-run: scripts\/a\.ts, src\/, 2 stories merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
+    });
+
+    it("shows the workers line for any parallel above 1", () => {
+      const s = runnerStatus(root, { MAX_WORKERS: "4" }, 0);
+      const three = { ...s, parallel: 3, workers: workersLine(3, 4) };
+      assert.match(runnerLine(three), /, 2 stories merged in this run; parallel 3: up to 12 workers at once \(MAX_WORKERS 4 per slot\)$/);
+      assert.equal(runnerLine({ ...three, running: false }), "not running; parallel 3: up to 12 workers at once (MAX_WORKERS 4 per slot)");
+    });
+
+    it("shows the load log's last sample on its own line after the lock line", () => {
+      writeSamples(sample("2026-12-06T10:00:00.000Z", ["load"]), sample("2026-12-06T10:05:00.000Z"));
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [] });
+      const lines = runnerLine(s).split("\n");
+      assert.equal(lines.length, 2);
+      assert.match(lines[0]!, /^running, pid /);
+      assert.match(lines[1]!, /^load at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores$/);
+    });
+
+    it("names the signal an overloaded sample tripped", () => {
+      writeSamples(sample("2026-12-06T10:05:00.000Z", ["swap-in"]));
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.load?.overloaded, ["swap-in"]);
+      assert.match(runnerLine(s).split("\n")[1]!, /^load at \d\d:\d\d: .+; overloaded: swap-in$/);
+    });
+
+    it("gives no load with no sample file", () => {
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.load, null);
+      assert.equal(runnerLine(s).split("\n").length, 1);
+    });
+
+    it("shows the lock's stale-code note on its own line after the lock line, before the load line", () => {
+      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a"], stories: ["s-run"], stale: { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"] } });
+      writeSamples(sample("2026-12-06T10:05:00.000Z"));
+      const s = runnerStatus(root, {}, 0);
+      const line = "runner code changed since launch (by s-a: scripts/lib/x.ts, scripts/run-queue.ts); reload to pick it up";
+      assert.deepEqual(s.staleCode, { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"], line });
+      const lines = runnerLine(s).split("\n");
+      assert.equal(lines.length, 3);
+      assert.match(lines[0]!, /^running, pid /);
+      assert.equal(lines[1], line);
+      assert.match(lines[2]!, /^load at /);
+    });
+
+    it("gives no stale-code note and no line for a lock without one", () => {
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.staleCode, null);
+      assert.doesNotMatch(runnerLine(s), /runner code changed/);
+    });
+
+    it("carries the lock's fired mark while the runner runs, and null for a lock without one or no runner", () => {
+      assert.equal(runnerStatus(root, {}, 0).stopAfterFired, null);
+      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], stopAfter: "s-run" });
+      assert.equal(runnerStatus(root, {}, 0).stopAfterFired, "s-run");
+      writeLock(root, { pid: 0, started: null, merged: [], stories: [], stopAfter: "s-run" });
+      assert.equal(runnerStatus(root, {}, 0).stopAfterFired, null);
+    });
+
+    describe("stop lines", () => {
+      const NOW = new Date("2026-12-06T12:00:00.000Z");
+      const stopLines = (keys: Partial<RunnerSettings>, running = true, fired: string | null = null): string[] => {
+        const s = runnerStatus(root, {}, 0);
+        return runnerLine({ ...s, settings: { ...SETTINGS, ...keys }, running, stopAfterFired: fired }, NOW).split("\n").slice(1);
+      };
+
+      it("shows a future stopAt as stop at", () => {
+        assert.match(stopLines({ stopAt: "2026-12-06T18:00:00.000Z" })[0]!, /^stop at \d{4}-\d\d-\d\d \d\d:\d\d /);
+      });
+
+      it("shows a passed stopAt as stopping at while the runner runs, stop at otherwise", () => {
+        assert.match(stopLines({ stopAt: "2026-12-06T08:00:00.000Z" })[0]!, /^stopping at /);
+        assert.match(stopLines({ stopAt: "2026-12-06T08:00:00.000Z" }, false)[0]!, /^stop at /);
+      });
+
+      it("shows a stopAfter waiting, under way and fired", () => {
+        assert.deepEqual(stopLines({ stopAfter: "s-later" }), ["stop after s-later (waiting)"]);
+        assert.deepEqual(stopLines({ stopAfter: "s-run" }), ["stopping after s-run"]);
+        assert.deepEqual(stopLines({ stopAfter: "s-gone" }, true, "s-gone"), ["stopping after s-gone"]);
+      });
+
+      it("shows no line with neither key set", () => {
+        assert.deepEqual(stopLines({}), []);
+      });
+    });
+
+    it("marks a slot whose story sets reload in its front matter", () => {
+      writeStory(root, { ...story("s-run", "running", "e.md"), reload: true });
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.stories.map((x) => [x.id, x.reload]), [["s-run", true], ["s-stop", false]]);
+    });
+
+    it("marks a slot whose story sets skipRetro in its front matter", () => {
+      writeStory(root, { ...story("s-run", "running", "e.md"), skipRetro: true });
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.stories.map((x) => [x.id, x.skipRetro]), [["s-run", true], ["s-stop", false]]);
+    });
+
+    it("reports a settings file that does not parse, and no lock as not running", () => {
+      write(settingsPath(root), "nonsense\n");
+      rmSync(join(root, "tmp", "state", "queues", "runner.lock"));
+      writeStoryState(root, "s-stop", {});
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.running, false);
+      assert.equal(s.pid, null);
+      assert.deepEqual(s.stories, []);
+      // With no runner, the story its file still says is running is idle: the next launch takes it up.
+      assert.equal(runnerLine(s), "not running, idle with no slot: s-run (goes on at P2 on the next launch)");
+      assert.deepEqual(s.merged, []);
+      assert.equal(s.settings, null);
+      assert.equal(typeof s.settingsError, "string");
+      assert.equal(s.canResume, false);
+    });
+
+    it("reports a runner lock that does not parse, on its own line after the lock line", () => {
+      write(lockPath(root), "{\n");
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.running, false);
+      assert.equal(s.pid, null);
+      assert.match(s.lockError ?? "", /runner\.lock is not usable: pid: /);
+      const lines = runnerLine(s).split("\n");
+      assert.match(lines[0]!, /^not running/);
+      assert.equal(lines[1], `runner lock: unusable: ${s.lockError}`);
+    });
+
+    it("gives no lock error for a lock that reads, or for no lock", () => {
+      assert.equal(runnerStatus(root, {}, 0).lockError, null);
+      rmSync(lockPath(root));
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.lockError, null);
+      assert.doesNotMatch(runnerLine(s), /runner lock/);
+    });
+
+    it("reads the stories from a backlog it is given, not one it loads from the root", () => {
+      const loaded = loadBacklog(root);
+      const given = { ...loaded, stories: loaded.stories.map((x) => (x.id === "s-run" ? { ...x, epic: "given.md" } : x)) };
+      assert.equal(runnerStatus(root, {}, 0, { backlog: given }).stories[0]!.epic, "given.md");
+      assert.equal(runnerStatus(root, {}, 0).stories[0]!.epic, "e.md");
     });
   });
 
-  it("marks a slot whose story sets reload in its front matter", () => {
-    writeStory(root, { ...story("s-run", "running", "e.md"), reload: true });
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.stories.map((x) => [x.id, x.reload]), [["s-run", true], ["s-stop", false]]);
-  });
+  describe("listLogs and readLog", () => {
+    beforeEach(setUp);
+    afterEach(tearDown);
 
-  it("marks a slot whose story sets skipRetro in its front matter", () => {
-    writeStory(root, { ...story("s-run", "running", "e.md"), skipRetro: true });
-    const s = runnerStatus(root, {}, 0);
-    assert.deepEqual(s.stories.map((x) => [x.id, x.skipRetro]), [["s-run", true], ["s-stop", false]]);
-  });
+    it("lists the three kinds, the runner's first, and no other log", () => {
+      const logs = listLogs(root);
+      assert.equal(logs[0]!.name, "runner");
+      assert.deepEqual(logs.map((l) => l.name).sort(), ["conductor/s-run/P1", "optimize/s-a", "runner"]);
+      assert.deepEqual(logs.map((l) => l.kind).sort(), ["conductor", "optimize", "runner"]);
+    });
 
-  it("reports a settings file that does not parse, and no lock as not running", () => {
-    write(settingsPath(root), "nonsense\n");
-    rmSync(join(root, "tmp", "state", "queues", "runner.lock"));
-    writeStoryState(root, "s-stop", {});
-    const s = runnerStatus(root, {}, 0);
-    assert.equal(s.running, false);
-    assert.equal(s.pid, null);
-    assert.deepEqual(s.stories, []);
-    // With no runner, the story its file still says is running is idle: the next launch takes it up.
-    assert.equal(runnerLine(s), "not running, idle with no slot: s-run (goes on at P2 on the next launch)");
-    assert.deepEqual(s.merged, []);
-    assert.equal(s.settings, null);
-    assert.equal(typeof s.settingsError, "string");
-    assert.equal(s.canResume, false);
-  });
-});
+    it("lists and reads a cloud story's watcher log", () => {
+      write(cloudLogPath(root, "s-cloud"), "watching\n");
+      const log = listLogs(root).find((l) => l.name === "cloud/s-cloud");
+      assert.equal(log?.kind, "cloud");
+      assert.equal(log?.label, "cloud s-cloud");
+      assert.deepEqual(readLog(root, "cloud/s-cloud", 0), { text: "watching\n", from: 0, size: 9 });
+    });
 
-describe("listLogs and readLog", () => {
-  beforeEach(setUp);
-  afterEach(tearDown);
+    it("refuses any name the list does not give", () => {
+      assert.equal(readLog(root, "../x", 0), null);
+      assert.equal(readLog(root, runnerLogPath(root), 0), null);
+      assert.equal(readLog(root, "conductor/s-run/agent-x", 0), null);
+      assert.equal(readLog(root, "optimize/../../runner", 0), null);
+    });
 
-  it("lists the three kinds, the runner's first, and no other log", () => {
-    const logs = listLogs(root);
-    assert.equal(logs[0]!.name, "runner");
-    assert.deepEqual(logs.map((l) => l.name).sort(), ["conductor/s-run/P1", "optimize/s-a", "runner"]);
-    assert.deepEqual(logs.map((l) => l.kind).sort(), ["conductor", "optimize", "runner"]);
-  });
+    it("reads from an offset, the tail past max, and from 0 past the end", () => {
+      write(runnerLogPath(root), "0123456789");
+      assert.deepEqual(readLog(root, "runner", 4), { text: "456789", from: 4, size: 10 });
+      assert.deepEqual(readLog(root, "runner", 0, 3), { text: "789", from: 7, size: 10 });
+      assert.deepEqual(readLog(root, "runner", 50), { text: "0123456789", from: 0, size: 10 });
+      assert.deepEqual(readLog(root, "conductor/s-run/P1", 0), { text: "conductor\n", from: 0, size: 10 });
+    });
 
-  it("lists and reads a cloud story's watcher log", () => {
-    write(cloudLogPath(root, "s-cloud"), "watching\n");
-    const log = listLogs(root).find((l) => l.name === "cloud/s-cloud");
-    assert.equal(log?.kind, "cloud");
-    assert.equal(log?.label, "cloud s-cloud");
-    assert.deepEqual(readLog(root, "cloud/s-cloud", 0), { text: "watching\n", from: 0, size: 9 });
-  });
-
-  it("refuses any name the list does not give", () => {
-    assert.equal(readLog(root, "../x", 0), null);
-    assert.equal(readLog(root, runnerLogPath(root), 0), null);
-    assert.equal(readLog(root, "conductor/s-run/agent-x", 0), null);
-    assert.equal(readLog(root, "optimize/../../runner", 0), null);
-  });
-
-  it("reads from an offset, the tail past max, and from 0 past the end", () => {
-    write(runnerLogPath(root), "0123456789");
-    assert.deepEqual(readLog(root, "runner", 4), { text: "456789", from: 4, size: 10 });
-    assert.deepEqual(readLog(root, "runner", 0, 3), { text: "789", from: 7, size: 10 });
-    assert.deepEqual(readLog(root, "runner", 50), { text: "0123456789", from: 0, size: 10 });
-    assert.deepEqual(readLog(root, "conductor/s-run/P1", 0), { text: "conductor\n", from: 0, size: 10 });
+    it("lists a story optimize-x's watcher log once, as cloud/optimize-x", () => {
+      write(cloudLogPath(root, "optimize-x"), "watching\n");
+      assert.deepEqual(listLogs(root).map((l) => l.name).sort(), ["cloud/optimize-x", "conductor/s-run/P1", "optimize/s-a", "runner"]);
+    });
   });
 });

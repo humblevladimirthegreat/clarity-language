@@ -4,7 +4,7 @@
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { assertNever } from "./assert-never.ts";
-import { loadBacklog,readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, readStoryState, shownStop, type Backlog, type StoryState, type StoryStatus } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
@@ -12,7 +12,7 @@ import { waitingStories, workersLine } from "./run-queue-slots.ts";
 import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
+import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
 import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
 import { nextEndStep, storyStage, type EndStep, type StageInput } from "./story-stage.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
@@ -53,7 +53,8 @@ export type RunnerSlot = {
  * running (null and empty otherwise). `stories` holds the stories under way, one per slot, in the lock's order.
  * `held` holds each held story that waits off a slot for another to merge (`waitingStories`), while the runner runs.
  * `settings` is the settings file's keys, null when there is no file or it does not parse (`settingsError` then holds
- * the parser's message). `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
+ * the parser's message). `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
+ * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
  * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
@@ -75,6 +76,7 @@ export type RunnerStatus = {
   idle: RunnerSlot[];
   settings: RunnerSettings | null;
   settingsError: string | null;
+  lockError: string | null;
   merged: string[];
   parallel: number;
   workers: string;
@@ -102,11 +104,15 @@ function stopOf(state: StoryState): StoryStop | null {
   return state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null;
 }
 
-/** The runner's status under `root`; `env` and `ppid` as `isRunning` takes them. */
-export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid): RunnerStatus {
+/**
+ * The runner's status under `root`; `env` and `ppid` as `isRunning` takes them. `opts.backlog` is the backlog to read
+ * the stories from, loaded from `root` when absent, so a caller that has loaded it already does not load it again.
+ */
+export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
-  const lock = running ? readLock(root) : null;
-  const backlog = loadBacklog(root);
+  const checked = readLockChecked(root);
+  const lock = running && checked.ok ? checked.lock : null;
+  const backlog = opts.backlog ?? loadBacklog(root);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = readStoryState(root, id);
@@ -154,6 +160,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     idle,
     settings: typeof read === "string" ? null : read,
     settingsError: typeof read === "string" ? read : null,
+    lockError: checked.ok ? null : checked.why,
     merged: lock?.merged ?? [],
     parallel,
     workers: workersLine(parallel, cap(env)),
@@ -210,7 +217,8 @@ function cap(env: NodeJS.ProcessEnv): number {
  * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, held for <by>: <paths>` on a held one),
  * `, <id> held off a slot for <by>: <paths>` for each held story that waits, `, idle with no slot: <id> (<stage>)` for
  * the idle stories (`goes on at retro`), the stories merged in this run, and, when `parallel` is above 1, the workers
- * line. No line shows the file's status beside the stage. One line per `stopNotes` follows the lock line (`stop at <time>`,
+ * line. No line shows the file's status beside the stage. When the lock is not usable, `runner lock: unusable: <why>`
+ * follows on its own line. One line per `stopNotes` follows the lock line (`stop at <time>`,
  * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
@@ -220,10 +228,11 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const stops = status.settings
     ? stopNotes(status.settings, { running: status.running, underWay: status.stories.map((s) => s.id), fired: status.stopAfterFired, now, stamp: (iso) => logStamp(new Date(iso)) }).map((l) => `\n${l}`).join("")
     : "";
+  const lockError = status.lockError ? `\nrunner lock: unusable: ${status.lockError}` : "";
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  return `${lockLine(status)}${stops}${stale}${load}${cloud}`;
+  return `${lockLine(status)}${lockError}${stops}${stale}${load}${cloud}`;
 }
 
 /** An ISO time's `HH:MM` in the machine's local time zone, as the log stamp gives it. */
@@ -277,7 +286,8 @@ export function listLogs(root: string): LogEntry[] {
   const runner = runnerLogPath(root);
   for (const file of files(dirname(runner))) {
     const m = file.match(/^optimize-(.+)\.log$/);
-    if (m) out.push(entry(join(dirname(runner), file), `optimize/${m[1]}`, "optimize", `optimize ${m[1]}`));
+    // A story `optimize-x`'s watcher log `optimize-x-cloud.log` sits here too: it is listed once, as `cloud/optimize-x`.
+    if (m && !file.endsWith("-cloud.log")) out.push(entry(join(dirname(runner), file), `optimize/${m[1]}`, "optimize", `optimize ${m[1]}`));
   }
   for (const file of files(dirname(cloudLogPath(root, "_")))) {
     const m = file.match(/^(.+)-cloud\.log$/);

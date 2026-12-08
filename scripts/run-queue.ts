@@ -1346,9 +1346,10 @@ async function main(): Promise<void> {
   const name = "the runner";
   const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
   if (args.mode === "status") {
-    for (const line of statusLines(loadBacklog(REPO_ROOT))) console.log(line);
+    const backlog = loadBacklog(REPO_ROOT);
+    for (const line of statusLines(backlog)) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
-    console.log(runnerLine(runnerStatus(REPO_ROOT)));
+    console.log(runnerLine(runnerStatus(REPO_ROOT, process.env, process.ppid, { backlog })));
     return;
   }
   if (args.mode === "stop" && args.stopAfter !== undefined) {
