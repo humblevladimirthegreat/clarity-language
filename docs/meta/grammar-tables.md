@@ -262,8 +262,9 @@ A heading that teaches a scope-taking word carries a **badge**: one visible line
 For a family in the table above, a change to what the parser accepts, rejects or how a form reads is a row change, with its regenerated views in the same change:
 
 1. Change the row: its fields, its status, its witnesses, and the cite to the page sentence that teaches the rule. The grammar-page edit lands with it, and so does the engine change when the rule is not yet read from the row.
-2. Run `npm run grammar-rows -- --check FILE`, then `npm run engine-diff -- --diff` against a record saved before the change. A difference you did not mean is a bug; one you meant is the change.
-3. Regenerate the views: `npm run grammar-rows -- --render --write` for the page blocks, and `npm run unassigned-rows -- --write` when a reservation row changed.
+2. Rewrite the doc examples the change breaks or changes with `find.mjs --from REV`, per [rewriting examples after a grammar change](procedures/read-ageben.md#rewrite-examples): through the tool when there are more than 5, with the tool's output in a commit of its own.
+3. Run `npm run grammar-rows -- --check FILE`, then `npm run engine-diff -- --diff` against a record saved before the change. A difference you did not mean is a bug; one you meant is the change.
+4. Regenerate the views: `npm run grammar-rows -- --render --write` for the page blocks, and `npm run unassigned-rows -- --write` when a reservation row changed.
 
 A new construction states its classification key on its row, in the same change ([class fields](#rows)). The row whose reading gives the key names it in `reads.classKey`, with `reads.class`; a row that states no class row names the key its id maps to in `idKey`. Add `reads.classAnchor` where the key's anchor is not the row's first cite, and `reads.classNote` on one row per key; a new frame key is a form of its family row. `npm run class-row -- --ids KEY` then prints the key's row and its ids.
 

@@ -32,11 +32,31 @@ Grep is fine for a fixed spelling. For grammar questions use **`node scripts/fin
 
 **Measuring a scope decision.** `--diff REV` parses and reads the current docs twice, with the parser and reader at `REV` and with the current ones, and lists each example whose frame order differs: `-` pairs only at `REV`, `+` pairs only now. Run it after a scope change, before committing, with `--diff HEAD` to see what the change flipped, and use the count as the decision's cost; once the docs are rewritten, the same run checks that the rewrites landed. Other query flags narrow the examples compared. `REV` must be a13f294c or later, the first commit with the reader. A run takes about 18 s; `--jobs 4` brings it to about 14 s, at three times the CPU (`--jobs N` splits any pass across N threads, same output).
 
-**Rewriting matches.** To rewrite matched letter slots, add `--map field=from:to,from:to` (dry run; several fields or flags apply on the original parse so `e:o,o:e` is a swap). `--write` patches Ageben spans and regenerates morph glosses; it needs `--map`. `--count` is matching examples with or without `--map`.
+**Rewriting matches.** To rewrite matched letter slots, add `--map field=from:to,from:to` (dry run; several fields or flags apply on the original parse so `e:o,o:e` is a swap). Every edit flag plans on the original parse, and without `--write` a run is a dry run that lists each change. `--write` patches Ageben spans and regenerates morph glosses; it needs `--map` or one of the edit flags below. `--count` is matching examples with or without an edit flag.
+
+**Editing words.** `--replace TEMPLATE` writes each highlighted word as the template: `{raw}` is the word after its `--map` splice, `{root}`, `{pos}` and `{ending}` are its parts, and each `--map` field name (`{series}`, `{form}`, `{marker}`, …) is that slot, read through the maps; other text is literal. An unknown name, or a name the word lacks, is a review for that word, which is not written. Like `--map`, it acts on every highlighted word.
+
+**Editing a sequence.** Four flags act on the hits of the run's one `--seq` query (or its one `--word` query, whose term is `1`), with 1-based term numbers that count the query's terms and skip `...`: `--order PERM` moves the words, so that the slot of term *i* receives the word of term PERM[*i*] (`--order 2,1` swaps two terms; PERM names each of 1..*n* once, *n* the term count), and words a `...` gap matched stay where they are. `--insert-before N:TEXT` and `--insert-after N:TEXT` put TEXT next to term N's word, joined with the separator the span uses between those two words, a space unless it shows another. `--delete N` removes term N's word with one adjacent separator, the following one, or the preceding one at the span's end. The last three repeat. With any of the four, a second `--word` or `--seq` flag is a usage error, while `--construction`, `--same-clause` and the scope flags still filter. A hit that overlaps an earlier hit in the same example, a hit word that is not placed in the span, and a hit word that shares its chunk with another word (a fused compound) each get a review and no write for that hit.
+
+**Against an older parser.** `--from REV` matches with the parser and tables at `REV` and plans the edits on that parse, so a query can name forms the working tree no longer parses; each reparse and morph gloss uses the working tree's tables. It takes `--map`, the edit flags, `--write`, `--tests` and `--check-ambiguity`; with `--diff` or `--batch` it is a usage error. With no edit flag it lists the **broken examples**: those that parse at `REV` and do not reparse now, each with the current parser's reason; `--count` prints only their number, and a query, which is optional there, keeps only the examples it matches at `REV`.
+
+**Never rewritten.** An example that is wrong on purpose is still matched and listed, and every edit path gives it the review *deliberately wrong: REASON* in place of a write. The reasons: `struck out` (inside a `~~` pair on one line), `reject witness` and `reservation row` (a literal under `src/grammar/` equal to a rejected spelling), and `unassigned-reserved.md` and `design-decisions.md` (every example on those pages). The broken-examples listing leaves them out.
+
+**Free glosses to check.** A rewrite changes the Ageben and its morph gloss, not the English next to it. The dry run and the `--write` report list each rewritten example that has a free gloss beside it under *check the free gloss*, with the count, and `--json` carries them. Read each one and fix the English by hand where the meaning moved.
 
 **Paths.** Default paths are `docs/grammar` and `docs/examples`; pass `src`, `scripts`, `docs/meta`, or a `.tsv` to walk string literals and TSV cells (`src/retie/` is skipped). `--write` patches docs, TSV, and non-test source; pass `--tests` to include `*.test.ts` (assertions next to a literal stay). `--write` leaves a span that does not reparse and still writes the rest of the file.
 
 Series-letter examples are not a retie: use `find.mjs --map`; `retie-docs` still will not catch them.
+
+### Rewriting examples after a grammar change {#rewrite-examples}
+
+When a grammar change breaks or changes more than 5 doc examples and the edit can be written with `find.mjs`'s flags, the rewrite goes through `find.mjs`, never by hand. Hand edits are only for what the tool reports it could not do: its reviews, the broken examples it lists, and the free glosses to check. An epic or plan that changes a form records the measured count and the exact rewrite command.
+
+1. Measure: run `node scripts/find.mjs QUERY --count` and record the count.
+2. Make the grammar and parser change in the working tree.
+3. Dry run the edit with `--from HEAD`, which still holds the parser from before the change, and read its changes, reviews and free glosses.
+4. Commit the hand-made work. Then run the same command with `--write`, its `--from` naming the commit before the grammar change, and commit its output alone, with the command in the message ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
+5. Run `--from REV` with no edit flag, where `REV` is the commit before the grammar change, and fix what it lists, with the reviews and free glosses, by hand in the next commit.
 
 ## Finding a form from an English cue {#find-english}
 
