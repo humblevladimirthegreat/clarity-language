@@ -404,10 +404,8 @@ async function main() {
     process.exit(2);
   }
 
-  const mount = document.createElement("div");
-  document.body.appendChild(mount);
   const editor = new Editor({
-    element: mount,
+    element: null,
     extensions: [StarterKit, Markdown],
     content: "",
     contentType: "markdown",
