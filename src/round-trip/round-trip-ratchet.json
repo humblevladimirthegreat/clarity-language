@@ -71,7 +71,7 @@
 
   "lexReading:number:th": 1,
 
-  "lexReading:restrictor": 3,
+  "lexReading:restrictor": 2,
 
   "lexReading:restrictor:w": 0,
 
@@ -165,7 +165,7 @@
 
   "slot:w": 0,
 
-  "unit:h": 4,
+  "unit:h": 3,
 
   "unit:island": 0,
 

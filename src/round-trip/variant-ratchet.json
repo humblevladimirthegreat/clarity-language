@@ -67,7 +67,7 @@
 
   "lexReading:number:th": 35,
 
-  "lexReading:restrictor": 14,
+  "lexReading:restrictor": 8,
 
   "lexReading:sake": 0,
 
@@ -135,7 +135,7 @@
 
   "slot:th": 0,
 
-  "unit:h": 16,
+  "unit:h": 10,
 
   "unit:linker": 17,
 

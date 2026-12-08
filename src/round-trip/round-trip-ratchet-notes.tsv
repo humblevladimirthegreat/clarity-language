@@ -1,3 +1,2 @@
 edge:force	2 → 3 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level
 slot:listener	new → 2 (2026-12-02): new listener link key (speech-moves.md#vocative): ok held at 2128 and all 7 trips filed under it are ok; its 2 failed trips (hooked-joins.md:267, :278) fail on the existing lexReading:restrictor gap
-unit:h	3 → 4 (2026-12-02): coverage: more-occasions.md (zahelan vozuyel halam blozulul hal., realizer still h-never)
