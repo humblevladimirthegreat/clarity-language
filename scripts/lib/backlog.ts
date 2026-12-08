@@ -698,13 +698,14 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
 
 /**
  * The stop the status views show for `story`: its state's stop, or null for a story parked before planning whose
- * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story).
- * A story a phase's `BLOCKED` parked keeps its stop, settled or not, until the runner takes it up again once its
- * `parked` flag is gone.
+ * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story),
+ * and for one parked mid-run whose `parked` flag is gone, since the runner's next pick takes it up: the views then show
+ * it as going on at its phase. One parked mid-run keeps its stop while the flag stays.
  */
 export function shownStop(backlog: Backlog, story: Story, state: StoryState): StoryState["stop"] | null {
   if (!state.stop) return null;
   if (state.stop.parked && story.status === "todo" && readiness(backlog, story).ready) return null;
+  if (state.stop.parked && story.status !== "todo" && !story.parked) return null;
   return state.stop;
 }
 

@@ -42,7 +42,7 @@ function setUp(): void {
   root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
   writeStory(root, story("s-run", "running", "e.md"));
   writeStoryState(root, "s-run", { phases: ["P1", "P2", "P3"], phase: "P2", rest: true });
-  writeStory(root, story("s-stop", "planned", null));
+  writeStory(root, { ...story("s-stop", "planned", null), parked: true });
   writeStoryState(root, "s-stop", { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } });
   writeStory(root, { ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
   writeStoryState(root, "s-settled", { stop: { reason: "a settled decision", at: "2026-12-01T00:00:00Z", parked: true } });

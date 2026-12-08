@@ -146,7 +146,8 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
       const state = readStoryState(root, spec.id);
-      if (state.stop) return [];
+      // A settled park (`shownStop` null) goes on at its phase like any idle story.
+      if (shownStop(backlog, spec, state)) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
       const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
       return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true }];

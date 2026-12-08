@@ -81,6 +81,7 @@ describe("run-queue status", () => {
       phase: "P1",
       rest: true,
       stop: null,
+      settled: false,
       ready: true,
       blocks: [],
       spent: { points: 1.75, unmeasured: 1 },
@@ -134,9 +135,9 @@ describe("run-queue status", () => {
     assert.doesNotMatch(lines.find((l) => l.startsWith("  a:"))!, /no retro/);
   });
 
-  it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run", () => {
+  it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run with its flag", () => {
     checkout();
-    writeStory(root, story("c", { status: "planned" }));
+    writeStory(root, story("c", { status: "planned", parked: true }));
     const parked = { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } };
     for (const id of ["z", "b", "c"]) writeStoryState(root, id, parked);
     const backlog = loadBacklog(root);
@@ -144,6 +145,17 @@ describe("run-queue status", () => {
     const stops = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s.stop] as const)));
     const kept = { reason: "a decision", parked: true };
     assert.deepEqual([stops.get("z"), stops.get("b"), stops.get("c")], [null, kept, kept]);
+  });
+
+  it("shows a story parked mid-run whose `parked` flag is gone as going on at its phase, with no stop", () => {
+    checkout();
+    writeStory(root, story("c", { status: "running" }));
+    writeStoryState(root, "c", { phases: ["P1", "P2"], phase: "P1", rest: true, stop: { reason: "phase P1 BLOCKED", at: "2026-12-01T00:00:00Z", parked: true } });
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const c = backlogView(backlog, noLedger()).items.flatMap((i) => i.stories).find((s) => s.id === "c")!;
+    assert.deepEqual([c.stop, c.settled], [null, true]);
+    assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  c:"))!, /^ {2}c: goes on at P1;/);
   });
 
   it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {

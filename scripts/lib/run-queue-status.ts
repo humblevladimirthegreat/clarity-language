@@ -102,6 +102,8 @@ export type BacklogStoryView = {
   phase: string | null;
   rest: boolean;
   stop: { reason: string; parked: boolean } | null;
+  /** Whether it was parked and its decision is settled since (`shownStop` hides the stop), so the runner takes it up. */
+  settled: boolean;
   /** `blocks`: the lines `next --explain` prints for a story that is not ready, empty when it is. */
   ready: boolean;
   blocks: string[];
@@ -163,6 +165,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     phase: state.phase || null,
     rest: !!state.rest,
     stop: stop ? { reason: stop.reason, parked: !!stop.parked } : null,
+    settled: !!state.stop?.parked && stop === null,
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
     spent: spentTotal(state.spent ?? []),
@@ -226,7 +229,8 @@ function storyLine(s: BacklogStoryView, step: EndStep | null): string {
   const unusable = s.cloud === "unusable" ? `; cloud record unusable: ${s.cloudError}` : "";
   const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}${unusable}`;
   if (underWay(s.status)) {
-    const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: false, running: false, cloud: false });
+    // A settled park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
+    const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${ready}`;
   }
   const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
