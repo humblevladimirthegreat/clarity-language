@@ -162,7 +162,7 @@ describe("run-story-record", () => {
       "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch stopped at 2, stop: rebase stopped",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", stop: "park", step: "retro" }, stop: "parked on run/a: park" }]), [
-      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped at retro, stop: parked on run/a: park",
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch parked at retro, stop: parked on run/a: park",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", step: "optimize" } }, { ...base, seen: { ...seen, status: "todo", phase: null } }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch optimizing",
