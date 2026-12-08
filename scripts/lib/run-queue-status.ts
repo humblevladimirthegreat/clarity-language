@@ -5,7 +5,8 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story } from "./backlog.ts";
 import { refillDue } from "./backlog-standing.ts";
-import { readCloudRecord } from "./run-story-record.ts";
+import { launchBlock } from "./run-story-launch.ts";
+import { isHeld, readCloudRecord } from "./run-story-record.ts";
 import { spentTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
@@ -92,8 +93,13 @@ export type BacklogStoryView = {
   cloudSafe: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
   cloudReady: boolean;
-  /** Its cloud record: `running` while it has none of its own stops, `stopped` once it has; null with no record. */
-  cloud: "running" | "stopped" | null;
+  /**
+   * Its cloud record: `held` while the launch waits on the slot checks (the cloud record's `held`, not the state
+   * file's), `running` while it has none of its own stops, `stopped` once it has, held or not; null with no record.
+   */
+  cloud: "running" | "held" | "stopped" | null;
+  /** For a cloud-safe story with no record, the slot checks' reason a launch would hold on now; else null. */
+  cloudBlock: string | null;
 };
 
 /** One top-level item: an epic or a lone story, with its open stories in order. */
@@ -111,6 +117,12 @@ export type BacklogItemView = {
 
 /** The product backlog as `--status` and the runner UI show it: the open top-level items by priority, and the ledger's open opportunities. */
 export type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
+
+/** The reason a launch of story `id` would hold on now (the slot checks'), or null when it would fire or refuse. */
+function holdWhy(backlog: Backlog, id: string): string | null {
+  const block = launchBlock(backlog.root, backlog, id, {});
+  return block !== null && "hold" in block ? block.hold.why : null;
+}
 
 function storyView(backlog: Backlog, story: Story): BacklogStoryView {
   const state = readStoryState(backlog.root, story.id);
@@ -130,7 +142,8 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     spent: spentTotal(state.spent ?? []),
     cloudSafe: story.cloud === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
-    cloud: record === null ? null : record.stop ? "stopped" : "running",
+    cloud: record === null ? null : record.stop ? "stopped" : isHeld(record) ? "held" : "running",
+    cloudBlock: story.cloud === true && record === null ? holdWhy(backlog, story.id) : null,
   };
 }
 

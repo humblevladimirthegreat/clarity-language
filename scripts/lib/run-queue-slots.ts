@@ -171,21 +171,53 @@ function epicOf(backlog: Backlog, story: Story): string | null {
 }
 
 /**
- * The first check that holds `candidate` back from a free slot while the stories `underWay` run, checked against each
- * of them, in the shape of a `next --explain` reason, or null when it may start: the same epic as one under way, an `after` path either way
- * (through other stories too), the candidate a refill, or a refill under way.
+ * What holds `candidate` back from a free slot while the stories `underWay` run, or null when it may start. `why` is
+ * the first check that holds it, checked against each of them, in the shape of a `next --explain` reason: the same
+ * epic as one under way, an `after` path either way (through other stories too), the candidate a refill, or a refill
+ * under way. `by` is the ids of every story under way that holds it back for any of those reasons, in `underWay`'s
+ * order: each of the same epic, each with an `after` path either way, each refill, and for a candidate that is itself
+ * a refill, every one.
  */
-export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly Story[]): string | null {
+export function slotBlockers(backlog: Backlog, candidate: Story, underWay: readonly Story[]): { why: string; by: string[] } | null {
   if (!underWay.length) return null;
   const epic = epicOf(backlog, candidate);
+  const after = unblocks(backlog, candidate.id);
+  const isRefill = candidate.kind === REFILL_KIND;
+  let first: string | null = null;
+  const by: string[] = [];
   for (const other of underWay) {
-    if (epic !== null && epicOf(backlog, other) === epic) return `same epic as ${other.id}`;
-    if (unblocks(backlog, other.id).includes(candidate.id)) return `after path to ${other.id}`;
-    if (unblocks(backlog, candidate.id).includes(other.id)) return `after path from ${other.id}`;
+    let why: string | null = null;
+    if (epic !== null && epicOf(backlog, other) === epic) why = `same epic as ${other.id}`;
+    else if (unblocks(backlog, other.id).includes(candidate.id)) why = `after path to ${other.id}`;
+    else if (after.includes(other.id)) why = `after path from ${other.id}`;
+    first ??= why;
+    if (why !== null || isRefill || other.kind === REFILL_KIND) by.push(other.id);
   }
-  if (candidate.kind === REFILL_KIND) return "a refill";
-  const refill = underWay.find((s) => s.kind === REFILL_KIND);
-  return refill ? `refill ${refill.id} under way` : null;
+  if (first === null && isRefill) first = "a refill";
+  if (first === null) {
+    const refill = underWay.find((s) => s.kind === REFILL_KIND);
+    if (refill) first = `refill ${refill.id} under way`;
+  }
+  return first === null ? null : { why: first, by: [...new Set(by)] };
+}
+
+/**
+ * The first check that holds `candidate` back from a free slot while the stories `underWay` run, in the shape of a
+ * `next --explain` reason, or null when it may start: `slotBlockers`'s `why`.
+ */
+export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly Story[]): string | null {
+  return slotBlockers(backlog, candidate, underWay)?.why ?? null;
+}
+
+/**
+ * `underWay` without each story whose held cloud record (`cloudHeld`, each held record's id to its `by`; the cloud
+ * record's `held`, not the state file's) names `candidate`: a held record keeps its epic's place for the slot checks,
+ * but never holds back a story it waits for itself (`cloud-launch-hold.md#spec`, point 3). Without the exception, a
+ * parked blocker resumed through `pick`'s `back` path would meet the held record in `slotBlock`, and would wait
+ * forever on the record that waits for it.
+ */
+export function exceptCloudHolders(underWay: readonly Story[], cloudHeld: ReadonlyMap<string, readonly string[]>, candidate: Story): Story[] {
+  return underWay.filter((s) => !cloudHeld.get(s.id)?.includes(candidate.id));
 }
 
 // ── Held stories ──

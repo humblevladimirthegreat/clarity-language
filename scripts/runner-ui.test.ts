@@ -11,6 +11,18 @@ import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath } from "./lib/run-queue-settings.ts";
 import { readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
+import {
+  backlogWhere,
+  cancelAction,
+  cloudAction,
+  cloudCardAction,
+  cloudRows,
+  cloudStep,
+  type CloudStory,
+  type CloudView,
+  launchNote,
+  liveStories,
+} from "./runner-ui/cloud-view.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -20,6 +32,9 @@ let launches: { resume: boolean }[] = [];
 let cloudLaunches: { id: string; again: boolean }[] = [];
 /** What the stub cloud launch answers next. */
 let cloudAnswer = { code: 0, out: "" };
+let cloudCancels: string[] = [];
+/** What the stub cancel answers next. */
+let cancelAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
 
 async function setUp(): Promise<void> {
@@ -27,6 +42,8 @@ async function setUp(): Promise<void> {
   launches = [];
   cloudLaunches = [];
   cloudAnswer = { code: 0, out: "run-story: fired lone: https://claude.ai/code/session_1" };
+  cloudCancels = [];
+  cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud record is removed" };
   watchers = [];
   ui = await createRunnerUi({
     root,
@@ -38,6 +55,10 @@ async function setUp(): Promise<void> {
     cloudLaunch: async (_root, id, again) => {
       cloudLaunches.push({ id, again });
       return cloudAnswer;
+    },
+    cloudCancel: async (_root, id) => {
+      cloudCancels.push(id);
+      return cancelAnswer;
     },
     startWatcher: (r, id) => {
       watchers.push(id);
@@ -304,5 +325,125 @@ describe("runner-ui server", () => {
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false]]);
     await send("GET", "/api/status");
     assert.deepEqual(watchers, ["a"]);
+  });
+
+  it("runs the cancel with the id and answers with its output, 409 for a refusal", async () => {
+    const got = await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }));
+    assert.equal(got.status, 200);
+    assert.deepEqual(JSON.parse(got.text), { ok: true, message: cancelAnswer.out });
+    cancelAnswer = { code: 2, out: "run-story: lone not cancelled: it fired at 2026-12-07T10:00:00Z, a session is running" };
+    const refused = await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }));
+    assert.equal(refused.status, 409);
+    assert.deepEqual(JSON.parse(refused.text), { ok: false, message: cancelAnswer.out });
+    assert.deepEqual(cloudCancels, ["lone", "lone"]);
+    assert.deepEqual(cloudLaunches, []);
+  });
+
+  it("refuses a cancel for a bad id or Origin, running nothing", async () => {
+    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "../x" }))).status, 400);
+    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({}))).status, 400);
+    assert.equal((await send("POST", "/api/control/cancel", JSON.stringify({ id: "lone" }), { Origin: "http://evil.example" })).status, 403);
+    assert.deepEqual(cloudCancels, []);
+  });
+
+  it("shows a held cloud record as held in the backlog, and one with a stop as stopped", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText(lone));
+    const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null };
+    const record: CloudRecord = { session: null, url: null, fired: null, watcher: process.pid, held };
+    writeCloudRecord(root, "lone", record);
+    const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
+    assert.equal(await storyCloud(), "held");
+    writeCloudRecord(root, "lone", { ...record, stop: "the fire failed" });
+    assert.equal(await storyCloud(), "stopped");
+  });
+
+  it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n" });
+    for (const s of [part("a", true), part("b", false), part("sib", true)]) writeFileSync(join(root, STORIES_DIR, `${s.id}.md`), storyText(s));
+    writeCloudRecord(root, "sib", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: process.pid });
+    const backlog = JSON.parse((await send("GET", "/api/backlog")).text);
+    const views = new Map<string, { cloud: unknown; cloudBlock: unknown }>(backlog.items[0].stories.map((v: { id: string; cloud: unknown; cloudBlock: unknown }) => [v.id, v]));
+    assert.deepEqual(views.get("a"), { ...views.get("a"), cloud: null, cloudBlock: "same epic as sib" });
+    assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
+    assert.equal(views.get("sib")?.cloudBlock, null, "has a record");
+    assert.equal(views.get("sib")?.cloud, "running");
+  });
+
+  it("starts a watcher on a status poll for a held record whose watcher is dead", async () => {
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 };
+    writeCloudRecord(root, "a", { session: null, url: null, fired: null, watcher: dead, held });
+    const status = JSON.parse((await send("GET", "/api/status")).text);
+    assert.deepEqual(watchers, ["a"]);
+    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
+  });
+});
+
+describe("runner-ui page", () => {
+  const fired: CloudView = { id: "lone", session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: 1, watching: true };
+  const held: CloudView = {
+    ...fired,
+    session: null,
+    url: null,
+    fired: null,
+    held: { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null },
+  };
+  const story: CloudStory = { id: "lone", cloudReady: true, cloudSafe: true, cloud: null, cloudBlock: null };
+
+  it("badges a held record held, and one with a stop stopped", () => {
+    assert.deepEqual(cloudStep(held), ["held", "warn"]);
+    assert.deepEqual(cloudStep({ ...held, stop: "the fire failed" }), ["stopped", "warn"]);
+    assert.deepEqual(cloudStep(fired), ["starting", "ok"]);
+  });
+
+  it("shows a held card's hold and since, no session, and a Cancel that posts cancel with the id", () => {
+    const rows = cloudRows(held);
+    assert.deepEqual(
+      rows.map(([name]) => name),
+      ["status", "phase", "held for", "since", "watcher"],
+    );
+    assert.equal(rows.find(([name]) => name === "held for")?.[1].text, "sib (same epic as sib)");
+    assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
+    assert.equal(cloudCardAction(held), "cancel");
+    assert.equal(cloudCardAction({ ...held, stop: "the fire failed" }), "again");
+    assert.equal(cloudCardAction(fired), null);
+    assert.deepEqual(cancelAction("lone"), {
+      text: "Cancel",
+      title: "Cancel lone's held cloud run before it fires",
+      confirm: "Cancel lone's held cloud run?",
+      path: "cancel",
+      body: { id: "lone" },
+    });
+  });
+
+  it("reads a held story's backlog row in cloud, held, and leaves held and stopped records out of the stories under way", () => {
+    const status = { running: false, stories: [], cloud: [held, { ...fired, id: "gone", stop: "stopped" }, { ...fired, id: "live" }] };
+    assert.deepEqual(liveStories(status).map((s) => s.id), ["live"]);
+    assert.equal(backlogWhere(null, "held"), "in cloud, held");
+    assert.equal(backlogWhere(null, null), null);
+    assert.equal(backlogWhere({ id: "live", status: "running", phase: "P1", rest: false, cloud: true }, "running"), "in cloud, running");
+  });
+
+  it("offers Cancel for a held story and confirms a launch the slot checks would hold", () => {
+    assert.equal(cloudAction({ ...story, cloud: "held" })?.path, "cancel");
+    assert.equal(cloudAction({ ...story, cloud: "held" })?.confirm, "Cancel lone's held cloud run?");
+    assert.equal(cloudAction(story)?.confirm, "Run lone in the cloud?");
+    assert.deepEqual(cloudAction(story)?.body, { id: "lone", again: false });
+    assert.equal(cloudAction({ ...story, cloudBlock: "same epic as sib" })?.confirm, "Hold lone and run it in the cloud once sib merges?");
+    assert.equal(cloudAction({ ...story, cloudBlock: "after path from up" })?.confirm, "Hold lone and run it in the cloud once up merges?");
+    assert.equal(cloudAction({ ...story, cloudBlock: "a refill" })?.confirm, "Hold lone and run it in the cloud once the stories under way merge?");
+    assert.equal(cloudAction({ ...story, cloud: "running" }), null);
+  });
+
+  it("notes a held launch's answer as held for, and a fired one's as its URL", () => {
+    assert.deepEqual(launchNote("run-story: lone held for sib (same epic as sib); the watcher fires it once sib lands"), { held: "held for sib (same epic as sib)" });
+    assert.deepEqual(launchNote("run-story: fired lone: https://claude.ai/code/s."), { url: "https://claude.ai/code/s" });
+    assert.deepEqual(launchNote("", held), { held: "held for sib (same epic as sib)" });
+    assert.equal(launchNote("ok"), null);
   });
 });

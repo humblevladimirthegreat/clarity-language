@@ -11,8 +11,9 @@
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *
  * `run-story` (`scripts/run-story.ts`) is guarded the same way: a launch (`<id> --cloud`, with or without `--again`),
- * `--watch` and `--land` are denied, since each spends the window unattended or writes `main`; the user starts a
- * cloud run from a terminal or with the runner UI's Run in cloud button. Passes: `--status`, and `--in-cloud` only
+ * `--watch`, `--land` and `--cancel` are denied, since each spends the window unattended, writes `main`, or ends a
+ * held launch and its watcher; the user starts or cancels a cloud run from a terminal or with the runner UI's
+ * buttons. Passes: `--status`, and `--in-cloud` only
  * when `CLAUDE_CODE_REMOTE` is set (the cloud session's own run).
  *
  * The runner's UI is guarded the same way: starting it (`npm run runner-ui`, or `scripts/runner-ui.ts` run by `tsx`,
@@ -156,7 +157,7 @@ export function runsQueue(command) {
 
 /**
  * True when a shell command runs `run-story` anywhere in it other than `--status`, or `--in-cloud` inside a cloud
- * session (`CLAUDE_CODE_REMOTE` set): a launch, `--watch`, `--land`, and `--in-cloud` outside the cloud.
+ * session (`CLAUDE_CODE_REMOTE` set): a launch, `--watch`, `--land`, `--cancel`, and `--in-cloud` outside the cloud.
  */
 export function runsStory(command) {
   return segments(command).some((words) => {
@@ -211,9 +212,9 @@ export const SETTINGS_REASON =
   "docs/meta/procedures/queues.md#the-settings-file instead. Reading it (Read, cat, jq) is allowed.";
 
 export const STORY_REASON =
-  "Running a story in the cloud (npm run run-story -- <id> --cloud, --again, --watch, --land) is the user's to do: " +
-  "each spends the window unattended or writes main, so the user starts it from a terminal or with the runner UI's " +
-  "Run in cloud button. Give the user the command to run instead. `npm run run-story -- --status` is allowed.";
+  "Running a story in the cloud (npm run run-story -- <id> --cloud, --again, --watch, --land, --cancel) is the user's " +
+  "to do: each spends the window unattended, writes main or ends a held launch, so the user starts it from a " +
+  "terminal or with the runner UI's Run in cloud button. Give the user the command to run instead. `npm run run-story -- --status` is allowed.";
 
 export const UI_REASON =
   "Starting the runner's UI (npm run runner-ui) is the user's to do, in their own terminal: it serves until it is " +

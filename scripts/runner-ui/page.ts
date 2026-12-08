@@ -10,6 +10,21 @@
  * `message`, a refusal in the runner's own words.
  */
 import { Marked } from "marked";
+import {
+  backlogWhere,
+  cancelAction,
+  type CloudAction,
+  cloudAction,
+  cloudCardAction,
+  cloudRows,
+  type CloudState,
+  cloudStep,
+  type CloudValue,
+  type CloudView,
+  launchNote,
+  liveStories,
+  when,
+} from "./cloud-view.ts";
 
 // ---- The API's shapes ----
 
@@ -25,18 +40,6 @@ type RunnerSlot = {
   rest: boolean;
   stop: Stop | null;
   held: { by: string; paths: string[] } | null;
-};
-
-/** A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch. */
-type CloudView = {
-  id: string;
-  session: string;
-  url: string;
-  fired: string;
-  watcher: number | null;
-  watching: boolean;
-  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string };
-  stop?: string;
 };
 
 type RunnerStatus = {
@@ -71,8 +74,10 @@ type BacklogStoryView = {
   cloudSafe: boolean;
   /** Ready but for its priority or its epic's, so the cloud launch may take it. */
   cloudReady: boolean;
-  /** The story's cloud run: under way, stopped on its branch, or none. */
-  cloud: "running" | "stopped" | null;
+  /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
+  cloud: CloudState;
+  /** The slot check's reason a cloud launch would hold on now, or null when it would fire at once. */
+  cloudBlock: string | null;
 };
 
 type BacklogItemView = {
@@ -132,12 +137,6 @@ function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
     dl.append(el("dt", undefined, name), dd);
   }
   return dl;
-}
-
-function when(iso: string | number | null): string {
-  if (iso === null) return "none";
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? String(iso) : date.toLocaleString();
 }
 
 function bytes(n: number): string {
@@ -255,46 +254,27 @@ function sessionLink(url: string): HTMLAnchorElement | HTMLSpanElement {
 }
 
 /**
- * What a cloud story is doing, from its stop and its branch's status as the watcher last read it: a word and the badge
- * tone it shows in, as `slotStep` gives a local one. A cloud session works from the moment it is fired, so every run
- * with no stop shows as live, before its first push and while it plans as well.
- */
-function cloudStep(record: CloudView): [string, string | undefined] {
-  if ((record.stop ?? record.seen?.stop ?? null) !== null) return ["stopped", "warn"];
-  const status = record.seen?.status;
-  switch (status) {
-    case undefined:
-    case "planned":
-      return ["starting", "ok"];
-    case "todo":
-      return ["planning", "ok"];
-    default:
-      return [status, "ok"];
-  }
-}
-
-/**
  * A card for one story in the cloud, shaped like a slot's card and labelled `cloud`: its id and what it is doing, then
- * its branch's status and phase, any stop, its session, when it was fired, and its watcher. A stopped one carries the
- * backlog's **Run again in cloud** button.
+ * the rows `cloudRows` gives: its branch's status and phase, any stop, what a held launch waits for and since when, its
+ * session, when it was fired, and its watcher. A held one carries **Cancel**, a stopped one the backlog's **Run again in
+ * cloud** button.
  */
 function cloudCard(record: CloudView): HTMLElement {
   const [step, tone] = cloudStep(record);
-  const stop = record.stop ?? record.seen?.stop ?? null;
-  const rows: [string, Child | Child[]][] = [
-    ["status", record.seen?.status ?? el("span", "muted", "branch not read yet")],
-    ["phase", record.seen ? phaseText(record.seen.phase, false) : el("span", "muted", "none yet")],
-  ];
-  if (stop !== null) rows.push(["stop", el("span", "warn", stop)]);
-  rows.push(["session", sessionLink(record.url)]);
-  rows.push(["fired", when(record.fired)]);
-  rows.push(["watcher", record.watching ? el("span", "running", "watching") : el("span", "warn", "not watching")]);
+  const rows = cloudRows(record).map(([name, value]): [string, Child] => [name, cloudValue(value)]);
   // A stopped run offers the backlog row's Run again in cloud button, once the backlog has loaded.
-  const story = stop !== null ? backlogStory(record.id) : null;
-  const again = story ? cloudButton(story) : null;
+  const action = cloudCardAction(record);
+  const story = action === "again" ? backlogStory(record.id) : null;
+  const button = action === "cancel" ? actionButton(cancelAction(record.id)) : story ? cloudButton(story) : null;
   const card = el("div", `slot cloud${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
-  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id, again), badge(step, tone)), fields(rows));
+  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id, button), badge(step, tone)), fields(rows));
   return card;
+}
+
+/** One cloud card value as the page draws it: a session link, text in its tone's class, or plain text. */
+function cloudValue(value: CloudValue): Child {
+  if (value.link) return sessionLink(value.text);
+  return value.tone ? el("span", value.tone, value.text) : value.text;
 }
 
 /** The badge word for each step after a story's phases, which its file calls `merging` throughout. */
@@ -366,26 +346,6 @@ function storyCard(slot: RunnerSlot, label: HTMLElement): HTMLElement {
   const card = el("div", `slot${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
   card.append(el("div", "slot-head", label, storyIdCell(slot.id), badge(step, tone)), fields(rows));
   return card;
-}
-
-/** The stories under way, one per slot, or none when the runner is not running. */
-function runningSlots(status: RunnerStatus | null): RunnerSlot[] {
-  return status?.running ? status.stories : [];
-}
-
-/** A story under way as the backlog shows it: in a local slot, or in the cloud with `status` and `phase` as its branch last read. */
-type LiveStory = { id: string; status: string | null; phase: string | null; rest: boolean; cloud: boolean };
-
-/**
- * Every story under way: the local runner's slots, then each story in the cloud with no stop, its watcher's or its
- * branch's. A cloud story runs whether or not the local runner does, so it reads **running** in the backlog either way.
- */
-function liveStories(status: RunnerStatus | null): LiveStory[] {
-  const local = runningSlots(status).map((s) => ({ id: s.id, status: s.status, phase: s.phase, rest: s.rest, cloud: false }));
-  const cloud = (status?.cloud ?? [])
-    .filter((r) => !r.stop && !r.seen?.stop)
-    .map((r) => ({ id: r.id, status: r.seen?.status ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
-  return [...local, ...cloud];
 }
 
 /** What the backlog shows of the stories under way: their ids, statuses and phases, or null when none is. */
@@ -603,10 +563,11 @@ function renderBacklog(view: BacklogView): void {
       const live = slots.find((slot) => slot.id === story.id) ?? null;
       const phase = el("td");
       phase.append(...(phaseText(live ? live.phase : story.phase, live ? live.rest : story.rest).filter(Boolean) as (Node | string)[]));
-      const where = live?.cloud ? (live.status ? `in cloud, ${live.status}` : "in cloud") : live?.status;
+      // A held cloud launch has not fired, so its story keeps its own status, with `in cloud, held` after it.
+      const where = backlogWhere(live, story.cloud);
       const status = live
         ? el("td", undefined, el("span", "running", "running"), el("span", "muted", ` (${where})`))
-        : el("td", undefined, story.status);
+        : el("td", undefined, story.status, where !== null && el("span", "muted", ` (${where})`));
       table.append(
         el(
           "tr",
@@ -697,30 +658,36 @@ function storyIdCell(id: string, ...after: Child[]): HTMLSpanElement {
 }
 
 /**
- * The button that runs a story in the cloud: **Run in cloud** for a story with no cloud record that is ready but for
- * its priority, **Run again in cloud** for one whose cloud run stopped, and none while it runs there, when something
- * else blocks it, or when it is not marked cloud-safe. It confirms first, as Start does, and shows the launch's answer;
- * on success, the session's URL as a link.
+ * The cloud button a backlog story carries, as `cloudAction` gives it: **Cancel** for a held launch, **Run in cloud**
+ * or **Run again in cloud**, or none.
  */
 function cloudButton(story: BacklogStoryView): HTMLButtonElement | null {
-  const again = story.cloud === "stopped";
-  if (!story.cloudSafe || story.cloud === "running" || (story.cloud === null && !story.cloudReady)) return null;
-  const text = again ? "Run again in cloud" : "Run in cloud";
-  const button = el("button", "small cloud-run", text);
+  const action = cloudAction(story);
+  return action ? actionButton(action) : null;
+}
+
+/**
+ * A cloud button for `action`. It confirms first, as Start does, and shows the answer. A launch then adds the session's
+ * URL as a link, or what a held launch waits for, from its answer or else from the story's cloud record.
+ */
+function actionButton(action: CloudAction): HTMLButtonElement {
+  const button = el("button", "small cloud-run", action.text);
   button.type = "button";
-  button.title = again ? `Run ${story.id} again in a cloud session` : `Run ${story.id} in a cloud session`;
+  button.title = action.title;
   button.addEventListener("click", () => {
-    if (!confirm(again ? `Run ${story.id} again in the cloud?` : `Run ${story.id} in the cloud?`)) return;
+    if (!confirm(action.confirm)) return;
     button.disabled = true;
-    void post("cloud", { id: story.id, again }).then(async (answer) => {
+    void post(action.path, action.body).then(async (answer) => {
       button.disabled = false;
       if (!answer.ok) return;
-      let url = /https?:\/\/\S+/.exec(answer.message)?.[0].replace(/[.,;)]+$/, "") ?? null;
-      if (url === null) {
-        await pollStatus();
-        url = lastStatus?.cloud.find((record) => record.id === story.id)?.url ?? null;
+      if (action.path === "cloud") {
+        let note = launchNote(answer.message);
+        if (note === null) {
+          await pollStatus();
+          note = launchNote("", lastStatus?.cloud.find((record) => record.id === action.body.id));
+        }
+        if (note !== null) answerBox.append(el("div", undefined, ...("url" in note ? ["session: ", sessionLink(note.url)] : [note.held])));
       }
-      if (url !== null) answerBox.append(el("div", undefined, "session: ", sessionLink(url)));
       void pollBacklog();
     });
   });

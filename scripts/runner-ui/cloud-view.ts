@@ -1,0 +1,214 @@
+/**
+ * The runner UI page's cloud helpers, with no DOM: what a story in the cloud shows on its card and its backlog row, and
+ * the wording and request of the buttons that launch, rerun or cancel it. `page.ts` draws what these return; the tests
+ * import this module directly. A cloud record's `held` is the launch's hold (a launch waiting on the slot checks), not
+ * the story state file's `held` (a story waiting on footprints), which the page shows on its `off slot` cards.
+ */
+
+// ---- The API's shapes ----
+
+/**
+ * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch. A
+ * held record (`held` set) has not fired yet: `session`, `url` and `fired` are null until its watcher fires it.
+ */
+export type CloudView = {
+  id: string;
+  session: string | null;
+  url: string | null;
+  fired: string | null;
+  watcher: number | null;
+  watching: boolean;
+  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string };
+  stop?: string;
+  held?: { by: string[]; why: string; since: string; ceiling: number | null };
+};
+
+/** A story's cloud run as the backlog view shows it: under way, stopped on its branch, held, or none. */
+export type CloudState = "running" | "stopped" | "held" | null;
+
+/** What the cloud buttons read of a backlog story. */
+export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; cloud: CloudState; cloudBlock: string | null };
+
+/** What `liveStories` reads of the runner's status. */
+export type LiveSource = {
+  running: boolean;
+  stories: { id: string; status: string | null; phase: string | null; rest: boolean }[];
+  cloud: CloudView[];
+};
+
+// ---- Times ----
+
+/** A time as the page shows it, in the reader's locale; `none` for null, and the text itself when it does not parse. */
+export function when(iso: string | number | null): string {
+  if (iso === null) return "none";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? String(iso) : date.toLocaleString();
+}
+
+// ---- The cloud card ----
+
+/** The record's stop, its watcher's or its branch's, or null when it has none. */
+export function cloudStop(record: CloudView): string | null {
+  return record.stop ?? record.seen?.stop ?? null;
+}
+
+/** True when the record waits for its launch's hold to lift: `held` set and no stop (the record's `isHeld`). */
+export function isHeldView(record: CloudView): boolean {
+  return record.held !== undefined && cloudStop(record) === null;
+}
+
+/**
+ * What a cloud story is doing, from its stop, its hold and its branch's status as the watcher last read it: a word and
+ * the badge tone it shows in, as `slotStep` gives a local one. A cloud session works from the moment it is fired, so
+ * every fired run with no stop shows as live, before its first push and while it plans as well; a held one waits.
+ */
+export function cloudStep(record: CloudView): [string, string | undefined] {
+  if (cloudStop(record) !== null) return ["stopped", "warn"];
+  if (record.held) return ["held", "warn"];
+  const status = record.seen?.status;
+  switch (status) {
+    case undefined:
+    case "planned":
+      return ["starting", "ok"];
+    case "todo":
+      return ["planning", "ok"];
+    default:
+      return [status, "ok"];
+  }
+}
+
+/** One value on a cloud card: its text, the class it shows in, and whether it is a session link. */
+export type CloudValue = { text: string; tone?: "muted" | "warn" | "running"; link?: true };
+
+/**
+ * The rows of a cloud card: its branch's status and phase, any stop, what a held record waits for and since when, its
+ * session (none before it fires), when it was fired, and its watcher.
+ */
+export function cloudRows(record: CloudView): [string, CloudValue][] {
+  const stop = cloudStop(record);
+  const rows: [string, CloudValue][] = [
+    ["status", record.seen ? { text: record.seen.status } : { text: "branch not read yet", tone: "muted" }],
+    ["phase", record.seen ? { text: record.seen.phase ?? "none yet" } : { text: "none yet", tone: "muted" }],
+  ];
+  if (stop !== null) rows.push(["stop", { text: stop, tone: "warn" }]);
+  if (record.held) {
+    rows.push(["held for", { text: `${record.held.by.join(", ")} (${record.held.why})`, tone: "warn" }]);
+    rows.push(["since", { text: when(record.held.since) }]);
+  }
+  if (record.url !== null) rows.push(["session", { text: record.url, link: true }]);
+  if (record.fired !== null) rows.push(["fired", { text: when(record.fired) }]);
+  rows.push(["watcher", record.watching ? { text: "watching", tone: "running" } : { text: "not watching", tone: "warn" }]);
+  return rows;
+}
+
+/**
+ * The button a cloud card's head carries: **Cancel** for a held record with no stop, the backlog's **Run again in
+ * cloud** for a stopped one, none for a run under way.
+ */
+export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
+  if (isHeldView(record)) return "cancel";
+  return cloudStop(record) !== null ? "again" : null;
+}
+
+// ---- The backlog row ----
+
+/** A story under way as the backlog shows it: in a local slot, or in the cloud with `status` and `phase` as its branch last read. */
+export type LiveStory = { id: string; status: string | null; phase: string | null; rest: boolean; cloud: boolean };
+
+/**
+ * Every story under way: the local runner's slots, then each story in the cloud with no stop, its watcher's or its
+ * branch's, and no hold. A cloud story runs whether or not the local runner does, so it reads **running** in the
+ * backlog either way; a held one has not fired, so it does not.
+ */
+export function liveStories(status: LiveSource | null): LiveStory[] {
+  const slots = status?.running ? status.stories : [];
+  const local = slots.map((s) => ({ id: s.id, status: s.status, phase: s.phase, rest: s.rest, cloud: false }));
+  const cloud = (status?.cloud ?? [])
+    .filter((r) => cloudStop(r) === null && !r.held)
+    .map((r) => ({ id: r.id, status: r.seen?.status ?? null, phase: r.seen?.phase ?? null, rest: false, cloud: true }));
+  return [...local, ...cloud];
+}
+
+/**
+ * Where a backlog row's story is, in brackets after its status: a story under way gives its status, `in cloud` with its
+ * branch's status for a cloud one; a held cloud launch gives `in cloud, held`; any other, null.
+ */
+export function backlogWhere(live: LiveStory | null, cloud: CloudState): string | null {
+  if (live?.cloud) return live.status ? `in cloud, ${live.status}` : "in cloud";
+  if (live) return live.status;
+  return cloud === "held" ? "in cloud, held" : null;
+}
+
+// ---- The cloud buttons ----
+
+/** A cloud button: its text, title, the question it confirms first, and the control action it posts with its body. */
+export type CloudAction = {
+  text: string;
+  title: string;
+  confirm: string;
+  path: "cloud" | "cancel";
+  body: { id: string; again?: boolean };
+};
+
+/** **Cancel** for a held cloud run: it posts `cancel` with the story's id. */
+export function cancelAction(id: string): CloudAction {
+  return {
+    text: "Cancel",
+    title: `Cancel ${id}'s held cloud run before it fires`,
+    confirm: `Cancel ${id}'s held cloud run?`,
+    path: "cancel",
+    body: { id },
+  };
+}
+
+/**
+ * The story a launch would wait for, from the slot check's reason (`same epic as X`, `after path to X`, `after path
+ * from X`, `refill X under way`), as `X merges`, or `the stories under way merge` when the reason names none.
+ */
+export function holdTarget(cloudBlock: string): string {
+  const named = /(?:as|to|from) (\S+)$/.exec(cloudBlock) ?? /^refill (\S+) under way$/.exec(cloudBlock);
+  return named?.[1] ? `${named[1]} merges` : "the stories under way merge";
+}
+
+/**
+ * The cloud button a backlog story carries: **Cancel** for a held launch; **Run in cloud** for a cloud-safe story with
+ * no cloud record that is ready but for its priority (`cloudReady`), **Run again in cloud** for a cloud-safe one whose
+ * cloud run stopped; none while it runs there, when something else blocks it, or when it is not marked cloud-safe. A
+ * launch the slot checks would hold (`cloudBlock`) asks whether to hold the story until the story it waits for merges.
+ */
+export function cloudAction(story: CloudStory): CloudAction | null {
+  if (story.cloud === "held") return cancelAction(story.id);
+  const again = story.cloud === "stopped";
+  if (!story.cloudSafe || story.cloud === "running" || (story.cloud === null && !story.cloudReady)) return null;
+  const run = again ? "run it again" : "run it";
+  const confirm =
+    story.cloudBlock !== null
+      ? `Hold ${story.id} and ${run} in the cloud once ${holdTarget(story.cloudBlock)}?`
+      : again
+        ? `Run ${story.id} again in the cloud?`
+        : `Run ${story.id} in the cloud?`;
+  return {
+    text: again ? "Run again in cloud" : "Run in cloud",
+    title: again ? `Run ${story.id} again in a cloud session` : `Run ${story.id} in a cloud session`,
+    confirm,
+    path: "cloud",
+    body: { id: story.id, again },
+  };
+}
+
+/** What a launch's answer adds under it: the session's URL, or for a held launch what it waits for. */
+export type LaunchNote = { url: string } | { held: string };
+
+/**
+ * The note a launch's answer `message` carries: the session's URL when it fired, `held for …` when it held; else the
+ * story's cloud record's, once the status is read again; null when neither has one.
+ */
+export function launchNote(message: string, record?: CloudView): LaunchNote | null {
+  const url = /https?:\/\/\S+/.exec(message)?.[0].replace(/[.,;)]+$/, "");
+  if (url) return { url };
+  const held = /held for [^;]+/.exec(message)?.[0].trim();
+  if (held) return { held };
+  if (record?.url) return { url: record.url };
+  if (record?.held) return { held: `held for ${record.held.by.join(", ")} (${record.held.why})` };
+  return null;
+}

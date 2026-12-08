@@ -1,23 +1,28 @@
 // The launch of a story's cloud run, `npm run run-story -- <id> --cloud [--again] [--ceiling N]`
-// (run-story-in-cloud.md, sections 2 and 6), and the parsing of every `run-story` mode. The launch is quick and runs in
-// the main checkout: it checks the story is ready and may run beside every story under way, local or in the cloud;
-// pushes `main` when it is ahead of `origin/main` (it never pulls or rebases `main`); fires the routine once, never
-// retried; writes the story's cloud record (tmp/state/queues/cloud/<id>.json, never in git); and starts the story's
-// watcher detached, in a process group of its own. `--again` fires a new session on a story whose session was lost:
-// it replaces the record's session and starts a watcher only when none is alive.
+// (run-story-in-cloud.md, sections 2 and 6), its cancel, `<id> --cancel` (cloud-launch-hold.md), and the parsing of
+// every `run-story` mode. The launch is quick and runs in the main checkout: it checks the story is ready (else it
+// refuses, exit 2) and may run beside every story under way, local or in the cloud. When only the slot checks keep it
+// back, it holds: it writes a held cloud record (no session yet), starts the story's watcher, which fires it once the
+// stories it waits for land, and exits 0, pushing and firing nothing. Else `fireStory` pushes `main` when it is ahead of
+// `origin/main` (it never pulls or rebases `main`), fires the routine once, never retried, and writes the story's cloud
+// record (tmp/state/queues/cloud/<id>.json, never in git); then the launch starts the story's watcher detached, in a
+// process group of its own. `--again` fires a new session on a story whose session was lost or whose held record
+// stopped: it replaces the record's session and starts a watcher only when none is alive. The cancel removes a record
+// that never fired and ends its watcher's process group.
 import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { type Backlog, cloudReadiness, loadBacklog, type Story } from "./backlog.ts";
+import { type Backlog, cloudReadiness, loadBacklog, readStoryState, type Story } from "./backlog.ts";
+import { underWay as carriedOn } from "./backlog-queue.ts";
 import type { Git } from "./run-queue-procs.ts";
-import { slotBlock } from "./run-queue-slots.ts";
+import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
-import { type CloudRecord, cloudLogPath, cloudRecords, readCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import { type CloudRecord, cloudHeldBy, cloudLogPath, cloudRecords, isHeld, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
 import { alive, isRunning, readLock } from "./runner-lock.ts";
 
 export const STORY_USAGE =
-  "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | --status [<id>]" +
+  "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | <id> --cancel | --status [<id>]" +
   " (N an integer from 1 to 99)";
 
 /** One `run-story` command line, by mode. */
@@ -26,9 +31,10 @@ export type StoryArgs =
   | { mode: "in-cloud"; id: string; ceiling: number | null }
   | { mode: "watch"; id: string }
   | { mode: "land"; id: string }
+  | { mode: "cancel"; id: string }
   | { mode: "status"; id: string | null };
 
-const MODE_FLAGS = { "--cloud": "launch", "--in-cloud": "in-cloud", "--watch": "watch", "--land": "land", "--status": "status" } as const;
+const MODE_FLAGS = { "--cloud": "launch", "--in-cloud": "in-cloud", "--watch": "watch", "--land": "land", "--cancel": "cancel", "--status": "status" } as const;
 
 /** A story id, as the routine's payload accepts one. */
 const STORY_ID = /^[a-z0-9-]+$/;
@@ -72,31 +78,50 @@ export function parseStoryArgs(argv: readonly string[]): StoryArgs {
   return { mode, id };
 }
 
-/** The stories under way beside `id`: the running runner's (its lock's) and every other story with a cloud record. */
-function underWay(root: string, backlog: Backlog, id: string): Story[] {
-  const ids = new Set<string>();
-  if (isRunning(root).running) for (const s of readLock(root)?.stories ?? []) ids.add(s);
+/**
+ * The stories under way beside `candidate`, in backlog order: the running runner's (its lock's), each other story the
+ * runner would carry on when it starts again (`underWay` in backlog-queue.ts: open, past `todo` or stopped, and not
+ * parked), and every story with a cloud record, held ones included; less each story whose held cloud record waits for
+ * `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the runner
+ * would let the story start (`cloud-launch-hold.md#spec`, point 4).
+ */
+function underWay(root: string, backlog: Backlog, candidate: Story): Story[] {
+  const lock = isRunning(root).running ? (readLock(root)?.stories ?? []) : [];
+  const ids = new Set(carriedOn(backlog, lock, (s) => readStoryState(root, s.id)).map((s) => s.id));
   for (const r of cloudRecords(root)) ids.add(r.id);
-  ids.delete(id);
-  return backlog.stories.filter((s) => ids.has(s.id));
+  ids.delete(candidate.id);
+  const stories = backlog.stories.filter((s) => ids.has(s.id));
+  return exceptCloudHolders(stories, cloudHeldBy(root), candidate);
 }
 
 /**
- * Why story `id` may not be launched in the cloud, or null when it may: no such story, done, not marked cloud-safe
- * (`"cloud": true`), already in the cloud (or with `again`, not yet), not ready (the `cloudReadiness` blocks: a missing
- * priority does not hold it back), or held back by `slotBlock` beside a story under way.
+ * What a launch of a story meets: `refuse` with the reason it may not run in the cloud (exit 2), `hold` with the slot
+ * checks' reason and the stories it waits for (a held record the watcher fires later), or null when it may fire now.
  */
-export function launchBlock(root: string, backlog: Backlog, id: string, again: boolean): string | null {
+export type LaunchBlock = { refuse: string } | { hold: { why: string; by: string[] } } | null;
+
+/**
+ * Why story `id` may not be launched in the cloud now. It refuses no such story, one done, not marked cloud-safe
+ * (`"cloud": true`), already in the cloud (or with `again`, not yet, or still held: a held record with no stop), or not
+ * ready (the `cloudReadiness` blocks: a missing priority does not hold it back); it holds one that `slotBlockers` keeps
+ * back beside a story under way. With `ownHeld` (the watcher's check), the story's own held record does not count as
+ * already in the cloud.
+ */
+export function launchBlock(root: string, backlog: Backlog, id: string, opts: { again?: boolean; ownHeld?: boolean } = {}): LaunchBlock {
+  const again = opts.again ?? false;
   const story = backlog.stories.find((s) => s.id === id);
-  if (!story) return `no story ${id}`;
-  if (story.status === "done") return `${id} is done`;
-  if (story.cloud !== true) return `${id} is not marked cloud-safe ("cloud": true in its frontmatter)`;
+  if (!story) return { refuse: `no story ${id}` };
+  if (story.status === "done") return { refuse: `${id} is done` };
+  if (story.cloud !== true) return { refuse: `${id} is not marked cloud-safe ("cloud": true in its frontmatter)` };
   const record = readCloudRecord(root, id);
-  if (record && !again) return `${id} is already in the cloud`;
-  if (!record && again) return `no cloud record for ${id}: launch without --again`;
+  const own = record !== null && opts.ownHeld === true && record.held !== undefined;
+  if (record && !again && !own) return { refuse: `${id} is already in the cloud` };
+  if (!record && again) return { refuse: `no cloud record for ${id}: launch without --again` };
+  if (record && again && isHeld(record)) return { refuse: `${id} is still held` };
   const ready = cloudReadiness(backlog, story);
-  if (!ready.ready) return ready.blocks.join("; ");
-  return slotBlock(backlog, story, underWay(root, backlog, id));
+  if (!ready.ready) return { refuse: ready.blocks.join("; ") };
+  const blockers = slotBlockers(backlog, story, underWay(root, backlog, story));
+  return blockers === null ? null : { hold: blockers };
 }
 
 /**
@@ -146,15 +171,53 @@ export type LaunchDeps = {
   routine(): Routine | string;
 };
 
+/** What `fireStory` needs: the fire, git, the clock and the routine's keys. */
+export type FireDeps = Pick<LaunchDeps, "fire" | "git" | "now" | "routine">;
+
+/** `fireStory`'s answer: the session's URL, or why it failed with its exit code (2 refused before the fire, 1 the fire). */
+export type FireOutcome = { ok: true; url: string } | { ok: false; why: string; code: number };
+
 /**
- * Launches story `args.id` in the cloud: the checks (exit 2), the push of `main` (exit 2), one fire (exit 1, never
- * retried), the cloud record, and a watcher unless the record's watcher is alive. Returns the exit code.
+ * Steps 2 to 4 of a launch, shared by the launch and the watcher of a held record: pushes `main` when it is ahead of
+ * `origin/main`, fires the routine once with `ceiling` (never retried), and writes story `id`'s cloud record with the
+ * session, its URL and when it fired. It keeps the old record's watcher and drops the rest (`held`, `stop`, `seen`); on
+ * a failure it writes nothing. A missing `.env` key or a refused push is code 2, a failed fire code 1.
+ */
+export async function fireStory(root: string, id: string, ceiling: number | null, deps: FireDeps): Promise<FireOutcome> {
+  const routine = deps.routine();
+  if (typeof routine === "string") return { ok: false, why: routine, code: 2 };
+  const pushed = pushMain(root, deps.git);
+  if (pushed !== null) return { ok: false, why: pushed, code: 2 };
+  const fired = await deps.fire(ceiling === null ? id : `${id} --ceiling ${ceiling}`, routine);
+  if (!fired.ok) return { ok: false, why: fired.message, code: 1 };
+  const old = readCloudRecord(root, id);
+  const record: CloudRecord = { session: fired.session, url: fired.url, fired: deps.now().toISOString(), watcher: old?.watcher ?? null };
+  writeCloudRecord(root, id, record);
+  return { ok: true, url: fired.url };
+}
+
+/** Starts story `id`'s watcher unless its record's watcher is alive, and logs which, with the watcher's log. */
+function ensureWatcher(root: string, id: string, deps: LaunchDeps): void {
+  const watcher = readCloudRecord(root, id)?.watcher ?? null;
+  if (watcher !== null && alive(watcher)) deps.log(`run-story: watcher ${watcher} still watches ${id}`);
+  else {
+    const pid = startWatcher(root, id, deps.spawn);
+    deps.log(`run-story: watcher ${pid ?? "not started"}`);
+  }
+  deps.log(`run-story: watcher log ${relative(root, cloudLogPath(root, id))}`);
+}
+
+/**
+ * Launches story `args.id` in the cloud: the checks (exit 2), the routine's `.env` keys (exit 2, a held launch's
+ * included, since its later fire needs them), then either the hold (a held record, a watcher, exit 0, nothing pushed or
+ * fired) or `fireStory` (a refused push exit 2, a failed fire exit 1, never retried) and a watcher unless the record's
+ * watcher is alive. Returns the exit code.
  */
 export async function launch(root: string, args: Extract<StoryArgs, { mode: "launch" }>, deps: LaunchDeps): Promise<number> {
   const { id, again, ceiling } = args;
-  const block = launchBlock(root, loadBacklog(root), id, again);
-  if (block !== null) {
-    deps.log(`run-story: ${id} not launched: ${block}`);
+  const block = launchBlock(root, loadBacklog(root), id, { again });
+  if (block !== null && "refuse" in block) {
+    deps.log(`run-story: ${id} not launched: ${block.refuse}`);
     return 2;
   }
   const routine = deps.routine();
@@ -162,25 +225,56 @@ export async function launch(root: string, args: Extract<StoryArgs, { mode: "lau
     deps.log(`run-story: ${id} not launched: ${routine}`);
     return 2;
   }
-  const pushed = pushMain(root, deps.git);
-  if (pushed !== null) {
-    deps.log(`run-story: ${id} not launched: ${pushed}`);
+  if (block !== null) {
+    const { why, by } = block.hold;
+    const old = readCloudRecord(root, id);
+    const held = { by, why, since: deps.now().toISOString(), ceiling };
+    writeCloudRecord(root, id, { session: null, url: null, fired: null, watcher: old?.watcher ?? null, held });
+    const names = by.join(", ");
+    deps.log(`run-story: ${id} held for ${names} (${why}); the watcher fires it once ${names} lands`);
+    ensureWatcher(root, id, deps);
+    return 0;
+  }
+  const fired = await fireStory(root, id, ceiling, deps);
+  if (!fired.ok) {
+    deps.log(`run-story: ${id} not launched: ${fired.why}`);
+    return fired.code;
+  }
+  deps.log(`run-story: ${id} fired, session ${fired.url}`);
+  ensureWatcher(root, id, deps);
+  return 0;
+}
+
+export type CancelDeps = {
+  /** `process.kill`: a negative pid signals the process group. */
+  kill(pid: number, signal: NodeJS.Signals): void;
+  log(line: string): void;
+};
+
+/**
+ * `<id> --cancel`: removes story `id`'s cloud record when it never fired (a held one, or one whose held fire failed),
+ * ending its watcher's process group first when the watcher is alive. It refuses (exit 2) when there is no record, and
+ * when the record fired, since a session is running. Returns the exit code.
+ */
+export function cancel(root: string, id: string, deps: CancelDeps): number {
+  const record = readCloudRecord(root, id);
+  if (!record) {
+    deps.log(`run-story: ${id} not cancelled: no cloud record for ${id}`);
     return 2;
   }
-  const fired = await deps.fire(ceiling === null ? id : `${id} --ceiling ${ceiling}`, routine);
-  if (!fired.ok) {
-    deps.log(`run-story: ${id} not launched: ${fired.message}`);
-    return 1;
+  if (record.fired !== null) {
+    deps.log(`run-story: ${id} not cancelled: it fired at ${record.fired}, a session is running`);
+    return 2;
   }
-  const old = again ? readCloudRecord(root, id) : null;
-  const record: CloudRecord = { session: fired.session, url: fired.url, fired: deps.now().toISOString(), watcher: old?.watcher ?? null };
-  writeCloudRecord(root, id, record);
-  deps.log(`run-story: ${id} fired, session ${fired.url}`);
-  if (record.watcher !== null && alive(record.watcher)) deps.log(`run-story: watcher ${record.watcher} still watches ${id}`);
-  else {
-    const pid = startWatcher(root, id, deps.spawn);
-    deps.log(`run-story: watcher ${pid ?? "not started"}`);
+  if (record.watcher !== null && alive(record.watcher)) {
+    try {
+      deps.kill(-record.watcher, "SIGTERM");
+      deps.log(`run-story: watcher ${record.watcher} of ${id} ended`);
+    } catch (error) {
+      deps.log(`run-story: watcher ${record.watcher} of ${id} not ended: ${(error as Error).message}`);
+    }
   }
-  deps.log(`run-story: watcher log ${relative(root, cloudLogPath(root, id))}`);
+  removeCloudRecord(root, id);
+  deps.log(`run-story: ${id} cancelled: its cloud record is removed`);
   return 0;
 }

@@ -9,18 +9,28 @@ import type { Story } from "./backlog.ts";
 import {
   type CloudRecord,
   type CloudView,
+  cloudHeldBy,
   cloudLines,
   cloudLogPath,
   cloudRecordPath,
   cloudRecords,
   cloudViews,
   inCloud,
+  isHeld,
   readCloudRecord,
   removeCloudRecord,
   writeCloudRecord,
 } from "./run-story-record.ts";
 
 const record = (watcher: number | null = null): CloudRecord => ({ session: "s1", url: "https://example.test/s1", fired: "2026-12-07T10:00:00Z", watcher });
+
+const heldRecord = (by: string[] = ["x"]): CloudRecord => ({
+  session: null,
+  url: null,
+  fired: null,
+  watcher: null,
+  held: { by, why: "epic e.md under way", since: "2026-12-07T09:00:00Z", ceiling: 3 },
+});
 
 const story = (id: string): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "" });
 
@@ -78,6 +88,22 @@ describe("run-story-record", () => {
     assert.equal(held(story("b")), null);
   });
 
+  it("reads a held record, names it `in cloud` and maps it to the stories it waits for", () => {
+    writeCloudRecord(root, "h", heldRecord(["x", "y"]));
+    writeCloudRecord(root, "f", record());
+    assert.deepEqual(readCloudRecord(root, "h"), heldRecord(["x", "y"]));
+    assert.equal(inCloud(root)(story("h")), "in cloud");
+    assert.equal(isHeld(heldRecord()), true);
+    assert.equal(isHeld({ ...heldRecord(), stop: "fire failed" }), false);
+    assert.equal(isHeld(record()), false);
+    assert.deepEqual([...cloudHeldBy(root)], [["h", ["x", "y"]]]);
+  });
+
+  it("skips a record whose `held` is malformed", () => {
+    writeCloudRecord(root, "odd", { ...heldRecord(), held: { by: "x", why: "w", since: "s", ceiling: null } as unknown as CloudRecord["held"] });
+    assert.equal(readCloudRecord(root, "odd"), null);
+  });
+
   it("shows a record whose watcher is dead or missing as not watched", () => {
     writeCloudRecord(root, "dead", record(deadPid()));
     writeCloudRecord(root, "live", record(process.pid));
@@ -103,6 +129,14 @@ describe("run-story-record", () => {
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "stopped", phase: null, stop: "park" } }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped phase -, stop: park",
+    ]);
+  });
+
+  it("prints a held record with what it waits for and no URL, with and without a stop", () => {
+    const held: CloudView = { ...heldRecord(["x", "y"]), watcher: 42, id: "h", watching: true };
+    assert.deepEqual(cloudLines([held, { ...held, watching: false, stop: "fire failed: 500" }]), [
+      "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00Z, watcher 42",
+      "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00Z, watcher not watched, stop: fire failed: 500",
     ]);
   });
 });

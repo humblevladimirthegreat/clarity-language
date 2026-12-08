@@ -13,12 +13,18 @@ import { writeAtomic } from "./run-queue-settings.ts";
  * A story's cloud record: the session's id and URL, when it was fired, and its watcher's pid (null when none was
  * started). `seen` is what the watcher last read from the branch: its tip, the state file's status, phase and stop, and
  * when. `stop` is a stop the watcher met: the branch's, or a failed landing's.
+ *
+ * `held` is set while the launch waits on the slot checks (`cloud-launch-hold.md#spec`, point 1): `by` names the
+ * stories it waits for, `why` the slot check's reason, `since` when it was held, and `ceiling` the `--ceiling` the later
+ * fire uses. A held record has not fired, so its `session`, `url` and `fired` are null. This `held` is the cloud
+ * record's, not the story state file's `held` (a story waiting on another's footprints).
  */
 export type CloudRecord = {
-  session: string;
-  url: string;
-  fired: string;
+  session: string | null;
+  url: string | null;
+  fired: string | null;
   watcher: number | null;
+  held?: { by: string[]; why: string; since: string; ceiling: number | null };
   seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string };
   stop?: string;
 };
@@ -56,7 +62,28 @@ export function readCloudRecord(root: string, id: string): CloudRecord | null {
 function isRecord(data: unknown): data is CloudRecord {
   if (!data || typeof data !== "object") return false;
   const r = data as Record<string, unknown>;
-  return typeof r.session === "string" && typeof r.url === "string" && typeof r.fired === "string" && (r.watcher === null || typeof r.watcher === "number");
+  const text = (v: unknown): boolean => v === null || typeof v === "string";
+  return text(r.session) && text(r.url) && text(r.fired) && (r.watcher === null || typeof r.watcher === "number") && (r.held === undefined || isHeldField(r.held));
+}
+
+function isHeldField(data: unknown): boolean {
+  if (!data || typeof data !== "object") return false;
+  const h = data as Record<string, unknown>;
+  return (
+    Array.isArray(h.by) &&
+    h.by.every((b) => typeof b === "string") &&
+    typeof h.why === "string" &&
+    typeof h.since === "string" &&
+    (h.ceiling === null || typeof h.ceiling === "number")
+  );
+}
+
+/**
+ * Whether `record` is held and has not stopped: the launch waits on the slot checks and its watcher will fire it. This
+ * is the cloud record's `held`, not the story state file's `held` (a story waiting on another's footprints).
+ */
+export function isHeld(record: CloudRecord): boolean {
+  return record.held !== undefined && record.stop === undefined;
 }
 
 /** Writes story `id`'s cloud record, making the folder; a reader never sees half a file. */
@@ -89,6 +116,14 @@ export function inCloud(root: string): (s: Story) => string | null {
   return (s) => (ids.has(s.id) ? "in cloud" : null);
 }
 
+/**
+ * Each cloud record under `root` that has `held`, mapped to the ids it waits for (its `by`). This is the cloud record's
+ * `held`, not the story state file's `held` (a story waiting on another's footprints).
+ */
+export function cloudHeldBy(root: string): Map<string, string[]> {
+  return new Map(cloudRecords(root).flatMap(({ id, record }) => (record.held ? [[id, record.held.by] as [string, string[]]] : [])));
+}
+
 /** The cloud records under `root` as views, each with whether its watcher is alive. */
 export function cloudViews(root: string): CloudView[] {
   return cloudRecords(root).map(({ id, record }) => ({ ...record, id, watching: record.watcher !== null && alive(record.watcher) }));
@@ -102,6 +137,7 @@ export function cloudLines(views: CloudView[]): string[] {
     const branch = v.seen ? `branch ${v.seen.status} phase ${v.seen.phase ?? "-"}` : "branch not seen";
     const reason = v.stop ?? v.seen?.stop ?? null;
     const stop = reason ? `, stop: ${reason}` : "";
+    if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}`;
     return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}`;
   });
 }

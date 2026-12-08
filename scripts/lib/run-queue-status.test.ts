@@ -85,6 +85,7 @@ describe("run-queue status", () => {
       cloudSafe: false,
       cloudReady: true,
       cloud: null,
+      cloudBlock: null,
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }, null]);
     assert.equal(b.cloudReady, false);
