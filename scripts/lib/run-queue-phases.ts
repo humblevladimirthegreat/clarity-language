@@ -23,6 +23,7 @@ import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./ru
 import { type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
+import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 import { reloadDecision, skipLine } from "./run-queue-reload.ts";
@@ -400,6 +401,10 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
     await tr.setStatus(id, (r) => toDone(narrow(r, "finishing")), ledger.files.length ? `merged, opportunity ${story.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${id} merged into main`);
+  // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
+  // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
+  const refused = pushMain(tr.deps.root, tr.deps.git);
+  tr.deps.log(refused === null ? `run-queue: ${id} main pushed` : `run-queue: ${id} main not pushed (${refused}); the next merge pushes it`);
 }
 
 /**

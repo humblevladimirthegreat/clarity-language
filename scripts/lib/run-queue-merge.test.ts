@@ -133,6 +133,34 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(existsSync(file), false);
   });
 
+  it("pushes main after the merge when it is ahead of origin/main, and pushes nothing when it is not", async () => {
+    for (const ahead of ["3", "0"]) {
+      const { w, run } = finishing();
+      const pushes: string[][] = [];
+      w.gitHook = (_cwd, args) => {
+        if (args[0] === "rev-list" && args.includes("origin/main..main")) return { ok: true, out: ahead };
+        if (args[0] === "push") pushes.push(args);
+        return null;
+      };
+      await run();
+      assert.equal(w.story("alpha").status, "done");
+      assert.deepEqual(pushes, ahead === "0" ? [] : [["push", "origin", "main"]]);
+      assert.ok(w.lines.includes("run-queue: alpha main pushed"));
+    }
+  });
+
+  it("logs a refused push and still marks the story done", async () => {
+    const { w, run } = finishing();
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "rev-list" && args.includes("origin/main..main")) return { ok: true, out: "2" };
+      if (args[0] === "push") return { ok: false, out: "rejected", reason: "other" };
+      return null;
+    };
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha main not pushed (git push origin main refused: rejected)")));
+  });
+
   it("takes over a lock whose pid is dead", async () => {
     const { w, run } = finishing();
     const dead = spawnSync(process.execPath, ["-e", ""]).pid!;

@@ -21,6 +21,7 @@ import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { type CloudRecord, cloudHeldBy, cloudLogPath, cloudRecords, isHeld, landingLive, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
 import { alive, isRunning, readLock } from "./runner-lock.ts";
+import { pushMain } from "./push-main.ts";
 
 export const STORY_USAGE =
   "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | <id> --cancel | --status [<id>]" +
@@ -126,22 +127,6 @@ export function launchBlock(root: string, backlog: Backlog, id: string, opts: { 
   if (!ready.ready) return { refuse: ready.blocks.join("; ") };
   const blockers = slotBlockers(backlog, story, underWay(root, backlog, story));
   return blockers === null ? null : { hold: blockers };
-}
-
-/**
- * Pushes `main` to `origin` when it is ahead of `origin/main`, since the cloud clones `origin`; git's message when the
- * fetch, the count or the push fails, else null. It never pulls and never rebases `main`.
- */
-export function pushMain(root: string, git: GitRun): string | null {
-  const fetched = git(root, "fetch", "origin", "main");
-  if (!fetched.ok) return `git fetch origin main failed: ${fetched.out}`;
-  const count = git(root, "rev-list", "--count", "origin/main..main");
-  if (!count.ok) return `git rev-list --count origin/main..main failed: ${count.out}`;
-  if (Number(count.out.trim()) > 0) {
-    const pushed = git(root, "push", "origin", "main");
-    if (!pushed.ok) return `git push origin main refused: ${pushed.out}`;
-  }
-  return null;
 }
 
 /**
