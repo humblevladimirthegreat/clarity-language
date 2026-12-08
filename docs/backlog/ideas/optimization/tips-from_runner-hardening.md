@@ -37,19 +37,3 @@ The run cost about 8.6M weighted tokens: planning 1.8M (the planner 1.0M, its 7 
    - (c) Never trim; always stop with the plan whole and run it in the next window.
 
    (a) alone would have trimmed this plan to 1 phase and still stopped at P1's phase budget check. (c) loses the cases where a trimmed plan does run at once. **Recommendation:** (b), together with the budget fix, **medium** confidence: it keeps the trim for the runs it helps and costs one more check.
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit among the 13 units
-- OPT-011: not exercised, no conductor Bash call ran to its timeout, and no background task was open at either conductor's end (exits 1 s and 0 s after the last call)
-- OPT-016: not exercised, no unit ran `engine-diff`; the one continuation (Q2) was docs and a test
-- OPT-017: not exercised, no wrong move target or anchor in the phase reports or in the 6 workers read call by call
-- OPT-018: not exercised, the planner edited only the plan (39 calls), and no conductor or worker call went on a planner's count
-- OPT-020: not exercised, no grammar page edited and no `grammar rows` failure
-- OPT-021: helped, between starting its 7 research units (calls 14 to 20) and their answers the planner made 3 calls (21 to 23), none on a file a unit's prompt named: a `git log` and two slices of an earlier plan for its shape (about 4.4k result tokens), then it waited
-- OPT-022: helped, 14 of 14 workers ran all 83 `npm test -- FILE` calls under `timeout` (90, 120 or 200 s); no exit 124, so no hung run and no passing file cut off
-- OPT-023: helped, at planner call 32 `brief --phase P1` printed *no units to brief* and named the phase line's wording; one Edit of that line (call 33) and the rerun (call 37) briefed all 7 units
-- OPT-024: not exercised, no worker edited a file under `data/`
-- OPT-025: not exercised, no `grammar rows` failure
-- OPT-026: not exercised, a queue run with no runner session
-- OPT-027: not exercised, both conductors exited 0
