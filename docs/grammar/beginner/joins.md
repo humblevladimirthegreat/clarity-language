@@ -55,6 +55,11 @@ Sometimes you only care that the items belong together, with no ranking among th
 
 The join's vowel says how the items combine: `a` means all of them together (*and*), `e` means one of them (*or*), `u` means none of them (*not*), and `o` means the same items, ranked. A rank says which item matters more. It doesn't give an item a numbered place in a count.
 
+<a id="join-series"></a>
+Each of these four vowels has a short name, and together they make the **join series**: `a` add (*and*), `o` rank, `e` pick one, `u` undo (*not*). You have met the series twice already. The [act words](speech-moves.md#speech-act-beginner) follow it: `yal` adds a claim, `yol` ranks one action as the thing to do, `yel` asks for one answer picked from the options, and `yul` undoes the action. The [pointer vowels](pronouns.md#role-pointers) follow it too, beside their own cues: `a` *add another* (the other one), `o` *own* (this sentence), `e` *pick the one* (the latest), `u` *not said* (unsaid). Word families you meet later use the same four names, so when a new family swaps these four vowels, try the join series first.
+
+Two join vowels can also share one word. A pair with `u` first inverts the other vowel: `u` then `a` undoes *add*, so `ua` is *everything but*, which *Everything* below teaches. Any other pair combines its two vowels.
+
 
 ### And-lists (`a`)
 <!-- Agent summary: *and* = every item, then one join with vowel `a` after the last item (once, never between the items). The join's first letter = the items' role letter: `zodozel zogozel zal`, `vowurol veruvol vam.` Ending: closed `-l` = these are the only items; open `-m` = other members may exist, shown as *(and possibly more)*; unsure → `-m`. The whole list fills one role, so a role pointer back to that role points to the whole group: `zazozon zalazun zal vowurol. zwuzer vehohel.` = both sit. Cue: `a` ≈ add; same `a` as the root tail of a thing that holds or gathers. -->
