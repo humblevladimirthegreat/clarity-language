@@ -2,7 +2,10 @@
   "takenUp": "2026-12-07T22:04:46.882Z",
   "sessions": [
     "3afb3a2e-0eae-4739-9eb7-40dd40096548",
-    "b280feaa-34ca-4d6c-8e2a-68746e11d010"
+    "b280feaa-34ca-4d6c-8e2a-68746e11d010",
+    "9eb8236a-368f-4097-be62-fb926a201f64",
+    "1cb34238-074b-4bfd-8c89-2a8930624c55",
+    "cd3d6785-ccdf-4994-bb56-34f87dc7dd7a"
   ],
   "spent": [
     {
@@ -24,6 +27,31 @@
       "step": "rebase before phase P2",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "phase P2",
+      "points": 2,
+      "shared": true
+    },
+    {
+      "step": "rebase before phase P3",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase P3",
+      "points": 2,
+      "shared": true
+    },
+    {
+      "step": "rebase before phase P4",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase P4",
+      "points": 2,
+      "shared": true
     }
   ],
   "phases": [
@@ -32,16 +60,34 @@
     "P3",
     "P4"
   ],
-  "phase": "P2",
+  "phase": "P4",
   "rest": false,
   "costs": [
     {
       "phase": "P1",
       "units": 3,
       "delta": 2
+    },
+    {
+      "phase": "P2",
+      "units": 2,
+      "delta": 2
+    },
+    {
+      "phase": "P3",
+      "units": 4,
+      "delta": 2
+    },
+    {
+      "phase": "P4",
+      "units": 3,
+      "delta": 2
     }
   ],
   "finished": [
-    "P1"
+    "P1",
+    "P2",
+    "P3",
+    "P4"
   ]
 }
