@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
+import { frameLabel } from "../interpret/labels.js";
 import { readText } from "../interpret/read.js";
 import type { Frame, Reading, Term } from "../interpret/types.js";
 import { buildMap } from "./build.js";
@@ -154,5 +155,27 @@ describe("buildMap", () => {
     assert.equal(root.children[0]!.count, 2);
     assert.equal(root.children[0]!.children[0]!.count, 0);
     assert.equal(nodeOf.get("t:0.0"), root.children[0]!.id);
+  });
+});
+
+describe("buildMap: carried frames", () => {
+  it("draws a stance carried to the next sentence as a badge on that sentence's clause", () => {
+    const { root } = build("zalazun theyomazozon vudurul. zazozon vezuvel.");
+    assert.deepEqual(
+      root.children.map((c) => [c.label, c.badges.map((b) => b.text)]),
+      [
+        ["vudurul", ["holder", "clues"]],
+        ["vezuvel", ["holder", "clues"]],
+      ],
+    );
+  });
+
+  it("keys the badge on the link's kind, whatever its key's class", () => {
+    const readings = readText("zazozon vezuvel. zahelan vowurol.", tables);
+    const carried = frame("stance");
+    readings[1]!.links.push({ kind: "carriedFrame", key: "carry:test", anchor: "", words: [], to: readings[0]!.id, frame: carried });
+    const { root } = buildMap([stretch(readings)], [], tables);
+    assert.deepEqual(root.children[0]!.badges, []);
+    assert.deepEqual(root.children[1]!.badges, [{ family: "stance", text: frameLabel(carried) }]);
   });
 });

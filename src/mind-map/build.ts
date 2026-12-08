@@ -194,6 +194,7 @@ class Builder {
     const own = this.sink(node);
     for (const frame of reading.frames) this.badges(node, frame);
     for (const list of reading.stanceLists ?? []) list.inner?.forEach((f) => this.badges(node, f));
+    this.carriedBadges(node, reading);
     for (const [a, b] of reading.unordered) {
       const i = this.badgeIndex(node, a);
       const j = this.badgeIndex(node, b);
@@ -217,6 +218,15 @@ class Builder {
     for (const detail of claim.details) this.detail(sink, detail);
     for (const frame of reading.frames) this.frameParts(sink, frame);
     for (const list of reading.stanceLists ?? []) list.inner?.forEach((f) => this.frameParts(sink, f));
+  }
+
+  /**
+   * A frame carried to this sentence from an earlier one (a stance or a holder that goes on: the reading's
+   * `carriedFrame` links) is a badge here too, keyed on the link's kind, so the clause says whose claim it is. Its
+   * cross-link to the sentence it came from is the link layer's.
+   */
+  private carriedBadges(node: MapNode, reading: Reading): void {
+    for (const link of reading.links) if (link.kind === "carriedFrame" && link.frame) this.badges(node, link.frame);
   }
 
   private frameBadges = new Map<MapNode, Frame[]>();
