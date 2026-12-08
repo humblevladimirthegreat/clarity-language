@@ -18,6 +18,10 @@
     {
       "step": "plan check",
       "points": 0
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0
     }
   ],
   "sessions": [

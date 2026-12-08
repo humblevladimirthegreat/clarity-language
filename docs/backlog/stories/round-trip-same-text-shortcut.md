@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 13,
   "after": [],
   "related": [
     "example-pair-parse-once"

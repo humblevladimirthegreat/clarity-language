@@ -1,7 +1,7 @@
 # Follow-ups
 
 **Status:** READY, 2026-12-05; plan `meta-doc-stale-links.md` landed 2026-12-07; story `word-shape-leftovers.md`: plan `word-shape-leftovers.md` landed 2026-12-07 (`checkWordShape` refuses at load a position without exactly one part, a slot with no `letters` and an item with `except`; `parseWord`'s `WordParseError` carries `shape`; `grammar-rows --render` takes a row file and prints its blocks and word rules (`wordRuleLines` in `src/grammar/render.ts`, agent-settled, autonomous); `reserved.roleNonPart`'s note names both its cases; `reserved.hookCompound.threeLetterRoot`'s PoS slot is optional, so `analul` names it).
-**Priority:** 1.5
+**Priority:** 0.5
 **Standing:** stories 5, back-off 7
 **Source:** `docs/backlog/follow-ups.md`
 **Related:** [backlog.md](../../../meta/procedures/backlog.md), [conducting.md](../../../meta/procedures/conducting.md), [code layout](../../../meta/code-layout.md), [ideas.md](../../../meta/procedures/ideas.md)

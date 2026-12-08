@@ -593,7 +593,7 @@ function renderBacklog(view: BacklogView): void {
       continue;
     }
     const table = el("table");
-    const heads = ["story", ...(epic ? ["priority"] : []), "status", "size", "phase", "spend", "stop"];
+    const heads = ["story", ...(epic ? ["priority"] : []), "status", "est. size", "phase", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       // A story under way takes its status and phase from the runner's status, polled more often than the backlog; a
