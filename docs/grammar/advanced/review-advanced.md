@@ -162,7 +162,7 @@ z-Alazun | d-1st-from-end-x-station | v-see
 
 *Alazun sees a last station.*
 
-**Rule:** [Rank from the end](more-numeric-prefixes.md#rank-from-the-end)
+**Rule:** [Rank from the end](numeric-derivation.md#rank-from-the-end)
 :::
 
 #### Pick one {#advanced-pick-one}

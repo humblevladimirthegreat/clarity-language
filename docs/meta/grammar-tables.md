@@ -122,7 +122,7 @@ A family is a folder under `src/grammar/`, its files named by rule group, or one
 | word-reach | `word-reach.ts` | word-reach |
 | reviews | `reviews.ts` | review, review-intermediate, review-advanced |
 | hinge | `hinge.ts` | none |
-| numeric-prefixes | `numeric-prefixes.ts` | numeric-derivation, more-numeric-prefixes |
+| numeric-prefixes | `numeric-prefixes.ts` | numeric-derivation |
 | every-program | `every-program.ts` | none (cited on [what stands](solver.md#what-stands) and the solver's rules) |
 
 A family row may exist only to carry a frame key's form, with no rule of its own: `bar` (`sakes/bars.ts`), and `quote` (`unit:writingSpan`) and `unknown` (`lexReading:unknown`) in `spans/core.ts`.

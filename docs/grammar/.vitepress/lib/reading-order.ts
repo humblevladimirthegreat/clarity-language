@@ -287,7 +287,6 @@ export const advancedUnits: Unit[] = [
       { text: 'Open and named ranges', link: '/open-ranges' },
       { text: 'Generations', link: '/generations' },
       { text: 'Numeric prefixes', link: '/numeric-derivation' },
-      { text: 'More numeric prefixes', link: '/more-numeric-prefixes' },
     ],
   },
   {
