@@ -520,12 +520,12 @@ describe("--as: a continuation under its own id", () => {
     });
   });
 
-  it("names a phase that gives no units to brief, and why, still exiting 0", (t) => {
+  it("names a phase that gives no units to brief, and why, quoting its words, still exiting 0", (t) => {
     withRepo((root) => {
       const { code, out, err } = run(t, root, ["--phase", "3", "--write", "out"]);
       assert.equal(code, 0);
       assert.deepEqual(out, []);
-      assert.deepEqual(err, [`phase 3: no units to brief; its line reads as no wave (it holds "no wave", "no unit" or "no units")`]);
+      assert.deepEqual(err, [`phase 3: no units to brief; its line reads as no wave (it says "No wave: O2 (*orchestrator*) does it"); if the phase has units, reword that line`]);
     });
   });
 });

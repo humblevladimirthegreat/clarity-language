@@ -34,6 +34,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   findPhase,
+  noWaveWords,
   parsePlan,
   resolveSection,
   sameLinks,
@@ -371,7 +372,10 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
     }
     const jobs = jobsFor(plan, args.phase, args.units);
     if (args.phase !== null && !jobs.length) {
-      const why = findPhase(plan, args.phase)?.noWave ? `; its line reads as no wave (it holds "no wave", "no unit" or "no units")` : "";
+      const phase = findPhase(plan, args.phase);
+      const words = phase?.noWave ? noWaveWords(planText, phase.id) : null;
+      const holds = words ? `it says "${words}"` : `it holds "no wave", "no unit" or "no units"`;
+      const why = phase?.noWave ? `; its line reads as no wave (${holds}); if the phase has units, reword that line` : "";
       console.error(`phase ${args.phase}: no units to brief${why}`);
     }
     if (!args.write && jobs.length !== 1) throw new BriefError(`${jobs.length} briefs: name one unit, or pass --write DIR`);
