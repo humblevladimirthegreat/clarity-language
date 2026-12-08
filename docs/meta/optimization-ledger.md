@@ -154,6 +154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no rows unit in the plan
   - runner-dependency-sync 2026-12-08: not exercised, no rows unit (5 units, all on scripts, tests and procedure pages)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no rows unit (4 units: 3 on scripts, 1 on procedure pages)
+  - exact-optional-property-types 2026-12-08: not exercised, no rows unit
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -308,6 +309,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no Bash call of the 4 conductors ran to its timeout (the longest, the full verify, took 75 s), and each process exited within 1 s of its last entry
   - runner-dependency-sync 2026-12-08: not exercised, no conductor Bash call ran to its timeout, and both conductor processes exited within 1 s of their last transcript line (P1 06:00:21, P2 06:07:14)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no conductor Bash call ran to its timeout (the longest were `unit-worktree add` at 57 s and the full verify at 72 s), and the P1 conductor's process exited under 1 s after it wrote its report
+  - exact-optional-property-types 2026-12-08: not exercised, no conductor call ran to its timeout, and the conductor's process ended 1 s after its report
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -396,6 +398,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no unit of the plan runs `engine-diff`
   - runner-dependency-sync 2026-12-08: not exercised, no continuation and no unit that runs `engine-diff`
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no continuation (4 units, one worker each), and no worker ran `engine-diff --save --reuse`
+  - exact-optional-property-types 2026-12-08: not exercised, no continuation
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -424,6 +427,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no unit spent 5 calls correcting a line number or an anchor the plan gave
   - runner-dependency-sync 2026-12-08: not exercised, none of the 5 units corrected a move target or an anchor
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no unit corrected a move target or an anchor (E1 replaced a lock call its brief gave it, which is neither)
+  - exact-optional-property-types 2026-12-08: not exercised, no unit moved a declaration or used a research table's anchors
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -451,6 +455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, the planner applied no change in the worktree
   - runner-dependency-sync 2026-12-08: not exercised, the planner (29 calls) made no trial in the worktree, and no check went on a count from one
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the planner (21 calls) made no trial in the worktree, and no check went on a count from one
+  - exact-optional-property-types 2026-12-08: not exercised, the planner set only the flag line to list the errors (call 7, 9k) and restored it; no worker or conductor call went on a wrong count
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -490,6 +495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no unit touched a judged page
   - runner-dependency-sync 2026-12-08: not exercised, no unit edited a judged grammar page, and no scoped verify failed the `grammar rows` job (H1's one failed scoped verify was `tsc`)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no grammar page edited
+  - exact-optional-property-types 2026-12-08: not exercised, no grammar page changed
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -543,6 +549,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, the planner's 2 rounds of `brief --phase` (4 phases each) printed a brief line for every unit, never *no units to brief*
   - runner-dependency-sync 2026-12-08: not exercised, the planner ran `brief --phase` for P1 and P2 and the P1 conductor for P1, and no transcript of the run has *no units to brief*
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, `brief --phase P1` briefed 4 units for the planner and for the conductor
+  - exact-optional-property-types 2026-12-08: not exercised, `brief --phase` briefed 8 units
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -561,6 +568,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no worker edited a file under `data/`
   - runner-dependency-sync 2026-12-08: not exercised, no unit edited a file under `data/`
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no file under `data/` edited
+  - exact-optional-property-types 2026-12-08: not exercised, no unit edited a file under `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -579,6 +587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, no `grammar rows` failure
   - runner-dependency-sync 2026-12-08: not exercised, no `grammar rows` failure in any verify
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no `grammar rows` job failed
+  - exact-optional-property-types 2026-12-08: not exercised, no `grammar rows` job failed
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -595,6 +604,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, `npm run run-queue` ran the plan, with no runner session
   - runner-dependency-sync 2026-12-08: not exercised, no runner session: `npm run run-queue` ran the run
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, `run-queue` ran the plan, so there was no runner session
+  - exact-optional-property-types 2026-12-08: not exercised, the queue ran with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -611,6 +621,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-hardening-core 2026-12-08: not exercised, the 4 conductors exited 0
   - runner-dependency-sync 2026-12-08: not exercised, the planner and both conductors exited 0
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the P1 conductor exited 0
+  - exact-optional-property-types 2026-12-08: not exercised, the conductor exited 0
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -621,11 +632,12 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 60k weighted tokens per run whose workers read files through Bash before editing them
 - **Watch:** worker Edits refused with *has not been read yet*, and whether the nudge fired in those workers before the refusal
 - **Harm:** workers that Read whole files they only meant to inspect, or a nudge that fires more than once per agent
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - runner-hardening-core 2026-12-08: promote, 4 Edits refused with *has not been read yet* in 3 workers of P3, each on `scripts/lib/run-queue-life.ts` after a `cat` of it: F3 (call 28), its first continuation (calls 12 and 13) and its second (call 14)
   - runner-dependency-sync 2026-12-08: helped, the nudge fired once in each of the 5 workers and none had an Edit refused (0 *has not been read yet* in the run). After it, S1, W1, D2 and R2 made Reads (4, 3, 2 and 6, all ranged but R2's one of the 63-line `scripts/lib/run-queue-deps.ts`) of the files they then edited; H1 had already Read its files, and did not Read `scripts/build.mjs`, the file it only inspected when the nudge fired. No worker Read whole a file it only inspected. The nudge also fired once in each of 5 of the planner's 6 read-only research units, which never edit; none changed its reads after it
   - unit-worktree-skips-baseline-wait 2026-12-08: helped, the nudge fired once in each of the 4 workers (after call 3, 3, 4 and 13) and 0 of their 46 Edit and Write calls were refused; after it, V1, D1 and E1 made a short Read (1 to 128 lines) of each range before editing it, and no worker read a whole file. It also fired once in each of the planner's 4 read-only research units, which make no Edit; none read a whole file after it
+  - exact-optional-property-types 2026-12-08: helped, 8 fires in 8 workers (one each), 0 Edits refused with *has not been read yet*, and no whole-file Read after a fire (peak context 31k to 80k)
 
 ### OPT-029 brief warns large on a unit of over 15 files
 
@@ -640,6 +652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-dependency-sync 2026-12-08: not exercised, the planner's `brief --phase` lines for P1 and P2 had `split` warnings and no `[large]`; the widest unit (R2) changed 7 files, and no unit needed a continuation
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the planner's `brief --phase` summary warned `split` on U1, V1 and E1 and `[large]` on none; each unit named 3 files at most
+  - exact-optional-property-types 2026-12-08: not exercised, no `[large]` tag on the planner's 8 brief lines and no continuation
 
 ### OPT-030 Conductor notes say to read a long code file by its outline
 
@@ -654,6 +667,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-dependency-sync 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole: R2 read one 46-line range of `scripts/run-queue.ts` (1,411 lines)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the longest code file a worker read whole was `scripts/unit-worktree.ts` at 562 lines (U1, one Read, before its 18 edits to that file and its test)
+  - exact-optional-property-types 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole (largest worker result 6k tokens)
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
