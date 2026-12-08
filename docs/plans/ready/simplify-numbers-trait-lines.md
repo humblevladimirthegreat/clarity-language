@@ -1,6 +1,6 @@
 # Simplify numbers: the trait lines stated once
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** READY, 2026-12-07, planned by the run queue. *Decided by agent:* 2026-12-08, `wa` / `wu` on generations stays the exponent's sign cue (a link back to `/digitless-exponents#exponents`), with no far / near reading; the far / near line covers only the three value classes on special-values (Open decision 3; high, not flagged).
 
 **Epic:** `simplify-numbers.md` (the part `#trait-lines`, story `simplify-numbers-trait-lines`: rank from 2, comma by marker, outline depth, the fraction host, `#-` without landmarks, the mantissa class and `wa` / `wu`, and the number ending table reworded to the four grades).
 
