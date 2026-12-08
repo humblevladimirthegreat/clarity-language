@@ -1,0 +1,189 @@
+// The start check: `stopAt` (a time) and `stopAfter` (a story) hold new stories, never one taken up, and end no slot.
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+
+import { QueueRun } from "../run-queue.ts";
+import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
+import { addLone, limitsOf, world, type World } from "./run-queue-world.ts";
+
+/** A moment an hour after the world's clock at launch. */
+const LATER = "2026-12-05T01:00:00.000Z";
+
+/** The settings file as the world holds it. */
+function settingsIn(w: World): RunnerSettings {
+  const parsed = parseSettings(w.limits!);
+  assert.notEqual(typeof parsed, "string", String(parsed));
+  return parsed as RunnerSettings;
+}
+
+/** The world's log lines with each slot's `[<id>] ` prefix taken off. */
+function plain(w: World): string[] {
+  return w.lines.map((l) => l.replace(/^run-queue: \[[\w-]+\] /, "run-queue: "));
+}
+
+/** Asserts that no story has a stop recorded and no stop was committed. */
+function noRecord(w: World): void {
+  for (const s of w.stories()) assert.ok(s.stop === undefined || s.stop.parked, `${s.id} has no stop`);
+  assert.ok(!w.commits.some((c) => c.includes("stopped")), `no stop committed: ${w.commits.join("\n")}`);
+}
+
+/** Whether story `id` never started: no phase and no planner of it ran. */
+const neverStarted = (w: World, id: string): boolean => !w.started.some((s) => s.startsWith(`${id}:`)) && !w.agents.some((a) => a.id === id);
+
+/** A world with `parallel` 2 whose backlog holds lone stories `one`, `two` and `three`, in that order. */
+function threeSlots(): World {
+  const w = world([], { settings: { parallel: 2 } });
+  for (const [i, id] of ["one", "two", "three"].entries()) addLone(w, id, i + 1);
+  w.usage = [10];
+  return w;
+}
+
+/** A standing epic due a refill. */
+const STANDING_EPIC = [
+  "# opt.md",
+  "",
+  "**Status:** READY, 2026-12-01.",
+  "**Priority:** 2",
+  "**Standing:** stories 5, back-off 7",
+  "",
+  "## Charter",
+  "",
+  "Make the tools faster.",
+  "",
+  "## Refill",
+  "",
+  "### Phases",
+  "",
+  "- **P1, the scout and the writer.** Units: R1, R2.",
+  "",
+  "### Units",
+  "",
+  "**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.",
+  "(1) Search the charter's ground for story `{story}`.",
+  "",
+  "**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.",
+  "(1) Write the stories the scout found.",
+  "",
+].join("\n");
+
+describe("stop at a time", () => {
+  it("a stopAt that passes mid-story lets the story merge, starts no other, and exits 0 with no stop", async () => {
+    const w = world(["alpha", "beta"]);
+    w.limits = limitsOf({ ceiling: 98, stopAt: LATER });
+    // The run copies its deps at launch, so the clock it reads moves through `now`, not a new `w.deps.now`.
+    let now = new Date("2026-12-05T00:00:00Z");
+    w.deps.now = () => now;
+    w.afterPhase = () => (now = new Date("2026-12-05T02:00:00Z"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+    assert.ok(neverStarted(w, "beta"));
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(plain(w).includes(`run-queue: stop at ${LATER} passed; beta is next`), w.lines.join("\n"));
+    noRecord(w);
+  });
+
+  it("a story carried with no slot is still taken up under a passed stopAt", async () => {
+    const w = world(["alpha", "beta"]);
+    // A graceful stop after alpha's first phase leaves it running with no slot.
+    w.afterPhase = (n) => n === 1 && (w.limits = limitsOf({ ceiling: 98, stories: 0 }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.equal(w.story("alpha").status, "running");
+    w.afterPhase = null;
+    w.limits = limitsOf({ ceiling: 98, stopAt: "2026-12-04T23:00:00.000Z" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+    assert.ok(neverStarted(w, "beta"));
+    noRecord(w);
+  });
+
+  it("a refill counts as a start", async () => {
+    const w = world([]);
+    mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    w.limits = limitsOf({ ceiling: 98, stopAt: "2026-12-04T23:00:00.000Z" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.agents, []);
+    assert.deepEqual(w.started, []);
+    assert.ok(plain(w).some((l) => /^run-queue: stop at \S+ passed; \S+ is next$/.test(l)), w.lines.join("\n"));
+  });
+});
+
+describe("stop after a story", () => {
+  it("with parallel 2, the marked story under way holds the other slot's next start; both finish, exit 0, mark cleared", async () => {
+    const w = threeSlots();
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "two" }, { parallel: 2 });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
+    assert.ok(neverStarted(w, "three"));
+    assert.equal(settingsIn(w).stopAfter, null);
+    assert.deepEqual(w.firedMarks, ["two"]);
+    const lines = plain(w);
+    assert.ok(lines.includes("run-queue: two is under way; stop after two: no new story starts"), lines.join("\n"));
+    assert.ok(lines.includes("run-queue: stop after two; three is next"), lines.join("\n"));
+    assert.ok(lines.some((l) => l.startsWith("run-queue: stop after two is done with")), lines.join("\n"));
+    noRecord(w);
+  });
+
+  it("a mark on a story not ready keeps the run going, and stays set", async () => {
+    const w = world(["alpha", "beta"]);
+    addLone(w, "zeta", null);
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "zeta" });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.deepEqual(w.merges, ["alpha", "beta"]);
+    assert.equal(settingsIn(w).stopAfter, "zeta");
+    assert.deepEqual(w.firedMarks, []);
+  });
+
+  it("a park of the marked story ends the run with 0 once the other slot ends", async () => {
+    const w = threeSlots();
+    w.outcomesBy = { two: ["BLOCKED"] };
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "two" }, { parallel: 2 });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one"]);
+    assert.equal(w.story("two").stop?.parked, true);
+    assert.ok(neverStarted(w, "three"));
+    assert.equal(settingsIn(w).stopAfter, null);
+  });
+
+  it("a carryover from the marked story's planner is not run", async () => {
+    const w = world(["alpha", "beta"], { carryover: true });
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "alpha" });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+    assert.ok(neverStarted(w, "alpha-rest"));
+    assert.ok(neverStarted(w, "beta"));
+    assert.equal(settingsIn(w).stopAfter, null);
+  });
+
+  it("a mark on a story already under way stops new starts", async () => {
+    const w = world(["alpha", "beta"]);
+    w.afterPhase = (n) => n === 1 && (w.limits = limitsOf({ ceiling: 98, stopAfter: "alpha" }));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+    assert.ok(neverStarted(w, "beta"));
+    assert.equal(settingsIn(w).stopAfter, null);
+    noRecord(w);
+  });
+
+  it("a stopAfter naming no story is cleared at the next pick", async () => {
+    const w = world(["alpha"]);
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "ghost" });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.equal(settingsIn(w).stopAfter, null);
+    assert.ok(w.lines.includes("run-queue: stop after ghost names no story; cleared it"), w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+  });
+
+  it("a reload's child reads the fired mark back and starts no new story", async () => {
+    const w = world(["alpha", "beta"]);
+    w.limits = limitsOf({ ceiling: 98, stopAfter: "gamma" });
+    addLone(w, "gamma", null);
+    assert.equal(await new QueueRun(w.deps, { resume: false, fired: "gamma" }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, []);
+    assert.ok(w.lines.includes("run-queue: stop after gamma; alpha is next"), w.lines.join("\n"));
+    assert.equal(settingsIn(w).stopAfter, null);
+  });
+});

@@ -7,8 +7,10 @@
  * inputs; the tests import this module directly.
  */
 
+import { nextTimeOfDay } from "../lib/runner-stops.ts";
+
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro", "stopAt"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or the select) and whether it is checked (the checkbox). */
@@ -20,8 +22,12 @@ function numberOrNull(text: string): number | null {
   return trimmed === "" ? null : Number(trimmed);
 }
 
-/** The body that writes `field` as its input holds it, and no other key. */
-export function settingsBody(field: SettingsField, input: InputState): Record<string, number | boolean | null> {
+/**
+ * The body that writes `field` as its input holds it, and no other key. The time picker's `HH:MM` is written as the
+ * next moment that time of day comes round after `now`, in the browser's local time, as an ISO timestamp; an emptied
+ * picker clears `stopAt`, and a text that is no time goes to the server's parser as given, which names it.
+ */
+export function settingsBody(field: SettingsField, input: InputState, now = new Date()): Record<string, number | boolean | string | null> {
   switch (field) {
     case "ceiling":
     case "stories":
@@ -30,6 +36,10 @@ export function settingsBody(field: SettingsField, input: InputState): Record<st
       return { parallel: Number(input.value) };
     case "skipRetro":
       return { skipRetro: input.checked };
+    case "stopAt": {
+      const text = input.value.trim();
+      return { stopAt: text === "" ? null : (nextTimeOfDay(text, now)?.toISOString() ?? text) };
+    }
     default: {
       const never: never = field;
       throw new Error(`unknown settings field ${String(never)}`);
@@ -42,8 +52,18 @@ function runKeyText(value: unknown): string {
   return typeof value === "number" ? String(value) : "";
 }
 
+const two = (n: number): string => String(n).padStart(2, "0");
+
+/** A `stopAt` key as the time picker shows it: its local `HH:MM` while it is set and has not passed by `now`, else empty. */
+function stopAtText(value: unknown, now: Date): string {
+  if (typeof value !== "string") return "";
+  const at = new Date(value);
+  if (Number.isNaN(at.getTime()) || at.getTime() <= now.getTime()) return "";
+  return `${two(at.getHours())}:${two(at.getMinutes())}`;
+}
+
 /** What `field`'s input shows for the server's `settings` (null when the file is missing or refused). */
-function shown(field: SettingsField, settings: Record<string, unknown> | null): InputState {
+function shown(field: SettingsField, settings: Record<string, unknown> | null, now: Date): InputState {
   switch (field) {
     case "ceiling":
     case "stories":
@@ -52,6 +72,8 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null): 
       return { value: String(settings?.parallel ?? 1), checked: false };
     case "skipRetro":
       return { value: "", checked: settings?.skipRetro === true };
+    case "stopAt":
+      return { value: stopAtText(settings?.stopAt, now), checked: false };
     default: {
       const never: never = field;
       throw new Error(`unknown settings field ${String(never)}`);
@@ -61,10 +83,11 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null): 
 
 /**
  * The inputs a status poll refreshes, each with what it shows for the server's `settings`: every field but those in
- * `editing` (typed into and not yet applied, or applied with no answer yet).
+ * `editing` (typed into and not yet applied, or applied with no answer yet). The time picker shows a `stopAt` that has
+ * not passed by `now`, and is empty once it has.
  */
-export function refreshedInputs(settings: Record<string, unknown> | null, editing: ReadonlySet<SettingsField>): Map<SettingsField, InputState> {
-  return new Map(SETTINGS_FIELDS.filter((field) => !editing.has(field)).map((field) => [field, shown(field, settings)]));
+export function refreshedInputs(settings: Record<string, unknown> | null, editing: ReadonlySet<SettingsField>, now = new Date()): Map<SettingsField, InputState> {
+  return new Map(SETTINGS_FIELDS.filter((field) => !editing.has(field)).map((field) => [field, shown(field, settings, now)]));
 }
 
 /** The two stop buttons, each by its `data-stop`: the `when` it posts to `/api/control/stop`. */

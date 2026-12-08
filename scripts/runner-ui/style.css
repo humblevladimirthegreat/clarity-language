@@ -565,7 +565,8 @@ pre.log {
   margin: 0 0 0.5rem;
 }
 
-button.cloud-run:disabled {
+button.cloud-run:disabled,
+button.stop-after:disabled {
   cursor: wait;
   opacity: 0.6;
 }

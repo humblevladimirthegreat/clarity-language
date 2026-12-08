@@ -22,6 +22,7 @@
             <label>stories <input id="stories" type="number" min="0" step="1" placeholder="none" /></label>
             <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
             <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
+            <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
           </form>
           <div class="buttons">
             <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>

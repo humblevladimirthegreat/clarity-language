@@ -14,9 +14,11 @@ import { END_STEPS, type EndStep } from "./story-stage.ts";
  * under way, one per slot, while the runner works on any; `step <id> <step>`, the end-of-story step a story under way is
  * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note (story
  * `runner-no-auto-reload-parallel.md`): the first merge that changed the runner's code with no reload, and the runner
- * files changed since launch, sorted. `started` is null and `merged` and `stories` empty in a lock that has no such
- * line; `steps` and `stale` are left out when there is no `step` or `stale` line. The file stays text; the object
- * built from its lines goes through `runnerLockSchema`.
+ * files changed since launch, sorted; `stop-after <id>`, the fired mark (story `runner-stop-at-time-and-story.md`): the
+ * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
+ * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when
+ * there is no `step`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. The file stays
+ * text; the object built from its lines goes through `runnerLockSchema`.
  */
 export type RunnerLock = z.infer<typeof runnerLockSchema>;
 
@@ -35,6 +37,7 @@ const runnerLockSchema = z.object({
   stories: z.array(z.string()),
   steps: z.record(z.string(), z.enum(END_STEPS)).optional(),
   stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
+  stopAfter: z.string().nullable().optional(),
 });
 
 /** The schema of the object built from the merge lock's first line: the holder's pid, 0 when it names none yet. */
@@ -165,13 +168,14 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
 }
 
 export const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--phase-price N] [--parallel 2] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
-  ` | --stop [${STOP_WHENS.join("|")}] | --reload | --status`;
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--stop-at HH:MM] [--phase-price N] [--parallel 2] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]` +
+  ` | --stop [${STOP_WHENS.map((w) => (w === "after-story" ? "after-story [<id>]" : w)).join("|")}] | --reload | --status`;
 
 /**
  * The lock under `root`, read through its schema: the lock, null when there is none, or why it is not usable (its file
  * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
- * instead of naming them, and gives no ids; a `step` line naming no known step is passed over.
+ * instead of naming them, and gives no ids; a `step` line naming no known step is passed over. A lock with no
+ * `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
  */
 export function readLockChecked(root: string): { ok: true; lock: RunnerLock | null } | { ok: false; why: string } {
   const file = lockPath(root);
@@ -190,6 +194,7 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
     else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1]!;
     else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
+    else if (key === "stop-after" && values[0]) lock.stopAfter = values[0];
   }
   const parsed = runnerLockSchema.safeParse(lock);
   return parsed.success ? { ok: true, lock: parsed.data } : { ok: false, why: unusable(file, parsed.error) };
@@ -209,6 +214,7 @@ export function lockText(lock: RunnerLock): string {
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
   for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}`);
   if (lock.stale) lines.push(`stale ${[lock.stale.by, ...lock.stale.files].join(" ")}`);
+  if (lock.stopAfter) lines.push(`stop-after ${lock.stopAfter}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -235,18 +241,21 @@ export type HeldLock = {
    * the merge, and each call adds its files. A reload's child takes a fresh lock, which clears the note.
    */
   staleCode(id: string, files: string[]): void;
-  /** Leaves the lock to the launcher `ppid` on a reload, keeping the start and the merged ids. */
+  /** Records the fired mark (the lock's `stop-after` line): the `stopAfter` story seen under way; null clears it. */
+  stopAfter(id: string | null): void;
+  /** Leaves the lock to the launcher `ppid` on a reload, keeping the start, the merged ids and the fired mark. */
   handOver(ppid: number): void;
 };
 
 /**
- * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start and merged
- * ids from the lock its launcher holds; any other child starts the run at `now` with none merged. Either starts with no
- * stale-code note, so a reload clears it.
+ * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start, merged
+ * ids and fired mark from the lock its launcher holds; any other child starts the run at `now` with none merged and no
+ * mark. Either starts with no stale-code note, so a reload clears it.
  */
 export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date()): HeldLock {
   const held = reloaded ? readLock(root) : null;
   const lock: RunnerLock = { pid, started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [] };
+  if (held?.stopAfter) lock.stopAfter = held.stopAfter;
   writeLock(root, lock);
   return {
     lock,
@@ -272,7 +281,12 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
       lock.stale.files = [...new Set([...lock.stale.files, ...files])].sort();
       writeLock(root, lock);
     },
-    handOver: (ppid) => writeLock(root, { pid: ppid, started: lock.started, merged: lock.merged, stories: [] }),
+    stopAfter: (id) => {
+      if (id === null) delete lock.stopAfter;
+      else lock.stopAfter = id;
+      writeLock(root, lock);
+    },
+    handOver: (ppid) => writeLock(root, { pid: ppid, started: lock.started, merged: lock.merged, stories: [], ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}) }),
   };
 }
 

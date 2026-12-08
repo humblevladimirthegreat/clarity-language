@@ -24,3 +24,19 @@ export function noRetroMark(story: { skipRetro?: boolean; status: string | null 
   if (story.skipRetro !== true || story.status === "done") return null;
   return { text: "no retro", title: "Skips its retro and optimize" };
 }
+
+/**
+ * Whether story `id`'s **Stop after** button shows as pressed: while the settings file's `stopAfter` names it (null
+ * settings, a missing or refused file, press nothing).
+ */
+export function stopAfterPressed(id: string, settings: Record<string, unknown> | null): boolean {
+  return settings?.stopAfter === id;
+}
+
+/**
+ * The body a press of story `id`'s **Stop after** button posts to `/api/control/stop-after`: `on` true marks it (moving
+ * the mark off any other story), and a press of the pressed button, `on` false, clears it.
+ */
+export function stopAfterBody(id: string, pressed: boolean): { name: string; on: boolean } {
+  return { name: id, on: !pressed };
+}
