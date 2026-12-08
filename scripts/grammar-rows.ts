@@ -38,11 +38,16 @@
  *                                             rows' blocks instead, every anchor's, a meta page's too, then its word
  *                                             rules (which no page block shows); never written
  *
+ * A name after a flag that takes none (`--render --write PAGE…`) is one more name of the last flag that takes names,
+ * and a flag given twice adds to its names. A page given as a path must be the stage page its name finds
+ * (`docs/grammar/intermediate/word-reach.md` or `intermediate/word-reach.md`); a cheat sheet's path is refused.
+ * `--help` prints the usage.
+ *
  * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
- * unnamed coverage id.
+ * unnamed coverage id, 2 on a bad argument.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
@@ -51,7 +56,7 @@ import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
 import { BLOCK_START, blockSite, headingLines, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
-import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
+import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
 import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
@@ -73,28 +78,68 @@ const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
 
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 
-type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[]; rulings?: true };
+export const USAGE = [
+  "usage: npm run grammar-rows -- [--check [FILE…]] [--page PAGE] [--lint [FILE…]] [--statuses] [--rulings] [--prose [PAGE…]] [--render [PAGE…|FILE…] [--write]]",
+  "  with no flag, --check every file; a name after a flag that takes none (--write) is one more name of the last flag that takes names;",
+  "  a flag given twice adds to its names; each flag is described at the head of scripts/grammar-rows.ts",
+].join("\n");
 
-function parseArgs(argv: string[]): Args {
+/** A bad argument: `main` prints its message (and the usage, when `usage`) to stderr and exits 2, with no stack. */
+export class ArgError extends Error {
+  constructor(
+    message: string,
+    readonly usage = true,
+  ) {
+    super(message);
+  }
+}
+
+export type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[]; rulings?: true; help?: true };
+
+type ListFlag = "check" | "render" | "prose" | "lint";
+
+/**
+ * The flags and their names. A list flag takes the names after it; a bare name anywhere later (after `--write`, say)
+ * is one more name of the list flag that came last, and a list flag given twice adds to its names.
+ */
+export function parseArgs(argv: string[]): Args {
   const args: Args = {};
+  let last: ListFlag | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
+    if (a === "--help" || a === "-h") return { help: true };
     if (a === "--check" || a === "--render" || a === "--prose" || a === "--lint") {
-      const names: string[] = [];
-      while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) names.push(argv[++i]!);
-      args[a.slice(2) as "check" | "render" | "prose" | "lint"] = names;
+      last = a.slice(2) as ListFlag;
+      args[last] ??= [];
     } else if (a === "--page") {
       const value = argv[++i];
-      if (!value) throw new Error(`${a} takes a page (join-relations.md)`);
+      if (!value) throw new ArgError(`${a} takes a page (join-relations.md)`);
       args.page = value;
     } else if (a === "--write") args.write = true;
     else if (a === "--statuses") args.statuses = true;
     else if (a === "--rulings") args.rulings = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint [FILE…], --statuses, --rulings, --prose [PAGE…], --render [PAGE…|FILE…] [--write]`);
+    else if (last && !a.startsWith("--")) args[last]!.push(a);
+    else throw new ArgError(`unknown argument ${a}`);
   }
-  if (args.write && !args.render) throw new Error("--write goes with --render");
+  if (args.write && !args.render) throw new ArgError("--write goes with --render");
   if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings) args.check = [];
   return args;
+}
+
+/**
+ * A page argument's file name. A bare name is looked up as before; a path (one with a `/`) is accepted only when the
+ * name's lookup finds the file the path names, from the repo root or from docs/grammar/, so a cheat sheet or another
+ * folder's page of the same name is refused rather than read as the stage page.
+ */
+function pageName(arg: string): string {
+  const name = arg.split("/").pop()!;
+  const path = name ? grammarPath(name) : undefined;
+  if (!arg.includes("/")) {
+    if (!path) throw new ArgError(`not a grammar page: ${arg}`, false);
+    return name;
+  }
+  if (path && (resolve(REPO_ROOT, arg) === path || resolve(GRAMMAR_DIR, arg) === path)) return name;
+  throw new ArgError(`${arg} is not a grammar stage page; give a page name (word-reach.md) or its path under docs/grammar/<band>/`, false);
 }
 
 /** Print up to MAX_PRINTED lines; past that, write them all to the log and print where. */
@@ -121,7 +166,7 @@ function selectFiles(names: string[]): GrammarFile[] {
   if (names.length === 0) return [...GRAMMAR_FILES];
   const named = (f: GrammarFile, n: string) => f.file === grammarFilePath(n) || citedPages(f).has(n.split("/").pop()!);
   const unknown = names.filter((n) => !GRAMMAR_FILES.some((f) => named(f, n)));
-  if (unknown.length) throw new Error(`no file in src/grammar/index.ts is, or has a row citing, ${unknown.join(", ")}`);
+  if (unknown.length) throw new ArgError(`no file in src/grammar/index.ts is, or has a row citing, ${unknown.join(", ")}`, false);
   return GRAMMAR_FILES.filter((f) => names.some((n) => named(f, n)));
 }
 
@@ -171,7 +216,7 @@ function runPage(page: string): boolean {
 
 function runLint(names: string[]): boolean {
   const findings = lintGrammarLiterals(names.length ? names : undefined);
-  console.log(`grammar-rows --lint: ${findings.length} finding(s)`);
+  console.log(`grammar-rows --lint: ${names.length || grammarLiteralFiles().length} files, ${findings.length} finding(s)`);
   printList("not a literal:", findings.map((f) => `${f.file}:${f.line}: ${f.message}`));
   return findings.length === 0;
 }
@@ -229,9 +274,7 @@ function runRulings(): boolean {
 
 function runProse(pages: string[]): boolean {
   const judged = judgedPages(GRAMMAR_FILES);
-  const names = pages.length ? pages.map((p) => p.split("/").pop()!) : [...judged.keys()];
-  const unknown = pages.length ? names.filter((n) => !grammarPath(n)) : [];
-  if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
+  const names = pages.length ? pages.map(pageName) : [...judged.keys()];
   const verdicts = proseVerdicts(GRAMMAR_FILES);
   const problems = verdictProblems(GRAMMAR_FILES, (page) => (grammarPath(page) ? readFileSync(grammarPath(page)!, "utf8") : undefined));
   const cites = rowCites(expandFiles(GRAMMAR_FILES));
@@ -331,15 +374,13 @@ function runRender(args: string[], write: boolean): boolean {
   const inventory = loadInventory();
   const fileOf = (a: string) => GRAMMAR_FILES.find((f) => f.file === grammarFilePath(a));
   const files = args.filter(fileOf);
-  if (files.length && write) throw new Error(`--render --write takes pages, not grammar files (${files.join(", ")}); name the pages their rows cite`);
+  if (files.length && write) throw new ArgError(`--render --write takes pages, not grammar files (${files.join(", ")}); name the pages their rows cite`, false);
   for (const a of files) printFileBlocks(fileOf(a)!, inventory);
   const pages = args.filter((a) => !fileOf(a));
   if (files.length && !pages.length) return true;
   const byPage = pageBlocks(GRAMMAR_FILES, inventory);
   const badgesByPage = pageBadges(GRAMMAR_FILES);
-  const names = pages.map((p) => p.split("/").pop()!);
-  const unknown = names.filter((n) => !grammarPath(n));
-  if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
+  const names = pages.map(pageName);
   // A page no row cites any more still has its old blocks taken out.
   const holding = listMarkdown(GRAMMAR_DIR)
     .filter((f) => {
@@ -409,7 +450,22 @@ function printFileBlocks(file: GrammarFile, inventory: Inventory): void {
 }
 
 function main(): void {
-  const args = parseArgs(process.argv.slice(2));
+  try {
+    run(process.argv.slice(2));
+  } catch (e) {
+    if (!(e instanceof ArgError)) throw e;
+    console.error(`grammar-rows: ${e.message}`);
+    if (e.usage) console.error(USAGE);
+    process.exitCode = 2;
+  }
+}
+
+function run(argv: string[]): void {
+  const args = parseArgs(argv);
+  if (args.help) {
+    console.log(USAGE);
+    return;
+  }
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
