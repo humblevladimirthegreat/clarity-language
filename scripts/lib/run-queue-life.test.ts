@@ -73,10 +73,10 @@ describe("the transitions", () => {
     const todo = run("s", { status: "todo", takenUp: "2026-12-07T10:00:00.000Z" } as Todo);
     const planned = toPlanned(todo, { phases: ["P1", "P2"], small: false });
     const running = addFinished(toRunning(planned), "P1");
-    const moved = nextPhaseOf(running, [{ name: "P1", units: 2 }, { name: "P2", units: 1 }]);
+    const moved = nextPhaseOf(running, [{ name: "P1", kind: "units", units: 2, wave: 2 }, { name: "P2", kind: "units", units: 1, wave: 1 }]);
     assert.ok(moved);
     assert.deepEqual([moved.life.phase, moved.life.rest, moved.life.finished], ["P2", false, ["P1"]]);
-    assert.equal(nextPhaseOf(addFinished(moved, "P2"), [{ name: "P1", units: 2 }, { name: "P2", units: 1 }]), null);
+    assert.equal(nextPhaseOf(addFinished(moved, "P2"), [{ name: "P1", kind: "units", units: 2, wave: 2 }, { name: "P2", kind: "units", units: 1, wave: 1 }]), null);
     const drifted = holdFor(moved, "b", ["x.ts"], "drift", NOW);
     const merging = toMerging(drifted);
     assert.equal(merging.life.held, undefined);

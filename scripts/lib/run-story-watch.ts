@@ -9,9 +9,8 @@
 // ever pulls or rebases `main`. The watcher of a held record (cloud-launch-hold.md#spec, point 2) first checks once a
 // minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
 // this file comes in through `WatchDeps`, so tests need no network.
-import { loadBacklog, parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
-import { stateFileSchema } from "./run-queue-life.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
 import type { StoryRun } from "./run-queue-state.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";

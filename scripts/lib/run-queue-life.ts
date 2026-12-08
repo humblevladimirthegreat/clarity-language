@@ -15,9 +15,6 @@ import { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, readStory, refillS
 import { storyFile, storyStateFile } from "./plan-paths.ts";
 import { nextPhase } from "./run-queue-state.ts";
 
-/** The state file's schema, which `backlog.ts` owns; kept here for the importers that still read it from this module. */
-export { stateFileSchema };
-
 // ---------------------------------------------------------------------------
 // The lifecycle
 
