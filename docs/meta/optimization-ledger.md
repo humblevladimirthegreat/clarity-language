@@ -53,7 +53,7 @@ Notified is none until the first notice.
 - **Fix size:** small to medium, `scripts/unit-worktree.ts`, `scripts/verify.ts`, `scripts/engine-diff.ts` and the conductor's and worker's agent files: `unit-worktree add` stops waiting for the phase's start baseline, and a unit reads its parent's baseline at its first check. A second slot gated on free memory does not fit: one heavy run takes about 8 to 10 GB at its peak (`tmp/state/machine-load.jsonl`), and two at once ran the 31 GB machine out of memory on 2026-12-07
 - **Source:** `tips-from_ending-grades-principle.md`, `tips-from_who-knows-what.md`, `tips-from_word-shape-leftovers.md`, `tips-from_bounded-evaluator.md`, `tips-from_mind-map-view.md`, `tips-from_vowel-series-principle.md`, `tips-from_scope-traits-glossary.md`
 - **Notified:** 2026-12-07, 85.7 critical-path minutes
-- **Status:** queued: unit-worktree-skips-baseline-wait
+- **Status:** done
 
 ## Entries
 
