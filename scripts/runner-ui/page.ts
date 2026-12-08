@@ -1006,7 +1006,8 @@ for (const field of SETTINGS_FIELDS) {
 
 form.addEventListener("submit", (event) => event.preventDefault());
 
-// Stop now is a toggle: pressed (the file's `stories` is 0), a press clears the stop. Stop after story only asks.
+// Both stop buttons are toggles: pressed (the file's `stories` is 0 for Stop now, 1 for Stop after story), a press
+// clears the cap.
 for (const button of stopButtons) {
   button.addEventListener("click", () => {
     const pressed = button.getAttribute("aria-pressed") === "true";

@@ -71,15 +71,14 @@ export function refreshedInputs(settings: Record<string, unknown> | null, editin
 export type StopButton = "now" | "after-story";
 
 /**
- * Whether a stop button shows as pressed. **Stop now** is pressed while a running runner's settings hold `stories` 0,
- * whatever set it (a stop, the UI, a hand edit, the runner's own countdown); **Stop after story** is a single action,
- * never pressed: its effect shows in the `stories` input.
+ * Whether a stop button shows as pressed, while a running runner's settings hold the `stories` it stands for, whatever
+ * set it (a stop, the UI, a hand edit, the runner's own countdown): **Stop now** at 0, **Stop after story** at 1.
  */
 export function stopPressed(button: StopButton, running: boolean, settings: Record<string, unknown> | null): boolean {
-  return button === "now" && running && settings?.stories === 0;
+  return running && settings?.stories === (button === "now" ? 0 : 1);
 }
 
-/** The `when` a press of a stop button posts: `clear` for the pressed **Stop now**, else the button's own. */
+/** The `when` a press of a stop button posts: `clear` (no `stories` cap) for a pressed button, else the button's own. */
 export function stopWhen(button: StopButton, pressed: boolean): "now" | "after-story" | "clear" {
   return pressed ? "clear" : button;
 }

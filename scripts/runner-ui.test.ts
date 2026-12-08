@@ -542,16 +542,19 @@ describe("runner-ui page", () => {
     assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
   });
 
-  it("shows Stop now pressed while a running runner's stories is 0, whatever set it, and never Stop after story", () => {
+  it("shows Stop now pressed while a running runner's stories is 0 and Stop after story while it is 1, whatever set it", () => {
     assert.equal(stopPressed("now", true, { stories: 0 }), true);
     assert.equal(stopPressed("now", true, { stories: 0, ceiling: 80 }), true, "a stories the countdown brought to 0 too");
     for (const settings of [{ stories: 1 }, { stories: null }, {}, null]) assert.equal(stopPressed("now", true, settings), false);
     assert.equal(stopPressed("now", false, { stories: 0 }), false, "no runner, nothing to stop");
-    for (const settings of [{ stories: 0 }, { stories: 1 }, { stories: null }, null]) assert.equal(stopPressed("after-story", true, settings), false);
+    assert.equal(stopPressed("after-story", true, { stories: 1 }), true, "a stories of 1, typed or counted down, not only a press");
+    for (const settings of [{ stories: 0 }, { stories: 2 }, { stories: null }, {}, null]) assert.equal(stopPressed("after-story", true, settings), false);
+    assert.equal(stopPressed("after-story", false, { stories: 1 }), false, "no runner, nothing to stop");
   });
 
-  it("a press of the pressed Stop now posts clear; an unpressed button posts its own when", () => {
+  it("a press of a pressed stop button posts clear; an unpressed button posts its own when", () => {
     assert.equal(stopWhen("now", true), "clear");
+    assert.equal(stopWhen("after-story", true), "clear");
     assert.equal(stopWhen("now", false), "now");
     assert.equal(stopWhen("after-story", false), "after-story");
   });
