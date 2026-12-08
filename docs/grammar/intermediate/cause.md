@@ -31,6 +31,9 @@ row overlay.ewom.w | word | allowed
   also cites: cause.md#mechanism
   accept: zazozon wewom gelunem vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *that is what makes it happen* says more than that a condition holds: it also says how the result comes about (the mechanism). You already have the condition from a [hinge](/dependents#hinges), the word that names the link: `thahum` for *because*, `thohem` for *if*. To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge. The hinge still names the condition, and CAUSE says that condition is how the result is produced. (cue: same root as `ewol` *machine*: a machine is how a result gets produced)
 

@@ -47,6 +47,9 @@ row restrictor.onlyWhen | word | allowed
   also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one
   accept: zazozon vowurol herulal hal.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *only when it rains* names the times when a claim is true and rules out every other time. In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**. It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l` means what it means on a join: the list is complete, so these are all the times the claim holds. (cue: think of `a` as *add*: the listed times add up to all the times you mean)
 
@@ -246,6 +249,9 @@ To say the same thing happens once more, use the fixed word **`herugom`** *again
 
 ### On the following adjective (`/w/`)
 <!-- Agent summary: a restrictor on `w` right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`). Its occasion words take `w` too, right before the restrictor (`zazozon werulal wal guzemel.` = sleepy only when it rains). An `/h/` restrictor limits the whole clause: `zodozel wal guzemel veruvol.` (never sleepy, runs) vs `zodozel guzemel veruvol hal.` (sleepy, never runs). Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds. Table: `/h/` vs `/w/`. -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the word after it](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 An `/h/` restrictor limits the whole clause. To limit one adjective instead, as in *never sleepy* or *sometimes sleepy*, use the same vowels and endings on the letter `w`, and put the word right before the adjective. Occasion words for that adjective take `w` too and sit immediately before the restrictor.
 

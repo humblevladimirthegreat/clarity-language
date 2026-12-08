@@ -20,6 +20,9 @@ family stance | seat body | order text | forms overlay:evidential:th/clause, ove
   in a short reply: dropped
   boundary: outerFrames
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. That way a guess stays marked as a guess.
 
@@ -43,6 +46,9 @@ row directiveMay | predicate | closed | rejects directiveMay
   accept: yol vowurol.
   reject: yol thomam vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *maybe* and *I think* let you say something *could be* so without claiming that it is: *Alazun may be leaving*. Ageben keeps the ordinary sentence and adds one [stance](clause.md#stance-th) word, the `/th/` word that says how you stand toward the whole claim. For a guess, that word is **MAY**: **`oma`** plus an ending, most often **`thomam`**. It says the leaving is possible, and it gives no reason for thinking so. (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it)
 
@@ -235,6 +241,9 @@ The traits are separate from the [content scale](word-endings.md#named-n-beginne
 <a id="live"></a>
 <a id="reconstructive-catch"></a>
 <!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing behind the claim → MAY (`thomam`). Never both on one claim. Seeing as an act = verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-` partner (`thugem blugewel` / `thevum blugewel`). -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Backs or frames the claim](clause.md#which-covers-which) · Carry: your later statements, until a written statement word · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English often says how you know a claim: *I see it*, *I saw it*. Ageben keeps the ordinary verb and adds a `/th/` stance word for that, called an **evidential**. It names the **channel** the claim reached you through: **LIVE** if the scene is in your senses as you speak, **MEMORY** if you remember sensing it. Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past.
 

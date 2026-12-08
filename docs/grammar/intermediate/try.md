@@ -29,6 +29,9 @@ row overlay.attempt.h | word | allowed | each member of overlay.attempt
   also cites: try.md#fallback
   accept: zazozon h{member} varuyol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 To say that someone is trying to do something (*Azozon tries to write*), keep the ordinary verb and put **`howa`** plus an ending before it, as an `/h/` word. The ending says how committed the attempt is. The sentence says that the attempt happens and doesn't say whether it works, so you can report an attempt without claiming how it turned out. (cue: same root as `owal` *tube*: you try a sample in a tube to see what happens)
 

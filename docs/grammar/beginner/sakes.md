@@ -290,6 +290,9 @@ row reserved.sakeEnding | word | closed | rejects sakeEnding
   accept: zewal gawethal.
   reject: zazozon vezuyol thuwathan.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Yours, outside what a question asks](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending. The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it. The ending is `-l`, `-m`, or `-r`, with the meaning from that stance's table, and never `-n`.
 
@@ -360,6 +363,9 @@ row overlay.oyom.g | word | allowed
   also cites: sakes.md#personal-possession
   accept: zewal goyom.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the word after it](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Yours, outside what a question asks](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*. When the noun is not yours (weather, a gathering, another person's church), follow it with the adjective **`goyom`**, *as stimulus*, which marks it as the thing you react to (cue: same root as `oyol` *emphasis*: you point at the thing instead of keeping it). Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it. Here is one book both ways, first as yours and then as a book you react to:
 

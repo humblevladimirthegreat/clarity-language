@@ -39,6 +39,9 @@ row hingeStack | predicate | open | rejects hingeStack
   accept: zazozon vowurol thebem thahum blarl zalazun vezuvel.
   reject: zazozon vowurol thahum thebem blarl zalazun vezuvel.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*. The table sets them side by side and adds *only because*. To pick one, ask two questions. Which way does the link run: is the condition enough for the outcome, does the outcome need it, or both? And do you claim that the condition is a fact?
 

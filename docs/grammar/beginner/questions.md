@@ -45,6 +45,9 @@ row reading.bareQuestion | placement | allowed
   also cites: questions.md#question
   accept: yel.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker takes it up](clause.md#which-covers-which) · Doubling: stronger*
+<!-- /trait-badge -->
 
 A **question** asks for a reply instead of stating a fact, and English marks one by moving words around (*Azozon walks* becomes *Does Azozon walk?*). Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement. When the body names every person and action, the reply you're asking for is *yes* or *no*. (cue: think of `e` as *choice*: the reply chooses an answer.)
 
@@ -139,6 +142,9 @@ row citationTurn | predicate | open | rejects citationTurn
   accept: yal azozon.
   reject: yol azozon.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker takes it up](clause.md#which-covers-which) · Doubling: stronger*
+<!-- /trait-badge -->
 
 Sometimes you don't want *yes* or *no*: you want the other person to name someone or something (*who?*, *what?*, *do what?*, *what happened?*). That kind of question is a **fill-ask**. Keep `yel` or `yem` at the start, and in the role you want filled, put a join word that ends in `-r`, such as `zar`. That word is the blank, and the reply names what fills it.
 

@@ -268,6 +268,9 @@ row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge
   accept: zazozon vowurol hezem blarl zalazun veruvol.
   reject: zazozon vowurol hezem blalazun.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time. Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**. The inner sentence starts right after `blarl`, as it does after `darl`.
 

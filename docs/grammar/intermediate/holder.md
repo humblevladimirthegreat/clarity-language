@@ -49,6 +49,9 @@ row holderSeamW | word | allowed | rejects holderSeamW
 pair holder over stance.channel (seam): data-driven
 pair stance.channel (seam) over polarity|occasion|binder|stance.channel|intention|sake: data-driven
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [covers all it owns, wherever it sits](/clause#which-covers-which) · [Backs or frames the claim](/clause#which-covers-which) · Carry: [your later statements, until a written statement word](evidentiality.md#carry-forward)*
+<!-- /trait-badge -->
 
 English *Azozon thinks…*, *she's upset*, and *he doubts it* report what is in someone else's mind as if you could see it. In Ageben you say how you know their view, and you name them on that same word. The person whose view a sentence gives is its **holder**. Start with a claim of your own, one that rests on clues:
 

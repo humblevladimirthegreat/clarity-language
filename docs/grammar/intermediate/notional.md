@@ -28,6 +28,9 @@ family notional | seat body | order text | forms overlay:notional:th/clause, ove
   asks: changes what a question asks
   boundary: outerFrames
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Backs or frames the claim](/clause#which-covers-which) · Carry: [your later statements, until a written statement word](evidentiality.md#carry-forward)*
+<!-- /trait-badge -->
 
 English *imagine …*, *as if …*, and *for the sake of argument* introduce a scene that is only imagined. Say the sentence as you would for a real scene, with its ordinary verb, and add **`eyu`** plus an ending on `/th/`. This word is called **NOTIONAL**, and its default form is `theyum`. The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*. (cue: same root as `eyul` *theater*: a scene on a stage is acted, and nobody claims it happens)
 

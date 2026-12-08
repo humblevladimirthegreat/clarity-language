@@ -45,6 +45,9 @@ row overlay.ohem.g | word | allowed
   solve: fn nounHinge
   accept: zerulal gohem blugalal.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Say the outcome first, then the *if* [hinge](dependents.md#hinges) (root **`ohe`**), then the condition as the `bl-` word right after it, the same pair you wrote for *despite Alazun* (`thezem blalazun`). The sentence doesn't claim that it's raining, and it doesn't say how rain leads to the walk. (cue: same root as `ohel` *door*: open it and you're through)
 
@@ -150,6 +153,9 @@ row overlay.ewum.th | word | allowed
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   accept: zazozon vowurol thewum blerulal.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *only if* (or *needs*) says the outcome can't hold without the condition. The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun. (cue: same root as `ebel` *paper-roll*: without it the situation does not run)
 
