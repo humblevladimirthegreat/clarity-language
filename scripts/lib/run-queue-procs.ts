@@ -14,6 +14,7 @@ import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
+import type { UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 
 export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
@@ -230,10 +231,21 @@ export function readCosts(cwd: string, id: string): Map<string, number> {
   return sessionCosts(runsPath(cwd), `${id}.md`);
 }
 
-export type Reading = { used: number; resetsAt: number };
+/**
+ * One usage reading: the 7-day window's used percentage and reset time, and the probe's raw windows (`windows`; a
+ * fake's reading may lack them, read then as `readingWindows` says).
+ */
+export type Reading = { used: number; resetsAt: number; windows?: UsageReading };
 
-/** The usage script's `--json` output, the fields read here. */
-const UsageJson = z.object({ rate_limits: z.object({ seven_day: z.object({ used_percentage: z.number(), resets_at: z.number() }).optional() }).optional() });
+/** A reading's two windows: its `windows`, else its 7-day fields as the 7-day window and no 5-hour one. */
+export function readingWindows(r: Reading): UsageReading {
+  return r.windows ?? { five_hour: null, seven_day: { used_percentage: r.used, resets_at: r.resetsAt } };
+}
+
+const UsageWindowJson = z.object({ used_percentage: z.number(), resets_at: z.number() });
+
+/** The usage script's `--json` output, the fields read here. A 5-hour window that is null or malformed reads as null. */
+const UsageJson = z.object({ rate_limits: z.object({ seven_day: UsageWindowJson.optional(), five_hour: UsageWindowJson.nullish().catch(null) }).optional() });
 
 /** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when it fails. */
 export function readUsage(cwd: string, label: string): Reading | null {
@@ -243,7 +255,10 @@ export function readUsage(cwd: string, label: string): Reading | null {
     const json = UsageJson.safeParse(JSON.parse(r.stdout));
     if (!json.success) return null;
     const w = json.data.rate_limits?.seven_day;
-    return w ? { used: w.used_percentage, resetsAt: w.resets_at } : null;
+    if (!w) return null;
+    const seven_day = { used_percentage: w.used_percentage, resets_at: w.resets_at };
+    const five = json.data.rate_limits?.five_hour;
+    return { used: w.used_percentage, resetsAt: w.resets_at, windows: { five_hour: five ? { used_percentage: five.used_percentage, resets_at: five.resets_at } : null, seven_day } };
   } catch {
     return null;
   }
