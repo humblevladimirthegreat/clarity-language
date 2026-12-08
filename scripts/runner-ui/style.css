@@ -385,7 +385,7 @@ input.priority::placeholder {
   border-left: 3px solid var(--line);
 }
 
-.item.running-item {
+.item.under-way-item {
   border-left-color: var(--ok);
 }
 

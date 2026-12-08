@@ -24,6 +24,7 @@ import {
   liveStories,
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
+import { type CardSlot, epicSummary, statusCell, statusCellText, storyCardView } from "./runner-ui/stage-view.ts";
 import { reloadMark } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
@@ -452,17 +453,27 @@ describe("runner-ui page", () => {
   };
   const story: CloudStory = { id: "lone", cloudReady: true, cloudSafe: true, cloud: null, cloudBlock: null };
 
-  it("badges a held record held, and one with a stop stopped", () => {
-    assert.deepEqual(cloudStep(held), ["held", "warn"]);
-    assert.deepEqual(cloudStep({ ...held, stop: "the fire failed" }), ["stopped", "warn"]);
-    assert.deepEqual(cloudStep(fired), ["starting", "ok"]);
+  it("badges a held record held, and one with a stop stopped at its stage", () => {
+    assert.deepEqual(cloudStep(held), { word: "held", tone: "warn", title: "status: not read yet; held for sib: same epic as sib" });
+    assert.deepEqual(cloudStep({ ...held, stop: "the fire failed" }), { word: "stopped at starting", tone: "warn", title: "status: not read yet; held for sib: same epic as sib" });
+    assert.deepEqual(cloudStep(fired), { word: "starting", tone: null, title: "status: not read yet" });
+    const seen = { tip: "abc", status: "running", phase: "P2", stop: null, at: "2026-12-07T12:05:00Z" };
+    assert.deepEqual(cloudStep({ ...fired, seen, stop: "parked on run/lone: ask" }), { word: "parked at P2", tone: "warn", title: "status: running" });
+  });
+
+  it("badges a record fired again by its branch's phase, not the stop its branch still carries", () => {
+    // `--again` dropped the old `stop`; the watcher then read the branch, whose state file still holds the stop the last
+    // session recorded, from before this `fired`.
+    const again: CloudView = { ...fired, fired: "2026-12-07T12:00:00Z" };
+    const seen = { tip: "abc", status: "running", phase: "2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
+    assert.deepEqual(cloudStep({ ...again, seen }), { word: "2", tone: "ok", title: "status: running" });
   });
 
   it("shows a held card's hold and since, no session, and a Cancel that posts cancel with the id", () => {
     const rows = cloudRows(held);
     assert.deepEqual(
       rows.map(([name]) => name),
-      ["status", "phase", "held for", "since", "watcher"],
+      ["phase", "held for", "since", "watcher"],
     );
     assert.equal(rows.find(([name]) => name === "held for")?.[1].text, "sib (same epic as sib)");
     assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
@@ -497,7 +508,41 @@ describe("runner-ui page", () => {
     assert.deepEqual(liveStories(status).map((s) => s.id), ["live"]);
     assert.equal(backlogWhere(null, "held"), "in cloud, held");
     assert.equal(backlogWhere(null, null), null);
-    assert.equal(backlogWhere({ id: "live", status: "running", phase: "P1", rest: false, cloud: true }, "running"), "in cloud, running");
+    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: true }, "running"), "in cloud");
+    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: false }, null), null);
+  });
+
+  it("shows a finishing story in its retro as retro, on its card, its backlog cell and its epic's summary, never as finishing", () => {
+    const slot: CardSlot & { id: string } = {
+      id: "s",
+      epic: "e",
+      status: "finishing",
+      step: "retro",
+      phase: "P2",
+      phases: ["P1", "P2"],
+      rest: false,
+      stop: null,
+      held: null,
+    };
+    const card = storyCardView(slot, false, true);
+    assert.deepEqual(card.stage, { word: "retro", tone: "ok", title: "status: finishing" });
+    assert.deepEqual(card.rows.map(([name]) => name), ["epic", "phase"]);
+    assert.ok(card.rows.every(([, parts]) => parts.every((p) => !p.text.includes("finishing"))), "no row holds the file's status");
+    const idle = storyCardView(slot, true, false).stage;
+    assert.deepEqual([idle.word, idle.tone], ["goes on at retro on the next launch", "warn"]);
+    const backlog = { id: "s", status: "running", size: 2, spent: { points: 1, unmeasured: 0 } };
+    const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
+    assert.ok(local);
+    assert.equal(statusCellText(statusCell(backlog, local, null)), "retro");
+    assert.equal(statusCell(backlog, local, null).title, "status: finishing");
+    const seen = { tip: "abc", status: "finishing", phase: "P2", stop: null, step: "retro" as const, at: "2026-12-07T12:05:00Z" };
+    const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...fired, id: "s", seen }] });
+    assert.ok(cloud);
+    assert.equal(statusCellText(statusCell(backlog, cloud, "running")), "retro (in cloud)");
+    assert.equal(statusCellText(statusCell({ status: "planned" }, null, "held")), "planned (in cloud, held)");
+    assert.equal(statusCellText(statusCell({ status: "todo" }, null, null)), "todo");
+    const todo = { ...backlog, id: "t", status: "todo", size: null };
+    assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 retro, 2 todo · 2 phases (2 unsized) · spend 3");
   });
 
   it("offers Cancel for a held story and confirms a launch the slot checks would hold", () => {
