@@ -117,6 +117,37 @@ describe("resolveStory", () => {
     assert.equal(run.fullRuns.length, 7);
     assert.deepEqual(run.reports, [join(root, "tmp", "state", "full-runs", `${ID}-phase-1.md`)]);
   });
+
+  it("shows a schema 2 phase line as the conductor, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
+    const root2 = mkdtempSync(join(tmpdir(), "story-root-"));
+    try {
+      const stories = join(root2, "docs", "backlog", "stories");
+      mkdirSync(stories, { recursive: true });
+      writeFileSync(join(stories, "two.md"), `---\n${JSON.stringify({ status: "ready", epic: null, priority: 1 }, null, 2)}\n---\n\nBody.\n`);
+      const state = join(root2, "tmp", "state");
+      mkdirSync(state, { recursive: true });
+      writeFileSync(
+        join(state, "full-runs.jsonl"),
+        jsonl([
+          { proposal: "two.md", phase: "1", rest: false, session: "a0000000-2", start: at("10:00"), end: at("10:10"), exit: 0 },
+          { proposal: "two.md", phase: 1, rest: true, session: "b0000000-2", start: at("10:20"), end: at("10:30"), exit: 0 },
+          { schema: 2, role: "phase", story: "two", epic: null, proposal: "two.md", phase: "P1", rest: true, session: "c0000000-2", start: at("10:40"), end: at("10:50"), exit: 0 },
+          { schema: 2, role: "phase", story: "two", proposal: "two.md", phase: "P2", rest: false, session: "d0000000-2", start: at("11:00"), end: at("11:10"), exit: 0 },
+          { schema: 2, role: "optimization-applier", story: "two", proposal: "opt-two.md", session: "e0000000-2", start: at("11:20"), end: at("11:25"), exit: 0 },
+          { schema: 2, role: "planner", story: "other", proposal: "two.md", session: "f0000000-2", start: at("09:00"), end: at("09:05"), exit: 0 },
+        ]),
+      );
+      const two = resolveStory(root2, "two", projects);
+      const roles = Object.fromEntries(two.sessions.map((s) => [s.id, s.role]));
+      assert.deepEqual(roles, { "a0000000-2": "conductor", "b0000000-2": "conductor", "c0000000-2": "conductor", "d0000000-2": "conductor", "e0000000-2": "optimization-applier" });
+      const phases = phaseLines(two, [], []).filter((l) => l.startsWith("phase "));
+      assert.equal(phases.length, 2);
+      assert.match(phases[0]!, /^phase 1: 30 min · 3 launches · /);
+      assert.match(phases[1]!, /^phase P2: 10 min · /);
+    } finally {
+      rmSync(root2, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("steps", () => {

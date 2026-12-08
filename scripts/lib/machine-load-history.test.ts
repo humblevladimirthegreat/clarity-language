@@ -117,6 +117,22 @@ describe("heavyHistory", () => {
     assert.match(list, /story \(2 phases\) {2}builds 3/);
   });
 
+  it("reads a schema 2 phase line, skips a schema 2 line of another role, and labels a numbered phase P<n>", () => {
+    const runs2 = join(dir, "full-runs-2.jsonl");
+    const entries = [
+      { schema: 2, role: "phase", story: "story", proposal: "story.md", phase: "P1", session: "s1", start: stamp(0), end: stamp(60), exit: 0 },
+      { proposal: "story.md", phase: 2, session: "s2", start: stamp(60), end: stamp(120), exit: 0 },
+      { schema: 2, role: "planner", story: "story", proposal: "story.md", session: "p1", start: stamp(0), end: stamp(60), exit: 0 },
+    ];
+    writeFileSync(runs2, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
+    const { lines, listing } = heavyHistory({ fullRunsFile: runs2, configDirs: [config] });
+    assert.match(lines.join("\n"), /phases read: 2; transcripts missing: 0/);
+    assert.match(lines.join("\n"), /heavy builds: 3, 30\.0 min/);
+    const list = listing.join("\n");
+    assert.match(list, /story P1 {2}builds 1 {2}heavy 10\.0 min/);
+    assert.match(list, /story P2 {2}builds 2 {2}heavy 20\.0 min/);
+  });
+
   it("reads only phases from the date given", () => {
     const { lines } = heavyHistory({ fullRunsFile: runs, configDirs: [config], since: stamp(60) });
     assert.match(lines.join("\n"), /phases read: 1; transcripts missing: 1/);

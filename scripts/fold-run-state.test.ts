@@ -14,6 +14,28 @@ describe("fold-run-state", () => {
     assert.deepEqual(mergeJsonl([[resumed], [finished]], "start", sessionKey), [resumed]);
   });
 
+  it("keeps a schema 2 line with nested usage, lines and agents as written", () => {
+    const window = (used: number) => ({ used_percentage: used, resets_at: 1800000000 });
+    const line = JSON.stringify({
+      schema: 2,
+      role: "phase",
+      story: "s",
+      proposal: "s.md",
+      phase: "P1",
+      session: "s2",
+      start: "2026-12-02T12:00:00Z",
+      end: "2026-12-02T12:30:00Z",
+      usage: { before: { five_hour: null, seven_day: window(10) }, after: { five_hour: window(3), seven_day: window(12) } },
+      points_7d: 2,
+      lines: { code: { added: 10, removed: 2, moved: 0 }, docs: { added: 1, removed: 0, moved: 4 } },
+      agents: [{ type: "worker", count: 2, cost_usd: 1.5, output_tokens: 900, model: "claude-opus-5-5" }],
+    });
+    const started = '{"session":"s2","start":"2026-12-02T12:00:00Z"}';
+    const out = mergeJsonl([[started], [line]], "start", sessionKey);
+    assert.deepEqual(out, [line]);
+    assert.deepEqual(JSON.parse(out[0]!), JSON.parse(line));
+  });
+
   it("drops exact duplicate usage readings and sorts by captured_at seconds", () => {
     const a = '{"captured_at":100,"label":"before x"}';
     const b = '{"captured_at":200,"label":"after x"}';

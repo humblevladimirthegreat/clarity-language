@@ -1,0 +1,72 @@
+// The `full-runs.jsonl` line helpers, on each phase spelling the local log holds and on an optimization applier's line.
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+
+import { lineRole, lineStory, phaseLabel, readRunLines, RUN_LINE_SCHEMA } from "./full-runs-line.ts";
+
+describe("full-runs-line", () => {
+  it("labels each phase spelling P<n>", () => {
+    assert.equal(RUN_LINE_SCHEMA, 2);
+    assert.equal(phaseLabel("P1"), "P1");
+    assert.equal(phaseLabel("1"), "P1");
+    assert.equal(phaseLabel(1), "P1");
+    assert.equal(phaseLabel(12), "P12");
+    assert.equal(phaseLabel("P5a"), "P5a");
+    assert.equal(phaseLabel("5b"), "P5b");
+    assert.equal(phaseLabel("Phase 3"), "P3");
+    assert.equal(phaseLabel("cleanup"), "cleanup");
+    assert.equal(phaseLabel(undefined), undefined);
+    assert.equal(phaseLabel(null), undefined);
+    assert.equal(phaseLabel(""), undefined);
+  });
+
+  it("gives a line's role: its own, else phase for a line with a phase, else unknown", () => {
+    assert.equal(lineRole({ role: "retro" }), "retro");
+    assert.equal(lineRole({ role: "phase", phase: "P1" }), "phase");
+    assert.equal(lineRole({ phase: "P1" }), "phase");
+    assert.equal(lineRole({ phase: "1" }), "phase");
+    assert.equal(lineRole({ phase: 1 }), "phase");
+    assert.equal(lineRole({}), "unknown");
+  });
+
+  it("gives a line's story: its own, else its proposal without .md and an applier's opt- prefix", () => {
+    assert.equal(lineStory({ proposal: "demo.md" }), "demo");
+    assert.equal(lineStory({ proposal: "opt-demo.md", role: "optimization-applier" }), "demo");
+    assert.equal(lineStory({ proposal: "opt-in.md", role: "planner" }), "opt-in");
+    assert.equal(lineStory({ proposal: "opt-demo.md", role: "optimization-applier", story: "demo" }), "demo");
+    assert.equal(lineStory({ proposal: "demo.md", story: "other" }), "other");
+  });
+
+  it("reads the lines with a session, skipping a line that is not JSON, and nothing from a missing file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "full-runs-line-"));
+    try {
+      const file = join(dir, "full-runs.jsonl");
+      const lines = [
+        JSON.stringify({ proposal: "a.md", phase: "P1", session: "s1" }),
+        JSON.stringify({ proposal: "a.md", phase: "1", session: "s2" }),
+        JSON.stringify({ proposal: "a.md", phase: 1, session: "s3" }),
+        "{not json",
+        JSON.stringify({ proposal: "a.md", phase: "P2" }),
+        JSON.stringify({ schema: 2, role: "phase", story: "a", proposal: "a.md", phase: "P2", session: "s4", lines: { code: { added: 1, removed: 0, moved: 0 } } }),
+        "",
+      ];
+      writeFileSync(file, lines.join("\n"));
+      const read = readRunLines(file);
+      assert.deepEqual(
+        read.map((l) => l.session),
+        ["s1", "s2", "s3", "s4"],
+      );
+      assert.deepEqual(
+        read.map((l) => phaseLabel(l.phase)),
+        ["P1", "P1", "P1", "P2"],
+      );
+      assert.deepEqual(read[3]!.lines, { code: { added: 1, removed: 0, moved: 0 } });
+      assert.deepEqual(readRunLines(join(dir, "none.jsonl")), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
