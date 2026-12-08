@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "trait-tables.md",
-  "priority": null,
+  "priority": 4,
   "after": [
     "trait-tables-reach-scale"
   ],
