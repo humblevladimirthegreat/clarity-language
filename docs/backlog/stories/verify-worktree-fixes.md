@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "finishing",
   "epic": "follow-ups.md",
   "priority": 2,
   "after": [],
