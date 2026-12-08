@@ -63,7 +63,9 @@ With nothing before the empty exponent, the number names a special value: plus o
 >
 > "There are infinitely many cats."
 
-Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place. Across this page, `wa` reaches toward the far end and `wu` toward the near end: on these special values, the far or near end of what the marker measures; on zero × exponent, a total wipe or one at the scale of the seed; on hyperbole, a comically huge or tiny amount, or a comically late or early place on a rank.
+Three markers and two exponent marks give six special values. With `wa`, `ra` is plus infinity, `ru` is minus infinity, and `ro` is last place. With `wu`, `ra` is a hair over zero, `ru` is a hair short, and `ro` is the start place.
+
+Across this page, `wa` means toward the far end and `wu` toward the near end. On these special values, that is the far or near end of what the marker measures. On zero × exponent, it is a total wipe or a wipe at the scale of the seed. On hyperbole, it is a comically huge or tiny amount, or a comically late or early place on a rank.
 
 The tables and lists on this page write each form in number shorthand, and the examples spell it as you say it. In the shorthand, `+` is `ra`, `-` is `ru`, and `#` is `ro`. A `~`, `@` or `=` after the role letter is the ending `-m`, `-n` or `-r`, and with none of them the ending is `-l`. That makes `g+e` the word `grawal`, and `g~#e-` the word `growum`.
 
@@ -517,7 +519,7 @@ For a joking exaggeration (*a gazillion*, *the umpteenth*), write nonzero mantis
 >
 > "There are one gazillion cats."
 
-What comes before the empty exponent sets which of the [three kinds of value](#infinity-zero-and-hyperbole) a word is. With no mantissa, `grawal` is infinity. Two more neighbours of this word are not jokes either. With digits after the exponent mark, as in `g+1e9`, it is a real power of ten. A place counted from the end has its own marker, `#-` ([from the end](stacked-markers.md#from-the-end)).
+What comes before the empty exponent sets which of the [three kinds of value](#infinity-zero-and-hyperbole) a word is. With no mantissa, `grawal` is infinity. Two other forms look close to the word in the example and are not jokes either. With digits after the exponent mark, as in `g+1e9`, the word is a real power of ten. A place counted from the end has its own marker, `#-` ([from the end](stacked-markers.md#from-the-end)).
 
 #### Scalar (`ra` / `ru`)
 

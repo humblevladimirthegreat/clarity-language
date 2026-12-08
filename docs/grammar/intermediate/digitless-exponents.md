@@ -341,7 +341,7 @@ row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   reject: zogozelx g+1,5 vuzuvem.
 -->
 
-A comma breaks a long number into digit groups. What the groups are depends on the marker:
+English breaks a long number with commas and a phone number with hyphens. In Ageben a comma breaks a number into digit groups, and what the groups are depends on the marker:
 
 <!-- cheat-sheet: numbers -->
 | Marker | Ageben | A comma splits off | English |
