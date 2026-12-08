@@ -39,7 +39,7 @@ export type SayStanding = {
   /** The readings behind the verdict: those that hold, and those that withdrew a fitting say word, in log order. */
   readings: string[];
   left: LeftOut[];
-  refused?: string;
+  refused?: string | undefined;
 };
 
 const ANSWERS = new Set(["a", "u", "o", "e"]);

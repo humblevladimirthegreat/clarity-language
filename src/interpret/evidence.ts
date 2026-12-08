@@ -54,7 +54,7 @@ export type Evidence = {
 
 /** One channel or number on the path, with the holder that covers it. */
 type Placed = { frame: Frame; at: PathFrame; owner: Owner };
-type Owner = { holder?: Frame; seam?: true };
+type Owner = { holder?: Frame | undefined; seam?: true };
 
 const depthOf = (reading: Reading): number => reading.id.split("/").length - 1;
 const within = (inner: Reading, outer: Reading): boolean => inner === outer || inner.id.startsWith(`${outer.id}/`);

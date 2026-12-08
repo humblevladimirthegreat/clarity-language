@@ -53,7 +53,7 @@ export type Step =
   | { kind: "unsettled"; pair: [Frame, Frame] };
 
 /** An owner to ask {@link commitment} about: by its frame when given, else by kind and party. */
-export type Owner = { kind: OwnerKind; party?: Term; frame?: Frame };
+export type Owner = { kind: OwnerKind; party?: Term | undefined; frame?: Frame };
 
 export type Commitment =
   | { value: "yes" }

@@ -71,7 +71,7 @@ export type StanceList = {
 export type FrameOrder = { over: Frame; under: Frame; kind: PairKind; anchors: string[] };
 
 export type Claim = {
-  verb?: Term;
+  verb?: Term | undefined;
   roles: Partial<Record<"z" | "d" | "b", Term>>;
   /** Clause-level `/ɡ/`: what the subject is. */
   predicate: Term[];
@@ -128,9 +128,9 @@ export type Detail = {
   /** The landmark or content of a hosted `/b/`. */
   hosted?: Term;
   /** Details of this detail (`/w/` on an adverb or adjective). */
-  details?: Detail[];
+  details?: Detail[] | undefined;
   /** Frames that reach only this word (adjective reach), nested here by rule 2, and a tone mark on the word. */
-  frames?: Frame[];
+  frames?: Frame[] | undefined;
 };
 
 /**
@@ -217,7 +217,7 @@ export type Term =
        * the last one's), and the SHARED words right after that join (the same objects as in `sharedDetails`). A part
        * whose join has the unpicked marker before it holds it in `details`, its ending in `values.unpicked` (knowing.md#when-unsure).
        */
-      parts: { members: Term[]; join?: LexWord; values?: Record<string, string>; shared?: Detail[]; details?: Detail[] }[];
+      parts: { members: Term[]; join?: LexWord | undefined; values?: Record<string, string>; shared?: Detail[]; details?: Detail[] }[];
       /** List-reach frames (a `u` list join denies only its items, rule 2). */
       frames?: Frame[];
       /** A hooked join's bound: which members count (hooked-joins.md#hooked-joins). Its hook is in `values.hook`, its landmark is `hosted`. */

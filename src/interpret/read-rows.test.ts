@@ -12,15 +12,16 @@ const file: GrammarFile = { file: "src/grammar/fixture.ts" };
 const base: ConstructionRow = { id: "fixture", shape: "word", status: "allowed", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
 const reads = { class: "structure", classKey: "unit:fixture" };
 const rowsIn = (...rows: ConstructionRow[]): ConstructionRowIn[] => rows.map((row) => ({ row, file }));
+const { cite: _cite, ...uncited } = base;
 
 describe("read-rows class fields", () => {
   it("takes a class row's anchor from its first cite, else asks for a cite", () => {
     assert.deepEqual(rowClasses(rowsIn({ ...base, reads })).get("unit:fixture"), [{ cls: "structure", anchor: "fixture.md#ends" }]);
-    assert.throws(() => rowClasses(rowsIn({ ...base, cite: undefined, reads })), /needs a cite or a classAnchor/);
+    assert.throws(() => rowClasses(rowsIn({ ...uncited, reads })), /needs a cite or a classAnchor/);
   });
 
   it("takes a classAnchor as written in place of the first cite, a page alone included, and needs no cite with it", () => {
-    const at = (classAnchor: string, cite: ConstructionRow["cite"]) => rowClasses(rowsIn({ ...base, cite, reads: { ...reads, classAnchor } })).get("unit:fixture");
+    const at = (classAnchor: string, cite: ConstructionRow["cite"]) => rowClasses(rowsIn({ ...uncited, ...(cite !== undefined && { cite }), reads: { ...reads, classAnchor } })).get("unit:fixture");
     assert.deepEqual(at("other.md#there", base.cite), [{ cls: "structure", anchor: "other.md#there" }]);
     assert.deepEqual(at("other.md", base.cite), [{ cls: "structure", anchor: "other.md" }]);
     assert.deepEqual(at("other.md#there", undefined), [{ cls: "structure", anchor: "other.md#there" }]);

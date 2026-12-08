@@ -52,7 +52,7 @@ export function impliedDenial(list: Extract<Term, { kind: "list" }>): string | u
  * clauses, repeating the same join word keeps the list flat, and switching to a different one closes everything
  * before it as one group, so `A xel B xal C` is *(A or B) and C*. Each part is one member and the join after it.
  */
-export function clauseGroups(first: Term, links: { join: LexWord; member?: Term }[]): Term {
+export function clauseGroups(first: Term, links: { join: LexWord; member?: Term | undefined }[]): Term {
   type Group = { join: LexWord; parts: { members: Term[]; join?: LexWord }[] };
   const close = (group: Group): Term => {
     const members = group.parts.flatMap((p) => p.members);
