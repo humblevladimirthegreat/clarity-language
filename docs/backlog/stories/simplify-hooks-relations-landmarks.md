@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-hooks-relations.md",
-  "priority": null,
+  "priority": 3,
   "after": [
     "simplify-hooks-relations-restate",
     "simplify-clause-words-attachment"
@@ -13,7 +13,7 @@
   "cloud": true
 }
 ---
-Landmark marking and hosting, `simplify-hooks-relations.md#landmarks`, as settled in `simplify-hooks-relations.md#od-landmark-marking` and `#od-relation-grid`. Whatever is settled, it teaches the one host rule (S10) on locative-relations, citing the attachment rule that `simplify-clause-words-attachment` states on `clause.md`. `bl-` for every landmark is decided (option (a)): its first phase counts the hook-landmark examples with `node scripts/find.mjs` and probes each collision (`el blar`, `ul blarl`, a hook after a `/y/` call), stopping for the user if one has no clean reading; the later phases respell, reduce `hookJob` to its right-side / left-side questions in `src/parse/hook-jobs.ts`, drop `endsInLandmark` and the recipient branch of `genitiveHost`, and add the rejected plain-`/b/` spelling with its reason.
+Landmark marking and hosting, `simplify-hooks-relations.md#landmarks`, as settled in `simplify-hooks-relations.md#od-landmark-marking` and `#od-relation-grid`. Relation grid (decided (b)): locative-relations teaches each relation root beside the hook a learner would guess for it, with no form change, and the one host rule (S10), citing the attachment rule that `simplify-clause-words-attachment` states on `clause.md`. `bl-` for every landmark is decided (option (a)): its first phase counts the hook-landmark examples with `node scripts/find.mjs` and probes each collision (`el blar`, `ul blarl`, a hook after a `/y/` call), stopping for the user if one has no clean reading; the later phases respell, reduce `hookJob` to its right-side / left-side questions in `src/parse/hook-jobs.ts`, drop `endsInLandmark` and the recipient branch of `genitiveHost`, and add the rejected plain-`/b/` spelling with its reason.
 
 Pages: every page in the cluster with a hook landmark, plus pages outside it: every grammar page, cheat sheet and data example with a hook + `/b/` landmark or a `wewem` / `wewel` model, `docs/meta/design-decisions.md` (a D-22 exception, the *Hooked joins* bullets), `docs/meta/unassigned-reserved.md`; the meta edits batched at the story's end. Code: `src/parse/hook-jobs.ts`, `src/grammar/hooks/`, `src/grammar/relations/`, the enforce rows that use `endsInLandmark` / `genitiveHost`.
 
