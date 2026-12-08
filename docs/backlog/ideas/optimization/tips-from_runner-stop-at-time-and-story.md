@@ -22,24 +22,3 @@ The run (`npm run run-queue`, planning included) cost $13.12 and 4.2M weighted t
 ## Open questions
 
 1. Where should the reading rule live? (a) In `planner.md` step 2, as above, so the planner puts it in each unit's prompt. (b) In a short fixed preamble that `planning.md` gives for every research prompt, so a future runner script could also send it. **Recommendation:** (a), since the planner writes these prompts by hand today and (b) would add a page section for two lines. Confidence: medium.
-
-## Ledger watch
-
-OPT-017: not exercised, L1 ran one `move-decl` dry run and then the move (calls 16 and 17), and spent no calls correcting a target
-OPT-025: not exercised, A1's 2 greps of `verify-last.log` looked for a test diff, not a `no verdict` sentence
-OPT-026: not exercised, a queue run with no runner session; the planner read `queues.md` by slices (calls 6, 12, 13)
-OPT-030: not exercised, the trigger was not met: L1, A1 and U1 read `run-queue.ts`, `run-queue.test.ts` and `page.ts` by grep and ranges (L1 read about 590 of 1487 lines, U1 about 330 of 1087), and no worker read one whole
-OPT-003: not exercised, probe matched nothing
-OPT-011: not exercised, probe matched nothing
-OPT-016: not exercised, probe matched nothing
-OPT-018: not exercised, probe matched nothing
-OPT-020: not exercised, probe matched nothing
-OPT-023: not exercised, probe matched nothing
-OPT-024: not exercised, probe matched nothing
-OPT-027: not exercised, probe matched nothing
-OPT-031: not exercised, probe matched nothing
-OPT-032: not exercised, probe matched nothing
-OPT-034: not exercised, probe matched nothing
-OPT-035: not exercised, probe matched nothing
-OPT-036: not exercised, probe matched nothing
-OPT-037: not exercised, probe matched nothing
