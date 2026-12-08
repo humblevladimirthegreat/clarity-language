@@ -181,7 +181,7 @@
     ]
   },
   "scripts/lib/ledger-probe.test.ts": {
-    "hash": "012a06c7cd65",
+    "hash": "d1578c6462ee",
     "reads": []
   },
   "scripts/lib/lexicon-review.test.ts": {
@@ -673,12 +673,16 @@
     "hash": "a184a3bbaaf0",
     "reads": []
   },
+  "scripts/lib/token-report-retro.test.ts": {
+    "hash": "ea81d423bebf",
+    "reads": []
+  },
   "scripts/lib/token-report-story.test.ts": {
     "hash": "aea61ccb17db",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "78b298ca0839",
+    "hash": "eee0e12b1077",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -833,7 +837,7 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "de13dd8da8b5",
+    "hash": "fdb245937a45",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
