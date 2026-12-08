@@ -89,7 +89,7 @@ Notified is none until the first notice.
 - **Fix size:** small, about 5 lines in `queueRunChecked` (call `checkStop` only before a revision's launch) and one test; it is the runner's machinery, so it is for the user
 - **Source:** `tips-from_find-mass-edit.md`
 - **Notified:** 2026-12-08, about 830k weighted tokens and 2.7 critical-path minutes
-- **Status:** open
+- **Status:** done
 
 ## Entries
 
