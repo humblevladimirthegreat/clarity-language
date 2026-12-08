@@ -14,7 +14,9 @@ import { z } from "zod";
 import { assertNever } from "./assert-never.ts";
 import { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, readStory, refillSchema, stateFileSchema, stepCostSchema, stopSchema, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
-import { nextPhase } from "./run-queue-state.ts";
+import { nextPhase, type PhaseCost, type StepCost } from "./run-queue-state.ts";
+
+type Refill = z.infer<typeof refillSchema>;
 
 // ---------------------------------------------------------------------------
 // The lifecycle
@@ -218,11 +220,21 @@ function withLife<L extends Life>(run: { id: string; spec: StorySpec }, life: L)
   return { id: run.id, spec: run.spec, life };
 }
 
-/** A todo story planned: its phases, the first to run as a fresh phase, and whether the plan is a small one. */
-export function toPlanned(run: StoryRun<Todo>, plan: { phases: string[]; small: boolean }): StoryRun<Planned> {
+/** `value` without its keys set to undefined. */
+function defined<T extends object>(value: T): T {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+}
+
+/**
+ * A todo story planned, or a planned one planned again (a recheck, a trim): its phases, the first to run as a fresh
+ * phase, and whether the plan is a small one. Its history, stop and hold stay, and a plan trimmed before stays trimmed.
+ */
+export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: string[]; small: boolean }): StoryRun<Planned> {
   const first = plan.phases[0];
   if (first === undefined) throw new Error(`${run.id}: a plan with no phase`);
-  const { status: _status, ...kept } = run.life;
+  const { spent, sessions, takenUp, cloudLog, stop, held } = run.life;
+  const trimmed = run.life.status === "planned" ? run.life.trimmed : undefined;
+  const kept = defined({ spent, sessions, takenUp, cloudLog, stop, held, trimmed });
   return withLife(run, { ...kept, status: "planned", phases: [...plan.phases], phase: first, rest: false, ...(plan.small ? { small: true } : {}) });
 }
 
@@ -283,6 +295,65 @@ export function addFinished(run: StoryRun<Running>, name: string): StoryRun<Runn
 export function nextPhaseOf(run: StoryRun<Running>, phases: Parameters<typeof nextPhase>[0], after?: string): StoryRun<Running> | null {
   const next = nextPhase(phases, run.life.finished, after);
   return next ? withLife(run, { ...run.life, phase: next.name, rest: false }) : null;
+}
+
+/** Story `run` to run phase `name` next, as a fresh phase. */
+export function toPhase(run: StoryRun<Running>, name: string): StoryRun<Running> {
+  return withLife(run, { ...run.life, phase: name, rest: false });
+}
+
+/** Story `run`'s phase started, so a later pass resumes it (`--rest`) rather than starting it fresh. */
+export function markStarted(run: StoryRun<Running>): StoryRun<Running> {
+  return withLife(run, { ...run.life, rest: true });
+}
+
+/** A finished phase's cost added to `run`'s, for the per-phase forecast. */
+export function addCost(run: StoryRun<Running>, cost: PhaseCost): StoryRun<Running> {
+  return withLife(run, { ...run.life, costs: [...(run.life.costs ?? []), { ...cost }] });
+}
+
+/** Story `run`'s plan trimmed, so a second miss of the plan budget check stops instead. */
+export function markTrimmed(run: StoryRun<Planned>): StoryRun<Planned> {
+  return withLife(run, { ...run.life, trimmed: true });
+}
+
+/** The outcome of the refill story `run` is, for the back-off. */
+export function setRefill<L extends Running | Merging>(run: StoryRun<L>, refill: Refill): StoryRun<L> {
+  return withLife(run, { ...run.life, refill: { ...refill } });
+}
+
+/** Step `step` of `run`'s merge ended, so a resumed merge goes on from the one after it. */
+export function toMergeStep(run: StoryRun<Merging>, step: MergeStep): StoryRun<Merging> {
+  return withLife(run, { ...run.life, merge: step });
+}
+
+/** Story `run` taken up by the runner at `at` (an ISO time). */
+export function takeUp<L extends Open>(run: StoryRun<L>, at: string): StoryRun<L> {
+  return withLife(run, { ...run.life, takenUp: at });
+}
+
+/** One step's usage added to `run`'s, after the steps before it. */
+export function addSpent<L extends Life>(run: StoryRun<L>, entry: StepCost): StoryRun<L> {
+  return withLife(run, { ...run.life, spent: [...(run.life.spent ?? []), { ...entry }] });
+}
+
+/** The exit of step `step` recorded on `run`'s last usage entry, when that entry is the step's; else `run` as it is. */
+export function setSpentExit<L extends Life>(run: StoryRun<L>, step: string, exit: number): StoryRun<L> {
+  const spent = run.life.spent ?? [];
+  const last = spent[spent.length - 1];
+  if (last?.step !== step) return run;
+  return withLife(run, { ...run.life, spent: [...spent.slice(0, -1), { ...last, exit }] });
+}
+
+/** A claude session `run` started, once. */
+export function addSession<L extends Life>(run: StoryRun<L>, session: string): StoryRun<L> {
+  if (run.life.sessions?.includes(session)) return run;
+  return withLife(run, { ...run.life, sessions: [...(run.life.sessions ?? []), session] });
+}
+
+/** A runner log line added to `run`'s `cloudLog`, which keeps the last `max`. */
+export function addCloudLog<L extends Life>(run: StoryRun<L>, line: string, max: number): StoryRun<L> {
+  return withLife(run, { ...run.life, cloudLog: [...(run.life.cloudLog ?? []), line].slice(-max) });
 }
 
 // ---------------------------------------------------------------------------

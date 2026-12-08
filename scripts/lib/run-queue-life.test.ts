@@ -8,13 +8,19 @@ import { afterEach, describe, it } from "node:test";
 import { type Story, writeStory } from "./backlog.ts";
 import { storyStateFile } from "./plan-paths.ts";
 import {
+  addCloudLog,
+  addCost,
   addFinished,
+  addSession,
+  addSpent,
   backlogProblems,
   clearStop,
   holdFor,
   liftHold,
   type Life,
   loadRun,
+  markStarted,
+  markTrimmed,
   MERGE_STEPS,
   mergeProgress,
   type Merging,
@@ -23,9 +29,14 @@ import {
   recordStop,
   runSchema,
   saveParts,
+  setRefill,
+  setSpentExit,
   type StoryRun,
+  takeUp,
   toDone,
+  toMergeStep,
   toMerging,
+  toPhase,
   toPlanned,
   toRunning,
   type Todo,
@@ -101,6 +112,43 @@ describe("the transitions", () => {
     assert.deepEqual(stopped.life.stop, { reason: "the merge failed", at: NOW.toISOString(), parked: true });
     assert.deepEqual(issues(stopped), []);
     assert.equal(clearStop(stopped).life.stop, undefined);
+  });
+
+  it("plan again, keeping the trim and dropping an old small mark", () => {
+    const planned = markTrimmed(toPlanned(run<Todo>("s", { status: "todo", sessions: ["a"] }), { phases: ["P1"], small: true }));
+    const again = toPlanned(planned, { phases: ["P1", "P2"], small: false });
+    assert.deepEqual(again.life, { status: "planned", sessions: ["a"], trimmed: true, phases: ["P1", "P2"], phase: "P1", rest: false });
+    assert.deepEqual(issues(again), []);
+  });
+
+  it("record a phase's start, cost, next phase, refill and merge step, each a value the schema takes", () => {
+    const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["P1", "P2"], small: false }));
+    const started = markStarted(running);
+    assert.equal(started.life.rest, true);
+    const costed = addCost(started, { phase: "P1", units: 2, delta: 3 });
+    assert.deepEqual(costed.life.costs, [{ phase: "P1", units: 2, delta: 3 }]);
+    const moved = toPhase(costed, "P2");
+    assert.deepEqual([moved.life.phase, moved.life.rest], ["P2", false]);
+    const merging = toMergeStep(setRefill(toMerging(moved), { at: "2026-12-07", written: 1, auto: 0 }), "merged");
+    assert.deepEqual([merging.life.merge, merging.life.refill], ["merged", { at: "2026-12-07", written: 1, auto: 0 }]);
+    for (const step of [started, costed, moved, merging]) assert.deepEqual(issues(step), [], step.life.status);
+  });
+
+  it("add the history: taken up, usage and an exit, sessions once, the cloud log's last lines", () => {
+    let r: StoryRun = takeUp(run<Todo>("s", { status: "todo" }), "2026-12-07T10:00:00.000Z");
+    r = addSpent(addSpent(r, { step: "plan", points: 2 }), { step: "retro", points: null, shared: true });
+    assert.equal(setSpentExit(r, "plan", 0), r);
+    r = setSpentExit(r, "retro", 0);
+    r = addSession(addSession(addSession(r, "x"), "y"), "x");
+    r = addCloudLog(addCloudLog(addCloudLog(r, "one", 2), "two", 2), "three", 2);
+    assert.deepEqual(r.life, {
+      status: "todo",
+      takenUp: "2026-12-07T10:00:00.000Z",
+      spent: [{ step: "plan", points: 2 }, { step: "retro", points: null, shared: true, exit: 0 }],
+      sessions: ["x", "y"],
+      cloudLog: ["two", "three"],
+    });
+    assert.deepEqual(issues(r), []);
   });
 });
 
