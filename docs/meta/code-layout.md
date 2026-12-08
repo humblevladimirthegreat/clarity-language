@@ -10,6 +10,11 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **Past the ceiling**, split the file at the next clean point ([splitting a file](#splitting-a-file)). Never squeeze code (joined lines, dropped blanks or banners) and never put code in an unrelated file to stay under: new code goes where it belongs, and the warning stays until the split.
 - **Realizer families.** A new realizer or gloss-leaf family goes in a file of its own that exports an entry, so the files that dispatch to it do not grow. `npm run realizer-tables -- --write` lists the entry in a `*.generated.ts` table, a file only that tool writes ([the realizer's code](realizer.md#code)).
 
+## Unread results
+
+- **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
+- **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
+
 ## Test hooks
 
 `npm test` runs each shard's test files in one process (`--test-isolation=none`), so the sentence parser is built once per shard. In that mode a hook registered at a file's top level belongs to the whole process: a top-level `beforeEach` or `afterEach` runs around every test of every file in the shard. One such hook that made a git repository cost a full build about 100 seconds.
