@@ -8,6 +8,7 @@
   ],
   "phase": "1",
   "rest": false,
+  "finished": [],
   "spent": [
     {
       "step": "planning",
