@@ -645,12 +645,20 @@
     "hash": "b60de5ad138e",
     "reads": []
   },
+  "scripts/lib/run-queue-stop-later.test.ts": {
+    "hash": "f94df2f4e6c9",
+    "reads": []
+  },
   "scripts/lib/run-queue-stop-slots.test.ts": {
     "hash": "0136547d1599",
     "reads": []
   },
   "scripts/lib/run-queue-stops.test.ts": {
     "hash": "0a3321cead5c",
+    "reads": []
+  },
+  "scripts/lib/runner-status.test.ts": {
+    "hash": "c3f0ba9557ea",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -856,6 +864,10 @@
   },
   "scripts/run-queue.test.ts": {
     "hash": "be63f0563ccd",
+    "reads": []
+  },
+  "scripts/runner-ui.test.ts": {
+    "hash": "2aa7239688a4",
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
