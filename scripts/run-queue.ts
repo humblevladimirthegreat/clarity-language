@@ -73,6 +73,8 @@ import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { assertNever } from "./lib/assert-never.ts";
+import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { explainNext, loadBacklog, next, readiness, readStoryState, setStoryStatus, storyDecisionSettled, writeStoryState, type Backlog, type NextResult, type Story, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
@@ -176,17 +178,25 @@ export type Deps = {
   runnerCode(): string[];
 };
 
-class Stop extends Error {}
-/** Thrown when a story waits on a user decision: the story is parked and the runner goes on with the next one. */
-class Parked extends Error {}
-/** Thrown at a phase boundary when the settings file asks for a reload: nothing is half done and no stop is recorded. */
-class Reload extends Error {}
-/** Thrown at a phase boundary when the settings file has no plan left: the run ends there, and no stop is recorded. */
-class NoPlansLeft extends Error {}
-/** Thrown at a boundary in one slot once a stop in the other ends the run: the story's state is saved, no stop recorded. */
-class Halted extends Error {}
-/** Thrown at a boundary when a story is held for another under way: it gives up its slot and waits off it, no stop recorded. */
-class Held extends Error {}
+/**
+ * How a slot ends other than by merging, thrown as a `SlotEnd`:
+ * - `stop`: a stop is recorded and the run ends once no slot is busy;
+ * - `parked`: the story waits on a user decision, and the runner goes on with the next one;
+ * - `reload`: at a phase boundary the settings file asks for a reload; nothing is half done and no stop is recorded;
+ * - `no-plans-left`: at a phase boundary the settings file has no plan left; the run ends there, no stop recorded;
+ * - `halted`: at a boundary in one slot once a stop in another ends the run; the state is saved, no stop recorded;
+ * - `held`: at a boundary the story is held for another under way; it gives up its slot and waits off it, no stop recorded.
+ */
+type SlotEndKind = "stop" | "parked" | "reload" | "no-plans-left" | "halted" | "held";
+
+/** The control-flow error that ends a slot's `advance` early, with how it ended (`SlotEndKind`). */
+class SlotEnd extends Error {
+  readonly kind: SlotEndKind;
+  constructor(kind: SlotEndKind, message: string = kind) {
+    super(message);
+    this.kind = kind;
+  }
+}
 
 /**
  * A story under way in a slot: its run; `seq`, the order it was first taken up (`QueueRun.seqOf`, from its state file's
@@ -462,17 +472,26 @@ export class QueueRun {
           await countMerge(this);
           continue;
         }
-        if (error instanceof Stop) {
-          exit = 3;
-          spent = true;
-          continue;
+        if (!(error instanceof SlotEnd)) throw error;
+        switch (error.kind) {
+          case "stop":
+            exit = 3;
+            spent = true;
+            break;
+          case "parked":
+          case "halted":
+          case "held":
+            break;
+          case "reload":
+            exit ??= RELOAD_EXIT;
+            break;
+          case "no-plans-left":
+            if (exit === null) spent = true;
+            exit ??= 0;
+            break;
+          default:
+            assertNever(error.kind, "slot end");
         }
-        if (error instanceof Parked || error instanceof Halted || error instanceof Held) continue;
-        if (error instanceof Reload) exit ??= RELOAD_EXIT;
-        else if (error instanceof NoPlansLeft) {
-          if (exit === null) spent = true;
-          exit ??= 0;
-        } else throw error;
       } finally {
         this.deps.stories(this.busy.map((s) => s.story.id));
       }
@@ -486,10 +505,25 @@ export class QueueRun {
   singleExit(ok: boolean, error: unknown): number {
     let exit: number;
     if (ok) exit = 0;
-    else if (error instanceof Stop || error instanceof Parked || error instanceof Halted || error instanceof Held) exit = 3;
-    else if (error instanceof Reload) exit = RELOAD_EXIT;
-    else if (error instanceof NoPlansLeft) exit = 0;
-    else throw error;
+    else if (!(error instanceof SlotEnd)) throw error;
+    else {
+      switch (error.kind) {
+        case "stop":
+        case "parked":
+        case "halted":
+        case "held":
+          exit = 3;
+          break;
+        case "reload":
+          exit = RELOAD_EXIT;
+          break;
+        case "no-plans-left":
+          exit = 0;
+          break;
+        default:
+          return assertNever(error.kind, "slot end");
+      }
+    }
     return this.pushFailed ? 1 : exit;
   }
 
@@ -620,14 +654,17 @@ export class QueueRun {
     const inSlot = new Set(busy.map((s) => s.id));
     // A story in the cloud is never taken up here, and counts as under way for the slot checks, a slot busy or not.
     const cloud = inCloud(this.deps.root);
-    const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
     // The cloud records' `held` (a launch waiting on the slot checks), not the state file's: each one's `by`.
     const cloudHeld = cloudHeldBy(this.deps.root);
     const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id)).map((s) => storyRun(this.deps.root, s));
-    const waiting = waitingStories(backlog, inSlot, (s) => runs.find((r) => r.id === s.id) ?? readStoryState(this.deps.root, s.id));
+    const stateOf = (s: Story) => runs.find((r) => r.id === s.id) ?? readStoryState(this.deps.root, s.id);
+    const waiting = waitingStories(backlog, inSlot, stateOf);
     // Each held story that waits keeps its place ahead of any story taken up after it (`earlier`).
     for (const id of waiting.keys()) this.seqOf(id);
-    const underWay = [...busy, ...inCloudNow, ...runs.filter((r) => waiting.has(r.id)).map((r) => r.spec)];
+    // The stories under way as the launch and `next --slots` count them (`underWayNow`), the busy slots' own runs first.
+    const cloudIds = new Set(cloudRecords(this.deps.root).map((c) => c.id));
+    const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, cloudIds)).filter((s) => !inSlot.has(s.id));
+    const underWay = [...busy, ...others];
     const carry = runs.filter((r) => (r.spec.status !== "todo" || r.stop) && !r.stop?.parked && cloud(r.spec) === null && !waiting.has(r.id));
     const under = carry.find((r) => !r.held) ?? carry[0];
     if (under) return under;
@@ -854,7 +891,7 @@ export class QueueRun {
     if (this.open.get(story.id)?.story === story) this.spend(story);
     this.save(story);
     this.deps.log(`run-queue: ${story.id} waits off its slot for ${by} to merge, then goes on with ${next}; the slot is free for another story`);
-    throw new Held();
+    throw new SlotEnd("held");
   }
 
   /**
@@ -879,14 +916,17 @@ export class QueueRun {
    * Commits the story's file and its state file alone in the main checkout, with `also` when given. A path neither on
    * disk nor tracked is left out: a pathspec matching nothing makes `git add` and `git commit` refuse every path, so
    * the move to `done` of a cloud story, whose state file in `stories/` was never tracked, would commit nothing. A
-   * refusal other than an empty commit is logged.
+   * refusal other than an empty commit is logged. A failed `ls-files` throws with git's message, which ends the run:
+   * its output is git's error, not paths.
    */
   commitStory(story: StoryRun, message: string, also: string[] = []): Promise<void> {
     const { root } = this.deps;
     const listed = [relative(root, storyFile(root, story.id)), relative(root, storyStateFile(root, story.id)), ...also];
     return this.onMain(() => {
       const missing = listed.filter((p) => !existsSync(join(root, p)));
-      const tracked = new Set(missing.length ? this.gitMain("ls-files", "--", ...missing).out.split("\n").map((l) => l.trim()) : []);
+      const files = missing.length ? this.gitMain("ls-files", "--", ...missing) : null;
+      if (files && !files.ok) throw new Error(`${story.id} commit "${message}": git ls-files in the main checkout failed: ${files.out.trim()}`);
+      const tracked = new Set(files ? files.out.split("\n").map((l) => l.trim()) : []);
       const paths = listed.filter((p) => !missing.includes(p) || tracked.has(p));
       if (!paths.length) return;
       const add = this.gitMain("add", "--", ...paths);
@@ -935,13 +975,13 @@ export class QueueRun {
     if (!parked) {
       this.deps.log(`run-queue: STOPPED at ${story.id} (${story.spec.status}): ${reason}`);
       this.deps.log("run-queue: resume with npm run run-queue -- --resume");
-      throw new Stop(reason);
+      throw new SlotEnd("stop", reason);
     }
     this.parkedNow.add(story.id);
     this.deps.log(`run-queue: PARKED ${story.id} (${story.spec.status}): ${reason}`);
     const back = story.spec.status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${story.id}.md on main, then launch with --resume to take it up again`;
     this.deps.log(`run-queue: going on with the next story; ${back}`);
-    throw new Parked(reason);
+    throw new SlotEnd("parked", reason);
   }
 
   /**
@@ -960,17 +1000,17 @@ export class QueueRun {
     if (plans === 0 && phase) {
       this.save(story);
       this.deps.log(`run-queue: ${this.merged} plan(s) merged, no plan left in the plans limit; ${story.id} goes on at ${next}`);
-      throw new NoPlansLeft();
+      throw new SlotEnd("no-plans-left");
     }
     if (reload && phase) {
       this.save(story);
       this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id} ${next}`);
-      throw new Reload();
+      throw new SlotEnd("reload");
     }
     if (this.reloadAfter && this.reloadSlots.has(story.id) && phase) {
       this.save(story);
       this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}; starting again before ${story.id} ${next}`);
-      throw new Reload();
+      throw new SlotEnd("reload");
     }
   }
 
@@ -982,7 +1022,7 @@ export class QueueRun {
     if (this.open.get(story.id)?.story === story) this.spend(story);
     this.save(story);
     this.deps.log(`run-queue: the runner is stopping; ${story.id} goes on at ${next}, with no stop recorded`);
-    throw new Halted();
+    throw new SlotEnd("halted");
   }
 
   /**

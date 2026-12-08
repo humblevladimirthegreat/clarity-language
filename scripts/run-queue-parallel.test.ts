@@ -772,4 +772,33 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.some((l) => /each is in the cloud or waits on one/.test(l)), w.lines.join("\n"));
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
+
+  it("counts a story held at todo off its slot and a stopped one --resume carries as under way, as the launch does", () => {
+    // `alpha` stopped at todo, `beta` beside it in its epic; `gamma` held at todo for `x`, `delta` beside it in its epic.
+    const w = world(["alpha", "gamma"], { settings: { parallel: 3 } });
+    writeStory(w.root, storyOf("x", { epic: null, priority: 3, status: "running" }));
+    writeStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
+    writeStory(w.root, storyOf("delta", { epic: "gamma-epic.md", priority: 2 }));
+    writeStoryState(w.root, "alpha", { stop: { reason: "window", at: "2026-12-05T00:00:00.000Z" } });
+    writeStoryState(w.root, "gamma", { held: { by: "x", paths: ["src/a.ts"], why: "footprint", at: "2026-12-07T00:00:00.000Z" } });
+    const q = new QueueRun(w.deps, { resume: true });
+    const taken: string[] = [];
+    // Each story picked takes a slot that never ends, as `fill` would start it.
+    for (let s = q.pick(loadBacklog(w.root)); s && taken.length < 5; s = q.pick(loadBacklog(w.root))) {
+      taken.push(s.id);
+      q.busy.push({ story: s, seq: taken.length, done: new Promise(() => {}) });
+    }
+    assert.deepEqual(taken.sort(), ["alpha", "x"], w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => /delta +blocked same epic as gamma/.test(l)), w.lines.join("\n"));
+  });
+
+  it("ends a story's commit with git's message when ls-files fails, never reading the error as paths", async () => {
+    const w = world(["alpha"]);
+    const git = w.deps.git;
+    const deps = { ...w.deps, git: (cwd: string, ...args: string[]) => (args[0] === "ls-files" ? { ok: false, out: "fatal: index file corrupt\n", reason: "other" as const } : git(cwd, ...args)) };
+    const q = new QueueRun(deps, { resume: false });
+    // The story has no state file yet, so its commit asks git whether that path is tracked.
+    await assert.rejects(q.commitStory(storyRun(w.root, w.story("alpha")), "planned"), /alpha commit "planned": git ls-files in the main checkout failed: fatal: index file corrupt/);
+  });
 });
