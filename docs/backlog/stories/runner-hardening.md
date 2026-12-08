@@ -117,6 +117,21 @@ Fix: write `seen.stop` only when it counts. Give the UI and `cloudLines` one sha
 
 **P. Check whether `cloud-launch-hold` covered this.** The launch's slot check (`run-story-launch.ts` 76-82) misses stories the runner counts as under way: a held story that waits off its slot, and a stopped story that `--resume` will carry. `cloud-launch-hold`, point 4, widens the launch's count. Once it has landed, check both cases with a test, and close any gap by building "under way" in one shared function that `pick`, the launch and `next --slots` all use.
 
+**Q. A finished epic is never deleted.** An epic counts as landed only once its file is gone (`landed`, `scripts/lib/backlog.ts` 352-355, as of commit `16c7ce524`), but nothing in code deletes it. The one rule is a sentence in [conducting.md § consolidate](../../meta/procedures/conducting.md#consolidate): the last phase's conductor deletes the epic "when nothing of the epic is left unplanned". A queue conductor sees only its own story and cannot judge that, and nothing checks that it happened. Evidence, 2026-12-07:
+
+- `ending-grades.md`: its only story, `ending-grades-principle`, merged in `6979836b3`. The final consolidate commit `b8394a4ef` added *landed* to the Status line and deleted the plan, but not the epic. Seven epics name it on **Depends on:**, so `simplify-joins-one-join` stayed blocked with `epic depends on ending-grades.md (not landed)` until the file was deleted by hand in `4a0fc95bf`.
+- `ageben-spec.md` (last story merged `51bf8557a`), `after-the-tables.md` (`4573465fc`, all three parts landed on its Status line) and `runner-ui.md` (`ce9ee92ee`): the same, deleted by hand in `16c7ce524`.
+- Refinement did not catch any of them. Its *ready epics with no story* (`scripts/lib/backlog-refine.ts` 216) counts a done story as a story, so an epic whose stories are all done falls through every section.
+- `shared-interpretation.md`, `mind-map-view.md` and `bounded-evaluator.md` also have only done stories, and their Status lines hold *Decided by agent* entries, which rightly keep them. But nothing lists them for the user's review, so they wait unseen.
+
+Fix, in three places:
+
+- `finishedEpic(backlog, epic, doneNow?)` in `backlog.ts`: null while a story naming the epic is not done (apart from `doneNow`), while it has no story, while it is not in `ready/`, and for a standing epic; `review` when its **Status:** line holds *Decided by agent* entries; `delete` otherwise.
+- In `merge` (`scripts/lib/run-queue-phases.ts` 314-316), beside `closeOpportunity`, a `closeEpic` deletes the epic's file on `delete` and passes its path to `setStatus(done)`, so the deletion rides the done commit (`commitStory` already stages a tracked path that is gone). On `review`, it logs one line and deletes nothing.
+- `backlog refine` gains a section, *finished epics*, listing each epic `finishedEpic` does not answer null for, with `delete` or `review`, so an epic finished outside the runner, or one kept for review, shows up at the next refinement.
+
+Tests: in `scripts/lib/run-queue-merge.test.ts`, the last story's merge deletes its epic in the done commit, an epic with another open story or with *Decided by agent* entries stays, and a standing epic stays. In `scripts/lib/backlog-refine.test.ts`, the new section lists both verdicts.
+
 **Out of scope, recorded only.** Two problems are left alone:
 
 - `alive()` (`scripts/lib/runner-lock.ts` 45) can read a reused pid as alive.
@@ -184,18 +199,20 @@ Each file gets a zod schema in the module that owns the file. The exported type 
 
 ## Docs
 
-- [queues.md](../../meta/procedures/queues.md): the merge resumes from its recorded step; the landing's lock and its resumable steps; the launch refuses an uncommitted story; the watcher's first-push deadline; the UI's settings write only the field that changed.
+- [queues.md](../../meta/procedures/queues.md): the merge resumes from its recorded step; the landing's lock and its resumable steps; the launch refuses an uncommitted story; the watcher's first-push deadline; the UI's settings write only the field that changed; the done commit deletes a finished epic (Q).
+- [backlog.md](../../meta/procedures/backlog.md): a section *Finished epics* stating `finishedEpic`'s rule, and the *finished epics* line in [refinement](../../meta/procedures/backlog.md#refinement).
+- [conducting.md § consolidate](../../meta/procedures/conducting.md#consolidate): in a queue run the runner deletes the finished epic, not the conductor; the sentence points to *Finished epics*.
 - [code-layout.md](../../meta/code-layout.md), or wherever the build's lints are listed: `lint:unused-results` and the deliberate-discard form.
 
 ## Definition of Done
 
-- A test per bug A to O (and P if a gap is left) fails before its fix and passes after.
+- A test per bug A to O and Q (and P if a gap is left) fails before its fix and passes after.
 - `npm run typecheck` passes with the unions and brands in place. Every JSON file the runner reads goes through its zod schema, and no `as` cast remains on a parsed JSON file in the runner's files.
 - `npm run lint:unused-results` passes and runs in the build. A planted discarded `deps.git("commit", ...)` makes it fail (shown in a probe, not committed).
 - `npm test` passes, including a parse of every tracked state file with its story file through the joined schema, and `backlogProblems` over them.
 - Nothing under `scripts/` assigns `spec.status`, `phase`, `held` or `stop` on a run in place; the run store is the only writer.
 - `npm run verify` passes.
 
-**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/lib/run-story-*.ts`, `scripts/run-story.ts`, `scripts/lib/runner-*.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/fold-run-state.ts` (to share `mergeJsonl`), `package.json` and `package-lock.json` (zod), a new `scripts/lint-unused-results.ts`, and their tests.
+**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/lib/run-story-*.ts`, `scripts/run-story.ts`, `scripts/lib/runner-*.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/lib/backlog-refine.ts`, `scripts/fold-run-state.ts` (to share `mergeJsonl`), `package.json` and `package-lock.json` (zod), a new `scripts/lint-unused-results.ts`, and their tests.
 
 **Open decisions:** none.
