@@ -7,7 +7,7 @@
     "cloud-launch-hold"
   ],
   "related": [],
-  "size": 6,
+  "size": 7,
   "defer_until": null,
   "reload": true
 }
@@ -130,7 +130,7 @@ These are what keep the classes above from coming back. Each item replaces a pat
 
 - **User decision (2026-12-07):** the JSON files are validated with zod, added as a dependency (the current major). Each file gets one schema, and its TypeScript type comes from the schema with `z.infer`, so the type and the check cannot drift apart.
 - No type-aware ESLint for `scripts/`. The `assertNever` switches and the lint in item 1 cover what it would add.
-- The story's lifecycle invariants (item 3) are checked by a function, not modelled as a separate type per status. A full type per status would change the state file's format for little gain over a check run at every save.
+- **User decision (2026-12-07):** the story's lifecycle (item 3) is modelled as a type per status, derived from one zod schema, and not as a check function run at save. A type makes whoever writes a new step decide every status it can meet, when the code is compiled. A check only reports a bad state after the code made it, on a path a test or a live run reached. Most of the past month's runner bugs were combinations nobody had decided. Runtime checks stay only for rules a type cannot state.
 
 **1. Results that must be checked.**
 
@@ -150,15 +150,22 @@ These are what keep the classes above from coming back. Each item replaces a pat
 - The six control-flow errors (`Stop`, `Parked`, `Reload`, `NoPlansLeft`, `Halted`, `Held`) become one `SlotEnd` error carrying `kind`. `run()` and `singleExit()` switch on it.
 - Every switch over these ends in an `assertNever`, added once to a shared lib, so a new kind fails `tsc`.
 
-**3. One place for the story's lifecycle.**
+**3. The story's lifecycle as types.**
 
-- Add `stateProblems(status, state): string[]` to `scripts/lib/run-queue-state.ts`. It checks the invariants, among them:
-  - `running` and `planned` have `phase` and `phases`;
-  - `merging` has no drift hold;
-  - `held.by` is never the story itself;
-  - `stop` and `held` together only as a stop recorded while held.
-- `QueueRun.save` runs it and throws on a problem. `npm test` runs it over every tracked state file.
-- The merge's sub-step (B) and the landing's step (I) are recorded fields that resumption reads, not inferred from git.
+- **One joined value, one schema.** A story's status lives in its story file and the rest of its run in `<id>.state.json`. The in-memory run joins the two: `StoryRun = { id; spec: Omit<Story, "status">; life: Life }`. `Life` comes from a zod `z.discriminatedUnion("status", …)` in `scripts/lib/run-queue-state.ts`, and its type is `z.infer` of that schema. One loader reads both files and parses them together. `save` splits the value and writes each part to its own file. The status stays in the story file, so the files keep their present format. Every tracked state file, done ones included, must still parse; widen the `done` variant rather than rewriting history.
+- **A variant per status, each with its own fields.** Among them:
+  - `todo` has no phase;
+  - `planned` and `running` require `phases` and `phase`, and `running` also has `rest` and `finished`;
+  - `merging` has the merge's sub-step (B) and a `held` whose `why` is only `"footprint" | "overlaps"`, so a drift hold on a `merging` story fails `tsc`;
+  - `done` holds the history refinement reads.
+
+  `stop`, `held`, `spent`, `sessions` and `takenUp` sit in the variants where they may occur, not on all of them by default. Decide per field when the schema is written, and record anything surprising in the plan's Status line.
+- **Rules a type cannot state.** Single-story rules go in the schema's `superRefine`, so they run at every parse and every save: `held.by` is never the story itself; a `stop` and a `held` occur together only as a stop recorded while held. Cross-story rules stay as runtime checks in one function, `backlogProblems(runs)`: no loop of holds (today's `holdLoop`), and `takenUp` unique among the open stories. The run store (below) runs it after each update, and `npm test` runs it over the tracked state files.
+- **Changes are functions that return the next state.** Each step that changes the state is a function from one variant to the next, such as `toPlanned(todo, plan): Planned`, `toRunning(planned): Running`, `toMerging(running): Merging` and `holdFor(run, by, paths, why)`. Each takes only the variants it is defined on, so a caller must narrow first. No code assigns `story.spec.status`, `story.phase` or `story.held` in place any more.
+- **A run store in place of shared objects.** Today a slot holds a `StoryRun` object, the drift check edits another slot's object, and `pick` and `underWay` build fresh copies from disk beside it, so two copies of one story can drift apart. Replace this with one store on `QueueRun`: `get(id)`, and `update(id, (run) => next)`, which parses the new value with the schema, saves it and runs `backlogProblems`. It is the only writer of story and state files in the runner. Slots and every other step hold the id and read the current run from the store.
+- **Exhaustive switches.** `advance`, `pick`'s carry rule, `waitingStories`, `phasesDone` and the status views switch on `life.status` with `assertNever`, so a new status fails `tsc` everywhere it is not handled.
+- **The landing's step (I)** is a field of the cloud record, from the cloud record's schema (item 5), and resumption reads it rather than inferring it from git, as the merge reads its sub-step.
+- **Tests move with it.** The fake world (`scripts/lib/run-queue-world.ts`) builds runs through the schema and the store. A test that wrote a state no variant allows is rewritten to a real one, or kept to show the parse refusing it.
 
 **4. Checkouts and modes.**
 
@@ -185,7 +192,8 @@ Each file gets a zod schema in the module that owns the file. The exported type 
 - A test per bug A to O (and P if a gap is left) fails before its fix and passes after.
 - `npm run typecheck` passes with the unions and brands in place. Every JSON file the runner reads goes through its zod schema, and no `as` cast remains on a parsed JSON file in the runner's files.
 - `npm run lint:unused-results` passes and runs in the build. A planted discarded `deps.git("commit", ...)` makes it fail (shown in a probe, not committed).
-- `npm test` passes, including `stateProblems` over the tracked state files.
+- `npm test` passes, including a parse of every tracked state file with its story file through the joined schema, and `backlogProblems` over them.
+- Nothing under `scripts/` assigns `spec.status`, `phase`, `held` or `stop` on a run in place; the run store is the only writer.
 - `npm run verify` passes.
 
 **Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/lib/run-story-*.ts`, `scripts/run-story.ts`, `scripts/lib/runner-*.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/fold-run-state.ts` (to share `mergeJsonl`), `package.json` and `package-lock.json` (zod), a new `scripts/lint-unused-results.ts`, and their tests.
