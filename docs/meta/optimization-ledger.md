@@ -55,6 +55,15 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-07, 85.7 critical-path minutes
 - **Status:** done
 
+### unit-engine-diff-queue
+
+- **Cause:** in a phase whose engine units change no behavior, each unit runs `engine-diff -- --diff` in its worktree, and each run takes the parent checkout's heavy lock exclusive, so the five diffs (66 to 78 s each) ran in series and the units' scoped verifies waited behind them; the conductor's diff after the merge covers every unit's change (medium confidence: a difference found after the merge costs up to five more runs to attribute)
+- **Estimate:** 5.1 critical-path minutes per run, 1 retro, 5.1 critical-path minutes in total
+- **Fix size:** small, the digest rule in `docs/meta/procedures/planning.md` and `.claude/agents/planner.md`; it drops a per-unit check, so it is for the user
+- **Source:** `tips-from_exact-optional-property-types.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
