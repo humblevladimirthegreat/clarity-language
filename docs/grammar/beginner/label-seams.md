@@ -240,7 +240,7 @@ A role word takes no `th` seam after its stem: its reach is written once, at the
 **Compare with:** the `th` seam labels the word itself (the act on a verb, the quality on an adjective, the manner on an adverb, the noun's label on a noun), and the verb keeps the rest of its clause: `zazozon venumuthul balazun.` is *Azozon said something untrue to Alazun, this once*. A role compound names the person by their part: `zazozon gwozenumul.` is *Azozon is someone who misstates*.
 
 ### Stacked reach {#reach-stacks}
-<!-- Agent summary: two reach vowels in a pair, the same pairs joins and extra-noun hooks use; each pair has its own meaning, never first vowel's meaning + second's. `u` pairs read like a join's *everything but* (`u` = every scene, second vowel = the one set aside): `thua` a type except this episode; `thue` a type except this pair (party on `bl-`, as with `the`); `thuo` as themselves, not in the role (off duty; never refusing the role or *fake teacher*; to deny the label put `gul` after it). The other pairs read like the extra-noun hooks: `thae` (`ae` over) the situation, not the person (a `bl-` word = the situation the label belongs to, no cause claimed; none → the scene at hand); `thao` (`ao` using) using the role for a purpose; `thoe` (`oe` toward) becoming. On a role compound the same pairs go after `w` (`gwoezeduyol` = is becoming a teacher). -->
+<!-- Agent summary: two reach vowels in a pair, the same pairs joins and extra-noun hooks use; stack rule: a pair with `u` first inverts the other vowel; any other pair combines its two as the same pair does on extra-noun hooks, not as one reach followed by another. `u` pairs read like a join's *everything but* (`u` = every scene, second vowel = the one set aside): `thua` a type except this episode; `thue` a type except this pair (party on `bl-`, as with `the`); `thuo` as themselves, not in the role (off duty; never refusing the role or *fake teacher*; to deny the label put `gul` after it). The other pairs read like the extra-noun hooks: `thae` (`ae` over) the situation, not the person (a `bl-` word = the situation the label belongs to, no cause claimed; none → the scene at hand); `thao` (`ao` using) using the role for a purpose; `thoe` (`oe` toward) becoming. On a role compound the same pairs go after `w` (`gwoezeduyol` = is becoming a teacher). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 12 (src/grammar/predication/reach.ts)
 form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -285,7 +285,7 @@ row role.scope.uo | word | allowed
   accept: zazozon gwuozeduyol.
 -->
 
-The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. Each pair has its own meaning: don't read it as the first vowel's meaning followed by the second's.
+The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. A pair with `u` first inverts the other vowel, as a join's *everything but* does; any other pair combines its two the way the same pair does on [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m) (`ae` *on* / *over*, `ao` *using*, `oe` *toward*), not as one reach followed by another.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
