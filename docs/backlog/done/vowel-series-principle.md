@@ -1,6 +1,6 @@
 ---
 {
-  "status": "merging",
+  "status": "done",
   "epic": "vowel-series.md",
   "priority": 1,
   "after": [],
