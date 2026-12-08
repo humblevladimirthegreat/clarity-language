@@ -16,6 +16,7 @@
   "finished": [
     "1"
   ],
+  "merge": "rebased",
   "spent": [
     {
       "step": "planning",
@@ -32,11 +33,32 @@
       "points": 0,
       "usd": 3.17,
       "model": "opus"
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "usd": 0.37,
+      "exit": 0
+    },
+    {
+      "step": "optimize",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "usd": 0
     }
   ],
   "sessions": [
     "a0bc9785-de4a-4d96-8771-9cc3badfbd30",
     "ce7d3f60-d654-47e0-ae26-94e70c77e738"
   ],
+  "stop": {
+    "reason": "git merge --no-ff run/backlog-brief-rules refused: error: Your local changes to the following files would be overwritten by merge:\n\tdocs/backlog/epics/ready/optimization.md\nPlease commit your changes or stash them before you merge.\nAborting\nMerge with strategy ort failed.",
+    "at": "2026-12-08T19:48:28.132Z"
+  },
+  "stops": 1,
   "takenUp": "2026-12-08T19:33:51.659Z"
 }
