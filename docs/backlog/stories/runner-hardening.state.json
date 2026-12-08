@@ -1,22 +1,26 @@
 {
   "takenUp": "2026-12-08T01:55:47.885Z",
   "sessions": [
-    "9c67c5d1-0a09-4c3a-8e71-a21e8952ebf4"
+    "9c67c5d1-0a09-4c3a-8e71-a21e8952ebf4",
+    "bbbbe2a1-dce4-47bf-8bff-a43c9d558ce4"
   ],
   "spent": [
     {
       "step": "planning",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "trim",
+      "points": 1,
+      "shared": true
     }
   ],
   "phases": [
     "P1",
-    "P2",
-    "P3",
-    "P4",
-    "P5"
+    "P2"
   ],
   "phase": "P1",
-  "rest": false
+  "rest": false,
+  "trimmed": true
 }
