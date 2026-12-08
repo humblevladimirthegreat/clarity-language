@@ -143,7 +143,7 @@ import { refillStory } from "./lib/run-queue-standing.ts";
 import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, type EndStep } from "./lib/runner-lock.ts";
+import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, type EndStep } from "./lib/runner-lock.ts";
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { machineLoadLog, startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
@@ -257,11 +257,15 @@ export const PUSH_PAUSE_MS = 5000;
 /** The most runner log lines a cloud run keeps in its story's state file (`cloudLog`). */
 export const CLOUD_LOG_LINES = 200;
 
-/** The `next --explain` lines of each item `next` passed over, with each story's blocks; none when it passed none. */
-function passedOverLines(result: NextResult): string[] {
-  if (!result.passedOver.length) return [];
+/** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
+function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): string[] {
+  const passedOver = result.passedOver.flatMap((i) => {
+    const stories = i.stories.filter((s) => !inSlot.has(s.id));
+    return stories.length || !i.stories.length ? [{ ...i, stories }] : [];
+  });
+  if (!passedOver.length) return [];
   // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
-  return explainNext({ story: null, refill: null, item: null, passedOver: result.passedOver, noPriority: [] }).split("\n").slice(0, -1);
+  return explainNext({ story: null, refill: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
 }
 
 /**
@@ -883,7 +887,7 @@ export class QueueRun {
     if (back) return back.id;
     const result = next(backlog, { exclude: held, refill: busy.length || waiting.size ? "a story is under way" : null });
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
-    if (result.story || result.refill || busy.length) for (const line of passedOverLines(result)) this.deps.log(`run-queue: ${line}`);
+    if (result.story || result.refill || busy.length) for (const line of passedOverLines(result, inSlot)) this.deps.log(`run-queue: ${line}`);
     // A refill's story is written when it starts (`planRefill`), so a run that ends before it leaves nothing behind.
     if (result.refill) {
       const refill = refillStory(result.refill);
@@ -914,7 +918,7 @@ export class QueueRun {
     const cwd = this.deps.worktree(id);
     const parked = phaseOf(this.get(id).life);
     // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
-    if (this.mode.rebasesOnResume) await rebaseOntoMain(this, id, cwd, `rebase before phase ${parked}, the user's decisions`);
+    if (this.mode.rebasesOnResume) await rebaseOntoMain(this, id, cwd, `rebase before phase ${parked}, the user's decisions`, { parked: true });
     this.spend(id);
     const text = planText(cwd, id);
     const fresh = text === null ? null : await skipGonePhase(this, id, planPhases(text));
@@ -1318,8 +1322,6 @@ export class QueueRun {
 
 // ── Command line ──
 
-/** Set in the runner child's environment, so it runs the loop instead of starting another child. */
-const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
 /** The run's default ceiling, fixed by the launcher from its reading at launch, so every child, reloaded or not, keeps it. */
 const QUEUE_DEFAULT_CEILING_ENV = "RUN_QUEUE_DEFAULT_CEILING";
 

@@ -11,9 +11,9 @@ import { world, type World } from "./run-queue-world.ts";
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
   /**
    * A world whose story alpha is at `finishing`, its worktree made; `git` answers a git call first, and `merger` is the
-   * run-merger's result file. `rebase` rebases as the merge does.
+   * run-merger's result file. `rebase` rebases as the merge does, passing its options on.
    */
-  function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; rebase: () => Promise<string[]> } {
+  function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; tr: QueueRun; rebase: (opts?: { parked?: boolean }) => Promise<string[]> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
@@ -25,7 +25,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
       return launch.role === "run-merger" ? { ...run, result: merger } : run;
     };
     const tr = new QueueRun(w.deps, { resume: false });
-    return { w, wt, rebase: () => rebaseOntoMain(tr, "alpha", wt, "rebase") };
+    return { w, wt, tr, rebase: (opts) => rebaseOntoMain(tr, "alpha", wt, "rebase", opts) };
   }
 
   const mergers = (w: World) => w.agents.filter((a) => a.role === "run-merger").length;
@@ -91,6 +91,18 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
     });
     const file = resultPath(wt, { id: "alpha", role: "run-merger" });
     await assert.rejects(rebase(), (e: Error) => e.message.includes(file) && /outcome/.test(e.message) && /note/.test(e.message));
+  });
+  it("passes `parked` on to the stop, so a resume's rebase keeps the park", async () => {
+    const { tr, rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null));
+    const parks: boolean[] = [];
+    const stop = tr.stop.bind(tr);
+    tr.stop = (id, reason, parked = false) => {
+      parks.push(parked);
+      return stop(id, reason, parked);
+    };
+    await assert.rejects(rebase({ parked: true }));
+    await assert.rejects(rebase());
+    assert.deepEqual(parks, [true, false]);
   });
 });
 

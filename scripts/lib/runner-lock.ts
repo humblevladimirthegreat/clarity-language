@@ -50,6 +50,11 @@ export function lockPath(root = REPO_ROOT): string {
 
 /** Set in the environment of a child a reload started: the lock is its launcher's, and the settings file's stop stands. */
 export const QUEUE_RELOAD_ENV = "RUN_QUEUE_RELOADED";
+/**
+ * Set in the runner child's environment, so it runs the loop instead of starting another child; a launch from the UI
+ * is a fresh launcher, so it is not passed on (runner-launch.ts).
+ */
+export const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
 
 /** The runner's log, which a run's output goes to: tmp/logs/queue/runner.log. */
 export function runnerLogPath(root = REPO_ROOT): string {

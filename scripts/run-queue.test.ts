@@ -750,6 +750,44 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("a parked story whose --resume rebase stops stays parked, and the next --resume rebases, notes and reruns the phase with --rest", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
+    w.afterPhase = (count) => {
+      if (count === 1) w.reportBody = "";
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    const story = readStory(w.root, "alpha");
+    writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    const wt = w.deps.worktree("alpha");
+    let refuse = true;
+    const inRun: string[] = [];
+    w.gitHook = (cwd, args) => {
+      if (cwd !== wt) return null;
+      if (args.join(" ") === "rebase main" && refuse) return { ok: false, out: "cannot rebase: You have unstaged changes.", reason: "other" };
+      inRun.push(args.join(" "));
+      return null;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    const stopped = w.story("alpha");
+    assert.equal(stopped.stop!.parked, true, "the refused rebase keeps the park");
+    assert.match(stopped.stop!.reason, /^git rebase main failed \(other\)/);
+    assert.deepEqual(w.phases, ["alpha:P1"]);
+    refuse = false;
+    const start = w.phases.length;
+    w.afterPhase = (count) => {
+      if (count === start + 1) inRun.push("phase");
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
+    const rebase = inRun.indexOf("rebase main");
+    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
+    assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
+    assert.equal(w.story("alpha").status, "done");
+  });
+
   it("never runs a finished phase again, when consolidation folds it into a Done bullet", async () => {
     const w = world(["alpha"], { planPhases: 3 });
     w.usage = [10];

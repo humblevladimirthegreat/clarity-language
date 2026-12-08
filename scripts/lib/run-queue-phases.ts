@@ -553,19 +553,19 @@ function mainMoved(tr: QueueRun, id: string): boolean {
  * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
  * runner stops for the user. A clean rebase or the merger's then brings the worktree's node_modules in step with its
  * lockfile (`syncWorktree`), before any verify. Returns the paths main changed since the branch's old base. The caller
- * ends the step.
+ * ends the step. With `parked`, each stop here parks the story instead (a resume's rebase keeps the park).
  */
-export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: string): Promise<string[]> {
+export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: string, { parked = false }: { parked?: boolean } = {}): Promise<string[]> {
   const branch = `run/${id}`;
   tr.deps.log(`run-queue: ${id} rebasing ${branch} onto main (${step})`);
   tr.begin(id, cwd, step);
   const base = tr.deps.git(cwd, "merge-base", "main", "HEAD");
-  if (!base.ok) return tr.stop(id, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`);
+  if (!base.ok) return tr.stop(id, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`, parked);
   let changed: string[];
   try {
     changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.gitRaw);
   } catch (e) {
-    return tr.stop(id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`);
+    return tr.stop(id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`, parked);
   }
   const rebase = tr.deps.git(cwd, "rebase", "main");
   if (rebase.ok) {
@@ -574,17 +574,17 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   }
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
-  if (rebase.reason !== "conflict") return tr.stop(id, `git rebase main failed (${rebase.reason}): ${rebase.out}`);
+  if (rebase.reason !== "conflict") return tr.stop(id, `git rebase main failed (${rebase.reason}): ${rebase.out}`, parked);
   tr.deps.log(`run-queue: ${id} rebase conflicted; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
   const s = tr.settings;
   const run = await tr.deps.agent({ role: "run-merger", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(id, cwd, result) });
   queueRunSession(tr, id, run.session);
-  if (run.result === null) return tr.stop(id, `the rebase onto main needs the user: see ${run.log}`);
+  if (run.result === null) return tr.stop(id, `the rebase onto main needs the user: see ${run.log}`, parked);
   const parsed = mergerResultSchema.safeParse(run.result);
-  if (!parsed.success) return tr.stop(id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`);
+  if (!parsed.success) return tr.stop(id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`, parked);
   const merged: MergerResult = parsed.data;
-  if (merged.outcome !== "rebased") await tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`);
+  if (merged.outcome !== "rebased") await tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`, parked);
   await syncWorktree(tr, id, cwd);
   return changed;
 }

@@ -8,10 +8,7 @@ import { loadBacklog, readStoryState } from "./backlog.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
-import { launchRefusal, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
-
-/** Set in the environment of the runner's child; a launch from the UI is a fresh launcher, so it is not passed on. */
-const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
+import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 
 /** Whether an open story (status not `done`) has a stop on record, which `--resume` clears. */
 function hasStoppedStory(root: string): boolean {
