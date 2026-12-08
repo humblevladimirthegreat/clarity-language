@@ -12,7 +12,7 @@ Sections named by data:
 - #exponents: 2 construction homes, 4 grammar row cites (src/grammar/)
 - #bare-oom: 1 construction home, 4 grammar row cites (src/grammar/)
 - #exponent-the-conversation-sets: 3 grammar row cites (src/grammar/)
-- #group-separator: 1 rejection, 3 grammar row cites (src/grammar/)
+- #group-separator: 1 rejection, 2 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->
