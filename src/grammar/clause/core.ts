@@ -303,6 +303,7 @@ export const grammar = {
       { anchor: "clause.md#stance-th", quote: "A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined.", why: "*only* is part of the content (imagined); the sentence says what a stance word means, no form is ruled out" },
       { anchor: "clause.md#stance-th", quote: "With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.", why: "the meaning of a plain claim (solver row 1), not a parse rule" },
       { anchor: "clause.md#which-covers-which", quote: "A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*.", why: "*always* is a word the sentence names, not an absolute" },
+      { anchor: "clause.md#which-covers-which", quote: "- **none**: takes no part in the order, as an ordinary adverb, a name, or an operand word such as `welazem`.", why: "defines the Order trait's *none* value (a glossary line); it restates the adverb and name sentences above and rules out no form" },
     ],
     pending: [
       { anchor: "clause.md#which-covers-which", quote: "A name doesn't bring anyone new in, so it takes no part: `zazozon thevemem vowurol.` and `thevemem zazozon vowurol.` say the same.", why: "the stance and name pair rows (R4 of grammar-tables-clause) are written in parallel; this file cannot rely on them" },

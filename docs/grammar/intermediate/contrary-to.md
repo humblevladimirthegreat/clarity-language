@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 1 canonical choice, 18 grammar row cites (src/grammar/)
+- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 1 canonical choice, 20 grammar row cites (src/grammar/)
 - #contrary-to-say: 5 grammar row cites (src/grammar/)
 - #channel-zone: 2 grammar row cites (src/grammar/)
 - #contrary-to-holder: 1 construction home, 1 canonical choice, 5 grammar row cites (src/grammar/)
@@ -17,7 +17,7 @@ Inbound links: npm run page-refs -- contrary-to.md
 English *contrary to the plan*, *against the rules*, and *contrary to what I was told* each name what an event goes against. Ageben puts the hook `uom` right before the word that says it: a plan, a say word, or a channel. A holder word after `uom` makes that plan or view someone else's.
 
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
-<!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → that word says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance anywhere else still applies to the claim: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom berulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
+<!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → `uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance or plan anywhere else in the clause is a frame of its own, still on the claim, and takes no order against the `uom` pair: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom berulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/residue/contrary.ts)
 family contrary | seat body | order text | forms hookJob:zone/clause
@@ -30,7 +30,7 @@ row sentence.hookUnit.zone | placement | allowed
   reads: frame:contrary | family contrary | reach clause | key hookJob:zone
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
-  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
+  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
   accept: zazozon vowurol uom thagom.
   reject: zazozon vowurol uom thomam. (zoneKind)
 pair contrary over force: no solver row
@@ -42,7 +42,7 @@ pair contrary over mirative: no solver row
 pair attitude over sake: no solver row
 -->
 
-English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. That word then says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the side the event goes against, which the stance word names)
+English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. `uom` and that word are one unit, about just that word: it says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the side the event goes against, which the stance word names)
 
 Watch what the plan word is about in these two sentences. Without `uom`, it's your stance on the claim:
 
@@ -80,7 +80,7 @@ In a question, `uom` and its stance stay yours and outside what is asked, as a [
 >
 > "Is Azozon walking, against my plan?"
 
-Only the stance right after `uom` is what the event goes against. A stance anywhere else in the clause still applies to the claim, as `thomam` does here:
+Only the stance right after `uom` is what the event goes against. A stance anywhere else in the clause, MAY or a plan alike, is a frame of its own and still applies to the claim, so it and the `uom` pair take no order against each other, as with `thomam` here:
 
 > `zazozon vowurol uom thagom thomam.`
 >

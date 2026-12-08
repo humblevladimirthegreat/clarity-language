@@ -18,7 +18,6 @@ export const MAY_BEFORE = "already-still-yet.md#stage-of-change";
 /** The holder covers its clause and any dependent sentence inside it. */
 export const HOLDER = "holder.md#what-the-holder-covers";
 const ACT_EDGE = "speech-moves.md#speech-act-statement-question-command";
-const CONTRARY = "contrary-to.md#contrary-to-stance";
 
 type When = Partial<Record<FrameFamily, FrameMember[]>>;
 
@@ -91,6 +90,11 @@ export type FamilyProfile = {
    * holder's, and the seam word stays yours (holder.md#what-the-holder-covers).
    */
   seamHost?: true;
+  /**
+   * The families whose word, right after this family's own word, is its operand (`uom` and the stance after it): the two
+   * words are one frame about just that word, so a frame of those families elsewhere in the clause commutes with it.
+   */
+  operand?: { families: FrameFamily[]; anchor: string };
   text?: TextAnchor[];
   members?: MemberProfile[];
   /** Two frames of the family have a row of their own. */
@@ -142,30 +146,6 @@ export const EXCEPTIONS: readonly PairException[] = [
     kind: "rule",
     cases: [over("occasion", "usually-vs-must.md#how-things-work")],
     reason: "the hinge holds for each occasion, wherever it sits",
-  },
-  {
-    id: "contrary-stance",
-    pair: ["stance", "contrary"],
-    kind: "commutes",
-    cases: [commutes(CONTRARY)],
-    reason: "only the word after `uom` is what the event goes against; a stance anywhere else still applies to the claim",
-  },
-  {
-    id: "contrary-intention",
-    pair: ["intention", "contrary"],
-    kind: "commutes",
-    cases: [commutes(CONTRARY)],
-    reason: "as with a stance: only the word after `uom` is what the event goes against",
-  },
-  {
-    id: "stacked-acts",
-    pair: ["force", "force"],
-    kind: "rule",
-    cases: [
-      { ...commutes("more-turn-words.md#doubled-act"), when: { force: ["repeat"] } },
-      { order: "textOrder", anchors: ["more-turn-words.md#stacked-acts"] },
-    ],
-    reason: "two act words are both on the edge: a doubled one commutes, else the first is the act and covers the second, as the act pages state it",
   },
 ];
 
@@ -251,11 +231,23 @@ function seamCases(a: FamilyProfile, b: FamilyProfile): PairCase[] {
   return cases;
 }
 
-/** The rule order: call, edge, both escape each other, escape, covers, seam word, member case, text. Exceptions come first. */
+/**
+ * The rule order: operand, call, edge, both escape each other, escape, covers, seam word, member case, text. Exceptions
+ * come first.
+ */
 function derive(a: FamilyProfile, b: FamilyProfile): Derived {
   const pair: [FrameFamily, FrameFamily] = [a.family, b.family];
   const exception = EXCEPTIONS.find((e) => (e.pair[0] === a.family && e.pair[1] === b.family) || (e.pair[0] === b.family && e.pair[1] === a.family));
   if (exception) return { rule: `exception:${exception.id}`, row: { pair, kind: exception.kind, cases: exception.cases } };
+  // The word right after it is its operand, one frame with it: a frame of the operand's family elsewhere commutes.
+  for (const [x, y] of [
+    [a, b],
+    [b, a],
+  ] as const) {
+    if (x !== y && x.operand?.families.includes(y.family)) {
+      return { rule: `operand:${x.family}`, row: { pair, kind: "commutes", cases: [commutes(x.operand.anchor)] } };
+    }
+  }
   const commuting = [a, b].find((p) => p.order === "commutes");
   if (commuting) return { rule: commuting.family, row: { pair, kind: "commutes", cases: [commutes(commuting.orderAnchor ?? "")] } };
   for (const [x, y] of [
@@ -312,7 +304,7 @@ export function derivePairRows(): PairRow[] {
 }
 
 /**
- * The rule that decided a pair: `call`, `edge`, `escape:each-other`, `escape:force`, `escape:holder`, `seam:holder`,
+ * The rule that decided a pair: `operand:<family>` (the family whose operand the other's word is), `call`, `edge`, `escape:each-other`, `escape:force`, `escape:holder`, `seam:holder`,
  * `covers:holder`, `seam-word` (the seam word over a family the holder owns), `member:<id>` (a member case that matches
  * the two sides), `exception:<id>`, `text`, or `never` for a family that never pairs.
  */

@@ -25,7 +25,7 @@ describe("scope report", () => {
     const [r] = readingsOf(ORDER);
     assert.ok(r);
     assert.deepEqual(r.families, ["force", "force", "binder"]);
-    assert.ok(r.order.includes("force > force rule more-turn-words.md#stacked-acts"), r.order.join("; "));
+    assert.ok(r.order.includes("force > force rule clause.md#which-covers-which,more-turn-words.md#stacked-acts"), r.order.join("; "));
   });
 
   it("records a nested reading's kind and a link's target as a sentence offset", () => {

@@ -1731,7 +1731,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "0ec9dde60a04",
+    "hash": "626939c29235",
     "reads": []
   },
   "src/interpret/reply.test.ts": {
@@ -1743,7 +1743,7 @@
     "reads": []
   },
   "src/interpret/scope-report.test.ts": {
-    "hash": "4f24eaa13e71",
+    "hash": "44bec7607e05",
     "reads": []
   },
   "src/interpret/solve-browser.test.ts": {
@@ -2143,7 +2143,7 @@
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "955082c4d75d",
+    "hash": "2831e51ad79d",
     "reads": []
   },
   "src/parse/scope-rows.test.ts": {
@@ -2151,7 +2151,7 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "1ddd3bb3441a",
+    "hash": "1088ae47d306",
     "reads": []
   },
   "src/parse/sentence-parser.test.ts": {

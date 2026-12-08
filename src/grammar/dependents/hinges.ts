@@ -30,7 +30,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "dependents.md#hinges", quote: "Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**." },
-        { anchor: "dependents.md#hinges", quote: "Because the pair comes last, any other word about the whole claim comes before it." },
+        { anchor: "dependents.md#hinges", quote: "After `blarl` that sentence follows, so the pair counts as last, and any other word about the whole claim comes before it." },
       ],
       accept: [
         "zazozon vozuyel thahum blarl zalazun vowurol.",

@@ -250,7 +250,7 @@ export const grammar = {
       },
       reads: { class: "detail:adverb", classKey: "unit:h", classAnchor: "clause.md#adverbs-h" },
       status: "allowed",
-      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "The join works only on the stance words before it, so the claim itself still stands and only its grounds are denied or ranked." },
+      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "The join is about the run of stance words it attaches to and nothing more, so it takes no part in which word covers which in the clause." },
       accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thahum blerulal thohem blalazun thol.", "zazozon vowurol thahum blerulal thal."],
       reject: [],
       differ: [["zazozon vowurol thahum blerulal thul.", "zazozon vowurol vul thahum blerulal."]],
@@ -266,7 +266,7 @@ export const grammar = {
       // The realizer writes a stance list last in the body, its join right after its stance words (`slots.stanceList`, src/realize/claim.ts bodyPieces).
       prefer: { preferSlot: "stanceList" },
       status: "allowed",
-      cite: { anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join works only on the stance words right before it, with nothing between them and the join." },
+      cite: { anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." },
       accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thomam thul."],
       reject: [],
       differ: [
@@ -464,7 +464,7 @@ export const grammar = {
         },
       ],
       forms: [
-        { key: "joinSeries:u", reach: "list", anchor: "joins.md#negation-u", note: "List reach: a list join denies only its items, so it nests in its list term (rule 2) and does not pair. On `/v/` it denies the verb (`verb-and-stance-joins.md#vp-clause-forms`); on `/th/` the stance words right before it, so it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`, `verb-and-stance-joins.md#stance-join-reach`). A standalone `/th/` join (`thul`, `thum`, `thur`) has no stance words right before it and says how to take the whole claim, so it pairs (`verb-and-stance-joins.md#standalone-stance-joins`). A standalone `/th/` join of any other series (`thal`, `thol`, `thual`, `ther`, …) is a `stance` frame under `joinSeries:S:standalone` (`S` its series), whatever its row above says of the series; it leaves the claim untouched, so the program reads it as a standalone note, as it reads `thul`. Under a question a standalone `-r` join of any series (`yel thar …`, `yel thuar …`) is a fill-ask for the grounds (`questions.md#fill-ask`): a blank, with no frame, read as an adverb detail under its series' key before that series' row, since \"Every vowel takes `-r` there\" (`verb-and-stance-joins.md#standalone-stance-joins`). A `zul` fence with no items and a shared kind is `u:kind`. Two `u` lists in one clause: every pairing denied, `neg(T[a][b])` (D9)" },
+        { key: "joinSeries:u", reach: "list", anchor: "joins.md#negation-u", note: "List reach: a list join denies only its items, so it nests in its list term (rule 2) and does not pair. On `/v/` it denies the verb (`verb-and-stance-joins.md#vp-clause-forms`); on `/th/` the stance words right before it, its operand, so it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`, `verb-and-stance-joins.md#stance-join-reach`). A standalone `/th/` join (`thul`, `thum`, `thur`) has no stance words right before it and says how to take the whole claim, so it pairs (`verb-and-stance-joins.md#standalone-stance-joins`). A standalone `/th/` join of any other series (`thal`, `thol`, `thual`, `ther`, …) is a `stance` frame under `joinSeries:S:standalone` (`S` its series), whatever its row above says of the series; it leaves the claim untouched, so the program reads it as a standalone note, as it reads `thul`. Under a question a standalone `-r` join of any series (`yel thar …`, `yel thuar …`) is a fill-ask for the grounds (`questions.md#fill-ask`): a blank, with no frame, read as an adverb detail under its series' key before that series' row, since \"Every vowel takes `-r` there\" (`verb-and-stance-joins.md#standalone-stance-joins`). A `zul` fence with no items and a shared kind is `u:kind`. Two `u` lists in one clause: every pairing denied, `neg(T[a][b])` (D9)" },
         { key: "joinSeries:u:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins", inShortReply: "dropped" },
         { key: "joinSeries:ue", reach: "list", anchor: "rank-joins.md#invert-u-stacks", note: "List reach, as `u`; frame by default. Row 2 on each item; nothing for the outside item (D7). With no verb, a fragment" },
       ],

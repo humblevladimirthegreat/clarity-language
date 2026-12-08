@@ -1,6 +1,6 @@
 // The rows of contrary-to.md and mirative.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
 // The scope stage fills the `contrary` and `mirative` profiles and frame keys from these rows (scope-profiles.ts,
-// scope.ts), keeping the `contrary-stance` and `contrary-intention` exceptions by hand; the solver's pair guards read
+// scope.ts), its commute with a stance or intention elsewhere from the row's `operand`; the solver's pair guards read
 // this file (translate-pairs.ts), and its zone check stays code (translate.ts `zoneOk`).
 import type { GrammarFile } from "../types.js";
 
@@ -30,9 +30,13 @@ export const grammar = {
       prefer: { preferSlot: "zones", realize: "zoneGloss" },
       status: "allowed",
       cite: [
-        { anchor: "contrary-to.md#contrary-to-stance", quote: "That word then says what the event goes against, and it no longer applies to the claim." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "`uom` and that word are one unit, about just that word: it says what the event goes against, and it no longer applies to the claim." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The stance keeps its endings, so after `uom`, `thagor` is still a sketch of a plan, `thagom` an itinerary and `thagol` an atlas." },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "Only the stance right after `uom` is what the event goes against." },
+        {
+          anchor: "contrary-to.md#contrary-to-stance",
+          quote: "A stance anywhere else in the clause, MAY or a plan alike, is a frame of its own and still applies to the claim, so it and the `uom` pair take no order against each other",
+        },
         { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
         { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
         { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },
@@ -135,6 +139,15 @@ export const grammar = {
       seat: "body",
       order: "text",
       remark: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked" },
+      // `uom` and the stance or intention word right after it are one frame (the operand), so a stance or intention
+      // elsewhere in the clause is a frame of its own and commutes with it (scope-profiles.ts, rule `operand`).
+      operand: {
+        families: ["stance", "intention"],
+        cite: {
+          anchor: "contrary-to.md#contrary-to-stance",
+          quote: "A stance anywhere else in the clause, MAY or a plan alike, is a frame of its own and still applies to the claim, so it and the `uom` pair take no order against each other",
+        },
+      },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["ability", "phase", "residue", "occasion"] }],
       forms: [{ key: "hookJob:zone", reach: "clause", anchor: "contrary-to.md#contrary-to-stance", note: "`uom` + the stance it holds as the opposing zone; that stance is the frame's `content`, not a frame on the claim. A holder word there (`contrary-to.md#contrary-to-holder`) gives the holder frame with its `party`, and its host stance, with that stance's own gloss, in the holder's `inner`: no word-shape order is kept inside the zone, so the host nests (rule 2)" }],
       boundaryColumn: "outerFrames",
@@ -143,7 +156,7 @@ export const grammar = {
       inShortReply: "carried",
       // MAY elsewhere in the clause still applies to the claim: `holds(may(E))` beside `against(E, plan(..))` (`zoneOk`,
       // translate.ts, one of MAY, a hinge, a universal or a restrictor). The scope stage's commute with the whole `stance`
-      // family (`contrary-stance` in EXCEPTIONS, scope-profiles.ts) has no field: rs2.md, Fields.
+      // family is the row's `operand`.
       composesWith: ["stance.may"],
     },
     {
@@ -179,7 +192,7 @@ export const grammar = {
     },
     {
       // PLAN, WANT or DECISION elsewhere in a zone clause: `left noRow overlay:plan:th` (the intention slot fits alone,
-      // translate-holder.ts). The scope commute (`contrary-intention` in EXCEPTIONS) has no field: rs2.md, Fields.
+      // translate-holder.ts). The scope commute is the family row's `operand`.
       over: "contrary",
       under: "intention",
       rules: "noRow",

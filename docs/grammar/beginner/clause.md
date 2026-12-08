@@ -12,7 +12,7 @@ Sections named by data:
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 5 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 9 canonical choices, 6 grammar row cites (src/grammar/)
 - #stance-th: 7 canonical choices, 2 grammar row cites (src/grammar/)
-- #which-covers-which: 99 pair-table rules, 9 canonical choices, 14 grammar row cites (src/grammar/)
+- #which-covers-which: 100 pair-table rules, 9 canonical choices, 15 grammar row cites (src/grammar/)
 - #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 2 canonical choices, 16 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
@@ -295,7 +295,7 @@ With `/th/`, the doubt is yours, and it's about whether the dog walks at all. So
 `/th/` marks what is in a mind, and with nothing else marked, that mind is yours, at the moment you speak.
 
 ### Which word covers which {#which-covers-which}
-<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). -->
+<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). Then the seven traits, one line per value: Reach (word < operand, e.g. `welazem` on `gonumul` < span < clause, the stance word < onward, the first-mention noun < sentence < talk); Order (text, the rule above; covers, the whose-view word; free; none, adverbs, names, operand words); Layer (act, remark, ground, claim); Owner (speaker, view); Carry (thread, pointer, address; a goodbye ends all, a quote starts empty); Box (part, argument, speech); Doubling (nest, two stance words; free). Holders taught later are named in words. -->
 
 A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*. When one sentence has two such words, the earlier one **covers** the later one: it's about the later word and the claim together. So swapping the two changes what you say.
 
@@ -336,6 +336,56 @@ A few words keep a rule of their own, which their pages give:
 | A word that only gives your own feeling, your surprise, whose good the act serves, or the plan or expectation the event goes against | Stays yours, even in a question: the question asks only about the claim |
 | A word naming whose view the clause gives | Covers the whole clause, wherever it sits |
 | A join word (a word that closes a list, such as *and* or *not*) right after stance words | Works only on those stance words, so it covers nothing else |
+
+These rules come from seven traits a word can have: Reach, Order, Layer, Owner, Carry, Box and Doubling. Each trait has a few values, and each value gives one rule. Many values belong to words you'll meet later, and their pages name the value, so this list is where you look one up.
+
+Reach is what stretch of the talk a word is about. From smallest to largest:
+
+- **word**: the one word it's written on. A tone mark you'll meet later can sit on a single word, and for that word it applies instead of a mark for the whole sentence: the smaller reach is the one that applies to its word.
+- **operand**: the word or run it attaches to, not the claim. In `zodozel welazem gonumul vowurol.`, `welazem` is about `gonumul` alone.
+- **span**: what its brackets hold, and nothing outside them, as with a quote you'll meet later.
+- **clause**: the whole claim, as a stance word is.
+- **onward**: from its place up to the period, into later joined clauses too, until a newer word of the same kind ends it. A first-mention noun such as `zodozel` above has it, which is why it covers a stance word after it.
+- **sentence**: the whole sentence from its start, as the speech-act word is, and a word that calls someone by name.
+- **talk**: past the period, into later sentences, until a newer one of the same kind or a goodbye ends it, as with a topic you set or a word that points back to an earlier sentence.
+
+Order is what happens when two words both reach the clause:
+
+- **text**: the rule above, where the earlier covers the later.
+- **covers**: covers all it owns wherever it sits, as the whose-view word in the table does.
+- **free**: either order says the same, as with a word that calls someone by name.
+- **none**: takes no part in the order, as an ordinary adverb, a name, or an operand word such as `welazem`.
+
+Layer is how a word stands to the claim:
+
+- **act**: makes the sentence a statement, a question or another act, and covers the words that are not remarks: the speech-act word.
+- **remark**: your own comment on the claim, kept outside what a question asks: the words in the table's third row.
+- **ground**: what backs or frames the whole claim, such as how you know it or whose view it gives. In a question it asks about the listener's grounds instead. The whose-view word in the table is one.
+- **claim**: part of what's claimed, and so what a question asks about, such as the dog and the walking in `zodozel vowurol.`
+
+Owner is whose the word is:
+
+- **speaker**: yours, even when the clause gives someone else's view: the speech-act word and the words in the table's third row.
+- **view**: whoever's view the clause gives. That is yours by default, as `thevemem` is above, and the other person's when a whose-view word names someone.
+
+Carry is who can still use a word with *talk* reach after the period:
+
+- **thread**: either speaker can take it up, until a newer one, *next* or *by the way* ends it, as with a topic and the answer a question asks for.
+- **pointer**: either speaker can point back to it, and a goodbye sentence can still use it, as with a word that points back to an earlier sentence or noun.
+- **address**: each speaker has their own, as with who you're talking to, set by a word that calls them.
+
+A goodbye ends all three, and a quote starts with nothing carried in.
+
+Box is what a group of words set inside a sentence lets in and out:
+
+- **part**: what reaches the clause around it reaches inside too, and its own words stay in, as with a bracketed group or one clause of a join.
+- **argument**: it fills a role, such as the object. The outer stance words and the speech-act word stay out, and whose view it is passes in, as with a dependent clause.
+- **speech**: a speech act of its own, as a quote or an aside is, so the sentence's words don't cross into it.
+
+Doubling is what two words of the same kind do:
+
+- **nest**: the earlier covers the later, as the two stance words above do.
+- **free**: either order says the same, as with two remarks, or two words that call people by name.
 
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b` sets its job. Plain `b` = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl` = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-` word not right after its host is not a sentence; plain `b` may stand next to any word (`hadurom balazun` = still the one paid). -->

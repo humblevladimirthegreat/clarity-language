@@ -709,7 +709,7 @@ describe("reader: scope rows the reader needs (R6b)", () => {
     const [reading] = read("y-command | y-question | v-punch | d-box | z-listener");
     assert.deepEqual(reading!.frames.filter((f) => f.family === "force").map((f) => f.words[0]!.raw), ["yol", "yel"]);
     const acts = reading!.order.filter((o) => o.under.family === "force");
-    assert.deepEqual(acts.map((o) => `${o.over.words[0]!.raw}>${o.under.words[0]!.raw} ${o.anchors[0]}`), ["yol>yel more-turn-words.md#stacked-acts"]);
+    assert.deepEqual(acts.map((o) => `${o.over.words[0]!.raw}>${o.under.words[0]!.raw} ${o.anchors.join(" ")}`), ["yol>yel clause.md#which-covers-which more-turn-words.md#stacked-acts"]);
   });
 
   it("comparative-arity.md#frequency-scale and feelings.md#feeling-whose-stake: a detail and a party, no frame", () => {

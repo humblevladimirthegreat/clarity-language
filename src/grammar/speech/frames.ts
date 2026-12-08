@@ -7,14 +7,19 @@ export const grammar = {
   families: [
     {
       // The act words on the turn's edge. Its pairs with the body families are the seat rule's (scope-profiles.ts
-      // `derive`, rule `edge`), which no field names; `force×force` is the `stacked-acts` exception, whose first case
-      // the `repeat` member states (its second, text order citing `stacked-acts` alone, is no `textCites`: a text case
-      // always cites `clause.md#which-covers-which` first).
+      // `derive`, rule `edge`), which no field names. `force×force` is derived: a doubled act word commutes (the
+      // `repeat` member's case), and two different act words take text order with the stacked-acts anchor (`textCites`).
       family: "force",
       anchor: "speech-moves.md#speech-act-statement-question-command",
       seat: "edge",
       order: "text",
       self: true,
+      textCites: [
+        {
+          cites: [{ anchor: "more-turn-words.md#stacked-acts", quote: "Two different act words say both: the *first* is what you really do, and the *second* is how it sounds." }],
+          with: ["force"],
+        },
+      ],
       members: [
         {
           id: "repeat",
