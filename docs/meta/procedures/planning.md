@@ -96,7 +96,7 @@ A **story** is done when all of these hold:
 
 - Its plan's run has merged into `main` with `--no-ff` after a passing verify.
 - The plan and its run state are deleted.
-- The retro has run or was skipped by the gate ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back.
+- The retro has run, was skipped by the gate, or was skipped by the story's `skipRetro` ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back.
 
 An **epic** is done when every part of it is planned and its last story is done. It is then deleted, since the grammar pages and meta notes own the result, and each done story keeps naming it.
 

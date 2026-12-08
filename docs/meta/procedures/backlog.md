@@ -35,6 +35,7 @@ The script writes the block as JSON indented two spaces. Write it the same way b
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise. At `parallel` `1` a merge that changes the runner's code reloads it anyway, but when `parallel` is above `1` a code change alone does not, so the flag is how a story forces the reload there; the runner UI marks such a story with a `reload` badge until it is done.
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](queues.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its plan and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.
 - **`global`** is `true` for a story whose change reaches across much of the repo, such as a compiler flag that touches every folder of `src/`, so that it conflicts with any other run. The runner starts it only while `parallel` is `1` and no other story is under way, and starts no other story beside it ([slots](queues.md#slots)); it is left out otherwise.
+- **`skipRetro`** is `true` for a story whose run needs no retro and no optimize ([the loop](queues.md#the-loop), step 7): the runner skips both, whatever the retro gate or the settings file says. It is left out otherwise. The runner UI marks such a story with a `no retro` badge until it is done, and its **no retro** toggle sets or clears the field ([the runner UI](queues.md#the-runner-ui)); once the story's retro is recorded, the field no longer changes anything.
 - **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](#standing-epics)).
 
 A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it.
@@ -215,7 +216,7 @@ A story's proof commands are its Definition of Done: the planner copies them int
 | `ready [--epic E]` | Lists the ready stories, or those of one epic |
 | `show <id>` | Prints one story |
 | `graph [--epic E]` | Prints the top level, or one epic, as a tree or as a Mermaid block |
-| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), `--kind`, `--audit` and `--opportunity` a standing epic's story fields, `--reload` the `reload` flag, `--cloud` the `cloud` flag, and `--global` the `global` flag |
+| `new` | Writes a story file from flags; `--priority` sets its priority ([who sets a priority](#who-sets-a-priority)), `--kind`, `--audit` and `--opportunity` a standing epic's story fields, `--reload` the `reload` flag, `--cloud` the `cloud` flag, `--global` the `global` flag, and `--skip-retro` the `skipRetro` flag |
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 
@@ -224,7 +225,7 @@ The backlog reads both story folders: a done story still counts for `after`, for
 ## Definition of Done
 <a id="definition-of-done"></a>
 
-A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run or was skipped by the gate ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, moves the story file and its state file to `docs/backlog/done/` in the same commit, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
+A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run, was skipped by the gate, or was skipped by the story's `skipRetro` ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, moves the story file and its state file to `docs/backlog/done/` in the same commit, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
 
 ## Finished epics
 <a id="finished-epics"></a>
@@ -249,6 +250,7 @@ When the runner merges an epic's last story and the verdict is **delete**, it de
 - each epic's stories, and the lone stories, with `size` beside what the done ones spent;
 - **awaiting review**: each standing epic's stories not `done` with `priority: null`, with their kind and `audit` label, for the user to give a priority or [turn down](#turning-down);
 - **agent-set priorities**: each story not `done` whose priority was last set by an AI commit (one with a `Co-Authored-By` trailer naming Claude, or, before that trailer was the mark, a message ending `[skip-cd]`) other than the runner's carryover or refill commit or an `audit` commit ([who sets a priority](#who-sets-a-priority));
+- **no retro (skipRetro)**: each story not `done` that sets `skipRetro`, with its epic's file name or `lone`, for the user to check that it should skip its retro;
 - the [optimization ledger](../optimization-ledger.md)'s open opportunities.
 
 A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links, priority or size into the story; a story turned down into its epic's `## Turned down`, with `turn-down`; a runner settings change into a command for the user to run (a launch flag, [the settings file](queues.md#the-settings-file)); an epic's priority, design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.
