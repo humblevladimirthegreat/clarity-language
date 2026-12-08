@@ -730,3 +730,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another planner that spent 3 or more calls merging or renumbering a unit's items after a `split` warning
 - **Runs:**
   - scope-traits-badges 2026-12-08: not exercised, the planner's brief lines had `[large]` and `[survey]` and no `split` warning
+
+### OPT-033 Tell the conductor that a last phase lands the plan
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `05a8a8135`, `tips-from_optimization-refill-2026-12-08.md` #3
+- **Cause:** at the end of a plan's only phase the conductor rewrote the plan as a `DONE` stub (the plan's *Commits* section, copied from the epic's Refill template, ends *Then the consolidated plan*, and `conductor.md` spoke only of *the consolidated plan's commit*), so the runner stopped with *the plan was not consolidated away* and the queue waited 4 h 17 min for a hand repair
+- **Change:** `.claude/agents/conductor.md`: when the phase finished is the plan's last, `git rm` the plan and its run-state folder in the phase's last commit instead of consolidating to a stub, and put what a Status line would hold in the report
+- **Expected:** the stop's whole length, 257 critical-path minutes here, per run whose last phase would leave a stub, plus the repair session
+- **Watch:** conductors that finish a plan's last phase: whether the phase's last commit removes the plan and its run-state folder, and runner stops with *the plan was not consolidated away*
+- **Harm:** a conductor that removes a plan which still has a phase left, or drops unreviewed *Decided by agent* entries instead of moving them to the epic's Status line
+- **Status:** trial
+- **Runs:**
