@@ -1,8 +1,9 @@
 // Tests for the runner's lock (`runner-lock.ts`): the stale-code note's line, the hook that keeps it, a reload
-// dropping it, and a malformed runner or merge lock read through its schema.
+// dropping it, a malformed runner or merge lock read through its schema, and telling the holder from a reused pid.
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -149,6 +150,59 @@ describe("runner lock", () => {
     const logs: string[] = [];
     assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), "7");
     assert.deepEqual(logs, [`run-queue: merge lock ${join("tmp", "state", "queues", "merge.lock")} names pid ${process.pid}, which is not alive; taking it over`]);
+  });
+
+  it("records each holder's start as a pid-start line, through a hand-over", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 4242, new Date("2026-01-01T00:00:00Z"), (pid) => pid + 1000);
+    assert.match(readFileSync(lockPath(root), "utf8"), /^4242\npid-start 5242\n/);
+    assert.equal(readLock(root)?.pidStart, 5242);
+    held.handOver(41);
+    assert.equal(readLock(root)?.pidStart, 1041, "the launcher's start, on a hand-over");
+    takeLock(root, false, 4243, new Date("2026-01-01T00:00:00Z"), () => null);
+    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^pid-start/m, "no line where no start is read");
+  });
+
+  it("reads a lock's live pid as running by its pid-start, whatever the wall clock did since the write", () => {
+    const root = tempRoot();
+    writeLock(root, { pid: 4242, pidStart: 500, started: null, merged: [], stories: ["s1"] });
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    utimesSync(lockPath(root), hourAgo, hourAgo);
+    const kill = mock.method(process, "kill", () => true);
+    try {
+      assert.deepEqual(isRunning(root, {}, 1, () => 500), { running: true, pid: 4242 });
+      assert.deepEqual(isRunning(root, {}, 1, () => 501), { running: false, pid: 4242 }, "a reused pid starts at another tick");
+      assert.deepEqual(isRunning(root, {}, 1, () => null), { running: true, pid: 4242 }, "with no start to read, the signal alone decides");
+      assert.deepEqual(isRunning(root, { RUN_QUEUE_RELOADED: "1" }, 4242, () => 500), { running: false, pid: 4242 }, "a reload's child waits on its launcher");
+    } finally {
+      kill.mock.restore();
+    }
+  });
+
+  it("reads this process as running from a lock written an hour ago, where /proc gives its start", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
+    const root = tempRoot();
+    const held = takeLock(root, false);
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    utimesSync(lockPath(root), hourAgo, hourAgo);
+    assert.ok(held.lock.pidStart !== undefined);
+    assert.deepEqual(isRunning(root, {}), { running: true, pid: process.pid });
+  });
+
+  it("reads a lock with no pid-start as running when its live pid runs the runner's script", { skip: !existsSync("/proc/self/cmdline") && "no /proc" }, async () => {
+    const root = tempRoot();
+    const child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 10000)", "scripts/run-queue.ts"], { stdio: "ignore" });
+    try {
+      await new Promise((r) => child.once("spawn", r));
+      writeLock(root, { pid: child.pid!, started: null, merged: [], stories: [] });
+      const hourAgo = new Date(Date.now() - 3_600_000);
+      utimesSync(lockPath(root), hourAgo, hourAgo);
+      assert.deepEqual(isRunning(root, {}), { running: true, pid: child.pid! });
+      writeLock(root, { pid: process.pid, started: null, merged: [], stories: [] });
+      utimesSync(lockPath(root), hourAgo, hourAgo);
+      assert.deepEqual(isRunning(root, {}), { running: false, pid: process.pid }, "a pid that runs another script stays a reused pid");
+    } finally {
+      child.kill();
+    }
   });
 
   it("lets one of two waiters take a stale merge lock over, and runs both in turn", async () => {

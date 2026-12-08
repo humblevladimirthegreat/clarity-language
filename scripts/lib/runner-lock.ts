@@ -9,7 +9,8 @@ import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP
 import { END_STEPS, type EndStep } from "./story-stage.ts";
 
 /**
- * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `started <ISO time>`, the
+ * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `pid-start <ticks>`, when that
+ * pid's process started (`processStartTicks`), so a reused pid is told from the holder; `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
  * under way, one per slot, while the runner works on any; `step <id> <step>`, the end-of-story step a story under way is
  * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note (story
@@ -17,7 +18,8 @@ import { END_STEPS, type EndStep } from "./story-stage.ts";
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (story `runner-stop-at-time-and-story.md`): the
  * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
  * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when
- * there is no `step`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. The file stays
+ * there is no `step`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
+ * left out where /proc gives no start. The file stays
  * text; the object built from its lines goes through `runnerLockSchema`.
  */
 export type RunnerLock = z.infer<typeof runnerLockSchema>;
@@ -32,6 +34,7 @@ export { END_STEPS, type EndStep } from "./story-stage.ts";
 /** The schema of the object built from the runner lock's lines (`RunnerLock`); its pid is 0 when it names none. */
 const runnerLockSchema = z.object({
   pid: z.number().int().nonnegative(),
+  pidStart: z.number().int().nonnegative().optional(),
   started: z.string().nullable(),
   merged: z.array(z.string()),
   stories: z.array(z.string()),
@@ -76,20 +79,45 @@ export function unusable(file: string, error: z.ZodError): string {
 const PID_REUSE_SLACK_MS = 2000;
 
 /**
- * When process `pid` started, in epoch ms, read from /proc: field 22 of `/proc/<pid>/stat` (clock ticks since boot,
- * taken at 100 a second; the fields are split after the comm's last `)`, since a comm may hold spaces) plus the boot
- * time, `/proc/stat`'s `btime` line. Null where /proc is missing or unreadable, or the process is gone.
+ * When process `pid` started, in clock ticks since boot: field 22 of `/proc/<pid>/stat` (the fields are split after
+ * the comm's last `)`, since a comm may hold spaces). Fixed for the life of the process and free of wall-clock steps,
+ * so two reads of one process always agree and a reused pid reads differently. Null where /proc is missing or
+ * unreadable, or the process is gone.
  */
-export function processStartMs(pid: number): number | null {
+export function processStartTicks(pid: number): number | null {
   try {
     const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
     // The first field after the comm is field 3, so field 22 is the 20th.
     const ticks = Number(stat.slice(stat.lastIndexOf(")") + 1).trim().split(/\s+/)[19]);
-    const btime = /^btime (\d+)$/m.exec(readFileSync("/proc/stat", "utf8"))?.[1];
-    if (!Number.isFinite(ticks) || btime === undefined) return null;
-    return Number(btime) * 1000 + ticks * 10;
+    return Number.isInteger(ticks) && ticks >= 0 ? ticks : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * When process `pid` started, in epoch ms: its start ticks (`processStartTicks`, taken at 100 a second) plus the boot
+ * time, `/proc/stat`'s `btime` line. Null where /proc is missing or unreadable, or the process is gone. Only an
+ * estimate: `btime` moves whenever the wall clock is stepped (on WSL2, each time the host wakes), so a long-lived
+ * process can read as started later than it did; the runner lock compares ticks instead (`isRunning`).
+ */
+export function processStartMs(pid: number): number | null {
+  const ticks = processStartTicks(pid);
+  if (ticks === null) return null;
+  try {
+    const btime = /^btime (\d+)$/m.exec(readFileSync("/proc/stat", "utf8"))?.[1];
+    return btime === undefined ? null : Number(btime) * 1000 + ticks * 10;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether process `pid` runs the runner's script (its /proc cmdline names `run-queue.ts`); false where unreadable. */
+function runsQueue(pid: number): boolean {
+  try {
+    return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").some((arg) => /(^|\/)run-queue\.ts$/.test(arg));
+  } catch {
+    return false;
   }
 }
 
@@ -258,7 +286,8 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
   };
   for (const line of rest) {
     const [key = "", ...values] = line.trim().split(/\s+/);
-    if (key === "started" && values[0]) lock.started = values[0];
+    if (key === "pid-start" && /^\d+$/.test(values[0] ?? "")) lock.pidStart = Number(values[0]);
+    else if (key === "started" && values[0]) lock.started = values[0];
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
     else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1]!;
@@ -278,6 +307,7 @@ export function readLock(root: string): RunnerLock | null {
 /** The lock's text: the pid, then each line that has a value. */
 export function lockText(lock: RunnerLock): string {
   const lines = [String(lock.pid)];
+  if (lock.pidStart !== undefined) lines.push(`pid-start ${lock.pidStart}`);
   if (lock.started) lines.push(`started ${lock.started}`);
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
@@ -319,11 +349,16 @@ export type HeldLock = {
 /**
  * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start, merged
  * ids and fired mark from the lock its launcher holds; any other child starts the run at `now` with none merged and no
- * mark. Either starts with no stale-code note, so a reload clears it.
+ * mark. Either starts with no stale-code note, so a reload clears it. The lock records each holder's start
+ * (`startOf`, `pid-start`), the child's here and the launcher's on a hand-over.
  */
-export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date()): HeldLock {
+export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date(), startOf: (pid: number) => number | null = processStartTicks): HeldLock {
   const held = reloaded ? readLock(root) : null;
-  const lock: RunnerLock = { pid, started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [] };
+  const withStart = (p: number): Pick<RunnerLock, "pid" | "pidStart"> => {
+    const start = startOf(p);
+    return start === null ? { pid: p } : { pid: p, pidStart: start };
+  };
+  const lock: RunnerLock = { ...withStart(pid), started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [] };
   if (held?.stopAfter) lock.stopAfter = held.stopAfter;
   writeLock(root, lock);
   return {
@@ -355,19 +390,29 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
       else lock.stopAfter = id;
       writeLock(root, lock);
     },
-    handOver: (ppid) => writeLock(root, { pid: ppid, started: lock.started, merged: lock.merged, stories: [], ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}) }),
+    handOver: (ppid) => writeLock(root, { ...withStart(ppid), started: lock.started, merged: lock.merged, stories: [], ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}) }),
   };
 }
 
 /**
  * Whether the runner is running, and the pid in its lock (0 when there is none). A child a reload started (`env`
  * has QUEUE_RELOAD_ENV) finds the lock still held by its launcher `ppid`, which waits on it: that is not running.
+ * The pid is the holder when it is alive and its start (`startOf`) matches the lock's `pid-start`, or cannot be read.
+ * A lock with no `pid-start` falls back to the start estimate against the lock's last write (`alive`'s `since`), or a
+ * live pid that runs the runner's script: the estimate drifts with wall-clock steps, so it alone would read a
+ * long-running runner as a reused pid.
  */
-export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid): { running: boolean; pid: number } {
-  const pid = readLock(root)?.pid ?? 0;
+export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, startOf: (pid: number) => number | null = processStartTicks): { running: boolean; pid: number } {
+  const lock = readLock(root);
+  const pid = lock?.pid ?? 0;
   const reloaded = env[QUEUE_RELOAD_ENV] === "1";
+  if (pid === 0 || (reloaded && pid === ppid)) return { running: false, pid };
+  if (lock?.pidStart !== undefined) {
+    const start = startOf(pid);
+    return { running: alive(pid) && (start === null || start === lock.pidStart), pid };
+  }
   const since = statSync(lockPath(root), { throwIfNoEntry: false })?.mtimeMs;
-  return { running: pid > 0 && alive(pid, since) && !(reloaded && pid === ppid), pid };
+  return { running: alive(pid, since) || (alive(pid) && runsQueue(pid)), pid };
 }
 
 /**

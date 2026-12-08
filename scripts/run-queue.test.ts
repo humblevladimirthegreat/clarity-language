@@ -1596,7 +1596,7 @@ describe("run-queue lock and launch checks", () => {
 
   it("the lock holds the run's start, the stories under way, and each merged id, through a reload", async () => {
     const w = world(["alpha", "beta"]);
-    const held = takeLock(w.root, false, 4242, new Date("2026-12-05T01:00:00Z"));
+    const held = takeLock(w.root, false, 4242, new Date("2026-12-05T01:00:00Z"), () => null);
     w.deps.merged = held.merged;
     w.deps.stories = held.stories;
     const steps: string[] = [];
@@ -1623,9 +1623,9 @@ describe("run-queue lock and launch checks", () => {
     held.stories(["gamma", "delta"]);
     held.handOver(77);
     assert.deepEqual(readLock(w.root), { pid: 77, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] });
-    const reloaded = takeLock(w.root, true, 88, new Date("2026-12-06T00:00:00Z"));
+    const reloaded = takeLock(w.root, true, 88, new Date("2026-12-06T00:00:00Z"), () => null);
     assert.deepEqual(reloaded.lock, { pid: 88, started: "2026-12-05T01:00:00.000Z", merged: ["alpha", "beta"], stories: [] }, "a reload's child keeps the start and the ids");
-    const fresh = takeLock(w.root, false, 99, new Date("2026-12-06T00:00:00Z"));
+    const fresh = takeLock(w.root, false, 99, new Date("2026-12-06T00:00:00Z"), () => null);
     assert.deepEqual(fresh.lock, { pid: 99, started: "2026-12-06T00:00:00.000Z", merged: [], stories: [] });
   });
 
