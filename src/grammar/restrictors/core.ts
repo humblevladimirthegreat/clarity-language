@@ -12,6 +12,7 @@ export const grammar = {
       anchor: "restrictors.md#only-when-never-hal",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "intention", "ability"] }],
       // The two forms of `FRAME_KEY_TABLE` (scope.ts): the `/h/` restrictor reaches the clause, the `/w/` one its adjective.
       forms: [

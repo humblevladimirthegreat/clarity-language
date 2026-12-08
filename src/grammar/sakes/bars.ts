@@ -203,6 +203,7 @@ export const grammar = {
       // `bar` has no profile (`PROFILE_TABLE`, scope-profiles.ts): `seat` and `order` are required and read by nothing.
       seat: "body",
       order: "text",
+      traits: { reach: "operand", order: "none", layer: "claim", owner: "view" },
       // Never in a pair (interpreter.md); `NEVER_PAIRS` (scope.ts, equal.ts) is still a literal that reads no row
       // (run-state R3, Fields).
       never: true,
