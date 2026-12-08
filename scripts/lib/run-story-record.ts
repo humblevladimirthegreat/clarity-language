@@ -2,8 +2,8 @@
 // the story's cloud session, and what the story's watcher last read from `run/<id>`. It lives under tmp/, never in git
 // and never in the story's state file, which the cloud run changes on its branch. A story with a record is `in cloud`:
 // `next` and `pick` pass it over, and `--status` lists it.
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { Story } from "./backlog.ts";
 import { alive } from "./runner-lock.ts";
@@ -12,7 +12,8 @@ import { writeAtomic } from "./run-queue-settings.ts";
 /**
  * A story's cloud record: the session's id and URL, when it was fired, and its watcher's pid (null when none was
  * started). `seen` is what the watcher last read from the branch: its tip, the state file's status, phase and stop, and
- * when. `stop` is a stop the watcher met: the branch's, or a failed landing's.
+ * when. `stop` is a stop the watcher met: the branch's, or a failed landing's. `landing` is the landing's last step
+ * done, of `merged`, `pushed` and `branch-deleted`.
  *
  * `held` is set while the launch waits on the slot checks (`cloud-launch-hold.md#spec`, point 1): `by` names the
  * stories it waits for, `why` the slot check's reason, `since` when it was held, and `ceiling` the `--ceiling` the later
@@ -27,7 +28,13 @@ export type CloudRecord = {
   held?: { by: string[]; why: string; since: string; ceiling: number | null };
   seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string };
   stop?: string;
+  landing?: LandingStep;
 };
+
+/** The landing's last step done (`landStory`), so that a retry goes on after it; an older record has none. */
+export type LandingStep = "merged" | "pushed" | "branch-deleted";
+
+const LANDING_STEPS: readonly unknown[] = ["merged", "pushed", "branch-deleted"] satisfies LandingStep[];
 
 /** A cloud record with its story's id, and whether its watcher is alive. */
 export type CloudView = CloudRecord & { id: string; watching: boolean };
@@ -63,7 +70,7 @@ function isRecord(data: unknown): data is CloudRecord {
   if (!data || typeof data !== "object") return false;
   const r = data as Record<string, unknown>;
   const text = (v: unknown): boolean => v === null || typeof v === "string";
-  return text(r.session) && text(r.url) && text(r.fired) && (r.watcher === null || typeof r.watcher === "number") && (r.held === undefined || isHeldField(r.held));
+  return text(r.session) && text(r.url) && text(r.fired) && (r.watcher === null || typeof r.watcher === "number") && (r.held === undefined || isHeldField(r.held)) && (r.landing === undefined || LANDING_STEPS.includes(r.landing));
 }
 
 function isHeldField(data: unknown): boolean {
@@ -94,6 +101,74 @@ export function writeCloudRecord(root: string, id: string, record: CloudRecord):
 /** Removes story `id`'s cloud record, if it has one. */
 export function removeCloudRecord(root: string, id: string): void {
   rmSync(cloudRecordPath(root, id), { force: true });
+}
+
+/** Story `id`'s landing lock, beside its cloud record: tmp/state/queues/cloud/<id>.landing. */
+export function landingLockPath(root: string, id: string): string {
+  return join(root, tmpRel("state", "queues", "cloud", `${id}.landing`));
+}
+
+/** How long a landing lock that names no pid yet counts as being written, and so held: 5 seconds. */
+const LANDING_LOCK_WRITING_MS = 5000;
+
+/** The landing lock's holder: its pid (0 when the file names none yet) and since when; null when there is no lock. */
+function landingHolder(file: string): { pid: number; since: string } | null {
+  try {
+    const [pid, since] = readFileSync(file, "utf8").split("\n");
+    return { pid: Number(pid!.trim()) || 0, since: (since ?? "").replace(/^since /, "").trim() };
+  } catch {
+    return null;
+  }
+}
+
+/** Whether `holder` of the lock `file` is live: its pid alive, or a file naming none yet that is still being written. */
+function holderLive(file: string, holder: { pid: number }): boolean {
+  if (holder.pid > 0) return alive(holder.pid);
+  return Date.now() - (statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0) < LANDING_LOCK_WRITING_MS;
+}
+
+/** Whether story `id` has a landing under way: its landing lock names a live pid. */
+export function landingLive(root: string, id: string): boolean {
+  const file = landingLockPath(root, id);
+  const holder = landingHolder(file);
+  return holder !== null && holderLive(file, holder);
+}
+
+/** A taken landing lock (with the dead pid it took over, if any), or the live holder that keeps it. */
+export type LandingLock = { ok: true; release(): void; tookOver: number | null } | { ok: false; pid: number; since: string };
+
+/**
+ * Takes story `id`'s landing lock for `pid`, started at `since`: the file is made exclusively (`openSync(…, "wx")`)
+ * and holds the pid and the start, so two landings of one story never run at once. A lock whose pid is dead is taken
+ * over. `release` removes the lock only while it still names `pid`.
+ */
+export function takeLandingLock(root: string, id: string, pid: number, since: string): LandingLock {
+  const file = landingLockPath(root, id);
+  mkdirSync(dirname(file), { recursive: true });
+  let tookOver: number | null = null;
+  for (;;) {
+    try {
+      const fd = openSync(file, "wx");
+      try {
+        writeSync(fd, `${pid}\nsince ${since}\n`);
+      } finally {
+        closeSync(fd);
+      }
+      const release = (): void => {
+        if (landingHolder(file)?.pid === pid) rmSync(file, { force: true });
+      };
+      return { ok: true, tookOver, release };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+    const holder = landingHolder(file);
+    if (holder === null) continue;
+    if (holderLive(file, holder)) return { ok: false, pid: holder.pid, since: holder.since };
+    // Looked at again just before the removal, so a lock another landing took over meanwhile stands.
+    if (landingHolder(file)?.pid !== holder.pid) continue;
+    tookOver = holder.pid;
+    rmSync(file, { force: true });
+  }
 }
 
 /** Every cloud record under `root`, sorted by id; a file that does not parse is skipped. */

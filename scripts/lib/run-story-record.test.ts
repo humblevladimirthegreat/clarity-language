@@ -17,8 +17,11 @@ import {
   cloudViews,
   inCloud,
   isHeld,
+  landingLive,
+  landingLockPath,
   readCloudRecord,
   removeCloudRecord,
+  takeLandingLock,
   writeCloudRecord,
 } from "./run-story-record.ts";
 
@@ -130,6 +133,41 @@ describe("run-story-record", () => {
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "stopped", phase: null, stop: "park" } }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped phase -, stop: park",
     ]);
+  });
+
+  it("reads a record's landing step, and skips one whose step is unknown", () => {
+    writeCloudRecord(root, "a", { ...record(), landing: "pushed" });
+    assert.equal(readCloudRecord(root, "a")?.landing, "pushed");
+    writeCloudRecord(root, "odd", { ...record(), landing: "landed" as unknown as CloudRecord["landing"] });
+    assert.equal(readCloudRecord(root, "odd"), null);
+  });
+
+  it("takes a landing lock once, holds it while its pid lives, takes over a dead one and releases its own", () => {
+    assert.equal(landingLive(root, "a"), false);
+    const first = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
+    assert.deepEqual(first.ok && first.tookOver, null);
+    assert.equal(landingLive(root, "a"), true);
+    assert.deepEqual(takeLandingLock(root, "a", 4242, "2026-12-07T12:01:00Z"), { ok: false, pid: process.pid, since: "2026-12-07T12:00:00Z" });
+    assert.ok(first.ok);
+    first.release();
+    assert.equal(existsSync(landingLockPath(root, "a")), false);
+    assert.equal(cloudRecords(root).length, 0, "the lock is no cloud record");
+    const dead = deadPid();
+    writeFileSync(landingLockPath(root, "a"), `${dead}\nsince 2026-12-07T08:00:00Z\n`);
+    assert.equal(landingLive(root, "a"), false);
+    const taken = takeLandingLock(root, "a", process.pid, "2026-12-07T12:02:00Z");
+    assert.ok(taken.ok);
+    assert.equal(taken.tookOver, dead);
+    writeFileSync(landingLockPath(root, "a"), `${dead}\nsince 2026-12-07T08:00:00Z\n`);
+    taken.release();
+    assert.equal(existsSync(landingLockPath(root, "a")), true, "a lock no longer its own is left alone");
+  });
+
+  it("counts a landing lock that names no pid yet as held while it is being written", () => {
+    mkdirSync(dirname(landingLockPath(root, "a")), { recursive: true });
+    writeFileSync(landingLockPath(root, "a"), "");
+    assert.equal(landingLive(root, "a"), true);
+    assert.equal(takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z").ok, false);
   });
 
   it("prints a held record with what it waits for and no URL, with and without a stop", () => {

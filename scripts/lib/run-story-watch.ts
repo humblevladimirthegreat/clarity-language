@@ -15,7 +15,7 @@ import type { Git } from "./run-queue-procs.ts";
 import type { StoryRun } from "./run-queue-state.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { fireStory, launchBlock } from "./run-story-launch.ts";
-import { type CloudRecord, isHeld, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
 import { alive } from "./runner-lock.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
@@ -142,8 +142,78 @@ export function rewriteStoryFiles(cwd: string, id: string, git: WatchDeps["git"]
  * branch deleted on `origin` and the cloud record removed: exit 0. A merge that stops has recorded its stop on `main`
  * as the runner's does; it, or a refused push of `main` (the merge stays on the local `main`), is written into the
  * cloud record: exit 3.
+ *
+ * It holds story `id`'s landing lock throughout (`takeLandingLock`, released at the end), so two landings of one
+ * story, a hand `--land` and a watcher, never run at once: while another landing's pid is alive it refuses (exit 2);
+ * a lock whose pid is dead it takes over. Each step after the branch's merge is written into the record's `landing`
+ * (`merged`, `pushed`, `branch-deleted`), and a landing goes on after the step recorded. With no step recorded but
+ * `main` saying the story is `done` (a landing that died before writing it), it goes on after the merge too, so a
+ * second landing never merges again.
  */
 export async function landStory(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number> {
+  const lock = takeLandingLock(root, id, deps.pid, deps.now().toISOString());
+  if (!lock.ok) {
+    deps.log(`watch: ${id} not landed: a landing of it is under way, pid ${lock.pid || "none yet"} since ${lock.since || "now"}`);
+    return 2;
+  }
+  if (lock.tookOver !== null) deps.log(`watch: ${id} took over the landing lock of pid ${lock.tookOver || "none"}, which is not alive`);
+  try {
+    const done = readCloudRecord(root, id)?.landing ?? (mainSaysDone(root, id, deps) ? "merged" : null);
+    if (done !== null) deps.log(`watch: ${id} main holds the merge already (landing step ${done}); going on after it`);
+    else {
+      const code = await mergeBranch(root, id, deps, read);
+      if (code !== null) return code;
+      recordLanding(root, id, "merged");
+    }
+    return finishLanding(root, id, deps, done ?? "merged");
+  } finally {
+    lock.release();
+  }
+}
+
+/** Whether `main`'s copy of story `id`'s file says `done`: a landing merged it before. */
+function mainSaysDone(root: string, id: string, deps: WatchDeps): boolean {
+  const [storyPath] = storyPaths(id);
+  const text = deps.git(root, "show", `main:${storyPath}`);
+  if (!text.ok) return false;
+  try {
+    return storyFront(parseStoryText(text.out.endsWith("\n") ? text.out : `${text.out}\n`).front).status === "done";
+  } catch {
+    return false;
+  }
+}
+
+/** Writes the landing's last step done into story `id`'s cloud record, when it still has one. */
+function recordLanding(root: string, id: string, landing: LandingStep): void {
+  const record = readCloudRecord(root, id);
+  if (record) writeCloudRecord(root, id, { ...record, landing });
+}
+
+/**
+ * The landing's steps after the merge, from the one after `done`: `git push origin main` (refused: exit 3, the record
+ * kept with the step), the branch deleted on `origin` (a failure only logged), and the cloud record removed: exit 0.
+ */
+function finishLanding(root: string, id: string, deps: WatchDeps, done: LandingStep): number {
+  if (done === "merged") {
+    const pushed = deps.git(root, "push", "origin", "main");
+    if (!pushed.ok) return failed(root, id, deps, `git push origin main refused; the merge stays on the local main: ${pushed.out}`);
+    recordLanding(root, id, "pushed");
+  }
+  if (done !== "branch-deleted") {
+    const deleted = deps.git(root, "push", "origin", "--delete", `run/${id}`);
+    if (!deleted.ok) deps.log(`watch: ${id} run/${id} not deleted on origin: ${deleted.out}`);
+    recordLanding(root, id, "branch-deleted");
+  }
+  removeCloudRecord(root, id);
+  deps.log(`watch: ${id} landed: merged into main, main pushed, cloud record removed`);
+  return 0;
+}
+
+/**
+ * The landing's merge: refuses (exit 2) unless the branch says `merging` with no stop; else the run worktree from the
+ * branch, the rewrite and the runner's `merge`, a stop of which is written into the record (exit 3). Null once merged.
+ */
+async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number | null> {
   const branch = read ?? readBranch(root, id, deps);
   if (typeof branch === "string") {
     deps.log(`watch: ${id} not landed: ${branch}`);
@@ -169,19 +239,13 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
   } catch (e) {
     return failed(root, id, deps, story.stop?.reason ?? `the merge failed: ${e instanceof Error ? e.message : String(e)}`);
   }
-  const pushed = deps.git(root, "push", "origin", "main");
-  if (!pushed.ok) return failed(root, id, deps, `git push origin main refused; the merge stays on the local main: ${pushed.out}`);
-  const deleted = deps.git(root, "push", "origin", "--delete", `run/${id}`);
-  if (!deleted.ok) deps.log(`watch: ${id} run/${id} not deleted on origin: ${deleted.out}`);
-  removeCloudRecord(root, id);
-  deps.log(`watch: ${id} landed: merged into main, main pushed, cloud record removed`);
-  return 0;
+  return null;
 }
 
 /**
  * `--land`: `landStory`, refused (exit 2) while the cloud record names a live watcher other than this process, which
  * lands the story itself, so two landings never race on the run worktree and the record; and refused (exit 2, not fired
- * yet) for a record that never fired, a held one.
+ * yet) for a record that never fired, a held one. It goes through `landStory`'s landing lock like the watcher.
  */
 export async function landByHand(root: string, id: string, deps: WatchDeps): Promise<number> {
   const record = readCloudRecord(root, id);
