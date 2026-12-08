@@ -1,6 +1,8 @@
 // Fails on any link in a stage page that points at material the learner meets later on the
 // reading path: the Beginner sidebar group, then Intermediate, then Advanced, and earlier
-// lines first within a page ("Teach now; don't preview later" in grammar-docs.md).
+// lines first within a page ("Teach now; don't preview later" in grammar-docs.md). A link to a
+// later section of its own page (`#id` alone, or the page's own file name) is checked too, and
+// named as such.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -121,7 +123,9 @@ for (const name of stages) {
       targetSection = found;
     }
     if (isForward(target, targetSection, name, from)) {
-      problems.push(`${name}:${lineNumberAt(markdown, m.index!)}: forward link to ${target}${anchor ? `#${anchor}` : ""}`);
+      const ref = `${target}${anchor ? `#${anchor}` : ""}`;
+      const what = target === name ? `link to a later section of this page (${ref})` : `forward link to ${ref}`;
+      problems.push(`${name}:${lineNumberAt(markdown, m.index!)}: ${what}`);
     }
   }
 }
@@ -129,6 +133,9 @@ for (const name of stages) {
 if (problems.length) {
   console.error(`Forward links in stage pages (${problems.length}):`);
   for (const p of problems) console.error(`  ${p}`);
+  console.error(
+    "Fix: teach the section first, move the link to the target's own section, or drop it (docs/meta/grammar-docs.md#teach-now-dont-preview-later).",
+  );
   process.exitCode = 1;
 } else {
   console.log("OK: no forward links in stage pages.");

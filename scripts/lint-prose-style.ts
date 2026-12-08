@@ -2,10 +2,11 @@
 // Exact rules fail. Heuristic rules print one `warning:` count each, and fail when a page's count
 // for a rule rises above src/lint/prose-style-baseline.json (the ratchet).
 // Usage: tsx scripts/lint-prose-style.ts [--report] [--update-baseline] [paths under docs/grammar/...]
-//   --report           list every heuristic warning with file:line
+//   paths              grammar pages only: a path outside docs/grammar/ exits 2 before any rule runs
+//   --report          list every heuristic warning with file:line
 //   --update-baseline  write the current warning counts to the baseline (only the given pages, if any)
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   compareWarningBaseline,
@@ -35,7 +36,15 @@ function markdownFiles(dir: string): string[] {
 const args = process.argv.slice(2);
 const report = args.includes("--report");
 const update = args.includes("--update-baseline");
-const paths = args.filter((arg) => !arg.startsWith("--")).map((arg) => resolve(arg));
+const pathArgs = args.filter((arg) => !arg.startsWith("--"));
+for (const arg of pathArgs) {
+  const rel = relative(grammarDir, resolve(arg));
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) {
+    console.error(`lint:prose checks grammar pages only: ${arg}`);
+    process.exit(2);
+  }
+}
+const paths = pathArgs.map((arg) => resolve(arg));
 const files = (paths.length ? paths : markdownFiles(grammarDir)).sort();
 
 type Found = ProseIssue & { file: string; page: string };
