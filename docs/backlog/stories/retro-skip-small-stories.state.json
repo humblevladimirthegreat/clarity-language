@@ -1,0 +1,19 @@
+{
+  "phases": [
+    "1",
+    "2"
+  ],
+  "phase": "1",
+  "rest": false,
+  "spent": [
+    {
+      "step": "planning",
+      "points": 1,
+      "usd": 3.67
+    }
+  ],
+  "sessions": [
+    "b8f077c0-4fee-439e-bc96-ba80071d569d"
+  ],
+  "takenUp": "2026-12-08T16:48:30.545Z"
+}
