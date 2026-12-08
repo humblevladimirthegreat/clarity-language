@@ -12,7 +12,7 @@
   "reload": true
 }
 ---
-Measure a run for the retro with a script, and send the retro only the ledger entries a run could have exercised.
+Teach `token-report` to measure a whole story run, triage the ledger by probe, and hand the retro both as one file.
 
 **Design authority:** none (runner and retro tooling only; no grammar or site output changes). The settled design is this story's body, agreed with the user on 2026-12-08.
 
@@ -24,28 +24,31 @@ A large story's retro costs 0.5–1.3M weighted tokens ($1.50–6.40). Five were
 - **Measurement written again every run.** Each retro wrote 4–11 scratch scripts and inline `node -e` calls: gaps between calls in a transcript, transcript greps, per-phase minutes. *Measure* step 5 of `.claude/agents/retro.md` tells it to. In `bounded-evaluator` about a third of the calls only found where things are: `full-runs.jsonl`, `runner.log`, `heavy-runs.jsonl`, the run worktree's transcript folder under `~/.claude/projects/`.
 - **The same ledger check every time.** `optimization-ledger -- --open` lists 18 trial and deferred entries. *Measure* step 7 greps each entry's **Watch:** field and judges every one, and 12–15 come back `not exercised` on almost every run. The [lifecycle](../../meta/procedures/optimizations.md#lifecycle) retires an entry only through exercised runs, so an entry whose trigger never comes up is judged by every retro, forever.
 
-No single call is large; the cost is many calls carrying a large context. Sums, gaps and critical paths are arithmetic, and code does them better than a model.
+`token-report` already measures much of this: cost per session and transcript with subagents nested, every call with cost and carry (`--calls`, `--top`, `--show`), recurring shapes, hook fires, check reruns after a failure, and each transcript's longest gap. What the retros rebuild by hand is what it lacks:
+
+1. **Finding a story's sessions.** It takes session ids and one transcript folder (`--dir`). A queue run's sessions sit in the main checkout's folder and the run worktree's, and no tool lists them.
+2. **Every gap over a threshold**, with the calls around it; it gives only the longest.
+3. **Time per phase:** minutes, critical path, heavy-lock waits. These are in `full-runs.jsonl` and `heavy-runs.jsonl`, which it never reads.
+4. **Wider waste flags:** it flags only a rerun after a failure.
+
+The ledger triage is a ledger rule, not a token measurement, so it belongs to the ledger's tool.
 
 ## The design
 
-### 1. The retro pack
+### 1. `token-report` measures a story
 
-A new command, `npm run retro-pack -- <story id>`, writes one Markdown file, `tmp/state/full-runs/<id>-retro-pack.md` (through `tmpPath()`), and prints its path and size. It reuses `scripts/token-report.mjs`'s parsing and pricing (export what it needs; do not copy them) and `scripts/usage-window.ts` for window shares. It takes the session ids from the story's state file (`sessions`) and finds each transcript's folder itself, run worktree folders included. The file holds, each as a short table:
+New flags on `token-report`, each useful to anyone reviewing a run, not only the retro:
 
-1. **Steps:** each `spent` step and each session in it: cost in dollars and weighted tokens, minutes, exit, model; planner launches with their tag (`revise`, `trim`).
-2. **Critical path per phase:** the conductor's own minutes plus the slowest unit's, from `full-runs.jsonl` and the transcripts' timestamps, and the minutes the phase waited on the heavy-build lock (`heavy-runs.jsonl`).
-3. **Gaps:** every gap between consecutive calls of any transcript over 2 minutes, with the call before and after (number, kind, label clipped to 120 characters) and whether background work was running.
-4. **Costliest transcripts:** the 5 costliest transcripts, each with its 10 costliest calls (cost plus carry), in `--calls` row format, so the retro can go straight to `--show` on them.
-5. **Flags:** mechanical candidates, each with its transcript, call numbers and weighted tokens: a check (`verify`, `npm test`, `build`, `engine-diff`, `round-trip`) rerun with no edit between; a heavy build in a unit's transcript where a scoped check was available; a Read or `cat` of over 20k tokens; a saved output read whole; a command that hit its timeout; a continuation brief.
-6. **Recurring shapes and hook fires:** the two token-report sections, for the story's sessions only.
-7. **Phase reports:** each phase report's `Outcome` and *Inefficient* line.
-8. **Ledger watch:** the entries the retro must judge, after the triage in part 2, each with its **Watch:** and **Harm:** fields in full and the evidence the probe matched. Then one line listing the entries the probes ruled out, with the verdict the pack wrote for them (`not exercised`).
+- **`--story <id>`** selects one story's run: it reads the story's state file (`docs/backlog/stories/` or `done/`) for its `sessions` and `spent`, finds each session's transcript folder itself across every folder under `~/.claude/projects/` that belongs to this repo (the main checkout and any run or unit worktree), and reads the story's lines of `tmp/state/full-runs.jsonl` (or `docs/plans/run-state/<plan>/full-runs.jsonl`). It replaces `--session` and `--dir` for a story; with `--agent`, `--calls`, `--top` and `--show` it narrows as they do now. With `--story`, the report gains two sections:
+  - **Steps:** each `spent` step and each session in it: cost in dollars and weighted tokens, minutes, exit, model, and each planner launch's tag (`revise`, `trim`). The window shares come from `scripts/usage-window.ts`'s code, not a copy of it.
+  - **Phases:** each phase's minutes and its critical path (the conductor's own minutes plus the slowest unit's), and the minutes it waited on the heavy-build lock (`heavy-runs.jsonl`).
+- **`--gaps <minutes>`** lists every gap between consecutive calls of the selected transcripts longer than the threshold, with the call before and after (number, kind, label clipped to 120 characters) and whether background work was running. The longest-gap column stays.
+- **The waste flags** widen the *Fix loops* section into a **Flags** section listing each mechanical candidate with its transcript, call numbers and weighted tokens: a check (`verify`, `npm test`, `build`, `engine-diff`, `round-trip`) rerun with no edit in between, after a failure or not; a heavy build in a unit's transcript where a scoped check was available; a Read or `cat` of over 20k tokens; a saved output read whole; a command that hit its timeout; a continuation brief.
+- **`--retro`**, only with `--story`, prints the compact view the retro reads: Steps, Phases, gaps over 2 minutes, the 5 costliest transcripts each with its 10 costliest calls (in `--calls` row format), Flags, Recurring shapes, Hook fires, and each phase report's `Outcome` and *Inefficient* line. It aims at 15–25k tokens; a section past its cap keeps the costliest rows and says how many it left out.
 
-The file aims at 15–25k tokens. When a table would run past its cap, it keeps the costliest rows and says how many it left out.
+`scripts/token-report.mjs` is 712 lines already. When the new code would take it past the [soft target](../../meta/code-layout.md#limits), split it first along its seams (parsing and pricing, story resolution, sections) with `npm run move-decl`, as [splitting a file](../../meta/code-layout.md#splitting-a-file) says, and update its header comment, which is its usage text.
 
-The runner runs the pack in the run worktree right before the retro (`retro` in `scripts/lib/run-queue-phases.ts`, and the cloud session's run of the same step), and `retroPrompt` (`scripts/lib/run-queue-prompts.ts`) names the file in place of the bare session list. A pack that fails is logged, and the retro runs with the session list as today.
-
-### 2. Ledger triage by probe
+### 2. Ledger triage by probe, in the ledger's tool
 
 - **A new ledger field, `**Probe:**`,** on each `trial` and `deferred` entry: a short machine-checkable test of whether a run could have exercised the entry. It is one or more clauses, any of which matches:
   - `agent <type>`: a transcript of that agent type ran (`planner`, `conductor`, `worker`, `style-editor`, …);
@@ -56,24 +59,29 @@ The runner runs the pack in the run worktree right before the retro (`retro` in 
   - `report /<regex>/`: a phase report line matches.
 
   A clause may be limited to one agent type, as `worker: bash /engine-diff/`. Keep the grammar this small. `optimization-ledger -- --check` parses every probe, refuses a malformed one, and allows a missing one: an entry with no probe always goes to the retro.
-- **The pack runs each probe** over the story's transcripts and reports. An entry whose probe matches nothing gets `not exercised` from the pack, with no model call. The rest go to the retro with the matches as evidence. A probe only rules an entry out; it never decides `helped`, `no effect`, `harm` or `promote`.
+- **`optimization-ledger -- --triage <story id>`** runs each open entry's probe over the story's transcripts and phase reports, reading them through `token-report`'s story resolution and transcript parsing (exported, never copied). It prints the entries the retro must judge, each with its **Watch:** and **Harm:** fields in full and the evidence the probe matched, then one line per entry its probe ruled out, as a ready watch line: `OPT-NNN: not exercised, probe matched nothing`. A probe only rules an entry out; it never decides `helped`, `no effect`, `harm` or `promote`.
 - **Backfill:** this story writes a probe for every open entry (the 18 `--open` lists when it starts), each checked against at least one past run where the entry was exercised and one where it was not. The tips files under `docs/backlog/ideas/optimization/` name which runs were which.
 - **New entries:** the `optimization-applier` (`.claude/agents/optimization-applier.md`) writes the probe when it adds an entry, from the retro's **Watch:** wording. The retro's *Sketch* section gives a suggested probe beside each fix's tier, so the applier has one to start from.
-- **Dormant entries:** a `trial` or `deferred` entry with **10 retros in a row** of `not exercised` becomes **`dormant`**: a new status in [the ledger's table](../../meta/procedures/optimizations.md#ledger). The applier sets it when it records the tenth watch line. `--open` leaves dormant entries out; the pack still runs their probes, and an entry whose probe matches is listed for the retro again, and goes back to its earlier status when the retro judges it exercised. The lifecycle section states the rule. A dormant entry with no probe cannot come back by itself, so the applier never marks an entry without a probe dormant.
+- **Dormant entries:** a `trial` or `deferred` entry with **10 retros in a row** of `not exercised` becomes **`dormant`**: a new status in [the ledger's table](../../meta/procedures/optimizations.md#ledger). The applier sets it when it records the tenth watch line. `--open` leaves dormant entries out; `--triage` still runs their probes, and a dormant entry whose probe matches is listed for the retro again, and goes back to its earlier status when the retro judges it exercised. A dormant entry with no probe could never come back, so the applier never marks an entry without a probe dormant.
 
-### 3. The retro agent
+### 3. The runner hands the retro one file
 
-Rewrite *Measure* in `.claude/agents/retro.md` around the pack: read the pack file first; drill into its costliest transcripts and flags with `token-report --show` (and `--calls --top` only on a transcript the pack did not list); judge the listed ledger entries and copy the pack's `not exercised` lines unchanged. Step 5's instruction to write a scratch script for gaps goes; the pack does it. Keep *What qualifies*, *Write* and *Report* as they are. With no pack file (it failed), the agent measures as today.
+Right before the retro (`retro` in `scripts/lib/run-queue-phases.ts`, and the cloud session's run of the same step), the runner runs `token-report --story <id> --retro` and `optimization-ledger --triage <id>` in the run worktree and writes their output, one after the other, to `tmp/state/full-runs/<id>-retro-pack.md` (through `tmpPath()`). `retroPrompt` (`scripts/lib/run-queue-prompts.ts`) names that file in place of the bare session list. If either command fails, the runner logs it and the retro runs with the session list as today. The runner adds no measurement of its own: the file is just the two outputs.
 
-### 4. Docs
+### 4. The retro agent
 
-- [optimizations.md](../../meta/procedures/optimizations.md): the **Probe:** field in the entry's field table, the probe grammar, `dormant` in the status table and the lifecycle, and the applier writing probes.
-- [queues.md](../../meta/procedures/queues.md): the pack before the retro in the loop's step 7, and its log line.
+Rewrite *Measure* in `.claude/agents/retro.md` around the file: read it first; drill into its costliest transcripts and flags with `token-report --story <id> --show` (and `--calls --top` only on a transcript the file does not list); judge the listed ledger entries, and copy the ruled-out entries' watch lines unchanged. Step 5's instruction to write a scratch script for gaps goes; `--gaps` does it. Keep *What qualifies*, *Write* and *Report* as they are. With no file (a command failed), the agent measures as today, with `--story` in place of hand-found session ids.
+
+### 5. Docs
+
+- [optimizations.md](../../meta/procedures/optimizations.md): the **Probe:** field in the entry's field table, the probe grammar, `--triage`, `dormant` in the status table and the lifecycle, and the applier writing probes.
+- [queues.md](../../meta/procedures/queues.md): the retro's input file before the retro in the loop's step 7, and its log line.
+- `token-report.mjs`'s header comment: the new flags and sections.
 
 ## Definition of Done
 
-- `npm run retro-pack -- runner-one-stop` and `-- bounded-evaluator` (from `docs/backlog/done/`) each write a pack under 25k tokens whose step costs match `full-runs.jsonl`'s recorded `cost_usd` within 5% where one is recorded, and whose gap table includes the gaps the retro wrote down in `tips-from_bounded-evaluator.md`.
-- Tests cover the probe grammar (parse, refuse, each clause kind, agent limits), the triage (a matched entry is listed, an unmatched one gets `not exercised`, a probe-less one is listed), the dormant rule (set on the tenth, back on a match, never without a probe), and the pack's caps.
+- `npm run -s token-report -- --story runner-one-stop --retro` and `-- --story bounded-evaluator --retro` (both in `docs/backlog/done/`) find every session the story's state file names with no `--dir`, print under 25k tokens, give step costs within 5% of `full-runs.jsonl`'s recorded `cost_usd` where one is recorded, and include in `--gaps` the gaps the original retro wrote down in `tips-from_bounded-evaluator.md`.
+- Tests cover `--story` resolution (sessions across folders, a done story, a missing transcript), `--gaps`, the Flags section's kinds, the `--retro` caps, the probe grammar (parse, refuse, each clause kind, agent limits), `--triage` (a matched entry is listed, an unmatched one gets its ready line, a probe-less one is listed), and the dormant rule (set on the tenth, back on a match, never without a probe).
 - `optimization-ledger -- --check` passes with a probe on every open entry.
-- **A trial:** rerun the retro with the new agent file on the pack of `runner-one-stop` and of `bounded-evaluator`. Report each run's weighted tokens and calls beside the original retro's (0.6M / 17 calls and 1.3M / 42 calls), and list any finding the original made that the rerun missed. The reruns write their tips files under `tmp/scratch/`, uncommitted, never to `docs/backlog/ideas/`, and run on these two stories only, to keep the trial's own cost to about $5.
+- **A trial:** rerun the retro with the new agent file on `runner-one-stop` and `bounded-evaluator`. Report each run's weighted tokens and calls beside the original retro's (0.6M / 17 calls and 1.3M / 42 calls), and list any finding the original made that the rerun missed. The reruns write their tips files under `tmp/scratch/`, uncommitted, never to `docs/backlog/ideas/`, and run on these two stories only, to keep the trial's own cost to about $5.
 - `npm run verify` passes.
