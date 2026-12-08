@@ -31,7 +31,7 @@ export type TaskReply =
   | { kind: "scope"; records: ScopeRecord[]; sawScope: boolean };
 
 /** What a worker starts with: the CLI arguments, the cwd paths are relative to, and the `--diff` parser bundle. */
-export type WorkerSetup = { args: string[]; cwd: string; revModule?: string; rev?: string };
+export type WorkerSetup = { args: string[]; cwd: string; revModule?: string | undefined; rev?: string | undefined };
 
 /** Main thread to worker: run this task; `null` closes the worker. */
 export type WorkerRequest = { index: number; task: PassTask } | null;
@@ -39,7 +39,7 @@ export type WorkerRequest = { index: number; task: PassTask } | null;
 export type WorkerReply = { index: number; reply: TaskReply } | { index: number; error: string };
 
 /** What tasks run against: the parsed options and the parsers. */
-export type TaskContext = { options: FindOptions; tables: ClassifyTables; revParser?: ImportedParser; cwd: string };
+export type TaskContext = { options: FindOptions; tables: ClassifyTables; revParser?: ImportedParser | undefined; cwd: string };
 
 export function currentContext(options: FindOptions, revParser?: ImportedParser, cwd = process.cwd()): TaskContext {
   return { options, tables: loadDefaultTables(), revParser, cwd };

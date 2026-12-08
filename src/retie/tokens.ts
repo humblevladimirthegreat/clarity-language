@@ -86,7 +86,7 @@ export type CodeSpanMeta = {
   /** Fence info string (` ```text ` → `text`); empty for inline code. */
   info: string;
   /** Body of an HTML comment that sits right before the span, with only whitespace between. */
-  marker?: string;
+  marker?: string | undefined;
 };
 
 export type TransformMarkdownOptions = {

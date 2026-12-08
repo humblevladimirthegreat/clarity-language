@@ -60,7 +60,7 @@ function shapeOf(value: unknown): Shape {
 function tryParse(
   text: string,
   tables: ClassifyTables,
-): { shape: Shape; value: unknown } | { error: string; rejection?: string } {
+): { shape: Shape; value: unknown } | { error: string; rejection?: string | undefined } {
   try {
     const value = parse(fillSelfFor(text, tables).trim(), tables);
     return { shape: shapeOf(value), value };

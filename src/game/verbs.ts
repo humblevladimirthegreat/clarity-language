@@ -30,9 +30,9 @@ export type Doing = {
   reading?: Reading;
   /** Who acts; undefined when a thing was ordered to do it to itself. */
   actor?: EntityId;
-  patient?: EntityId;
+  patient?: EntityId | undefined;
   recipient?: EntityId;
-  place?: { hook: string; landmark: EntityId };
+  place?: { hook: string; landmark: EntityId } | undefined;
   verb: string;
 };
 

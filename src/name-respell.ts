@@ -31,7 +31,7 @@ export type NameRespell = {
   /** One name for the whole input (a country, a hyphenated given name). */
   whole: NamePiece;
   /** Space-separated given + family, when that is not already a published place. */
-  fullName?: { given: NamePiece; family: NamePiece[] };
+  fullName?: { given: NamePiece; family: NamePiece[] } | undefined;
   published: PublishedName | null;
 };
 

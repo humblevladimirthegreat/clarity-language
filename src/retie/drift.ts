@@ -20,7 +20,7 @@ import { fillSelfFor, type RetieTables } from "./tables.js";
 import { forEachMarkdownCodeToken, lineNumberAt, peelChunk } from "./tokens.js";
 
 /** A bare resume whose reading the retie changed: `was` → `reads`, and `keep` restores `was` when some spelling does. */
-export type BareResumeDrift = { index: number; from: string; to: string; was: string; reads: string; keep?: string };
+export type BareResumeDrift = { index: number; from: string; to: string; was: string; reads: string; keep?: string | undefined };
 
 /** Content roots of non-resume words in the docs. */
 export function rootsInUse(texts: string[]): Set<string> {

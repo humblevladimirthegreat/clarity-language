@@ -135,7 +135,7 @@ async function cli(proc: NodeProcess): Promise<void> {
   if (!prompt && (loose || examples !== undefined)) return fail(proc, "--loose and --examples go with --prompt");
   if (prompt) {
     try {
-      proc.stdout.write(translationPrompt(inputs, { loose, examples }));
+      proc.stdout.write(translationPrompt(inputs, { loose, ...(examples !== undefined && { examples }) }));
     } catch (error) {
       fail(proc, firstLine(error), false);
     }

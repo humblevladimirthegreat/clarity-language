@@ -6,7 +6,7 @@ import type { Ending, MorphWord, MorphWordFamily } from "../parse/types.js";
  */
 export type ResumeScope = {
   /** The shape the classifier reads under the old spellings (a lateral the word grammar saw as a sake). */
-  reshape?: (word: MorphWord) => MorphWord;
+  reshape?: ((word: MorphWord) => MorphWord) | undefined;
 };
 
 type StemWord = {
