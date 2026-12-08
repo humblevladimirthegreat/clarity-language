@@ -266,7 +266,7 @@ row sentence.hJoinClose.JoinH | word | allowed
   accept: zazozon vowurol thahum blerulal thul.
 -->
 
-English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join is about the run of stance words it attaches to and nothing more, so it takes no part in which word covers which in the clause. A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w)). So the claim itself still stands, and its grounds are what the join denies or ranks. (cue: same vowels as every other join.)
+English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join is about the run of stance words it attaches to and nothing more, so it takes no part in which word covers which in the clause. The claim itself still stands, and its grounds are what the join denies or ranks. A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w)). (cue: same vowels as every other join.)
 
 > `zazozon vowurol thahum blerulal thul.`
 >
@@ -276,7 +276,9 @@ English can deny or weigh the grounds you give for a claim and keep the claim: *
 
 *Not because* rules the rain out as any part of the reason. So it also denies that the rain was part of the reason ([`thahur`](/fault#fault) *partly because*) and that it is to blame (`thahul`).
 
-A join denies or weighs the word or run it attaches to: after stance words, the grounds they give; on the verb, the event, as English *not* does in *Azozon does not walk*; and, standalone without a stance word before it, the whole claim, saying how to take it (standalone joins come below). So to deny the event, put the join on the verb (`vowurol vul`), and the reason is left as it is. Watch which word the `u` join follows:
+A join denies or weighs the word or run it attaches to. After stance words, that's the grounds they give. On the verb, it's the event, as with English *not* in *Azozon does not walk*. Standalone, without a stance word before it, it's the whole claim, and the join says how to take it (standalone joins come below).
+
+So to deny the event, put the join on the verb (`vowurol vul`), and the reason is left as it is. Watch which word the `u` join follows:
 
 > `zazozon vowurol vul thahum blerulal.`
 >

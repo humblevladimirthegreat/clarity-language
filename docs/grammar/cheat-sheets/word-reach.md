@@ -21,7 +21,7 @@ Each kind of word has seven traits, and each trait has a few values. Learn a wor
 
 | Trait | Values | Rule | Taught in | Stage |
 |-------|--------|------|-----------|-------|
-| **Reach** | *word*, *operand*, *span*, *clause*, *onward*, *sentence*, *talk* | The stretch of talk a word is about, from one word to past the period; when two of one kind reach a word, the smaller reach wins | [Reach](/word-reach#reach-sizes) | I |
+| **Reach** | *word*, *operand*, *span*, *clause*, *onward*, *sentence*, *talk* | The stretch of talk a word is about, from one word to past the period; when two of one kind reach a word, the smaller reach applies | [Reach](/word-reach#reach-sizes) | I |
 | **Order** | *text*, *covers*, *free*, *none* | Of two words that reach the whole clause, the earlier covers the later, unless the word's order says otherwise | [Order](/word-reach#earlier-covers-later) | I |
 | **Layer** | *act*, *remark*, *ground*, *claim* | A question asks only the *claim*; a *remark* stays yours, and *ground* starts a frame your later statements carry | [Layer](/word-reach#layer) | I |
 | **Owner** | *speaker*, *view* | A *speaker* word is always yours; a *view* word belongs to whoever's view the clause gives | [Whose it is](/word-reach#whose-it-is) | I |

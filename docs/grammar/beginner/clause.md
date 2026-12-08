@@ -341,7 +341,7 @@ These rules come from seven traits a word can have: Reach, Order, Layer, Owner, 
 
 Reach is what stretch of the talk a word is about. From smallest to largest:
 
-- **word**: the one word it's written on. A tone mark you'll meet later can sit on a single word, and there it wins over a mark for the whole sentence: the smaller reach wins for its word.
+- **word**: the one word it's written on. A tone mark you'll meet later can sit on a single word, and for that word it applies instead of a mark for the whole sentence: the smaller reach is the one that applies to its word.
 - **operand**: the word or run it attaches to, not the claim. In `zodozel welazem gonumul vowurol.`, `welazem` is about `gonumul` alone.
 - **span**: what its brackets hold, and nothing outside them, as with a quote you'll meet later.
 - **clause**: the whole claim, as a stance word is.
@@ -368,7 +368,7 @@ Owner is whose the word is:
 - **speaker**: yours, even when the clause gives someone else's view: the speech-act word and the words in the table's third row.
 - **view**: whoever's view the clause gives. That is yours by default, as `thevemem` is above, and the other person's when a whose-view word names someone.
 
-Carry is how a word with talk reach lives on after the period:
+Carry is who can still use a word with *talk* reach after the period:
 
 - **thread**: either speaker can take it up, until a newer one, *next* or *by the way* ends it, as with a topic and the answer a question asks for.
 - **pointer**: either speaker can point back to it, and a goodbye sentence can still use it, as with a word that points back to an earlier sentence or noun.
