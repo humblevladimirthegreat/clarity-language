@@ -12,7 +12,8 @@
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
-// Arguments pass through to the test runner; file arguments replace the default set.
+// Arguments pass through to the test runner; file arguments replace the default set, and a
+// directory argument stands for the test files under it (expandTestArgs, scripts/lib/test-files.ts).
 // A full run (no file arguments) takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); `npm test -- FILE` never waits.
 import { spawn } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
-import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { packShards, parseTimes, readShardGroups } from "./lib/test-shards.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -48,7 +49,13 @@ if (!named.length) await holdHeavyLock(root);
 
 sweepScratch();
 
-const files = named.length ? named : globSync(TEST_PATTERNS, { cwd: root }).sort();
+let files;
+try {
+  files = named.length ? expandTestArgs(root, named) : globSync(TEST_PATTERNS, { cwd: root }).sort();
+} catch (error) {
+  console.error(error.message);
+  process.exit(2);
+}
 let times = new Map();
 try {
   times = parseTimes(readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8"));
