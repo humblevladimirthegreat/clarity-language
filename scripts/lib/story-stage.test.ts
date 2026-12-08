@@ -64,4 +64,11 @@ describe("nextEndStep", () => {
   it("gives the merge once every step is spent", () => {
     assert.equal(nextEndStep(true, [{ step: "audit" }, { step: "retro" }, { step: "optimize" }], false), "merge");
   });
+  it("gives the merge after a skipped retro", () => {
+    assert.equal(nextEndStep(false, [{ step: "retro", skipped: "small: $3.10, no incident" }], false), "merge");
+  });
+  it("gives the merge after a refill's audit and a skipped retro", () => {
+    assert.equal(nextEndStep(true, [{ step: "audit" }, { step: "retro", skipped: "skipRetro" }], false), "merge");
+  });
+  it("goes on at the optimize after a retro that ran", () => assert.equal(nextEndStep(false, [{ step: "retro" }], false), "optimize"));
 });
