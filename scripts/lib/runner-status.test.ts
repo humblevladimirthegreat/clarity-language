@@ -105,6 +105,23 @@ describe("runnerStatus", () => {
     assert.match(runnerLine(s), /, at s-run \(merging: retro, phase P2\), /);
   });
 
+  it("lists a story set down between steps with no stop as idle, at the end step it goes on at", () => {
+    writeStory(root, story("s-idle", "merging", "e.md"));
+    writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }] });
+    writeStory(root, story("s-later", "running", null));
+    writeStoryState(root, "s-later", { phases: ["P1", "P2"], phase: "P2" });
+    writeStory(root, story("s-gone", "merging", null));
+    writeStoryState(root, "s-gone", { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "P2"]]);
+    assert.match(runnerLine(s), /, idle with no slot: s-idle \(merging, goes on at retro\), s-later \(running, goes on at phase P2\), 2 plan\(s\) merged/);
+    writeStoryState(root, "s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }, { step: "optimize", points: 0 }] });
+    writeLock(root, { pid: 0, started: null, merged: [], stories: [] });
+    const stopped = runnerStatus(root, {}, 0);
+    assert.equal(stopped.idle[0]!.step, "merge");
+    assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(merging, goes on at merge\), /);
+  });
+
   it("shows a held slot, and the workers line when parallel is 2", () => {
     writeStoryState(root, "s-stop", { held: { by: "s-run", paths: ["scripts/a.ts", "src/"], why: "footprint", at: "2026-12-06T11:00:00Z" } });
     write(settingsPath(root), formatSettings({ ...SETTINGS, parallel: 2 }));
@@ -153,7 +170,8 @@ describe("runnerStatus", () => {
     assert.equal(s.running, false);
     assert.equal(s.pid, null);
     assert.deepEqual(s.stories, []);
-    assert.equal(runnerLine(s), "not running");
+    // With no runner, the story its file still says is running is idle: the next launch takes it up.
+    assert.equal(runnerLine(s), "not running, idle with no slot: s-run (running, goes on at phase P2)");
     assert.deepEqual(s.merged, []);
     assert.equal(s.settings, null);
     assert.equal(typeof s.settingsError, "string");

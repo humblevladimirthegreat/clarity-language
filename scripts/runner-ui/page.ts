@@ -49,6 +49,8 @@ type RunnerStatus = {
   stories: RunnerSlot[];
   /** Each held story that waits off a slot for another to merge. */
   held: RunnerSlot[];
+  /** Each story set down between steps with no stop recorded: no slot, hold or cloud record has it. */
+  idle: RunnerSlot[];
   settings: Record<string, unknown> | null;
   settingsError: string | null;
   merged: string[];
@@ -310,11 +312,15 @@ function slotPhase(slot: RunnerSlot): Child[] {
 /**
  * One card per slot while the runner runs: the slot's story, what it is doing, its epic, phase, stop and hold; a slot
  * that `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
- * labelled `off slot`.
+ * labelled `off slot`. Last, whether or not the runner runs, one card per idle story, labelled `no slot`.
  */
 function slotCards(status: RunnerStatus): HTMLElement {
   const box = el("div", "slots");
-  if (!status.running) return box;
+  const idle = (status.idle ?? []).map((s) => storyCard(s, el("span", "slot-label", "no slot"), idleStep(s, status.running)));
+  if (!status.running) {
+    box.append(...idle);
+    return box;
+  }
   const count = Math.max(status.parallel, status.stories.length);
   for (let i = 0; i < count; i++) {
     const slot = status.stories[i];
@@ -326,12 +332,25 @@ function slotCards(status: RunnerStatus): HTMLElement {
     box.append(storyCard(slot, label));
   }
   for (const held of status.held ?? []) box.append(storyCard(held, el("span", "slot-label", "off slot")));
+  box.append(...idle);
   return box;
 }
 
-/** A card for a story under way: `label`, its id and what it is doing, then its epic, status, phase, stop and hold. */
-function storyCard(slot: RunnerSlot, label: HTMLElement): HTMLElement {
-  const [step, tone] = slotStep(slot);
+/**
+ * An idle story's badge: the step it goes on at (`goes on at retro`, `goes on at P2`), and what takes it up: the next
+ * launch while no runner runs; while one runs, it may still be stopping, or a slot may free for it.
+ */
+function idleStep(slot: RunnerSlot, running: boolean): [string, string | undefined] {
+  const at = slot.step ?? slot.phase ?? "its first phase";
+  return [`goes on at ${at}${running ? "" : " on the next launch"}`, "warn"];
+}
+
+/**
+ * A card for a story under way: `label`, its id and what it is doing (`step`, else `slotStep`), then its epic, status,
+ * phase, stop and hold.
+ */
+function storyCard(slot: RunnerSlot, label: HTMLElement, badgeStep?: [string, string | undefined]): HTMLElement {
+  const [step, tone] = badgeStep ?? slotStep(slot);
   const rows: [string, Child | Child[]][] = [
     ["epic", slot.epic ?? el("span", "muted", "lone story")],
     ["status", slot.status ?? el("span", "muted", "unreadable")],

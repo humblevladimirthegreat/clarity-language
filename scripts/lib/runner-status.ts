@@ -4,6 +4,7 @@
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { loadBacklog, readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
@@ -24,7 +25,8 @@ export type StoryHeld = { by: string; paths: string[] };
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
  * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
  * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
- * lock says it is in (audit, retro, optimize, merge), null before its phases are done.
+ * lock says it is in (audit, retro, optimize, merge), null before its phases are done. For an idle story
+ * (`RunnerStatus.idle`) `step` is the end step it goes on at, null while it still has phases.
  */
 export type RunnerSlot = {
   id: string;
@@ -47,7 +49,9 @@ export type RunnerSlot = {
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
  * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
- * with no sample.
+ * with no sample. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
+ * slot, a reload): its file says `running` or `merging`, yet no slot, hold or cloud record has it, so it goes on only
+ * when a runner takes it up again; it is listed whether or not the runner runs.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -55,6 +59,7 @@ export type RunnerStatus = {
   started: string | null;
   stories: RunnerSlot[];
   held: RunnerSlot[];
+  idle: RunnerSlot[];
   settings: RunnerSettings | null;
   settingsError: string | null;
   merged: string[];
@@ -110,12 +115,24 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   }
   const read = readSettings(settingsPath(root));
   const parallel = typeof read === "string" ? 1 : (read?.parallel ?? 1);
+  const skipRetro = typeof read !== "string" && !!read?.skipRetro;
+  const cloud = cloudViews(root);
+  const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id)]);
+  const idle: RunnerSlot[] = backlog.stories
+    .filter((s) => (s.status === "running" || s.status === "merging") && !taken.has(s.id))
+    .flatMap((spec) => {
+      const state = readStoryState(root, spec.id);
+      if (state.stop) return [];
+      const step = spec.status === "merging" ? nextEndStep(spec.kind === REFILL_KIND, state, skipRetro) : null;
+      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null }];
+    });
   return {
     running,
     pid: running ? pid : null,
     started: lock?.started ?? null,
     stories,
     held: heldOff,
+    idle,
     settings: typeof read === "string" ? null : read,
     settingsError: typeof read === "string" ? read : null,
     merged: lock?.merged ?? [],
@@ -123,9 +140,20 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     workers: workersLine(parallel, cap(env)),
     stops,
     canResume: stops.length > 0,
-    cloud: cloudViews(root),
+    cloud,
     load: loadOf(root),
   };
+}
+
+/**
+ * The end step a `merging` story goes on at when taken up again: the first of a refill's audit, the retro and the
+ * optimize that its `spent` does not record (`mergePrep` skips each recorded one; `skipRetro` skips the retro and the
+ * optimize), else the merge.
+ */
+function nextEndStep(refill: boolean, state: StoryState, skipRetro: boolean): EndStep {
+  const done = new Set((state.spent ?? []).map((e) => e.step));
+  const steps: EndStep[] = [...(refill ? (["audit"] as const) : []), ...(skipRetro ? [] : (["retro", "optimize"] as const))];
+  return steps.find((s) => !done.has(s)) ?? "merge";
 }
 
 /** The unit cap for the workers line; a bad `MAX_WORKERS` shows as its default 4 rather than failing the status. */
@@ -156,13 +184,19 @@ function clock(iso: string): string {
   return logStamp(new Date(iso)).split(" ")[1]!;
 }
 
+/** `, idle with no slot: <id> (<status>, goes on at <step or phase>), …` for the idle stories, or empty with none. */
+function idleText(status: RunnerStatus): string {
+  if (status.idle.length === 0) return "";
+  return `, idle with no slot: ${status.idle.map((s) => `${s.id} (${s.status}, goes on at ${s.step ?? `phase ${s.phase ?? "none"}`})`).join(", ")}`;
+}
+
 function lockLine(status: RunnerStatus): string {
   const workers = status.parallel > 1 ? `; ${status.workers}` : "";
-  if (!status.running) return `not running${workers}`;
+  if (!status.running) return `not running${idleText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
   const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}${s.step ? `: ${s.step}` : ""}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
   const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by} (${s.status}, phase ${s.phase ?? "none"}): ${s.held!.paths.join(", ")}`).join("");
-  return `running, pid ${status.pid}${since}${at}${off}, ${status.merged.length} plan(s) merged in this run${workers}`;
+  return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}, ${status.merged.length} plan(s) merged in this run${workers}`;
 }
 
 // ── Logs ──
