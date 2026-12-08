@@ -35,6 +35,7 @@ import { z } from "zod";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
+import { nextPhase, planPhases } from "./lib/run-queue-state.js";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
@@ -92,19 +93,34 @@ export function reportRel(name: string, phase: string): string {
  * The one-line prompt the conductor starts from. It names the start time, because the background Bash call that runs
  * this launcher is killed at 2 hours: the conductor returns `PARTIAL` at the first unit boundary after 90 minutes.
  */
-export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date()): string {
+export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), last = false): string {
   const what = args.rest ? `the rest of phase ${args.phase}` : `phase ${args.phase}`;
   const settled = args.rest
     ? ` A decision the user settled is recorded under Open decisions in the story's body, \`docs/backlog/stories/${args.name}.md\`, beside the epic.`
     : "";
-  return `Carry out ${what} of \`${args.name}.md\` as a run's conductor.${settled} Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.`;
+  const lands = last
+    ? " This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`conducting.md`, *When a plan lands*)."
+    : "";
+  return `Carry out ${what} of \`${args.name}.md\` as a run's conductor.${settled} Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.${lands}`;
 }
 
-/** The `claude` arguments for one conductor process. */
-export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date()): string[] {
+/**
+ * Whether `phase` is the plan's last: no runnable phase follows it in `text`. The phase is matched to the plan's name
+ * for it as `findPhase` does (`P2`, `p2` and `2` all name `**P2`); a phase the plan does not list is not its last.
+ */
+export function isLastPhase(text: string, phase: string): boolean {
+  const phases = planPhases(text);
+  const bare = (name: string): string => name.trim().replace(/^(phase\s*|p)/i, "").toLowerCase();
+  const found = phases.find((p) => bare(p.name) === bare(phase));
+  if (!found) return false;
+  return nextPhase(phases, [], found.name) === undefined;
+}
+
+/** The `claude` arguments for one conductor process; `last` says the phase is the plan's last. */
+export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date(), last = false): string[] {
   return [
     "-p",
-    buildPrompt(args, session, started),
+    buildPrompt(args, session, started, last),
     "--agent",
     "conductor",
     "--model",
@@ -246,8 +262,11 @@ async function main(): Promise<void> {
     console.error(`conduct: no plan ${args.name}.md in ${PLAN_DIRS.map((dir) => `${dir}/`).join(" or ")}`);
     process.exit(2);
   }
+  let last = false;
   try {
-    const capped = phaseOverCap(readFileSync(plan, "utf8"), args.phase, unitCap());
+    const text = readFileSync(plan, "utf8");
+    const capped = phaseOverCap(text, args.phase, unitCap());
+    last = isLastPhase(text, args.phase);
     if (capped) throw new Error(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
   } catch (e) {
     console.error(`conduct: ${(e as Error).message}`);
@@ -270,7 +289,7 @@ async function main(): Promise<void> {
   const start = new Date();
   const runs = tmpPath("state", "full-runs.jsonl");
   recordStart(runs, { proposal: `${args.name}.md`, phase: args.phase, rest: args.rest, session, start: start.toISOString() });
-  const child = spawn("claude", claudeArgs(args, session), { cwd: REPO_ROOT, env: claudeEnv(), stdio: ["ignore", jsonFd, logFd] });
+  const child = spawn("claude", claudeArgs(args, session, start, last), { cwd: REPO_ROOT, env: claudeEnv(), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {
