@@ -418,4 +418,50 @@ describe("engine-diff record in a unit worktree", () => {
       rmSync(recordIn(run), { force: true });
     }
   });
+
+  // `--save --reuse` waits before it reads: main's reuse sequence (`unitRecord`, `waitForParentLock` on the
+  // checkout's heavy lock, then the read and `reusable`) in a probe on the temp unit, as above.
+  it("in --save --reuse, waits for a save holding the parent's lock, then reuses the record it wrote", { skip: HAS_FLOCK ? false : "no flock on this system", timeout: 120_000 }, async () => {
+    const locks = join(repo, "locks");
+    mkdirSync(locks, { recursive: true });
+    const lock = join(locks, "heavy.lock");
+    const env = { ...process.env, HEAVY_LOCK_PATH: lock, HEAVY_SLOTS_DIR: join(locks, "slots"), HEAVY_LOCK_HELD: "", HEAVY_CHECKOUT_HELD: "" };
+    const probe = join(repo, "probe-reuse.mts");
+    const url = (path: string) => pathToFileURL(path).href;
+    writeFileSync(
+      probe,
+      [
+        `import { existsSync, readFileSync } from "node:fs";`,
+        `import { reusable, unitRecord } from ${JSON.stringify(url(join(HERE, "lib", "engine-diff-record.ts")))};`,
+        `import { heavyLockPath } from ${JSON.stringify(url(join(HERE, "lib", "heavy-lock.mjs")))};`,
+        `import { waitForParentLock } from ${JSON.stringify(url(join(HERE, "engine-diff.ts")))};`,
+        `const [root, head] = process.argv.slice(2) as [string, string];`,
+        `const record = unitRecord(root);`,
+        `if (record.parent) waitForParentLock(heavyLockPath(root));`,
+        `const saved = existsSync(record.path) ? JSON.parse(readFileSync(record.path, "utf8")) : undefined;`,
+        `if (!reusable(saved, { head, clean: true }, ["parse"])) {`,
+        "  console.error(`engine-diff: no reusable record at ${record.path}`);",
+        `  process.exit(1);`,
+        `}`,
+        "console.log(`engine-diff: record reused from ${record.path} (${saved.head})`);",
+        ``,
+      ].join("\n"),
+    );
+    const holder = watch(spawn("flock", [lock, "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
+    try {
+      await holder.printed(/^held$/m);
+      const waiting = watch(spawn("npx", ["--no-install", "tsx", probe, unit, fork], { cwd: dirname(HERE), env, stdio: ["ignore", "pipe", "pipe"] }));
+      await waiting.printed(/^waiting for a build or checks in the parent checkout to finish \(.*heavy\.lock\)$/m);
+      assert.equal(waiting.exited(), false, "the reuse went on while the parent's save held the lock");
+      writeRecordIn(run, fork);
+      holder.child.stdin?.end();
+      const { code, out } = await waiting.done;
+      assert.equal(code, 0, out);
+      assert.match(out, new RegExp(`^engine-diff: record reused from ${recordIn(run).replace(/[.]/g, "\\.")} \\(${fork}\\)$`, "m"));
+    } finally {
+      holder.child.stdin?.end();
+      await holder.done;
+      rmSync(recordIn(run), { force: true });
+    }
+  });
 });

@@ -426,10 +426,10 @@ const underHeavyLock = (): boolean => Boolean(process.env.HEAVY_LOCK_HELD || pro
  * Waits for a run holding the checkout lock exclusive (in a unit worktree, the parent's: its `engine-diff`
  * save, or a build): takes the lock shared and lets it go at once. Not `holdHeavyLock`'s shared hold, which
  * keeps the lock for the whole re-run: a full save after a failed reuse takes that lock exclusive, and would
- * wait on the shared hold it runs under. Without flock or a lock it returns at once.
+ * wait on the shared hold it runs under. `lock` is the checkout's heavy lock (`heavyLockPath`). Without flock
+ * or a lock it returns at once.
  */
-function waitForParentLock(): void {
-  const lock = heavyLockPath(ROOT);
+export function waitForParentLock(lock: string | null): void {
   if (!lock) return;
   const free = spawnSync("flock", ["-s", "-n", "-E", "75", lock, "true"], { stdio: "ignore" });
   if (free.error || free.status !== 75) return;
@@ -487,7 +487,7 @@ async function main(): Promise<void> {
   // still be writing: a reuse waits for that save first, and any other run reads the record only under the lock.
   const record = unitRecord(ROOT);
   const late = record.parent && !reuse;
-  if (record.parent && reuse && !underHeavyLock()) waitForParentLock();
+  if (record.parent && reuse && !underHeavyLock()) waitForParentLock(heavyLockPath(ROOT));
   let saved = late ? undefined : readSaved(record.path);
   if (reuse) {
     const local = reusable(saved, tree, kinds) ? saved : undefined;
