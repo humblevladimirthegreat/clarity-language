@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, type StoryState, storyText, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR } from "./lib/plan-paths.ts";
-import { type Git, git as realGit } from "./lib/run-queue-procs.ts";
+import { asGitResult, type Git, type GitResult, git as realGit } from "./lib/run-queue-procs.ts";
 import type { StoryRun } from "./lib/run-queue-state.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
@@ -364,6 +364,7 @@ type WatchWorld = {
  * `merge` runs `mergeFn`, `main` is `ahead` commits past `origin/main`, the routine's fire answers with `fire` (else a
  * new session), each pause first runs `onPause` with its count, and the `ends`-th pause ends the loop by throwing `end`.
  * `main`'s copy of the story file says `mainStatus` (none when unset), and the landing's pid is `pid` (777 by default).
+ * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default).
  */
 function watchFakes(o: {
   tips: (string | null)[];
@@ -376,6 +377,8 @@ function watchFakes(o: {
   onPause?: (n: number) => void;
   mainStatus?: Story["status"];
   pid?: number;
+  lsRemote?: (args: string[]) => GitResult;
+  now?: () => Date;
 }): WatchWorld {
   const fires: string[] = [];
   const gitCalls: string[][] = [];
@@ -391,6 +394,7 @@ function watchFakes(o: {
     const [cmd] = args;
     if (cmd === "ls-remote") {
       polls++;
+      if (o.lsRemote) return o.lsRemote(args);
       const tip = current();
       return { ok: true, out: tip ? `${tip}\trefs/heads/run/w` : "" };
     }
@@ -414,7 +418,7 @@ function watchFakes(o: {
     return { ok: true, out: "" };
   };
   const deps: WatchDeps = {
-    git,
+    git: (cwd, ...args) => asGitResult(git(cwd, ...args)),
     makeWorktree: (id, start) => {
       worktrees.push(`${id} ${start}`);
       return { ok: true, out: "" };
@@ -429,7 +433,7 @@ function watchFakes(o: {
       o.onPause?.(pauses);
       if (pauses >= (o.ends ?? 1)) throw new Error("end");
     },
-    now: () => new Date("2026-12-07T12:00:00Z"),
+    now: o.now ?? (() => new Date("2026-12-07T12:00:00Z")),
     log: (line) => void lines.push(line),
     pid: o.pid ?? 777,
     pollMs: 1,
@@ -534,6 +538,7 @@ describe("run-story watcher", () => {
   });
 
   it("writes its pid, waits for the branch, and does nothing on an unchanged tip", async () => {
+    writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T11:45:00.000Z", watcher: null });
     const w = watchFakes({ tips: [null, "aaa", "aaa", "aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1" } } }, ends: 4 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     assert.equal(w.gitCalls.filter((a) => a[0] === "ls-remote").length, 4);
@@ -544,6 +549,44 @@ describe("run-story watcher", () => {
     assert.equal(w.lines.filter((l) => /status running, phase P1/.test(l)).length, 1);
     assert.equal(w.lines.filter((l) => /no run\/w on origin yet/.test(l)).length, 1);
     assert.equal(w.merged.length, 0);
+  });
+
+  it("reads the tip from ls-remote's stdout only: an SSH warning on stderr with no branch is no tip", async () => {
+    const origin = join(root, "origin.git");
+    const clone = join(root, "clone");
+    assert.ok(realGit(root, "init", "-q", "--bare", origin).ok);
+    assert.ok(realGit(root, "init", "-q", clone).ok);
+    assert.ok(realGit(clone, "config", "protocol.ext.allow", "always").ok);
+    // The ext transport runs this command as the connection, which, like ssh, prints a warning on stderr.
+    const warns = `ext::sh -c echo% Warning:% Permanently% added% 'github.com'% to% the% list% of% known% hosts.>&2;git% %s% ${origin}`;
+    assert.ok(realGit(clone, "remote", "add", "origin", warns).ok);
+    writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T11:50:00.000Z", watcher: null });
+    const w = watchFakes({ tips: [null], branches: {}, ends: 2, lsRemote: (args) => realGit(clone, ...args) });
+    await assert.rejects(watchStory(root, "w", w.deps), /end/);
+    assert.deepEqual(w.gitCalls.map((a) => a[0]), ["ls-remote", "ls-remote"], "nothing fetched");
+    assert.equal(w.lines.filter((l) => /no run\/w on origin yet; waiting/.test(l)).length, 1);
+  });
+
+  it("records a stop and exits 3 when the branch is still not pushed 30 minutes after the fire", async () => {
+    let minutes = 0;
+    const fired = Date.parse("2026-12-07T10:00:00.000Z");
+    const w = watchFakes({ tips: [null], branches: {}, ends: 10, onPause: () => void (minutes += 10), now: () => new Date(fired + minutes * 60_000) });
+    assert.equal(await watchStory(root, "w", w.deps), 3);
+    assert.equal(w.gitCalls.filter((a) => a[0] === "ls-remote").length, 5, "polls at 0, 10, 20 and 30 minutes wait; the one at 40 stops");
+    assert.match(readCloudRecord(root, "w")!.stop ?? "", /no run\/w on origin 30 minutes after the fire/);
+  });
+
+  it("records a stop naming the file and zod's issue paths for a state file that does not fit its schema", async () => {
+    const state = { phase: 3, spent: [{ step: "retro" }] } as unknown as StoryState;
+    for (const status of ["running", "merging"] as const) {
+      writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
+      const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status, state } }, ends: 2 });
+      assert.equal(await (status === "running" ? watchStory(root, "w", w.deps) : landByHand(root, "w", w.deps)), 3, status);
+      const stop = readCloudRecord(root, "w")!.stop ?? "";
+      assert.match(stop, /origin\/run\/w:\S+\/w\.state\.json does not fit the state file's schema: /, status);
+      assert.match(stop, /phase: .*; spent\.0\.points: /, status);
+      assert.equal(w.merged.length, 0);
+    }
   });
 
   it("lands at merging with the retro recorded: merge, push main, delete the branch, remove the record, exit 0", async () => {
@@ -570,11 +613,13 @@ describe("run-story watcher", () => {
     assert.equal(w.merged.length, 0);
   });
 
-  it("passes over a stop older than the session, the lost session's, and waits", async () => {
+  it("passes over a stop older than the session, the lost session's, and waits, showing no stop in seen", async () => {
     const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z" };
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
-    assert.equal(readCloudRecord(root, "w")!.stop, undefined);
+    const record = readCloudRecord(root, "w")!;
+    assert.equal(record.stop, undefined);
+    assert.deepEqual(record.seen, { tip: "aaa", status: "running", phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
   });
 
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the record", async () => {
