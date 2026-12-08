@@ -1,7 +1,8 @@
 {
   "sessions": [
     "27d5e504-65fa-45b4-9772-ad7e295aa042",
-    "cec97942-b421-4083-b255-b18609616c59"
+    "cec97942-b421-4083-b255-b18609616c59",
+    "a8ceab2e-a1df-46d6-a07c-5aff9e0e6486"
   ],
   "spent": [
     {
@@ -13,6 +14,16 @@
       "step": "planning",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "rebase before phase 1",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "phase 1",
+      "points": 1,
+      "shared": true
     }
   ],
   "takenUp": "2026-12-07T21:50:18.016Z",
@@ -21,5 +32,15 @@
   ],
   "phase": "1",
   "rest": false,
-  "small": true
+  "small": true,
+  "costs": [
+    {
+      "phase": "1",
+      "units": 5,
+      "delta": 1
+    }
+  ],
+  "finished": [
+    "1"
+  ]
 }
