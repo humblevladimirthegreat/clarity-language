@@ -94,7 +94,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.ok(w.lines.some((l) => l === 'run-queue: alpha commit "merged" failed, its files are left uncommitted: error: something refused'));
   });
 
-  it("runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
+  it("bug N: runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
     for (const exit of [1, undefined]) {
       const { w, run } = finishing();
       writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
@@ -105,7 +105,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     }
   });
 
-  it("records the retro's exit in its spent entry, and runs the optimize after a retro recorded with exit 0", async () => {
+  it("bug N: records the retro's exit in its spent entry, and runs the optimize after a retro recorded with exit 0", async () => {
     const failed = finishing();
     writeStoryState(failed.w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }] });
     failed.w.retroExit = 2;
@@ -221,7 +221,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   const merges = (w: World) => w.commits.filter((c) => c.startsWith("merge --no-ff")).length;
   const folds = (calls: string[]) => calls.filter((c) => c === "fold-run-state").length;
 
-  it("goes on past a merge main already holds when a crash came before anything was recorded", async () => {
+  it("bug B: goes on past a merge main already holds when a crash came before anything was recorded", async () => {
     const { w, wt, run } = finishing(
       {},
       once(
@@ -241,7 +241,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.ok(!w.lines.some((l) => l.includes("needs the user") || l.includes("main moved")));
   });
 
-  it("stops on a failed fold before the worktree is removed, and folds again on resume", async () => {
+  it("bug C: stops on a failed fold before the worktree is removed, and folds again on resume", async () => {
     const { w, wt, run } = finishing();
     const npm: string[] = [];
     let fail = true;
@@ -263,7 +263,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(existsSync(wt), false);
   });
 
-  it("goes on at the removal after git worktree remove refused, without folding again", async () => {
+  it("bug B: goes on at the removal after git worktree remove refused, without folding again", async () => {
     const { w, wt, run } = finishing({}, once((cwd, args) => cwd === w.root && args[0] === "worktree", () => ({ ok: false, out: "fatal: contains modified files", reason: "other" })));
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
@@ -276,7 +276,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(existsSync(wt), false);
   });
 
-  it("goes on at the branch's deletion after git branch -d refused, with the worktree already removed", async () => {
+  it("bug B: goes on at the branch's deletion after git branch -d refused, with the worktree already removed", async () => {
     const { w, run } = finishing({}, once((cwd, args) => cwd === w.root && args[0] === "branch", () => ({ ok: false, out: "error: the branch is not fully merged", reason: "other" })));
     await assert.rejects(run(), /git branch -d run\/alpha refused/);
     await run();
@@ -289,7 +289,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(w.agents.length, 0);
   });
 
-  it("only marks the story done when its merge was recorded as cleaned", async () => {
+  it("bug B: only marks the story done when its merge was recorded as cleaned", async () => {
     const { w, wt, run } = finishing({ merge: "cleaned" });
     rmSync(wt, { recursive: true });
     const npm: string[] = [];
@@ -307,13 +307,13 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
 describe("merge: a finished epic", () => {
   const EPIC = "docs/backlog/epics/ready/alpha-epic.md";
 
-  /** A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `finishing`, its retro and optimize recorded. */
-  function finishing(epicText?: string, others: string[] = []): { w: World; run: () => Promise<void>; done: () => string[] } {
+  /** A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `finishing`, its retro and optimize recorded, and `state` added to its state. */
+  function finishing(epicText?: string, others: string[] = [], state: StoryState = {}): { w: World; run: () => Promise<void>; done: () => string[] } {
     const w = world(["alpha"]);
     writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     for (const id of others) writeStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" });
     if (epicText !== undefined) writeFileSync(join(w.root, EPIC), epicText);
-    writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }] });
+    writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }], ...state });
     mkdirSync(w.deps.worktree("alpha"), { recursive: true });
     const tr = new QueueRun(w.deps, { resume: false });
     const done = (): string[] => {
@@ -323,7 +323,7 @@ describe("merge: a finished epic", () => {
     return { w, run: () => merge(tr, "alpha"), done };
   }
 
-  it("deletes the epic of the last story merged, in the done commit", async () => {
+  it("bug Q: deletes the epic of the last story merged, in the done commit", async () => {
     const { w, run, done } = finishing();
     await run();
     assert.equal(w.story("alpha").status, "done");
@@ -332,7 +332,27 @@ describe("merge: a finished epic", () => {
     assert.ok(w.lines.includes("run-queue: alpha-epic.md is finished: its file is deleted in alpha's done commit"));
   });
 
-  it("keeps an epic with another open story, one with Decided by agent entries, and a standing epic", async () => {
+  it("carries over the deletion of an epic a stopped merge deleted before its done commit", async () => {
+    // The stopped merge was recorded as cleaned and had deleted the file; its done commit never ran, so main still tracks it.
+    const { w, run, done } = finishing(undefined, [], { merge: "cleaned" });
+    rmSync(join(w.root, EPIC));
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.ok(done().includes(EPIC));
+    assert.ok(w.lines.some((l) => l.includes("alpha-epic.md") && l.includes("carried over from a stopped merge")));
+  });
+
+  it("passes over an epic with no file that git does not track", async () => {
+    const { w, run, done } = finishing();
+    rmSync(join(w.root, EPIC));
+    w.gitHook = (_cwd, args) => (args[0] === "ls-files" && args[1] === "--error-unmatch" ? { ok: false, out: "error: pathspec did not match", reason: "other" } : null);
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.ok(!done().some((p) => p.includes("alpha-epic.md")));
+    assert.ok(!w.lines.some((l) => l.includes("carried over")));
+  });
+
+  it("bug Q: keeps an epic with another open story, one with Decided by agent entries, and a standing epic", async () => {
     const decided = "# Epic\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`alpha.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 1\n\n## Problem\n";
     const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1, back-off 2\n\n## Problem\n";
     for (const [text, others] of [[undefined, ["beta"]], [decided, []], [standing, []]] as const) {

@@ -563,6 +563,17 @@ describe("run-queue loop", () => {
     );
   });
 
+  it("words the note of a signal's 0 as a stop on request, not as the stories limit", async () => {
+    const w = world(["alpha", "beta"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    w.usage = [10];
+    w.signalAfterPhase = 1;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const left = lines.filter((l) => l.startsWith("run-queue: left:"));
+    assert.deepEqual(left, ["run-queue: left: 1 phase(s) of alpha; 1 story after it (1 not planned yet); a stop on request ends this run after alpha"]);
+  });
+
   it("a graceful stop lets a partial phase finish its rest", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
