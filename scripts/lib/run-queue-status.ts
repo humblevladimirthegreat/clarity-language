@@ -91,6 +91,8 @@ export type BacklogStoryView = {
   spent: { points: number; unmeasured: number };
   /** Whether it is marked cloud-safe (`"cloud": true`), so the cloud launch may take it. */
   cloudSafe: boolean;
+  /** Whether it is marked to reload the runner after it merges (`"reload": true`). */
+  reload: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
   cloudReady: boolean;
   /**
@@ -141,6 +143,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     blocks: r.ready ? [] : r.blocks,
     spent: spentTotal(state.spent ?? []),
     cloudSafe: story.cloud === true,
+    reload: story.reload === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: record === null ? null : record.stop ? "stopped" : isHeld(record) ? "held" : "running",
     cloudBlock: story.cloud === true && record === null ? holdWhy(backlog, story.id) : null,

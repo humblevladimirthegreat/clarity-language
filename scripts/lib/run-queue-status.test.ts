@@ -83,6 +83,7 @@ describe("run-queue status", () => {
       blocks: [],
       spent: { points: 1.75, unmeasured: 1 },
       cloudSafe: false,
+      reload: false,
       cloudReady: true,
       cloud: null,
       cloudBlock: null,
@@ -105,6 +106,15 @@ describe("run-queue status", () => {
     assert.deepEqual(shape("c"), [false, ["no priority"], true]);
     assert.deepEqual(shape("d"), [false, ["no priority", "after a (todo)"], false]);
     assert.deepEqual(shape("f"), [false, ["epic has no priority"], true]);
+  });
+
+  it("marks a story whose front matter sets `reload` and no other", () => {
+    checkout();
+    writeStory(root, story("c", { reload: true }));
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    assert.deepEqual([stories.get("c")!.reload, stories.get("a")!.reload], [true, false]);
   });
 
   it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run", () => {

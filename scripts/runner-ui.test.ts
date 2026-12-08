@@ -23,6 +23,7 @@ import {
   launchNote,
   liveStories,
 } from "./runner-ui/cloud-view.ts";
+import { reloadMark } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -419,6 +420,13 @@ describe("runner-ui page", () => {
       path: "cancel",
       body: { id: "lone" },
     });
+  });
+
+  it("marks an open story flagged to reload the runner, and no unflagged or done one", () => {
+    assert.deepEqual(reloadMark({ reload: true, status: "todo" }), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.deepEqual(reloadMark({ reload: true, status: null }), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.equal(reloadMark({ reload: false, status: "todo" }), null);
+    assert.equal(reloadMark({ reload: true, status: "done" }), null);
   });
 
   it("reads a held story's backlog row in cloud, held, and leaves held and stopped records out of the stories under way", () => {

@@ -25,6 +25,7 @@ import {
   liveStories,
   when,
 } from "./cloud-view.ts";
+import { reloadMark, type StoryMark } from "./story-marks.ts";
 
 // ---- The API's shapes ----
 
@@ -74,6 +75,8 @@ type BacklogStoryView = {
   spent: { points: number; unmeasured: number };
   /** Whether the story is marked cloud-safe, so the cloud launch may take it. */
   cloudSafe: boolean;
+  /** Whether the story is marked to reload the runner after it merges. */
+  reload: boolean;
   /** Ready but for its priority or its epic's, so the cloud launch may take it. */
   cloudReady: boolean;
   /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
@@ -504,6 +507,13 @@ function badge(text: string, tone?: string): HTMLSpanElement {
   return el("span", tone ? `badge ${tone}` : "badge", text);
 }
 
+/** A story mark's badge, its title shown on hover. */
+function markBadge(mark: StoryMark): HTMLSpanElement {
+  const span = badge(mark.text);
+  span.title = mark.title;
+  return span;
+}
+
 /** One line for an epic's head: its story count, its stories' statuses and its spend. */
 function epicSummary(stories: BacklogStoryView[], runningIds: string[]): string {
   if (stories.length === 0) return "no open stories";
@@ -583,6 +593,8 @@ function renderBacklog(view: BacklogView): void {
       const status = live
         ? el("td", undefined, el("span", "running", "running"), el("span", "muted", ` (${where})`))
         : el("td", undefined, story.status, where !== null && el("span", "muted", ` (${where})`));
+      const reload = reloadMark(story);
+      if (reload) status.append(" ", markBadge(reload));
       table.append(
         el(
           "tr",
