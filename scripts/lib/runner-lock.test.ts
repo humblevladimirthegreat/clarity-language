@@ -1,12 +1,12 @@
-// Tests for the runner's lock (`runner-lock.ts`): the stale-code note's line, the hook that keeps it, and a reload
-// dropping it.
+// Tests for the runner's lock (`runner-lock.ts`): the stale-code note's line, the hook that keeps it, a reload
+// dropping it, and a malformed runner or merge lock read through its schema.
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
-import { lockPath, lockText, readLock, takeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
+import { isRunning, lockPath, lockText, mergeLockPath, readLock, readLockChecked, takeLock, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
 
 const roots: string[] = [];
 
@@ -54,5 +54,34 @@ describe("runner lock", () => {
     assert.equal(readLock(root)?.stale, undefined);
     assert.deepEqual(readLock(root)?.merged, ["s1"]);
     assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stale/m);
+  });
+
+  it("says why a runner lock whose first line is no pid is not usable, and reads it as no lock", () => {
+    const root = tempRoot();
+    for (const pid of ["-5", "12abc", "1.5"]) {
+      mkdirSync(dirname(lockPath(root)), { recursive: true });
+      writeFileSync(lockPath(root), `${pid}\nstarted 2026-01-01T00:00:00.000Z\nstory s1\n`);
+      const read = readLockChecked(root);
+      assert.equal(read.ok, false, pid);
+      if (read.ok) return;
+      assert.ok(read.why.startsWith(`${lockPath(root)} is not usable: pid: `), read.why);
+      assert.equal(readLock(root), null, pid);
+      assert.deepEqual(isRunning(root, {}), { running: false, pid: 0 }, pid);
+    }
+    assert.throws(() => writeLock(root, { pid: -1, started: null, merged: [], stories: [] }), /refused to write .*runner\.lock is not usable: pid: /);
+  });
+
+  it("reads a merge lock whose first line is no pid as naming none, and takes an old one over", async () => {
+    const root = tempRoot();
+    const file = mergeLockPath(root);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "-5\nsince 2026-01-01T00:00:00.000Z\n");
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(file, old, old);
+    const logs: string[] = [];
+    assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), "7");
+    assert.equal(logs.length, 1);
+    assert.match(logs[0]!, /names pid none, which is not alive; taking it over/);
+    assert.equal(existsSync(file), false);
   });
 });

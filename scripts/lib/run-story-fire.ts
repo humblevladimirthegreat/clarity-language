@@ -6,6 +6,7 @@
  * The trigger is in research preview, so its URL and headers sit in `fireRequest` alone. A fire is never retried:
  * there is no idempotency key, and a second fire starts a second session. No message here ever holds the token.
  */
+import { z } from "zod";
 import { readEnvFile } from "./load-env.ts";
 import { mainEnvFile } from "./unit-cap.ts";
 
@@ -56,17 +57,33 @@ function redact(text: string, token: string): string {
   return token ? text.split(token).join("<token>") : text;
 }
 
+/** A text field of an error body: a string, or absent; any other value is dropped, not refused. */
+const errorText = z.string().optional().catch(undefined);
+
+/** What a refused fire's JSON body may tell: the error's `reason`, `type` and `message`, and a top-level `reason`. */
+const errorBodySchema = z.object({
+  error: z.object({ reason: errorText, type: errorText, message: errorText }).optional().catch(undefined),
+  reason: errorText,
+});
+
+/** A fire's success body: the new session's id and URL; other keys are dropped. */
+const fireBodySchema = z.object({ claude_code_session_id: z.string().min(1), claude_code_session_url: z.string().min(1) });
+
+/** `body` parsed as JSON; undefined when it is not JSON. */
+function jsonBody(body: string): unknown {
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The error's `reason` (or `type`) and `message` from a JSON error body, as far as the body has them. */
 function errorDetail(body: string): { reason?: string; text?: string } {
-  try {
-    const parsed = JSON.parse(body) as { error?: { reason?: unknown; type?: unknown; message?: unknown }; reason?: unknown };
-    const error = parsed.error ?? {};
-    const reason = [error.reason, parsed.reason, error.type].find((v): v is string => typeof v === "string");
-    const text = typeof error.message === "string" ? error.message : undefined;
-    return { reason, text };
-  } catch {
-    return {};
-  }
+  const parsed = errorBodySchema.safeParse(jsonBody(body));
+  if (!parsed.success) return {};
+  const { error = {}, reason } = parsed.data;
+  return { reason: error.reason ?? reason ?? error.type, text: error.message };
 }
 
 /** The plain next step for a refused fire, or "" when there is none to give. */
@@ -105,14 +122,8 @@ export async function fireRoutine(payload: string, routine: Routine, fetchFn: ty
     if (next) parts.push(next);
     return { ok: false, message: redact(parts.join("; "), routine.token) };
   }
-  try {
-    const parsed = JSON.parse(body) as { claude_code_session_id?: unknown; claude_code_session_url?: unknown };
-    if (typeof parsed.claude_code_session_id === "string" && typeof parsed.claude_code_session_url === "string") {
-      return { ok: true, session: parsed.claude_code_session_id, url: parsed.claude_code_session_url };
-    }
-  } catch {
-    // Falls through to the message below.
-  }
+  const parsed = fireBodySchema.safeParse(jsonBody(body));
+  if (parsed.success) return { ok: true, session: parsed.data.claude_code_session_id, url: parsed.data.claude_code_session_url };
   return {
     ok: false,
     message: redact(`routine fire returned HTTP ${response.status} without a session id and url: ${body.slice(0, 200)}`, routine.token),
