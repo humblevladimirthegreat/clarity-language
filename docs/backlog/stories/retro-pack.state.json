@@ -6,18 +6,101 @@
     "4",
     "5"
   ],
-  "phase": "1",
+  "phase": "5",
   "rest": false,
-  "finished": [],
+  "costs": [
+    {
+      "phase": "1",
+      "units": 3,
+      "delta": 1
+    },
+    {
+      "phase": "2",
+      "units": 4,
+      "delta": 0
+    },
+    {
+      "phase": "3",
+      "units": 3,
+      "delta": 0
+    },
+    {
+      "phase": "4",
+      "units": 2,
+      "delta": 1
+    },
+    {
+      "phase": "5",
+      "units": 2,
+      "delta": 0
+    }
+  ],
+  "finished": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
   "spent": [
     {
       "step": "planning",
       "points": 0,
       "usd": 4.72
+    },
+    {
+      "step": "rebase before phase 1",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 1",
+      "points": 1,
+      "usd": 4.23
+    },
+    {
+      "step": "rebase before phase 2",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 2",
+      "points": 0,
+      "usd": 7.72
+    },
+    {
+      "step": "rebase before phase 3",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 3",
+      "points": 0,
+      "usd": 6.58
+    },
+    {
+      "step": "phase 4",
+      "points": 1,
+      "usd": 3.59
+    },
+    {
+      "step": "rebase before phase 5",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 5",
+      "points": 0,
+      "usd": 5.05
     }
   ],
   "sessions": [
-    "e491e54f-0033-4d26-bbdc-97f95f346027"
+    "e491e54f-0033-4d26-bbdc-97f95f346027",
+    "a0abf321-10f0-4728-bcb9-720a9d1031e3",
+    "de44190d-5a62-44ad-ae87-b901e62e4474",
+    "f0b2aef8-35ae-4d36-9b4f-26e6f03a979a",
+    "24f32f0d-35fa-429d-a5ed-ad67032ff304",
+    "3efa71ad-039a-4acf-8fee-a9e9f9e2bc37"
   ],
   "takenUp": "2026-12-08T17:14:45.147Z"
 }
