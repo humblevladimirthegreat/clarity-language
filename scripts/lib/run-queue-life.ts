@@ -11,57 +11,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { z } from "zod";
 
-import { readStory, type Story, type StoryStatus } from "./backlog.ts";
+import { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, readStory, refillSchema, stateFileSchema, stepCostSchema, stopSchema, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
 import { nextPhase } from "./run-queue-state.ts";
 
-// ---------------------------------------------------------------------------
-// The state file
-
-const phaseCostSchema = z.strictObject({ phase: z.string(), units: z.number(), delta: z.number() });
-
-const stepCostSchema = z.strictObject({
-  step: z.string(),
-  points: z.number().nullable(),
-  shared: z.literal(true).optional(),
-  exit: z.number().optional(),
-});
-
-const stopSchema = z.strictObject({ reason: z.string(), at: z.string(), parked: z.boolean().optional() });
-
-const refillSchema = z.strictObject({ at: z.string(), written: z.number(), auto: z.number() });
-
-/** Why a story waits for another: the hold a plan's footprint or its planner's `overlaps` makes, and the drift a phase finds. */
-const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
-
-const heldSchema = <const W extends readonly [string, ...string[]]>(whys: W) => z.strictObject({ by: z.string(), paths: z.array(z.string()), why: z.enum(whys), at: z.string() });
-
-/** The last step of a merge that ended, in their order. */
-export const MERGE_STEPS = ["rebased", "merged", "folded", "cleaned"] as const;
-
-/**
- * `<id>.state.json`, field for field as `StoryState` (`backlog.ts`) describes it, every field optional: what any
- * status may hold. `lifeSchema` says which status holds which.
- */
-export const stateFileSchema = z.strictObject({
-  phases: z.array(z.string()).optional(),
-  phase: z.string().optional(),
-  rest: z.boolean().optional(),
-  trimmed: z.boolean().optional(),
-  small: z.boolean().optional(),
-  costs: z.array(phaseCostSchema).optional(),
-  finished: z.array(z.string()).optional(),
-  merge: z.enum(MERGE_STEPS).optional(),
-  spent: z.array(stepCostSchema).optional(),
-  sessions: z.array(z.string()).optional(),
-  stop: stopSchema.optional(),
-  refill: refillSchema.optional(),
-  held: heldSchema(HOLD_WHYS).optional(),
-  takenUp: z.string().optional(),
-  cloudLog: z.array(z.string()).optional(),
-});
-
-export type StateFile = z.infer<typeof stateFileSchema>;
+/** The state file's schema, which `backlog.ts` owns; kept here for the importers that still read it from this module. */
+export { stateFileSchema };
 
 // ---------------------------------------------------------------------------
 // The lifecycle
@@ -228,7 +183,7 @@ export function loadRun(root: string, id: string): RunResult {
 }
 
 /** A run split into the two files' parts: the story file's status and the state file's object. */
-export function saveParts(run: StoryRun): { status: StoryStatus; state: StateFile } {
+export function saveParts(run: StoryRun): { status: StoryStatus; state: StoryState } {
   const { status, ...state } = run.life;
   return { status, state: stateFileSchema.parse(state) };
 }

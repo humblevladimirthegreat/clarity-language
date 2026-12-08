@@ -135,6 +135,21 @@ describe("backlog: story files", () => {
     assert.deepEqual(readStoryState(b.root, "a"), state);
   });
 
+  it("refuses a state file the schema does not take, naming the file and the issue paths", () => {
+    const b = checkout([story("a")]);
+    const file = join(STORIES_DIR, "a.state.json");
+    writeFileSync(join(b.root, file), JSON.stringify({ phase: 3, stop: { reason: "x" }, extra: true }));
+    assert.throws(() => readStoryState(b.root, "a"), (e: Error) => {
+      assert.ok(e.message.startsWith(`${file}: `), e.message);
+      for (const path of ["phase:", "stop.at:", "(root):"]) assert.ok(e.message.includes(path), `${path} in ${e.message}`);
+      return true;
+    });
+    writeFileSync(join(b.root, file), "{ not json");
+    assert.throws(() => readStoryState(b.root, "a"), new RegExp(`${file.replace(/\./g, "\\.")}: not JSON`));
+    assert.throws(() => writeStoryState(b.root, "a", { held: { by: "b", paths: [], why: "later", at: "2026-12-05" } } as never), new RegExp(`${file.replace(/\./g, "\\.")}: held\\.why: `));
+    assert.equal(readFileSync(join(b.root, file), "utf8"), "{ not json", "a refused write leaves the file alone");
+  });
+
   it("writes kind, audit and opportunity after the model's other keys, only when set", () => {
     const b = checkout([story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }), story("b")]);
     const text = readFileSync(storyFile(b.root, "a"), "utf8");

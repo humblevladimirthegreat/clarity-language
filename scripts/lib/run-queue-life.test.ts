@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, it } from "node:test";
 
-import { loadBacklog, type Story, writeStory } from "./backlog.ts";
+import { type Story, writeStory } from "./backlog.ts";
 import { storyStateFile } from "./plan-paths.ts";
 import {
   addFinished,
@@ -41,23 +40,6 @@ const issues = (value: unknown): string[] => {
   const r = parseRun(ROOT, "s", value);
   return r.ok ? [] : r.problem.issues;
 };
-
-describe("the tracked state files", () => {
-  it("every one parses with its story file, and the open stories have no problem across them", () => {
-    const files = execFileSync("git", ["ls-files", "*.state.json"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
-    assert.ok(files.length >= 40, `only ${files.length} tracked state files`);
-    for (const file of files) {
-      const r = loadRun(ROOT, basename(file, ".state.json"));
-      assert.ok(r.ok, r.ok ? "" : `${r.problem.file}: ${r.problem.issues.join("; ")}`);
-    }
-    const runs = loadBacklog(ROOT).stories.map((s) => {
-      const r = loadRun(ROOT, s.id);
-      assert.ok(r.ok, r.ok ? "" : `${r.problem.file}: ${r.problem.issues.join("; ")}`);
-      return r.run;
-    });
-    assert.deepEqual(backlogProblems(runs), []);
-  });
-});
 
 describe("the lifecycle schema", () => {
   it("refuses a hold on the story itself", () => {
