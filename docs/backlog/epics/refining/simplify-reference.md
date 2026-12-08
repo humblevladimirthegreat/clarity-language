@@ -124,6 +124,8 @@ The inner subject may be dropped after a stand-in in three conditions (`dorl` / 
 
 **Recommendation:** (low) (b). *Tell X to …* is frequent, and the short form keeps it short; the restated rule is one clause a learner can apply. What would settle it: how often the drop appears in the examples (`find.mjs`) and whether learners misread it.
 
+**Decided 2026-12-07 (user):** (b). Story `simplify-reference-forms` carries it.
+
 ### 7. Counted object with a set subject {#od-apiece}
 
 With no verb `-x`, a set subject and a counted object read apiece, while everywhere else no verb `-x` leaves together or separately open ([collectives#verbs-v](../../../grammar/intermediate/collectives.md#verbs-v)). No page gives the reason.
@@ -131,4 +133,12 @@ With no verb `-x`, a set subject and a counted object read apiece, while everywh
 - (a) Leave apiece or total open with no `-x` here too, and let verb `-x` mark the total.
 - (b) Keep the apiece default, and give the rule its reason on collectives.
 
-**Recommendation:** (low) (a). The learner keeps one rule for verb `-x`, and a speaker who needs the count exact still has `-x` for the total; a listener loses a default. What would settle it: the reason the default was chosen, if design-decisions or the history holds one.
+**Research (2026-12-07):** no reason is on record. The default began as a gap fill: gap G-G27 (*apiece* / *each* with a count, no per-member count marker; commit `ed9faaed7`) offered a per-member count marker or a distributive reading on the count, and commit `0b825d3fb` took the second and deleted the row with no reason; design-decisions, solver.md, interpreter.md, the proposals and TODO.md say nothing. Findings:
+
+- **Forcing apiece without the default.** No taught short form. What parses: `zual` + a kind with a plain verb (*one by one*, universals-domains), over a kind only, never named people; `wubam` (*respectively*) with the counted object repeated, which the solver reads as a true apiece but is clunky; two clauses; and `zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` (*three cats per person*), which parses but is untaught: `hrubal` is taught only after an `/h/` count (`say-amounts.md#per-unit`).
+- **A total, done separately.** No form today: the plain verb is apiece, verb `-x` one shared act. Under (a) the plain verb covers it.
+- **Examples.** Seven have a list subject and a counted object. Four rely on apiece (collectives.md:174 and :523, review-intermediate.md:378 and :381, the last a Pick-one built on the contrast); three use `-x` for the total.
+- **Code.** No grammar row encodes the rule. The solver gives apiece by accident: `Translator.members` (translate.ts) writes per-member claims for any and-list with a plain verb, so under (a) it needs a guard for a counted object.
+- **Other docs.** No cheat sheet, recipe or Claritish page depends on it.
+
+**Recommendation:** (medium-low) (a), together with teaching a per-member count (G-G27's other fix, for instance the `hrubal bleyel` form that already parses), so that verb `-x` keeps one rule and apiece keeps a form. Without a marker, (b) narrowed to and-lists, with the gap fill and the and-list per-member reading of a plain verb as its reason.
