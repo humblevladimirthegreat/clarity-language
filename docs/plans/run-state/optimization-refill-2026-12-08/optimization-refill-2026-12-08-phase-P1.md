@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: P1 (scouts S1–S4, tail Y), done in full. The plan has no phases left; Status DONE.
+- Commits: 1d5f97b34 5e9c941dc b1b3cac03 7e8c6087c 0586b1c21 878a59399
+- Decided by agent: none
+- Checks: verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 66s). Recall check paused, not run.
+- Units: 5 (4 scouts in worktrees, then the tail Y). Y wrote 5 stories, 4 `auto` and 1 `review`. `round-trip-same-text-shortcut` is `review`: its body holds the user's (a)/(b) choice, where (b) drops the idempotence check for same-text trips. Nothing went to the ledger, since S4 found no opportunity that passes the bar. Six candidates were left out only by the 5-story cap.
+- Inefficient: the start baseline's build rewrote `src/generated/word-parser.js` (the installed Peggy is newer), which blocked `unit-worktree add` until I restored the file. The plan tells scouts to *commit the file alone*, which goes against the rule that workers never commit; a conductor note overrode it. S2 lost 3 calls to the missing `/usr/bin/time` and `bc`.
