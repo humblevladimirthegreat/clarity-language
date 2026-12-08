@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
-import { changedFiles, classifyGit, git, remoteTip, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { changedFiles, classifyGit, git, makeWorktree, remoteTip, statusEntries, subagentSpans } from "./run-queue-procs.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -153,6 +153,62 @@ describe("run-queue procs: git", () => {
     assert.throws(() => statusEntries(plain), /not a git repository/);
     assert.throws(() => changedFiles(repo, "main..nope"), /no-such-ref/);
     assert.throws(() => remoteTip(repo, "refs/heads/main"), /origin/);
+  });
+});
+
+describe("run-queue procs: removing a run worktree", () => {
+  let dir = "";
+  let repo = "";
+  const saved: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    for (const key of Object.keys(process.env).filter((k) => k.startsWith("GIT_"))) {
+      saved[key] = process.env[key];
+      delete process.env[key];
+    }
+    dir = mkdtempSync(join(tmpdir(), "run-queue-procs-rm-"));
+    repo = join(dir, "repo");
+    mkdirSync(join(repo, "node_modules"), { recursive: true });
+    must(repo, "init", "-q", "-b", "main");
+    must(repo, "config", "user.name", "t");
+    must(repo, "config", "user.email", "t@example.com");
+    must(repo, "config", "commit.gpgsign", "false");
+    writeFileSync(join(repo, ".gitignore"), "node_modules\n");
+    writeFileSync(join(repo, "f.txt"), "one\n");
+    writeFileSync(join(repo, "node_modules", "main-pkg.txt"), "main\n");
+    must(repo, "add", "-A");
+    must(repo, "commit", "-q", "-m", "base");
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+    Object.assign(process.env, saved);
+  });
+
+  it("removes a run worktree whose linked node_modules the sync replaced with a real directory", () => {
+    const made = makeWorktree("a", repo);
+    assert.ok(made.ok, made.out);
+    const path = join(repo, ".claude", "worktrees", "a");
+    assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink(), "makeWorktree links node_modules");
+    // What the sync step does: unlink the link, then `npm ci` leaves a directory of its own.
+    rmSync(join(path, "node_modules"));
+    mkdirSync(join(path, "node_modules"));
+    writeFileSync(join(path, "node_modules", "own-pkg.txt"), "own\n");
+    const removed = git(repo, "worktree", "remove", path);
+    assert.ok(removed.ok, removed.out);
+    assert.ok(!existsSync(path), "the worktree and its own node_modules are gone");
+    assert.equal(readFileSync(join(repo, "node_modules", "main-pkg.txt"), "utf8"), "main\n");
+  });
+
+  it("removes a run worktree with the link in place and leaves the main checkout's node_modules", () => {
+    const made = makeWorktree("b", repo);
+    assert.ok(made.ok, made.out);
+    const path = join(repo, ".claude", "worktrees", "b");
+    assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink());
+    const removed = git(repo, "worktree", "remove", path);
+    assert.ok(removed.ok, removed.out);
+    assert.ok(!existsSync(path));
+    assert.equal(readFileSync(join(repo, "node_modules", "main-pkg.txt"), "utf8"), "main\n");
   });
 });
 
