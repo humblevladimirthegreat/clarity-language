@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "optimization.md",
-  "priority": null,
+  "priority": 10,
   "after": [],
   "related": [
     "round-trip-same-text-shortcut"
