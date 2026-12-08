@@ -925,7 +925,6 @@ const ceilingInput = byId<HTMLInputElement>("ceiling");
 const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
-const retroMinUsdInput = byId<HTMLInputElement>("retro-min-usd");
 const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
 const reloadButton = byId<HTMLButtonElement>("reload");
@@ -935,7 +934,6 @@ const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement
   stories: storiesInput,
   parallel: parallelSelect,
   skipRetro: skipRetroInput,
-  retroMinUsd: retroMinUsdInput,
 };
 // The fields typed into and not yet applied (until the input is left), and the fields applied with no answer yet: the
 // poll leaves both as the user left them, and refreshes every other input.

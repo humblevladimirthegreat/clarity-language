@@ -73,7 +73,7 @@ export const stepCostSchema = z.strictObject({
   usd: z.number().optional(),
   shared: z.literal(true).optional(),
   exit: z.number().optional(),
-  /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `small: $3.10, no incident` or `skipRetro`. */
+  /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `small story, no incident` or `skipRetro`. */
   skipped: z.string().optional(),
 });
 

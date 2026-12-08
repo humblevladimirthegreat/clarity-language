@@ -18,7 +18,7 @@ import { assertNever } from "./assert-never.ts";
 import { addCost, addFinished, addSpent, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, countedMerge, parseSettings, formatSettings, standingOf } from "./run-queue-settings.ts";
+import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { retroGate } from "./retro-gate.ts";
@@ -633,12 +633,12 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
 /**
  * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
  * next planner reads it. A resumed story that already has the step recorded skips it: a recorded skip skips the
- * optimize too. Else the retro gate (`retroGate`, `queues.md#the-loop`, step 7) decides, on the story's `spent`,
- * its stops and carryover, the run worktree's phase reports and the settings file read now: a small story with
- * nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its `spent` gets
- * a `retro` entry with `usd` 0 and the `skipped` reason. A story whose file, read now from the main checkout,
- * carries `"skipRetro": true` skips them whatever the gate says (`skipped: "skipRetro on the story"`), and the log
- * names the gate's reason when the gate would have run the retro. Before a retro that runs, `retroPack` writes the
+ * optimize too. Else the retro gate (`retroGate`, `queues.md#the-loop`, step 7) decides, on the story's `small`
+ * flag, its `spent`, stops and carryover, the run worktree's phase reports and the settings file read now: a small
+ * story with nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its
+ * `spent` gets a `retro` entry with `usd` 0 and the `skipped` reason; a story that is not small runs it. A story
+ * whose file, read now from the main checkout, carries `"skipRetro": true` skips them whatever the gate says
+ * (`skipped: "skipRetro on the story"`), and the log names the gate's reason when the gate would have run the retro. Before a retro that runs, `retroPack` writes the
  * story's measurement and ledger triage to one file, which the prompt names in place of the session list. A retro
  * that runs has its exit recorded in its `spent` entry; returns it, or the one recorded earlier (null when that entry
  * has none).
@@ -653,8 +653,8 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const { life, spec } = tr.get(id);
   const limits = tr.refreshLimits();
   const verdict = retroGate(
-    { spent: life.spent ?? [], stops: life.stops ?? 0, carryover: life.carryover !== undefined, reports: reports.map((r) => ({ phase: r.phase, outcome: reportOutcome(r.text), incidents: reportIncidents(r.text) })) },
-    { retroMinUsd: standingOf(limits).retroMinUsd, skipRetro: limits.skipRetro },
+    { small: "small" in life && life.small === true, spent: life.spent ?? [], stops: life.stops ?? 0, carryover: life.carryover !== undefined, reports: reports.map((r) => ({ phase: r.phase, outcome: reportOutcome(r.text), incidents: reportIncidents(r.text) })) },
+    { skipRetro: limits.skipRetro },
   );
   if (spec.skipRetro === true) {
     tr.update(id, (r) => addSpent(r, { step: "retro", points: 0, usd: 0, skipped: STORY_SKIP }));

@@ -26,7 +26,6 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     checker: { model: "opus", effort: "high" },
     phasePrice: 1,
     parallel: 1,
-    retroMinUsd: 10,
     ...extra,
   };
 }
@@ -294,9 +293,9 @@ export function putRun(root: MainCheckout, id: string, life: Life): StoryRun {
 }
 
 /**
- * Makes the world's runs small and quiet, as the retro gate reads them: each phase report says `Incidents: none`,
- * and each session records its cost as it ends, the planner $1.50 and each phase's conductor $0.80, so a story of
- * two phases costs $3.10 before its retro.
+ * Makes the world's runs quiet, as the retro gate reads them: each phase report says `Incidents: none`, and each
+ * session records its cost as it ends, the planner $1.50 and each phase's conductor $0.80, so a story of two phases
+ * costs $3.10 before its retro. Whether a story is small is the world's `small` option (with `planPhases: 1`).
  */
 export function smallRun(w: World): void {
   w.incidents = "none";

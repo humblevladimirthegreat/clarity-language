@@ -34,7 +34,7 @@ import { loadBacklog, priorityProblem, readStory, readStoryState, setEpicPriorit
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
-import { DEFAULT_PARALLEL, DEFAULT_RETRO_MIN_USD, limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type Parallel, type StopWhen } from "./lib/run-queue-settings.ts";
+import { DEFAULT_PARALLEL, limitsLine, setRunKeys, setStandingKeys, settingsPath, STOP_WHENS, type Parallel, type StopWhen } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
@@ -158,32 +158,27 @@ function control(root: string, action: string, body: Record<string, unknown>, de
 
 /**
  * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, and
- * the standing keys `parallel` and `retroMinUsd`. An absent key keeps the file's value and a `null` one clears it, so
- * the page can send the one field the user changed. A body with only standing keys leaves the run keys as they are.
- * The run keys go first, since the parser refuses a new file with no limit; a refused standing key leaves the file as
- * they left it.
+ * the standing key `parallel`. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first,
+ * since the parser refuses a new file with no limit; a refused `parallel` leaves the file as they left it.
  */
 function settings(root: string, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
-  const given = (["parallel", "retroMinUsd"] as const).filter((key) => key in body);
+  const parallel = "parallel" in body;
   let limits = "";
-  if (given.length === 0 || "ceiling" in body || "stories" in body || "skipRetro" in body) {
+  if (!parallel || "ceiling" in body || "stories" in body || "skipRetro" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
     const skipRetro = "skipRetro" in body ? (body.skipRetro as boolean) : undefined;
     const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), stories: runKey(body, "stories"), skipRetro });
     if (typeof set === "string") return replied({ ok: false, message: set });
     limits = limitsLine(set);
   }
-  if (given.length === 0) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
+  if (!parallel) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
   // A value of the wrong type goes to the parser as given, which names it.
-  const keys = Object.fromEntries(given.map((key) => [key, body[key] ?? null])) as { parallel?: Parallel | null; retroMinUsd?: number | null };
-  const standing = setStandingKeys(root, keys);
+  const standing = setStandingKeys(root, { parallel: (body.parallel ?? null) as Parallel | null });
   if (typeof standing === "string") return replied({ ok: false, message: standing });
-  const shown = given.map((key) =>
-    key === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : `retro min ${standing.retroMinUsd === null ? `$${DEFAULT_RETRO_MIN_USD} (default)` : `$${standing.retroMinUsd}`}`,
-  );
-  const names = given.join(" and ");
-  return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names} in ${file}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
+  const shown = `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
+  return replied({ ok: true, message: `runner-ui: set ${limits ? "the run keys and parallel" : "parallel"} in ${file}: ${[...(limits ? [limits] : []), shown].join(", ")}` });
 }
 
 /**
