@@ -153,7 +153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** the `probe` warning on brief summary lines, and whether the conductor added probe output before launch
 - **Harm:** the warning firing on units whose notes are fine, so conductors learn to ignore it
 - **Probe:** `worker: edit src/grammar/*/**/*.ts`
-- **Status:** deferred: a later retro finds another rows unit that spent its cap reading engine code
+- **Status:** dormant (was deferred: a later retro finds another rows unit that spent its cap reading engine code)
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
   - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
@@ -200,6 +200,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no rows unit in either phase
   - runner-one-stop 2026-12-08: not exercised, no rows unit among the 6 units
   - runner-story-stage 2026-12-08: not exercised, no rows unit in either phase
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -323,7 +324,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** Bash calls in conductor transcripts that run to the timeout on a command with an empty file variable, and the time between a conductor's final report and its process's exit
 - **Harm:** a conductor that stops a background task it still needed, such as the baseline or the recall check, and has to rerun it
 - **Probe:** `conductor: bash /\$\{?[a-z]\w*|tail -f|pkill|\bkill\b/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, no Bash call ran to its timeout, and each of the 3 conductors exited 6 to 7 s after writing its report
   - grammar-tables-numbers 2026-12-05: not exercised, no Bash call ran to its timeout, and the 3 conductors exited 0.3 s to 5 s after writing their reports
@@ -364,6 +365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no conductor call reached its timeout, and both conductors exited 4 s and 6 s after their reports with no background task left
   - runner-one-stop 2026-12-08: not exercised, no conductor Bash call ran to its timeout (the longest was a 96 s full verify), and each of the 3 conductor processes ended within 1 s of its transcript's last entry
   - runner-story-stage 2026-12-08: not exercised, 0 Bash calls of the 2 conductors ran to a timeout (longest the full verify, about 1.8 min), each background baseline had ended, and both processes exited 0.2 s after their last entry
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -435,7 +437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** continuation briefs and notes for units that run `engine-diff`: whether they tell the worker not to save, and whether any continuation worker runs `--save --reuse` or has `--diff` refuse its record
 - **Harm:** a continuation in a fresh worktree, or one whose record is missing, that runs `--diff` with no record and must save one late
 - **Probe:** `worker: bash /npm run (-s )?engine-diff\b/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - split-run-queue 2026-12-07: not exercised, no `engine-diff` call and no continuation in either transcript
   - runner-parallel-slots 2026-12-07: not exercised, the one continuation (C1, P3) belongs to a unit that runs no `engine-diff`: 0 `engine-diff` calls in either C1 worker
@@ -462,6 +464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no `engine-diff` in the plan and no continuation
   - runner-one-stop 2026-12-08: not exercised, the one continuation (R1) ran no `engine-diff`; 0 `engine-diff` commands in the 3 conductors and 8 workers
   - runner-story-stage 2026-12-08: not exercised, no unit ran `engine-diff`
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -473,7 +476,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that spend 5 or more calls correcting a move target or an anchor their plan or a research table gave them
 - **Harm:** a planner or research unit that spends many calls checking targets and anchors that were fine
 - **Probe:** `worker: bash /npm run (-s )?move-decl\b/` or `worker: bash /forward-links/`
-- **Status:** deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it
+- **Status:** dormant (was deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it)
 - **Runs:**
   - split-run-queue 2026-12-07: not exercised, 0 workers; the conductor ran the plan's three moves with 0 calls spent correcting a target (the planner had tried each target first)
   - runner-parallel-slots 2026-12-07: not exercised, no phase report names a move target or an anchor that a worker had to correct, and the page units D1 and D2 finished in 23 and 16 calls
@@ -500,6 +503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no unit moved a declaration; the phase 2 conductor fixed W1's test importers in one edit (call 15)
   - runner-one-stop 2026-12-08: not exercised, no unit corrected a move target or an anchor
   - runner-story-stage 2026-12-08: not exercised, no unit spent calls correcting a move target or anchor (V2's `move-decl` ran once with `--dry-run` and once for real)
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, L1 ran one `move-decl` dry run and then the move (calls 16 and 17), and spent no calls correcting a target
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -511,7 +515,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planners that apply their story's change in the worktree and restore it, and conductor or worker calls spent on a count a planner's trial got wrong
 - **Harm:** a plan that, without the applied trial, misjudges a move or a size and gives a `PARTIAL` phase or a revision
 - **Probe:** `planner: bash /npm run (-s )?move-decl\b(?![^\n]*--dry-run)|git (checkout|restore|stash)\b/` or `planner: edit src/**` or `planner: edit scripts/**` or `planner: edit data/**` or `planner: edit docs/grammar/**`
-- **Status:** deferred: a later retro finds another planner that applied its story's change in the worktree and restored it, or another check a conductor or worker spent on a count that a planner's trial got wrong
+- **Status:** dormant (was deferred: a later retro finds another planner that applied its story's change in the worktree and restored it, or another check a conductor or worker spent on a count that a planner's trial got wrong)
 - **Runs:**
   - runner-parallel-slots 2026-12-07: not exercised, the planner wrote only the plan and its state file in 31 calls, and applied nothing under `scripts/`
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, planner transcript absent; planning took 2.6 minutes, its commit holds only the 84-line plan, and the plan gives no count from a trial
@@ -537,6 +541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, neither planner applied the story's change in the worktree
   - runner-one-stop 2026-12-08: not exercised, the planner changed 1 file, the plan, and applied no trial in the worktree
   - runner-story-stage 2026-12-08: not exercised, the planner applied no trial change; the P1 conductor's recount of `merging` sites (calls 10 to 13) matched the plan's 29 files
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -586,6 +591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no unit edited a judged grammar page (0 files under `docs/grammar/`)
   - runner-one-stop 2026-12-08: not exercised, no unit edited a judged grammar page and no `grammar rows` job failed
   - runner-story-stage 2026-12-08: not exercised, no unit touched a judged page
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -631,7 +637,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner or conductor transcripts where `brief --phase` printed *no units to brief*, and how many calls went on the phase line after it
 - **Harm:** the line on a phase meant to have no units that makes a conductor halt or question it, or a caller that reads `brief`'s stderr and breaks on it
 - **Probe:** `planner: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/` or `conductor: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner's one `brief --phase P1 --write` (call 34) and the conductor's two briefs printed a brief line with `[split]`, never *no units to brief*
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `brief --phase` printed *no units to brief*
@@ -649,6 +655,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, `brief --phase` printed no *no units to brief* in 4 transcripts
   - runner-one-stop 2026-12-08: not exercised, no `brief --phase` printed *no units to brief*; the phase 2 conductor found its phase's unit paragraphs missing by grep (call 8) before it ran `brief`
   - runner-story-stage 2026-12-08: not exercised, `brief --phase` printed no *no units to brief* in the planner's 2 runs or either conductor's
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -660,7 +667,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that edit a file under `data/`: whether they run the tests that read it, and full verifies that fail on such a test after the unit reported a pass
 - **Harm:** workers that run long test files for data edits no test reads, or that fix pages off their list to make the test pass
 - **Probe:** `worker: edit data/**` or `worker: bash /format-json/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no worker edited `data/`
   - runner-hardening 2026-12-07: not exercised, no worker edited a file under `data/`
@@ -677,6 +684,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, 0 files changed under `data/`
   - runner-one-stop 2026-12-08: not exercised, no worker edited a file under `data/`
   - runner-story-stage 2026-12-08: not exercised, no unit edited a file under `data/`
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -688,7 +696,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that spend 3 or more calls finding a `no verdict` sentence in the verify log
 - **Harm:** a failed `grammar rows` job whose cause the shorter list hides, or code that read the dropped keys
 - **Probe:** `worker: bash /verify-last\.log|verify -- --last/` or `worker: read tmp/logs/verify-last.log` or `style-editor: bash /verify-last\.log|verify -- --last/` or `style-editor: read tmp/logs/verify-last.log`
-- **Status:** deferred: a later retro finds another worker that spent 3 or more calls finding a `no verdict` sentence in the verify log
+- **Status:** dormant (was deferred: a later retro finds another worker that spent 3 or more calls finding a `no verdict` sentence in the verify log)
 - **Runs:**
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `grammar rows` failure
   - runner-hardening 2026-12-07: not exercised, no `grammar rows` failure
@@ -705,6 +713,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no `grammar rows` failure in any worker's verify
   - runner-one-stop 2026-12-08: not exercised, no `grammar rows` failure
   - runner-story-stage 2026-12-08: not exercised, no `grammar rows` failure
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, A1's 2 greps of `verify-last.log` looked for a test diff, not a `no verdict` sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -730,6 +739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, `run-queue` ran the plan, with no runner session
   - runner-one-stop 2026-12-08: not exercised, a queue run with no runner session
   - runner-story-stage 2026-12-08: not exercised, a queue run has no runner session
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, a queue run with no runner session; the planner read `queues.md` by slices (calls 6, 12, 13)
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -741,7 +751,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** conductors killed (exit 143 or 130) by the end of the session that launched them, and the `--rest` conductor's setup cost after one
 - **Harm:** a detached conductor left running after the user meant to stop the run, or a `npm run conduct` call that never exits
 - **Probe:** `conductor: report /conductor (died|was killed)|exit (143|130)\b|--rest\b/i`
-- **Status:** deferred: a later retro finds another conductor killed (exit 143 or 130) by the end of the session that launched it
+- **Status:** dormant (was deferred: a later retro finds another conductor killed (exit 143 or 130) by the end of the session that launched it)
 - **Runs:**
   - runner-hardening 2026-12-07: not exercised, both conductors exited 0
   - runner-hardening-core 2026-12-08: not exercised, the 4 conductors exited 0
@@ -756,6 +766,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, both conductors exited 0
   - runner-one-stop 2026-12-08: not exercised, the 3 conductors exited 0
   - runner-story-stage 2026-12-08: not exercised, both conductors exited 0
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -805,7 +816,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges, and whether their notes named the outline
 - **Harm:** workers that spend more calls on outlines and small ranges than the whole file would have cost, or notes that grow with a line per long file
 - **Probe:** `worker: read {scripts/run-queue.test.ts,scripts/run-queue.ts,src/interpret/translate.ts,src/interpret/read.test.ts,scripts/english-helper-recall.ts,src/parse/resolve.ts,src/interpret/read.ts,src/parse/parse.test.ts,src/grammar/sets.generated.ts,src/parse/sentence-build.ts,scripts/runner-ui/page.ts,src/english-helper/analyze.ts}`
-- **Status:** deferred: a later retro finds another worker that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges
+- **Status:** dormant (was deferred: a later retro finds another worker that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges)
 - **Runs:**
   - runner-dependency-sync 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole: R2 read one 46-line range of `scripts/run-queue.ts` (1,411 lines)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the longest code file a worker read whole was `scripts/unit-worktree.ts` at 562 lines (U1, one Read, before its 18 edits to that file and its test)
@@ -818,6 +829,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, the longest file read whole was `src/find/pass.ts` at 583 to 621 lines (F1 call 4, W1 call 4), under 1,000
   - runner-one-stop 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole: the largest read results in the 8 workers were a brief (9k tokens) and `queues.md` (8k), and `scripts/run-queue.ts` (1,462 lines) was read by ranges
   - runner-story-stage 2026-12-08: not exercised, V2 read `scripts/runner-ui/page.ts` (1,054 lines) in 3 ranges of 100 to 130 lines, never whole
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, the trigger was not met: L1, A1 and U1 read `run-queue.ts`, `run-queue.test.ts` and `page.ts` by grep and ranges (L1 read about 590 of 1487 lines, U1 about 330 of 1087), and no worker read one whole
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -839,6 +851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, no start-of-phase `engine-diff` save in either phase
   - runner-one-stop 2026-12-08: not exercised, no phase ran an `engine-diff` save; phase 1's baseline build did leave `src/generated/word-parser.js` modified and `unit-worktree add` refused once, as `follow-ups.md` already lists
   - runner-story-stage 2026-12-08: not exercised, no `engine-diff` save. P1's baseline build left `src/generated/word-parser.js` modified, `unit-worktree add` refused once, and the classifier denied `git checkout --` and `git restore` on the file (calls 19 to 24, about 50k), so the conductor stashed it instead
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -859,6 +872,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - find-mass-edit 2026-12-08: not exercised, `[split]` on F1, K1 and W1 in both planners' brief lines, and neither planner merged or renumbered a unit's items after it (0 calls)
   - runner-one-stop 2026-12-08: promote, after `[split]` on R1, D1, C1 and T1 (planner call 26) the planner merged item (3) into (2) on D1 and T1 with a grep, a read and 3 edits (calls 27 to 31) and ran `brief` again (call 32): 4 API calls, about 77k weighted tokens and 22 s; R1 and C1 kept the tag with no reason on their lines; not applied, it fails the envelope: an edit to `.claude/agents/planner.md`, which is not among the unattended kinds' agent files, as the source's open question 1 says of its option (b)
   - runner-story-stage 2026-12-08: not exercised, `brief` warned `split` on 5 units; the planner put reason clauses on the lines (calls 23 to 25) and merged or renumbered no items
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
@@ -889,6 +903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-one-stop 2026-12-08: not exercised, the planner met no kept plan (a new plan of 155 lines)
   - runner-story-stage 2026-12-08: not exercised, the planner met no kept plan (one launch, no revise)
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-035 brief says what a large tag asks for
 
@@ -903,6 +918,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-story-stage 2026-12-08: helped, `brief` printed the advice line for R1 (29 files); the planner added a reason on R1's line (call 23), and R1 finished in one worker (15 calls, 128k) with no continuation
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-036 The conductor runs plan-check on the consolidated plan
 
@@ -917,6 +933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-story-stage 2026-12-08: helped, the P1 conductor ran `plan-check` on the consolidated plan (call 47) before its commit (call 48), and the P2 conductor found every unit paragraph
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-037 Name one owner for a mapping that two units of a phase both need
 
@@ -930,3 +947,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `conductor: edit src/**` or `conductor: edit scripts/**` or `conductor: bash /(python3? -|node -e)[\s\S]*['"](src|scripts)\/[\w\/.-]+\.(ts|mjs)['"]|sed -i[^\n]* (src|scripts)\/\S+\.(ts|mjs)/`
 - **Status:** deferred: a later retro finds another phase whose units each built the same mapping or format and needed a conductor fix after the merge
 - **Runs:**
+  - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
