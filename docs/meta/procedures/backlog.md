@@ -56,7 +56,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 ### Story state files
 <a id="story-state-files"></a>
 
-What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, the phases the story has finished, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent` (with `shared: true` on a step taken while another story ran beside it in another [slot](queues.md#slots)), the session ids, a `held` naming the story and the paths it waits on ([footprints](queues.md#footprints)), a `stop` with its reason, and, for a story run [in the cloud](queues.md#a-story-in-the-cloud), `cloudLog`, the last 200 lines of the cloud run's log, since that log stays in the session. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
+What the runner records while a story runs goes in `<id>.state.json` beside the story: the phases, the next phase and whether it is a rest, the phases the story has finished, trims, whether it is a [small story](queues.md#small-stories), each step's cost in `spent` (with `shared: true` on a step taken while another story ran beside it in another [slot](queues.md#slots)), the session ids, a `held` naming the story and the paths it waits on ([footprints](queues.md#footprints)), a `stop` with its reason, `stops`, how many stops the story has had (it keeps counting after `--resume` clears the `stop`), `carryover`, the id of the [carryover story](#carryover-stories) its planner handed back, if any, and, for a story run [in the cloud](queues.md#a-story-in-the-cloud), `cloudLog`, the last 200 lines of the cloud run's log, since that log stays in the session. It stays in git after the merge, moving to `done/` with its story, so refinement can set `size` beside what the story spent.
 
 The script commits a story's file and its state file alone, one story per commit. Every other story and every epic stay yours to edit while the runner runs.
 
@@ -223,7 +223,7 @@ The backlog reads both story folders: a done story still counts for `after`, for
 ## Definition of Done
 <a id="definition-of-done"></a>
 
-A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run. A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, moves the story file and its state file to `docs/backlog/done/` in the same commit, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
+A story is **done** when its plan's run has merged into `main` with `--no-ff` after a passing verify, the plan and its run state are deleted, and the retro has run or was skipped by the gate ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back. The runner then writes `done` in its status, moves the story file and its state file to `docs/backlog/done/` in the same commit, and sets the story's ledger opportunity, if it names one, to `done`. A done story keeps naming its epic after the epic is deleted. When an epic is done is in [Definition of Done](planning.md#definition-of-done).
 
 ## Finished epics
 <a id="finished-epics"></a>
