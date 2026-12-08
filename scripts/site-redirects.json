@@ -234,6 +234,11 @@
       "from": "/grammar/feelings-permission.html",
       "to": "/grammar/feelings.html",
       "note": "Public URL after renaming feelings-permission.md to feelings.md."
+    },
+    {
+      "from": "/grammar/more-numeric-prefixes.html",
+      "to": "/grammar/numeric-derivation.html",
+      "note": "Public URL after merging more-numeric-prefixes.md into numeric-derivation.md."
     }
   ]
 }
