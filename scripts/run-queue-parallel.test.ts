@@ -288,8 +288,8 @@ describe("run-queue parallel slots", () => {
     w.gitHook = (_cwd, args) =>
       args[0] === "rev-parse" && args[1] === "HEAD"
         ? { ok: true, out: "abc123\n" }
-        : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1"
-          ? { ok: true, out: diffs++ === 0 ? "scripts/lib/runner-lock.ts\ndocs/x.md\n" : "docs/x.md\n" }
+        : args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1"
+          ? { ok: true, out: diffs++ === 0 ? "scripts/lib/runner-lock.ts\0docs/x.md\0" : "docs/x.md\0" }
           : null;
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -310,7 +310,7 @@ describe("run-queue parallel slots", () => {
     const w = parallelWorld(["one", "two", "three"]);
     writeStory(w.root, storyOf("one", { epic: null, priority: 1, reload: true, body: "Do one.\n\n**Design authority:** `docs/meta/one.md`\n" }));
     w.gitHook = (_cwd, args) =>
-      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\n" } : null;
+      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\0" } : null;
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.merges.includes("one"));
@@ -478,7 +478,7 @@ describe("run-queue parallel slots", () => {
 
   it("pauses the later story at its next phase when both run branches change one file, until the other merges", async () => {
     const w = parallelWorld(["one", "two"]);
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -504,7 +504,7 @@ describe("run-queue parallel slots", () => {
       ["# Joins", "<!-- read-by (generated: npm run page-readers -- --write; do not edit)", readBy, "-->", prose].join("\n");
     const shown: Record<string, string> = { base: text("old", "Prose."), "run/one": text("new", "Prose."), "run/two": text("new", "Prose, edited.") };
     w.gitHook = (_cwd, args) => {
-      if (args[0] === "diff" && args[2]?.startsWith("main...run/")) return { ok: true, out: `${page}\n` };
+      if (args[0] === "diff" && args[3]?.startsWith("main...run/")) return { ok: true, out: `${page}\0` };
       if (args[0] === "merge-base" && args[2]?.startsWith("run/")) return { ok: true, out: "base" };
       if (args[0] === "show" && args[1]?.endsWith(`:${page}`)) return { ok: true, out: shown[args[1].split(":")[0]!]! };
       return null;
@@ -523,8 +523,8 @@ describe("run-queue parallel slots", () => {
 
   it("pauses the later of two overlapping run branches while a third slot runs on", async () => {
     const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
-    const changes: Record<string, string> = { one: "scripts/shared.ts\n", two: "scripts/other.ts\n", three: "scripts/shared.ts\n" };
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: changes[args[2].slice("main...run/".length)] ?? "" } : null);
+    const changes: Record<string, string> = { one: "scripts/shared.ts\0", two: "scripts/other.ts\0", three: "scripts/shared.ts\0" };
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: changes[args[3].slice("main...run/".length)] ?? "" } : null);
     const releases = Object.fromEntries(["one", "two", "three"].map((id) => [id, w.gate(id, "P1")]));
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => ["one", "two", "three"].every((id) => w.started.includes(`${id}:P1`)));
@@ -549,7 +549,7 @@ describe("run-queue parallel slots", () => {
     // As a reload finds them: two was taken up before one, though one comes first in the backlog.
     writeStoryState(w.root, "two", { takenUp: "2026-12-04T00:00:00.000Z" });
     writeStoryState(w.root, "one", { takenUp: "2026-12-04T00:00:01.000Z" });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -591,7 +591,7 @@ describe("run-queue parallel slots", () => {
   it("holds the story with phases left when the other's are done, whichever was taken up first", async () => {
     const w = parallelWorld(["one", "two"]);
     w.planHook = (launch) => ({ plan: planWith(launch.id === "one" ? 2 : 1) });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -607,7 +607,7 @@ describe("run-queue parallel slots", () => {
   it("lifts a drift hold once the held story's phases are done, so it merges without waiting", async () => {
     const w = parallelWorld(["one", "two"]);
     w.planHook = (launch) => ({ plan: planWith(launch.id === "one" ? 2 : 1) });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseOneP2 = w.gate("one", "P2");
     const releaseTwo = w.gate("two", "P1");
