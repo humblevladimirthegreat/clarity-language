@@ -326,6 +326,22 @@ describe("changedScope: docs and code", () => {
     assert.deepEqual(scope.tests, ["src/grammar/expand.test.ts", "src/grammar/hooks/discourse.test.ts"]);
   });
 
+  it("a new file selects the tests that list its folder, and a file in another folder does not", () => {
+    const lister = "src/realize/meaning.test.ts";
+    const folders = (dir: string) => (dir === "src/realize" ? [lister, "src/gone.test.ts"] : []);
+    const scoped = (path: string) => changedScope([path], tree(path, lister), undefined, undefined, undefined, folders).tests;
+    assert.deepEqual(scoped("src/realize/x.ts"), [lister]);
+    assert.deepEqual(scoped("src/realize/fixtures/x.json"), []);
+    assert.deepEqual(scoped("src/interpret/x.ts"), []);
+  });
+
+  it("a changed test or Markdown file asks for no folder listers", () => {
+    const asked: string[] = [];
+    const paths = ["src/a.test.ts", "docs/grammar/a.md"];
+    changedScope(paths, tree(...paths), undefined, undefined, undefined, (dir) => (asked.push(dir), []));
+    assert.deepEqual(asked, []);
+  });
+
   it("a changed test file asks for no importers", () => {
     const asked: string[] = [];
     const test = "src/a.test.ts";

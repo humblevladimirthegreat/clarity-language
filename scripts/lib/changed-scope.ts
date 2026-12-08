@@ -7,7 +7,8 @@
  * only when a file under their project's folder changed. `lint ageben` runs on the changed grammar
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
  * the test files that import a changed source directly (not only through another file, and not
- * type-only), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
+ * type-only), the test files that list the folder of a changed file other than a test or Markdown
+ * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
  * (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
@@ -15,6 +16,8 @@
  * on its own pages only). Changed pages get their spoiler blanks padded first, as the build's own
  * step would.
  */
+
+import { posix } from "node:path";
 
 import { isTrackedDoc } from "./doc-reads.ts";
 
@@ -106,6 +109,7 @@ export function porcelainPaths(output: string): string[] {
 
 const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
 const SOURCE = /\.(?:ts|mjs)$/;
+const TEST_FILE = /\.test\.(?:ts|mjs)$/;
 /** Bundles each browser entry the site uses (about a second); runs on any `src/` code change, since any file may be reached from one. */
 export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 
@@ -116,6 +120,9 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
  * changed docs (a deleted doc counts: its readers must still pass without it), and `importerTests`
  * gives the test files that import a changed source directly. Transitive importers are left to the
  * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`.
+ * `folderTests` gives the test files that list a folder; it is asked for the folder of each changed
+ * file that exists (a new one included) and is neither a test nor Markdown, and not for that folder's
+ * parents, since the index does not record which listings recurse.
  */
 export function changedScope(
   paths: readonly string[],
@@ -123,6 +130,7 @@ export function changedScope(
   hasPractice: (rel: string) => boolean = () => false,
   docTestsFor: (docs: readonly string[]) => readonly string[] = () => [],
   importerTests: (source: string) => readonly string[] = () => [],
+  folderTests: (dir: string) => readonly string[] = () => [],
 ): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
@@ -142,6 +150,9 @@ export function changedScope(
     if (page) {
       pages.add(path);
       if (hasPractice(path)) corpus = true;
+    }
+    if (!TEST_FILE.test(path) && !path.endsWith(".md")) {
+      for (const test of folderTests(posix.dirname(path))) if (exists(test)) tests.add(test);
     }
     if (!TEST_ROOTS.some((root) => path.startsWith(root)) || !SOURCE.test(path)) continue;
     if (path.endsWith(".test.ts")) tests.add(path);

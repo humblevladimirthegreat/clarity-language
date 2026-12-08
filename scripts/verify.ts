@@ -38,7 +38,7 @@
  * a time under the same labels (`tsc` only when something other than Markdown or plain text
  * changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test
  * files, each changed source's sibling test, the test files that import a changed source directly, the
- * browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
+ * test files that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
  * (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; a test with no current record runs for
  * any doc change, and `npm run test-doc-reads -- --write FILE…` records it). While unit worktrees
  * of this run exist (scripts/lib/wave-active.ts) the tests run in one shard, and the doc-reading tests and
@@ -66,6 +66,7 @@ import { keysWithAssertions, rerunLine, testAssertions, testFilesByName } from "
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { folderTestIndex } from "./lib/folder-tests.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
@@ -241,6 +242,15 @@ function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => str
   };
 }
 
+/** The test files that list a folder (scripts/lib/folder-tests.ts), from one scan of every test file on the first lookup. */
+function folderTestsOf(): (dir: string) => string[] {
+  let index: Map<string, string[]> | undefined;
+  return (dir) => {
+    index ??= folderTestIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), (test) => readFileSync(join(REPO_ROOT, test), "utf8"));
+    return index.get(dir) ?? [];
+  };
+}
+
 function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
@@ -250,7 +260,7 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   // While this run's unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
-  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs));
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf());
   const log: string[] = [];
   for (const job of scopedJobs(scope, wave ? "1" : "4")) {
     const start = Date.now();
