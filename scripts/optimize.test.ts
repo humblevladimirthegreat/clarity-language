@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { asGitResult, type AgentLaunch, type AgentRun, type Git } from "./lib/run-queue-procs.ts";
+import type { AgentLaunch, AgentRun, GitResult } from "./lib/run-queue-procs.ts";
 import { TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
 
 const SESSION = "0123abcd-0000-4000-8000-000000000000";
@@ -20,7 +20,7 @@ const RESULT: ApplierResult = {
   ],
 };
 
-type GitRule = (cwd: string, args: string[]) => Git | undefined;
+type GitRule = (cwd: string, args: string[]) => GitResult | undefined;
 
 /** A launcher run on fakes: `rules` answer git first-match, anything else succeeds with no output. */
 class Fake {
@@ -50,7 +50,7 @@ class Fake {
         this.gitCalls.push(`${cwd === this.root ? "root" : "wt"}: ${args.join(" ")}`);
         for (const rule of this.rules) {
           const r = rule(cwd, args);
-          if (r) return asGitResult(r);
+          if (r) return r;
         }
         return { ok: true, out: args[0] === "symbolic-ref" ? "main" : "" };
       },
@@ -178,8 +178,8 @@ describe("optimize", () => {
     fake.rules = [
       (cwd, args) => (args.join(" ") === "merge-base main HEAD" ? { ok: true, out: ["aaa", "bbb"][tries]! } : undefined),
       (cwd, args) => (args.join(" ") === "rev-parse main" ? { ok: true, out: ["bbb", "ccc"][tries]! } : undefined),
-      (cwd, args) => (args.join(" ") === "merge --ff-only opt/alpha" ? { ok: tries++ > 0, out: tries > 1 ? "" : "fatal: Not possible to fast-forward" } : undefined),
-      (cwd, args) => (args.join(" ") === "merge-base --is-ancestor main opt/alpha" ? { ok: false, out: "" } : undefined),
+      (cwd, args) => (args.join(" ") === "merge --ff-only opt/alpha" ? (tries++ > 0 ? { ok: true, out: "" } : { ok: false, out: "fatal: Not possible to fast-forward", reason: "other" }) : undefined),
+      (cwd, args) => (args.join(" ") === "merge-base --is-ancestor main opt/alpha" ? { ok: false, out: "", reason: "other" } : undefined),
     ];
     assert.equal(await optimize("alpha", fake.deps()), 0);
     assert.deepEqual(fake.npmCalls, ["wt: verify --since aaa", "wt: verify --since bbb", "root: fold-run-state .claude/worktrees/opt-alpha"]);
@@ -191,7 +191,7 @@ describe("optimize", () => {
   it("fails on a rebase conflict and keeps the branch and the worktree", async () => {
     tips("tips-from_alpha-2.md");
     const fake = new Fake(root);
-    fake.rules = [(cwd, args) => (args.join(" ") === "rebase main" ? { ok: false, out: "CONFLICT" } : undefined)];
+    fake.rules = [(cwd, args) => (args.join(" ") === "rebase main" ? { ok: false, out: "CONFLICT", reason: "conflict" } : undefined)];
     assert.equal(await optimize("alpha", fake.deps()), 1);
     assert.deepEqual(fake.lines, ["optimize: FAIL the rebase onto main conflicts; left branch opt/alpha, worktree .claude/worktrees/opt-alpha"]);
     assert.ok(fake.gitCalls.includes("wt: rebase --abort"));
@@ -208,7 +208,7 @@ describe("optimize", () => {
     assert.equal(await optimize("alpha", failed.deps()), 1);
     assert.match(failed.lines[0]!, /^optimize: FAIL npm run verify -- --since aaa failed .*; left branch opt\/alpha/);
     const dirty = new Fake(root);
-    dirty.rules = [(cwd, args) => (args.join(" ") === "merge --ff-only opt/alpha" ? { ok: false, out: "error: Your local changes would be overwritten" } : undefined)];
+    dirty.rules = [(cwd, args) => (args.join(" ") === "merge --ff-only opt/alpha" ? { ok: false, out: "error: Your local changes would be overwritten", reason: "dirty" } : undefined)];
     assert.equal(await optimize("alpha", dirty.deps()), 1);
     assert.match(dirty.lines[0]!, /^optimize: FAIL git merge --ff-only opt\/alpha refused: error: Your local changes would be overwritten; left/);
   });

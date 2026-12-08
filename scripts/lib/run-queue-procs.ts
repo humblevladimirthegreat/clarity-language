@@ -234,12 +234,6 @@ export type GitFailure = "conflict" | "busy" | "dirty" | "no-such-ref" | "spawn"
  */
 export type GitResult = { ok: true; out: string } | { ok: false; out: string; reason: GitFailure };
 
-/**
- * The result a fake git gives, whose failure may leave out its reason. Kept as the name `run-story-watch.ts`,
- * `run-story-launch.ts` and their tests' fakes still use; it goes once they import `GitResult` (the carryover).
- */
-export type Git = { ok: boolean; out: string; reason?: GitFailure };
-
 /** A git runner: the `git` below, or a fake in its place. */
 export type GitRun = (cwd: string, ...args: string[]) => GitResult;
 
@@ -278,12 +272,6 @@ export function classifyGit(exit: number | null, stderr: string, stdout = ""): G
   if (DIRTY.some((re) => re.test(stderr))) return "dirty";
   if (NO_SUCH_REF.some((re) => re.test(stderr))) return "no-such-ref";
   return "other";
-}
-
-/** A fake's result as a `GitResult`: a failure with no reason gets the one the real git's message would. */
-export function asGitResult(r: Git): GitResult {
-  if (r.ok) return { ok: true, out: r.out };
-  return { ok: false, out: r.out, reason: r.reason ?? classifyGit(1, r.out, r.out) };
 }
 
 /** One git command in `cwd`, its stdout untrimmed: what the readers below parse. */

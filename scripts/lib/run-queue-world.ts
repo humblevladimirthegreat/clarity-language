@@ -7,7 +7,7 @@ import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
-import { asGitResult, type AgentLaunch, type Git, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
+import { classifyGit, type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
 import type { Life, StoryRun } from "./run-queue-life.ts";
@@ -74,8 +74,12 @@ export type World = {
   pauses: number[];
   /** The retro's exit code. */
   retroExit: number;
-  /** Answers a git call before the default success, or null to fall through. */
-  gitHook: ((cwd: string, args: string[]) => Git | null) | null;
+  /**
+   * Answers a git call before the default success, or null to fall through. The answer with an untyped `ok` and no
+   * reason is left for the hooks of `run-queue.test.ts` and `run-queue-cloud.test.ts`, which do not give a
+   * `GitResult` yet; it goes once they do.
+   */
+  gitHook: ((cwd: string, args: string[]) => GitResult | { ok: boolean; out: string } | null) | null;
   /** Answers an npm script before the default success, or null to fall through. */
   npmHook: ((cwd: string, script: string, args: string[]) => boolean | null) | null;
   /** The settings file's text; null when there is none. */
@@ -208,9 +212,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     git: (cwd, ...args) => {
-      // A hook's failure may leave out its reason: it gets the one the real git's message would.
+      // A hook's failure that leaves out its reason gets the one the real git's message would.
       const hooked = w.gitHook?.(cwd, args);
-      if (hooked) return asGitResult(hooked);
+      if (hooked?.ok) return { ok: true, out: hooked.out };
+      if (hooked) return "reason" in hooked ? hooked : { ok: false, out: hooked.out, reason: classifyGit(1, hooked.out, hooked.out) };
       if (cwd === root) w.mainGit.push(args);
       if (args[0] === "commit") w.commits.push(args[2]!);
       if (args[0] === "merge") w.commits.push(args.join(" "));

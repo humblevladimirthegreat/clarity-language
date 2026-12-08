@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { QueueRun } from "../run-queue.ts";
 import { readStory, writeStory, writeStoryState, type StoryState } from "./backlog.ts";
 import { merge } from "./run-queue-phases.ts";
-import type { Git } from "./run-queue-procs.ts";
+import type { GitResult } from "./run-queue-procs.ts";
 import { world, type World } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 
@@ -66,7 +66,7 @@ describe("merge: the merge lock and a recorded retro", () => {
 
   it("logs a commit git refuses instead of dropping it", async () => {
     const { w, run } = merging();
-    w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "commit" && args[2] === "alpha: merged" ? { ok: false, out: "error: something refused" } : null);
+    w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "commit" && args[2] === "alpha: merged" ? { ok: false, out: "error: something refused", reason: "other" } : null);
     await run();
     assert.ok(w.lines.some((l) => l === 'run-queue: alpha commit "merged" failed, its files are left uncommitted: error: something refused'));
   });
@@ -123,7 +123,7 @@ describe("merge: the merge lock and a recorded retro", () => {
 });
 
 describe("merge: a stop or a crash after git merge lands, resumed", () => {
-  type Fault = (cwd: string, args: string[]) => Git | null;
+  type Fault = (cwd: string, args: string[]) => GitResult | null;
 
   /**
    * A world whose story alpha is at `merging` with `state`, and whose git keeps the ancestry of main and `run/alpha`:
@@ -142,13 +142,13 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
       const hooked = fault(cwd, args);
       if (hooked) return hooked;
       const line = args.join(" ");
-      if (cwd === wt && !existsSync(wt)) return { ok: false, out: `fatal: cannot change to '${wt}': No such file or directory` };
-      if (line === "merge-base --is-ancestor main run/alpha") return { ok: based, out: "" };
-      if (line === "merge-base --is-ancestor run/alpha main") return { ok: inMain, out: "" };
+      if (cwd === wt && !existsSync(wt)) return { ok: false, out: `fatal: cannot change to '${wt}': No such file or directory`, reason: "other" };
+      if (line === "merge-base --is-ancestor main run/alpha") return based ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
+      if (line === "merge-base --is-ancestor run/alpha main") return inMain ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
       if (cwd === w.root && args[0] === "merge" && args[args.length - 1] === "run/alpha") [inMain, based] = [true, false];
       if (cwd === wt && line === "rebase main") based = true;
       if (cwd === w.root && line === `worktree remove ${wt}`) {
-        if (!existsSync(wt)) return { ok: false, out: `fatal: '${wt}' is not a working tree` };
+        if (!existsSync(wt)) return { ok: false, out: `fatal: '${wt}' is not a working tree`, reason: "other" };
         rmSync(wt, { recursive: true });
       }
       return null;
@@ -158,7 +158,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   }
 
   /** Refuses (or throws at) the first git call that `match` picks, then lets it through. */
-  function once(match: (cwd: string, args: string[]) => boolean, answer: () => Git): Fault {
+  function once(match: (cwd: string, args: string[]) => boolean, answer: () => GitResult): Fault {
     let fired = false;
     return (cwd, args) => {
       if (fired || !match(cwd, args)) return null;
@@ -213,7 +213,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   });
 
   it("goes on at the removal after git worktree remove refused, without folding again", async () => {
-    const { w, wt, run } = merging({}, once((cwd, args) => cwd === w.root && args[0] === "worktree", () => ({ ok: false, out: "fatal: contains modified files" })));
+    const { w, wt, run } = merging({}, once((cwd, args) => cwd === w.root && args[0] === "worktree", () => ({ ok: false, out: "fatal: contains modified files", reason: "other" })));
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
     await assert.rejects(run(), /git worktree remove .* refused: fatal: contains modified files/);
@@ -226,7 +226,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   });
 
   it("goes on at the branch's deletion after git branch -d refused, with the worktree already removed", async () => {
-    const { w, run } = merging({}, once((cwd, args) => cwd === w.root && args[0] === "branch", () => ({ ok: false, out: "error: the branch is not fully merged" })));
+    const { w, run } = merging({}, once((cwd, args) => cwd === w.root && args[0] === "branch", () => ({ ok: false, out: "error: the branch is not fully merged", reason: "other" })));
     await assert.rejects(run(), /git branch -d run\/alpha refused/);
     await run();
     assert.equal(w.story("alpha").status, "done");

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { readStory, writeStory } from "./backlog.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
-import { type Git, resultPath } from "./run-queue-procs.ts";
+import { type GitResult, resultPath } from "./run-queue-procs.ts";
 import { world, type World } from "./run-queue-world.ts";
 
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
@@ -13,7 +13,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
    * A world whose story alpha is at `merging`, its worktree made; `git` answers a git call first, and `merger` is the
    * run-merger's result file. `rebase` rebases as the merge does.
    */
-  function rebasing(git: (cwd: string, line: string) => Git | null, merger: unknown = null): { w: World; wt: string; rebase: () => Promise<string[]> } {
+  function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; rebase: () => Promise<string[]> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     writeStory(w.root, { ...readStory(w.root, "alpha"), status: "merging" });

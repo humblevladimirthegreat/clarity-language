@@ -9,7 +9,7 @@ import { mainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { type Git, git as realGit } from "./run-queue-procs.ts";
+import { type GitResult, git as realGit } from "./run-queue-procs.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
 import { cloudLogPath, type CloudRecord, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
@@ -32,7 +32,7 @@ function fakes(): World {
   const gitCalls: string[][] = [];
   const spawns: string[][] = [];
   const lines: string[] = [];
-  const git = (_cwd: string, ...args: string[]): Git => {
+  const git = (_cwd: string, ...args: string[]): GitResult => {
     gitCalls.push(args);
     return { ok: true, out: args[0] === "rev-list" ? "0" : "" };
   };

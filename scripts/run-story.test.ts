@@ -8,7 +8,7 @@ import { mainCheckout, runCheckout } from "./lib/checkouts.ts";
 
 import { type Story, type StoryState, storyText, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR } from "./lib/plan-paths.ts";
-import { asGitResult, type Git, type GitResult, git as realGit } from "./lib/run-queue-procs.ts";
+import { type GitResult, git as realGit } from "./lib/run-queue-procs.ts";
 import type { StoryRun } from "./lib/run-queue-life.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
@@ -46,10 +46,10 @@ function fakes(o: { ahead?: number; pushFails?: boolean; fire?: (payload: string
   const spawns: World["spawns"] = [];
   const lines: string[] = [];
   let unrefs = 0;
-  const git = (_cwd: string, ...args: string[]): Git => {
+  const git = (_cwd: string, ...args: string[]): GitResult => {
     gitCalls.push(args);
     if (args[0] === "rev-list") return { ok: true, out: String(o.ahead ?? 0) };
-    if (args[0] === "push" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)" };
+    if (args[0] === "push" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)", reason: "other" };
     return { ok: true, out: "" };
   };
   const fakeSpawn = (command: string, args: string[], options: Record<string, unknown>) => {
@@ -390,7 +390,7 @@ function watchFakes(o: {
   let pauses = 0;
   let fetched: string | null = null;
   const current = () => o.tips[Math.min(polls - 1, o.tips.length - 1)] ?? null;
-  const git = (_cwd: string, ...args: string[]): Git => {
+  const git = (_cwd: string, ...args: string[]): GitResult => {
     gitCalls.push(args);
     const [cmd] = args;
     if (cmd === "ls-remote") {
@@ -403,23 +403,23 @@ function watchFakes(o: {
       fetched = current() ?? o.tips.find((t) => t !== null) ?? null;
       return { ok: true, out: "" };
     }
-    if (cmd === "rev-parse") return fetched ? { ok: true, out: fetched } : { ok: false, out: "unknown revision" };
+    if (cmd === "rev-parse") return fetched ? { ok: true, out: fetched } : { ok: false, out: "unknown revision", reason: "no-such-ref" };
     if (cmd === "show" && args[1]!.startsWith("main:")) {
-      if (o.mainStatus === undefined || args[1]!.endsWith(".state.json")) return { ok: false, out: "no such path" };
+      if (o.mainStatus === undefined || args[1]!.endsWith(".state.json")) return { ok: false, out: "no such path", reason: "other" };
       return { ok: true, out: storyText(lone("w", { status: o.mainStatus })) };
     }
     if (cmd === "show") {
       const b = fetched ? o.branches[fetched] : undefined;
-      if (!b) return { ok: false, out: "no such path" };
+      if (!b) return { ok: false, out: "no such path", reason: "other" };
       if (args[1]!.endsWith(".state.json")) return { ok: true, out: JSON.stringify(b.state) };
       return { ok: true, out: storyText(lone("w", { status: b.status })) };
     }
     if (cmd === "rev-list") return { ok: true, out: String(o.ahead ?? 0) };
-    if (cmd === "push" && args[2] === "main" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)" };
+    if (cmd === "push" && args[2] === "main" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)", reason: "other" };
     return { ok: true, out: "" };
   };
   const deps: WatchDeps = {
-    git: (cwd, ...args) => asGitResult(git(cwd, ...args)),
+    git,
     makeWorktree: (id, start) => {
       worktrees.push(`${id} ${start}`);
       return { ok: true, out: "" };
