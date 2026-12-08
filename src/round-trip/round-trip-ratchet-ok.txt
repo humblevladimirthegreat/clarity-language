@@ -1935,6 +1935,7 @@ spans.md e381f75298 yul zalazun v[vezohul].
 spans.md edb43293be zodozel g(gerulol) vowurol.
 spans.md f9e7fed9fb zodozel w(zazozon vezuyol) gerulol vowurol.
 special-values.md 04434ff68c zazozon hrobawal vehohel.
+special-values.md 05ffd1dc77 zalazun degewam vruwul.
 special-values.md 206a73064d zodozel thrawal vowurol.
 special-values.md 218df6aab9 zodozel grobal vowurol.
 special-values.md 2503c6ac40 zazozon hrowal vowurol.
