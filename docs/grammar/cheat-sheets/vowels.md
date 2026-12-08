@@ -15,85 +15,55 @@ Inbound links: npm run page-refs -- cheat-sheets/vowels.md
 
 How the four vowels are reused. Sounds are on [Sounds and spelling](/cheat-sheets/sounds-spelling). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
-The letter order `a`, `o`, `e`, `u` gives two sibling **scales**: size is amount (biggest to smallest), and order is position (first to fourth). Each **series** reuses one scale's order for a new job, and its **fit cue** says why that order fits the job.
+A family is one place in the grammar where the four vowels give four meanings, such as a join or a root's middle vowel. Each family's four meanings follow the letter order `a`, `o`, `e`, `u` in one of three series: the **size series** (most to none), the **join series** (add, rank, pick one, undo), and the **order series** (first to fourth). A family's **fit cue** says why its series fits the job. The few families that fit their series loosely are under [misfits](#misfits).
 
-## Scales and series {#scales}
+## The three series {#scales}
 
-| Series | Parent | Fit cue | `a` | `o` | `e` | `u` | Stage |
-|--------|--------|----------|-------|-------|-------|-------|-------|
-| [Size](/root-tails#root-tails) (scale) | — | how much is there | big | medium | small | none | B |
-| [Order](/numbers#counts) (scale) | — | which slot in a count of four | first | second | third | fourth | B |
-| [Join](/joins#join-type-vowel-series) | size | how much list is left | *and* (grows) | rank (stays) | choice (one) | *not* (gone) | B |
-| [Act](/speech-moves#speech-act-beginner) | join | what you do to the discourse list | statement | command | question | prohibition | B |
-| [Hook](/hooks#including) | join | how much of A is still in the slot | *including* | *rather* | *instead* | *except* | B |
-| [Extra-noun](/hooks#extra-noun) | hook (same spelling) | landmark as the hook job | *in* | *for* | *at* | *from* | B |
-| [Reach](/label-seams#reach-vowels) | size | how far the label reaches | type | practiced role | this pair | this episode | I |
-| [Ability](/can-and-cant#ability) | size | how much can-do is in | can | can't right now | can't yet | never | B |
-| [Pointer](/pronouns#role-pointers) | size | how far the pointing reaches | the other one | this sentence | latest | unsaid | B |
-| [Sake](/sakes#word-shape) | size | how much of the sake is in | met | motive | prescription | unmet | B |
-| [Tag](/tag-pronouns#naming-with-a-tag) | order | same assignment queue as digits | first (A) | second (O) | third (E) | last (U) | I |
-| [Digit](/numbers#counts) | order | next unused vowel | `ba` `za` `na` | `do` `vo` `mo` | `ge` `re` | `hu` `lu` | B |
-| [Finger code](/finger-code#counting) (vowel hand) | order | pinky-first count | 1 (pinky) | 2 | 3 | 4 | B |
+<a id="vowel-tree"></a>
 
-<PageBreak />
-
-### How the series hang {#vowel-tree}
-
-```text
-four vowels
-├── size — how much stuff
-│     ├── middle vowel — how big the thing is
-│     ├── capability — how much can-do is in
-│     ├── pointer vowel — how far the pointing reaches
-│     ├── conversation length — how much talk is left
-│     ├── sake — how much of the sake is in
-│     ├── reach — how far the label reaches
-│     │     ├── label reach
-│     │     ├── role compound
-│     │     ├── say-word reach
-│     │     ├── landmark facing
-│     │     ├── pointer reach slot
-│     │     └── stacked reach (writes reach, reads as join / hook)
-│     └── join — how much list is left
-│           ├── stacked joins
-│           ├── unspecified member
-│           ├── restrictors / more occasions
-│           ├── comparatives / equative
-│           ├── number markers
-│           ├── list verb / join-relation
-│           ├── root job — what the root does to stuff / tail suffixes
-│           └── hook — how much of A is still in the slot
-│                 ├── same-role
-│                 ├── discourse glue
-│                 ├── hook resume
-│                 ├── hook prefix / hooked join
-│                 ├── ranges
-│                 └── place hook (same spelling; landmark as hook job)
-│                       ├── stacked place hook (writes hook, reads as join stacks)
-│                       └── feeling urges
-```
+| Series / family | Fit cue | `a` | `o` | `e` | `u` | Stage |
+|-----------------|---------|-------|-------|-------|-------|-------|
+| **[Size series](/label-seams#size-series)** | how much is there | widest, most | | | narrowest, none | B |
+| [Middle vowel](/root-tails#root-tails) | how big the thing is | big | medium | small | none | B |
+| [Label reach](/label-seams#reach-vowels) | how far the label reaches | type | practiced role | this pair | this episode | I |
+| [Conversation length](/conversation-length#conversation-length) | how much talk is left | open-ended | a few minutes | one slot | passing | I |
+| [Ability](/can-and-cant#ability) | how much can-do is in | can | can't right now | can't yet | never | B |
+| [Sake stance](/sakes#word-shape) | how much of the sake is in | met | motive | prescription | unmet | B |
+| **[Join series](/joins#join-series)** | how much list is left | add, *and* | rank | pick one | undo, *not* | B |
+| [Join](/joins#join-type-vowel-series) | how much list is left | *and* (grows) | rank (stays) | choice (one) | *not* (gone) | B |
+| [Act word](/speech-moves#speech-act-beginner) | what you do to the discourse list | statement | command | question | prohibition | B |
+| [Stand-in](/stand-in-vowels#stand-in) | the act word's vowel on a clause | *that …* | *to …* | *whether …* | *lest / not to …* | B–I |
+| [Say-word answer](/permission-consent#say-words) | the act word's vowel on a ruling | allow | require | their call | forbid | I |
+| [Same-role hook](/hooks#including) | how much of A is still in the slot | *including* | *rather* | *instead* | *except* | B |
+| [Discourse glue](/hooks#discourse-hooks) | the hook's vowel between sentences | *Additionally* | *In other words* | *Instead* | *Except* | B |
+| [Restrictor](/restrictors) | the join's vowel on occasions | *only when* / *never* | | *anytime* | *some other time* | B |
+| [Number marker](/number-markers#marker-vowel-referential-identity) | the join's vowel on a number | `+` count | `#` ordinal | `_` digit string | `-` negative | I |
+| [Root last vowel](/root-tails#root-tails) | what the root does to stuff | holds or gathers | order, path, sequence | one whole thing | takes away | B |
+| [Pointer](/pronouns#role-pointers) | a join move, not a distance | the other one (add another) | this sentence (own) | latest (pick the one) | unsaid (not said) | B |
+| [Extra-noun](/hooks#extra-noun) | the landmark read as a join ([misfits](#misfits)) | *in* | *for* | *at* | *from* | B |
+| **Order series** ([digits](/numbers#counts), [pitch](/phonology#vowel-pitch)) | which slot in a count of four | first | second | third | fourth | B |
+| [Digit](/numbers#counts) | next unused vowel | `ba` `za` `na` | `do` `vo` `mo` | `ge` `re` | `hu` `lu` | B |
+| [Tag](/tag-pronouns#naming-with-a-tag) | same assignment queue as digits | first (A) | second (O) | third (E) | last (U) | I |
+| [Finger code](/finger-code#counting) (vowel hand) | pinky-first count | 1 (pinky) | 2 | 3 | 4 | B |
+| [Pitch](/phonology#vowel-pitch) | the count climbs | low | mid-low | mid-high | high | B |
 
 <PageBreak />
 
-```text
-four vowels
-├── size — how much stuff
-│     └── join — how much list is left
-│           └── act — what you do to the discourse list
-│                 ├── speech act
-│                 ├── stand-in
-│                 ├── say-word answer
-│                 ├── polar / polar inventory
-│                 └── rhetorical / quiz stacks
-└── position — which slot in a count of four
-      ├── digit names — next unused vowel
-      │     └── letter names — opposite, so naming is not counting
-      ├── tags — same assignment queue: A first, U last
-      ├── vowel pitch — the count climbs: low to high
-      └── finger-code vowel hand — pinky-first count; consonant hand does not
-```
+In a stack of two vowels, a pair with `u` first inverts the other vowel (`ua` *everything but*, `ue` *anything but*, `uo` rank reversed); any other pair combines its two (`ao` *A, then B*, `ae` *and/or*, `oe` tie). The rule is on [joins](/joins#join-series).
 
-A say word is reach then act (`hwuvom`: this-act `u`, require `o`). A role pointer is reach then pointer (`zwuzer`: episode `u`, latest `e`).
+The pitch of the vowels rises from low `a` to high `u`, in the order of the order series, and it adds no meaning ([vowel pitch](/phonology#vowel-pitch)).
+
+### Misfits {#misfits}
+
+These families fit their series loosely. Each has either a bridge (a memory aid to use beside its English cue) or a one-line reason.
+
+| Misfit | Bridge or reason | Stage |
+|--------|------------------|-------|
+| [Pointer vowels](/pronouns#role-pointers) | `a` the other one, `o` this sentence, `e` latest, `u` unsaid: not ordered by distance, so not the size series. On the join series they read *add another*, *own*, *pick the one*, *not said*. | B |
+| [Extra-noun hooks](/hooks#extra-noun) | `al` *in* and `ul` *from* bridge from the join series as included and taken out; `el` *at* as the join's one point; `ol` *for* as ranked first, meant for. | B |
+| [Extra-noun stacks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) | `ual` not in → *out of*, `uol` not for → *against*, `uel` not stopping at → *through*; `oel` for + at → *toward*, `ael` in + at → *on*, `aol` in + for → *using*. | B |
+| [Range](/ranges#ranges) `uol` | *strictly between*: the reading left over, one cell to learn by heart. | I |
+| [Sake stance middle](/for-a-sake) | `tho` motive and `the` prescription: the ends fit the size series (`tha` met, `thu` unmet), and the middle two are not clearly ordered. | I |
 
 ## Size {#size}
 
@@ -109,7 +79,6 @@ The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar doe
 | Job | `a` | `o` | `e` | `u` | Stage |
 |-----|-------|-------|-------|-------|-------|
 | [Ability](/can-and-cant#ability) | `xa` can | `xo` can't right now | `xe` can't yet | `xu` never | B |
-| [Pointer](/pronouns#role-pointers) | [the other one](/pronouns#the-other-one) (`zwuzar`) | [this sentence](/pronouns#themself) (`dwuzor`) | latest with that part (`zwuzer`) | [left unsaid](/pronouns#whoever-it-was) (`zwuzur`) | B |
 | [Conversation length](/conversation-length#conversation-length) | `SELFxan` open-ended | `SELFxon` a few minutes | `SELFxen` one slot | `SELFxun` passing | I |
 | [Sake stance](/for-a-sake) | `tha` met / serves | `tho` motive | `the` prescription | `thu` unmet / detracts | B |
 | [Label reach](/label-seams#reach-vowels) | `tha` a type | `tho` practiced role | `the` this pair | `thu` this episode | I |
@@ -131,6 +100,7 @@ In [joins](/joins#join-type-vowel-series), the vowel says how much of the list i
 | [Restrictor](/restrictors) | `hal` *only when* / *never* | | `her` *anytime* | `hur` *some other time*; `hual` *always* | B |
 | [Comparative](/comparatives#comparatives) / [equative](/comparatives#equatives) | | `zol` *more … than* | | | B |
 | [Root job](/root-tails#root-tails) | holds or gathers | order, path, sequence | one whole thing | takes away | B |
+| [Pointer](/pronouns#role-pointers) | [the other one](/pronouns#the-other-one) (`zwuzar`) | [this sentence](/pronouns#themself) (`dwuzor`) | latest with that part (`zwuzer`) | [left unsaid](/pronouns#whoever-it-was) (`zwuzur`) | B |
 
 The equative `zoel` (*as … as*) uses `oe`, a join stack ([rank joins](/rank-joins#rank-joins)).
 
@@ -185,7 +155,7 @@ Polar answers (the answers to a yes / no question) stack two of these vowels. Th
 
 ### Stacked extra nouns {#extra-noun-stacks}
 
-The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-intermediate), and the [six more feeling urges](/feelings#emotion-compose) reuse the same stacks. The vowel pairs are the join stacks' pairs, but each keeps its own English meaning here.
+The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-intermediate), and the [six more feeling urges](/feelings#emotion-compose) reuse the same stacks. The stacks follow the stack rule ([extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m)): a pair with `u` first inverts the other vowel, and any other pair combines its two. The rule is a memory aid: learn each stack by its English.
 
 | Vowels | Extra-noun (`-l` / `-m`) | Feeling urge (I) | Stage |
 |--------|------------------------------|--------------|-------|

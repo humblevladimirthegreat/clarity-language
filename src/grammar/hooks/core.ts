@@ -239,7 +239,7 @@ export const grammar = {
       reader: "`A | outside | B` between two values is everything beyond the band: `z-two | outside | z-nine` = below 2 or above 9.",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "ual", job: ["extraNoun"] }],
       status: "allowed",
-      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`ual` *out of* has the `u` of `ul` *from* and the `a` of `al` *in*" },
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`ual` is not in, *out of*" },
       accept: ["zazozon vowurol ual bohahal."],
       reject: [],
     },
