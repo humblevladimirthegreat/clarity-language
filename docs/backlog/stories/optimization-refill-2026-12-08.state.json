@@ -27,9 +27,5 @@
   "sessions": [
     "830ce0a8-dc87-4693-a99a-090978f9f3d2"
   ],
-  "stop": {
-    "reason": "phase P1 was the last, but the plan was not consolidated away",
-    "at": "2026-12-08T08:40:21.476Z"
-  },
   "takenUp": "2026-12-08T08:24:02.351Z"
 }
