@@ -228,7 +228,8 @@ export function regeneratedReaderKeys(keys: readonly string[], changedPaths: rea
 }
 
 const ROWS_JOB = "grammar rows";
-const ROWS_STALE_KEY = /^grammar rows \| .+ \| (docs\/grammar\/\S+\.md): grammar-rows blocks are stale$/;
+/** A page's stale line or its missing-badges line (`badgeDrift` in scripts/grammar-rows.ts); digits fold to N in a key. */
+const ROWS_STALE_KEY = /^grammar rows \| .+ \| (docs\/grammar\/\S+\.md): (?:grammar-rows blocks or trait badges are stale|N trait badge\(s\) missing)$/;
 /**
  * The job's lines that are no finding: the header, the `--render --write` footer, the `--check` / `--rulings`
  * summaries, and `--prose`'s summary, its line per judged page and the line naming its list. A prose finding prints

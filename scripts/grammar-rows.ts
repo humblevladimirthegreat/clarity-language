@@ -43,13 +43,14 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
-import { BLOCK_START, blockSite, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
-import { BADGE_START, pageBadges, placeBadges } from "../src/grammar/trait-badge.js";
+import { BLOCK_START, blockSite, headingLines, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
+import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
 import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
@@ -279,10 +280,52 @@ function grammarPath(page: string): string | undefined {
   return existsSync(path) ? path : undefined;
 }
 
+/** A page's badge drift: `missing`, the anchors whose heading's section holds no badge region; `stale`, any other difference. */
+export interface BadgeDrift {
+  /** The page as `--render --write` leaves it. */
+  markdown: string;
+  /** Badges whose anchor no heading holds. */
+  unplaced: string[];
+  missing: string[];
+  stale: boolean;
+}
+
 /**
- * Each grammar page a block's anchor names gets its blocks beside its headings' summaries (src/grammar/render.ts).
- * Without `--write`, a page whose blocks differ is stale; a block on no grammar page (a cite on a meta page, a bare
- * cite, a row with only a note) is counted, never a failure: the check reports a bare cite.
+ * Tells a missing badge from a stale one on a page whose grammar-rows blocks `withBlocks` has in place: a badge whose
+ * heading's section in `markdown` holds no badge region is missing; a region that differs, one under a heading with
+ * no badge, or a block that differs makes the page stale.
+ */
+export function badgeDrift(markdown: string, withBlocks: string, badges: readonly Badge[]): BadgeDrift {
+  const badged = placeBadges(withBlocks, badges);
+  const lines = markdown.split("\n");
+  const headingLine = headingLines(markdown);
+  const starts = [...new Set(headingLine.values())].sort((a, b) => a - b);
+  const missing = badges
+    .filter((b) => {
+      const at = headingLine.get(blockSite(b.anchor).id);
+      if (at === undefined) return false;
+      const next = starts.find((l) => l > at) ?? lines.length;
+      return !lines.slice(at + 1, next).includes(BADGE_START);
+    })
+    .map((b) => b.anchor);
+  const present = badges.filter((b) => !missing.includes(b.anchor));
+  const stale = placeBadges(withBlocks, present).markdown !== markdown;
+  return { markdown: badged.markdown, unplaced: badged.unplaced, missing, stale };
+}
+
+/** A page's lines in the check's list: one for its missing badges, one when it is stale. */
+export function driftLines(page: string, drift: Pick<BadgeDrift, "missing" | "stale">): string[] {
+  const out: string[] = [];
+  if (drift.missing.length) out.push(`  ${page}: ${drift.missing.length} trait badge(s) missing`);
+  if (drift.stale) out.push(`  ${page}: grammar-rows blocks or trait badges are stale`);
+  return out;
+}
+
+/**
+ * Each grammar page a block's anchor names gets its blocks beside its headings' summaries (src/grammar/render.ts),
+ * and each badge `pageBadges` gives under its heading. Without `--write`, a page prints a line for its missing badges
+ * and one when it is stale ({@link badgeDrift}); a block on no grammar page (a cite on a meta page, a bare cite, a row
+ * with only a note) is counted, never a failure: the check reports a bare cite.
  */
 function runRender(args: string[], write: boolean): boolean {
   const inventory = loadInventory();
@@ -306,10 +349,12 @@ function runRender(args: string[], write: boolean): boolean {
     .map((f) => basename(f));
   const targets = names.length ? names : [...new Set([...byPage.keys(), ...badgesByPage.keys(), ...holding])].filter((p) => p && grammarPath(p)).sort();
   const off = [...byPage].filter(([p]) => !names.length && !(p && grammarPath(p))).flatMap(([, bs]) => bs);
-  const stale: string[] = [];
+  const problems: string[] = [];
   const unplaced: string[] = [];
   let blocks = 0;
   let badges = 0;
+  let missing = 0;
+  let written = 0;
   const lostBadges: string[] = [];
   for (const page of targets) {
     const path = grammarPath(page)!;
@@ -317,27 +362,32 @@ function runRender(args: string[], write: boolean): boolean {
     const placed = placeBlocks(markdown, byPage.get(page) ?? []);
     blocks += (byPage.get(page)?.length ?? 0) - placed.unplaced.length;
     unplaced.push(...placed.unplaced);
-    const badged = placeBadges(placed.markdown, badgesByPage.get(page) ?? []);
-    badges += (badgesByPage.get(page)?.length ?? 0) - badged.unplaced.length;
-    lostBadges.push(...badged.unplaced);
-    if (badged.markdown === markdown) continue;
-    stale.push(relative(REPO_ROOT, path));
-    if (write) writeFileSync(path, badged.markdown);
+    const drift = badgeDrift(markdown, placed.markdown, badgesByPage.get(page) ?? []);
+    badges += (badgesByPage.get(page)?.length ?? 0) - drift.unplaced.length;
+    lostBadges.push(...drift.unplaced);
+    missing += drift.missing.length;
+    const rel = relative(REPO_ROOT, path);
+    problems.push(...driftLines(rel, drift));
+    if (drift.markdown === markdown) continue;
+    written++;
+    if (write) writeFileSync(path, drift.markdown);
   }
   const offNote = off.length ? `; ${off.length} on no grammar page (${[...new Set(off.map((b) => blockSite(b.anchor).page || b.anchor))].join(", ")})` : "";
   const unplacedNote = unplaced.length ? `; ${unplaced.length} under no heading (${unplaced.join(", ")})` : "";
   const offBadges = [...badgesByPage].filter(([p]) => !grammarPath(p)).flatMap(([, bs]) => bs.map((b) => b.anchor));
   lostBadges.push(...offBadges.filter((a) => !names.length || names.includes(blockSite(a).page)));
   if (lostBadges.length) {
-    console.error(`Trait badges under no heading (${lostBadges.length}): ${lostBadges.join(", ")}; fix BADGE_HEADINGS in src/grammar/trait-badge.ts`);
+    console.error(
+      `Trait badges under no heading (${lostBadges.length}): ${lostBadges.join(", ")}; fix the row's anchor in src/grammar/, or name the heading in BADGE_SKIP (src/grammar/trait-badge.ts)`,
+    );
     return false;
   }
-  if (write || stale.length === 0) {
-    console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${stale.length} page(s) written` : "up to date"}${offNote}${unplacedNote}`);
+  if (write || problems.length === 0) {
+    console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${written} page(s) written` : "up to date"}, ${missing} missing${offNote}${unplacedNote}`);
     return true;
   }
-  console.error(`Grammar row blocks (${stale.length}):`);
-  for (const p of stale) console.error(`  ${p}: grammar-rows blocks or trait badges are stale`);
+  console.error(`Grammar row blocks (${problems.length}):`);
+  for (const p of problems) console.error(p);
   console.error("Run `npm run grammar-rows -- --render --write` to refresh.");
   return false;
 }
@@ -371,4 +421,4 @@ function main(): void {
   process.exitCode = ok ? 0 : 1;
 }
 
-main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

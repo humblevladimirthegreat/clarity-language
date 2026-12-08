@@ -4,6 +4,9 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
+import { badgeDrift, driftLines } from "./grammar-rows.ts";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Runs the tool with this Node and the tsx loader, never through npm, whose config warnings would land on stderr. */
@@ -30,6 +33,48 @@ describe("grammar-rows --render", () => {
     assert.match(run.out, /^word rules: \d+$/m);
     // The shape's text is not pinned: only that the row prints one.
     assert.match(run.out, /^ {2}row reserved\.hookCompound\.threeLetterRoot \| word rule \|.*\n(?: {4}.*\n)*? {4}shape: \S/m);
+  });
+
+  describe("badgeDrift, on a page in memory", () => {
+    const badge = (id: string, text: string) => ({ anchor: `p.md#${id}`, lines: [BADGE_START, text, BADGE_END] });
+    const page = (alpha: string[], beta: string[]) => ["# P", "", "## Alpha", ...alpha, "", "Text.", "", "## Beta", ...beta, "", "More."].join("\n");
+    const region = (text: string) => [BADGE_START, text, BADGE_END];
+
+    it("is up to date when each badge's region is in place", () => {
+      const md = page(region("*a*"), region("*b*"));
+      assert.deepEqual(badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]), { markdown: md, unplaced: [], missing: [], stale: false });
+    });
+
+    it("names a missing badge, and the page is not stale", () => {
+      const md = page(region("*a*"), []);
+      const drift = badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]);
+      assert.deepEqual(drift.missing, ["p.md#beta"]);
+      assert.equal(drift.stale, false);
+      assert.equal(drift.markdown, page(region("*a*"), region("*b*")));
+    });
+
+    it("calls a region that differs stale, not missing", () => {
+      const md = page(region("*old*"), region("*b*"));
+      const drift = badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]);
+      assert.deepEqual(drift.missing, []);
+      assert.equal(drift.stale, true);
+    });
+
+    it("calls a region under a heading with no badge stale", () => {
+      const md = page(region("*a*"), region("*b*"));
+      const drift = badgeDrift(md, md, [badge("alpha", "*a*")]);
+      assert.deepEqual(drift.missing, []);
+      assert.equal(drift.stale, true);
+    });
+
+    it("gives a missing badge and a stale page each their own line", () => {
+      const md = page(region("*old*"), []);
+      const drift = badgeDrift(md, md, [badge("alpha", "*a*"), badge("beta", "*b*")]);
+      assert.deepEqual(driftLines("docs/grammar/p.md", drift), [
+        "  docs/grammar/p.md: 1 trait badge(s) missing",
+        "  docs/grammar/p.md: grammar-rows blocks or trait badges are stale",
+      ]);
+    });
   });
 
   it("refuses to write a grammar file", () => {
