@@ -612,6 +612,27 @@ describe("run-story watcher", () => {
     noMainRewrite(w.gitCalls);
   });
 
+  it("lands at finishing with a skipped retro recorded: seen.step reads merge, and the merge gets the skipped entry", async () => {
+    // A skipped retro entry has no exit: the runner's merge runs no retro agent and no optimize for it.
+    const skipped: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] };
+    const steps: (string | null | undefined)[] = [];
+    const seenStep = () => void steps.push(readCloudRecord(root, "w")?.seen?.step);
+    const branches = {
+      aaa: { tip: "aaa", status: "running" as const, state: { phase: "P2" } },
+      bbb: { tip: "bbb", status: "finishing" as const, state: skipped },
+    };
+    const w = watchFakes({ tips: ["aaa", "bbb"], branches, ends: 5, onPause: seenStep, mergeFn: async () => seenStep() });
+    assert.equal(await watchStory(root, "w", w.deps), 0);
+    assert.deepEqual(steps, [null, "merge"]);
+    assert.equal(w.merged.length, 1);
+    assert.deepEqual(w.merged[0]!.life.spent, skipped.spent);
+    assert.ok(!w.merged[0]!.life.spent!.some((e) => e.step === "optimize" || e.exit !== undefined));
+    const pushes = w.gitCalls.filter((a) => a[0] === "push").map((a) => a.join(" "));
+    assert.deepEqual(pushes, ["push origin main", "push origin --delete run/w"]);
+    assert.equal(readCloudRecord(root, "w"), null);
+    noMainRewrite(w.gitCalls);
+  });
+
   it("exits 3 on a stop recorded on the branch, keeping the record with the stop", async () => {
     const stop = { reason: "phase P1 BLOCKED", at: "2026-12-07T11:00:00.000Z", parked: true };
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 5 });

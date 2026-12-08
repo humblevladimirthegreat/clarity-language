@@ -137,6 +137,14 @@ describe("runnerStatus", () => {
     assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(goes on at merge on the next launch\), /);
   });
 
+  it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {
+    writeStory(root, story("s-small", "finishing", "e.md"));
+    writeStoryState(root, "s-small", { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.idle.map((x) => [x.id, x.step]), [["s-small", "merge"]]);
+    assert.match(runnerLine(s), /idle with no slot: s-small \(goes on at merge\)/);
+  });
+
   it("takes each status in turn: a stop shows on every open story, and only a running or finishing one is idle", () => {
     tearDown();
     root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));

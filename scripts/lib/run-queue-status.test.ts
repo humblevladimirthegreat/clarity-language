@@ -173,4 +173,13 @@ describe("run-queue status", () => {
       ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 (rest); blocked status running"],
     );
   });
+
+  it("prints a finishing story with a skipped retro entry as merging", () => {
+    checkout();
+    writeStory(root, lone("f", { status: "finishing", priority: 3 }));
+    writeStoryState(root, "f", { phase: "P2", spent: [{ step: "P2", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
+  });
 });
