@@ -7,6 +7,9 @@
  *   npm run -s optimization-ledger -- --opportunities  one line per open opportunity
  *   npm run -s optimization-ledger -- --check          the format: unique ids, every field, a known status, known commits
  *   npm run -s optimization-ledger -- --set <key> <status>  rewrites that opportunity's Status line
+ *   npm run -s optimization-ledger -- --dormant        sets `dormant` each trial or deferred entry with a probe and 10
+ *                                                       trailing `not exercised` runs, and brings a dormant one whose last
+ *                                                       run says otherwise back to its earlier status
  *
  * `--check` prints one line per problem and exits 1 when there is any. The page has an
  * `## Opportunities` and an `## Entries` section; each item is an H3 with one `- **Field:** value`
@@ -20,27 +23,33 @@ import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { clip } from "./lib/build-output.ts";
+import { parseProbe, type Probe } from "./lib/ledger-probe.ts";
 
 /** The ledger page, absolute. */
 export const LEDGER_PATH = join(REPO_ROOT, "docs", "meta", "optimization-ledger.md");
 
 export const OPPORTUNITY_STATUSES = ["open", "queued", "dismissed", "done"] as const;
 export type OpportunityStatus = (typeof OPPORTUNITY_STATUSES)[number];
-export const ENTRY_STATUSES = ["trial", "kept", "deferred", "reverted", "regressed", "superseded"] as const;
+export const ENTRY_STATUSES = ["trial", "kept", "deferred", "reverted", "regressed", "superseded", "dormant"] as const;
 export type EntryStatusKind = (typeof ENTRY_STATUSES)[number];
 export const TIERS = ["unattended", "user-applied"] as const;
 export type Tier = (typeof TIERS)[number];
 
 /** Field names, in the order the page writes them. */
 export const OPPORTUNITY_FIELDS = ["Cause", "Estimate", "Fix size", "Source", "Notified", "Status"] as const;
-export const ENTRY_FIELDS = ["Tier", "Applied", "Cause", "Change", "Expected", "Watch", "Harm", "Status", "Runs"] as const;
+export const ENTRY_FIELDS = ["Tier", "Applied", "Cause", "Change", "Expected", "Watch", "Harm", "Probe", "Status", "Runs"] as const;
+/** The entry fields a page may leave out. */
+export const OPTIONAL_ENTRY_FIELDS = ["Probe"] as const;
+/** Trailing `not exercised` runs that make a trial or deferred entry with a probe `dormant`. */
+export const DORMANT_AFTER = 10;
 
 /** An entry's status: the keyword, its text after the keyword, and the parts each kind carries. */
 export type EntryStatus =
   | { kind: "trial" | "kept" | "regressed"; detail: string }
   | { kind: "deferred"; detail: string; trigger: string }
   | { kind: "reverted"; detail: string; commit: string; date: string; reason: string }
-  | { kind: "superseded"; detail: string; by: string };
+  | { kind: "superseded"; detail: string; by: string }
+  | { kind: "dormant"; detail: string; was: EntryStatus; wasText: string };
 
 /** One observed run: `<plan> <date>: <verdict>, <evidence>`. */
 export interface Run {
@@ -88,8 +97,14 @@ export interface Entry {
   expected: string;
   watch: string;
   harm: string;
+  /** The Probe field as written (empty when missing), the probe, and the message when it is malformed. */
+  probeText: string;
+  probe: Probe | null;
+  probeProblem: string | null;
   statusText: string;
   status: EntryStatus | null;
+  /** The Status line's number, or the heading's when the field is missing. */
+  statusLine: number;
   runs: Run[];
 }
 
@@ -190,12 +205,13 @@ function rawSections(text: string, problems: string[]): { opportunities: RawItem
   return sections;
 }
 
-/** Each expected field's text (empty when missing), noting missing, empty and unknown fields. */
-function fieldTexts(item: RawItem, names: readonly string[], problems: string[], mayBeEmpty: readonly string[] = []) {
+/** Each expected field's text (empty when missing), noting missing (unless optional), empty and unknown fields. */
+function fieldTexts(item: RawItem, names: readonly string[], problems: string[], mayBeEmpty: readonly string[] = [], optional: readonly string[] = []) {
   const out: Record<string, string> = {};
   for (const name of names) {
     const f = item.fields.get(name);
-    if (!f) problems.push(`line ${item.line}: ${item.heading}: no **${name}:** field`);
+    if (!f && optional.includes(name)) out[name] = "";
+    else if (!f) problems.push(`line ${item.line}: ${item.heading}: no **${name}:** field`);
     else if (!f.text && !f.items.length && !mayBeEmpty.includes(name)) problems.push(`line ${f.line}: ${item.heading}: **${name}:** is empty`);
     out[name] = f?.text ?? "";
   }
@@ -239,6 +255,20 @@ function parseEntryStatus(text: string, where: string, problems: string[]): Entr
       const m = /^by\s+(OPT-\d{3,})$/.exec(detail);
       if (!m) problems.push(`${where}: superseded needs \`superseded by OPT-NNN\``);
       return { kind: "superseded", detail, by: m?.[1] ?? "" };
+    }
+    case "dormant": {
+      const m = /^`?dormant`?\s*\(\s*was\s+(\S[\s\S]*?)\s*\)$/.exec(text.trim());
+      if (!m) {
+        problems.push(`${where}: dormant needs \`dormant (was <earlier status>)\``);
+        return null;
+      }
+      const was = parseEntryStatus(m[1]!, where, problems);
+      if (!was) return null;
+      if (was.kind !== "trial" && was.kind !== "deferred") {
+        problems.push(`${where}: a dormant entry was trial or deferred, not ${was.kind}`);
+        return null;
+      }
+      return { kind: "dormant", detail, was, wasText: m[1]! };
     }
     default:
       problems.push(`${where}: unknown status \`${word || text}\` (known: ${ENTRY_STATUSES.join(", ")})`);
@@ -299,7 +329,7 @@ function parseOpportunity(item: RawItem, problems: string[]): Opportunity {
 function parseEntry(item: RawItem, problems: string[]): Entry {
   const head = ID_HEADING.exec(item.heading);
   if (!head) problems.push(`line ${item.line}: entry heading \`${item.heading}\` is not \`OPT-NNN <short title>\``);
-  const f = fieldTexts(item, ENTRY_FIELDS, problems, ["Runs"]);
+  const f = fieldTexts(item, ENTRY_FIELDS, problems, ["Runs"], OPTIONAL_ENTRY_FIELDS);
   const where = (name: string) => `line ${item.fields.get(name)?.line ?? item.line}: ${item.heading}`;
   let tier: Tier | null = null;
   if (f.Tier) {
@@ -322,6 +352,7 @@ function parseEntry(item: RawItem, problems: string[]): Entry {
     if (m) runs.push({ plan: m[1]!, date: m[2]!, verdict: m[3]!, evidence: m[4]!, line: sub.line });
     else problems.push(`line ${sub.line}: ${item.heading}: a run is \`<plan> <YYYY-MM-DD>: <verdict>, <evidence>\``);
   }
+  const probe = f.Probe ? parseProbe(f.Probe) : null;
   return {
     id: head ? `OPT-${head[1]}` : item.heading.split(/\s+/)[0]!,
     title: head?.[2]!.trim() ?? "",
@@ -335,8 +366,12 @@ function parseEntry(item: RawItem, problems: string[]): Entry {
     expected: f.Expected!,
     watch: f.Watch!,
     harm: f.Harm!,
+    probeText: f.Probe!,
+    probe: typeof probe === "string" ? null : probe,
+    probeProblem: typeof probe === "string" ? probe : null,
     statusText: f.Status!,
     status: parseEntryStatus(f.Status!, where("Status"), problems),
+    statusLine: item.fields.get("Status")?.line ?? item.line,
     runs,
   };
 }
@@ -370,10 +405,11 @@ export function gitHasCommit(sha: string, cwd = REPO_ROOT): boolean {
   return spawnSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd, stdio: "ignore" }).status === 0;
 }
 
-/** Every problem `--check` reports: the format problems, then each commit git does not know. */
+/** Every problem `--check` reports: the format problems, then each malformed probe and each commit git does not know. */
 export function checkLedger(ledger: Ledger, commitExists: (sha: string) => boolean = (sha) => gitHasCommit(sha)): string[] {
   const problems = [...ledger.problems];
   for (const e of ledger.entries) {
+    if (e.probeProblem) problems.push(`line ${e.line}: ${e.id}: bad probe: ${e.probeProblem}`);
     const commits: [string, string][] = [];
     if (e.applied) commits.push(["Applied", e.applied.commit]);
     if (e.status?.kind === "reverted" && e.status.commit) commits.push(["reverted", e.status.commit]);
@@ -385,6 +421,7 @@ export function checkLedger(ledger: Ledger, commitExists: (sha: string) => boole
 }
 
 function entryStatusLabel(status: EntryStatus): string {
+  if (status.kind === "dormant") return `dormant (was ${entryStatusLabel(status.was)})`;
   return status.kind === "deferred" ? `deferred (${status.trigger})` : status.kind;
 }
 
@@ -395,7 +432,7 @@ export function opportunityLines(ledger: Ledger): string[] {
     .map((o) => clip(`${o.key}: ${o.estimate}; fix size: ${o.fixSize}; notified: ${o.notifiedText || "none"}`));
 }
 
-/** One clipped line per entry in trial, deferred or regressed, then per open opportunity. */
+/** One clipped line per entry in trial, deferred or regressed (never a dormant one), then per open opportunity. */
 export function openLines(ledger: Ledger): string[] {
   const entries = ledger.entries
     .filter((e) => e.status && ["trial", "deferred", "regressed"].includes(e.status.kind))
@@ -420,16 +457,74 @@ export function setOpportunityStatus(key: string, status: string, page: string =
   if (!matches.length) throw new Error(`${label}: no opportunity ${key}`);
   if (matches.length > 1) throw new Error(`${label}: opportunity ${key} appears ${matches.length} times`);
   const lines = text.split("\n");
-  const at = matches[0]!.statusLine - 1;
-  const head = /^(- \*\*Status:\*\*)/.exec(lines[at] ?? "");
-  if (!head) throw new Error(`${label}: opportunity ${key} has no **Status:** field`);
-  let end = at + 1;
-  while (end < lines.length && CONTINUATION.test(lines[end]!) && !SUB_ITEM.test(lines[end]!)) end++;
-  lines.splice(at, end - at, `${head[1]} ${status.trim()}`);
+  if (!replaceStatusLine(lines, matches[0]!.statusLine - 1, status)) throw new Error(`${label}: opportunity ${key} has no **Status:** field`);
   writeFileSync(page, lines.join("\n"));
 }
 
-const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --set <key> <status>";
+/**
+ * Rewrites the **Status:** line at `at` (0-based), and any continuation lines it wraps onto, to
+ * `status`. False when that line is no Status field.
+ */
+function replaceStatusLine(lines: string[], at: number, status: string): boolean {
+  const head = /^(- \*\*Status:\*\*)/.exec(lines[at] ?? "");
+  if (!head) return false;
+  let end = at + 1;
+  while (end < lines.length && CONTINUATION.test(lines[end]!) && !SUB_ITEM.test(lines[end]!)) end++;
+  lines.splice(at, end - at, `${head[1]} ${status.trim()}`);
+  return true;
+}
+
+const notExercised = (run: Run) => unticked(run.verdict).toLowerCase() === "not exercised";
+
+/** One Status change `--dormant` makes: the entry, its status as written, and the new one. */
+export interface DormantChange {
+  id: string;
+  from: string;
+  to: string;
+}
+
+/**
+ * The Status changes `--dormant` makes: a `trial` or `deferred` entry with a probe whose last
+ * `DORMANT_AFTER` runs are all `not exercised` becomes `dormant (was <its status as written>)`,
+ * and a `dormant` entry whose last run has any other verdict goes back to its earlier status.
+ * An entry with no probe (or a malformed one) never becomes dormant: nothing could bring it back.
+ */
+export function dormantChanges(ledger: Ledger): DormantChange[] {
+  const changes: DormantChange[] = [];
+  for (const e of ledger.entries) {
+    const status = e.status;
+    if ((status?.kind === "trial" || status?.kind === "deferred") && e.probe) {
+      const tail = e.runs.slice(-DORMANT_AFTER);
+      if (tail.length === DORMANT_AFTER && tail.every(notExercised)) changes.push({ id: e.id, from: e.statusText, to: `dormant (was ${e.statusText})` });
+    } else if (status?.kind === "dormant") {
+      const last = e.runs.at(-1);
+      if (last && !notExercised(last)) changes.push({ id: e.id, from: e.statusText, to: status.wasText });
+    }
+  }
+  return changes;
+}
+
+/**
+ * Makes `dormantChanges` on the ledger page, rewriting only those entries' **Status:** lines, and
+ * returns them. Throws, and leaves the page alone, when the page has a format problem.
+ */
+export function setDormantStatuses(page: string = LEDGER_PATH): DormantChange[] {
+  const text = readFileSync(page, "utf8");
+  const ledger = parseLedger(text);
+  const label = relative(REPO_ROOT, page) || page;
+  if (ledger.problems.length) throw new Error(`${label}: ${ledger.problems.length} format problem(s); fix them first (--check)`);
+  const changes = dormantChanges(ledger);
+  if (!changes.length) return changes;
+  const lineOf = new Map(ledger.entries.map((e) => [e.id, e.statusLine]));
+  const lines = text.split("\n");
+  for (const change of [...changes].sort((a, b) => lineOf.get(b.id)! - lineOf.get(a.id)!)) {
+    if (!replaceStatusLine(lines, lineOf.get(change.id)! - 1, change.to)) throw new Error(`${label}: ${change.id} has no **Status:** field`);
+  }
+  writeFileSync(page, lines.join("\n"));
+  return changes;
+}
+
+const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --dormant | --set <key> <status>";
 
 export interface MainOptions {
   file?: string | undefined;
@@ -460,7 +555,7 @@ export function main(argv: string[], options: MainOptions = {}): number {
     return 0;
   }
   const flags = new Set(argv);
-  const known = ["--open", "--opportunities", "--check"];
+  const known = ["--open", "--opportunities", "--check", "--dormant"];
   const unknown = argv.filter((a) => !known.includes(a));
   if (!argv.length || unknown.length) {
     if (unknown.length) print(`unknown argument: ${unknown.join(" ")}`);
@@ -471,6 +566,14 @@ export function main(argv: string[], options: MainOptions = {}): number {
   if (!existsSync(file)) {
     print(`${label}: missing`);
     return 1;
+  }
+  if (flags.has("--dormant")) {
+    try {
+      for (const { id, from, to } of setDormantStatuses(file)) print(clip(`${id}: ${from} -> ${to}`));
+    } catch (error) {
+      print((error as Error).message);
+      return 1;
+    }
   }
   const ledger = parseLedger(readFileSync(file, "utf8"));
   let code = 0;
