@@ -9,6 +9,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
+import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLock, runnerLogPath } from "./runner-lock.ts";
@@ -209,15 +210,20 @@ function cap(env: NodeJS.ProcessEnv): number {
  * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, held for <by>: <paths>` on a held one),
  * `, <id> held off a slot for <by>: <paths>` for each held story that waits, `, idle with no slot: <id> (<stage>)` for
  * the idle stories (`goes on at retro`), the stories merged in this run, and, when `parallel` is above 1, the workers
- * line. No line shows the file's status beside the stage. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
+ * line. No line shows the file's status beside the stage. One line per `stopNotes` follows the lock line (`stop at <time>`,
+ * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
+ * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
  * one line for each (`cloudLines`).
  */
-export function runnerLine(status: RunnerStatus): string {
+export function runnerLine(status: RunnerStatus, now: Date = new Date()): string {
+  const stops = status.settings
+    ? stopNotes(status.settings, { running: status.running, underWay: status.stories.map((s) => s.id), fired: status.stopAfterFired, now, stamp: (iso) => logStamp(new Date(iso)) }).map((l) => `\n${l}`).join("")
+    : "";
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  return `${lockLine(status)}${stale}${load}${cloud}`;
+  return `${lockLine(status)}${stops}${stale}${load}${cloud}`;
 }
 
 /** An ISO time's `HH:MM` in the machine's local time zone, as the log stamp gives it. */
