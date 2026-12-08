@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "vowel-series.md",
   "priority": 1,
   "after": [],
