@@ -46,7 +46,7 @@ const files = [
 /** Pull-forward candidates shown with `--for`. */
 const PULL_FORWARD_SHOWN = 5;
 
-type Options = { write: boolean; force: boolean; for?: string; lookAlikes: boolean; limit: number };
+type Options = { write: boolean; force: boolean; for?: string | undefined; lookAlikes: boolean; limit: number };
 
 function parseArgs(argv: string[]): Options {
   const options: Options = { write: false, force: false, lookAlikes: false, limit: 12 };

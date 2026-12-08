@@ -259,10 +259,10 @@ type SheetReport = {
   file: string;
   intendedPages: number;
   pdfPages: number;
-  slices: { heading: string; heightPx: number; leftoverPx: number; leftoverPt?: number }[];
+  slices: { heading: string; heightPx: number; leftoverPx: number; leftoverPt?: number | undefined }[];
   tables: { heading: string; heightPx: number }[];
   findings: ReturnType<typeof findingsFor>;
-  calibrate?: string[];
+  calibrate?: string[] | undefined;
 };
 
 async function lintSheet(

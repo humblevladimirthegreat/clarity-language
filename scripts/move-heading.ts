@@ -35,7 +35,7 @@ type Options = {
   from: string;
   into: string;
   ids: { id: string; toId: string }[];
-  placement?: Placement;
+  placement?: Placement | undefined;
   recordOnly: boolean;
   write: boolean;
 };

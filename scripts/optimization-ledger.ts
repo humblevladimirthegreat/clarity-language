@@ -432,7 +432,7 @@ export function setOpportunityStatus(key: string, status: string, page: string =
 const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --set <key> <status>";
 
 export interface MainOptions {
-  file?: string;
+  file?: string | undefined;
   print?: (line: string) => void;
   commitExists?: (sha: string) => boolean;
 }

@@ -133,7 +133,7 @@ function lintWhatChanges(item: PracticeItem, tables: ClassifyTables, push: Push)
 }
 
 /** The first Ageben line, the morph line right after it, and the prose lines after that. */
-function answerParts(spoiler: readonly SpoilerLine[]): { answer?: SpoilerLine; morphs: SpoilerLine[]; prose: SpoilerLine[] } {
+function answerParts(spoiler: readonly SpoilerLine[]): { answer?: SpoilerLine | undefined; morphs: SpoilerLine[]; prose: SpoilerLine[] } {
   const at = spoiler.findIndex((line) => line.kind === "ageben");
   if (at < 0) return { morphs: [], prose: [] };
   const rest = spoiler.slice(at + 1).filter((line) => line.kind === "text" || line.kind === "english");

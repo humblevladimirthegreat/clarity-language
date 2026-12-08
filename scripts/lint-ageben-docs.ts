@@ -407,7 +407,7 @@ type PageResult = {
   out: ["log" | "error", string][];
   counts: ReturnType<typeof zeroCounts>;
   spanStats: AgebenSpanStats;
-  uses: { id: string; index: number; line: number; text?: string }[];
+  uses: { id: string; index: number; line: number; text?: string | undefined }[];
 };
 
 const staleNameLines = (rel: string, text: string, tables: ClassifyTables): string[] =>
