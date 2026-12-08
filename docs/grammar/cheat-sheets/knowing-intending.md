@@ -144,7 +144,7 @@ MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words
 | [MAY, ask to find out](/knowing#follow-up-endings-may) | `yel zazozon vabuvul thomal dalazun.` | *Might Azozon be punching Alazun? let's find out.* | B |
 | [RESIDUE](/residue-and-former#residue) | `zalazun haram vudurul.` | *Alazun has left and is still gone.* | I |
 | [RESIDUE with a channel](/residue-and-former#residue) | `zalazun thevum haram vudurul.` | *I remember Alazun leaving, and Alazun is still gone.* | I |
-| [FORMER after the verb](/residue-and-former#former-climate) | `zazozon hual vozuyel helam.` | *Azozon always used to sing.* | I |
+| [FORMER after the verb, or as `helam` right before `hual`](/residue-and-former#former-climate) | `zazozon hual vozuyel helam.` | *Azozon always used to sing.* | I |
 | [A channel as the bar](/bars#channel-bars) | `thugem` before `zol` | *than it looks* | I |
 
 Neither MAY nor MIRATIVE can be a [comparison bar](/bars#channel-bars).

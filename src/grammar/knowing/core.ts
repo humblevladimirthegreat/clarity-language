@@ -234,6 +234,7 @@ export const grammar = {
           cases: [
             { with: "attitude", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
             { with: "mirative", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
+            { with: "sake", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
             {
               with: "hinge",
               order: "over",

@@ -35,7 +35,7 @@ Each kind of word has seven traits, and each trait has a few values. Learn a wor
 
 When two words both reach the whole clause, their *order* says which covers which ([earlier covers later](/word-reach#earlier-covers-later)). The first row lists the words with *text* order: the earlier covers the later. The rows after it are the seam word that *covers* its clause, the *free* words whose place changes nothing, what a word's layer, owner, or doubling settles, and the fixed pairs.
 
-The fixed pairs keep one order wherever they sit, because when only one order makes sense, place doesn't matter: a channel covers a *because* or *if* hinge, a restrictor covers an *if* hinge, and FORMER covers a restrictor before it. A hinge takes its place from the clause it links: last when that clause comes after it, first when it points back with `blarth`. An *operand* word is about only the word or run it attaches to, so it takes no part.
+The fixed pairs keep one order wherever they sit, because when only one order makes sense, place doesn't matter: a channel covers a *because* or *if* hinge, a restrictor covers an *if* hinge, and FORMER after the verb covers a `hual` before it (with `helam` before `hual`, the earlier covers the later as usual). A hinge takes its place from the clause it links: last when that clause comes after it, first when it points back with `blarth`. An *operand* word is about only the word or run it attaches to, so it takes no part.
 
 <!-- generated: scope-profiles take=8 -->
 | Word | Rule | Taught in | Stage |
@@ -45,7 +45,7 @@ The fixed pairs keep one order wherever they sit, because when only one order ma
 | A greeting | Claims nothing: it takes no carried frame and ends none | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A call | Changes nothing claimed, so its place changes nothing | [Call someone (/y/ + name)](/speech-moves#vocative) | B |
 | A stance word | A holder named on the word covers it, by the word's shape | [What belongs to the holder](/holder#what-the-holder-covers) | I |
-| A channel | Its order with your attitude or MIRATIVE changes nothing | [Evidence clause (blarl)](/evidentiality#evidence-clause) | I |
+| A channel | Its order with your attitude, MIRATIVE, or a sake word on the clause changes nothing | [Evidence clause (blarl)](/evidentiality#evidence-clause) | I |
 | A channel | Covers a *because* or *if* hinge, wherever it sits | [Evidence clause (blarl)](/evidentiality#evidence-clause), [How things work, and definitions](/usually-vs-must#how-things-work) | A |
 | MIRATIVE | A remark: stays yours and outside what is asked | [It turns out (themem)](/mirative#mirative) | I |
 <!-- /generated -->
@@ -54,7 +54,7 @@ The fixed pairs keep one order wherever they sit, because when only one order ma
 
 ## Order, continued {#covers-2}
 
-More rows of [earlier covers later](/word-reach#earlier-covers-later): the *remark* words, the seam word, and FORMER over a restrictor.
+More rows of [earlier covers later](/word-reach#earlier-covers-later): the *remark* words, the seam word, and FORMER after the verb, which covers a `hual` before it.
 
 <!-- generated: scope-profiles skip=8 -->
 | Word | Rule | Taught in | Stage |

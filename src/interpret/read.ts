@@ -110,8 +110,8 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   }
   const restrictor = occasionOf(word, here, clause);
   if (restrictor) {
-    // An occasion is a plain `/h/` word on its restrictor's list, whatever its own reading (restrictors.md#only-when-never-hal,
-    // residue-and-former.md#former-climate): a detail of the claim the restrictor points at.
+    // An occasion is an `/h/` word on its restrictor's list (restrictors.md#only-when-never-hal): a detail of the claim the
+    // restrictor points at. A frame word or an as-of word is never on the list (scope.ts `restrictorOccasions`).
     const detail = detailOf("unit:h", word, "adverb");
     for (const w of unit.modifiers) modifier(w, here, detail);
     const hosted = hostedTerm(unit.hosted, here, clause);

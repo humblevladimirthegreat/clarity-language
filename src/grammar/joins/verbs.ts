@@ -122,7 +122,7 @@ export const grammar = {
         class: "detail:adverb",
         classKey: "unit:h",
         classAnchor: "clause.md#adverbs-h",
-        classNote: "Default for a plain `/h/` word. An `/h/` word with a restrictor, ability, or overlay reading takes that word's row first, except on a restrictor's occasion list, where it is this row whatever its reading (`residue-and-former.md#former-climate`). A plain `/h/` resume the resolver binds (`hazuror`, *on that day*) hosts its pronoun term, with the antecedent it names (`pronouns.md#resume-r`)",
+        classNote: "Default for a plain `/h/` word. An `/h/` word with a restrictor, ability, or overlay reading takes that word's row first; an occasion on a restrictor's list is this row (`restrictors.md#only-when-never-hal`), and a word with a frame reading of its own ends that list. A plain `/h/` resume the resolver binds (`hazuror`, *on that day*) hosts its pronoun term, with the antecedent it names (`pronouns.md#resume-r`)",
       },
       // The realizer writes a plain `/h/` word by its read gloss, a resume by its root's label (`plainWord`, src/realize/terms.ts).
       prefer: { realize: "plainWord" },

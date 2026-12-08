@@ -409,6 +409,7 @@ evidentiality.md 587a553b73 zalazun thebam bleyel blar vudurul.
 evidentiality.md 5e9b0a2828 zalazun theyom vezuvel.
 evidentiality.md 6094d4b6f7 zalazun thebam vudurul thahum blarl zazozon thugem vowurol.
 evidentiality.md 67527b94b8 zalazun thabem throdol vudurul.
+evidentiality.md 6f05771a72 zalazun vezuyol thawetham thebam.
 evidentiality.md 6f2a479eda zalazun thebam throgel vudurul.
 evidentiality.md 709929ef0a zalazun thebal vudurul.
 evidentiality.md 7441b60f50 zalazun thaber blral vudurul.
@@ -439,6 +440,7 @@ evidentiality.md cdf2be799d zalazun vabuvul theyom blarl zazozon vozumul.
 evidentiality.md ce480c7c70 zalazun thebam vudurul.
 evidentiality.md dd605a0406 verulal thubol th+50.
 evidentiality.md e1d2914185 zalazun thebam vudurul. xavedam zalazun vezuvel.
+evidentiality.md e3d13bc744 zalazun vezuyol thebam thawetham.
 evidentiality.md e700be10f3 zalazun thebam varuyol.
 evidentiality.md eac629e4bc zezuyol wawethumel goyom thevum blrul.
 evidentiality.md eb0e3b6de1 zalazun thubom vezuvel.
@@ -1445,6 +1447,7 @@ residue-and-former.md 6800438ad8 zalazun haram vudurul.
 residue-and-former.md 7eb5802c54 zalazun thevum haram vudurul.
 residue-and-former.md d22cbea4ad thubom blral zazozon hual vozuyel helam.
 residue-and-former.md e00e91d1aa zazozon hual vozuyel.
+residue-and-former.md e7dc635352 zazozon helam hual vozuyel.
 residue-and-former.md f4ad8344f9 zalazun thevum vudurul.
 restrictors-spans.md de37337cd9 zahelan vowurol hur.
 restrictors.md 061a440ff9 zodozel hur veruvol.

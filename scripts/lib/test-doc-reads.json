@@ -1658,7 +1658,7 @@
     "reads": []
   },
   "src/interpret/equal.test.ts": {
-    "hash": "35a3205079ff",
+    "hash": "d499429c6e7d",
     "reads": []
   },
   "src/interpret/evaluate.test.ts": {
@@ -1731,7 +1731,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "626939c29235",
+    "hash": "29816a252aa6",
     "reads": []
   },
   "src/interpret/reply.test.ts": {
@@ -2143,7 +2143,7 @@
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "2831e51ad79d",
+    "hash": "456b4ffae7d4",
     "reads": []
   },
   "src/parse/scope-rows.test.ts": {
@@ -2151,7 +2151,7 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "1088ae47d306",
+    "hash": "b0099f80c0f8",
     "reads": []
   },
   "src/parse/sentence-parser.test.ts": {

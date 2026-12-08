@@ -43,12 +43,14 @@ export const grammar = {
       ],
       accept: [
         "zazozon hual vozuyel helam.",
+        "zazozon helam hual vozuyel.",
         "thevum zazozon hual vozuyel helam.",
         "thubom blral zazozon hual vozuyel helam.",
         "zazozon helam zol guzemel.",
       ],
       reject: [{ text: "zazozon vowurol uom helam.", rejection: "zoneKind" }],
       differ: [["zazozon hual vozuyel helam.", "zazozon hual vozuyel."]],
+      same: [["zazozon helam hual vozuyel.", "zazozon hual vozuyel helam."]],
     },
     // ---- NOTIONAL (`theyul`, `theyum`, `theyur`) ----
     // One set row over `overlay.notional`: `overlay.eyul.th`, `overlay.eyum.th`, `overlay.eyur.th`.
@@ -114,7 +116,7 @@ export const grammar = {
               cites: [
                 {
                   anchor: "residue-and-former.md#former-climate",
-                  quote: "FORMER with a restrictor such as `hual` is the exception: it is about that pattern, so it covers the restrictor even though it comes after it",
+                  quote: "FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it",
                 },
               ],
             },
@@ -169,7 +171,6 @@ export const grammar = {
       { anchor: "residue-and-former.md#residue", quote: "`haram` says only that the outcome is still in effect", why: "a reading claim; no form is ruled out" },
       { anchor: "residue-and-former.md#former-climate", quote: "Azozon always sings as a past habit", why: "*always* is quoted English" },
       { anchor: "residue-and-former.md#former-climate", quote: "`hual` describes the pattern as it stands now", why: "*always* is the gloss of `hual`; a reading claim" },
-      { anchor: "residue-and-former.md#former-climate", quote: "Put `hual` first (bare always) and FORMER after the verb", why: "advice on what to write; *always* is the gloss of `hual`" },
       {
         anchor: "residue-and-former.md#former-climate",
         quote: "Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it.",
@@ -186,8 +187,8 @@ export const grammar = {
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "h-always | v-sing | h-FORMER", why: "an exercise answer's gloss" },
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "Ahelan always used to sing.", why: "an exercise answer" },
       { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "(no claim about now)", why: "an exercise answer" },
-      { anchor: "residue-and-former.md#intermediate-fix-it", quote: "Azozon always used to sing.", why: "an exercise prompt; the rule its form breaks is pending on #former-climate" },
-      { anchor: "residue-and-former.md#intermediate-fix-it", quote: "h-always | v-sing | h-FORMER", why: "an exercise answer's gloss" },
+      { anchor: "residue-and-former.md#intermediate-fix-it", quote: "Azozon always used to walk.", why: "an exercise prompt; the rule its form breaks is #former-climate's `uom` reject" },
+      { anchor: "residue-and-former.md#intermediate-fix-it", quote: "h-always | v-walk | h-FORMER", why: "an exercise answer's gloss" },
       {
         anchor: "residue-and-former.md#intermediate-fix-it",
         quote: "A `/w/` word applies only to the `/ɡ/` adjective right after it.",
@@ -203,12 +204,6 @@ export const grammar = {
       { anchor: "notional.md#follow-up-endings-notional", quote: "The supposition carries, so every step after it stays supposed.", why: "describes carry forward, which the family's `carries` states" },
       { anchor: "notional.md#intermediate-pick-one", quote: "only imagines the singing", why: "an exercise answer" },
     ],
-    pending: [
-      {
-        anchor: "residue-and-former.md#former-climate",
-        quote: "Do not write `helam` right before `hual`: that spot holds the restrictor's list of occasions",
-        why: "the engine accepts what the sentence rules out: `zazozon helam hual vozuyel.` parses, `hual` read as the restrictor's occasion list (`h-always-except`)",
-      },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;
