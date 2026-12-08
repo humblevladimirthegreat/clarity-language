@@ -4,7 +4,8 @@
     "4f4a9033-4363-40b5-b97e-a78aae968d25",
     "5acebb31-0dd9-4abc-ac8e-6ce3f95b4d0c",
     "e65b9889-0daf-4057-b655-48c8733f50e7",
-    "966330d9-2538-4b7f-9cd9-2d0e393434f1"
+    "966330d9-2538-4b7f-9cd9-2d0e393434f1",
+    "d153b85f-d3ff-4bf4-8b01-57596368d3e4"
   ],
   "spent": [
     {
@@ -41,6 +42,16 @@
       "step": "phase 3",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 1,
+      "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
@@ -71,5 +82,9 @@
     "1",
     "2",
     "3"
-  ]
+  ],
+  "stop": {
+    "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree",
+    "at": "2026-12-08T01:02:38.851Z"
+  }
 }
