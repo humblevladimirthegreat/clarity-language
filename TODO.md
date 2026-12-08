@@ -26,11 +26,10 @@ npm run runner-ui
 -look into grammar exceptions
 -migrate to effect v4
 -should state files live in git if it's local?
--rules for when retro should run, parallelize retro?
--consider gl- goes on right, just like bl-
--consider joins arity=1 go left by default, right requires -l- and always arity!=1 
+-run experiment to downgrade retro to opus/sonnet medium
 -fable override
 -track costs by dollar amount, not percentage spend
+-testing prune according to new policy, replace with property testing?
 
 epic order (used later by):
 0. shared-interpretation

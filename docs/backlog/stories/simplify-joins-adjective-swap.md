@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-joins.md",
-  "priority": null,
+  "priority": 5,
   "after": [
     "simplify-joins-endings-arity",
     "simplify-clause-words-attachment"
