@@ -200,7 +200,7 @@ describe("run-queue settings file", () => {
       assert.throws(() => parseArgs(argv), (e: Error) => e.message.endsWith(`\n${USAGE}`), argv.join(" "));
     }
     assert.match(USAGE, /\[--stories N\]/);
-    assert.match(USAGE, /--stop \[now\|after-story\|clear\]/);
+    assert.match(USAGE, /--stop \[now\|after-story \[<id>\]\|clear\]/);
   });
 
   it("setRunKeys keeps an absent key, so a merge's count survives a ceiling change; null clears", () => {
