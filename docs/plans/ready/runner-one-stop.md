@@ -1,6 +1,6 @@
 # Runner: `stories` as the one stop
 
-**Status:** READY, 2026-12-08, planned by the run queue. **Phase 1 done** 2026-12-08 (R1, D1; verify PASS, 0 new): `plans` is `stories` everywhere, `stop` and `stopAfter` are gone, and `queues.md`, the README and the hook say so. Settled (autonomous): open decision 1 (a leftover `plans` key is dropped at parse and logged); open decision 3 (D1's commit rides the run's one merge); and `parseSettings` reads a file with neither `ceiling` nor `stories` as the run's default ceiling (medium), so that `--stop clear` on a `--stories`-only run stays usable. Next: phase 2.
+**Status:** READY, 2026-12-08, planned by the run queue. **Phase 1 done** 2026-12-08 (R1, D1; verify PASS, 0 new): `plans` is `stories` everywhere, `stop` and `stopAfter` are gone, and `queues.md`, the README and the hook say so. Settled (autonomous): open decision 1 (a leftover `plans` key is dropped at parse and logged); open decision 3 (D1's commit rides the run's one merge); and `parseSettings` reads a file with neither `ceiling` nor `stories` as the run's default ceiling (medium), so that `--stop clear` on a `--stories`-only run stays usable. **Phase 2 done** 2026-12-08 (C1, U1; verify PASS, 0 new): `stories` `0` ends a slot at every step boundary with nothing recorded, a first signal reads as `stories` `0` for the rest of the process, the end lines tell the countdown from a stop on request, and the UI has **Stop now** and **Stop after story**. Settled (autonomous, high): open decision 1, the cloud exits 0 on the countdown's end (`no-stories-left`) and 3 on a stop on request (the new slot end `requested`). Phase 1's consolidation had dropped every unit block; phase 2 restored C1 to T2 from the planner's commit. The Definition-of-Done grep finds only the hits meant to stay. Next: phase 3.
 
 **Story:** `runner-one-stop.md`
 
@@ -10,7 +10,7 @@
 
 ## Implementation plan
 
-Phase 1 has landed (see the Status line); two phases remain, each one wave of two units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Phase 1 renames `plans` to `stories` everywhere and rebuilds the settings, the CLI and the launch on it (items 1 and 4 of `runner-one-stop.md#the-change`); beside it, the docs are written to the story's design. Phase 2 makes `stories` `0` stop at any step boundary, turns the signal into it and words the end lines (items 2, 3, 5, 6, 7, 9 and 10), and finishes the runner UI's two stop buttons (item 8). Phase 3 writes the story's new boundary, slot and signal tests against the merged code (`runner-one-stop.md#tests`). At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+Phases 1 and 2 have landed (see the Status line); phase 3 remains, one wave of two units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Phase 1 renames `plans` to `stories` everywhere and rebuilds the settings, the CLI and the launch on it (items 1 and 4 of `runner-one-stop.md#the-change`); beside it, the docs are written to the story's design. Phase 2 makes `stories` `0` stop at any step boundary, turns the signal into it and words the end lines (items 2, 3, 5, 6, 7, 9 and 10), and finishes the runner UI's two stop buttons (item 8). Phase 3 writes the story's new boundary, slot and signal tests against the merged code (`runner-one-stop.md#tests`). At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 The story is runner tooling only (design authority *none*). No unit touches `docs/grammar/`, `say-*.md`, `english.md`, `src/english-helper/` or `src/realize/`, and none adds a doc example, so there is no style tail, no recall check (paused) and no round-trip check.
 
@@ -34,6 +34,12 @@ Where the code stands today (checked 2026-12-08). The story names some functions
 - `page.ts` `stopSet` reads `stories === 0` as `now` only; `index.html` has two stop buttons (`now`, `after-story`). U1 finishes the UI.
 - `stopAfterPhase` in `scripts/lib/run-queue-world.ts`, `scripts/run-queue.test.ts` and `scripts/run-queue-cloud.test.ts` (the signal stub) is untouched and C1's.
 
+**What phase 2 left (for T1 and T2):**
+
+- The end lines, at a step and between stories: `N stories merged, no story left in the stories limit` when the runner's own `countMerge` brought `stories` to `0` (it sets `QueueRun.countedOut`, cleared when a new valid settings file is read); otherwise `the run was stopped on request (a signal), N stories merged` or `the run was stopped on request (stories 0 in the settings file), N stories merged`. Each is followed by `; <id> goes on at <step>` or `; <id> is next`. `QueueRun.storiesEnd()` builds them.
+- `SlotEndKind` gains `requested` (a file `0` or a signal) beside `no-stories-left` (the countdown): local `run()` exits 0 on both; `CloudMode.exit` maps `requested` to 3 and `no-stories-left` to 0.
+- The world's signal stub is `signalAfterPhase` (was `stopAfterPhase`). A signal no longer moves the phase report as the stopping-early `stop()` did, and in the cloud it no longer pushes.
+
 The decisions the units build on:
 
 - **The settings API after phase 1:** `RunLimits` is `{ ceiling: number | null; stories: number | null; reload: boolean; skipRetro: boolean }`; `StopAfter` is gone. `STOP_WHENS` is `["now", "after-story", "clear"]`. `stopLimits(limits, when, underWay)`: `now` gives `stories` `0`; `after-story` gives `min(stories, underWay)`, or `underWay` when `stories` is `null` (so `0` with none under way); `clear` gives `null`. `countedMerge` lowers `stories` alone. `LaunchFlags` and `setRunKeys` take `stories`. `QueueArgs.stories` comes from `--stories N`; `--plans`, `--stop after-phase` and `--stop after-plan` throw the usage error.
@@ -42,33 +48,12 @@ The decisions the units build on:
 
 ### Phases
 
-- **Phase 2, the stop and the buttons.** Units: C1, U1. Then the steps in [after each merge](#after-each-merge).
-  - Ownership: C1 holds the loop (`run-queue.ts`, the planning and phases steps), the test world and the loop's tests; U1 holds the runner UI's files and `scripts/runner-ui.test.ts`. They share no file.
-  - U1 reads `stories` and posts the stop values R1 left; it needs nothing of C1's loop.
-  - The phase ends here because the story's new tests test C1's behavior.
 - **Phase 3, the new tests.** Units: T1, T2. Then the steps in [after each merge](#after-each-merge), then [the Definition of Done](#the-definition-of-done).
   - Ownership: T1 holds the new `scripts/lib/run-queue-stops.test.ts` and the test world; T2 holds the new `scripts/lib/run-queue-stop-slots.test.ts` and uses the world's existing hooks only. They share no file.
 
 ### Units
 
 Every brief's **Reserved** list holds the files the other units of its wave may edit, and the conductor's files: `AGENTS.md`, `scripts/lib/test-doc-reads.json` and every `*.generated.ts`.
-
-**C1 `stories` 0 stops at any step boundary; the signal and the end lines** (phase 2).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/queues.md` (*The loop*, *Stops*); `docs/meta/code-layout.md` (*Splitting a file*, only if `scripts/run-queue.ts` passes 1500 lines).
-(1) Items 2, 3 and 7 of `runner-one-stop.md#the-change`: in `checkStop`, `stories` `0` ends the slot at every call as the phase-boundary end does today (flush, the end line, a slot end that records nothing and gives exit 0); `phase` gates only the reload and `reloadAfter`. Remove the check at the top of `queueRunChecked` (`run-queue-planning.ts` 378), so nothing is checked between the planner and `accept`; the checks at 91, 231, 349, 460 and 464 stay. `fill()` keeps holding while `stories` is at or below the number busy and ends between stories on `0`.
-(2) Item 5: the first signal makes `refreshLimits()` (and so `checkStop`, `fill` and the hold reasons) read `stories` as `0` for the rest of the process, without writing the file; it records nothing. The second signal is unchanged. Every other `stop()` call records as today (item 9). In `CloudMode.exit`, map the new ends per [Open decisions](#open-decisions) 1.
-(3) Item 6: tell the two ends apart. `countMerge` (`run-queue-phases.ts` 297–311) notes when it wrote `0`; the end line, at a boundary and between stories, then says `N stories merged, no story left in the stories limit`, and otherwise (a `0` the runner did not write, or a signal) says the run was stopped on request. Each names the story and where it goes on.
-(4) Item 10 and the tests that change: rename the world's `stopAfterPhase` (`run-queue-world.ts` 62, 136, 228) to `signalAfterPhase`, and update its uses: `scripts/run-queue.test.ts` 512–523 and 542–550 (a signal now ends with exit 0, no `stop` in the state file, `phase` P2, and the next plain launch finishes) and `scripts/run-queue-cloud.test.ts` 53 (per [Open decisions](#open-decisions) 1). Check `run-queue.test.ts` 875–890 and 625–653 against the new end lines. Add no new boundary tests: phase 3 writes them.
-(5) The header comment of `scripts/run-queue.ts` (usage 3 and 8, `--stories` 16–18 and 29, the settings 27–34, *Graceful stop* 54–57, *Reload* 59–67) and the doc comments of `checkStop`, `fill`, `countMerge` and `run()`, to the new behavior.
-Run `npm test -- scripts/run-queue.test.ts scripts/run-queue-parallel.test.ts scripts/run-queue-cloud.test.ts` and `npm run verify -- --changed`.
-**May edit:** `scripts/run-queue.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-world.ts`, `scripts/run-queue.test.ts`, `scripts/run-queue-parallel.test.ts`, `scripts/run-queue-cloud.test.ts`, `scripts/lib/run-queue-slots.ts`, `scripts/lib/run-queue-run-state.test.ts`.
-
-**U1 The runner UI's two stop buttons** (phase 2).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/procedures/queues.md` (*Starting, stopping, resuming*, the runner UI paragraph).
-(1) Item 8 of `runner-one-stop.md#the-change`: `index.html` shows two stop buttons, **Stop now** (`data-stop="now"`) and **Stop after story** (`data-stop="after-story"`). In `page.ts`, **Stop now** shows as pressed while the file's `stories` is `0`, whatever set it, and pressing it again posts `clear`; **Stop after story** posts `after-story` and is never shown as pressed (its effect shows in the `stories` input). Remove anything left that reads `stop` or `stopAfter` from the settings in `page.ts`, `settings-form.ts` and `runner-ui.ts`, and check the write route (`runner-ui.ts` 119–126) accepts exactly `STOP_WHENS`. Update `runner-ui.ts`'s header comment (lines 2 and 9).
-(2) Tests in `scripts/runner-ui.test.ts`: the route refuses `after-phase` and `after-plan`; **Stop now** pressed with `stories` `0` and not otherwise; **Stop after story** never pressed; a press of the pressed button posts `clear`. Rewrite 221–234 (the `stopAfter` file).
-Run `npm test -- scripts/runner-ui.test.ts` and `npm run verify -- --changed`.
-**May edit:** `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui/settings-form.ts`, `scripts/runner-ui/index.html`, `scripts/runner-ui.test.ts`.
 
 **T1 Tests: `stories` 0 at each step boundary, one slot** (phase 3).
 Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/queues.md` (*The loop*).
@@ -129,7 +114,4 @@ Messages start `runner-one-stop C1:` and so on (`runner-one-stop phase 2:` for a
 
 ## Open decisions
 
-1. **The cloud mode's exit for the new ends.**
-   - `CloudMode.exit` maps `no-stories-left` (phase 1's name for `no-plans-left`) to 0 and `halted` to 3, and `scripts/run-queue-cloud.test.ts` 53 expects a signal to exit 3. A signal now ends the slot with no record, so mapped as `no-stories-left` it would exit 0 and read as a finished story in the cloud.
-   - **Recommendation:** C1 maps the countdown's end (`stories` brought to `0` by a merge) to 0 and a stop on request (a file `0` or a signal) to 3, as `halted`, and the cloud test keeps exit 3 while it stops asserting a recorded stop if it did. The cloud's own failure records are unchanged.
-   - Class: autonomous.
+None open. Decision 1 (the cloud mode's exit) is settled; see the Status line.
