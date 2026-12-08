@@ -40,6 +40,17 @@ A story's proof commands are its Definition of Done: the planner copies them int
 ## Turned down
 <a id="turned-down"></a>
 
+## Open decisions
+<a id="open-decisions"></a>
+
+**A span as a `bl-` word's body** (story `parse-solve-spec-fixes.md`, part 1, step 4; found by its planner, 2026-12-08). `zanaxageran gorel bl<loans>.`, `zanaxageran hewem bl<loans>.` and `zazozon gorel bl@<Sam>.` all fail with `blNoHost` (*a bl- word … needs one there*), though a `/ɡ/` or `/h/` host stands right before each. The cause: `hostedType` (`src/parse/mark-context.ts` lines 476-503) retypes only a `B` or `JoinB` token as hosted, and a span after `bl-` is tokenized as `WritingSpanB` (`src/parse/tokens.ts` line 255), so it is never attached, and `enforceLocks` (`src/parse/enforce-word.ts` line 180) throws `blNoHost`. A plain `/b/` takes a span (`zazozon vowurol b@<Sam>.` parses, and `spans.md` lists a foreign-name `/b/`). The story asked for an existing rejection that names the body. None fits: `blAfterRole` and `blNoHost` (`src/grammar/clause/core.ts` lines 226 and 244) name the missing host, `blListItem` (line 257) is about hosted lists, and `spanSlot` (`src/grammar/spans/core.ts` line 137) says a cite, mention or opaque span fills `/b/`, which would contradict the error. The story says to stop here rather than add a rejection id, and this epic's design authority is *none*.
+
+- **(a) Accept a span as a `bl-` body.** `gorel bl@<Sam>` names a second label, here a foreign name, and `bl<…>` cites one. `hostedType` takes `WritingSpanB`, and the owning sections (`clause.md#extra-nouns`, `spans.md`, `predication.md#identity`) teach it with a grammar row. This is a grammar change, so it would go to its own story or epic, not to this follow-up.
+- **(b) Reject it under a new id** (for example `blSpanBody`): a reservation row in `src/grammar/clause/core.ts`, an `unassigned-reserved.md` entry, and a line on the owning page saying a span cannot be a `bl-` word's body. The error names the span.
+- **(c) Leave it.** Drop step 4 from the story: the `needs one there` message stays wrong for a span after a host.
+
+**Recommendation:** (a). A foreign name as a second label (`zazozon gorel bl@<Sam>.`, *Azozon is Sam*) comes naturally, a plain `/b/` already takes the same span, and no cost has been stated for banning it. Take step 4 out of `parse-solve-spec-fixes.md` and write (a) up as an idea, so that the story's other eight items, which need no decision, can run. Confidence: medium.
+
 ## Refill
 <a id="refill"></a>
 
