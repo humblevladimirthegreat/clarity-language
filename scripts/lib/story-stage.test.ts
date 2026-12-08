@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { type Stage, type StageInput, nextEndStep, storyStage } from "./story-stage.ts";
+
+/** A local story with a slot, under way, while the runner runs; `over` changes what a case needs. */
+function input(over: Partial<StageInput>): StageInput {
+  return { status: "running", step: null, phase: null, rest: false, stop: null, held: null, idle: false, running: true, cloud: false, ...over };
+}
+
+describe("storyStage", () => {
+  const cases: [string, Partial<StageInput>, Stage][] = [
+    ["a todo story being planned", { status: "todo" }, { word: "planning", tone: null, title: "status: todo" }],
+    ["a planned story before its first phase", { status: "planned" }, { word: "starting", tone: null, title: "status: planned" }],
+    [
+      "a planned story held for another",
+      { status: "planned", held: { by: "s-other", paths: ["a.ts", "b.ts"] } },
+      { word: "held", tone: "warn", title: "status: planned; held for s-other: a.ts, b.ts" },
+    ],
+    ["a running story at its phase", { status: "running", phase: "P2" }, { word: "P2", tone: "ok", title: "status: running" }],
+    ["a running story resting after its phase", { status: "running", phase: "P2", rest: true }, { word: "P2 (rest)", tone: "ok", title: "status: running" }],
+    ["a finishing story at its audit", { status: "finishing", step: "audit" }, { word: "auditing", tone: "ok", title: "status: finishing" }],
+    ["a finishing story at its retro", { status: "finishing", step: "retro" }, { word: "retro", tone: "ok", title: "status: finishing" }],
+    ["a finishing story at its optimize", { status: "finishing", step: "optimize" }, { word: "optimizing", tone: "ok", title: "status: finishing" }],
+    ["a finishing story at its merge", { status: "finishing", step: "merge" }, { word: "merging", tone: "ok", title: "status: finishing" }],
+    ["a running story stopped", { status: "running", phase: "P2", stop: { parked: false } }, { word: "stopped at P2", tone: "warn", title: "status: running" }],
+    [
+      "a finishing story stopped",
+      { status: "finishing", step: "retro", stop: { parked: false } },
+      { word: "stopped at retro", tone: "warn", title: "status: finishing" },
+    ],
+    [
+      "a resting story parked",
+      { status: "running", phase: "P2", rest: true, stop: { parked: true } },
+      { word: "parked at P2", tone: "warn", title: "status: running" },
+    ],
+    [
+      "an idle story while the runner runs",
+      { status: "finishing", step: "retro", idle: true },
+      { word: "goes on at retro", tone: "warn", title: "status: finishing" },
+    ],
+    [
+      "an idle story while no runner runs",
+      { status: "finishing", step: "retro", idle: true, running: false },
+      { word: "goes on at retro on the next launch", tone: "warn", title: "status: finishing" },
+    ],
+    ["an unreadable story file", { status: null }, { word: "unreadable", tone: "warn", title: "status: unreadable" }],
+    [
+      "a cloud story at finishing with its retro unrecorded",
+      { status: "finishing", step: nextEndStep(false, [], false), phase: "P3", cloud: true },
+      { word: "retro", tone: "ok", title: "status: finishing" },
+    ],
+    ["a cloud story not read yet", { status: null, cloud: true }, { word: "starting", tone: null, title: "status: not read yet" }],
+  ];
+  for (const [name, over, stage] of cases) {
+    it(name, () => assert.deepEqual(storyStage(input(over)), stage));
+  }
+});
+
+describe("nextEndStep", () => {
+  it("starts a refill at its audit", () => assert.equal(nextEndStep(true, [], false), "audit"));
+  it("goes on after the recorded steps", () => assert.equal(nextEndStep(true, [{ step: "audit" }], false), "retro"));
+  it("skips the retro and the optimize under skipRetro", () => assert.equal(nextEndStep(false, [], true), "merge"));
+  it("gives the merge once every step is spent", () => {
+    assert.equal(nextEndStep(true, [{ step: "audit" }, { step: "retro" }, { step: "optimize" }], false), "merge");
+  });
+});

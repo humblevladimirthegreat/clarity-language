@@ -5,10 +5,13 @@
  * the story state file's `held` (a story waiting on footprints), which the page shows on its `off slot` cards.
  */
 
+import type { EndStep } from "../lib/story-stage.ts";
+
 // ---- The API's shapes ----
 
 /**
- * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch. A
+ * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch
+ * (`step` is the end step a `finishing` story goes on at). A
  * held record (`held` set) has not fired yet: `session`, `url` and `fired` are null until its watcher fires it.
  */
 export type CloudView = {
@@ -18,7 +21,7 @@ export type CloudView = {
   fired: string | null;
   watcher: number | null;
   watching: boolean;
-  seen?: { tip: string; status: string; phase: string | null; stop: string | null; at: string } | undefined;
+  seen?: { tip: string; status: string; phase: string | null; stop: string | null; step?: EndStep | null | undefined; at: string } | undefined;
   stop?: string | undefined;
   held?: { by: string[]; why: string; since: string; ceiling: number | null } | undefined;
 };
