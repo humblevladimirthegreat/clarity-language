@@ -1,6 +1,6 @@
 // The row types of the grammar tables (executable-grammar-tables pilot; a draft that the pilot's rows settle).
 //
-// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, traits.ts and the generated files holds
+// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, traits.ts, trait-badge.ts and the generated files holds
 // literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";

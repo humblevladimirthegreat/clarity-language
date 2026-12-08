@@ -31,7 +31,9 @@
  *
  *   npm run grammar-rows -- --render [PAGE…|FILE…]  each heading's generated block (src/grammar/render.ts), beside
  *                                             its agent summary on every grammar page a row cites (or only the pages
- *                                             named): fails when a page's blocks are stale; with --write, writes them.
+ *                                             named), and after them a trial heading's plain-words trait badge
+ *                                             (src/grammar/trait-badge.ts): fails when a page's blocks or badges are
+ *                                             stale; with --write, writes them.
  *                                             A grammar file (as --check names one, `hooks/joined.ts`) prints its
  *                                             rows' blocks instead, every anchor's, a meta page's too, then its word
  *                                             rules (which no page block shows); never written
@@ -47,6 +49,7 @@ import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { constructionRegistry, REJECTIONS } from "../src/grammar/registry.js";
 import { BLOCK_START, blockSite, pageBlocks, placeBlocks, renderBlocks, wordRuleLines, type Inventory } from "../src/grammar/render.js";
+import { BADGE_START, pageBadges, placeBadges } from "../src/grammar/trait-badge.js";
 import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
@@ -290,34 +293,51 @@ function runRender(args: string[], write: boolean): boolean {
   const pages = args.filter((a) => !fileOf(a));
   if (files.length && !pages.length) return true;
   const byPage = pageBlocks(GRAMMAR_FILES, inventory);
+  const badgesByPage = pageBadges(GRAMMAR_FILES);
   const names = pages.map((p) => p.split("/").pop()!);
   const unknown = names.filter((n) => !grammarPath(n));
   if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
   // A page no row cites any more still has its old blocks taken out.
-  const holding = listMarkdown(GRAMMAR_DIR).filter((f) => readFileSync(f, "utf8").includes(BLOCK_START)).map((f) => basename(f));
-  const targets = names.length ? names : [...new Set([...byPage.keys(), ...holding])].filter((p) => p && grammarPath(p)).sort();
+  const holding = listMarkdown(GRAMMAR_DIR)
+    .filter((f) => {
+      const text = readFileSync(f, "utf8");
+      return text.includes(BLOCK_START) || text.includes(BADGE_START);
+    })
+    .map((f) => basename(f));
+  const targets = names.length ? names : [...new Set([...byPage.keys(), ...badgesByPage.keys(), ...holding])].filter((p) => p && grammarPath(p)).sort();
   const off = [...byPage].filter(([p]) => !names.length && !(p && grammarPath(p))).flatMap(([, bs]) => bs);
   const stale: string[] = [];
   const unplaced: string[] = [];
   let blocks = 0;
+  let badges = 0;
+  const lostBadges: string[] = [];
   for (const page of targets) {
     const path = grammarPath(page)!;
     const markdown = readFileSync(path, "utf8");
     const placed = placeBlocks(markdown, byPage.get(page) ?? []);
     blocks += (byPage.get(page)?.length ?? 0) - placed.unplaced.length;
     unplaced.push(...placed.unplaced);
-    if (placed.markdown === markdown) continue;
+    const badged = placeBadges(placed.markdown, badgesByPage.get(page) ?? []);
+    badges += (badgesByPage.get(page)?.length ?? 0) - badged.unplaced.length;
+    lostBadges.push(...badged.unplaced);
+    if (badged.markdown === markdown) continue;
     stale.push(relative(REPO_ROOT, path));
-    if (write) writeFileSync(path, placed.markdown);
+    if (write) writeFileSync(path, badged.markdown);
   }
   const offNote = off.length ? `; ${off.length} on no grammar page (${[...new Set(off.map((b) => blockSite(b.anchor).page || b.anchor))].join(", ")})` : "";
   const unplacedNote = unplaced.length ? `; ${unplaced.length} under no heading (${unplaced.join(", ")})` : "";
+  const offBadges = [...badgesByPage].filter(([p]) => !grammarPath(p)).flatMap(([, bs]) => bs.map((b) => b.anchor));
+  lostBadges.push(...offBadges.filter((a) => !names.length || names.includes(blockSite(a).page)));
+  if (lostBadges.length) {
+    console.error(`Trait badges under no heading (${lostBadges.length}): ${lostBadges.join(", ")}; fix BADGE_HEADINGS in src/grammar/trait-badge.ts`);
+    return false;
+  }
   if (write || stale.length === 0) {
-    console.log(`grammar-rows --render: ${blocks} block(s) on ${targets.length} page(s), ${write ? `${stale.length} page(s) written` : "up to date"}${offNote}${unplacedNote}`);
+    console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${stale.length} page(s) written` : "up to date"}${offNote}${unplacedNote}`);
     return true;
   }
   console.error(`Grammar row blocks (${stale.length}):`);
-  for (const p of stale) console.error(`  ${p}: grammar-rows blocks are stale`);
+  for (const p of stale) console.error(`  ${p}: grammar-rows blocks or trait badges are stale`);
   console.error("Run `npm run grammar-rows -- --render --write` to refresh.");
   return false;
 }
