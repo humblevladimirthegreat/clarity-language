@@ -4,7 +4,7 @@
  * it (`zazozon vowurol herulal hal`), or first in the body when it covers another frame (restrictors.md#always-hual:
  * `hual zazozon vowurol thomam`) or when it is asked (fill-ask-jobs.md#when: `yel har zahelan vowurol`).
  */
-import type { MeaningFrame } from "./meaning.js";
+import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { adverb, landmarkOf, unit } from "./terms.js";
 import { restrictorLeaf } from "./words.js";
@@ -27,6 +27,20 @@ export function wordsAt(slots: FrameSlots, position: string | undefined): string
 }
 
 /**
+ * One occasion before a restrictor: a hooked one (more-occasions.md: `zahelan vozuyel halam blozulul hal`,
+ * `[h-after | bl-storm]`) as its word by its gloss with its landmark as the `bl-` word right after it, as
+ * joinRelationWord writes a hooked relation; any other as an adverb.
+ */
+function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
+  if (!detail.hosted) return adverb(detail, slots.tables);
+  const gloss = detail.values.gloss;
+  if (detail.key !== "unit:h" || !gloss || detail.values.root || detail.content || detail.frames?.length || detail.details?.length) {
+    throw noRule(`a hooked occasion ${detail.key} that is not one plain word`);
+  }
+  return unit([`h-${gloss}`, landmarkOf(detail.hosted, slots.tables)]);
+}
+
+/**
  * A restrictor's pieces: its occasions in their order, then the restrictor, read with occasions or bare
  * (restrictors.md#only-when-never-hal: `h-only-when`, `h-never`); a hooked one (hooked-joins.md#hooked-joins) with its
  * landmark as the `bl-` word right after it; an asked one (`values.ask`) by its fill-ask gloss (restrictorLeaf).
@@ -44,7 +58,7 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
   if (hook !== undefined && occasions.length) throw noRule("a hooked restrictor with occasions");
   const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
   if (!leaf) throw noRule(`a restrictor of series ${frame.values.series ?? "?"} on -${frame.values.ending ?? "?"}`);
-  const pieces = occasions.map((detail) => adverb(detail, slots.tables));
+  const pieces = occasions.map((detail) => occasionWord(detail, slots));
   for (const detail of occasions) slots.occasions.add(detail);
   return [...pieces, frame.hosted ? unit([leaf, landmarkOf(frame.hosted, slots.tables)]) : leaf];
 }
