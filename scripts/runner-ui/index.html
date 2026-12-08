@@ -24,9 +24,8 @@
             <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
           </form>
           <div class="buttons">
-            <span class="group-label">Stop:</span>
-            <button type="button" data-stop="now" aria-pressed="false">now</button>
-            <button type="button" data-stop="after-story" aria-pressed="false">after story</button>
+            <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>
+            <button type="button" data-stop="after-story" title="Stop once the stories under way are done">Stop after story</button>
           </div>
           <div class="buttons">
             <button type="button" id="reload" aria-pressed="false">Reload</button>

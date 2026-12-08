@@ -66,3 +66,20 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null): 
 export function refreshedInputs(settings: Record<string, unknown> | null, editing: ReadonlySet<SettingsField>): Map<SettingsField, InputState> {
   return new Map(SETTINGS_FIELDS.filter((field) => !editing.has(field)).map((field) => [field, shown(field, settings)]));
 }
+
+/** The two stop buttons, each by its `data-stop`: the `when` it posts to `/api/control/stop`. */
+export type StopButton = "now" | "after-story";
+
+/**
+ * Whether a stop button shows as pressed. **Stop now** is pressed while a running runner's settings hold `stories` 0,
+ * whatever set it (a stop, the UI, a hand edit, the runner's own countdown); **Stop after story** is a single action,
+ * never pressed: its effect shows in the `stories` input.
+ */
+export function stopPressed(button: StopButton, running: boolean, settings: Record<string, unknown> | null): boolean {
+  return button === "now" && running && settings?.stories === 0;
+}
+
+/** The `when` a press of a stop button posts: `clear` for the pressed **Stop now**, else the button's own. */
+export function stopWhen(button: StopButton, pressed: boolean): "now" | "after-story" | "clear" {
+  return pressed ? "clear" : button;
+}

@@ -1,5 +1,5 @@
 // `npm run runner-ui [-- --port N] [--verbose]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
-// status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys, stops, reloads,
+// status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
 // (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
@@ -7,7 +7,8 @@
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
 // writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud,cancel}`, each answering `{ ok, message }`
-// (200, or 409 for a refusal); `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's
+// (200, or 409 for a refusal); `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets `stories` as
+// `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's
 // priority in its file; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,

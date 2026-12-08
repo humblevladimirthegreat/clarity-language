@@ -25,7 +25,7 @@ import {
   liveStories,
   when,
 } from "./cloud-view.ts";
-import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField } from "./settings-form.ts";
+import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { reloadMark, type StoryMark } from "./story-marks.ts";
 
 // ---- The API's shapes ----
@@ -961,11 +961,6 @@ const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement
 const typing = new Set<SettingsField>();
 const pending = new Set<SettingsField>();
 
-/** The stop the settings file asks of a running runner, as its button's `data-stop`: `now` while `stories` is 0, else null. */
-function stopSet(status: RunnerStatus): string | null {
-  return status.running && status.settings?.stories === 0 ? "now" : null;
-}
-
 function press(button: HTMLButtonElement, on: boolean): void {
   button.setAttribute("aria-pressed", String(on));
 }
@@ -973,8 +968,7 @@ function press(button: HTMLButtonElement, on: boolean): void {
 function renderControls(status: RunnerStatus): void {
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
-  const stop = stopSet(status);
-  for (const button of stopButtons) press(button, button.dataset.stop === stop);
+  for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings));
   press(reloadButton, status.running && status.settings?.reload === true);
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
@@ -1012,11 +1006,11 @@ for (const field of SETTINGS_FIELDS) {
 
 form.addEventListener("submit", (event) => event.preventDefault());
 
-// Selecting a stop asks it in place of any other; selecting the one set takes it back.
+// Stop now is a toggle: pressed (the file's `stories` is 0), a press clears the stop. Stop after story only asks.
 for (const button of stopButtons) {
   button.addEventListener("click", () => {
-    const set = button.getAttribute("aria-pressed") === "true";
-    void post("stop", { when: set ? "clear" : button.dataset.stop });
+    const pressed = button.getAttribute("aria-pressed") === "true";
+    void post("stop", { when: stopWhen(button.dataset.stop as StopButton, pressed) });
   });
 }
 

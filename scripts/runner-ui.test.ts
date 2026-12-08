@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
-import { parallelRefusal, parseSettings, settingsPath, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 import {
@@ -23,7 +23,7 @@ import {
   launchNote,
   liveStories,
 } from "./runner-ui/cloud-view.ts";
-import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody } from "./runner-ui/settings-form.ts";
+import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { reloadMark } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
@@ -260,6 +260,15 @@ describe("runner-ui server", () => {
       const got = await send("POST", path, JSON.stringify(body));
       assert.equal(got.status, 409);
       assert.deepEqual(JSON.parse(got.text), { ok: false, message: "run-queue: the runner is not running" });
+    }
+  });
+
+  it("accepts exactly now, after-story and clear as a stop's when, refusing after-phase and after-plan", async () => {
+    assert.deepEqual([...STOP_WHENS], ["now", "after-story", "clear"]);
+    for (const when of ["after-phase", "after-plan", "later", 1]) {
+      const got = await send("POST", "/api/control/stop", JSON.stringify({ when }));
+      assert.equal(got.status, 400, String(when));
+      assert.deepEqual(JSON.parse(got.text), { ok: false, message: "when must be one of now, after-story, clear" });
     }
   });
 
@@ -531,5 +540,19 @@ describe("runner-ui page", () => {
     assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro"], "the input being edited is left alone, the others refresh");
     const none = refreshedInputs(null, new Set());
     assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
+  });
+
+  it("shows Stop now pressed while a running runner's stories is 0, whatever set it, and never Stop after story", () => {
+    assert.equal(stopPressed("now", true, { stories: 0 }), true);
+    assert.equal(stopPressed("now", true, { stories: 0, ceiling: 80 }), true, "a stories the countdown brought to 0 too");
+    for (const settings of [{ stories: 1 }, { stories: null }, {}, null]) assert.equal(stopPressed("now", true, settings), false);
+    assert.equal(stopPressed("now", false, { stories: 0 }), false, "no runner, nothing to stop");
+    for (const settings of [{ stories: 0 }, { stories: 1 }, { stories: null }, null]) assert.equal(stopPressed("after-story", true, settings), false);
+  });
+
+  it("a press of the pressed Stop now posts clear; an unpressed button posts its own when", () => {
+    assert.equal(stopWhen("now", true), "clear");
+    assert.equal(stopWhen("now", false), "now");
+    assert.equal(stopWhen("after-story", false), "after-story");
   });
 });
