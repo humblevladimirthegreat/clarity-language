@@ -3,7 +3,8 @@
 // gives, so no name reaches another file.
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { loadBacklog, readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
+import { assertNever } from "./assert-never.ts";
+import { loadBacklog,readStoryState, shownStop, type StoryState, type StoryStatus } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
@@ -117,7 +118,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
-    if (s.status === "done") continue;
+    if (!open(s.status)) continue;
     const shown = shownStop(backlog, s, readStoryState(root, s.id));
     const stop = shown ? stopOf({ stop: shown }) : null;
     if (stop) stops.push({ id: s.id, ...stop });
@@ -128,11 +129,11 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const cloud = cloudViews(root);
   const taken = new Set([...inSlot, ...heldOff.map((s) => s.id), ...cloud.map((c) => c.id)]);
   const idle: RunnerSlot[] = backlog.stories
-    .filter((s) => (s.status === "running" || s.status === "merging") && !taken.has(s.id))
+    .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
       const state = readStoryState(root, spec.id);
       if (state.stop) return [];
-      const step = spec.status === "merging" ? nextEndStep(spec.kind === REFILL_KIND, state, skipRetro) : null;
+      const step = idleStep(spec.status, () => nextEndStep(spec.kind === REFILL_KIND, state, skipRetro));
       return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true }];
     });
   return {
@@ -153,6 +154,51 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     load: loadOf(root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
   };
+}
+
+/** Whether a story with `status` is open, so its stop shows: every status but `done`. */
+function open(status: StoryStatus): boolean {
+  switch (status) {
+    case "todo":
+    case "planned":
+    case "running":
+    case "merging":
+      return true;
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
+/** Whether a story with `status` is under way, so it shows as idle when no slot holds it: `running` and `merging`. */
+function underWay(status: StoryStatus): boolean {
+  switch (status) {
+    case "running":
+    case "merging":
+      return true;
+    case "todo":
+    case "planned":
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
+/** The step an idle story with `status` goes on at: `endStep()` for a `merging` one, else none (a `running` one goes on at its phase). */
+function idleStep(status: StoryStatus, endStep: () => EndStep): EndStep | null {
+  switch (status) {
+    case "merging":
+      return endStep();
+    case "todo":
+    case "planned":
+    case "running":
+    case "done":
+      return null;
+    default:
+      return assertNever(status, "story status");
+  }
 }
 
 /**

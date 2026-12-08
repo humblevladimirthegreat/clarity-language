@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { type Backlog, loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
+import { type Backlog, loadBacklog, type Story, STORY_STATUSES, writeStory, writeStoryState } from "./backlog.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 
@@ -127,6 +127,21 @@ describe("run-queue status", () => {
     const stops = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s.stop] as const)));
     const kept = { reason: "a decision", parked: true };
     assert.deepEqual([stops.get("z"), stops.get("b"), stops.get("c")], [null, kept, kept]);
+  });
+
+  it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {
+    checkout();
+    for (const status of STORY_STATUSES) writeStory(root, story(`s-${status}`, { status }));
+    writeStory(root, story("d", { status: "done", epic: "gone.md" }));
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const items = backlogView(backlog, noLedger()).items;
+    assert.deepEqual(items.map((i) => i.name), ["z", "e.md"]);
+    const statuses = new Map(items.flatMap((i) => i.stories.map((s) => [s.id, s.status] as const)));
+    assert.deepEqual(
+      STORY_STATUSES.map((status) => statuses.get(`s-${status}`) ?? null),
+      ["todo", "planned", "running", "merging", null],
+    );
   });
 
   it("prints each top-level item and its open stories, then the opportunities", () => {
