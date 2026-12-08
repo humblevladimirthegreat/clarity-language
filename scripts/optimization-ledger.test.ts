@@ -507,4 +507,40 @@ describe("main", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("reads and writes the file --ledger names, anywhere on the line, over options.file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "optimization-ledger-"));
+    try {
+      const file = join(dir, "copy.md");
+      const other = join(dir, "other.md");
+      const PROBE = "`agent planner`";
+      const idle = runs(...Array.from({ length: 10 }, () => "not exercised"));
+      writeFileSync(file, page([], [entry("OPT-001 Ten", "trial", { Probe: PROBE, Runs: idle }), entry("OPT-002 Bare", "trial", { Runs: idle })]));
+      const evidence: ProbeEvidence = { agentTypes: ["planner"], hooks: [], bash: [], reads: [], edits: [], reportLines: [] };
+      const triage = (argv: string[]) => {
+        const out: string[] = [];
+        const code = main(argv, { file: other, print: (line) => out.push(line), storyEvidence: () => evidence });
+        return { code, out };
+      };
+      for (const argv of [["--ledger", file, "--triage", "alpha"], ["--triage", "alpha", "--ledger", file]]) {
+        const { code, out } = triage(argv);
+        assert.equal(code, 0, out.join("\n"));
+        assert.ok(out.includes("### OPT-001 Ten") && out.includes("### OPT-002 Bare"), out.join("\n"));
+        assert.ok(out.includes("- **Probe:** no probe"), out.join("\n"));
+      }
+      const checked = run(["--check", "--ledger", file], other);
+      assert.equal(checked.code, 0, checked.out.join("\n"));
+      assert.match(checked.out[0]!, /^OK .*copy\.md: 2 entries/);
+      const dormant = run(["--ledger", file, "--dormant"], other);
+      assert.deepEqual(dormant, { code: 0, out: ["OPT-001: trial -> dormant (was trial)"] });
+      assert.match(readFileSync(file, "utf8"), /\*\*Status:\*\* dormant \(was trial\)/);
+      assert.equal(run(["--check", "--ledger"]).code, 2);
+      assert.equal(run(["--ledger", "--check"]).code, 2);
+      const missing = run(["--check", "--ledger", other]);
+      assert.equal(missing.code, 1);
+      assert.match(missing.out.join("\n"), /other\.md: missing$/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

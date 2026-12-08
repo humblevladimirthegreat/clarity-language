@@ -568,7 +568,7 @@ export function triageLines(ledger: Ledger, evidence: ProbeEvidence): string[] {
   ];
 }
 
-const USAGE = "usage: npm run -s optimization-ledger -- --open | --opportunities | --check | --dormant | --set <key> <status> | --triage <story id>";
+const USAGE = "usage: npm run -s optimization-ledger -- [--ledger FILE] --open | --opportunities | --check | --dormant | --set <key> <status> | --triage <story id>";
 
 export interface MainOptions {
   file?: string | undefined;
@@ -588,10 +588,21 @@ function readStoryEvidence(id: string): ProbeEvidence {
 /**
  * Runs the CLI: prints each flag's lines, and returns 1 when `--check` finds a problem, 2 on bad usage.
  * `--set <key> <status>` stands alone; the words after the key are the status, so `queued: <id>` needs no quotes.
+ * `--ledger FILE`, anywhere on the line, reads and writes FILE instead of the ledger page (over `options.file`).
  */
 export function main(argv: string[], options: MainOptions = {}): number {
-  const file = options.file ?? LEDGER_PATH;
   const print = options.print ?? ((line: string) => console.log(line));
+  const at = argv.indexOf("--ledger");
+  let file = options.file ?? LEDGER_PATH;
+  if (at >= 0) {
+    const given = argv[at + 1];
+    if (!given || given.startsWith("--")) {
+      print(USAGE);
+      return 2;
+    }
+    file = resolve(given);
+    argv = [...argv.slice(0, at), ...argv.slice(at + 2)];
+  }
   if (argv[0] === "--set") {
     const [, key, ...rest] = argv;
     if (!key || !rest.length) {
