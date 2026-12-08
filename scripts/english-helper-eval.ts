@@ -47,12 +47,11 @@ import { analyzeEnglish } from "../src/english-helper/analyze.js";
 import { coverWord, promptShows, treeWords, type Coverage } from "../src/english-helper/coverage.js";
 import { buildHelperPrompt } from "../src/english-helper/llm-prompt.js";
 import { loadHelperData } from "../src/english-helper/load.js";
-import { verifyDraft } from "../src/english-helper/verify.js";
+import { readsOrNoParse, verifyDraft } from "../src/english-helper/verify.js";
 import { fillSelf } from "../src/learner-name.js";
 import { BANDS, pageSections, type Band } from "../src/lint/learning-order.js";
 import { practiceItems } from "../src/lint/practice-items.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
-import { promptForPassage } from "../src/parse/llm-passage.js";
 import { loadPromptContext } from "../src/parse/llm-examples.js";
 import { featureWeights, type PromptContext } from "../src/parse/llm-prompt.js";
 import { morphGlossLine, morphGlossWords } from "../src/parse/morph-gloss.js";
@@ -324,6 +323,8 @@ type Row = {
   models: Record<Step, string>;
   cost: Record<Step, number>;
   tokens: Record<Step, { input: number; output: number }>;
+  /** The reading refused a draft that parses (a body with no verb): scored as a no-parse. */
+  readError?: string;
   error?: string;
 };
 
@@ -415,8 +416,14 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
       row.outcome = cached.verdict.sentence;
       return { row, spent };
     }
-    const backPrompt = promptForPassage([reply.ageben], tables, { ...ctx, weights: backWeights }, { loose: true });
-    const backed = await withRetry(() => claude(EMPTY, BACK, BACK_SYSTEM, backPrompt));
+    const reads = readsOrNoParse(reply.ageben, tables, ctx, backWeights);
+    if ("readError" in reads) {
+      row.parses = false;
+      row.outcome = "no-parse";
+      row.readError = reads.readError;
+      return { row, spent };
+    }
+    const backed = await withRetry(() => claude(EMPTY, BACK, BACK_SYSTEM, reads.prompt));
     spend("back", backed);
     row.back = parseEnglish(backed.text);
 
@@ -622,7 +629,7 @@ const md: string[] = [
       "",
       `- English: "${row.english}"`,
       `- Accepted: ${row.answers.map((a) => `\`${a}\``).join(", ")}`,
-      `- Draft: ${row.draft ? `\`${row.draft}\`${row.note ? ` (${row.note})` : ""}` : `unreadable: \`${cell(row.draftRaw.slice(0, 200))}\``}`,
+      `- Draft: ${row.draft ? `\`${row.draft}\`${row.note ? ` (${row.note})` : ""}${row.outcome === "no-parse" && row.readError ? `; the reading refuses it: ${cell(row.readError.slice(0, 300))}` : ""}` : `unreadable: \`${cell(row.draftRaw.slice(0, 200))}\``}`,
       ...(row.back ? [`- Back: "${row.back}"`] : []),
       ...(row.verdict && row.verdict.sentence !== "same"
         ? [`- Judge: ${row.verdict.why}${row.verdict.lost.length ? ` Lost: ${row.verdict.lost.map((p) => `*${p}*`).join(", ")}.` : ""}${row.verdict.badWords.length ? ` Bad words: ${row.verdict.badWords.map((w) => `\`${w}\``).join(", ")}.` : ""}`]
