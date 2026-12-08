@@ -1612,6 +1612,10 @@
     "hash": "bd5df56abd68",
     "reads": []
   },
+  "src/grammar/traits.test.ts": {
+    "hash": "513999759ee2",
+    "reads": []
+  },
   "src/grammar/word-shapes.test.ts": {
     "hash": "4505c1e10798",
     "reads": [
