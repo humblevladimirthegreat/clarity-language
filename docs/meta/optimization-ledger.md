@@ -593,13 +593,13 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
 - **Tier:** unattended
-- **Applied:** 2026-12-07, `033c1b456`, `tips-from_runner-hardening.md` #2
+- **Applied:** 2026-12-08, `12d1fc752`, `tips-from_runner-hardening.md` #2
 - **Cause:** five of 14 workers each had an Edit refused with *has not been read yet* on a file they had read only through Bash, then read it with Read and made the same Edits again (about 62k weighted tokens); one relapse of the `worker.md` rule OPT-019 put in place
 - **Change:** `scripts/hooks/nudge-read-before-edit.mjs`, `.claude/settings.json`: a nudge-only `PreToolUse` hook for Bash that, on a subagent's first `sed -n`, `cat` or `head` of one file under `scripts/`, `src/` or `docs/`, adds one line of context: Edit and Write refuse a file read only through Bash, so read the ranges you will change with Read; it fires once per agent and never denies
 - **Expected:** about 60k weighted tokens per run whose workers read files through Bash before editing them
 - **Watch:** worker Edits refused with *has not been read yet*, and whether the nudge fired in those workers before the refusal
 - **Harm:** workers that Read whole files they only meant to inspect, or a nudge that fires more than once per agent
-- **Status:** deferred: a later retro finds Edits refused with *has not been read yet* in 3 or more workers of one run
+- **Status:** trial
 - **Runs:**
   - runner-hardening-core 2026-12-08: promote, 4 Edits refused with *has not been read yet* in 3 workers of P3, each on `scripts/lib/run-queue-life.ts` after a `cat` of it: F3 (call 28), its first continuation (calls 12 and 13) and its second (call 14)
 
