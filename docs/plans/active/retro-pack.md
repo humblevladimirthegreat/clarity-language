@@ -1,6 +1,6 @@
 # Retro pack: `token-report` measures a story, the ledger triages by probe, and a `skipRetro` story field
 
-**Status:** IN PROGRESS, 2026-12-08: phase 1 under way. Planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-08: phase 1 under way. Planned by the run queue. Decided by agent: 2026-12-08, the dormant streak counts the trailing **Runs:** sub-items whose verdict is `not exercised`, and the earlier status is kept as `dormant (was …)` (open decision 3; medium, not flagged; carried out in `58ee247df`).
 
 **Story:** `retro-pack.md`
 
@@ -248,6 +248,7 @@ Messages start `retro-pack T1:` and so on (`retro-pack phase 1:` for a consolida
    - The ledger has no streak field; a retro whose only watch lines are `not exercised` writes no tips file (`optimizations.md` 12), so those runs never reach **Runs:**.
    - **Recommendation:** count the trailing **Runs:** sub-items whose verdict is `not exercised`, which makes an entry dormant later than ten retros, never sooner; keep the earlier status in the status text, `dormant (was …)`, so `--dormant` can restore it; the applier runs `--dormant` rather than editing statuses by hand.
    - Class: review later.
+   - **Decided by agent** (medium), 2026-12-08: as recommended; L1 carried it out.
 4. **Whether the UI's toggle commits.**
    - The story says the toggle commits the story file alone *as the priority write does*, but the priority write leaves its change uncommitted (`queues.md` 44; `priority` `scripts/runner-ui.ts` 181–197 calls no git).
    - **Recommendation:** commit, as the story's design and its Definition of Done say: a cloud launch refuses a story file with uncommitted changes, and the field must be committed before a cloud launch to count there. The commit goes through an injectable `commitStory`, so the tests need no git. The priority input stays as it is.
