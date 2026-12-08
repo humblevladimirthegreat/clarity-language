@@ -1,0 +1,36 @@
+---
+{
+  "status": "todo",
+  "epic": "follow-ups.md",
+  "priority": null,
+  "after": [],
+  "related": [],
+  "size": 2,
+  "defer_until": null,
+  "cloud": true,
+  "kind": "other",
+  "audit": "review"
+}
+---
+Finish the small leftovers of the Ageben spec work: the retie procedure's note on spec fixtures, the lending fixture's spelling slips, `reading clashes` on a spec file, a readable topic heading in the rendered spec, and the read-back's pairing order.
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-07 (`ageben-spec.md` P1): "`docs/meta/procedures/retie.md` *Tests* (line 57) names only the solver fixtures; since RT, `retie-docs` also reties `src/spec/fixtures/*.spec.ab` (no golden). Add after \"rebuilds the `solve-*.lp` golden of each one it changes.\": \"Spec fixtures (`src/spec/fixtures/*.spec.ab`) are retied the same way; they have no golden.\""
+- 2026-12-07 (`ageben-spec.md` P2): "`src/spec/fixtures/lending.spec.ab` carries S1 spelling slips the audit found (`lending.findings.md`, *Classes* and *Spot check*): respell R10 (`zunoxemunar`, not `zunoxemunor`), L9, D7, R6 and F12 with the fixes given there, and G1 with `analohaha`."
+- 2026-12-07 (`ageben-spec.md` P2): "`node scripts/reading.mjs clashes` on a `*.spec.ab` file prints `skipped: Expected … end of input` for each `@ id` line; skip `@` lines as `probe` does."
+- 2026-12-07 (`ageben-spec.md` P3): "`renderSpec` (`src/spec/render.ts`) heads each topic group with the raw root (`odoze`), which a reviewer who reads no Ageben cannot read; give `SpecTopic` (`src/spec/types.ts`) the topic word's gloss in `specRecords` (`src/spec/ir.ts`) and show it beside the root."
+- 2026-12-07 (`ageben-spec.md` P4): "`readback` (`src/spec/readback.ts`) pairs each spec sentence with the first unused summary sentence whose claim matches, so a spec sentence can take a later sentence's copy (D1~s10, R2~s21, R3~s23, P4~s28 in `lending.findings.md`, *Pilot run*) and D9, R6, R9 and P5 show as missing though the summary states them; pair identical text first, then the first match."
+
+**State at the refill (2026-12-08):** all five stand. `retie.md` line 57 still names only `src/interpret/fixtures/*.txt`, while `scripts/retie-docs.ts` and `src/retie/fixtures.ts` handle `spec.ab` files. `lending.spec.ab` still has R10 (line 152) with the full name `zunoxemunan` in each clause, and G1 (line 6), L9 (line 53), D7 (line 76), R6 (line 140), F12 (line 120) as the findings describe (`src/spec/fixtures/lending.findings.md` lines 39, 50, 51, 56, 103). `node scripts/reading.mjs clashes src/spec/fixtures/check-solve-clash.spec.ab` prints a `skipped: Expected …` line for each `@ id` line and each `= English` line. `SpecTopic` (`src/spec/types.ts` line 39) is `{ root, ending }`, set by `topicOf` (`src/spec/ir.ts` line 22), and `renderSpec` writes `Topic <code>root</code>, ending …` (`src/spec/render.ts` line 79). `readback` (`src/spec/readback.ts` line 78) takes the first unused matching summary sentence in one pass.
+
+**The change.**
+1. `docs/meta/procedures/retie.md` line 57: add the item's sentence after *rebuilds the `solve-*.lp` golden of each one it changes.*, word for word.
+2. `src/spec/fixtures/lending.spec.ab`: respell R10 with resumes (`zunoxemunan danaxageran vayebel xan zunoxemunar demunal varuyol xan zunoxemunar dwuder voboham.`, findings line 39), L9, D7 and R6 with the forms the findings tables give (lines 50, 51, 56: D7 and R6 take *on the due date* `herom blarum` / *by the due date* `habam blarum` for `harum`), F12 with the published root `aboro` for *computes*, and G1 with `analohaha` for *library*; check every new line with one batched `node scripts/parse.mjs --check-lexicon` call and its `= English` line with `--llm-prompt`. Update the tests or goldens that read this fixture (`grep -rl 'lending.spec' src scripts --include='*.test.ts'`).
+3. `conversationLog` (`src/interpret/cli.ts` line 292): skip `@ id` lines and `= English` lines before `parseConversation`, as the probe reader does (`src/interpret/probe.ts` line 96), keeping each turn's file line number; add a test.
+4. Add `gloss` to `SpecTopic`, fill it in `topicOf` from the topic word's gloss (the morph gloss of the linker or topic link's word), and have `renderSpec` show it beside the root (*Topic `odoze` (gloss)*); update `src/spec/render.test.ts`.
+5. In `readback`, pair in two passes: first each spec sentence with an unused summary sentence of identical text whose claim matches, then the rest with the first unused match, as now; add a test where a later identical sentence would be taken by an earlier spec sentence.
+
+**Files:** `docs/meta/procedures/retie.md`, `src/spec/fixtures/lending.spec.ab` (and its findings or golden files if a test reads them), `src/interpret/cli.ts`, `src/spec/types.ts`, `src/spec/ir.ts`, `src/spec/render.ts`, `src/spec/readback.ts`, their tests.
+
+**Definition of Done:** `node scripts/reading.mjs clashes src/spec/fixtures/check-solve-clash.spec.ab` prints no `skipped:` line; `node scripts/parse.mjs --check-lexicon` parses every line of `lending.spec.ab`; `npm test -- src/spec` and `npm test -- src/interpret/cli.test.ts` pass (or the test file that covers `conversationLog`); `npm run verify -- --changed` passes.

@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-05; plan `meta-doc-stale-links.md` landed 2026-12-07; story `word-shape-leftovers.md`: plan `word-shape-leftovers.md` landed 2026-12-07 (`checkWordShape` refuses at load a position without exactly one part, a slot with no `letters` and an item with `except`; `parseWord`'s `WordParseError` carries `shape`; `grammar-rows --render` takes a row file and prints its blocks and word rules (`wordRuleLines` in `src/grammar/render.ts`, agent-settled, autonomous); `reserved.roleNonPart`'s note names both its cases; `reserved.hookCompound.threeLetterRoot`'s PoS slot is optional, so `analul` names it).
 **Priority:** 0.5
-**Standing:** stories 5, back-off 7
+**Standing:** stories 40, back-off 7
 **Source:** `docs/backlog/follow-ups.md`
 **Related:** [backlog.md](../../../meta/procedures/backlog.md), [conducting.md](../../../meta/procedures/conducting.md), [code layout](../../../meta/code-layout.md), [ideas.md](../../../meta/procedures/ideas.md)
 **Design authority:** none (small fixes; a design decision is out of scope)
@@ -45,36 +45,63 @@ A story's proof commands are its Definition of Done: the planner copies them int
 
 ### Phases
 
-- **P1, the grouper.** Units: G. G reads `docs/backlog/follow-ups.md`, groups its items, writes the stories, and removes the items it wrote from the file.
+- **P1, the area writers and the clean-up.** Units: W1, W2, W3, W4, W5. Tail: Y. Each writer takes the items of `docs/backlog/follow-ups.md` in its own area (the area rule in the rule digest), checks them against the repo, groups them, and writes their stories and ideas; no writer edits `follow-ups.md`. A writer writes only new story and idea files, whose names it checks are free, and its own run-state file, so no file is on two lists and none needs another's output. Y, the tail, reads the merged writers' files and removes from `follow-ups.md` every item a writer wrote into a story, dropped, or made an idea.
 
 ### Units
 
-**G The grouper.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Standing epics*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
-(1) Read the `## Items` section of `docs/backlog/follow-ups.md`, the **Standing:** line, `follow-ups.md#kinds` and `follow-ups.md#turned-down`, and the open stories of every epic (`npm run -s backlog -- graph`, then read the stories whose names suggest an overlap). Check each item against the repo as it stands (`ls`, `grep -n`): drop one that is already fixed, one an open or done story already covers, and one listed under `follow-ups.md#turned-down`, and remove each dropped item from the file. (2) Group the rest by similarity: the same files, the same subsystem or procedure page, or the same kind of fix, so a group's story reads one set of files and fits in about one phase. An item that needs a design decision or more than about one phase is not a follow-up: write it as an idea in `docs/backlog/ideas/` per `ideas.md`, and remove it from the file. (3) Choose at most 5 groups (the **Standing:** line's `stories`), best first by benefit for the cost; the other items stay in the file for the next refill. Label a story `auto` only when its kind's tier is `auto`, it meets that kind's rules, and it touches nothing on the always-review list; label every other story `review`. (4) Write each with `npm run backlog -- new <id> --epic follow-ups.md --kind K --audit auto|review`, adding `--cloud` for a story that is cloud-safe by the `cloud` field's rule in `docs/meta/procedures/backlog.md` (*Stories*): everything its plan and its Definition of Done need is in git or made during the run. That rules out a local transcript, a file under the local `tmp/`, a key from `.env`, a check done by hand, and a probe commit left on the run branch. Write proof commands a cloud session can run wherever the change allows. Never pass `--priority`: every story you write keeps `priority: null`, and the auditor sets the priority of an `auto` story it passes. Then write the story's body after its frontmatter: each item it takes, quoted as the file had it (date and where found); the change, in words a planner with no other context can plan from; the files it touches; and a **Definition of Done:** line with the proof commands, which the planner copies into its plan's checks. Set `size` to the phases it needs, usually 1. (5) Remove each item you wrote into a story from `## Items`. When no item is left worth a story, write none. End your report with the line `refill: written N, auto N`.
-**May edit:** `docs/backlog/follow-ups.md`, `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only).
+**W1 Grammar pages writer.**
+Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+(1) Take the items of area 1, grammar pages and data (the area rule in the rule digest): pages under `docs/grammar/` other than `.vitepress/`, their cheat sheets and their agent summaries, and `data/`. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A sentence a page shares with a quote in a `src/grammar/` row changes with that row: name the row file in the story.
+**May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W1.md`.
+
+**W2 Language engine writer.**
+Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+(1) Take the items of area 2, the language engine: `src/` (the parser, glosses, reader, interpreter, solver, realizer and round trip, grammar rows, wizard, spec, mind map) and `docs/grammar/.vitepress/`. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A realizer or reader gap still stands only when the tool the item names still shows it: check them all in one batched call.
+**May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W2.md`.
+
+**W3 Runner writer.**
+Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+(1) Take the items of area 3, the runner: the always-review list's runner files in `docs/meta/procedures/backlog.md` (*Kinds*), `scripts/lib/run-story*.ts`, `scripts/run-story.ts` and their tests. Runner files change often: check each item against `git log --oneline -5 -- <file>` and the code as it stands. (2) Follow the writer steps of the rule digest, writing at most 8 stories. Every runner story is `review`; give it `--after` each open story of any epic that is `global` or edits the same files.
+**May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W3.md`.
+
+**W4 Tooling writer.**
+Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+(1) Take the items of area 4, tooling: every other file under `scripts/` (verify, unit worktrees, briefs and plan checks, the heavy lock, engine-diff, lints, tests, deps, outline, the token report and the ledger), `package.json`, `.devcontainer/` and the dev environment. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A check that needs a browser or a local transcript makes its story not cloud-safe.
+**May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W4.md`.
+
+**W5 Notes writer.**
+Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+(1) Take the items of area 5, notes and the rest: `docs/meta/` (the procedure pages among them), `docs/backlog/`, `docs/plans/`, `.claude/`, `AGENTS.md`, `.gitattributes`, and every item the area rule gives no other area. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A story that only makes a sentence, link or name agree is `meta-doc`; one that changes a procedure step, `AGENTS.md` or `.claude/` is `other` and `review`.
+**May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W5.md`.
+
+**Y The clean-up (tail).**
+Agent `worker`, `model: opus`, effort `medium`. `docs/meta/procedures/backlog.md` (*Follow-ups*).
+(1) Read `docs/plans/run-state/{story}/W1.md` to `W5.md`. (2) When two writers quote the same item, keep it in the story of the lower-numbered writer and remove its quote from the other story; when that story is left with no item, delete its file with `git rm`. (3) Remove from `## Items` of `docs/backlog/follow-ups.md` every item a writer's file lists under *Written*, *Dropped* or *Ideas*, matching each line exactly. Leave the items listed under *Left*, and any item no writer's file names; report the second kind, since the area rule should have given it a writer. (4) Run `npm test -- scripts/backlog.test.ts`. End your report with the line `refill: written N, auto N`, counting the stories the writers wrote less any you deleted.
+**May edit:** `docs/backlog/follow-ups.md`, `docs/backlog/stories/` (only to remove a duplicated item from a story the writers wrote this phase).
 
 ### Rule digest
 
-> Follow-ups refill `{story}`: the grouper turns the items of `follow-ups.md` into stories, similar items together.
+> Follow-ups refill `{story}`: five writers, one per area, turn the items of `follow-ups.md` into stories, similar items together; the tail clears the items they took.
 >
 > - Terms are the backlog's (`docs/meta/procedures/backlog.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Never *task* for a unit.
-> - Fix nothing yourself: write the stories and change only the files the unit lists. Probe in `tmp/scratch/` and delete nothing you did not make.
-> - Every story names the items it takes, quoted, and the commands that prove it done. An item already fixed, already in a story, or turned down goes, with no story.
-> - Write stories only with `npm run backlog -- new`, with `--cloud` on each story that is cloud-safe (`backlog.md`, the `cloud` field), and never set a priority.
+> - **Area rule:** an item belongs to the area of the first file path it names (1 grammar pages and `data/`, 2 `src/` and `docs/grammar/.vitepress/`, 3 the runner, 4 other `scripts/` and the dev environment, 5 notes and the rest). An item that names no path goes by the subsystem it names: a grammar page 1; the parser, reader, realizer, interpreter, solver, wizard, spec or mind map 2; the runner, its UI or the cloud launch 3; a script, check or tool 4; anything else 5.
+> - **Writer steps.** (1) Read `## Items` of `docs/backlog/follow-ups.md`, `follow-ups.md#kinds` and `follow-ups.md#turned-down`, and the open stories of every epic (`npm run -s backlog -- graph`, then read the stories whose names suggest an overlap with your area); take only your area's items. (2) Check each against the repo as it stands (`grep -n`, `ls`; for Ageben, one batched `node scripts/parse.mjs`, `npm run -s reading` or `npm run -s realize -- view` call). Drop an item that is already fixed, one an open or done story covers, and one listed under turned down. (3) Group the rest by similarity: the same files, the same subsystem or procedure page, or the same kind of fix, so a group's story reads one set of files and fits in about one phase. An item that needs a design decision, or more than about one phase, is not a follow-up: write it as an idea in `docs/backlog/ideas/` per `ideas.md`. (4) Write at most 8 stories, best first by benefit for the cost; the other items stay for the next refill. Label a story `auto` only when its kind's tier is `auto`, it meets that kind's rules, and it touches nothing on the always-review list; label every other story `review`. Write each with `npm run backlog -- new <id> --epic follow-ups.md --kind K --audit auto|review`, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`; add `--after` each open story of any epic that edits the same files, and `--cloud` when the story is cloud-safe by the `cloud` field's rule (`backlog.md`, *Stories*): everything its plan and its Definition of Done need is in git or made during the run, so no local transcript, no file under the local `tmp/`, no key from `.env`, no check by hand or in a browser, and no probe commit left on the run branch. Never pass `--priority`: the auditor sets the priority of an `auto` story it passes. Write the body after the frontmatter: one sentence on what the story does; `**Items**`, each item it takes quoted verbatim (date and where found); `**The change.**`, numbered steps a planner with no other context can plan from, naming each file and function with the line it sits at today, and picking one way, with a reason, where an item leaves a choice; `**Files:**`; and a `**Definition of Done:**` line with the proof commands, which the planner copies into its plan's checks. Set `size` to the phases it needs, usually 1. (5) Write your run-state file with four sections, each item quoted verbatim as one bullet, the exact line from `## Items`: `## Written` (under a `### <story id>` per story), `## Dropped` (with the reason after the quote, on the next line), `## Ideas` (under the idea file's name) and `## Left` (past the cap). Write `None.` under an empty section.
+> - Fix nothing yourself: write the stories and change only the files the unit lists. Probe in `tmp/scratch/` and delete nothing you did not make. No writer edits `follow-ups.md`; only Y does.
+> - Every story names the items it takes, quoted, and the commands that prove it done.
 > - Never edit `AGENTS.md`, anything under `.claude/`, `data/` or `docs/grammar/`. Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks.
 > - Read slices: `npm run -s outline -- FILE`, then the ranges you need. Grep with `-l` or `-c` first.
-> - At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, leave the tree green and report: done, **left:** (as steps), **read:** (the file ranges you read and what you found there), files touched.
+> - At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, list the items you did not reach under `## Left`, leave the tree green and report: done, **left:** (as steps), **read:** (the file ranges you read and what you found there), files touched.
 >
-> *Reserved:* `AGENTS.md`, `.claude/`, `docs/backlog/epics/`, `data/`, `docs/grammar/`, `src/`, `scripts/`, `package.json`.
+> *Reserved:* `AGENTS.md`, `.claude/`, `docs/backlog/epics/`, `data/`, `docs/grammar/`, `src/`, `scripts/`, `package.json`, and every file another unit of the phase may edit.
 >
-> *Report* (about 100 words): done: one line | stories: count, with ids and kinds | items dropped, kept for later, made ideas: counts | files: count | check: the line | anything that needs the user (an `other` or always-review story worth a word) | **left:** | **read:** | inefficient:
+> *Report* (about 100 words): done: one line | stories: count, with ids, kinds and audit labels | items dropped, left, made ideas: counts | files: count | check: the line | anything that needs the user (an `other` or always-review story worth a word) | **left:** | **read:** | inefficient:
 
 ### Checks
 
-- **G:** `npm run verify -- --changed`.
-- **The phase:** after G's merge, one full `npm run verify` against the phase's baseline; it is the final check. No style tail, recall check or checkpoint work: nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes.
+- **Writers:** `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`.
+- **Y:** `npm run verify -- --changed`.
+- **The phase:** after Y, one full `npm run verify` against the phase's baseline; it is the final check. No style tail, recall check or checkpoint work: nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes.
 
 ### Commits
 
-One commit for G: `{story} G: write N stories`, with the stories, the ideas and the edited `follow-ups.md`. Then the consolidated plan. Expected: about 2.
+One commit per writer: `{story} W1: write N stories` (W2 to W5 the same), with its stories, its ideas and its run-state file. One commit for Y: `{story} Y: clear N items`, with the edited `follow-ups.md` and any story it trimmed. Then the consolidated plan. Expected: about 7.
