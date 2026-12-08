@@ -60,7 +60,7 @@ The table shows other places from the end, then the [ending marks](/number-marke
 
 Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
 
-`#-` takes no digitless exponent, so it has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson.
+`#-` takes no digitless exponent, so it has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson. Landmarks and the other special values, `#e` and `#e-` among them, are the next lesson.
 
 `g#-1` is the last one. Use it when you are counting from the end and start there.
 
