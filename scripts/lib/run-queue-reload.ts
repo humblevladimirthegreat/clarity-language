@@ -41,7 +41,8 @@ function nameFiles(files: string[]): string {
 /**
  * Why the runner reloads after a merged story, or null when it does not (story `runner-reload-after-story.md`): the
  * story's `"reload": true` (`flag`), and the merge's `changed` files that are in the runner's `code`, sorted, five
- * named and the rest counted. Both reasons are joined with `; `.
+ * named and the rest counted. Both reasons are joined with `; `. Above `parallel` 1 the runner asks it only for a story
+ * with the flag (`reloadDecision`), whose reason then also names any runner files the merge changed.
  */
 export function reloadReason(flag: boolean, changed: string[], code: ReadonlySet<string>): string | null {
   const reasons: string[] = [];

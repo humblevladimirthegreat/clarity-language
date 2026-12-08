@@ -59,7 +59,12 @@
 // Reload: `reload` in the settings file ends the child where `plans` 0 would, or between stories, with no
 // stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the plans merged so
 // far, for `--status`; the plans left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's stop.
-// A story's `"reload": true`, or a merge that changes a file in the runner's import closure, ends the child between stories the same way.
+// A story's `"reload": true`, at any `parallel`, ends the child between stories the same way; so does a merge that
+// changes a file in the runner's import closure, but only at `parallel` 1. Above 1 that merge alone does not reload:
+// the runner logs `run-queue: <id> changed the runner's code (<files>); no reload at parallel <n>, so the runner goes
+// on with its launch code until a reload (--reload or the runner UI)` and keeps a stale-code note in the lock, which
+// `--status` and the runner UI show as `runner code changed since launch (by <id>: <files>); reload to pick it up`
+// until any reload, whose new child starts a fresh lock.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
