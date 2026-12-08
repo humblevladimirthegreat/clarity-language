@@ -42,7 +42,7 @@ pair contrary over mirative: no solver row
 pair attitude over sake: no solver row
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the word after it](/clause#which-covers-which) · Order: [none](/clause#which-covers-which) · [Yours, outside a question](/clause#which-covers-which)*
+*Reach: [the word after it](/clause#which-covers-which) · Order: [takes no part](/clause#which-covers-which) · [Yours, outside what a question asks](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
 English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. `uom` and that word are one unit, about just that word: it says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the side the event goes against, which the stance word names)
