@@ -52,6 +52,16 @@
       "step": "rebase",
       "points": 0,
       "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "shared": true
     }
   ],
   "phases": [
@@ -59,8 +69,6 @@
     "2",
     "3"
   ],
-  "phase": "3",
-  "rest": false,
   "costs": [
     {
       "phase": "1",
