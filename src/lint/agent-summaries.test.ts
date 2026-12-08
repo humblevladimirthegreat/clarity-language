@@ -165,7 +165,7 @@ describe("summaryFormMisses", () => {
     assert.deepEqual(misses(["# P", "### A", S("`xam` and `xom`."), "", "Only `xam`.", "### B", "`xom` is here, too late."]), [[3, "xom"]]);
   });
   it("finds a form held only by the row block", () => {
-    const block = [BLOCK_START, "rows: 1 (src/grammar/x.ts)", "form thahul = because.fault | no job", BLOCK_END];
+    const block = [BLOCK_START, "rows: 1 (src/grammar/x.ts)", "form thahul = because.fault", BLOCK_END];
     assert.deepEqual(misses(["# P", "### A", S("`thahul` = fault."), ...block, "", "Prose."]), []);
   });
   it("finds a form in a subsection under the summary's heading", () => {

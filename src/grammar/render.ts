@@ -301,22 +301,27 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
   return [];
 }
 
-/** One line per form: forms sharing a member, English and job go on one line (`gan / han`). */
+/**
+ * One line per form: forms sharing a member, English and job go on one line (`gan / han`), and a set's members with
+ * no English share one line (`a / ae / ao | set parser.JOIN_SERIES`). An empty field is left out: no `= English`, no
+ * `job`, and no `set` for a root with no inventory row.
+ */
 function formLines(rows: ConstructionRow[], inventory: Inventory, english: readonly MemberEnglish[]): string[] {
   const seen = new Map<string, { forms: string[]; english: string; job?: string | undefined; set: string }>();
   for (const row of rows)
     for (const slot of row.slots ?? [])
       for (const { set, entries } of slotForms(slot, inventory, english))
         for (const e of entries) {
-          const k = `${set}\0${e.member}\0${e.english}\0${e.job ?? ""}`;
+          const member = e.english || !set ? e.member : "";
+          const k = `${set}\0${member}\0${e.english}\0${e.job ?? ""}`;
           const prior = seen.get(k);
           if (!prior) seen.set(k, { forms: [e.form], english: e.english, job: e.job, set });
           else if (!prior.forms.includes(e.form)) prior.forms.push(e.form);
         }
   return [...seen.values()].map((f) => {
-    const parts = [`form ${f.forms.join(" / ")} = ${f.english || (f.set ? "(no English: a parser set member)" : "(no English)")}`];
-    parts.push(f.job ? `job ${f.job}` : "no job");
-    parts.push(f.set ? `set ${f.set}` : "no inventory row");
+    const parts = [`form ${f.forms.join(" / ")}${f.english ? ` = ${f.english}` : ""}`];
+    if (f.job) parts.push(`job ${f.job}`);
+    if (f.set) parts.push(`set ${f.set}`);
     return parts.join(" | ");
   });
 }
