@@ -26,6 +26,8 @@ export type StepCost = {
   points: number | null;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
   shared?: true;
+  /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
+  exit?: number;
 };
 
 /**
