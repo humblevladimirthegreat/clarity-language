@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "done",
   "epic": "ageben-spec.md",
   "priority": 1,
   "after": [
