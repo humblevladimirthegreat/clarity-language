@@ -151,6 +151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no rows unit
   - runner-hardening 2026-12-07: not exercised, no rows unit among the 13 units
   - scope-traits-reading-changes 2026-12-07: not exercised, no rows unit spent its cap reading engine code; the conductor's `brief --phase 1` (call 25) printed no `probe` warning, and its notes carried probe output (calls 14 to 21)
+  - runner-hardening-core 2026-12-08: not exercised, no rows unit in the plan
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -302,6 +303,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no Bash call ran to its timeout; the two conductors that finished exited 7 s and 9 s after their last call
   - runner-hardening 2026-12-07: not exercised, no conductor Bash call ran to its timeout, and no background task was open at either conductor's end (exits 1 s and 0 s after the last call)
   - scope-traits-reading-changes 2026-12-07: not exercised, no conductor Bash call ran to its timeout (the longest, the `engine-diff` save, took 294 s of 600 s, 197 s of it behind the conductor's own baseline), the background baseline had ended before the units launched, and the process exited within 5 s of its last entry
+  - runner-hardening-core 2026-12-08: not exercised, no Bash call of the 4 conductors ran to its timeout (the longest, the full verify, took 75 s), and each process exited within 1 s of its last entry
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -387,6 +389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `engine-diff` and no continuation
   - runner-hardening 2026-12-07: not exercised, no unit ran `engine-diff`; the one continuation (Q2) was docs and a test
   - scope-traits-reading-changes 2026-12-07: not exercised, no continuation ran; C1 and F1, first workers in fresh worktrees, ran `--save --reuse` and it reused the record in 3 to 4 s
+  - runner-hardening-core 2026-12-08: not exercised, no unit of the plan runs `engine-diff`
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -412,6 +415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no unit moved a declaration or corrected an anchor
   - runner-hardening 2026-12-07: not exercised, no wrong move target or anchor in the phase reports or in the 6 workers read call by call
   - scope-traits-reading-changes 2026-12-07: not exercised, no unit corrected a move target or an anchor; F1's 6 calls (25 to 30) went on finding `grammar-tables.md`, a procedure file its brief named without a path
+  - runner-hardening-core 2026-12-08: not exercised, no unit spent 5 calls correcting a line number or an anchor the plan gave
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -436,6 +440,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no planner agent (the runner planned in-session) and no applied trial
   - runner-hardening 2026-12-07: not exercised, the planner edited only the plan (39 calls), and no conductor or worker call went on a planner's count
   - scope-traits-reading-changes 2026-12-07: not exercised, the planner applied nothing in the worktree (`git status` clean at call 19), and no count from a trial came up
+  - runner-hardening-core 2026-12-08: not exercised, the planner applied no change in the worktree
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -472,6 +477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no grammar page changed
   - runner-hardening 2026-12-07: not exercised, no grammar page edited and no `grammar rows` failure
   - scope-traits-reading-changes 2026-12-07: not exercised, no sentence lacked a verdict: C1, F1, W1 and S9 each ran `grammar-rows --prose` on their pages before the scoped verify (0 with no verdict each time), and 0 of 6 scoped verifies failed the `grammar rows` job
+  - runner-hardening-core 2026-12-08: not exercised, no unit touched a judged page
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -482,12 +488,13 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 120k weighted tokens per run whose planner starts research units
 - **Watch:** the planner's Read and `sed -n` calls between starting its research units and their answers: whether any reads a file a unit's prompt names, and the tokens those calls cost
 - **Harm:** a planner that idles past its units and then reads more after the answers than before, or a plan that misses a fact the early reads used to catch
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner started no research unit (0 subagents)
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no planner and no research units
   - runner-hardening 2026-12-07: helped, between starting its 7 research units (calls 14 to 20) and their answers the planner made 3 calls (21 to 23), none on a file a unit's prompt named: a `git log` and two slices of an earlier plan for its shape (about 4.4k result tokens), then it waited
   - scope-traits-reading-changes 2026-12-07: helped, between starting its 4 research units (calls 11 to 14) and their answers 2.1 minutes later, the planner made 4 calls (15 to 18) on `grammar-tables.md` and `conducting.md`, about 3k tokens, and none on a file a unit's prompt names (the entry's cause: 9 calls, about 160k); after the answers it read 7 slices (calls 20 to 26, about 5k tokens)
+  - runner-hardening-core 2026-12-08: helped, between starting its 8 research units (04:19:07) and their answers (04:20:09) the planner made 3 calls (`unit-cap`, a `git show`, a grep of the follow-ups, about 1k tokens), none on a file a unit's prompt named, then waited
 
 ### OPT-022 Workers run a test file under a time limit
 
@@ -498,12 +505,13 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 4.5 critical-path minutes and 40k weighted tokens per run with a hung test run
 - **Watch:** worker `npm test -- FILE` calls: whether they run under `timeout`, and the time from a hung run's start to its kill
 - **Harm:** a test file that passes but is cut off by the limit and rerun, or a worker that reports a hang for a slow but healthy file
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, no test run hung: every worker test-file call (M1's on `scripts/move-decl.test.ts` and the L1 rerun's 2) ran under `timeout 90`, each ended in under 5 s, and none was cut off
   - runner-no-auto-reload-parallel 2026-12-08: helped, all 11 `npm test -- FILE` calls of the 3 workers that ran tests (R1, M1, S2) ran under `timeout 90` or `timeout 120`, and none hung
   - runner-hardening 2026-12-07: helped, 14 of 14 workers ran all 83 `npm test -- FILE` calls under `timeout` (90, 120 or 200 s); no exit 124, so no hung run and no passing file cut off
   - scope-traits-reading-changes 2026-12-07: not exercised, no test run hung: all 4 worker test-file calls (C1 calls 28 and 53, F1 calls 44 and 52) ran under `timeout 90`, each ended in under 8 s, and none was cut off
+  - runner-hardening-core 2026-12-08: helped, all 47 `npm test -- FILE` calls of the 15 workers that ran tests ran under `timeout` (90 to 290 s); no exit 124, so no hung run and no passing file cut off
 
 ### OPT-023 brief --phase names an empty phase
 
@@ -520,6 +528,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `brief --phase` printed *no units to brief*
   - runner-hardening 2026-12-07: helped, at planner call 32 `brief --phase P1` printed *no units to brief* and named the phase line's wording; one Edit of that line (call 33) and the rerun (call 37) briefed all 7 units
   - scope-traits-reading-changes 2026-12-07: not exercised, the planner's 2 `brief --phase 1 --write` calls (33, 37) and the conductor's one (25) printed brief lines, never *no units to brief*
+  - runner-hardening-core 2026-12-08: not exercised, the planner's 2 rounds of `brief --phase` (4 phases each) printed a brief line for every unit, never *no units to brief*
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -535,6 +544,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no worker edited `data/`
   - runner-hardening 2026-12-07: not exercised, no worker edited a file under `data/`
   - scope-traits-reading-changes 2026-12-07: not exercised, no worker edited a file under `data/`
+  - runner-hardening-core 2026-12-08: not exercised, no worker edited a file under `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -550,6 +560,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `grammar rows` failure
   - runner-hardening 2026-12-07: not exercised, no `grammar rows` failure
   - scope-traits-reading-changes 2026-12-07: not exercised, no `grammar rows` job failed; C1 and F1 each spent 1 call on the verify log, for a stale read-by block
+  - runner-hardening-core 2026-12-08: not exercised, no `grammar rows` failure
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -563,6 +574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-hardening 2026-12-07: not exercised, a queue run with no runner session
+  - runner-hardening-core 2026-12-08: not exercised, `npm run run-queue` ran the plan, with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -576,6 +588,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another conductor killed (exit 143 or 130) by the end of the session that launched it
 - **Runs:**
   - runner-hardening 2026-12-07: not exercised, both conductors exited 0
+  - runner-hardening-core 2026-12-08: not exercised, the 4 conductors exited 0
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -588,6 +601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that Read whole files they only meant to inspect, or a nudge that fires more than once per agent
 - **Status:** deferred: a later retro finds Edits refused with *has not been read yet* in 3 or more workers of one run
 - **Runs:**
+  - runner-hardening-core 2026-12-08: promote, 4 Edits refused with *has not been read yet* in 3 workers of P3, each on `scripts/lib/run-queue-life.ts` after a `cat` of it: F3 (call 28), its first continuation (calls 12 and 13) and its second (call 14)
 
 ### OPT-029 brief warns large on a unit of over 15 files
 
@@ -599,4 +613,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner `brief --phase` summary lines with `[large]`, and whether the planner split or resequenced those units; units of over 15 files that still needed continuations
 - **Harm:** `large` on units that one worker finished, so the planner splits needlessly or learns to ignore the tag
 - **Status:** trial
+- **Runs:**
+
+### OPT-030 Conductor notes say to read a long code file by its outline
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `82827a0c0`, `tips-from_runner-hardening-core.md` #2
+- **Cause:** M4's first worker read `scripts/run-queue.ts` (1,400 lines) whole in four consecutive ranges, though its item gave the ranges it needed (about 120k weighted tokens; about 40k needed); the worker's agent file already says to list headings and read ranges
+- **Change:** `.claude/agents/conductor.md`: when a unit's list holds a code file of over 1,000 lines, the notes say to list it with `npm run -s outline -- FILE` and read ranges, never the whole file
+- **Expected:** about 80k weighted tokens per worker that would read a long code file whole
+- **Watch:** workers that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges, and whether their notes named the outline
+- **Harm:** workers that spend more calls on outlines and small ranges than the whole file would have cost, or notes that grow with a line per long file
+- **Status:** deferred: a later retro finds another worker that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges
 - **Runs:**
