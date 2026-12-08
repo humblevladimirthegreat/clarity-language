@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { type Story, type StoryState, storyText, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR } from "./lib/plan-paths.ts";
 import { asGitResult, type Git, type GitResult, git as realGit } from "./lib/run-queue-procs.ts";
-import type { StoryRun } from "./lib/run-queue-state.ts";
+import type { StoryRun } from "./lib/run-queue-life.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLogPath, type CloudRecord, landingLive, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
@@ -370,7 +370,7 @@ function watchFakes(o: {
   tips: (string | null)[];
   branches: Record<string, FakeBranch>;
   pushFails?: boolean;
-  mergeFn?: (s: StoryRun) => Promise<void>;
+  mergeFn?: (s: StoryRun) => Promise<string | null | void>;
   ends?: number;
   ahead?: number;
   fire?: () => FireResult;
@@ -426,7 +426,7 @@ function watchFakes(o: {
     worktree: (id) => `/wt/${id}`,
     merge: async (story) => {
       merged.push(story);
-      if (o.mergeFn) await o.mergeFn(story);
+      return (o.mergeFn ? await o.mergeFn(story) : null) ?? null;
     },
     pause: async () => {
       pauses++;
@@ -593,8 +593,8 @@ describe("run-story watcher", () => {
     const w = watchFakes({ tips: ["aaa", "bbb"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P2" } }, bbb: { tip: "bbb", status: "merging", state: RETRO } }, ends: 5 });
     assert.equal(await watchStory(root, "w", w.deps), 0);
     assert.equal(w.merged.length, 1);
-    assert.equal(w.merged[0]!.spec.status, "merging");
-    assert.deepEqual(w.merged[0]!.spent, RETRO.spent);
+    assert.equal(w.merged[0]!.life.status, "merging");
+    assert.deepEqual(w.merged[0]!.life.spent, RETRO.spent);
     assert.deepEqual(w.worktrees, ["w origin/run/w"]);
     const pushes = w.gitCalls.filter((a) => a[0] === "push").map((a) => a.join(" "));
     assert.deepEqual(pushes, ["push origin main", "push origin --delete run/w"]);
@@ -624,10 +624,7 @@ describe("run-story watcher", () => {
 
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the record", async () => {
     const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
-    const stops = async (story: StoryRun) => {
-      story.stop = { reason: "the full verify failed after the rebase onto main", at: "2026-12-07T12:00:00.000Z" };
-      throw new Error("stopped");
-    };
+    const stops = async () => "the full verify failed after the rebase onto main";
     for (const [o, reason] of [
       [{ mergeFn: stops }, /the full verify failed/],
       [{ pushFails: true }, /git push origin main refused; the merge stays on the local main/],
@@ -669,10 +666,7 @@ describe("run-story watcher", () => {
 
   it("lands once when a hand --land and a watcher land at once: the second refuses on the landing lock", async () => {
     const branches = { aaa: { tip: "aaa", status: "merging" as const, state: RETRO } };
-    const stops = async (story: StoryRun) => {
-      story.stop = { reason: "the rebase onto main needs the user", at: "2026-12-07T12:00:00.000Z" };
-      throw new Error("stopped");
-    };
+    const stops = async () => "the rebase onto main needs the user";
     const watcher = watchFakes({ tips: ["aaa"], branches, mergeFn: stops, ends: 5, pid: 2 ** 22 + 3 });
     let watched: number | null = null;
     const hand = watchFakes({ tips: ["aaa"], branches, pid: process.pid, mergeFn: async () => void (watched = await watchStory(root, "w", watcher.deps)) });

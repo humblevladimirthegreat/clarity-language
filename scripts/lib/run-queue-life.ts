@@ -214,6 +214,50 @@ export function saveParts(run: StoryRun): { status: StoryStatus; state: StorySta
 }
 
 // ---------------------------------------------------------------------------
+// Narrowing and reading
+
+/** Whether `run` is in one of `statuses`' variants. */
+export function is<S extends Life["status"]>(run: StoryRun, ...statuses: S[]): run is StoryRun<Extract<Life, { status: S }>> {
+  return (statuses as string[]).includes(run.life.status);
+}
+
+/** `run` as one of `statuses`' variants; throws naming the story when it is in another, a step taken out of order. */
+export function narrow<S extends Life["status"]>(run: StoryRun, ...statuses: S[]): StoryRun<Extract<Life, { status: S }>> {
+  if (!is(run, ...statuses)) throw new Error(`${run.id} is ${run.life.status}, not ${statuses.join(" or ")}`);
+  return run;
+}
+
+/** `run` as an open story, one a hold, a stop or `takenUp` may be set on; throws when it is done. */
+export function asOpen(run: StoryRun): StoryRun<Open> {
+  return narrow(run, "todo", "planned", "running", "merging");
+}
+
+/** The stop on `life`; none on a done story. */
+export function stopOf(life: Life): Open["stop"] {
+  return life.status === "done" ? undefined : life.stop;
+}
+
+/** The hold on `life`; none on a done story. */
+export function heldOf(life: Life): Open["held"] {
+  return life.status === "done" ? undefined : life.held;
+}
+
+/** The phase `life` runs next, or ran last while it merges; none before it is planned or once it is done. */
+export function phaseOf(life: Life): string | undefined {
+  return life.status === "todo" || life.status === "done" ? undefined : life.phase;
+}
+
+/** The phases `life` finished; none before it runs. */
+export function finishedOf(life: Life): string[] {
+  return life.status === "todo" || life.status === "planned" ? [] : (life.finished ?? []);
+}
+
+/** Story `run`'s story file as `readStory` gives it: its spec with its status. */
+export function storyOf(run: StoryRun): Story {
+  return { ...run.spec, status: run.life.status } as Story;
+}
+
+// ---------------------------------------------------------------------------
 // Transitions
 
 function withLife<L extends Life>(run: { id: string; spec: StorySpec }, life: L): StoryRun<L> {

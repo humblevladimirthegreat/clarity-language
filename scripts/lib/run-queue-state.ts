@@ -1,6 +1,6 @@
 /**
- * What `npm run run-queue` keeps per story and the pure decisions the loop makes: a story's run (its story file and
- * its state file), a carryover story, how large a plan may be, whether a plan or a phase fits
+ * What `npm run run-queue` keeps per story and the pure decisions the loop makes: the cost records of a story's run
+ * (its run is `run-queue-life.ts`), a carryover story, how large a plan may be, whether a plan or a phase fits
  * under the ceiling (the plan and phase budget checks), a plan's phase names, a phase report's outcome,
  * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { relative } from "node:path";
 
 import { assertNever } from "./assert-never.ts";
-import { readStoryState, type Story, type StoryState, writeStory } from "./backlog.ts";
+import { type Story, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
 
@@ -30,23 +30,6 @@ export type StepCost = {
   /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
   exit?: number;
 };
-
-/**
- * A story the runner works on: its id, its story file as last read (`spec`) and the fields of its state file
- * (`<id>.state.json`), which the loop changes in place and writes back. A status change goes to the story file.
- */
-export type StoryRun = StoryState & { id: string; spec: Story };
-
-/** Story `spec`'s run, with the state file the checkout at `root` holds for it. */
-export function storyRun(root: string, spec: Story): StoryRun {
-  return { ...readStoryState(root, spec.id), id: spec.id, spec };
-}
-
-/** The state file's part of a story's run. */
-export function runState(run: StoryRun): StoryState {
-  const { id: _id, spec: _spec, ...state } = run;
-  return state;
-}
 
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
 export type Carryover = { id: string; part: string };

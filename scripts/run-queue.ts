@@ -75,7 +75,7 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "./lib/assert-never.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
-import { explainNext, loadBacklog, next, readiness, readStoryState, setStoryStatus, storyDecisionSettled, writeStoryState, type Backlog, type NextResult, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
+import { explainNext, loadBacklog, next, readiness, storyDecisionSettled, type Backlog, type NextResult, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
@@ -99,10 +99,9 @@ import {
   backlogSpentLine,
   planPhases,
   points,
-  runState,
-  storyRun,
-  type StoryRun,
 } from "./lib/run-queue-state.ts";
+import { addCloudLog, addSpent, asOpen, clearStop, heldOf, phaseOf, recordStop, saveParts, stopOf, storyOf, takeUp, type StoryRun } from "./lib/run-queue-life.ts";
+import { RunStore } from "./lib/run-queue-store.ts";
 import {
   launchSettings,
   limitsLine,
@@ -199,13 +198,13 @@ class SlotEnd extends Error {
 }
 
 /**
- * A story under way in a slot: its run; `seq`, the order it was first taken up (`QueueRun.seqOf`, from its state file's
- * `takenUp`), which a held story keeps when it comes back and a reload keeps too; and its `advance` settling to whether it
- * merged or the error that ended it.
+ * A story under way in a slot: its id, its run read from the store (`QueueRun.get`) at each use; `seq`, the order it was
+ * first taken up (`QueueRun.seqOf`, from its state file's `takenUp`), which a held story keeps when it comes back and a
+ * reload keeps too; and its `advance` settling to whether it merged or the error that ended it.
  */
-export type Slot = { story: StoryRun; seq: number; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
+export type Slot = { id: string; seq: number; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
 
-/** A story under way, in a slot or held off one, with the order it was first taken up (`Slot.seq`). */
+/** A story under way, in a slot or held off one, its run as the store held it when read, with the order it was first taken up (`Slot.seq`). */
 export type UnderWay = { story: StoryRun; seq: number };
 
 /** The child's exit code that asks the launcher to start the runner again, on the code as it now stands. */
@@ -268,7 +267,7 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { story: StoryRun; cwd: string; step: string; since: Date; before: Reading | null; shared: boolean }>();
+  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; shared: boolean }>();
   /** The forecast, in points, of each story's phase while it runs, by story id: each other slot's phase budget check adds it. */
   readonly running = new Map<string, number>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
@@ -299,8 +298,14 @@ export class QueueRun {
    * in the local runner.
    */
   readonly single: string | null;
-  /** In the single-story mode, the story once `pick` took it up: each log line is copied into its `cloudLog`. */
-  singleRun: StoryRun | null = null;
+  /** In the single-story mode, the story's id once `pick` took it up: each log line is copied into its `cloudLog`. */
+  singleId: string | null = null;
+  /** The log lines `copyLine` took for the single story's `cloudLog` since its last write; its next `update` writes them. */
+  private cloudLines: string[] = [];
+  /** The one store every run is read and written through. */
+  readonly store: RunStore;
+  /** A refill `pick` chose, by id, until `planRefill` writes its story file: its run reads as `todo` (`get`). */
+  readonly refills = new Map<string, Story>();
   /** True once the push at the end or a stop's push failed after its retries: the single-story run then exits 1. */
   pushFailed = false;
 
@@ -313,6 +318,7 @@ export class QueueRun {
    */
   constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number; single?: string }) {
     this.single = options.single ?? null;
+    this.store = new RunStore(base.root);
     this.deps = this.logged(base);
     this.resume = options.resume;
     this.merged = options.merged ?? 0;
@@ -387,14 +393,39 @@ export class QueueRun {
 
   /**
    * In the single-story mode, once its story is taken up, appends `line` to the story's `cloudLog`, kept to the last
-   * `CLOUD_LOG_LINES`; the next `save` writes it, so the landing can show it.
+   * `CLOUD_LOG_LINES`; the story's next `update` writes it, so the landing can show it.
    */
   copyLine(line: string): void {
-    const story = this.singleRun;
-    if (!story) return;
-    const lines = (story.cloudLog ??= []);
-    lines.push(line);
-    if (lines.length > CLOUD_LOG_LINES) lines.splice(0, lines.length - CLOUD_LOG_LINES);
+    if (this.singleId === null) return;
+    this.cloudLines.push(line);
+    if (this.cloudLines.length > CLOUD_LOG_LINES) this.cloudLines.splice(0, this.cloudLines.length - CLOUD_LOG_LINES);
+  }
+
+  /** Story `id`'s run as the store holds it; a refill `pick` chose whose story file is not written yet, as `todo`. */
+  get(id: string): StoryRun {
+    const refill = this.refills.get(id);
+    if (!refill) return this.store.get(id);
+    const { status: _status, ...spec } = refill;
+    return { id, spec, life: { status: "todo" } };
+  }
+
+  /**
+   * Story `id`'s run changed by `change` through the store, with the single story's log lines since its last write
+   * (`copyLine`). Returns the run written and the paths of the files a status change left, to commit.
+   */
+  update(id: string, change: (run: StoryRun) => StoryRun): { run: StoryRun; left: string[] } {
+    const lines = id === this.singleId ? this.cloudLines.splice(0) : [];
+    try {
+      return this.store.update(id, (run) => lines.reduce((r, line) => addCloudLog(r, line, CLOUD_LOG_LINES), change(run)));
+    } catch (e) {
+      this.cloudLines.unshift(...lines);
+      throw e;
+    }
+  }
+
+  /** Writes the single story's log lines since its last write, at a boundary where the story ends its slot. */
+  flush(id: string): void {
+    if (id === this.singleId && this.cloudLines.length && !this.refills.has(id)) this.update(id, (run) => run);
   }
 
   /**
@@ -402,11 +433,11 @@ export class QueueRun {
    * goes on. A `final` push (the push at the end, a stop's push) is retried `PUSH_RETRIES` times, `PUSH_PAUSE_MS`
    * apart, and when the last try fails too, `pushFailed` makes the run exit 1. True when the push went through.
    */
-  pushRun(story: StoryRun, final = false): boolean {
+  pushRun(id: string, final = false): boolean {
     if (this.single === null) return true;
     const retries = final ? PUSH_RETRIES : 0;
     for (let attempt = 0; ; attempt++) {
-      const r = this.deps.git(this.deps.root, "push", "origin", `run/${story.id}`);
+      const r = this.deps.git(this.deps.root, "push", "origin", `run/${id}`);
       if (r.ok) return true;
       this.deps.log(`run-queue: push failed: ${r.out.trim().split("\n")[0] ?? ""}`);
       if (attempt >= retries) break;
@@ -488,7 +519,7 @@ export class QueueRun {
         if (this.single !== null) return this.singleExit(ok, error);
         if (ok) {
           this.merged++;
-          this.deps.merged(slot.story.id);
+          this.deps.merged(slot.id);
           await countMerge(this);
           continue;
         }
@@ -513,7 +544,7 @@ export class QueueRun {
             assertNever(error.kind, "slot end");
         }
       } finally {
-        this.deps.stories(this.busy.map((s) => s.story.id));
+        this.deps.stories(this.busy.map((s) => s.id));
       }
     }
   }
@@ -578,43 +609,44 @@ export class QueueRun {
         this.held = null;
       }
       const backlog = loadBacklog(this.deps.root);
-      const story = this.pick(backlog);
-      if (!story) return busy ? null : this.single !== null ? this.singleNone(backlog) : this.noneReady(backlog);
+      const id = this.pick(backlog);
+      if (!id) return busy ? null : this.single !== null ? this.singleNone(backlog) : this.noneReady(backlog);
       if (!busy) {
         // Checked before the next story's stop too, so a stopped story is left as it is. Between plans nothing is
         // half done, so any stop in the settings file ends the run here with no stop recorded.
         const { plans, stop, reload } = this.refreshLimits();
         const end = plans === 0 ? `${this.merged} plan(s) merged, no plan left in the plans limit` : stop ? "stop in the settings file" : null;
         if (end) {
-          this.deps.log(`run-queue: ${end}; ${story.id} is next`);
+          this.deps.log(`run-queue: ${end}; ${id} is next`);
           this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
           return 0;
         }
         // A stopped story waits for --resume, which the reloaded runner would not carry: it reloads at the next boundary.
         // A merged story's flag, or a merge that changed the runner's code, reloads here too, so the next story runs on it.
-        if ((reload || this.reloadAfter) && !story.stop) {
+        if ((reload || this.reloadAfter) && !stopOf(this.get(id).life)) {
           if (this.reloadAfter) this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}`);
-          if (reload) this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id}`);
+          if (reload) this.deps.log(`run-queue: reload in the settings file; starting again before ${id}`);
           return RELOAD_EXIT;
         }
       }
       let resumed = false;
+      const { status } = this.get(id).life;
+      const stop = stopOf(this.get(id).life);
       // A story a phase's `BLOCKED` parked: its decision is on main, and the run branch takes it before the phase reruns.
-      const unblocked = story.stop?.parked === true && story.spec.status !== "todo";
-      if (story.stop) {
+      const unblocked = stop?.parked === true && status !== "todo";
+      if (stop) {
         // A story parked before planning comes back through `next` once its decision is settled, like any ready story.
-        if (!this.resume && !(story.stop.parked && story.spec.status === "todo")) {
-          this.deps.log(`run-queue: ${story.id} is stopped (${story.stop.reason}); answer it, then run again with --resume`);
+        if (!this.resume && !(stop.parked && status === "todo")) {
+          this.deps.log(`run-queue: ${id} is stopped (${stop.reason}); answer it, then run again with --resume`);
           // The busy slots end at their next boundary, as after a stop in one of them.
           this.stopping = true;
           return 3;
         }
-        this.deps.log(`run-queue: resuming ${story.id} at status ${story.spec.status} (was: ${story.stop.reason})`);
-        delete story.stop;
+        this.deps.log(`run-queue: resuming ${id} at status ${status} (was: ${stop.reason})`);
+        this.update(id, (run) => clearStop(asOpen(run)));
         resumed = true;
-        this.save(story);
       }
-      this.start(story, resumed, unblocked);
+      this.start(id, resumed, unblocked);
     }
   }
 
@@ -623,7 +655,7 @@ export class QueueRun {
    * `fill` logs nothing, so the log does not stop silently after a merge and does not repeat itself either.
    */
   logHold(reason: string): void {
-    const line = `run-queue: a slot is free, but no story starts beside ${this.busy.map((s) => s.story.id).join(", ")}: ${reason}`;
+    const line = `run-queue: a slot is free, but no story starts beside ${this.busy.map((s) => s.id).join(", ")}: ${reason}`;
     if (line === this.held) return;
     this.held = line;
     this.deps.log(line);
@@ -633,16 +665,16 @@ export class QueueRun {
    * Starts `story`'s `advance` in a new slot, its log lines prefixed with its id (`slotLine`). A held story coming back
    * keeps its first `seq`, so the slots stay in the order their stories were first taken up.
    */
-  start(story: StoryRun, resumed: boolean, unblocked: boolean): void {
-    const slot: Slot = { story, seq: this.seqOf(story.id, story), done: undefined as unknown as Slot["done"] };
+  start(id: string, resumed: boolean, unblocked: boolean): void {
+    const slot: Slot = { id, seq: this.seqOf(id), done: undefined as unknown as Slot["done"] };
     // In the list before any of its code runs, so its own first steps see it under way.
     const at = this.busy.findIndex((s) => s.seq > slot.seq);
     this.busy.splice(at < 0 ? this.busy.length : at, 0, slot);
-    this.deps.stories(this.busy.map((s) => s.story.id));
+    this.deps.stories(this.busy.map((s) => s.id));
     slot.done = this.slot
-      .run(story.id, async () => {
-        if (unblocked) await this.carryDecision(story);
-        await this.advance(story, resumed);
+      .run(id, async () => {
+        if (unblocked) await this.carryDecision(id);
+        await this.advance(id, resumed);
       })
       .then(
         () => ({ slot, ok: true, error: undefined }),
@@ -663,21 +695,21 @@ export class QueueRun {
    * Null when no story is ready. In the single-story mode, that story while it is not `done`, whatever its status and
    * whatever `next` says, and nothing once it was taken up.
    */
-  pick(backlog: Backlog): StoryRun | null {
+  pick(backlog: Backlog): string | null {
     if (this.single !== null) {
-      const spec = this.singleRun ? undefined : backlog.stories.find((s) => s.id === this.single && s.status !== "done");
+      const spec = this.singleId !== null ? undefined : backlog.stories.find((s) => s.id === this.single && s.status !== "done");
       if (!spec) return null;
-      this.singleRun = storyRun(this.deps.root, spec);
-      return this.singleRun;
+      this.singleId = spec.id;
+      return spec.id;
     }
-    const busy = this.busy.map((s) => s.story.spec);
+    const busy = this.busy.map((s) => storyOf(this.get(s.id)));
     const inSlot = new Set(busy.map((s) => s.id));
     // A story in the cloud is never taken up here, and counts as under way for the slot checks, a slot busy or not.
     const cloud = inCloud(this.deps.root);
     // The cloud records' `held` (a launch waiting on the slot checks), not the state file's: each one's `by`.
     const cloudHeld = cloudHeldBy(this.deps.root);
-    const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id)).map((s) => storyRun(this.deps.root, s));
-    const stateOf = (s: Story) => runs.find((r) => r.id === s.id) ?? readStoryState(this.deps.root, s.id);
+    const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id)).map((s) => this.store.get(s.id));
+    const stateOf = (s: Story) => saveParts(runs.find((r) => r.id === s.id) ?? this.get(s.id)).state;
     const waiting = waitingStories(backlog, inSlot, stateOf);
     // Each held story that waits keeps its place ahead of any story taken up after it (`earlier`).
     for (const id of waiting.keys()) this.seqOf(id);
@@ -685,20 +717,24 @@ export class QueueRun {
     const cloudIds = new Set(cloudRecords(this.deps.root).map((c) => c.id));
     const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, cloudIds)).filter((s) => !inSlot.has(s.id));
     const underWay = [...busy, ...others];
-    const carry = runs.filter((r) => carried(r.spec.status, r.stop) && cloud(r.spec) === null && !waiting.has(r.id));
-    const under = carry.find((r) => !r.held) ?? carry[0];
-    if (under) return under;
+    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life)) && cloud(storyOf(r)) === null && !waiting.has(r.id));
+    const under = carry.find((r) => !heldOf(r.life)) ?? carry[0];
+    if (under) return under.id;
     const parallel = this.settings.parallel;
     const held = (s: Story): string | null =>
       cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
-    const back = this.resume ? runs.find((r) => r.stop?.parked && !this.parkedNow.has(r.id) && held(r.spec) === null && this.settled(r)) : undefined;
-    if (back) return back;
+    const back = this.resume ? runs.find((r) => stopOf(r.life)?.parked && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && this.settled(r)) : undefined;
+    if (back) return back.id;
     const result = next(backlog, { exclude: held, refill: busy.length || waiting.size ? "a story is under way" : null });
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
     if (result.story || result.refill || busy.length) for (const line of passedOverLines(result)) this.deps.log(`run-queue: ${line}`);
     // A refill's story is written when it starts (`planRefill`), so a run that ends before it leaves nothing behind.
-    if (result.refill) return storyRun(this.deps.root, refillStory(result.refill));
-    return result.story ? runs.find((r) => r.id === result.story!.id)! : null;
+    if (result.refill) {
+      const refill = refillStory(result.refill);
+      this.refills.set(refill.id, refill);
+      return refill.id;
+    }
+    return result.story?.id ?? null;
   }
 
   /**
@@ -706,8 +742,8 @@ export class QueueRun {
    * one a phase's `BLOCKED` parked, a **User decision (date):** line under each decision in its story's body.
    */
   settled(r: StoryRun): boolean {
-    if (r.spec.status === "todo") return readiness(loadBacklog(this.deps.root), r.spec).ready;
-    return storyDecisionSettled(this.deps.root, r.spec);
+    if (r.life.status === "todo") return readiness(loadBacklog(this.deps.root), storyOf(r)).ready;
+    return storyDecisionSettled(this.deps.root, storyOf(r));
   }
 
   /**
@@ -718,23 +754,22 @@ export class QueueRun {
    * conductor folded it away), the next phase the story has not finished starts fresh instead, and the note says so
    * (docs/meta/procedures/queues.md#a-parked-story). A rest after `PARTIAL` takes no such rebase.
    */
-  async carryDecision(story: StoryRun): Promise<void> {
-    const cwd = this.deps.worktree(story.id);
-    const parked = story.phase;
+  async carryDecision(id: string): Promise<void> {
+    const cwd = this.deps.worktree(id);
+    const parked = phaseOf(this.get(id).life);
     // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
-    if (this.single === null) await rebaseOntoMain(this, story, cwd, `rebase before phase ${parked}, the user's decisions`);
-    this.spend(story);
-    this.save(story);
-    const text = planText(cwd, story.id);
-    const fresh = text === null ? null : await skipGonePhase(this, story, planPhases(text));
-    const phase = story.phase;
-    const file = planFile(cwd, story.id);
-    if (file === null) return this.stop(story, `the run worktree holds no plan of ${story.id} to note the restart of phase ${phase} in`);
+    if (this.single === null) await rebaseOntoMain(this, id, cwd, `rebase before phase ${parked}, the user's decisions`);
+    this.spend(id);
+    const text = planText(cwd, id);
+    const fresh = text === null ? null : await skipGonePhase(this, id, planPhases(text));
+    const phase = phaseOf(this.get(id).life);
+    const file = planFile(cwd, id);
+    if (file === null) return this.stop(id, `the run worktree holds no plan of ${id} to note the restart of phase ${phase} in`);
     const plan = readFileSync(file, "utf8");
-    if (!/^\*\*Status:\*\*/m.test(plan)) await this.stop(story, `the plan of ${story.id} has no Status line to note the restart of phase ${phase} in`);
-    writeFileSync(file, settledStatusLine(plan, story.id, phase!, this.deps.now().toISOString().slice(0, 10), fresh ? parked : undefined));
-    const commit = this.deps.git(cwd, "commit", "-m", `${story.id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"}`, "--", relative(cwd, file));
-    if (!commit.ok) await this.stop(story, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
+    if (!/^\*\*Status:\*\*/m.test(plan)) await this.stop(id, `the plan of ${id} has no Status line to note the restart of phase ${phase} in`);
+    writeFileSync(file, settledStatusLine(plan, id, phase!, this.deps.now().toISOString().slice(0, 10), fresh ? parked : undefined));
+    const commit = this.deps.git(cwd, "commit", "-m", `${id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"}`, "--", relative(cwd, file));
+    if (!commit.ok) await this.stop(id, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
   }
 
   /**
@@ -748,9 +783,9 @@ export class QueueRun {
       this.deps.log(`run-queue: the backlog used ${this.spentLine()} in all`);
       return 0;
     }
-    const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => storyRun(this.deps.root, s)).filter((r) => r.stop?.parked);
-    for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.spec.status}): ${r.stop!.reason}`);
-    if (parked.some((r) => r.spec.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, then launch with --resume (runs.md#resuming-a-stopped-run)`);
+    const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.store.get(s.id)).filter((r) => stopOf(r.life)?.parked);
+    for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${stopOf(r.life)!.reason}`);
+    if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once each decision in ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under it: add them, then launch with --resume (runs.md#resuming-a-stopped-run)`);
     // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
     const cloud = inCloud(this.deps.root);
     const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
@@ -771,33 +806,30 @@ export class QueueRun {
 
   /** The usage over every story's state file. */
   spentLine(): string {
-    return backlogSpentLine(loadBacklog(this.deps.root).stories.map((s) => readStoryState(this.deps.root, s.id)));
+    return backlogSpentLine(loadBacklog(this.deps.root).stories.map((s) => saveParts(this.store.get(s.id)).state));
   }
 
-  /** The other open stories' state files, for the phase forecast and the `left:` line. */
-  others(story: StoryRun): StoryRun[] {
+  /** The other stories' runs, for the phase forecast and the `left:` line. */
+  others(id: string): StoryRun[] {
     return loadBacklog(this.deps.root)
-      .stories.filter((s) => s.id !== story.id)
-      .map((s) => storyRun(this.deps.root, s));
+      .stories.filter((s) => s.id !== id)
+      .map((s) => this.store.get(s.id));
   }
 
-  /** The open stories the runner would take after `story`: those under way, then those ready. */
-  after(story: StoryRun): StoryRun[] {
+  /** The open stories the runner would take after story `id`: those under way, then those ready. */
+  after(id: string): StoryRun[] {
     const backlog = loadBacklog(this.deps.root);
-    return this.others(story).filter((r) => r.spec.status !== "done" && !r.stop?.parked && (r.spec.status !== "todo" || readiness(backlog, r.spec).ready));
+    return this.others(id).filter((r) => r.life.status !== "done" && !stopOf(r.life)?.parked && (r.life.status !== "todo" || readiness(backlog, storyOf(r)).ready));
   }
 
-  save(story: StoryRun): void {
-    writeStoryState(this.deps.root, story.id, runState(story));
-  }
-
-  /** Sets the story's status in its file and commits it with the state file; `also` adds paths to the commit. */
-  setStatus(story: StoryRun, status: StoryStatus, message: string, also: string[] = []): Promise<void> {
+  /**
+   * Moves story `id` on to another status through the store, by `change` (a transition: `toRunning`, `toDone`, ...),
+   * and commits its story file and state file; `also` adds paths to the commit.
+   */
+  setStatus(id: string, change: (run: StoryRun) => StoryRun, message: string, also: string[] = []): Promise<void> {
     return this.onMain(async () => {
-      const left = setStoryStatus(this.deps.root, story.id, status).map((f) => relative(this.deps.root, f));
-      story.spec.status = status;
-      this.save(story);
-      await this.commitStory(story, message, [...left, ...also]);
+      const { left } = this.update(id, change);
+      await this.commitStory(id, message, [...left.map((f) => relative(this.deps.root, f)), ...also]);
     });
   }
 
@@ -805,39 +837,48 @@ export class QueueRun {
    * Starts measuring the story's step usage from `before`, a reading already taken, or else from a new one. The labels
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
-  begin(story: StoryRun, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
-    this.open.set(story.id, { story, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${story.id}.md ${step}`) : before, shared: this.otherSlots(story).length > 0 });
+  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
+    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, shared: this.otherSlots(id).length > 0 });
   }
 
-  /** Every slot busy with a story other than `story`, in the order they started; empty when none is. */
-  otherSlots(story: StoryRun): Slot[] {
-    return this.busy.filter((s) => s.story.id !== story.id);
+  /** Every slot busy with a story other than story `id`, in the order they started; empty when none is. */
+  otherSlots(id: string): Slot[] {
+    return this.busy.filter((s) => s.id !== id);
+  }
+
+  /** Story `id`'s state file's part of its run, as the store reads it, for the slot checks. */
+  stateOf(id: string): StoryState {
+    return saveParts(this.get(id)).state;
   }
 
   // ── Held stories ──
 
   /**
    * The order story `id` was first taken up: its state file's `takenUp`, in milliseconds, kept across a reload and
-   * `--resume`. A story with none is given one now and saved, through `story` when the caller holds its run, so a
-   * later save of that run keeps it. The single-story mode saves only its own story's: its checkout is the run's,
-   * where another story's state file left changed would block the run as dirty.
+   * `--resume`. A story with none is given one now and written through the store; a refill not written yet keeps it
+   * here until `planRefill` writes its story file (`writeTakenUp`). The single-story mode writes only its own story's:
+   * its checkout is the run's, where another story's state file left changed would block the run as dirty.
    */
-  seqOf(id: string, story?: StoryRun): number {
+  seqOf(id: string): number {
     const known = this.seqs.get(id);
     if (known !== undefined) return known;
-    const run = story ?? this.busy.find((s) => s.story.id === id)?.story;
-    const state = run ?? readStoryState(this.deps.root, id);
-    let seq = state.takenUp === undefined ? NaN : Date.parse(state.takenUp);
+    const takenUp = this.get(id).life.takenUp;
+    let seq = takenUp === undefined ? NaN : Date.parse(takenUp);
     if (Number.isNaN(seq)) {
       seq = this.nextTakenUp();
-      const takenUp = new Date(seq).toISOString();
-      if (run) {
-        run.takenUp = takenUp;
-        this.save(run);
-      } else if (this.single === null || id === this.single) writeStoryState(this.deps.root, id, { ...state, takenUp });
+      this.seqs.set(id, seq);
+      if (this.single === null || id === this.single) this.writeTakenUp(id);
     } else if (this.lastTakenUp !== null) this.lastTakenUp = Math.max(this.lastTakenUp, seq);
     this.seqs.set(id, seq);
     return seq;
+  }
+
+  /** Writes story `id`'s `seq` as its `takenUp`, once its story file is written; a story with a `takenUp` keeps it. */
+  writeTakenUp(id: string): void {
+    const seq = this.seqs.get(id);
+    if (seq === undefined || this.refills.has(id)) return;
+    const at = new Date(seq).toISOString();
+    this.update(id, (run) => (run.life.takenUp !== undefined ? run : takeUp(asOpen(run), at)));
   }
 
   /**
@@ -848,7 +889,7 @@ export class QueueRun {
     if (this.lastTakenUp === null) {
       const { root } = this.deps;
       const open = loadBacklog(root).stories.filter((s) => s.status !== "done");
-      const stamps = open.map((s) => Date.parse(readStoryState(root, s.id).takenUp ?? "")).filter((n) => !Number.isNaN(n));
+      const stamps = open.map((s) => Date.parse(this.store.get(s.id).life.takenUp ?? "")).filter((n) => !Number.isNaN(n));
       this.lastTakenUp = Math.max(-Infinity, ...stamps, ...this.seqs.values());
     }
     this.lastTakenUp = Math.max(this.deps.now().getTime(), this.lastTakenUp + 1);
@@ -856,79 +897,62 @@ export class QueueRun {
   }
 
   /**
-   * Whether holding story `id` for story `by` would close a loop of holds: `by`, or a story it waits for in turn, is
-   * held for `id`. Returns the chain from `by` to the story held for `id`, or null. A loop would leave every story in it
-   * waiting forever, so `hold` refuses the hold that would close one (`queues.md#footprints`).
-   */
-  holdLoop(id: string, by: string): string[] | null {
-    const chain = [by];
-    for (let at = by; ; ) {
-      const next = (this.busy.find((s) => s.story.id === at)?.story ?? readStoryState(this.deps.root, at)).held?.by;
-      if (next === undefined) return null;
-      if (next === id) return chain;
-      if (chain.includes(next)) return null;
-      chain.push(next);
-      at = next;
-    }
-  }
-
-  /**
-   * Every story under way: each slot's, and each held story that waits off a slot (`waitingStories`), read from its
-   * state file, in the order they were first taken up.
+   * Every story under way: each slot's, and each held story that waits off a slot (`waitingStories`), read through the
+   * store, in the order they were first taken up.
    */
   underWay(): UnderWay[] {
     const backlog = loadBacklog(this.deps.root);
-    const inSlot = new Set(this.busy.map((s) => s.story.id));
-    const waiting = waitingStories(backlog, inSlot, (s) => readStoryState(this.deps.root, s.id));
-    const off = backlog.stories.filter((s) => waiting.has(s.id)).map((s) => ({ story: storyRun(this.deps.root, s), seq: this.seqOf(s.id) }));
-    return [...this.busy.map((s) => ({ story: s.story, seq: s.seq })), ...off].sort((a, b) => a.seq - b.seq);
+    const inSlot = new Set(this.busy.map((s) => s.id));
+    const waiting = waitingStories(backlog, inSlot, (s) => this.stateOf(s.id));
+    const off = backlog.stories.filter((s) => waiting.has(s.id)).map((s) => ({ story: this.store.get(s.id), seq: this.seqOf(s.id) }));
+    return [...this.busy.map((s) => ({ story: this.get(s.id), seq: s.seq })), ...off].sort((a, b) => a.seq - b.seq);
   }
 
-  /** The stories under way that were first taken up before `story`, in that order: the plans `story`'s keeps off. */
-  earlier(story: StoryRun): StoryRun[] {
-    const mine = this.seqOf(story.id);
+  /** The stories under way that were first taken up before story `id`, in that order: the plans its plan keeps off. */
+  earlier(id: string): StoryRun[] {
+    const mine = this.seqOf(id);
     return this.underWay()
-      .filter((u) => u.seq < mine && u.story.id !== story.id)
+      .filter((u) => u.seq < mine && u.story.id !== id)
       .map((u) => u.story);
   }
 
   /**
-   * Whether `story`, held for story `by`, must wait for it: `by` is in a slot (and not held for `story` in turn), or
+   * Whether story `id`, held for story `by`, must wait for it: `by` is in a slot (and not held for `id` in turn), or
    * under way off one (`underWayOutside`), held itself or not yet taken up again.
    */
-  waitsFor(story: StoryRun, by: string): boolean {
-    const slot = this.busy.find((s) => s.story.id === by);
-    if (slot) return slot.story.held?.by !== story.id;
+  waitsFor(id: string, by: string): boolean {
+    if (this.busy.some((s) => s.id === by)) return heldOf(this.get(by).life)?.by !== id;
     const spec = loadBacklog(this.deps.root).stories.find((s) => s.id === by);
-    return underWayOutside(spec, spec ? readStoryState(this.deps.root, by) : {}, story.id);
+    return underWayOutside(spec, spec ? this.stateOf(by) : {}, id);
   }
 
   /**
-   * Ends `story`'s slot at `next` while it is held for story `by`: its step is measured, its state file saved with the
+   * Ends story `id`'s slot at `next` while it is held for story `by`: its step is measured and written with the
    * hold, and no stop recorded. The slot is free for another story; `pick` takes this one up again once `by` merges.
    */
-  async yieldSlot(story: StoryRun, by: string, next: string): Promise<never> {
-    if (this.open.get(story.id)?.story === story) this.spend(story);
-    this.save(story);
-    this.deps.log(`run-queue: ${story.id} waits off its slot for ${by} to merge, then goes on with ${next}; the slot is free for another story`);
+  async yieldSlot(id: string, by: string, next: string): Promise<never> {
+    if (this.open.has(id)) this.spend(id);
+    this.flush(id);
+    this.deps.log(`run-queue: ${id} waits off its slot for ${by} to merge, then goes on with ${next}; the slot is free for another story`);
     throw new SlotEnd("held");
   }
 
   /**
-   * Ends the story's step being measured: takes the `after` reading, records the step's points in `story.spent` (null
-   * when a reading failed or the window reset in between) and logs them with the step's wall-clock time. A step during
-   * which another slot was busy, at its begin or now, is marked `shared`. The caller's next save writes them.
+   * Ends the story's step being measured: takes the `after` reading, writes the step's points to the story's `spent`
+   * through the store (null when a reading failed or the window reset in between) and logs them with the step's
+   * wall-clock time. A step during which another slot was busy, at its begin or now, is marked `shared`.
    */
-  spend(story: StoryRun): { after: Reading | null; points: number | null } {
-    const o = this.open.get(story.id);
+  spend(id: string): { after: Reading | null; points: number | null } {
+    const o = this.open.get(id);
     if (!o) return { after: null, points: null };
-    this.open.delete(story.id);
-    const after = this.deps.usage(o.cwd, `after ${o.story.id}.md ${o.step}`);
+    this.open.delete(id);
+    const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
     const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
-    (o.story.spent ??= []).push({ step: o.step, points: used, ...(o.shared || this.otherSlots(o.story).length > 0 ? { shared: true as const } : {}) });
+    const entry = { step: o.step, points: used, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
     const took = duration(this.deps.now().getTime() - o.since.getTime());
-    if (used !== null) this.deps.log(`run-queue: ${o.story.id} ${o.step} used ${points(used)} points in ${took}; 7d ${after!.used}%`);
-    else this.deps.log(`run-queue: ${o.story.id} ${o.step} took ${took}, usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);
+    if (used !== null) this.deps.log(`run-queue: ${o.id} ${o.step} used ${points(used)} points in ${took}; 7d ${after!.used}%`);
+    else this.deps.log(`run-queue: ${o.id} ${o.step} took ${took}, usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);
+    this.update(id, (run) => addSpent(run, entry));
     return { after, points: used };
   }
 
@@ -939,20 +963,20 @@ export class QueueRun {
    * refusal other than an empty commit is logged. A failed `ls-files` throws with git's message, which ends the run:
    * its output is git's error, not paths.
    */
-  commitStory(story: StoryRun, message: string, also: string[] = []): Promise<void> {
+  commitStory(id: string, message: string, also: string[] = []): Promise<void> {
     const { root } = this.deps;
-    const listed = [relative(root, storyFile(root, story.id)), relative(root, storyStateFile(root, story.id)), ...also];
+    const listed = [relative(root, storyFile(root, id)), relative(root, storyStateFile(root, id)), ...also];
     return this.onMain(() => {
       const missing = listed.filter((p) => !existsSync(join(root, p)));
       const files = missing.length ? this.gitMain("ls-files", "--", ...missing) : null;
-      if (files && !files.ok) throw new Error(`${story.id} commit "${message}": git ls-files in the main checkout failed: ${files.out.trim()}`);
+      if (files && !files.ok) throw new Error(`${id} commit "${message}": git ls-files in the main checkout failed: ${files.out.trim()}`);
       const tracked = new Set(files ? files.out.split("\n").map((l) => l.trim()) : []);
       const paths = listed.filter((p) => !missing.includes(p) || tracked.has(p));
       if (!paths.length) return;
       const add = this.gitMain("add", "--", ...paths);
-      const commit = add.ok ? this.gitMain("commit", "-m", `${story.id}: ${message}`, "--", ...paths) : add;
+      const commit = add.ok ? this.gitMain("commit", "-m", `${id}: ${message}`, "--", ...paths) : add;
       if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) {
-        this.deps.log(`run-queue: ${story.id} commit "${message}" failed, its files are left uncommitted: ${commit.out.trim()}`);
+        this.deps.log(`run-queue: ${id} commit "${message}" failed, its files are left uncommitted: ${commit.out.trim()}`);
       }
     });
   }
@@ -975,31 +999,30 @@ export class QueueRun {
    * Records a stop, moves a started run's state into git, commits the story's state file and ends the loop; a
    * `parked` stop (a blocking decision) ends only this story, and the loop goes on with the next.
    */
-  async stop(story: StoryRun, reason: string, parked = false): Promise<never> {
+  async stop(id: string, reason: string, parked = false): Promise<never> {
     // The step the stop ends still used the window: record it, so the commit below carries it.
-    if (this.open.get(story.id)?.story === story) this.spend(story);
+    if (this.open.has(id)) this.spend(id);
     // A merging story is already consolidated, so its run state would land on main: only a running one moves.
-    const unmoved = story.spec.status === "running" ? this.moveRunState(story) : null;
+    const unmoved = this.get(id).life.status === "running" ? this.moveRunState(id) : null;
     // A run state left uncommitted on the run branch needs the user, so it stops the runner even on a parked stop.
     if (unmoved !== null) {
       reason = `${reason}; committing its run state on the run branch failed: ${unmoved}`;
       parked = false;
     }
-    story.stop = { reason, at: this.deps.now().toISOString(), ...(parked ? { parked: true } : {}) };
-    // Set first, so every other slot ends at its next boundary even while this commit waits on the main checkout.
+    const { status } = this.update(id, (run) => recordStop(asOpen(run), reason, this.deps.now(), parked)).run.life;
+    // Set before the commit, so every other slot ends at its next boundary even while it waits on the main checkout.
     if (!parked) this.stopping = true;
-    this.save(story);
-    await this.commitStory(story, `${parked ? "parked" : "stopped"}: ${reason}`);
+    await this.commitStory(id, `${parked ? "parked" : "stopped"}: ${reason}`);
     // A cloud run's stop lives on its branch: the landing reads it there.
-    this.pushRun(story, true);
+    this.pushRun(id, true);
     if (!parked) {
-      this.deps.log(`run-queue: STOPPED at ${story.id} (${story.spec.status}): ${reason}`);
+      this.deps.log(`run-queue: STOPPED at ${id} (${status}): ${reason}`);
       this.deps.log("run-queue: resume with npm run run-queue -- --resume");
       throw new SlotEnd("stop", reason);
     }
-    this.parkedNow.add(story.id);
-    this.deps.log(`run-queue: PARKED ${story.id} (${story.spec.status}): ${reason}`);
-    const back = story.spec.status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${story.id}.md on main, then launch with --resume to take it up again`;
+    this.parkedNow.add(id);
+    this.deps.log(`run-queue: PARKED ${id} (${status}): ${reason}`);
+    const back = status === "todo" ? "it is taken up again once its decision is settled" : `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${id}.md on main, then launch with --resume to take it up again`;
     this.deps.log(`run-queue: going on with the next story; ${back}`);
     throw new SlotEnd("parked", reason);
   }
@@ -1012,24 +1035,24 @@ export class QueueRun {
    * does a merge in another slot that asks for one (`reloadSlots`). Once a stop in another slot ends the run, any
    * step ends this slot, with no stop recorded (`halt`).
    */
-  async checkStop(story: StoryRun, next: string, phase = false): Promise<void> {
-    if (this.stopping) await this.halt(story, next);
-    if (this.deps.stopRequested()) await this.stop(story, `stopped on request, before ${next}`);
+  async checkStop(id: string, next: string, phase = false): Promise<void> {
+    if (this.stopping) await this.halt(id, next);
+    if (this.deps.stopRequested()) await this.stop(id, `stopped on request, before ${next}`);
     const { plans, stop, reload } = this.refreshLimits();
-    if (stop) await this.stop(story, `stopped on request (stop in the settings file), before ${next}`);
+    if (stop) await this.stop(id, `stopped on request (stop in the settings file), before ${next}`);
     if (plans === 0 && phase) {
-      this.save(story);
-      this.deps.log(`run-queue: ${this.merged} plan(s) merged, no plan left in the plans limit; ${story.id} goes on at ${next}`);
+      this.flush(id);
+      this.deps.log(`run-queue: ${this.merged} plan(s) merged, no plan left in the plans limit; ${id} goes on at ${next}`);
       throw new SlotEnd("no-plans-left");
     }
     if (reload && phase) {
-      this.save(story);
-      this.deps.log(`run-queue: reload in the settings file; starting again before ${story.id} ${next}`);
+      this.flush(id);
+      this.deps.log(`run-queue: reload in the settings file; starting again before ${id} ${next}`);
       throw new SlotEnd("reload");
     }
-    if (this.reloadAfter && this.reloadSlots.has(story.id) && phase) {
-      this.save(story);
-      this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}; starting again before ${story.id} ${next}`);
+    if (this.reloadAfter && this.reloadSlots.has(id) && phase) {
+      this.flush(id);
+      this.deps.log(`run-queue: reload after ${this.reloadAfter.id}: ${this.reloadAfter.reason}; starting again before ${id} ${next}`);
       throw new SlotEnd("reload");
     }
   }
@@ -1038,10 +1061,10 @@ export class QueueRun {
    * Ends `story`'s slot at a boundary once a stop in another slot ends the run (`stopping`): its step is measured,
    * its state file saved with it at `next`, and no stop recorded, so the next launch carries it on from there.
    */
-  async halt(story: StoryRun, next: string): Promise<never> {
-    if (this.open.get(story.id)?.story === story) this.spend(story);
-    this.save(story);
-    this.deps.log(`run-queue: the runner is stopping; ${story.id} goes on at ${next}, with no stop recorded`);
+  async halt(id: string, next: string): Promise<never> {
+    if (this.open.has(id)) this.spend(id);
+    this.flush(id);
+    this.deps.log(`run-queue: the runner is stopping; ${id} goes on at ${next}, with no stop recorded`);
     throw new SlotEnd("halted");
   }
 
@@ -1049,15 +1072,15 @@ export class QueueRun {
    * A phase's `BLOCKED`: the run state moves on the run branch, then one commit on main holds it and the report's
    * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
    */
-  async blocked(story: StoryRun, cwd: string, phase: string): Promise<never> {
-    const unmoved = this.moveRunState(story);
-    if (unmoved !== null) return this.stop(story, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
+  async blocked(id: string, cwd: string, phase: string): Promise<never> {
+    const unmoved = this.moveRunState(id);
+    if (unmoved !== null) return this.stop(id, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
     try {
-      await this.onMain(() => blockerOnMain({ git: (...a) => this.gitMain(...a), root: this.deps.root, worktree: cwd, id: story.id, phase }));
+      await this.onMain(() => blockerOnMain({ git: (...a) => this.gitMain(...a), root: this.deps.root, worktree: cwd, id: id, phase }));
     } catch (e) {
-      return this.stop(story, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
+      return this.stop(id, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
     }
-    return this.stop(story,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${story.id}/ and its Open decisions in ${STORIES_DIR}/${story.id}.md`, true);
+    return this.stop(id,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${id}/ and its Open decisions in ${STORIES_DIR}/${id}.md`, true);
   }
 
   /**
@@ -1065,13 +1088,13 @@ export class QueueRun {
    * lines merge into the run-state copy by session, as `fold-run-state` merges them, so a second stop adds no
    * duplicate. Null once committed (or with nothing to move); git's message when the `add` or `commit` fails.
    */
-  moveRunState(story: StoryRun): string | null {
-    const cwd = this.deps.worktree(story.id);
+  moveRunState(id: string): string | null {
+    const cwd = this.deps.worktree(id);
     const reports = join(cwd, "tmp", "state", "full-runs");
     if (!existsSync(reports)) return null;
-    const mine = readdirSync(reports).filter((f) => f.startsWith(`${story.id}-phase-`) && f.endsWith(".md"));
+    const mine = readdirSync(reports).filter((f) => f.startsWith(`${id}-phase-`) && f.endsWith(".md"));
     if (!mine.length) return null;
-    const dest = runStateDir(cwd, story.id);
+    const dest = runStateDir(cwd, id);
     mkdirSync(dest, { recursive: true });
     const moved = mine.map((f) => {
       renameSync(join(reports, f), join(dest, f));
@@ -1081,7 +1104,7 @@ export class QueueRun {
     if (existsSync(log)) {
       const lines = readFileSync(log, "utf8")
         .split("\n")
-        .filter((l) => l.includes(`"proposal":"${story.id}.md"`));
+        .filter((l) => l.includes(`"proposal":"${id}.md"`));
       const copy = join(dest, "full-runs.jsonl");
       const had = existsSync(copy) ? readFileSync(copy, "utf8").split("\n") : [];
       const merged = mergeJsonl([had, lines], "start", sessionKey);
@@ -1090,30 +1113,30 @@ export class QueueRun {
     }
     const add = this.deps.git(cwd, "add", "--", ...moved);
     if (!add.ok) return add.out.trim();
-    const commit = this.deps.git(cwd, "commit", "-m", `run state of ${story.id}.md, stopped by the runner`, "--", ...moved);
+    const commit = this.deps.git(cwd, "commit", "-m", `run state of ${id}.md, stopped by the runner`, "--", ...moved);
     if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) return commit.out.trim();
     return null;
   }
 
   /**
-   * Carries `story` on from its status, a step per status, each moving it on to the next, until it is `done` or a step
+   * Carries story `id` on from its status, a step per status, each moving it on to the next, until it is `done` or a step
    * leaves its status as it was (a cloud run's `merging`, which the landing merges).
    */
-  async advance(story: StoryRun, resumed: boolean): Promise<void> {
-    for (let before: StoryStatus | null = null; story.spec.status !== before; ) {
-      const status = (before = story.spec.status);
+  async advance(id: string, resumed: boolean): Promise<void> {
+    for (let before: StoryStatus | null = null; this.get(id).life.status !== before; ) {
+      const status = (before = this.get(id).life.status);
       switch (status) {
         case "todo":
-          await plan(this, story);
+          await plan(this, id);
           break;
         case "planned":
-          await checkPlanBudget(this, story, resumed);
+          await checkPlanBudget(this, id, resumed);
           break;
         case "running":
-          await runPhases(this, story);
+          await runPhases(this, id);
           break;
         case "merging":
-          await (this.single !== null ? cloudFinish(this, story) : merge(this, story));
+          await (this.single !== null ? cloudFinish(this, id) : merge(this, id));
           break;
         case "done":
           return;
@@ -1124,8 +1147,8 @@ export class QueueRun {
   }
 
   /** The story run before this one: the last this process ran, else the story a carryover came from. */
-  previousId(story: StoryRun): string | null {
-    return this.previous ?? story.spec.from ?? null;
+  previousId(id: string): string | null {
+    return this.previous ?? this.get(id).spec.from ?? null;
   }
 
 }

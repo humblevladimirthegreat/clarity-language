@@ -9,7 +9,6 @@ import { QueueRun } from "../run-queue.ts";
 import { readStory, writeStory, writeStoryState, type StoryState } from "./backlog.ts";
 import { merge } from "./run-queue-phases.ts";
 import type { Git } from "./run-queue-procs.ts";
-import { storyRun } from "./run-queue-state.ts";
 import { world, type World } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 
@@ -35,7 +34,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     });
     mkdirSync(w.deps.worktree("alpha"), { recursive: true });
     const tr = new QueueRun(w.deps, { resume: false });
-    return { w, run: () => merge(tr, storyRun(w.root, readStory(w.root, "alpha"))) };
+    return { w, run: () => merge(tr, "alpha") };
   }
 
   function lockNaming(w: World, pid: number): string {
@@ -154,7 +153,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
       }
       return null;
     };
-    const run = () => merge(new QueueRun(w.deps, { resume: true }), storyRun(w.root, readStory(w.root, "alpha")));
+    const run = () => merge(new QueueRun(w.deps, { resume: true }), "alpha");
     return { w, wt, run };
   }
 
@@ -270,7 +269,7 @@ describe("merge: a finished epic", () => {
       const commit = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged")!;
       return commit.slice(commit.indexOf("--") + 1);
     };
-    return { w, run: () => merge(tr, storyRun(w.root, readStory(w.root, "alpha"))), done };
+    return { w, run: () => merge(tr, "alpha"), done };
   }
 
   it("deletes the epic of the last story merged, in the done commit", async () => {

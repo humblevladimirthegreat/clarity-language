@@ -6,7 +6,6 @@ import { QueueRun } from "../run-queue.ts";
 import { readStory, writeStory } from "./backlog.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type Git, resultPath } from "./run-queue-procs.ts";
-import { storyRun } from "./run-queue-state.ts";
 import { world, type World } from "./run-queue-world.ts";
 
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
@@ -26,7 +25,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
       return launch.role === "run-merger" ? { ...run, result: merger } : run;
     };
     const tr = new QueueRun(w.deps, { resume: false });
-    return { w, wt, rebase: () => rebaseOntoMain(tr, storyRun(w.root, readStory(w.root, "alpha")), wt, "rebase") };
+    return { w, wt, rebase: () => rebaseOntoMain(tr, "alpha", wt, "rebase") };
   }
 
   const mergers = (w: World) => w.agents.filter((a) => a.role === "run-merger").length;

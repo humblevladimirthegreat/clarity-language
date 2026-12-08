@@ -12,7 +12,7 @@
 import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
-import type { StoryRun } from "./run-queue-state.ts";
+import { parseRun, type StoryRun } from "./run-queue-life.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { fireStory, launchBlock } from "./run-story-launch.ts";
 import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
@@ -35,8 +35,11 @@ export type WatchDeps = {
   makeWorktree(id: string, start: string): GitResult;
   /** The run worktree's path of story `id`. */
   worktree(id: string): string;
-  /** The runner's `merge` of `story`, run worktree to `main`; throws on a stop, which it has set in `story.stop`. */
-  merge(story: StoryRun): Promise<void>;
+  /**
+   * The runner's `merge` of `run`, run worktree to `main`, starting from `run` as the branch holds it: null once merged,
+   * the reason of the stop it recorded when it stopped; throws on any other failure.
+   */
+  merge(run: StoryRun): Promise<string | null>;
   pause(ms: number): Promise<void>;
   now(): Date;
   log(line: string): void;
@@ -249,13 +252,16 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Bra
   const rewrite = rewriteStoryFiles(deps.worktree(id), id, deps.git);
   if (!rewrite.ok) return failed(root, id, deps, rewrite.out);
   deps.log(`watch: ${id} ${rewrite.out}`);
-  const story: StoryRun = { ...branch.state, id, spec: branch.spec };
+  const { status, ...spec } = branch.spec;
+  const parsed = parseRun(root, id, { id, spec, life: { ...branch.state, status } });
+  if (!parsed.ok) return failed(root, id, deps, `run/${id} holds a run no runner can merge: ${parsed.problem.file}: ${parsed.problem.issues.join("; ")}`);
+  let stopped: string | null;
   try {
-    await deps.merge(story);
+    stopped = await deps.merge(parsed.run);
   } catch (e) {
-    return failed(root, id, deps, story.stop?.reason ?? `the merge failed: ${e instanceof Error ? e.message : String(e)}`);
+    return failed(root, id, deps, `the merge failed: ${e instanceof Error ? e.message : String(e)}`);
   }
-  return null;
+  return stopped === null ? null : failed(root, id, deps, stopped);
 }
 
 /**

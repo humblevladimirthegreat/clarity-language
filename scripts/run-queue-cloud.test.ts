@@ -83,7 +83,7 @@ describe("run-queue single story", () => {
     const w = world(["alpha", "beta", "gamma"]);
     writeStory(w.root, storyOf("beta", { status: "planned" }));
     writeStory(w.root, storyOf("gamma", { status: "running" }));
-    writeStoryState(w.root, "beta", { held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
+    writeStoryState(w.root, "beta", { phases: ["P1"], phase: "P1", held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
     writeStoryState(w.root, "gamma", { phases: ["P1"], phase: "P1" });
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 0);

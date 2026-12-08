@@ -9,6 +9,8 @@ import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
 import { asGitResult, type AgentLaunch, type Git, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
+import type { Life, StoryRun } from "./run-queue-life.ts";
+import { RunStore } from "./run-queue-store.ts";
 
 export function planWith(phases: number, prefix = "P"): string {
   const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
@@ -98,6 +100,8 @@ export type World = {
   story(id: string): Story & StoryState;
   /** Every story, by id, as `story` reads it. */
   stories(): (Story & StoryState)[];
+  /** Story `id`'s run, read through the store and its schema. */
+  run(id: string): StoryRun;
 };
 
 /** A settings file's text: the world's standing settings (`settingsOf(standing)`), and the limits given, unset limits as null. */
@@ -151,6 +155,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
+    run: (id) => new RunStore(root).get(id),
     deps: undefined as unknown as Deps,
   };
   let stop = false;
@@ -233,6 +238,14 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;
+}
+
+/**
+ * Sets story `id`'s life in the checkout at `root` through the store, so its schema and the backlog's checks see it
+ * (a state no variant allows throws): a test's run part way through its life. Returns the run written.
+ */
+export function putRun(root: string, id: string, life: Life): StoryRun {
+  return new RunStore(root).update(id, (run) => ({ ...run, life })).run;
 }
 
 /** Adds lone story `id` to the world's backlog, with a Design authority line. */

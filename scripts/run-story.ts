@@ -42,6 +42,7 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { logStamp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
+import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
 import { git, makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./lib/run-queue-settings.ts";
@@ -72,7 +73,19 @@ function watchDeps(root: string): WatchDeps {
     git,
     makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),
     worktree: (id) => worktreePath(id, root),
-    merge: (story) => merge(new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false }), story),
+    merge: async (run) => {
+      const tr = new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false });
+      // The run as the branch holds it goes on main first: the merge reads it there and records its steps and stop there.
+      tr.update(run.id, () => run);
+      try {
+        await merge(tr, run.id);
+        return null;
+      } catch (e) {
+        const stop = stopOf(tr.get(run.id).life);
+        if (stop) return stop.reason;
+        throw e;
+      }
+    },
     pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now: () => new Date(),
     log: (line) => console.log(`${logStamp()} ${line}`),
