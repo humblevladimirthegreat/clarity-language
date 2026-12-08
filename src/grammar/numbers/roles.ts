@@ -113,6 +113,10 @@ export const grammar = {
           anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
           quote: "With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.",
         },
+        {
+          anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo",
+          quote: "`#-` takes no digitless exponent, so it has no landmark or special value of its own: the two ends are already `#e` and `#e-`.",
+        },
       ],
       accept: ["zanal gruodol vuzuvem.", "zazozon hruodol vowurol.", "yruodol.", "zanal gruol vuzuvem."],
       reject: [],
@@ -204,7 +208,8 @@ export const grammar = {
       advice: "First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.",
       cite: {
         anchor: "number-roles.md#number-as-degree",
-        quote: "The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number.",
+        quote:
+          "Where a role has its own word for first place, a rank number on that role counts from 2. On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number.",
       },
       accept: ["zazozon zol wrodol gelazem.", "zazozon zol gelazem."],
       reject: [
