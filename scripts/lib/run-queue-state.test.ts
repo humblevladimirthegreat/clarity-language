@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
-import { blockingDirtyPaths, nextPhase, planPhases, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, nextPhase, phaseUnits, phaseWave, planPhases, runnable, storySpentLine } from "./run-queue-state.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
@@ -30,14 +30,11 @@ const END_ALONE = `### Phases
 const THREE = ["### Phases", "", ...[1, 2, 3].map((n) => `- **P${n}, part ${n}.** Units: U${n}a, U${n}b.`), ""].join("\n");
 
 describe("run-queue-state", () => {
-  it("reads the folded Done bullet as a phase with no units", () => {
-    assert.deepEqual(
-      planPhases(FOLDED).map((p) => [p.name, p.units]),
-      [
-        ["P1", 0],
-        ["P3", 2],
-      ],
-    );
+  it("reads the folded Done bullet as a folded phase", () => {
+    assert.deepEqual(planPhases(FOLDED), [
+      { name: "P1", kind: "folded" },
+      { name: "P3", kind: "units", units: 2, wave: 2 },
+    ]);
   });
 
   it("skips a phase with no units and the phases the story finished", () => {
@@ -49,10 +46,7 @@ describe("run-queue-state", () => {
 
   it("runs a phase that says it has no unit", () => {
     const phases = planPhases(END_ALONE);
-    assert.deepEqual(
-      phases.map((p) => [p.name, p.units, p.noWave]),
-      [["P3", 0, true]],
-    );
+    assert.deepEqual(phases, [{ name: "P3", kind: "conductor" }]);
     assert.equal(nextPhase(phases, ["P1", "P2"])?.name, "P3");
     assert.equal(nextPhase(phases, ["P1", "P2", "P3"]), undefined);
   });
@@ -60,12 +54,28 @@ describe("run-queue-state", () => {
   it("takes only the phases past `after` when the list holds it, else from the start", () => {
     const phases = planPhases(THREE);
     assert.deepEqual(
-      phases.map((p) => p.units),
-      [2, 2, 2],
+      phases.map((p) => [phaseUnits(p), phaseWave(p)]),
+      [
+        [2, 2],
+        [2, 2],
+        [2, 2],
+      ],
     );
     assert.equal(nextPhase(phases, [], "P1")?.name, "P2");
     assert.equal(nextPhase(phases, [], "P0")?.name, "P1");
     assert.equal(nextPhase(phases, ["P1"])?.name, "P2");
+  });
+
+  it("reads a phase with no wave but a tail as one with units, its wave 0", () => {
+    const phases = planPhases(["### Phases", "", "- **P1 The end.** No wave; Tail: S1.", ""].join("\n"));
+    assert.deepEqual(phases, [{ name: "P1", kind: "units", units: 1, wave: 0 }]);
+    assert.equal(nextPhase(phases)?.name, "P1");
+  });
+
+  it("refuses a phase kind it does not know, as from a cast", () => {
+    const odd = { name: "P1", kind: "odd" } as unknown as RunPhase;
+    assert.throws(() => runnable(odd), /unexpected phase kind: .*odd/);
+    assert.throws(() => phaseUnits(odd), /unexpected phase kind/);
   });
 
   it("says how much of a story's usage was shared with another slot", () => {

@@ -8,6 +8,7 @@
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
 
+import { assertNever } from "./assert-never.ts";
 import { readStoryState, type Story, type StoryState, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
@@ -190,23 +191,65 @@ export function remainingLine(after: { phases?: string[]; phase?: string }[], cu
 }
 
 /**
- * The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. `units` counts the
- * wave and the tail; `wave` only the units that run at once, which the unit cap bounds.
+ * A phase of a plan, as `planPhases` reads it: one with units (`units` counts the wave and the tail; `wave` only the
+ * units that run at once, which the unit cap bounds), one that says it has none (`no units`, `no unit`) so its
+ * conductor works alone, or a folded `Done` bullet, which names no units and says neither.
  */
-export function planPhases(text: string): { name: string; units: number; wave: number; noWave?: true }[] {
+export type RunPhase = { name: string } & ({ kind: "units"; units: number; wave: number } | { kind: "conductor" } | { kind: "folded" });
+
+/** The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. */
+export function planPhases(text: string): RunPhase[] {
   const plan = parsePlan(text);
-  return plan.phases.map((p) => {
+  return plan.phases.map((p): RunPhase => {
     const prefixed = new RegExp(`^\\s*[-*]\\s+\\*\\*P${p.id}\\b`, "m").test(text);
-    return { name: prefixed ? `P${p.id}` : p.id, units: p.wave.length + p.tail.length, wave: p.wave.length, ...(p.noWave ? { noWave: true as const } : {}) };
+    const name = prefixed ? `P${p.id}` : p.id;
+    const units = p.wave.length + p.tail.length;
+    // A phase that says `no wave` but names a tail runs that tail: it has units.
+    if (units > 0) return { name, kind: "units", units, wave: p.wave.length };
+    return { name, kind: p.noWave ? "conductor" : "folded" };
   });
 }
 
+/** How many units a phase runs (the wave and the tail), 0 when it has none. */
+export function phaseUnits(p: RunPhase): number {
+  switch (p.kind) {
+    case "units":
+      return p.units;
+    case "conductor":
+    case "folded":
+      return 0;
+    default:
+      return assertNever(p, "phase kind");
+  }
+}
+
+/** How many units a phase runs at once, which the unit cap bounds; 0 when it has no wave. */
+export function phaseWave(p: RunPhase): number {
+  switch (p.kind) {
+    case "units":
+      return p.wave;
+    case "conductor":
+    case "folded":
+      return 0;
+    default:
+      return assertNever(p, "phase kind");
+  }
+}
+
 /**
- * Whether a phase of `planPhases` is one to run: it has units, or says it has none (`no units`, `no unit`), so its
- * conductor does its work alone. A folded `Done` bullet reads as a phase with 0 units and says neither, so it is not.
+ * Whether a phase of `planPhases` is one to run: it has units, or says it has none, so its conductor does its work
+ * alone. A folded `Done` bullet is not.
  */
-export function runnable(p: { units: number; noWave?: true }): boolean {
-  return p.units > 0 || p.noWave === true;
+export function runnable(p: RunPhase): boolean {
+  switch (p.kind) {
+    case "units":
+    case "conductor":
+      return true;
+    case "folded":
+      return false;
+    default:
+      return assertNever(p, "phase kind");
+  }
 }
 
 /**
@@ -214,7 +257,7 @@ export function runnable(p: { units: number; noWave?: true }): boolean {
  * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
  * this story finished is never taken again (`runner-skips-finished-phases.md`).
  */
-export function nextPhase<P extends { name: string; units: number; noWave?: true }>(phases: P[], finished: string[] = [], after?: string): P | undefined {
+export function nextPhase<P extends RunPhase>(phases: P[], finished: string[] = [], after?: string): P | undefined {
   const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
   return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
 }

@@ -78,8 +78,8 @@ describe("run-queue state", () => {
 
   it("names phases as conduct takes them", () => {
     assert.deepEqual(planPhases(planWith(2)), [
-      { name: "P1", units: 2, wave: 2 },
-      { name: "P2", units: 2, wave: 2 },
+      { name: "P1", kind: "units", units: 2, wave: 2 },
+      { name: "P2", kind: "units", units: 2, wave: 2 },
     ]);
     assert.deepEqual(
       planPhases(planWith(1, "Phase ")).map((p) => p.name),

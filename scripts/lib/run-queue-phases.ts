@@ -17,7 +17,7 @@ import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type StoryRun, planPhases, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type StoryRun, type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
@@ -41,8 +41,8 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     if (await skipGonePhase(tr, story, phases)) partial = false;
     const phase = phases.find((p) => p.name === story.phase)!;
     // A plan made on a machine with a higher cap must not run its wider phases here.
-    const capped = overCap(phase.name, phase.wave, tr.deps.unitCap);
-    if (capped) await tr.stop(story, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phase.wave}, or replan the phase`);
+    const capped = overCap(phase.name, phaseWave(phase), tr.deps.unitCap);
+    if (capped) await tr.stop(story, `${capped}; run it where ${UNIT_CAP_ENV} is at least ${phaseWave(phase)}, or replan the phase`);
     // A graceful stop lets a partial phase finish its rest: only a new phase waits.
     if (!partial) await tr.checkStop(story, `phase ${phase.name}`, true);
     // A story the drift check held waits here for the merge of the story it is held for; the rebase below then takes it in.
@@ -51,7 +51,7 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     await rebaseBeforePhase(tr, story, cwd, phase.name);
     const before = tr.deps.usage(cwd, `before ${story.id}.md phase ${phase.name}`);
     if (!before) return tr.stop(story, `the usage reading failed before phase ${phase.name}`);
-    const forecast = phaseForecast(phase.units, story.costs ?? [], earlierCosts(tr, story));
+    const forecast = phaseForecast(phaseUnits(phase), story.costs ?? [], earlierCosts(tr, story));
     // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
     const { ceiling } = tr.limits;
     // A phase running in any other slot spends from the same window.
@@ -62,7 +62,7 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     if (over) await tr.stop(story, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
     // The total is the accepted plan's: consolidation drops finished phases from the plan file.
     const total = Math.max(story.phases?.length ?? 0, phases.length);
-    tr.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
+    tr.deps.log(`run-queue: ${story.id} phase ${phase.name} of ${total}${story.rest ? " (rest)" : ""} starts: ${phaseUnits(phase)} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
     tr.begin(story, cwd, `phase ${phase.name}`, before);
     tr.running.set(story.id, forecast);
     const run = await tr.deps.phase(cwd, story.id, phase.name, story.rest ?? false).finally(() => tr.running.delete(story.id));
@@ -94,8 +94,8 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     const now = planText(cwd, story.id);
     const next = now === null ? [] : planPhases(now);
     // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
-    // `Done` line reads as a phase with no units that does not say so: neither counts, nor does a phase this story
-    // finished. A phase that says `no units` (the conductor works alone) counts. A PARTIAL phase runs again, so it
+    // `Done` line reads as a `folded` phase: neither counts, nor does a phase this story finished. A `conductor` phase
+    // (it says `no units`: the conductor works alone) counts. A PARTIAL phase runs again, so it
     // counts as left.
     const finished = story.finished ?? [];
     const left = next.filter((p) => runnable(p) && !finished.includes(p.name)).length;
@@ -207,7 +207,7 @@ function addFinished(story: StoryRun, name: string): void {
  * report), counts it finished and moves the story to the next phase with units it has not finished, as a fresh phase,
  * and returns that phase's name; null when the plan still lists it as a phase to run. Stops when no such phase is left.
  */
-export async function skipGonePhase(tr: QueueRun, story: StoryRun, phases: { name: string; units: number; noWave?: true }[]): Promise<string | null> {
+export async function skipGonePhase(tr: QueueRun, story: StoryRun, phases: RunPhase[]): Promise<string | null> {
   const old = story.phase;
   const done = old !== undefined && (story.finished ?? []).includes(old);
   if (!done && phases.some((p) => p.name === old && runnable(p))) return null;

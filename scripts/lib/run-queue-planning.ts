@@ -17,7 +17,7 @@ import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
-import { type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
+import { type StoryRun, planPhases, phaseWave, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
 import { overCap } from "./unit-cap.ts";
 
@@ -62,7 +62,7 @@ function planner(tr: QueueRun, story: StoryRun, ask: PlanAsk, model: string, cwd
 
 /** Why each phase of the story's plan is over the unit cap; empty when every wave fits. */
 function capIssues(tr: QueueRun, cwd: string, id: string): string[] {
-  return planPhases(planText(cwd, id) ?? "").flatMap((p) => overCap(p.name, p.wave, tr.deps.unitCap) ?? []);
+  return planPhases(planText(cwd, id) ?? "").flatMap((p) => overCap(p.name, phaseWave(p), tr.deps.unitCap) ?? []);
 }
 
 /** Records a session the story started, once: a resumed planner's session is already on record. */
