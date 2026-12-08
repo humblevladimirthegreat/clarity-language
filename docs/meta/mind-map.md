@@ -21,7 +21,7 @@ The **mind map** draws a passage as a collapsible tree: the topic at the root, o
 |-------|-------|----------------------------|
 | 0, root | The passage's topic (its word, gloss and emoji seed), or *passage* when there is no topic or there are several topic stretches | yes |
 | 1 | One clause node per top-level reading, labelled by its verb or predicate. With several topic stretches, one topic node per stretch, its clauses below | yes |
-| 2 | The claim's roles, each with its role letter (`z`, `d`, `b`; `g` for a predicate part that is not the label) | yes |
+| 2 | The claim's roles, each with its role letter (`z`, `d`, `b`; `g` for a predicate part that is not the label; `v` for each of a clause's joined verbs) | yes |
 | 3 and below | Details, nested readings (dependents, hinge clauses, islands, quotes, asides), a term's own details, what a frame hosts | folded |
 
 - **A single child merges into its parent.** A passage with one topic stretch makes that stretch's node the root, so its clauses are depth 1. Clause nodes never merge into each other, so a clause's badges stay at depth 1.
@@ -47,7 +47,7 @@ Each part of a reading is drawn by the slot the reader put it in, which is its r
 
 ### Brackets
 
-A list term has no node of its own. Its members are siblings under the parent, with one bracket over them (`from` to `to`, indexes into the parent's children). The bracket shows the join word and its badges: the `frameLabel` of each of the list's frames, then *set* or *rank* from the join's series, then the shared role once a shared item lands on it. A clause join is a bracket over its clauses, so each clause still shows its own roles at depth 2; its frames' labels go on the bracket. Joined verbs are part of their clause's label, not a bracket.
+A list term has no node of its own. Its members are siblings under the parent, with one bracket over them (`from` to `to`, indexes into the parent's children). The bracket shows the join word and its badges: the `frameLabel` of each of the list's frames, then *set* or *rank* from the join's series, then the shared role once a shared item lands on it. A clause join is a bracket over its clauses, so each clause still shows its own roles at depth 2; its frames' labels go on the bracket. Joined verbs are each a child with role `v`, under a bracket of their join word, while the clause keeps the whole verb phrase as its label; so each verb takes its own pair marker, and a shared argument sits on that bracket. A detail the list's members share (`om bahelan` after `zodozel zogozel zal`) is a shared item on the bracket, with the detail's role as a badge. A clause with no verb whose predicate moved to a bracket's shared items is labelled by those words.
 
 ### Links
 
@@ -57,7 +57,7 @@ The link layer (`linkLayer`) keeps a reading's link only when `classOf(link.key)
 |------|----------|
 | `anaphor`, `tag` | A marker from the pronoun's node to each antecedent's node; the pronoun's node takes the antecedents' label and gloss, joined with commas. A pronoun with no antecedent keeps its own gloss and gets no marker |
 | `answer` | A marker from the reply's clause to each blank word's node, or to the question's clause when the blank word has no node of its own |
-| `standIn`, `standInBack`, `hookResume` | A marker from the stand-in word's node (or the deepest node whose words span it) to the clause it names |
+| `standIn`, `standInBack`, `hookResume` | A marker from the stand-in word's node (or the deepest node whose words span it) to the clause it names. No marker is drawn when that clause is already a direct child of the start node |
 | `linker`, `grounds`, `carriedFrame`, `supposition` | A marker from the sentence's clause to the clause the link names |
 | `shared` | A shared item: the shared phrase moves off its parent onto the join's bracket, drawn once, and the `SharedRecord` role (`distribute`, `collective`, and so on) joins the bracket's badges |
 | `verbShared` | A shared item on the bracket of the joined verbs, with no badge |
@@ -94,9 +94,9 @@ The Vue components under `docs/grammar/.vitepress/` read only `MapNode` and hold
 | Part | Contract |
 |------|----------|
 | `MindMap.vue` | Prop `tree: MapNode`. Holds the view state: the folded ids, the depth (1 to 3, kept in `localStorage` under `mind-map-depth`, falling back to 2), the English toggle and the outlined ids. At 640px and wider it lays out the visible nodes with `layoutMap` and draws each in a `treeitem` over one SVG layer of parent links, brackets and cross-link lines; narrower, it renders `MindMapOutline.vue` with the same state |
-| `MindMapNode.vue` | One node's card: props `node`, `english`, `folded`, `outlined`; emits `toggle()`, `point(target)` on hover and focus of a marker, and `reveal(path)` when a marker is activated. With `english`, the gloss shows and the Ageben word goes in the title |
+| `MindMapNode.vue` | One node's card: props `node`, `english`, `folded`, `outlined`; emits `toggle()`, `point(target)` on hover and focus of a marker, and `reveal(path)` when a marker is activated. With `english`, the gloss shows and the Ageben word goes in the title. The optional prop `linkView`, which both views pass, words each marker: a marker whose target is folded reads *also in: A > B*, as the CLI prints it |
 | `MindMapOutline.vue` | The phone view: an indented outline of the same tree, with the same folds, badges and markers, each row a `MindMapNode.vue` |
-| `lib/mind-map-layout.ts` | `layoutMap(root, folded, sizes, options?)`: places the visible nodes with `d3-hierarchy`'s tidy tree, left to right, from measured sizes; returns the nodes, parent links, bracket boxes and cross-link lines. A cross-link to a folded node ends on its nearest visible ancestor, drawn faded. Also `visibleNodes` and `bracketLabel` |
+| `lib/mind-map-layout.ts` | `layoutMap(root, folded, sizes, options?)`: places the visible nodes with `d3-hierarchy`'s tidy tree, left to right, from measured sizes; returns the nodes, parent links, bracket boxes and cross-link lines. A cross-link to a folded node ends on its nearest visible ancestor, drawn faded. Also `visibleNodes`, `bracketLabel`, and `alsoIn` and `linkView`, which word a marker whose target is folded |
 | `composables/useMapKeys.ts` | The keys both views share: Up and Down by text order, Home and End, Right unfolds or enters, Left folds or goes to the parent, Enter and Space toggle. One tab stop per tree; a fold that hides the focused node moves focus to its nearest visible ancestor |
 
 On Inspect, `GlossViewer.vue` shows a Gloss / Map switch once the tables load (Gloss by default, not stored). The Map view renders `MindMap.vue` inside `<ClientOnly>`, from `mindMap(text, result.parsed, { tables })`.
