@@ -37,6 +37,43 @@ describe("parseFindArgs", () => {
     assert.throws(() => parseFindArgs(["--values", "nope"]), /--values needs a key/);
   });
 
+  it("reads the edit flags into one spec", () => {
+    const seq = ["--seq", "role=z", "...", "role=v", "role=b"];
+    const inserts = ["--insert-before", "1:el", "--insert-after", "2:ol", "--insert-after", "3:a:b"];
+    const options = parseFindArgs([...seq, "--replace", "{raw}", "--order", "3,1,2", ...inserts, "--delete", "2", "--delete", "3"]);
+    assert.deepEqual(options.edits, {
+      replace: "{raw}",
+      order: [3, 1, 2],
+      insertBefore: [{ index: 1, text: "el" }],
+      insertAfter: [
+        { index: 2, text: "ol" },
+        { index: 3, text: "a:b" },
+      ],
+      delete: [2, 3],
+    });
+    assert.deepEqual(parseFindArgs(["--word", "role=v"]).edits, { insertBefore: [], insertAfter: [], delete: [] });
+    assert.equal(parseFindArgs(["--word", "role=b", "--delete", "1", "--write"]).write, true);
+  });
+
+  it("throws a usage error for a bad edit flag", () => {
+    const seq = ["--seq", "role=z", "...", "role=v"];
+    const bad = (args: string[], message: RegExp) => assert.throws(() => parseFindArgs(args), message);
+    bad(["--word", "role=v", "--order", "1"], /--order needs --seq/);
+    bad([...seq, "--seq", "role=b", "--order", "2,1"], /take one --word or --seq query; this run has 2/);
+    bad([...seq, "--word", "role=b", "--delete", "1"], /take one --word or --seq query/);
+    bad(["--construction", "x", "--delete", "1"], /take one --word or --seq query; this run has 0/);
+    bad([...seq, "--order", "1,1"], /bad --order/);
+    bad([...seq, "--order", "2,1,3"], /the query has 2 term/);
+    bad([...seq, "--insert-after", "3:ol"], /term 3 is past the hit: the --seq query has 2/);
+    bad(["--word", "role=v", "--delete", "2"], /term 2 is past the hit: a --word query has one term/);
+    bad(["--word", "role=v", "--insert-before", "el"], /bad --insert-before "el"/);
+    bad(["--word", "role=v", "--delete", "0"], /--delete needs a 1-based term number/);
+    bad(["--word", "role=v", "--write"], /--write needs --map or an edit flag/);
+    bad(["--values", "role", "--replace", "x"], /do not take --map or the edit flags/);
+    bad(["--diff", "HEAD", "--word", "role=v", "--delete", "1"], /--diff does not take/);
+    bad(["--from", "HEAD", "--diff", "HEAD", "--word", "role=v", "--delete", "1"], /--from does not take --diff/);
+  });
+
   it("reads ..., --same-clause, and the listing flags", () => {
     const options = parseFindArgs(["--same-clause", "--seq", "frame=binder", "...", "overlayKind=evidential"]);
     assert.equal(options.sameClause, true);

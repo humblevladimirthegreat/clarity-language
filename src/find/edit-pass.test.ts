@@ -1,0 +1,207 @@
+import assert from "node:assert/strict";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { loadDefaultTables, morphGlossLine } from "../parse/index.js";
+import type { LexWord } from "../parse/types.js";
+import { CURRENT_PARSER, type FindParse } from "./examples.js";
+import { parseFindArgs, runPass, scanFile } from "./pass.js";
+import type { ScopeParser } from "./scope-diff.js";
+
+const tables = loadDefaultTables();
+const here = dirname(fileURLToPath(import.meta.url));
+const scratch = mkdtempSync(join(tmpdir(), "find-edit-pass-"));
+after(() => rmSync(scratch, { recursive: true, force: true }));
+
+const FIXTURES = ["edits.md", "edits.ts", "edits.tsv"] as const;
+const PLAIN = "zazozon vowurol bezahol.";
+const GAP = "zazozon vowurol ul bezahol.";
+const JOIN = "zazozon zol vowurol.";
+
+let copies = 0;
+
+/** A fresh temp copy of a fixture, so `--write` never touches the tracked file. */
+function fixtureCopy(name: string): string {
+  const copy = join(scratch, `${copies++}-${name}`);
+  copyFileSync(join(here, "fixtures", name), copy);
+  return copy;
+}
+
+/** Runs `args` with `--write` on a temp copy of each edit fixture: the record and what the copy holds after. */
+function writeEach(args: string[]) {
+  return FIXTURES.map((name) => {
+    const copy = fixtureCopy(name);
+    const before = readFileSync(copy, "utf8");
+    const record = scanFile(copy, parseFindArgs([...args, "--write"]), tables, scratch);
+    return { name, before, record, written: readFileSync(copy, "utf8") };
+  });
+}
+
+/**
+ * Every fixture kind holds `expected` in place of `sentence` (and nothing else changed), with no review;
+ * in Markdown the morph line under the example is regenerated. `refused` are the rewritten spans the
+ * current parser refuses: each is a parse error, and its example is left as written.
+ */
+function assertWritten(args: string[], sentence: string, expected: string, refused: string[] = []) {
+  for (const { name, before, record, written } of writeEach(args)) {
+    assert.deepEqual(record.reviews, [], name);
+    assert.deepEqual(
+      record.parseErrors.map((e) => e.span.trim()),
+      refused,
+      name,
+    );
+    let want = before.replace(sentence, expected);
+    if (name.endsWith(".md") && sentence === PLAIN) {
+      want = want.replace(morphGlossLine(sentence, tables), morphGlossLine(expected, tables));
+      assert.notEqual(morphGlossLine(sentence, tables), morphGlossLine(expected, tables));
+    }
+    assert.equal(written, want, name);
+  }
+}
+
+describe("edit flags through the pass", () => {
+  it("--replace writes the template on each highlighted word", () => {
+    assertWritten(["--word", "raw=bezahol", "--replace", "d{root}{ending}"], PLAIN, "zazozon vowurol dezahol.", [
+      "zazozon vowurol ul dezahol.",
+    ]);
+  });
+
+  it("--order swaps a hit's terms and leaves a gap's words in place", () => {
+    assertWritten(["--seq", "role=z", "role=v", "role=b", "--order", "2,1,3"], PLAIN, "vowurol zazozon bezahol.");
+    assertWritten(["--seq", "role=z", "role=v", "...", "raw=ul", "--order", "2,1,3"], GAP, "vowurol zazozon ul bezahol.");
+  });
+
+  it("--insert-before and --insert-after write next to the hit's term", () => {
+    const seq = ["--seq", "raw=vowurol", "raw=bezahol"];
+    assertWritten([...seq, "--insert-before", "2:el"], PLAIN, "zazozon vowurol el bezahol.");
+    assertWritten([...seq, "--insert-after", "1:ol"], PLAIN, "zazozon vowurol ol bezahol.");
+  });
+
+  it("--delete removes the term with one separator", () => {
+    assertWritten(["--word", "raw=ul", "--delete", "1"], GAP, PLAIN);
+  });
+
+  it("--map with --order applies both to the original parse", () => {
+    assertWritten(["--seq", "role=z", "role=z", "role=v", "--order", "3,1,2", "--map", "series=o:e"], JOIN, "vowurol zazozon zel.");
+  });
+
+  it("lists each rewritten example that has a free gloss, in the dry run and after --write", () => {
+    const args = ["--seq", "raw=vowurol", "raw=bezahol", "--insert-before", "2:el"];
+    const expected = [{ line: 2, from: PLAIN, to: "zazozon vowurol el bezahol.", gloss: "Azozon walks the station." }];
+    const dry = fixtureCopy("edits.tsv");
+    const before = readFileSync(dry, "utf8");
+    const record = scanFile(dry, parseFindArgs(args), tables, scratch);
+    assert.deepEqual(record.freeGlosses.map(({ file: _, ...g }) => g), expected);
+    assert.equal(readFileSync(dry, "utf8"), before, "a dry run writes nothing");
+    const written = writeEach(args);
+    assert.deepEqual(written.find((w) => w.name === "edits.tsv")!.record.freeGlosses.map(({ file: _, ...g }) => g), expected);
+    // The Markdown and source fixtures hold no free gloss beside the example.
+    for (const w of written.filter((w) => w.name !== "edits.tsv")) assert.deepEqual(w.record.freeGlosses, [], w.name);
+  });
+
+  it("leaves a struck-out example as written and reviews it, whatever the edit", () => {
+    for (const args of [
+      ["--seq", "role=z", "role=z", "role=v", "--order", "3,1,2"],
+      ["--word", "series=o", "--map", "series=o:e"],
+    ]) {
+      const copy = fixtureCopy("never-rewrite.md");
+      const before = readFileSync(copy, "utf8");
+      const record = scanFile(copy, parseFindArgs([...args, "--write"]), tables, scratch);
+      const written = readFileSync(copy, "utf8");
+      assert.ok(written.includes("~~`zazozon zol vowurol ol buwen bel.`~~"), args.join(" "));
+      assert.ok(written.includes("<!-- lint: fragment --> `zazozon zol buwen`"), args.join(" "));
+      assert.notEqual(written, before, "the plain example is rewritten");
+      assert.ok(record.reviews.some((r) => r.line === 5 && r.message === "deliberately wrong: struck out"), args.join(" "));
+      assert.ok(record.freeGlosses.every((g) => g.line !== 5));
+    }
+  });
+});
+
+/** Old join spellings the stub reads, each with its current same-length twin and old series letter. */
+const OLD_WORDS: Record<string, { twin: string; series: string }> = { bil: { twin: "bel", series: "i" } };
+
+function isLexWord(node: object): node is LexWord {
+  return "raw" in node && "family" in node && "reading" in node;
+}
+
+/** The parser at an older commit, as in `from.test.ts`: it reads `bil` as the join word `bel` with series `i`. */
+const stubParse: FindParse = (text, t, options) => {
+  const old = new Map<number, (typeof OLD_WORDS)[string] & { raw: string }>();
+  const twinText = text
+    .split(" ")
+    .map((chunk, i) =>
+      chunk.replace(/^[a-z]+/, (core) => {
+        const entry = OLD_WORDS[core];
+        if (!entry) return core;
+        old.set(i, { ...entry, raw: core });
+        return entry.twin;
+      }),
+    )
+    .join(" ");
+  const result = CURRENT_PARSER.parse(twinText, t, options);
+  const copiesOf = new Map<object, LexWord>();
+  const seen = new Set<object>();
+  const restore = (node: unknown): unknown => {
+    if (typeof node !== "object" || node === null) return node;
+    if (isLexWord(node)) {
+      const entry = node.at === undefined ? undefined : old.get(node.at);
+      if (!entry || node.raw !== entry.twin || node.family.kind !== "joinMarker") return node;
+      if (!copiesOf.has(node)) copiesOf.set(node, { ...node, raw: entry.raw, family: { ...node.family, series: entry.series } });
+      return copiesOf.get(node);
+    }
+    if (seen.has(node)) return node;
+    seen.add(node);
+    const record = node as Record<string, unknown>;
+    for (const key of Object.keys(record)) record[key] = restore(record[key]);
+    return node;
+  };
+  return restore(result);
+};
+
+const stub: ScopeParser = { tables, ...CURRENT_PARSER, parse: stubParse };
+
+describe("--from with the edit flags", () => {
+  const OLD = "zazozon zol vowurol ol buwen bil.";
+
+  it("reorders the old form the REV parser matched and writes what the current parser reads", () => {
+    const copy = fixtureCopy("from-old.md");
+    const before = readFileSync(copy, "utf8");
+    const args = ["--seq", "raw=zazozon", "raw=zol", "role=v", "...", "series=i", "--order", "3,1,2,4", "--map", "series=i:e"];
+    const record = runPass([copy], parseFindArgs(["--from", "HEAD", ...args, "--write"]), tables, stub);
+    assert.deepEqual(record.parseErrors, []);
+    assert.equal(readFileSync(copy, "utf8"), before.replaceAll(OLD, "vowurol zazozon zol ol buwen bel."));
+    assert.deepEqual(runPass([copy], parseFindArgs(["--from", "HEAD"]), tables, stub).results, []);
+  });
+
+  it("reports a reorder the current parser also refuses and leaves it as written", () => {
+    const copy = fixtureCopy("from-old.md");
+    const before = readFileSync(copy, "utf8");
+    const args = ["--from", "HEAD", "--seq", "raw=zazozon", "raw=zol", "role=v", "--order", "3,1,2", "--write"];
+    const record = runPass([copy], parseFindArgs(args), tables, stub);
+    assert.deepEqual(
+      record.parseErrors.map((e) => [e.line, e.reason]),
+      [
+        [3, "does not parse"],
+        [11, "does not parse"],
+      ],
+    );
+    // The examples with no old form reorder and parse; the two with bil are left as written.
+    const expected = before
+      .replace("`zazozon zol vowurol ol buwen bel.`", "`vowurol zazozon zol ol buwen bel.`")
+      .replace("`zazozon zol vowurol.`", "`vowurol zazozon zol.`");
+    assert.equal(readFileSync(copy, "utf8"), expected);
+  });
+
+  it("leaves a struck-out example out of the broken listing", () => {
+    const file = join(scratch, "from-struck.md");
+    writeFileSync(file, `Old form: \`${OLD}\`\n\nNot ~~\`${OLD}\`~~ any more.\n`);
+    const record = runPass([file], parseFindArgs(["--from", "HEAD"]), tables, stub);
+    assert.deepEqual(
+      record.results.map((r) => r.line),
+      [1],
+    );
+  });
+});

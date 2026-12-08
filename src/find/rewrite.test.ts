@@ -232,3 +232,58 @@ describe("rewrite spans", () => {
     );
   });
 });
+
+const neverPath = join(dirname(fileURLToPath(import.meta.url)), "fixtures/never-rewrite.md");
+
+describe("deliberately wrong examples", () => {
+  const joinMap = maps("series=e:o,o:e");
+  const joinTerm = parseTerm("family=joinMarker,series=e|o");
+
+  function mapPage(page: string) {
+    const { examples } = collectPageSpans(page, tables);
+    const rewrites = examples.map((example) => {
+      const hits = example.words.flatMap((w, i) => (matchesTerm(w, joinTerm) ? [i] : []));
+      return { example, rewritten: rewriteExample(example, hits, joinMap) };
+    });
+    return { examples, rewrites };
+  }
+
+  it("marks a struck-out span and drops a fragment span", () => {
+    const { examples } = mapPage(readFileSync(neverPath, "utf8"));
+    assert.deepEqual(
+      examples.map((e) => [e.source, e.fixed]),
+      [
+        ["zazozon zol vowurol.", undefined],
+        ["zazozon zol vowurol ol buwen bel.", "struck out"],
+      ],
+    );
+  });
+
+  it("reviews a struck-out span and gives it no replacement", () => {
+    const { rewrites } = mapPage(readFileSync(neverPath, "utf8"));
+    const struck = rewrites.find((r) => r.example.fixed);
+    assert.ok(struck);
+    assert.equal(struck.rewritten.nextSource, struck.example.source);
+    assert.deepEqual(struck.rewritten.replacements, []);
+    assert.deepEqual(
+      struck.rewritten.reviews,
+      ["zol", "bel"].map((raw) => ({ raw, message: "deliberately wrong: struck out" })),
+    );
+  });
+
+  it("leaves the struck-out and fragment spans as written on a --map write", () => {
+    const page = readFileSync(neverPath, "utf8");
+    const { rewrites } = mapPage(page);
+    // The struck-out patch is forced past rewriteExample, so the writer's own skip is what holds it.
+    const patches = rewrites.map(({ example, rewritten }) => ({
+      example,
+      nextSource: example.fixed ? "zazozon zel vowurol ol buwen bol." : rewritten.nextSource,
+    }));
+    const out = rewriteMarkdownSpans(page, patches, tables);
+    assert.deepEqual(out.parseErrors, []);
+    assert.match(out.text, /^`zazozon zel vowurol\.`$/m);
+    assert.match(out.text, /~~`zazozon zol vowurol ol buwen bel\.`~~/);
+    assert.match(out.text, /<!-- lint: fragment --> `zazozon zol buwen`/);
+    assert.equal(out.text.includes("zel vowurol ol"), false);
+  });
+});

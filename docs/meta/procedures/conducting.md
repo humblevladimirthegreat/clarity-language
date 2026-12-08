@@ -305,7 +305,7 @@ After a conductor's rebase, the check runs as usual. Its baseline predates the r
 ### Fence automated rewrites
 <a id="fence-automated-rewrites"></a>
 
-When a script or tool is about to make a large automated change (`retie-docs --write`, `rename-language --write`, `find.mjs --map … --write`, `convert-word --all`, `peel-band --write`, `cheat-sheet-blocks --write`, a codemod), commit the hand-made work first, then commit the tool's output on its own, then continue by hand. The tool's commit holds only what the tool wrote, so a reviewer can skim it as mechanical and anyone can revert or rerun it without losing hand edits. Name the command in that commit's message. Hand fixes the tool's review list asks for go in the next commit, not the tool's.
+When a script or tool is about to make a large automated change (`retie-docs --write`, `rename-language --write`, `find.mjs … --write` with `--map`, `--replace`, `--order`, `--insert-before`, `--insert-after` or `--delete` (and `--from REV`), `convert-word --all`, `peel-band --write`, `cheat-sheet-blocks --write`, a codemod), commit the hand-made work first, then commit the tool's output on its own, then continue by hand. The tool's commit holds only what the tool wrote, so a reviewer can skim it as mechanical and anyone can revert or rerun it without losing hand edits. Name the command in that commit's message. Hand fixes the tool's review list asks for go in the next commit, not the tool's.
 
 ## Resuming
 

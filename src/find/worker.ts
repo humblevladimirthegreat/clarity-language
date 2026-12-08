@@ -1,6 +1,6 @@
 /**
  * find worker thread: rebuilds the queries from the CLI arguments, loads the
- * `--diff` parser from its bundle when there is one, then runs each task the
+ * `--diff` or `--from` parser from its bundle when there is one, then runs each task the
  * main thread sends and posts back its plain reply (`pool.ts`). Bundled beside
  * the CLI as `dist/find/worker.bundle.mjs`.
  */
@@ -14,8 +14,10 @@ const port = parentPort;
 if (!port) throw new Error("find worker must run in a worker thread");
 
 const setup = workerData as WorkerSetup;
-const revParser = setup.revModule ? await importRevParser(setup.revModule, setup.rev ?? "REV") : undefined;
-const context = currentContext(parseFindArgs(setup.args), revParser, setup.cwd);
+const options = parseFindArgs(setup.args);
+const flag = options.from ? "--from" : "--diff";
+const revParser = setup.revModule ? await importRevParser(setup.revModule, setup.rev ?? "REV", flag) : undefined;
+const context = currentContext(options, revParser, setup.cwd);
 
 port.on("message", (request: WorkerRequest) => {
   if (request === null) {

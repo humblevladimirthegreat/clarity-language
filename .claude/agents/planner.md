@@ -17,7 +17,9 @@ Work only in the worktree your prompt names: every Bash command runs there, and 
 
 ## Research
 
-Before you write the plan, survey the code and pages the story touches, all at once and not in turn:
+First look for a kept plan. When `docs/plans/ready/<id>.md` is already committed on the branch and the result file your prompt names says `planned`, a stopped run left a finished plan: start no research units. Run `npm run -s plan-check` and `brief --phase` on it, and `git diff --stat <the plan's commit> HEAD` over its **May edit** files; fix only what these name, then write the result again. When the diff shows a change under those files, research only the units it touches.
+
+Otherwise, before you write the plan, survey the code and pages the story touches, all at once and not in turn:
 
 1. List the questions the plan depends on, each one answerable without the others: which shapes or cases exist and how many of each, which rows or sections a file holds and on which lines, where a rule is implemented, what a tool prints now.
 2. Start one research unit per question, all in one message so they run at once: `Explore` subagents, at most the unit cap your prompt names. Each unit's description starts with *read-only*. Its prompt gives the worktree, the question, where to look, and what to return: a short answer with the paths, symbols and line numbers behind it, and no file contents. A unit edits nothing. While the units run, read none of the files you named in their prompts: wait for the answers, since reading the same ranges beside them pays for that ground twice.

@@ -9,7 +9,9 @@ import { relative } from "node:path";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { BatchLineError, readBatchLines } from "./batch.js";
-import { CURRENT_PARSER, type Example } from "./examples.js";
+import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec, type IndexedText } from "./edits.js";
+import { CURRENT_PARSER, reparseSpan, type Example } from "./examples.js";
+import { freeGlossNear } from "./free-gloss.js";
 import { matchScopeQuery, scopeStrings, type ScopeParser, type ScopeRecord } from "./scope-diff.js";
 import {
   fieldValues,
@@ -26,7 +28,6 @@ import {
 import {
   mergeMaps,
   parseMap,
-  rewriteExample,
   rewriteMarkdownSpans,
   rewritePlainSpans,
   type FieldMaps,
@@ -44,6 +45,8 @@ export type FindOptions = {
   /** `--all`: text output lists every hit instead of `FIND_SHOWN` of them (`output.ts`). */
   all: boolean;
   maps: FieldMaps | undefined;
+  /** `--replace`, `--order`, `--insert-before`, `--insert-after`, `--delete`: empty when none is given. */
+  edits: EditSpec;
   write: boolean;
   writeTests: boolean;
   checkAmbiguity: boolean;
@@ -53,6 +56,8 @@ export type FindOptions = {
   list: { kind: "values"; key: TermKey } | { kind: "constructions" } | undefined;
   /** `--diff REV`: compare each matching example's scope order under the parser at REV with the current one. */
   diff: string | undefined;
+  /** `--from REV`: match with the parser at REV, check rewrites with the current one; with no edit flag, list what broke. */
+  from: string | undefined;
   /** `--jobs N`: worker threads for the pass; undefined is one per spare core, 1 scans inline. */
   jobs: number | undefined;
   /** `--batch FILE`: the file's queries in order, each with the options its line's flags give. */
@@ -71,11 +76,15 @@ export type FindResult = {
   words: HitWord[];
   /** Clause numbers of the hit words, ascending, without -1. */
   clauses: number[];
+  /** `--from REV` with no edit flag: why the current parser refuses the example (`reparseSpan`). */
+  reason?: string;
 };
 export type FindReplacement = { file: string; line: number; from: string; to: string };
 export type FindSkip = { file: string; line: number; text: string };
 export type FindReview = { file: string; line: number; raw: string; message: string };
 export type FindParseError = { file: string; line: number; reason: string; span: string };
+/** A rewritten example with the English gloss beside it (`freeGlossNear`), for a hand check. */
+export type FindFreeGloss = { file: string; line: number; from: string; to: string; gloss: string };
 
 /** What one file contributes to a pass, in the file's own order. */
 export type FileRecord = {
@@ -85,6 +94,8 @@ export type FileRecord = {
   reviews: FindReview[];
   /** `--write` spans that did not reparse; the file's other patches are still written. */
   parseErrors: FindParseError[];
+  /** Edit runs: each rewritten example (each written one under `--write`) that has a free gloss. */
+  freeGlosses: FindFreeGloss[];
   /** `--values` / `--constructions`: how many words (values) or examples (construction IDs) carry each value. */
   tally: Record<string, number>;
 };
@@ -99,10 +110,10 @@ export class FindUsageError extends Error {
   }
 }
 
-export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--write] [--tests] [--check-ambiguity] [--batch FILE] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
+export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--from REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--replace TEMPLATE] [--order PERM] [--insert-before N:TEXT] [--insert-after N:TEXT] [--delete N] [--write] [--tests] [--check-ambiguity] [--batch FILE] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
 
 /** `--help`: every key with what it holds and sample values, every flag, and how a construction ID is built. */
-export const FIND_HELP = `find.mjs: search docs examples by parse, not spelling; with --map, rewrite matched letter slots.
+export const FIND_HELP = `find.mjs: search docs examples by parse, not spelling; with --map and the edit flags, rewrite matched words.
 
 Keys (TERM is key=regex[,key!=regex…]; each regex must match a whole value; key!=regex: no value matches):
   role         the word's PoS letter, "" outside a role: z, v, th
@@ -143,10 +154,28 @@ Flags:
                          current ones, and list each example whose frame order differs: - pairs only at REV,
                          + pairs only now; other query flags pick the examples (current parse); --count, --json,
                          --all work; REV must be a13f294c or later (the reader copies scope order)
+  --from REV             match with the parser and reader at commit REV (as --diff loads them), plan
+                         --map and the edit flags on that parse, and reparse each rewritten span with the
+                         current parser; with no edit flag, list each example that parses at REV and not now, with the
+                         current parser's reason (other query flags narrow it; --count, --json work);
+                         not with --diff or --batch
   --values KEY           count each value KEY takes (by word) over the matching examples, or every example
   --constructions        count each construction ID (by example) over the matching examples, or every example
   --map field=from:to,…  rewrite those letters on matched words (dry run; a swap is one map)
-  --write                patch docs, TSV and non-test source; a span that does not reparse is left
+  --replace TEMPLATE     replace each matched word with TEMPLATE; {raw} {root} {pos} {ending} and each
+                         --map field ({series} {form} …) name the word's parts, after --map; other text
+                         is literal; a name the word lacks is a review, not a write
+  --order PERM           with one --seq: put the hit's terms in this order, 1-based (2,1 swaps two);
+                         words a ... gap matched stay in place
+  --insert-before N:TEXT write TEXT before the hit's term N (1-based; 1 for a --word query); repeats
+  --insert-after N:TEXT  write TEXT after the hit's term N; repeats
+  --delete N             delete the hit's term N with one separator; repeats; --order, the inserts and
+                         --delete take one --word or --seq query (other query flags still filter)
+                         Edits apply to the original parse; each rewritten example with a free (English)
+                         gloss is listed under "check the free gloss"; deliberately wrong examples
+                         (struck out, reject witnesses, reservation rows) are listed, never rewritten
+  --write                patch docs, TSV and non-test source (with --map or an edit flag); a span that
+                         does not reparse is left
   --tests                with --write, patch *.test.ts too
   --check-ambiguity      with --write, refuse a patch that gives two trees
   --batch FILE           run many queries over one parse: each line of FILE is LABEL<TAB>flags, the
@@ -182,12 +211,14 @@ Examples:
   node scripts/find.mjs --word frame=stance,reach=adjective
   node scripts/find.mjs --over stance/channel --under occasion
   node scripts/find.mjs --diff HEAD~1 --count
+  node scripts/find.mjs --from HEAD --count
   node scripts/find.mjs --batch tmp/scratch/queries.tsv --count, where queries.tsv holds
     # label<TAB>flags
     joins\t--word family=joinMarker
     channel\t--same-clause --seq 'frame=binder|occasion' ... overlayKind=evidential
     roots\t--values root
-  node scripts/find.mjs --word family=joinMarker,series=e|o --map series=e:o,o:e --write`;
+  node scripts/find.mjs --word family=joinMarker,series=e|o --map series=e:o,o:e --write
+  node scripts/find.mjs --from HEAD --seq role=z role=v --order 2,1`;
 
 /** `--construction` pattern: `/regex/` (unanchored), `prefix*`, or an exact ID. */
 function constructionTest(pattern: string): (id: string) => boolean {
@@ -206,10 +237,45 @@ function constructionTest(pattern: string): (id: string) => boolean {
 }
 
 function term(text: string): Term {
+  return usageOf(() => parseTerm(text));
+}
+
+/** Runs a value parser that throws a plain `Error`, as a `FindUsageError`. */
+function usageOf<T>(parse: () => T): T {
   try {
-    return parseTerm(text);
+    return parse();
   } catch (error) {
     throw new FindUsageError((error as Error).message);
+  }
+}
+
+/** True when `options` rewrite examples: `--map` or an edit flag. */
+export function isEditRun(options: Pick<FindOptions, "maps" | "edits">): boolean {
+  return options.maps !== undefined || hasEdits(options.edits);
+}
+
+/**
+ * Checks `--order`, the inserts and `--delete` against the run's one `--word` / `--seq` query, and sets
+ * `edits.order` from `orderText`, the `--order` value.
+ */
+function checkHitEdits(options: FindOptions, orderText: string | undefined): void {
+  const { edits } = options;
+  const indexes = [...edits.insertBefore, ...edits.insertAfter].map((edit) => edit.index).concat(edits.delete);
+  if (orderText === undefined && indexes.length === 0) return;
+  const hitQueries = options.queries.filter((q) => q.kind === "word" || q.kind === "seq");
+  if (orderText !== undefined && !hitQueries.some((q) => q.kind === "seq")) throw new FindUsageError("--order needs --seq");
+  if (hitQueries.length !== 1) {
+    throw new FindUsageError(
+      `--order, --insert-before, --insert-after and --delete take one --word or --seq query; this run has ${hitQueries.length}`,
+    );
+  }
+  const query = hitQueries[0]!;
+  const terms = query.kind === "seq" ? query.terms.filter((t) => t !== SEQ_GAP).length : 1;
+  if (orderText !== undefined) edits.order = usageOf(() => parseOrder(orderText, terms));
+  const past = indexes.find((n) => n > terms);
+  if (past !== undefined) {
+    const flag = query.kind === "seq" ? `the --seq query has ${terms} term(s)` : "a --word query has one term (1)";
+    throw new FindUsageError(`term ${past} is past the hit: ${flag}`);
   }
 }
 
@@ -272,16 +338,20 @@ export function parseFindArgs(args: string[]): FindOptions {
     output: "text",
     all: false,
     maps: undefined,
+    edits: { insertBefore: [], insertAfter: [], delete: [] },
     write: false,
     writeTests: false,
     checkAmbiguity: false,
     sameClause: false,
     list: undefined,
     diff: undefined,
+    from: undefined,
     jobs: undefined,
     batch: undefined,
   };
   let batchFile: string | undefined;
+  /** The `--order` value, checked against the query once every flag is read. */
+  let orderText: string | undefined;
   /** The first query flag on the command line, which `--batch` refuses. */
   let queryFlag: string | undefined;
   /** The scope query the previous flag opened, so `--over F --under G` is one pair. */
@@ -308,6 +378,9 @@ export function parseFindArgs(args: string[]): FindOptions {
     else if (arg === "--diff") {
       if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--diff needs a commit");
       options.diff = args[++i]!;
+    } else if (arg === "--from") {
+      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--from needs a commit");
+      options.from = args[++i]!;
     } else if (arg === "--word") {
       if (!args[i + 1]) throw new FindUsageError("--word needs a term");
       options.queries.push({ kind: "word", term: term(args[++i]!) });
@@ -329,6 +402,20 @@ export function parseFindArgs(args: string[]): FindOptions {
       } catch (error) {
         throw new FindUsageError((error as Error).message);
       }
+    } else if (arg === "--replace") {
+      if (args[i + 1] === undefined) throw new FindUsageError("--replace needs a template");
+      options.edits.replace = args[++i]!;
+    } else if (arg === "--order") {
+      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--order needs term numbers, as 2,1");
+      orderText = args[++i]!;
+    } else if (arg === "--insert-before" || arg === "--insert-after") {
+      if (!args[i + 1]) throw new FindUsageError(`${arg} needs N:TEXT`);
+      const edit: IndexedText = usageOf(() => parseIndexedText(args[++i]!, arg));
+      (arg === "--insert-before" ? options.edits.insertBefore : options.edits.insertAfter).push(edit);
+    } else if (arg === "--delete") {
+      const value = args[++i];
+      if (!value || !/^[1-9]\d*$/.test(value)) throw new FindUsageError("--delete needs a 1-based term number");
+      options.edits.delete.push(Number(value));
     } else if (arg === "--values") {
       const key = args[i + 1] as TermKey | undefined;
       if (!key || !(TERM_KEYS as readonly string[]).includes(key)) {
@@ -357,42 +444,53 @@ export function parseFindArgs(args: string[]): FindOptions {
   }
   if (batchFile !== undefined) {
     if (queryFlag) throw new FindUsageError(`--batch: ${queryFlag} goes in the batch file, not on the command line`);
-    if (options.maps || options.write || options.writeTests || options.checkAmbiguity || options.diff) {
-      throw new FindUsageError("--batch does not take --map, --write, --tests, --check-ambiguity or --diff");
+    const editFlag = orderText !== undefined || hasEdits(options.edits);
+    if (options.maps || editFlag || options.write || options.writeTests || options.checkAmbiguity || options.diff || options.from) {
+      throw new FindUsageError(
+        "--batch does not take --map, --replace, --order, --insert-before, --insert-after, --delete, --write, --tests, --check-ambiguity, --diff or --from",
+      );
     }
     options.batch = readBatch(batchFile);
     return options;
   }
-  if (options.queries.length === 0 && !options.list && !options.diff) {
+  checkHitEdits(options, orderText);
+  const editing = isEditRun(options);
+  const fromListing = options.from !== undefined && !editing;
+  if (options.queries.length === 0 && !options.list && !options.diff && !fromListing) {
     throw new FindUsageError(
-      "give at least one --word, --seq, --construction, --over/--under or --unordered (or --values KEY / --constructions / --diff REV / --batch FILE)",
+      "give at least one --word, --seq, --construction, --over/--under or --unordered (or --values KEY / --constructions / --diff REV / --from REV / --batch FILE)",
     );
   }
-  if (options.diff && (options.maps || options.list)) {
-    throw new FindUsageError("--diff does not take --map, --values or --constructions");
+  if (options.from && options.diff) throw new FindUsageError("--from does not take --diff");
+  if (options.diff && (editing || options.list)) {
+    throw new FindUsageError("--diff does not take --map, the edit flags, --values or --constructions");
   }
-  if (options.list && options.maps) throw new FindUsageError("--values and --constructions do not take --map");
-  if (options.write && !options.maps) throw new FindUsageError("--write needs --map");
+  if (options.list && editing) throw new FindUsageError("--values and --constructions do not take --map or the edit flags");
+  if (options.write && !editing) throw new FindUsageError("--write needs --map or an edit flag");
   if (options.writeTests && !options.write) throw new FindUsageError("--tests needs --write");
   return options;
 }
 
-/** Indexes of the words a query highlights, or null when it does not match. */
-export function matchQuery(example: Example, query: FindQuery, sameClause = false): number[] | null {
+/**
+ * The hits of a query, each the indexes of the words it highlights, or null when it does not match.
+ * A `--seq` hit holds its non-gap terms' word indexes in term order; a `--word` hit and each word a
+ * scope query highlights is `[i]`; a matching `--construction` has no hits.
+ */
+export function matchQuery(example: Example, query: FindQuery, sameClause = false): number[][] | null {
   switch (query.kind) {
     case "word": {
-      const hits = example.words.flatMap((w, i) => (matchesTerm(w, query.term) ? [i] : []));
+      const hits = example.words.flatMap((w, i) => (matchesTerm(w, query.term) ? [[i]] : []));
       return hits.length ? hits : null;
     }
     case "seq": {
       const hits = matchSequenceHits(example.words, query.terms, sameClause);
-      return hits.length ? hits.flat() : null;
+      return hits.length ? hits : null;
     }
     case "construction":
       return example.constructions.some(query.test) ? [] : null;
     case "scope":
     case "unordered":
-      return matchScopeQuery(example, query);
+      return matchScopeQuery(example, query)?.map((i) => [i]) ?? null;
   }
 }
 
@@ -423,10 +521,14 @@ export type ParsedFile = ReturnType<typeof collectFileSpans> & {
   original: string;
 };
 
-/** Reads `file` and parses its examples once. `cwd` makes the reported path relative. */
-export function parseFile(file: string, tables: ClassifyTables, cwd = process.cwd()): ParsedFile {
+/**
+ * Reads `file` and parses its examples once. `cwd` makes the reported path relative. `from` is the
+ * parser at `--from` REV with its tables; without it, the current parser parses with `tables`.
+ */
+export function parseFile(file: string, tables: ClassifyTables, cwd = process.cwd(), from?: ScopeParser): ParsedFile {
   const original = readFileSync(file, "utf8");
-  return { file, rel: relative(cwd, file), original, ...collectFileSpans(file, original, tables) };
+  const spans = from ? collectFileSpans(file, original, from.tables, from) : collectFileSpans(file, original, tables);
+  return { file, rel: relative(cwd, file), original, ...spans };
 }
 
 /**
@@ -434,8 +536,14 @@ export function parseFile(file: string, tables: ClassifyTables, cwd = process.cw
  * plans the rewrite. Under `--write` it writes the file itself, so a file must
  * belong to one scanner. `cwd` makes the reported paths relative.
  */
-export function scanFile(file: string, options: FindOptions, tables: ClassifyTables, cwd = process.cwd()): FileRecord {
-  return matchFile(parseFile(file, tables, cwd), options, tables);
+export function scanFile(
+  file: string,
+  options: FindOptions,
+  tables: ClassifyTables,
+  cwd = process.cwd(),
+  from?: ScopeParser,
+): FileRecord {
+  return matchFile(parseFile(file, tables, cwd, from), options, tables, from);
 }
 
 /** `scanFile` for a `--batch` pass: the file parsed once, then one record per batch query, in batch order. */
@@ -444,20 +552,28 @@ export function scanFileBatch(file: string, options: FindOptions, tables: Classi
   return (options.batch ?? []).map((query) => matchFile(parsed, batchQueryOptions(options, query), tables));
 }
 
-/** `scanFile` on a file already parsed: the record `options` give, and under `--write` the patched file. */
-export function matchFile(parsed: ParsedFile, options: FindOptions, tables: ClassifyTables): FileRecord {
-  const { queries, maps, write, writeTests, checkAmbiguity, sameClause, list } = options;
-  const record: FileRecord = { results: [], replacements: [], skips: [], reviews: [], parseErrors: [], tally: {} };
+/**
+ * `scanFile` on a file already parsed: the record `options` give, and under `--write` the patched file.
+ * `from` is the parser `parsed` came from (`--from` REV); `tables` are always the current ones, which
+ * check each rewritten span and, with `from` and no `--map`, each matching example (only the broken are kept).
+ */
+export function matchFile(parsed: ParsedFile, options: FindOptions, tables: ClassifyTables, from?: ScopeParser): FileRecord {
+  const { queries, maps, edits, write, writeTests, checkAmbiguity, sameClause, list } = options;
+  const record = emptyRecord();
+  const editing = isEditRun(options);
+  /** The one `--word` / `--seq` query whose hits `--order`, the inserts and `--delete` index. */
+  const editQuery = queries.findIndex((q) => q.kind === "word" || q.kind === "seq");
   const { file, rel, original, examples, unparsed } = parsed;
   const lineOf = (index: number) => original.slice(0, index).split("\n").length;
   if (maps) {
     for (const span of unparsed) {
-      if (skipWorthListing(span, queries, maps, tables)) {
+      if (skipWorthListing(span, queries, maps, from?.tables ?? tables)) {
         record.skips.push({ file: rel, line: lineOf(span.index), text: span.text });
       }
     }
   }
   const filePatches: { example: Example; nextSource: string }[] = [];
+  const freeGlosses: FindFreeGloss[] = [];
   const skipTestWrite = write && !writeTests && isFindTestFile(file);
   let skippedTestPatch = false;
   for (const example of examples) {
@@ -467,7 +583,10 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
       tallyExample(record.tally, example, list);
       continue;
     }
-    const hits = new Set(matches.flatMap((m) => m!));
+    const reason = from && !editing ? reparseSpan(example.source, example.cls, tables, checkAmbiguity) : null;
+    // The broken listing leaves out a deliberately wrong example: it is meant not to parse.
+    if (from && !editing && (reason === null || example.fixed)) continue;
+    const hits = new Set(matches.flatMap((m) => m!.flat()));
     const hitWords = [...hits].sort((a, b) => a - b).map((i) => hitWord(example.words[i]!));
     const line = lineOf(example.index);
     record.results.push({
@@ -478,9 +597,10 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
       shown: highlight(example, hits),
       words: hitWords,
       clauses: [...new Set(hitWords.map((w) => w.clause))].filter((c) => c >= 0).sort((a, b) => a - b),
+      ...(reason === null ? {} : { reason }),
     });
-    if (!maps) continue;
-    const rewritten = rewriteExample(example, [...hits], maps);
+    if (!editing) continue;
+    const rewritten = planEdits(example, editQuery < 0 ? [] : matches[editQuery]!, edits, maps ?? {}, [...hits]);
     if (skipTestWrite) {
       if (rewritten.nextSource !== example.source) skippedTestPatch = true;
       continue;
@@ -493,12 +613,17 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
     }
     if (rewritten.nextSource !== example.source) {
       filePatches.push({ example, nextSource: rewritten.nextSource });
+      const gloss = freeGlossNear(file, original, example);
+      if (gloss !== null) {
+        freeGlosses.push({ file: rel, line, from: example.source.trim(), to: rewritten.nextSource.trim(), gloss });
+      }
     }
   }
   if (skippedTestPatch) {
     record.skips.push({ file: rel, line: 1, text: "test file; pass --tests" });
   }
-  if (write && maps && filePatches.length) {
+  record.freeGlosses = freeGlosses;
+  if (write && editing && filePatches.length) {
     const out = file.endsWith(".md")
       ? rewriteMarkdownSpans(original, filePatches, tables, checkAmbiguity)
       : rewritePlainSpans(original, filePatches, tables, checkAmbiguity);
@@ -509,19 +634,27 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
       record.reviews.push({ file: rel, line: gloss.line, raw: gloss.from, message: `unplaced gloss → ${gloss.to}` });
     }
     if (out.text !== original) writeFileSync(file, out.text);
+    // A span that did not reparse was left as written: its gloss needs no check.
+    const failed = new Set(out.parseErrors.map((error) => error.line));
+    record.freeGlosses = freeGlosses.filter((gloss) => !failed.has(gloss.line));
   }
   return record;
 }
 
+function emptyRecord(): FileRecord {
+  return { results: [], replacements: [], skips: [], reviews: [], parseErrors: [], freeGlosses: [], tally: {} };
+}
+
 /** Concatenates file records in the order given (walk order). */
 export function mergeRecords(records: FileRecord[]): FileRecord {
-  const merged: FileRecord = { results: [], replacements: [], skips: [], reviews: [], parseErrors: [], tally: {} };
+  const merged = emptyRecord();
   for (const record of records) {
     merged.results.push(...record.results);
     merged.replacements.push(...record.replacements);
     merged.skips.push(...record.skips);
     merged.reviews.push(...record.reviews);
     merged.parseErrors.push(...record.parseErrors);
+    merged.freeGlosses.push(...record.freeGlosses);
     for (const [value, n] of Object.entries(record.tally)) merged.tally[value] = (merged.tally[value] ?? 0) + n;
   }
   return merged;
@@ -567,9 +700,14 @@ export function scopeFile(
   return out;
 }
 
-/** Runs one pass over `files` and merges the records in that order. */
-export function runPass(files: string[], options: FindOptions, tables: ClassifyTables = loadDefaultTables()): FileRecord {
-  return mergeRecords(files.map((file) => scanFile(file, options, tables)));
+/** Runs one pass over `files` and merges the records in that order; `from` is the `--from` REV parser. */
+export function runPass(
+  files: string[],
+  options: FindOptions,
+  tables: ClassifyTables = loadDefaultTables(),
+  from?: ScopeParser,
+): FileRecord {
+  return mergeRecords(files.map((file) => scanFile(file, options, tables, process.cwd(), from)));
 }
 
 /** `runPass` for a `--batch` pass: each file parsed once, one merged record per batch query, in batch order. */

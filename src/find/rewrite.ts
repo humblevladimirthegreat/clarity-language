@@ -371,7 +371,15 @@ export function rewriteExample(example: Example, hitIndexes: number[], maps: Fie
     nextSource = patched;
     replacements.push(change);
   }
-  return { nextSource, replacements: replacements.sort((a, b) => a.position - b.position), reviews };
+  replacements.sort((a, b) => a.position - b.position);
+  if (example.fixed) return refuseFixed(example, [...replacements.map((r) => r.from), ...reviews.map((r) => r.raw)]);
+  return { nextSource, replacements, reviews };
+}
+
+/** A deliberately wrong example keeps its text: each word an edit would touch gets the review instead of a replacement. */
+function refuseFixed(example: Example, touched: string[]): ExampleRewrite {
+  const message = `deliberately wrong: ${example.fixed}`;
+  return { nextSource: example.source, replacements: [], reviews: [...new Set(touched)].map((raw) => ({ raw, message })) };
 }
 
 export type FileRewrite = {
@@ -385,7 +393,8 @@ export type FileRewrite = {
 /**
  * Patch spans (from the end of the file), reparse, then regenerate morph lines
  * whose Ageben is one of the new span texts. A span that does not reparse is
- * left as written; other spans in the file still apply.
+ * left as written; other spans in the file still apply. A patch on a deliberately
+ * wrong example (`Example.fixed`) is skipped.
  */
 export function rewriteMarkdownSpans(
   markdown: string,
@@ -397,7 +406,8 @@ export function rewriteMarkdownSpans(
   const lineOf = (index: number) => markdown.slice(0, index).split("\n").length;
   const applied: { example: Example; nextSource: string }[] = [];
   for (const patch of patches) {
-    if (patch.nextSource === patch.example.source) continue;
+    // A deliberately wrong example (`fixed`) is never written, whatever edit planned it.
+    if (patch.example.fixed || patch.nextSource === patch.example.source) continue;
     const reason = reparseSpan(patch.nextSource, patch.example.cls, tables, checkAmbiguity);
     if (reason) {
       parseErrors.push({ span: patch.nextSource, line: lineOf(patch.example.index), reason });
@@ -422,7 +432,7 @@ export function rewriteMarkdownSpans(
   };
 }
 
-/** Patch literal / TSV bodies in place. No morph follow (that is Markdown-only). */
+/** Patch literal / TSV bodies in place (never a `fixed` example). No morph follow (that is Markdown-only). */
 export function rewritePlainSpans(
   source: string,
   patches: { example: Example; nextSource: string }[],
@@ -433,7 +443,8 @@ export function rewritePlainSpans(
   const lineOf = (index: number) => source.slice(0, index).split("\n").length;
   const applied: { example: Example; nextSource: string }[] = [];
   for (const patch of patches) {
-    if (patch.nextSource === patch.example.source) continue;
+    // A deliberately wrong example (`fixed`) is never written, whatever edit planned it.
+    if (patch.example.fixed || patch.nextSource === patch.example.source) continue;
     const reason = reparseSpan(patch.nextSource, patch.example.cls, tables, checkAmbiguity);
     if (reason) {
       parseErrors.push({ span: patch.nextSource, line: lineOf(patch.example.index), reason });

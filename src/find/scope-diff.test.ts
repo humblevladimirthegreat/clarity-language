@@ -90,7 +90,7 @@ describe("scope queries", () => {
     const [example] = collectExamples("`yel zazozon vowurol thobatham.`", tables);
     const hits = matchQuery(example!, { kind: "scope", over: "sake", under: "force" });
     assert.deepEqual(
-      hits?.map((i) => example!.words[i]!.word.raw).sort(),
+      hits?.flat().map((i) => example!.words[i]!.word.raw).sort(),
       ["thobatham", "yel"],
     );
     assert.equal(matchQuery(example!, { kind: "scope", over: "force", under: "sake" }), null);

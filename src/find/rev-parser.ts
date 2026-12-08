@@ -1,5 +1,5 @@
 /**
- * `--diff REV`: the parser at REV, from a `git archive` of `src`, `data` and `package.json`
+ * `--diff REV` and `--from REV`: the parser at REV, from a `git archive` of `src`, `data` and `package.json`
  * (plus the docs module `src/repo-paths.ts` imports) extracted to `tmp/scratch/find-rev/<sha>/` and bundled to
  * `<dir>/dist/parse-rev/index.bundle.mjs`, so it reads the old lexicon from `<dir>/data`.
  * `parseWithTables`, `loadDefaultTables`, and the reader's `readParse` and `allReadings` are taken from it, so both
@@ -23,7 +23,7 @@ export const READING_ORDER_COMMIT = "a13f294c";
 /** A file the reader floor added: in a clone without the floor commit, REV must have it. */
 const READER_FILE = "src/interpret/read.ts";
 
-/** `--diff` cannot run: printed without the usage line, exit 2. */
+/** `--diff` or `--from` cannot run: printed without the usage line, exit 2. */
 export class FindDiffError extends Error {}
 
 /** Paths taken from REV when they exist there. */
@@ -43,12 +43,12 @@ function gitOk(args: string[], cwd: string): boolean {
 }
 
 /** Resolves REV to a commit and refuses one before the reader's frame order. */
-export function revCommit(rev: string, cwd = REPO_ROOT): string {
+export function revCommit(rev: string, cwd = REPO_ROOT, flag = "--diff"): string {
   let sha: string;
   try {
     sha = git(["rev-parse", "--verify", "--quiet", `${rev}^{commit}`], cwd).toString().trim();
   } catch {
-    throw new FindDiffError(`--diff: ${rev} is not a commit`);
+    throw new FindDiffError(`${flag}: ${rev} is not a commit`);
   }
   const floorKnown = gitOk(["cat-file", "-e", `${READING_ORDER_COMMIT}^{commit}`], cwd);
   const after = floorKnown
@@ -56,7 +56,7 @@ export function revCommit(rev: string, cwd = REPO_ROOT): string {
     : gitOk(["cat-file", "-e", `${sha}:${READER_FILE}`], cwd);
   if (!after) {
     throw new FindDiffError(
-      `--diff: ${rev} predates the reader's frame order (${READER_FILE} copies it from ${READING_ORDER_COMMIT}); pick a later commit`,
+      `${flag}: ${rev} predates the reader's frame order (${READER_FILE} copies it from ${READING_ORDER_COMMIT}); pick a later commit`,
     );
   }
   return sha;
@@ -74,10 +74,10 @@ export type RevParser = ImportedParser & {
 };
 
 /** Loads the parser and reader exports from a REV bundle. Throws `FindDiffError` naming `rev`. */
-export async function importRevParser(module: string, rev: string): Promise<ImportedParser> {
+export async function importRevParser(module: string, rev: string, flag = "--diff"): Promise<ImportedParser> {
   const mod = (await import(pathToFileURL(module).href)) as Record<string, unknown>;
   const missing = ["parseWithTables", "loadDefaultTables", "readParse", "allReadings"].filter((name) => typeof mod[name] !== "function");
-  if (missing.length) throw new FindDiffError(`--diff: the parser at ${rev} lacks ${missing.join(", ")}`);
+  if (missing.length) throw new FindDiffError(`${flag}: the parser at ${rev} lacks ${missing.join(", ")}`);
   const tables = (mod.loadDefaultTables as () => ClassifyTables)();
   const oldParse = mod.parseWithTables as FindParse;
   let saw = false;
@@ -92,9 +92,9 @@ export async function importRevParser(module: string, rev: string): Promise<Impo
   return { tables, parse, read, all, sawScope: () => saw };
 }
 
-/** Extracts and bundles the parser and reader at REV and loads their exports. Throws `FindDiffError`. */
-export async function loadRevParser(rev: string, cwd = REPO_ROOT): Promise<RevParser> {
-  const sha = revCommit(rev, cwd);
+/** Extracts and bundles the parser and reader at REV and loads their exports. Throws `FindDiffError` naming `flag`. */
+export async function loadRevParser(rev: string, cwd = REPO_ROOT, flag = "--diff"): Promise<RevParser> {
+  const sha = revCommit(rev, cwd, flag);
   const dir = join(cwd, "tmp", "scratch", "find-rev", sha);
   const cleanup = () => {
     rmSync(dir, { recursive: true, force: true });
@@ -139,9 +139,9 @@ export async function loadRevParser(rev: string, cwd = REPO_ROOT): Promise<RevPa
         logLevel: "silent",
       });
     } catch (error) {
-      throw new FindDiffError(`--diff: the parser at ${rev} does not bundle: ${(error as Error).message.split("\n")[0]}`);
+      throw new FindDiffError(`${flag}: the parser at ${rev} does not bundle: ${(error as Error).message.split("\n")[0]}`);
     }
-    return { sha, dir, module: outfile, ...(await importRevParser(outfile, rev)), cleanup };
+    return { sha, dir, module: outfile, ...(await importRevParser(outfile, rev, flag)), cleanup };
   } catch (error) {
     cleanup();
     throw error;

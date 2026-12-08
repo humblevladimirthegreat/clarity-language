@@ -17,7 +17,7 @@ import type { ImportedParser } from "./rev-parser.js";
 import type { ScopeParser, ScopeRecord } from "./scope-diff.js";
 
 /**
- * One file's work: a query scan (`runPass`), every `--batch` query over one parse (`runBatchPass`),
+ * One file's work: a query scan (`runPass`, matched with the `--from` REV parser when the options name one), every `--batch` query over one parse (`runBatchPass`),
  * or a scope pass with the current parser or the one at `--diff` REV.
  */
 export type PassTask =
@@ -30,7 +30,7 @@ export type TaskReply =
   | { kind: "batch"; records: FileRecord[] }
   | { kind: "scope"; records: ScopeRecord[]; sawScope: boolean };
 
-/** What a worker starts with: the CLI arguments, the cwd paths are relative to, and the `--diff` parser bundle. */
+/** What a worker starts with: the CLI arguments, the cwd paths are relative to, and the `--diff` or `--from` parser bundle. */
 export type WorkerSetup = { args: string[]; cwd: string; revModule?: string | undefined; rev?: string | undefined };
 
 /** Main thread to worker: run this task; `null` closes the worker. */
@@ -47,7 +47,10 @@ export function currentContext(options: FindOptions, revParser?: ImportedParser,
 
 export function runTask(task: PassTask, context: TaskContext): TaskReply {
   const { options, tables, revParser, cwd } = context;
-  if (task.kind === "scan") return { kind: "scan", record: scanFile(task.file, options, tables, cwd) };
+  if (task.kind === "scan") {
+    if (options.from && !revParser) throw new Error("find: a --from task without the parser at REV");
+    return { kind: "scan", record: scanFile(task.file, options, tables, cwd, options.from ? revParser : undefined) };
+  }
   if (task.kind === "batch") return { kind: "batch", records: scanFileBatch(task.file, options, tables, cwd) };
   if (task.rev && !revParser) throw new Error("find: a --diff task without the parser at REV");
   const parser: ScopeParser = task.rev ? revParser! : { tables, ...CURRENT_PARSER };
@@ -70,7 +73,7 @@ export function passJobs(options: Pick<FindOptions, "jobs">, fileCount: number):
 
 /**
  * Runs `tasks` with `jobs` workers started from `workerUrl` (inline when `jobs` is 1)
- * and returns the replies in task order. `revParser` is the `--diff` parser; workers
+ * and returns the replies in task order. `revParser` is the `--diff` or `--from` parser; workers
  * import it again from its bundle path.
  */
 export async function runTasks(
@@ -125,10 +128,15 @@ export async function runTasks(
   return replies;
 }
 
-/** `runPass` in workers: one scan task per file, merged in walk order. */
-export async function poolPass(files: string[], options: FindOptions, workerUrl: URL | string): Promise<FileRecord> {
+/** `runPass` in workers: one scan task per file, merged in walk order. `revParser` is the `--from` parser. */
+export async function poolPass(
+  files: string[],
+  options: FindOptions,
+  workerUrl: URL | string,
+  revParser?: ImportedParser & { module: string; sha: string },
+): Promise<FileRecord> {
   const tasks: PassTask[] = files.map((file) => ({ kind: "scan", file }));
-  const replies = await runTasks(tasks, options, passJobs(options, files.length), workerUrl);
+  const replies = await runTasks(tasks, options, passJobs(options, files.length), workerUrl, revParser);
   return mergeRecords(replies.map((reply) => (reply as Extract<TaskReply, { kind: "scan" }>).record));
 }
 

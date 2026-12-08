@@ -1119,6 +1119,14 @@
     "hash": "b9b4ce0518c7",
     "reads": []
   },
+  "src/find/edit-pass.test.ts": {
+    "hash": "da5877bdd3ff",
+    "reads": []
+  },
+  "src/find/edits.test.ts": {
+    "hash": "a81966687b06",
+    "reads": []
+  },
   "src/find/english.test.ts": {
     "hash": "f48ea0c2974f",
     "reads": [
@@ -1128,6 +1136,14 @@
   },
   "src/find/frames.test.ts": {
     "hash": "d70ddfa46cc4",
+    "reads": []
+  },
+  "src/find/free-gloss.test.ts": {
+    "hash": "0c8ba30f218c",
+    "reads": []
+  },
+  "src/find/from.test.ts": {
+    "hash": "2cd2be523f8a",
     "reads": []
   },
   "src/find/output.test.ts": {
@@ -1147,7 +1163,7 @@
     "reads": []
   },
   "src/find/rewrite.test.ts": {
-    "hash": "e030f3fdee03",
+    "hash": "9f2ee329d9e5",
     "reads": []
   },
   "src/find/scope-diff.test.ts": {
@@ -1155,7 +1171,7 @@
     "reads": []
   },
   "src/find/walk.test.ts": {
-    "hash": "c699f62dd791",
+    "hash": "ce4df625cc31",
     "reads": []
   },
   "src/finger-code.test.ts": {
