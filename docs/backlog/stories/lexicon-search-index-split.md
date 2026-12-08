@@ -1,6 +1,6 @@
 ---
 {
-  "status": "planned",
+  "status": "running",
   "epic": "optimization.md",
   "priority": 3,
   "after": [],
