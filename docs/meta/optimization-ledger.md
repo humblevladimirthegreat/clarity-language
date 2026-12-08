@@ -73,6 +73,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### runner-test-folded-plan-fixture
+
+- **Cause:** `planWith` in `scripts/lib/run-queue-world.ts` builds only plans with unit phases, so a runner test that needs a folded phase writes its own `replace` (five test files hold one), and nothing says that in a plan of one phase the phase's unit blocks must go with its bullet; a conductor set up such a plan in `run-queue-leftover.test.ts` by trial and error, with four reworks and a scratch probe of `planPhases` (medium confidence: the retro did not rerun the probe)
+- **Estimate:** 120k weighted tokens per run, 1 retro, 120k weighted tokens in total
+- **Fix size:** small, a `foldPhase(plan, n)` fixture of about 10 lines beside `planWith` in `scripts/lib/run-queue-world.ts` and one changed test; it is the runner's machinery, so it is for the user
+- **Source:** `tips-from_last-phase-plan-cleanup.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
