@@ -148,6 +148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parse-cli-rejection-id 2026-12-07: not exercised, the run had one code unit and no rows unit
   - simplify-page-fixes 2026-12-08: not exercised, no rows unit and no worker read engine code at its cap
   - lexicon-search-index-split 2026-12-07: not exercised, no rows unit: the 3 worker runs were two runs of a move unit (L1) and a tooling unit (M1)
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no rows unit
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -296,6 +297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parse-cli-rejection-id 2026-12-07: not exercised, no conductor Bash call ran to its timeout (the longest, the `engine-diff` save, took 244 s of a 600 s timeout), the one background task (the 159 s baseline) had ended before R1 launched, and the process exited 0.3 s after its transcript's last entry
   - simplify-page-fixes 2026-12-08: helped, 0 Bash calls ran to a timeout in 2 conductors (88 calls); P2 call 37 guarded its file variable with `[ -n "$f" ]`; both processes exited within 1 s of the final report
   - lexicon-search-index-split 2026-12-07: not exercised, no conductor Bash call ran to its timeout (the longest, the `engine-diff` save, took 343 s of 600 s, 229 s of it behind the conductor's own baseline), the background baseline had ended before L1 launched, and the process exited 0.3 s after its last entry
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no Bash call ran to its timeout; the two conductors that finished exited 7 s and 9 s after their last call
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -378,6 +380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parse-cli-rejection-id 2026-12-07: not exercised, no continuation ran
   - simplify-page-fixes 2026-12-08: not exercised, no continuation worker and no unit ran `engine-diff`
   - lexicon-search-index-split 2026-12-07: not exercised, no continuation: the first L1 worker committed nothing and its worktree was removed. The L1 rerun started in a fresh worktree, its `--save --reuse` reused the record at once, and `--diff` accepted it
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `engine-diff` and no continuation
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -400,6 +403,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parse-cli-rejection-id 2026-12-07: not exercised, R1 spent 1 call (`sed -n 277p`) on the anchor line its plan gave, which was right
   - simplify-page-fixes 2026-12-08: not exercised, no unit corrected a move target or an anchor its plan gave it
   - lexicon-search-index-split 2026-12-07: not exercised, trigger not met: no unit corrected a move target or an anchor. L1's lost run was a `move-decl` crash, and the planner's `deps --split` target was right
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no unit moved a declaration or corrected an anchor
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -421,6 +425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parse-cli-rejection-id 2026-12-07: not exercised, the planner probed `parse.mjs` on the unchanged tree and applied nothing, and no later check went on a count of its
   - simplify-page-fixes 2026-12-08: not exercised, the planner applied no change in the worktree and gave no trial count
   - lexicon-search-index-split 2026-12-07: not exercised, trigger not met: the planner (36 calls) wrote only the plan and its state file, and no check went on a count of its. It also ran no `move-decl -- --dry-run`, which is finding 1 (about 95k)
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no planner agent (the runner planned in-session) and no applied trial
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -454,6 +459,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - parse-cli-rejection-id 2026-12-07: not exercised, R1's one page edit was `docs/meta/grammar-tables.md`, not a judged grammar page, and its scoped verify passed with 0 pages
   - lexicon-search-index-split 2026-12-07: not exercised, no worker edited prose on a judged grammar page: L1's scoped verify passed with 0 pages
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no grammar page changed
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -467,6 +473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner started no research unit (0 subagents)
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no planner and no research units
 
 ### OPT-022 Workers run a test file under a time limit
 
@@ -480,6 +487,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, no test run hung: every worker test-file call (M1's on `scripts/move-decl.test.ts` and the L1 rerun's 2) ran under `timeout 90`, each ended in under 5 s, and none was cut off
+  - runner-no-auto-reload-parallel 2026-12-08: helped, all 11 `npm test -- FILE` calls of the 3 workers that ran tests (R1, M1, S2) ran under `timeout 90` or `timeout 120`, and none hung
 
 ### OPT-023 brief --phase names an empty phase
 
@@ -493,6 +501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner's one `brief --phase P1 --write` (call 34) and the conductor's two briefs printed a brief line with `[split]`, never *no units to brief*
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `brief --phase` printed *no units to brief*
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -505,6 +514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that run long test files for data edits no test reads, or that fix pages off their list to make the test pass
 - **Status:** trial
 - **Runs:**
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no worker edited `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -517,6 +527,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a failed `grammar rows` job whose cause the shorter list hides, or code that read the dropped keys
 - **Status:** deferred: a later retro finds another worker that spent 3 or more calls finding a `no verdict` sentence in the verify log
 - **Runs:**
+  - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `grammar rows` failure
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -528,4 +539,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runner transcripts: Read or `cat` calls on a whole procedure page (`queues.md` above all), against outline-then-range reads
 - **Harm:** a runner that misses a rule outside the slice it read and takes a wrong step, or spends more calls on outline and ranges than the whole page would have cost
 - **Status:** trial
+- **Runs:**
+
+### OPT-027 A conductor that outlives its runner session
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `f7ccca64a`, `tips-from_runner-no-auto-reload-parallel.md` #3
+- **Cause:** a process conductor runs as a background Bash task of the runner's session, so when that session ended the conductor was killed (exit 143) 37 s into its phase's full verify; a `--rest` conductor spent about 90k weighted tokens redoing its setup and restarted the verify about 2 minutes later, and the workers' reports were lost (low confidence: the first run to show it, and the user ended the session)
+- **Change:** `scripts/conduct.ts`: start the conductor process detached from the runner's process group (`setsid` or `detached: true`), and have `npm run conduct` wait on the report file or the launch log line, so the runner's background Bash call still exits when the phase ends
+- **Expected:** about 90k weighted tokens and 2 critical-path minutes per run whose session ends while a conductor runs
+- **Watch:** conductors killed (exit 143 or 130) by the end of the session that launched them, and the `--rest` conductor's setup cost after one
+- **Harm:** a detached conductor left running after the user meant to stop the run, or a `npm run conduct` call that never exits
+- **Status:** deferred: a later retro finds another conductor killed (exit 143 or 130) by the end of the session that launched it
 - **Runs:**
