@@ -72,6 +72,7 @@
     "plan-check": "tsx scripts/lib/plan-check.ts",
     "fold-run-state": "tsx scripts/fold-run-state.ts",
     "usage-window": "tsx scripts/usage-window.ts",
+    "run-stats": "tsx scripts/run-stats.ts",
     "machine-load": "tsx scripts/machine-load.ts",
     "backlog": "tsx scripts/backlog.ts",
     "run-queue": "tsx scripts/run-queue.ts",
