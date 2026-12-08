@@ -19,15 +19,13 @@
           <h2>Controls</h2>
           <form id="settings-form">
             <label>ceiling <input id="ceiling" type="number" min="0" step="any" placeholder="none" /></label>
-            <label>plans <input id="plans" type="number" min="0" step="1" placeholder="none" /></label>
+            <label>stories <input id="stories" type="number" min="0" step="1" placeholder="none" /></label>
             <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
             <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
           </form>
           <div class="buttons">
-            <span class="group-label">Stop:</span>
-            <button type="button" data-stop="now" aria-pressed="false">now</button>
-            <button type="button" data-stop="after-phase" aria-pressed="false">after phase</button>
-            <button type="button" data-stop="after-plan" aria-pressed="false">after plan</button>
+            <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>
+            <button type="button" data-stop="after-story" title="Stop once the stories under way are done">Stop after story</button>
           </div>
           <div class="buttons">
             <button type="button" id="reload" aria-pressed="false">Reload</button>

@@ -27,20 +27,23 @@ export type MergeStep = (typeof MERGE_STEPS)[number];
 
 /**
  * How far a merge has come: 0 before its first step ended, else one more than the place in `MERGE_STEPS` of `step`,
- * the last that ended, so a resumed merge goes on from the step after it.
+ * the last that ended, so a resumed merge goes on from the step after it. `unverified`, a rebase whose verify is
+ * owed, comes before `rebased`.
  */
 export function mergeProgress(step: MergeStep | undefined): number {
   switch (step) {
     case undefined:
       return 0;
-    case "rebased":
+    case "unverified":
       return 1;
-    case "merged":
+    case "rebased":
       return 2;
-    case "folded":
+    case "merged":
       return 3;
-    case "cleaned":
+    case "folded":
       return 4;
+    case "cleaned":
+      return 5;
     default:
       return assertNever(step, "merge step");
   }

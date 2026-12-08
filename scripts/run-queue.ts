@@ -1,11 +1,11 @@
 // Plans and runs the stories of the product backlog one after another, unattended (docs/meta/procedures/queues.md).
 //
-// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--plans N] [--skip-retro] [--phase-price N]
+// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--phase-price N]
 //        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT]   run the backlog's ready stories, the one
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
 //        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
 //        by each launch), exiting with its code; a child that exits RELOAD_EXIT is started again, on the code as it now stands
-//      npm run run-queue -- --stop [now|after-phase|after-plan]   ask the running runner to stop (default now)
+//      npm run run-queue -- --stop [now|after-story|clear]   ask the running runner to stop (default now), or take the ask back
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
 //      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
 //   --resume   clear the stop recorded on the stopped story and carry on with it, then with each parked story whose
@@ -13,9 +13,10 @@
 //   --ceiling  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
 //              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
 //              The only ceiling: no tracked file holds one.
-//   --plans    merge at most N plans in this run, then exit 0 before planning the next story; no stop is recorded.
+//   --stories  merge at most N stories in this run, then exit 0 before planning the next story; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the runner sooner when they would.
-//              The runner lowers the file's `plans` by one at each merge, so it always says how many more may merge.
+//              The runner lowers the file's `stories` by one at each merge, so it always says how many more may merge;
+//              at 0 each slot ends at its next step boundary (Graceful stop).
 //   --skip-retro  skip each merge's retro and optimize: sets the file's `skipRetro`, which `--resume` and a reload
 //              keep and a launch without `--resume` clears unless the flag is passed again.
 //   --phase-price, --parallel, --planner, --checker  set the standing key of that name, which carries over to later launches.
@@ -26,11 +27,11 @@
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
 // the standing keys (`planner`, `checker`, `phasePrice`, `parallel`; null or missing is the default) and the run keys.
-// `--ceiling` and `--plans` only write the run keys (replacing them all; with neither, the file's limits stand), each
-// standing flag only its own key, every launch clears the stop and reload (a launch a reload made keeps the stop),
-// `--stop` writes its stop or lowers its plans, and `--reload` its reload. The running runner reads it again at each
+// `--ceiling` and `--stories` only write the run keys (replacing them all; with neither, the file's limits stand), each
+// standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
+// made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
 // point that checks a limit or uses a standing setting, so an edit takes effect there; a file that does not parse is
-// logged and the last good settings stand. A run needs a limit in the file or a flag; with only plans the ceiling is
+// logged and the last good settings stand. A run needs a limit in the file or a flag; with only stories the ceiling is
 // the 7-day use at launch plus 20, at most 98.
 //
 // Before each story the runner carries on a story already under way (a stopped one only with --resume, a parked one never), else asks
@@ -51,14 +52,17 @@
 // plan's Status line and reruns the phase with --rest. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
-// Graceful stop: the first SIGINT or SIGTERM (`kill -TERM <pid>`), or `stop` true in the settings file, lets the running phase or agent
-// finish, then stops before anything new starts and records the stop. Ending sooner without a stop is the plans
-// count's: `plans` 0 ends the run at the next phase boundary and 1 after the next merge, exiting 0 (`--stop
-// after-phase` and `--stop after-plan` write those). A second signal ends every child process group and exits at once.
+// Graceful stop: `stories` 0 ends each slot at its next step boundary (a phase, the retro, the merge; planning is one
+// step, from the planner's start until its plan is accepted) or the run between stories, and 1 after the next merge,
+// exiting 0 with no stop recorded, so the next launch carries the story on without --resume (`--stop now` writes 0,
+// `--stop after-story` lowers it to the stories under way, and the runner's own count reaches it at the last merge).
+// The end line says which: `N stories merged, no story left in the stories limit`, or that the run was stopped on
+// request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
+// writing the file. A second signal ends every child process group and exits at once.
 //
-// Reload: `reload` in the settings file ends the child where `plans` 0 would, or between stories, with no
-// stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the plans merged so
-// far, for `--status`; the plans left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's stop.
+// Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
+// budget check, after a PARTIAL phase's rest), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
+// far, for `--status`; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
 // A story's `"reload": true`, at any `parallel`, ends the child between stories the same way; so does a merge that
 // changes a file in the runner's import closure, but only at `parallel` 1. Above 1 that merge alone does not reload:
 // the runner logs `run-queue: <id> changed the runner's code (<files>); no reload at parallel <n>, so the runner goes
@@ -100,11 +104,13 @@ import {
   backlogSpentLine,
   planPhases,
   points,
+  validCeiling,
 } from "./lib/run-queue-state.ts";
 import { addCloudLog, addSpent, asOpen, clearStop, heldOf, phaseOf, recordStop, saveParts, stopOf, storyOf, takeUp, type StoryRun } from "./lib/run-queue-life.ts";
 import { RunStore } from "./lib/run-queue-store.ts";
 import {
   launchSettings,
+  leftoverKeys,
   limitsLine,
   NO_RUN_KEYS,
   NO_STANDING,
@@ -164,7 +170,7 @@ export type Deps = {
   stopRequested(): boolean;
   /** The settings file's text, or null when there is none. */
   limits(): string | null;
-  /** Writes the settings file: the runner does so only to count a merged plan off `plans`. */
+  /** Writes the settings file: the runner does so only to count a merged story off `stories`. */
   writeLimits(text: string): void;
   /** Told the story's id each time this run merges a plan. */
   merged(id: string): void;
@@ -189,11 +195,17 @@ export type Deps = {
  * - `stop`: a stop is recorded and the run ends once no slot is busy;
  * - `parked`: the story waits on a user decision, and the runner goes on with the next one;
  * - `reload`: at a phase boundary the settings file asks for a reload; nothing is half done and no stop is recorded;
- * - `no-plans-left`: at a phase boundary the settings file has no plan left; the run ends there, no stop recorded;
+ * - `no-stories-left`: at a step boundary the runner's own count of merges has brought `stories` to 0; the run ends
+ *   there, no stop recorded;
+ * - `requested`: at a step boundary `stories` reads 0 for another reason (a `--stop`, the runner UI, a hand edit, or a
+ *   signal); the run ends there as for `no-stories-left`, no stop recorded;
  * - `halted`: at a boundary in one slot once a stop in another ends the run; the state is saved, no stop recorded;
  * - `held`: at a boundary the story is held for another under way; it gives up its slot and waits off it, no stop recorded.
  */
-type SlotEndKind = "stop" | "parked" | "reload" | "no-plans-left" | "halted" | "held";
+type SlotEndKind = "stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "held";
+
+/** `n` stories, as the merged count of a log line: `1 story`, `2 stories`. */
+const mergedWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
 
 /** The control-flow error that ends a slot's `advance` early, with how it ended (`SlotEndKind`). */
 class SlotEnd extends Error {
@@ -349,8 +361,10 @@ export class CloudMode implements RunMode {
   }
 
   /**
-   * The run's exit once its story's slot ends: 0 when it reached `merging` and `cloudFinish` ran, 3 when it stopped or
-   * parked, 1 when the push at the end or a stop's push failed. No plan is counted off the settings.
+   * The run's exit once its story's slot ends: 0 when it reached `merging` and `cloudFinish` ran, or the stories
+   * limit's count ended it; 3 when it stopped, parked, or was stopped on request (a signal, the session ending, or a
+   * `stories` 0 the runner did not write), so a stop on request never reads as a finished story; 1 when the push at the
+   * end or a stop's push failed. No story is counted off the settings.
    */
   exit(ok: boolean, error: unknown): number {
     let exit: number;
@@ -360,6 +374,7 @@ export class CloudMode implements RunMode {
       switch (error.kind) {
         case "stop":
         case "parked":
+        case "requested":
         case "halted":
         case "held":
           exit = 3;
@@ -367,7 +382,7 @@ export class CloudMode implements RunMode {
         case "reload":
           exit = RELOAD_EXIT;
           break;
-        case "no-plans-left":
+        case "no-stories-left":
           exit = 0;
           break;
         default:
@@ -433,8 +448,8 @@ export class QueueRun {
   /** The last good settings read from the settings file, and the text they were read from. */
   current: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS };
   /**
-   * Plans merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
-   * The plans limit counts down in the settings file itself (`countMerge`), so a reload carries it with no help.
+   * Stories merged in this run, counting those merged by the processes a reload replaced, for the log and `--status`.
+   * The stories limit counts down in the settings file itself (`countMerge`), so a reload carries it with no help.
    */
   merged: number;
   limitsText: string | null | undefined = undefined;
@@ -465,6 +480,11 @@ export class QueueRun {
   private lastTakenUp: number | null = null;
   /** True once a stop in one slot ends the run: every other slot ends at its next boundary with no stop recorded. */
   stopping = false;
+  /**
+   * True while the settings' `stories` 0 is the runner's own count (`countMerge` brought it there), so the end line
+   * says the limit ran out rather than that the run was stopped on request; a new file the runner did not write clears it.
+   */
+  countedOut = false;
   /** The last line `logHold` wrote, so a hold is logged once; cleared once a free slot may take a story again. */
   held: string | null = null;
   /** The local runner's steps, or a cloud session's single-story run's (`RunMode`). */
@@ -479,7 +499,7 @@ export class QueueRun {
   /**
    * The settings come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
    * each parked story's whose decision is settled;
-   * `merged` is the plans this run merged before a reload; `defaultCeiling` is the ceiling while the settings file sets
+   * `merged` is the stories this run merged before a reload; `defaultCeiling` is the ceiling while the settings file sets
    * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given; `single`, the one story a
    * cloud session runs (`CloudMode`), the local runner (`LocalMode`) when not given.
    */
@@ -498,8 +518,16 @@ export class QueueRun {
    * Reads the settings file again. A changed file's limits and standing settings are logged and stand from here on; a
    * missing or bad one is logged once and the last good settings stand. The workers line is logged when `parallel`
    * becomes a new value above 1: at launch (the constructor's first read, after `main()`'s settings lines) and on a change mid-run.
+   * Once a signal asked for a graceful stop, `stories` reads 0 from then on, so every check, `fill` and the hold reasons
+   * end the run as a `stories` 0 would; the file is not written, and `current` keeps what it holds.
    */
   refreshLimits(): RunnerSettings {
+    const read = this.readLimits();
+    return this.deps.stopRequested() ? { ...read, stories: 0 } : read;
+  }
+
+  /** `refreshLimits` without the signal's `stories` 0: the settings as the file, or the last good one, holds them. */
+  private readLimits(): RunnerSettings {
     const text = this.deps.limits();
     if (text === this.limitsText) return this.current;
     this.limitsText = text;
@@ -513,7 +541,18 @@ export class QueueRun {
     const parallel = standingOf(parsed).parallel;
     if (parallel > 1 && standingOf(this.current).parallel !== parallel) this.deps.log(`run-queue: ${workersLine(parallel, this.deps.unitCap)}`);
     this.current = parsed;
+    this.countedOut = false;
     return parsed;
+  }
+
+  /**
+   * Why `stories` reads 0, for a slot's end line and how the slot ends: the runner's own count of merges
+   * (`no-stories-left`), or a stop on request (`requested`): a signal, or a 0 the runner did not write.
+   */
+  storiesEnd(): { kind: "no-stories-left" | "requested"; why: string } {
+    if (this.deps.stopRequested()) return { kind: "requested", why: `the run was stopped on request (a signal), ${mergedWord(this.merged)} merged` };
+    if (this.countedOut) return { kind: "no-stories-left", why: `${mergedWord(this.merged)} merged, no story left in the stories limit` };
+    return { kind: "requested", why: `the run was stopped on request (stories 0 in the settings file), ${mergedWord(this.merged)} merged` };
   }
 
   /**
@@ -644,7 +683,8 @@ export class QueueRun {
   }
 
   /**
-   * Runs stories until none is open, `plans` stories have merged or a stop asks to end between plans (0), it stops
+   * Runs stories until none is open, or `stories` reads 0 (the limit counted down, a stop on request, or a signal),
+   * which ends each slot at its next step boundary or the run between stories, with no stop recorded (0); it stops
    * (3), no open story is ready (3, with no stop recorded), or a reload in the settings file ends it at a phase or story
    * boundary (RELOAD_EXIT). Up to `parallel` stories run at once, one per slot (`fill`); the loop waits for whichever
    * slot finishes first and handles its end (`settle`). Once a slot's end ends the run, no new story starts, and the
@@ -653,7 +693,7 @@ export class QueueRun {
   async run(): Promise<number> {
     /** The code the run ends with once no slot is busy; null while new stories may start. */
     let exit: number | null = null;
-    /** Whether the end logs the backlog's use so far, as a stop and the plans limit do. */
+    /** Whether the end logs the backlog's use so far, as a stop and the stories limit do. */
     let spent = false;
     for (;;) {
       if (exit === null) exit = await this.fill();
@@ -685,7 +725,8 @@ export class QueueRun {
           case "reload":
             exit ??= RELOAD_EXIT;
             break;
-          case "no-plans-left":
+          case "no-stories-left":
+          case "requested":
             if (exit === null) spent = true;
             exit ??= 0;
             break;
@@ -700,19 +741,20 @@ export class QueueRun {
 
   /**
    * Starts stories while a slot is free: the first always, another while fewer than `parallel` (read again here) are
-   * busy and `plans`, when set, is above the number busy, and while the settings file asks for no stop or reload and no
-   * merge asked for one. Returns null once no more may start now, or the run's exit code when it ends here: with none
-   * busy, as a lone runner ends between stories; with some busy, when the story picked is stopped and `--resume` was not
-   * given (3, the busy slots ending at their next boundary).
+   * busy and `stories`, when set, is above the number busy (a signal reads it as 0), and while the settings file asks
+   * for no reload and no merge asked for one. Returns null once no more may start now, or the run's exit code when it
+   * ends here: with none busy, as a lone runner ends between stories (0 when `stories` reads 0, its end line saying
+   * why, as `checkStop`'s does); with some busy, when the story picked is stopped and `--resume` was not given (3, the
+   * busy slots ending at their next boundary).
    */
   async fill(): Promise<number | null> {
     for (;;) {
       const busy = this.busy.length;
       if (busy) {
-        const { plans, stop, reload } = this.refreshLimits();
+        const { stories, reload } = this.refreshLimits();
         const full = busy >= this.settings.parallel;
-        if (full || (plans !== null && plans <= busy) || stop || reload || this.reloadAfter) {
-          if (!full) this.logHold(heldReason(stop, reload, this.reloadAfter, plans));
+        if (full || (stories !== null && stories <= busy) || reload || this.reloadAfter) {
+          if (!full) this.logHold(heldReason(reload, this.reloadAfter, stories));
           return null;
         }
         this.held = null;
@@ -721,12 +763,11 @@ export class QueueRun {
       const id = this.mode.pick(this, backlog);
       if (!id) return busy ? null : this.mode.none(this, backlog);
       if (!busy) {
-        // Checked before the next story's stop too, so a stopped story is left as it is. Between plans nothing is
-        // half done, so any stop in the settings file ends the run here with no stop recorded.
-        const { plans, stop, reload } = this.refreshLimits();
-        const end = plans === 0 ? `${this.merged} plan(s) merged, no plan left in the plans limit` : stop ? "stop in the settings file" : null;
-        if (end) {
-          this.deps.log(`run-queue: ${end}; ${id} is next`);
+        // Checked before the next story's stop too, so a stopped story is left as it is. Between stories nothing is
+        // half done, so `stories` 0 ends the run here with no stop recorded.
+        const { stories, reload } = this.refreshLimits();
+        if (stories === 0) {
+          this.deps.log(`run-queue: ${this.storiesEnd().why}; ${id} is next`);
           this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
           return 0;
         }
@@ -1132,22 +1173,24 @@ export class QueueRun {
   }
 
   /**
-   * The graceful stop: between steps, never inside one. A signal or the settings file's `stop` stops at any step and
-   * records it. `plans` 0 ends the run, with no stop recorded, only where `next` starts a phase (`phase` true); 1 waits
-   * for the top of the loop, after the merge has counted it down. A reload also waits for a phase: the story's state
-   * file already holds it at that phase, so the reloaded runner, or the next launch after `plans` 0, starts it, and so
-   * does a merge in another slot that asks for one (`reloadSlots`). Once a stop in another slot ends the run, any
-   * step ends this slot, with no stop recorded (`halt`).
+   * The graceful stop: between steps, never inside one (planning is one step, from the planner's start to `accept`).
+   * `stories` 0, whether the runner's count, the file or a signal (`refreshLimits`) set it, ends the slot at any step:
+   * its step is measured, its state file saved with it at `next`, and no stop recorded, so the next launch carries it
+   * on from there; the end line says why (`storiesEnd`), and the run exits 0 once no slot is busy. 1 waits for the top
+   * of the loop, after the merge has counted it down. A reload waits for a phase (`phase` true): the story's state
+   * file already holds it at that phase, so the reloaded runner starts it, and so does a merge in another slot that
+   * asks for one (`reloadSlots`). Once a stop in another slot ends the run, any step ends this slot, with no stop
+   * recorded (`halt`).
    */
   async checkStop(id: string, next: string, phase = false): Promise<void> {
     if (this.stopping) await this.halt(id, next);
-    if (this.deps.stopRequested()) await this.stop(id, `stopped on request, before ${next}`);
-    const { plans, stop, reload } = this.refreshLimits();
-    if (stop) await this.stop(id, `stopped on request (stop in the settings file), before ${next}`);
-    if (plans === 0 && phase) {
+    const { stories, reload } = this.refreshLimits();
+    if (stories === 0) {
+      if (this.open.has(id)) this.spend(id);
       this.flush(id);
-      this.deps.log(`run-queue: ${this.merged} plan(s) merged, no plan left in the plans limit; ${id} goes on at ${next}`);
-      throw new SlotEnd("no-plans-left");
+      const end = this.storiesEnd();
+      this.deps.log(`run-queue: ${end.why}; ${id} goes on at ${next}`);
+      throw new SlotEnd(end.kind);
     }
     if (reload && phase) {
       this.flush(id);
@@ -1301,7 +1344,7 @@ async function main(): Promise<void> {
     console.log(asked.message);
     return;
   }
-  const flags: LaunchFlags = { ceiling: args.ceiling, plans: args.plans, skipRetro: args.skipRetro, phasePrice: args.phasePrice, parallel: args.parallel, planner: args.planner, checker: args.checker };
+  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, phasePrice: args.phasePrice, parallel: args.parallel, planner: args.planner, checker: args.checker };
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);
@@ -1370,9 +1413,15 @@ async function main(): Promise<void> {
   const lock = lockPath(REPO_ROOT);
   const held = takeLock(REPO_ROOT, reloaded);
   const mergedBefore = held.lock.merged.length;
-  writeSettings(REPO_ROOT, limits);
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
+  if (typeof existing !== "string" && existing?.stories === 0 && limits.stories === null) console.log(`run-queue: ${settingsRel} held stories 0; this launch set it to null (no cap)`);
+  const leftover = existsSync(settingsFile) ? leftoverKeys(readFileSync(settingsFile, "utf8")) : [];
+  if (leftover.length) console.log(`run-queue: dropped ${leftover.join(", ")} from ${settingsRel}: this runner no longer reads ${leftover.length === 1 ? "it" : "them"}`);
+  // With neither limit left (a stories 0 taken back, or a file whose only limit was a leftover plans), the file takes
+  // the run's default ceiling, so the user sees the ceiling the run keeps to.
+  if (limits.ceiling === null && limits.stories === null && validCeiling(runCeiling)) limits.ceiling = runCeiling;
+  writeSettings(REPO_ROOT, limits);
   console.log(`run-queue: settings in ${settingsRel}: ${standingLine(limits)}`);
   console.log(`run-queue: limits in ${settingsRel}: ${limitsLine(limits, runCeiling)}`);
   let asked = false;
@@ -1400,7 +1449,7 @@ async function main(): Promise<void> {
   } finally {
     stopSampler();
     if (code === RELOAD_EXIT) {
-      // The launcher holds the lock until the next child takes it, keeping the run's start and the plans merged so far.
+      // The launcher holds the lock until the next child takes it, keeping the run's start and the stories merged so far.
       held.handOver(process.ppid);
     } else {
       rmSync(lock, { force: true });

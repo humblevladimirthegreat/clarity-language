@@ -161,7 +161,7 @@ export function backlogSpentLine(states: { spent?: StepCost[] | undefined }[]): 
 
 /**
  * What is left once a phase of story `current` ends: `phasesLeft` phases of its plan, then the stories in `after`
- * (the open stories the runner would take next), with the phases of those already planned. `limitNote` adds the plans
+ * (the open stories the runner would take next), with the phases of those already planned. `limitNote` adds the stories
  * limit when it ends the run sooner.
  */
 export function remainingLine(after: { phases?: string[] | undefined; phase?: string | undefined }[], current: string, phasesLeft: number, limitNote = ""): string {

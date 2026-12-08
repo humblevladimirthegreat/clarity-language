@@ -225,7 +225,7 @@ function cap(env: NodeJS.ProcessEnv): number {
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<status>, phase <P>)` for each
  * slot's story (`merging: retro` and the like once its phases are done; with
  * `, held for <by>: <paths>` on a held one), `, <id> held off a slot for <by> (<status>, phase <P>): <paths>` for each
- * held story that waits, the plans merged in this run, and, when `parallel` is above 1, the workers
+ * held story that waits, the stories merged in this run, and, when `parallel` is above 1, the workers
  * line. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
  * one line for each (`cloudLines`).
@@ -254,7 +254,7 @@ function lockLine(status: RunnerStatus): string {
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
   const at = status.stories.map((s) => `, at ${s.id} (${s.status ?? "unreadable"}${s.step ? `: ${s.step}` : ""}, phase ${s.phase ?? "none"})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
   const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by} (${s.status}, phase ${s.phase ?? "none"}): ${s.held!.paths.join(", ")}`).join("");
-  return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}, ${status.merged.length} plan(s) merged in this run${workers}`;
+  return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }
 
 // ── Logs ──

@@ -106,7 +106,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // counts as left.
     const finished = finishedOf(tr.get(id).life);
     const left = next.filter((p) => runnable(p) && !finished.includes(p.name)).length;
-    tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases, phase: phaseOf(r.life) })), id, left, plansLimitNote(tr, id))}`);
+    tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases, phase: phaseOf(r.life) })), id, left, storiesLimitNote(tr, id))}`);
     if (outcome === "PARTIAL") {
       partial = true;
       await pushPhase();
@@ -290,14 +290,17 @@ function withLandedPlan(text: string, plan: string, date: string, entries: strin
 }
 
 /**
- * Counts a merged plan off the settings file's `plans`, so the file says how many more this run may merge. The
+ * Counts a merged story off the settings file's `stories`, so the file says how many more this run may merge. The
  * user's latest edit is read first and kept. A file that does not parse is left for the user to fix, and the count
- * drops in the last good limits only.
+ * drops in the last good limits only. The file's own `stories` is counted, not the 0 a signal reads, and when this
+ * count brings it to 0 the run notes it (`countedOut`), so the end line says the limit ran out, not that the run was
+ * stopped on request.
  */
 export function countMerge(tr: QueueRun): Promise<void> {
   return tr.onMain(() => {
-    const { plans } = tr.refreshLimits();
-    if (plans === null) return;
+    tr.refreshLimits();
+    const stories = tr.current.stories;
+    if (stories === null) return;
     const next: RunnerSettings = countedMerge(tr.current);
     const text = tr.deps.limits();
     if (text !== null && typeof parseSettings(text) !== "string") {
@@ -306,17 +309,18 @@ export function countMerge(tr: QueueRun): Promise<void> {
       tr.limitsText = out;
     }
     tr.current = next;
-    tr.deps.log(`run-queue: plans limit: ${next.plans} more plan(s) may merge in this run`);
+    if (stories > 0 && next.stories === 0) tr.countedOut = true;
+    tr.deps.log(`run-queue: stories limit: ${next.stories} more ${next.stories === 1 ? "story" : "stories"} may merge in this run`);
   });
 }
 
-/** When the plans limit ends this run before the plans after story `id`, the note that says so; else empty. */
-function plansLimitNote(tr: QueueRun, id: string): string {
-  const { plans } = tr.refreshLimits();
+/** When the stories limit ends this run before the stories after story `id`, the note that says so; else empty. */
+function storiesLimitNote(tr: QueueRun, id: string): string {
+  const { stories } = tr.refreshLimits();
   const after = tr.after(id).length;
-  const more = plans === null ? after : Math.max(0, plans - 1);
+  const more = stories === null ? after : Math.max(0, stories - 1);
   if (more >= after) return "";
-  return more ? `; the plans limit lets ${more} more merge in this run` : `; the plans limit ends this run after ${id}`;
+  return more ? `; the stories limit lets ${more} more merge in this run` : `; the stories limit ends this run after ${id}`;
 }
 
 /**
@@ -430,20 +434,37 @@ function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
 /**
  * The rebases onto main with their verify, then the merge commit, in the merge lock: each recorded once it ends
  * (`mergeStep`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
- * verify.
+ * verify. A rebase whose verify is owed records `unverified` before the verify's stop check, and `rebased` once the
+ * verify passes, so a merge stopped at or in that verify (`stories` 0, a failed verify) runs it first when it goes on,
+ * with no rebase while main has not moved again; when main has, the rebase runs and the verify stays owed after it.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = `run/${id}`;
+  let owed = narrow(tr.get(id), "merging").life.merge === "unverified";
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
   // rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
-  for (let round = 1; mainMoved(tr, id); round++) {
-    if (round > MERGE_REBASES) await tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
-    if (round > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${round} of ${MERGE_REBASES})`);
-    await tr.checkStop(id, "the rebase onto main");
-    const changed = await rebaseOntoMain(tr, id, cwd, "rebase");
-    if (buildReads(changed)) {
+  for (let rebases = 0; ; ) {
+    const moved = mainMoved(tr, id);
+    if (!moved && !owed) break;
+    if (moved) {
+      rebases++;
+      if (rebases > MERGE_REBASES) await tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
+      if (rebases > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
+      await tr.checkStop(id, "the rebase onto main");
+      const changed = await rebaseOntoMain(tr, id, cwd, "rebase");
+      if (buildReads(changed) && !owed) {
+        owed = true;
+        mergeStep(tr, id, "unverified");
+      }
+    } else {
+      // The verify an earlier, stopped pass owed after its rebase, measured as part of the rebase.
+      tr.begin(id, cwd, "rebase");
+    }
+    if (owed) {
       await tr.checkStop(id, "the verify after the rebase");
       if (!(await tr.deps.npm(cwd, "verify"))) await tr.stop(id, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
+      owed = false;
+      mergeStep(tr, id, "rebased");
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
     tr.spend(id);

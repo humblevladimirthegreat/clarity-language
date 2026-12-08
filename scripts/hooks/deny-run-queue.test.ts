@@ -21,7 +21,7 @@ describe("deny-run-queue", () => {
       "npm run -s run-queue -- --resume",
       "npm run run-queue -- --stop",
       "npm run run-queue -- --reload",
-      "nohup npm run run-queue -- --plans 3 > tmp/logs/q.log 2>&1 &",
+      "nohup npm run run-queue -- --stories 3 > tmp/logs/q.log 2>&1 &",
       "cd /workspaces/clarity-language && npm run run-queue",
       "pnpm run run-queue",
       "yarn run-queue",
@@ -52,7 +52,7 @@ describe("deny-run-queue", () => {
   });
 
   it("prints a deny decision when run as the hook", () => {
-    const input = JSON.stringify({ tool_input: { command: "npm run run-queue -- --plans 1" } });
+    const input = JSON.stringify({ tool_input: { command: "npm run run-queue -- --stories 1" } });
     const out = execFileSync("node", [hook], { input, encoding: "utf8" });
     assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
     const quiet = execFileSync("node", [hook], {
@@ -65,8 +65,8 @@ describe("deny-run-queue", () => {
   it("denies writing the settings file, by Bash or by Edit and Write, and lets reads through", () => {
     const file = "tmp/state/queues/runner.settings.json";
     for (const command of [
-      `echo '{"stop": "now"}' > ${file}`,
-      `jq '.stop = "now"' ${file} > x && mv x ${file}`,
+      `echo '{"stories": 0}' > ${file}`,
+      `jq '.stories = 0' ${file} > x && mv x ${file}`,
       `jq '.phasePrice = 2' ${file} > x && mv x ${file}`,
       `sed -i 's/90/80/' ${file}`,
       `cat new.json | tee ${file}`,
@@ -87,7 +87,7 @@ describe("deny-run-queue", () => {
     }
     assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), SETTINGS_REASON);
     assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/run-queue-settings.ts" } }), null);
-    assert.equal(denial({ tool_input: { command: "npm run run-queue -- --stop after-phase" } }), REASON);
+    assert.equal(denial({ tool_input: { command: "npm run run-queue -- --stop after-story" } }), REASON);
   });
 
   it("denies starting the UI, through any runner, and lets its test and a mention through", () => {
@@ -199,7 +199,7 @@ describe("deny-run-queue", () => {
     }
     const file = "tmp/state/queues/runner.settings.json";
     for (const command of [
-      `cat > ${file} <<'EOF'\n{"stop": "now"}\nEOF`,
+      `cat > ${file} <<'EOF'\n{"stories": 0}\nEOF`,
       `node -e "require('fs').writeFileSync('${file}', '{}')"`,
     ]) {
       assert.equal(denial({ tool_input: { command } }), SETTINGS_REASON, command);

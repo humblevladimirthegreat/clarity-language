@@ -146,7 +146,7 @@ describe("backlog: next, ready, show", () => {
     assert.match(cli("next", "--slots", "--parallel", "2", "--explain").lines.join("\n"), /b +blocked same epic as a/);
     const settings = join(root, "tmp/state/queues/runner.settings.json");
     mkdirSync(join(settings, ".."), { recursive: true });
-    writeFileSync(settings, JSON.stringify({ plans: 1, parallel: 2 }));
+    writeFileSync(settings, JSON.stringify({ stories: 1, parallel: 2 }));
     assert.equal(cli("next", "--slots").lines[0], "parallel 2 (settings file)");
     cleanup();
     checkout([story("b"), lone("c", { priority: 5 })]);

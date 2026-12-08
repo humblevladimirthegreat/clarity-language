@@ -254,7 +254,7 @@ describe("run-queue parallel slots", () => {
     await until(() => w.lines.some((l) => l.includes("a story is under way")));
     assert.ok(w.started.every((s) => s.startsWith("one:")), "the refill waits for one");
     // Ends the run once one has merged, before the refill could start.
-    w.limits = limitsOf({ ceiling: 98, plans: 1 }, { parallel: 2 });
+    w.limits = limitsOf({ ceiling: 98, stories: 1 }, { parallel: 2 });
     release();
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one"]);

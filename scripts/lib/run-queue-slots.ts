@@ -290,14 +290,13 @@ export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, st
 }
 
 /**
- * Why a free slot starts no story while others are under way, from the settings file's `stop`, `reload` and `plans`
- * and a merge's reload (`reloadAfter`), in the order the runner acts on them.
+ * Why a free slot starts no story while others are under way, from the settings file's `reload` and `stories` and a
+ * merge's reload (`reloadAfter`), in the order the runner acts on them.
  */
-export function heldReason(stop: boolean, reload: boolean, reloadAfter: { id: string; reason: string } | null, plans: number | null): string {
-  if (stop) return "stop in the settings file; the run ends at their next step";
+export function heldReason(reload: boolean, reloadAfter: { id: string; reason: string } | null, stories: number | null): string {
   if (reload) return "reload in the settings file; the runner reloads at their next phase";
   if (reloadAfter) return `reload after ${reloadAfter.id} (${reloadAfter.reason}); the runner reloads at their next phase`;
-  return `the plans limit (${plans}) leaves no room for another`;
+  return `the stories limit (${stories}) leaves no room for another`;
 }
 
 // ── The main checkout's lock ──

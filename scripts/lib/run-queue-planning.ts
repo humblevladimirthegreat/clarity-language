@@ -374,8 +374,8 @@ async function planRefill(tr: QueueRun, id: string): Promise<void> {
  */
 async function queueRunChecked(tr: QueueRun, id: string, cwd: string, ask: PlanAsk, first: PlannerResult, session: string): Promise<PlannerResult> {
   let result = first;
+  // No stop is checked here: planning is one step, and a stop between the planner and `accept` would lose the plan.
   for (let round = 0; ; round++) {
-    await tr.checkStop(id, "the plan check");
     const found = planCheck(tr, cwd, id, ask.maxPhases);
     tr.deps.log(`run-queue: ${id} plan check round ${round + 1}: ${found.issues.length ? `revise (${found.issues.length} issue(s))` : "pass"}${found.notes.length ? `, ${found.notes.length} note(s)` : ""}`);
     if (!found.issues.length) {

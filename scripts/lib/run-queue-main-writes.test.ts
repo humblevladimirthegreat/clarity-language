@@ -60,7 +60,7 @@ function refillWorld(): { w: World; id: string } {
   const w = world([]);
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
-  w.limits = limitsOf({ ceiling: 98, plans: 1 });
+  w.limits = limitsOf({ ceiling: 98, stories: 1 });
   w.usage = [10];
   const makeWorktree = w.deps.makeWorktree;
   w.deps.makeWorktree = (id) => {

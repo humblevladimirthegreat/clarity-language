@@ -48,15 +48,16 @@ describe("run-queue single story", () => {
     assert.ok(w.story("alpha").spent!.some((e) => e.step === "retro"));
   });
 
-  it("commits and pushes the state file when a stop ends the run after a phase, and exits 3", async () => {
+  it("exits 3 with no stop recorded when a signal ends the run after a phase, the phase pushed", async () => {
     const w = world(["alpha"]);
-    w.stopAfterPhase = 1;
+    w.signalAfterPhase = 1;
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 3);
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "running");
-    assert.match(alpha.stop!.reason, /^stopped on request, before phase P2/);
-    assert.deepEqual(trail(w).slice(-2), ["alpha: stopped: stopped on request, before phase P2", "push run/alpha"]);
+    assert.equal(alpha.phase, "P2");
+    assert.equal(alpha.stop, undefined);
+    assert.deepEqual(trail(w).slice(-2), ["alpha: phase P1 DONE", "push run/alpha"]);
   });
 
   it("exits 3 when the story parks", async () => {

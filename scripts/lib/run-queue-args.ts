@@ -2,7 +2,7 @@
  * The runner's command-line arguments: `parseArgs`, its `QueueArgs`, and the log stamp. `scripts/run-queue.ts`
  * reads them at its entry point.
  */
-import { type Parallel, type StopWhen, isParallel, isStopWhen, parallelRefusal, parallelWord, parseAgentSetting } from "./run-queue-settings.ts";
+import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelRefusal, parallelWord, parseAgentSetting } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { USAGE } from "./runner-lock.ts";
 
@@ -26,7 +26,7 @@ export type QueueArgs = {
   mode: "run" | "stop" | "reload" | "status";
   resume: boolean;
   ceiling?: number;
-  plans?: number;
+  stories?: number;
   skipRetro?: boolean;
   phasePrice?: number;
   parallel?: Parallel;
@@ -44,7 +44,9 @@ export function parseArgs(argv: string[]): QueueArgs {
     else if (arg === "--skip-retro") out.skipRetro = true;
     else if (arg === "--stop") {
       out.mode = "stop";
-      if (isStopWhen(argv[i + 1] ?? "")) out.when = argv[++i] as StopWhen;
+      const word = argv[i + 1];
+      if (word !== undefined && isStopWhen(word)) out.when = argv[++i] as StopWhen;
+      else if (word !== undefined && !word.startsWith("--")) throw new Error(`--stop takes ${STOP_WHENS.join(", ")}, not ${word}\n${USAGE}`);
     }
     else if (arg === "--status") out.mode = "status";
     else if (arg === "--reload") out.mode = "reload";
@@ -52,10 +54,10 @@ export function parseArgs(argv: string[]): QueueArgs {
       const n = Number(argv[++i]);
       if (!validCeiling(n)) throw new Error(`--ceiling needs a percentage of the 7-day window, above 0 and at most 100\n${USAGE}`);
       out.ceiling = n;
-    } else if (arg === "--plans") {
+    } else if (arg === "--stories") {
       const n = Number(argv[++i]);
-      if (!Number.isInteger(n) || n < 1) throw new Error(`--plans needs a whole number of plans, at least 1\n${USAGE}`);
-      out.plans = n;
+      if (!Number.isInteger(n) || n < 1) throw new Error(`--stories needs a whole number of stories, at least 1\n${USAGE}`);
+      out.stories = n;
     } else if (arg === "--phase-price") {
       const n = Number(argv[++i]);
       if (!(Number.isFinite(n) && n > 0)) throw new Error(`--phase-price needs a positive number of 7-day window points\n${USAGE}`);

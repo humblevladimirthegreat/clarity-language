@@ -1,5 +1,5 @@
 // `npm run runner-ui [-- --port N] [--verbose]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
-// status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys, stops, reloads,
+// status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
 // (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
@@ -7,7 +7,8 @@
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
 // writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud,cancel}`, each answering `{ ok, message }`
-// (200, or 409 for a refusal); `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's
+// (200, or 409 for a refusal); `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets `stories` as
+// `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's
 // priority in its file; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
@@ -143,7 +144,7 @@ function control(root: string, action: string, body: Record<string, unknown>, la
 }
 
 /**
- * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `plans` and `skipRetro`, and
+ * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, and
  * the standing key `parallel`. An absent key keeps the file's value and a `null` one clears it, so the page can send
  * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first, since the parser refuses a new file with no limit; a refused
  * `parallel` leaves the file as they left it.
@@ -152,10 +153,10 @@ function settings(root: string, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
   const hasParallel = "parallel" in body;
   let limits = "";
-  if (!hasParallel || "ceiling" in body || "plans" in body || "skipRetro" in body) {
+  if (!hasParallel || "ceiling" in body || "stories" in body || "skipRetro" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
     const skipRetro = "skipRetro" in body ? (body.skipRetro as boolean) : undefined;
-    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), plans: runKey(body, "plans"), skipRetro });
+    const set = setRunKeys(root, { ceiling: runKey(body, "ceiling"), stories: runKey(body, "stories"), skipRetro });
     if (typeof set === "string") return replied({ ok: false, message: set });
     limits = limitsLine(set);
   }
