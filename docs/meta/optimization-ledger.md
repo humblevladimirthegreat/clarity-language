@@ -187,6 +187,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no rows unit and no `probe` warning on the 5 brief lines
   - last-phase-plan-cleanup 2026-12-08: not exercised, no rows unit in the run
   - md-balance-headless-editor 2026-12-08: not exercised, no rows unit; the one unit edited `scripts/lint-md-balance.mjs`
+  - find-mass-edit 2026-12-08: not exercised, no rows unit in either phase
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -347,6 +348,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no conductor call ran to a timeout (longest 67 s, the full verify); the conductor exited with its last call, 08:40:19
   - last-phase-plan-cleanup 2026-12-08: not exercised, no conductor Bash call ran to its timeout (longest 84 s, the full verify), the one background task (the baseline) had ended, and the process exited 5 s after the last call
   - md-balance-headless-editor 2026-12-08: not exercised, no conductor Bash call ran to its timeout (longest 104 s, the foreground baseline), no background task ran, and the process exited about 9 s after the landing commit
+  - find-mass-edit 2026-12-08: not exercised, no conductor call reached its timeout, and both conductors exited 4 s and 6 s after their reports with no background task left
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -441,6 +443,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no continuation and no `engine-diff` run
   - last-phase-plan-cleanup 2026-12-08: not exercised, no continuation and no `engine-diff` unit
   - md-balance-headless-editor 2026-12-08: not exercised, no continuation and no `engine-diff` run
+  - find-mass-edit 2026-12-08: not exercised, no `engine-diff` in the plan and no continuation
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -475,6 +478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no unit was given a move target or an anchor (0 of 5)
   - last-phase-plan-cleanup 2026-12-08: not exercised, no unit corrected a move target or an anchor (3 units, 6 to 31 calls)
   - md-balance-headless-editor 2026-12-08: not exercised, H1 finished in 12 calls and corrected no move target or anchor
+  - find-mass-edit 2026-12-08: not exercised, no unit moved a declaration; the phase 2 conductor fixed W1's test importers in one edit (call 15)
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -508,6 +512,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no planner ran; the runner wrote the plan from the epic
   - last-phase-plan-cleanup 2026-12-08: not exercised, the planner applied no change in the worktree and gave no count from a trial
   - md-balance-headless-editor 2026-12-08: not exercised, neither planner applied the story's change in the worktree (greps and `sed -n` slices of the script only), and no count was wrong
+  - find-mass-edit 2026-12-08: not exercised, neither planner applied the story's change in the worktree
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -553,6 +558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no judged page changed; 14 check runs, 0 failed
   - last-phase-plan-cleanup 2026-12-08: not exercised, no unit edited a page under `docs/grammar/`
   - md-balance-headless-editor 2026-12-08: not exercised, no judged page edited; the worker's scoped verify passed
+  - find-mass-edit 2026-12-08: not exercised, no unit edited a judged grammar page (0 files under `docs/grammar/`)
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -612,6 +618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, `brief --phase P1` briefed 5 units and printed no *no units to brief*
   - last-phase-plan-cleanup 2026-12-08: not exercised, `brief --phase P1` printed no *no units to brief* line (planner call 23)
   - md-balance-headless-editor 2026-12-08: not exercised, the 4 `brief --phase P1` runs (planner calls 13 and 20, second planner call 9, conductor call 11) each printed a brief line, never *no units to brief*
+  - find-mass-edit 2026-12-08: not exercised, `brief --phase` printed no *no units to brief* in 4 transcripts
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -636,6 +643,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no worker edited a file under `data/` (0 of 5)
   - last-phase-plan-cleanup 2026-12-08: not exercised, no unit edited a file under `data/`
   - md-balance-headless-editor 2026-12-08: not exercised, no file under `data/` edited
+  - find-mass-edit 2026-12-08: not exercised, 0 files changed under `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -660,6 +668,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no `grammar rows` failure
   - last-phase-plan-cleanup 2026-12-08: not exercised, no `grammar rows` job failed
   - md-balance-headless-editor 2026-12-08: not exercised, no `grammar rows` failure
+  - find-mass-edit 2026-12-08: not exercised, no `grammar rows` failure in any worker's verify
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -682,6 +691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no runner session (`run-queue` ran the plan)
   - last-phase-plan-cleanup 2026-12-08: not exercised, a queue run has no runner session; the planner read `queues.md` by its outline and one range (lines 131 to 245)
   - md-balance-headless-editor 2026-12-08: not exercised, a queue run has no runner session
+  - find-mass-edit 2026-12-08: not exercised, `run-queue` ran the plan, with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -704,6 +714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, the conductor exited 0
   - last-phase-plan-cleanup 2026-12-08: not exercised, the 1 conductor exited 0
   - md-balance-headless-editor 2026-12-08: not exercised, the 1 conductor exited 0 under `run-queue`
+  - find-mass-edit 2026-12-08: not exercised, both conductors exited 0
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -740,6 +751,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no planner ran and no unit lists over 15 files
   - last-phase-plan-cleanup 2026-12-08: not exercised, no `[large]` on the planner's `brief --phase` lines, and no unit of over 15 files
   - md-balance-headless-editor 2026-12-08: not exercised, a one-file unit; no brief line had `[large]`
+  - find-mass-edit 2026-12-08: no effect, no `[large]` on the planners' 6 brief lines; W1 got `[split] [large]` in the phase 2 conductor's brief only after the conductor added 2 test files (16 on **May edit**), and one worker finished it in 49 calls with no continuation and no split
 
 ### OPT-030 Conductor notes say to read a long code file by its outline
 
@@ -760,6 +772,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole (largest code read 3k tokens, by range, in S3)
   - last-phase-plan-cleanup 2026-12-08: not exercised, R1 read `scripts/run-queue.ts` (1,413 lines) only in `sed` ranges; the one file it read whole has 680 lines
   - md-balance-headless-editor 2026-12-08: not exercised, the worker read one range of `scripts/lint-md-balance.mjs` (477 lines); no code file over 1,000 lines
+  - find-mass-edit 2026-12-08: not exercised, the longest file read whole was `src/find/pass.ts` at 583 to 621 lines (F1 call 4, W1 call 4), under 1,000
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -777,6 +790,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, the phase ran no `engine-diff` save; the baseline's build did leave `src/generated/word-parser.js` modified and `unit-worktree add` refused once (main calls 12 and 13), as `follow-ups.md` already lists
   - last-phase-plan-cleanup 2026-12-08: not exercised, the phase ran no `engine-diff` save; the baseline's build did leave `src/generated/word-parser.js` modified and `unit-worktree add` refused once (conductor calls 13 to 15, 5 s), as `follow-ups.md` already lists
   - md-balance-headless-editor 2026-12-08: not exercised, the phase ran no `engine-diff` save; the conductor ran `git status --short` after the baseline (call 11) and restored `src/generated/word-parser.js` before `unit-worktree add` (call 12), which did not refuse
+  - find-mass-edit 2026-12-08: not exercised, no start-of-phase `engine-diff` save in either phase
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -793,6 +807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no planner ran
   - last-phase-plan-cleanup 2026-12-08: not exercised, after the 1 `split` warning the planner made 1 edit, a one-clause reason on the unit's line, and merged or renumbered no items
   - md-balance-headless-editor 2026-12-08: promote, after the 1 `[split]` warning on H1 (planner `f9fc3c1a` call 13, a four-item unit) the planner made 4 edits (calls 16 to 19) that merged items (3) and (4) into (2), and ran `brief` again (call 20): calls 14 to 20, about 46k weighted tokens and 21 s; the edits also dropped a second file from **May edit**, and H1 then took 12 calls; not applied, it fails the envelope: an edit to `.claude/agents/planner.md`, which is not among the unattended kinds' agent files, at **low** confidence in its sketch and open question, whose answer to a `split` warning the source leaves to the user
+  - find-mass-edit 2026-12-08: not exercised, `[split]` on F1, K1 and W1 in both planners' brief lines, and neither planner merged or renumbered a unit's items after it (0 calls)
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
@@ -803,10 +818,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** the stop's whole length, 257 critical-path minutes here, per run whose last phase would leave a stub, plus the repair session
 - **Watch:** conductors that finish a plan's last phase: whether the phase's last commit removes the plan and its run-state folder, and runner stops with *the plan was not consolidated away*
 - **Harm:** a conductor that removes a plan which still has a phase left, or drops unreviewed *Decided by agent* entries instead of moving them to the epic's Status line
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - last-phase-plan-cleanup 2026-12-08: helped, the 1 conductor finished the plan's last phase, removed the plan with `git rm` in 8b639b3c4 (*the plan lands*; no run-state folder existed), and the runner did not stop on *the plan was not consolidated away* (exit 0); 1 call, 4 s. The removal was the next-to-last commit: the follow-ups line came after it, in d50e384f7
   - md-balance-headless-editor 2026-12-08: helped, the 1 conductor finished the plan's last phase and removed the plan in the phase's last commit, 6585c8e6e (no run-state folder existed); 3 calls (20 to 22), and the runner logged `DONE` with no *the plan was not consolidated away* stop
+  - find-mass-edit 2026-12-08: helped, the phase 2 conductor read *When a plan lands* at setup (call 15) and its last commit `e5d88f906` removed the plan (122 lines; no run-state folder existed); the runner did not stop on *the plan was not consolidated away*
 
 ### OPT-034 Planner looks for a kept plan before its research
 
