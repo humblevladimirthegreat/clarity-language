@@ -1,10 +1,11 @@
 // The plain-words badge (`scope-traits.md#badges`): one visible line under a heading that teaches a scope-taking word,
-// rendered from its row's effective traits (traits.ts), such as *Reach: the word after it · Order: none · Yours, outside
-// a question*. A value links to its definition (the glossary, `clause.md#which-covers-which`, or `word-reach.md` for
-// *frame* and *intensify*) only when that page is not later than the badge's in the reading order; otherwise it is plain
-// words. The badge is a generated region of its own (BADGE_START, the line, BADGE_END) after the heading's agent summary
-// and its grammar-rows blocks; `npm run grammar-rows -- --render` places, writes and checks it beside the row blocks.
-// Only the headings of BADGE_HEADINGS carry one (a trial; the rollout widens the list).
+// rendered from its row's effective traits (traits.ts), such as *Reach: the word after it · Order: takes no part ·
+// Yours, outside what a question asks*. A value links to its definition (the glossary, `clause.md#which-covers-which`,
+// or `word-reach.md` for *frame* and *intensify*) only when that page is not later than the badge's in the reading
+// order; otherwise it is plain words. The badge is a generated region of its own (BADGE_START, the line, BADGE_END)
+// after the heading's agent summary and its grammar-rows blocks; `npm run grammar-rows -- --render` places, writes and
+// checks it beside the row blocks. Only the headings of BADGE_HEADINGS carry one (a trial; the rollout widens the
+// list).
 import { lessonPages, pageRelPath } from "../../docs/grammar/.vitepress/lib/reading-order.js";
 import { ANCHOR_LINE, BLOCK_END, BLOCK_START, SUMMARY_LINE, blockSite, headingLines } from "./render.js";
 import { effectiveTraits, type Traits } from "./traits.js";
@@ -46,7 +47,7 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
       operand: label("the word after it"),
       span: label("what its brackets hold"),
       clause: label("the whole claim"),
-      onward: label("on to the period"),
+      onward: label("from its place to the period"),
       sentence: label("the whole sentence"),
       talk: label("past the period"),
     },
@@ -57,13 +58,13 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
       text: label("the earlier covers the later"),
       covers: label("covers all it owns, wherever it sits"),
       free: label("either order"),
-      none: label("none"),
+      none: label("takes no part"),
     },
   },
   layer: {
     values: {
       act: label("Makes the act"),
-      remark: label("Yours, outside a question"),
+      remark: label("Yours, outside what a question asks"),
       ground: label("Backs the claim"),
       claim: label("Part of the claim"),
     },
@@ -73,7 +74,7 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
   carry: {
     name: "Carry",
     values: {
-      frame: label("later sentences, until a statement word", "word-reach.md#past-the-period"),
+      frame: label("your later statements, until a written statement word", "word-reach.md#past-the-period"),
       thread: label("either speaker takes it up"),
       pointer: label("either speaker points back to it"),
       address: label("each speaker's own"),
@@ -83,8 +84,8 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
     name: "Doubling",
     values: {
       intensify: label("stronger", "word-reach.md#doubling"),
-      nest: label("the earlier covers the later"),
-      free: label("either order"),
+      nest: label("with another of its kind, the earlier covers the later"),
+      free: label("with another of its kind, either order says the same"),
     },
   },
 };

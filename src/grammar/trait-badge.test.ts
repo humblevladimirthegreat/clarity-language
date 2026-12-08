@@ -14,14 +14,14 @@ describe("trait badges", () => {
   it("renders the contrary family under Contrary to a stance", () => {
     assert.equal(
       lineOf("contrary-to.md"),
-      `*Reach: [the word after it](${GLOSSARY_ROOT}) · Order: [none](${GLOSSARY_ROOT}) · [Yours, outside a question](${GLOSSARY_ROOT})*`,
+      `*Reach: [the word after it](${GLOSSARY_ROOT}) · Order: [takes no part](${GLOSSARY_ROOT}) · [Yours, outside what a question asks](${GLOSSARY_ROOT})*`,
     );
   });
 
   it("renders the stance family's channel member under Evidence clause, the later carry value unlinked", () => {
     assert.equal(
       lineOf("evidentiality.md"),
-      `*Reach: [the whole claim](${GLOSSARY_ROOT}) · Order: [the earlier covers the later](${GLOSSARY_ROOT}) · [Backs the claim](${GLOSSARY_ROOT}) · Carry: later sentences, until a statement word · Doubling: [the earlier covers the later](${GLOSSARY_ROOT})*`,
+      `*Reach: [the whole claim](${GLOSSARY_ROOT}) · Order: [the earlier covers the later](${GLOSSARY_ROOT}) · [Backs the claim](${GLOSSARY_ROOT}) · Carry: your later statements, until a written statement word · Doubling: [with another of its kind, the earlier covers the later](${GLOSSARY_ROOT})*`,
     );
   });
 
@@ -29,7 +29,7 @@ describe("trait badges", () => {
     const g = "clause.md#which-covers-which";
     assert.equal(
       lineOf("joins.md"),
-      `*Reach: [on to the period](${g}) · Order: [the earlier covers the later](${g}) · [Part of the claim](${g}) · Doubling: [the earlier covers the later](${g})*`,
+      `*Reach: [from its place to the period](${g}) · Order: [the earlier covers the later](${g}) · [Part of the claim](${g}) · Doubling: [with another of its kind, the earlier covers the later](${g})*`,
     );
   });
 
@@ -38,7 +38,7 @@ describe("trait badges", () => {
     assert.equal(definitionLink("word-reach.md#doubling", "word-reach.md"), "word-reach.md#doubling");
     assert.equal(definitionLink("clause.md#which-covers-which", "clause.md"), "clause.md#which-covers-which");
     assert.equal(badgeLine({ doubling: "intensify" }, "clause.md"), "*Doubling: stronger*");
-    assert.equal(badgeLine({ carry: "frame" }, "evidentiality.md"), "*Carry: later sentences, until a statement word*");
+    assert.equal(badgeLine({ carry: "frame" }, "evidentiality.md"), "*Carry: your later statements, until a written statement word*");
   });
 
   it("places a badge after the summary and the row blocks, and replaces a stale one", () => {
