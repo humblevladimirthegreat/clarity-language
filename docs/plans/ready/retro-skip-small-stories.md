@@ -1,6 +1,6 @@
 # Runner: skip the retro and the optimize on a small story that ran without incident
 
-**Status:** READY, 2026-12-08, planned by the run queue.
+**Status:** READY, 2026-12-08, planned by the run queue. Phase 1 (G1, S1, C1, D1) done 2026-12-08: the gate `scripts/lib/retro-gate.ts`, the `nextEndStep` rule, the state's `stops` and `carryover`, the skipped `spent` entry, `reportIncidents`, the `retroMinUsd` key and UI field, the docs and `conductor.md`'s `- Incidents:` line; verify PASS. Settled 2026-12-08 (autonomous): `retroMinUsd` is a standing key (default 10); a rest counts through its repeated `phase <name>` entry, the gate takes parsed `outcome` and `incidents`, and a `phase` step with no report runs the retro. **Decided by agent:** 2026-12-08, the phase report gains `**Incidents:**` (`none` or each continuation, failed or restarted unit, or plan change named), and a report without it makes the retro run; medium, not flagged; `313c2f10c`. Next: phase 2.
 
 **Story:** `retro-skip-small-stories.md`
 
@@ -10,7 +10,7 @@
 
 ## Implementation plan
 
-Two phases. Phase 1 is one wave of four units, each in its own worktree ([step 9](../../meta/procedures/conducting.md#running-with-subagents)): the pure gate and the `nextEndStep` rule (G1), the state file's new traces and the report reader (S1), the `retroMinUsd` key with its runner UI field (C1), and the docs (D1). Phase 2 is one wave of two: the runner calls the gate at the retro step (R1), and the tests that the landing and the `--status` lines read a skipped retro as done (L1). At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+One phase left. Phase 2 is one wave of two units, each in its own worktree ([step 9](../../meta/procedures/conducting.md#running-with-subagents)): the runner calls the gate at the retro step (R1), and the tests that the landing and the `--status` lines read a skipped retro as done (L1). At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 The story is runner tooling only (design authority *none*). No unit touches `docs/grammar/`, `say-*.md`, `english.md`, `src/english-helper/` or `src/realize/`, and none adds a doc example, so there is no style tail, no recall check (paused) and no round-trip check.
 
@@ -25,9 +25,18 @@ Where the code stands today (checked 2026-12-08).
 - **`nextEndStep`** `scripts/lib/story-stage.ts` 19–23 (a module with no imports at all, bundled by the runner UI): the first of a refill's `audit`, `retro`, `optimize` (both left out under `skipRetro`) with no `spent` entry, else `merge`. Callers: the idle list `scripts/lib/runner-status.ts` 140 (`skipRetro` from the settings, 131), the backlog lines `scripts/lib/run-queue-status.ts` 206–209 (231–235), the watcher's `seen.step` `scripts/lib/run-story-watch.ts` 414–416 (with `false`). `landable` `run-story-watch.ts` 109–111 needs status `finishing` and a `retro` entry. Tests `scripts/lib/story-stage.test.ts` 60–64.
 - **The settings file** (`scripts/lib/run-queue-settings.ts`, Node, `tmp/state/queues/runner.settings.json`): `RunLimits` 46 (`ceiling`, `stories`, `reload`, `skipRetro`), `QueueSettings` 49 (`planner`, `checker`, `phasePrice`, `parallel`), `StandingKeys` 61, `RunnerSettings` 64, `NO_STANDING` 68, `standingOf` 71, `NO_RUN_KEYS` 82, `parseSettings` 146 (returns the settings or a message; unknown keys ignored; the ceiling refusal `ceiling must be null or a percentage above 0 and at most 100` 163–164; `skipRetro must be true or false` 169–170), `formatSettings` 175, `launchSettings` 189 (a fresh start clears `skipRetro`), `readSettings` 213, `setRunKeys` 252, `setStandingKeys` 270, `limitsLine` 286. The runner UI server `scripts/runner-ui.ts`: `POST /api/control/settings` (52, 318), `settings()` 152–169 (`skipRetro` 158 through `setRunKeys` 159, `parallel` through `setStandingKeys` 165). Client: `scripts/runner-ui/index.html` 20–24 (form, ceiling input 21, `skip-retro` checkbox 24), `scripts/runner-ui/settings-form.ts` (no imports; `SETTINGS_FIELDS` 11, `settingsBody` 24, `skipRetro` 31–32, `shown` 54, `refreshedInputs` 66), `scripts/runner-ui/page.ts` 886–899, 930–936, 940–947. The cloud's settings come from `NO_RUN_KEYS` (`cloudLimits`, `scripts/lib/run-story-deps.ts` 70–72; `LANDING_SETTINGS` `scripts/run-story.ts` 59–63).
 
+What phase 1 built (line numbers above predate it in the files it changed; grep for the names):
+
+- **The gate** `scripts/lib/retro-gate.ts` as the gate bullet below says, with `spent` typed `readonly { step: string; usd?: number | undefined }[]`, so `StepCost[]` passes as it is. It rounds the total to the cent, and checks every report's outcome and incidents, not only those of a phase with a `spent` entry. Its `why` texts: `the gate is off`, `a step has no cost recorded`, `$12.40 ≥ $10`, `a stop was recorded` / `N stops were recorded`, `<step> ran more than once`, `phase P1 has no report`, `phase P1 ended PARTIAL` (`ended with no outcome`), `phase P1's report has no Incidents line`, `phase P1's report names incidents: <text>`, `the planner handed back a carryover`.
+- **`nextEndStep(refill, spent: readonly { step: string; skipped?: string | undefined }[], skipRetro)`**; its callers are unchanged.
+- **The state:** `stops` and `carryover` in `stateFileSchema` and `history`; `recordStop` adds 1, `clearStop` keeps it; `toPlanned(run, { phases, small, carryover? })`, which keeps the earlier carryover when none is given; `accept` passes the carryover id it writes. `skipped` on `stepCostSchema` and `StepCost` (`skipped?: string | undefined`).
+- **`reportIncidents(report)`** in `run-queue-state.ts`: the field's text, bold or plain, trimmed, a backtick pair around the whole of it dropped (`` `none` `` reads `none`); `null` without the line.
+- **`retroMinUsd`:** `DEFAULT_RETRO_MIN_USD = 10`, `QueueSettings.retroMinUsd: number`, `null` in `NO_STANDING`, kept by `launchSettings`, written by `formatSettings`, shown by `standingLine` as `, retro min $10 (default)`. The test world's `settingsOf` (`scripts/lib/run-queue-world.ts`) gives `retroMinUsd: 10`, so with the gate wired a test world's cheap run skips its retro: R1's tests that expect a retro set `retroMinUsd: 0`, or give their steps a cost of 10 or more.
+- **The docs:** `queues.md` step 7 has a *The retro gate* paragraph (the signals, the skipped entry, the skip and run log lines, `skipRetro` through the same entry); `runs.md` *Phase report* has the `**Incidents:**` field; `.claude/agents/conductor.md` has `- Incidents:`.
+
 The decisions the units build on:
 
-- **The report field `**Incidents:**`** ([Open decisions](#open-decisions) 1). The phase report gains one field after **Units:**: `**Incidents:**` names each continuation briefed, each unit that failed or was started again, and each change to the plan's phases or units beyond the consolidation, or says `none`. D1 writes it into `runs.md`; the conductor copies it into `.claude/agents/conductor.md`. S1 adds `reportIncidents(report: string): string | null` beside `reportOutcome` in `run-queue-state.ts`: the field's text, bold or plain, trimmed; `null` when the report has no such line.
+- **The report field `**Incidents:**`** (settled, see the Status line). The phase report gains one field after **Units:**: `**Incidents:**` names each continuation briefed, each unit that failed or was started again, and each change to the plan's phases or units beyond the consolidation, or says `none`. Phase 1 wrote it into `runs.md`, `conductor.md` and `reportIncidents`.
 - **The state's new traces.** `stops?: number`: `recordStop` adds 1 to it, `clearStop` keeps it, every status keeps it (it joins `history`). `carryover?: string`: the id of the carryover story the planner handed back, set by `accept` when it writes one, kept by every status. Both optional, so a state file written before reads as `0` / none.
 - **The `spent` entry of a skipped retro**: `{ step: "retro", points: 0, usd: 0, skipped: <reason> }`; `skipped?: string` joins `stepCostSchema` and `StepCost`. Reasons: `small: $3.10, no incident` (the total with two decimals) and `skipRetro`. No `optimize` entry is written.
 - **The gate**, `scripts/lib/retro-gate.ts`, with no imports at all (like `story-stage.ts`), exports:
@@ -37,57 +46,20 @@ The decisions the units build on:
   - `type GateVerdict = { kind: "run"; why: string } | { kind: "skip"; reason: string; log: string }`;
   - `retroGate(input: GateInput, settings: GateSettings): GateVerdict`, deciding in this order: `skipRetro` → skip (`reason` `skipRetro`, `log` `skipRetro in the settings file`); `retroMinUsd` 0 → run (`the gate is off`); an entry with no `usd` → run (`a step has no cost recorded`); total ≥ `retroMinUsd` → run (`$12.40 ≥ $10`); `stops` > 0 → run; a step name twice in `spent` → run (naming it); a `phase <name>` entry with no report for that phase, a report whose `outcome` is not `DONE`, or whose `incidents` is `null` or anything but `none` (case-insensitive, trimmed) → run (naming the phase); `carryover` → run; else skip (`reason` `small: $3.10, no incident`, `log` `small: $3.10 < $10, no incident`, the minimum as its settings number). The total sums every entry, `shared` ones too.
 - **`nextEndStep`** reads a `retro` entry with `skipped` as both the retro and the optimize done: its `spent` parameter becomes `readonly { step: string; skipped?: string }[]`. So `--status`, the stage word, the idle list and the watcher's `seen.step` go on at the merge after a skip.
-- **`retroMinUsd`** is a standing key ([Open decisions](#open-decisions) 2): a field of `QueueSettings` (a number of dollars), `null` in `NO_STANDING`, `standingOf` gives `DEFAULT_RETRO_MIN_USD` `10`; `parseSettings` refuses a value that is not `null` and not a finite number ≥ 0 with `retroMinUsd must be null or a number of dollars, 0 or more`; `setStandingKeys` takes it. A settings file with no such key reads as `10`; a fresh start keeps it.
+- **`retroMinUsd`** is a standing key (settled, see the Status line): a field of `QueueSettings` (a number of dollars), `null` in `NO_STANDING`, `standingOf` gives `DEFAULT_RETRO_MIN_USD` `10`; `parseSettings` refuses a value that is not `null` and not a finite number ≥ 0 with `retroMinUsd must be null or a number of dollars, 0 or more`; `setStandingKeys` takes it. A settings file with no such key reads as `10`; a fresh start keeps it.
 - **The runner's retro step** (R1): before `checkStop`, `retro` builds a `GateInput` from the story's state (`spent`, `stops ?? 0`, `carryover !== undefined`) and the run worktree's reports (`reportOutcome`, `reportIncidents`), and a `GateSettings` from the settings file read fresh (as `refreshLimits` reads it), then: on skip, writes the skipped entry, logs `run-queue: retro and optimize for <id> skipped (<log>)` and returns `{ kind: "skipped" }`; on run, logs `run-queue: retro for <id> runs (<why>)` and goes on as today. A `retro` entry with `skipped` returns `{ kind: "skipped" }` from the recorded path, so a resume or the landing runs neither step. The whole-run `skipRetro` goes through the same gate and so writes its entry too.
 
 ### Phases
 
-- **Phase 1, the gate, the state, the setting, the docs.** Units: G1, S1, C1, D1. Then the steps in [after each merge](#after-each-merge).
-  - Ownership: G1 holds `story-stage.ts`, the new `retro-gate.ts` and their tests; S1 holds the state schema, `run-queue-state.ts`, `run-queue-life.ts`, `run-queue-planning.ts` and their tests; C1 holds the settings module, the runner UI's files and their tests; D1 holds the docs. They share no file.
-  - Each builds to the names and shapes in [fixed for every unit](#fixed-for-every-unit), so none needs another's output: G1's gate takes plain values, not the state type; D1 writes from the story and this plan, not from a diff.
-  - The phase ends here because R1 imports the gate, the new state fields, `reportIncidents` and the setting, and L1's tests read the new `nextEndStep`.
-  - `brief` warns `split` on G1, S1 and C1. It stands: G1 is two small pure modules with their tests, both about the skipped entry, and a fifth worker would cost more than the `nextEndStep` change; S1's files are one state shape (schema, type, life helpers, the one writer of the carryover) that compiles only together; C1's are one key from the parser through the server to the form, whose UI tests call the parser.
 - **Phase 2, the runner calls the gate.** Units: R1, L1. Then the steps in [after each merge](#after-each-merge), then [the Definition of Done](#the-definition-of-done).
+  - Builds on phase 1 as [fixed for every unit](#fixed-for-every-unit) says under *What phase 1 built*.
   - Ownership: R1 holds `run-queue-phases.ts`, `run-queue.ts`, the test world and the runner's tests; L1 holds the watcher's, the `--status` lines' and the stage's tests. They share no file.
-  - L1's tests rest on phase 1's `nextEndStep` and on today's recorded path (a `retro` entry with no `exit` already runs no optimize), not on R1's diff.
+  - L1's tests rest on phase 1's `nextEndStep` and on the recorded path (a `retro` entry with no `exit` already runs no optimize), not on R1's diff.
   - `brief` warns `split` on L1. It stands: its three files are tests only, a few cases each, about one reading of the skipped entry.
 
 ### Units
 
 Every brief's **Reserved** list holds the files the other units of its wave may edit, and the conductor's files: `AGENTS.md`, `.claude/agents/conductor.md`, `scripts/lib/test-doc-reads.json` and every `*.generated.ts`.
-
-**G1 The pure gate and the `nextEndStep` rule** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/code-layout.md` (*Browser entries*, for why the module imports nothing).
-(1) Points 1, 2 and 4 of `retro-skip-small-stories.md#the-design`: write `scripts/lib/retro-gate.ts` with the exports and the order of the gate bullet in [fixed for every unit](#fixed-for-every-unit), each with a doc comment, and a header sentence saying the runner's retro step calls it, in the local runner and in the cloud session alike, and that it imports nothing so the runner UI may bundle it.
-(2) The story's first Definition of Done bullet (`retro-skip-small-stories.md#definition-of-done`): `scripts/lib/retro-gate.test.ts`, one case per branch: under and over `retroMinUsd` (and exactly at it, which runs), each unusual signal on its own on an otherwise skipped story (a stop, a repeated `planning`, a repeated `phase P1` as a rest, a report `PARTIAL`, a report with `Incidents:` naming a continuation, a report with no `Incidents:` line, a `phase` step with no report, a carryover), a step with no `usd`, `retroMinUsd: 0`, `skipRetro: true` over an incident (still a skip, reason `skipRetro`), and the skip's `reason` and `log` text exactly (`small: $3.10, no incident`, `small: $3.10 < $10, no incident`).
-(3) `nextEndStep` (`scripts/lib/story-stage.ts` 19–23) per the `nextEndStep` bullet; update its doc comment. Add to `scripts/lib/story-stage.test.ts` (`describe("nextEndStep")` 60): a skipped `retro` entry gives `merge`, and for a refill with its `audit` spent too; a `retro` entry without `skipped` still gives `optimize`.
-Run `npm test -- scripts/lib/retro-gate.test.ts scripts/lib/story-stage.test.ts`, `npm run typecheck` and `npm run verify -- --changed`.
-**May edit:** `scripts/lib/retro-gate.ts`, `scripts/lib/retro-gate.test.ts`, `scripts/lib/story-stage.ts`, `scripts/lib/story-stage.test.ts`.
-
-**S1 The state's stop count, carryover and skipped entry, and the report's `Incidents:` reader** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/backlog.md` (*Story state files*).
-(1) Point 2 of `retro-skip-small-stories.md#the-design`, its first and last bullets: add `stops` and `carryover` per the state bullet in [fixed for every unit](#fixed-for-every-unit) to `stateFileSchema` (`scripts/lib/backlog.ts` 108–140, with doc comments like the others) and to `history` (`scripts/lib/run-queue-life.ts` 52–57); `recordStop` 322 adds 1 to `stops`; `clearStop` 327 keeps it. In `accept` (`scripts/lib/run-queue-planning.ts` 413–428) record the written carryover's id through `toPlanned` (`run-queue-life.ts` 279–286 gains an optional `carryover`); a replan that hands nothing back keeps the earlier one.
-(2) Point 3's entry: add `skipped: z.string().optional()` to `stepCostSchema` (`backlog.ts` 68–74) and `skipped?: string` to `StepCost` (`scripts/lib/run-queue-state.ts` 26–35), with a doc comment naming the gate.
-(3) Add `reportIncidents` beside `reportOutcome` (`run-queue-state.ts` 275) per the report field bullet.
-(4) Tests: in `scripts/lib/run-queue-life.test.ts`, a stop then a clear leaves `stops: 1`, a second stop `2`, and `stops` and `carryover` survive `toPlanned` and the moves to `running`, `finishing` and `done`; in `scripts/lib/run-queue-state.test.ts`, `reportIncidents` on a bold line, a plain `- Incidents:` line, `none`, and a report without the line (`null`); in `scripts/lib/backlog.test.ts`, a state file with `stops`, `carryover` and a skipped `retro` entry loads, and one written before (none of them) still loads.
-Run `npm test -- scripts/lib/run-queue-life.test.ts scripts/lib/run-queue-state.test.ts scripts/lib/backlog.test.ts` and `npm run verify -- --changed`.
-**May edit:** `scripts/lib/backlog.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-life.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-life.test.ts`, `scripts/lib/run-queue-state.test.ts`, `scripts/lib/backlog.test.ts`.
-
-**C1 The `retroMinUsd` key and its runner UI field** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/queues.md` (*The settings file*, *Starting, stopping, resuming* for the runner UI).
-(1) Point 1's key and the story's third Definition of Done bullet (`retro-skip-small-stories.md#definition-of-done`): add `retroMinUsd` to `scripts/lib/run-queue-settings.ts` per the `retroMinUsd` bullet in [fixed for every unit](#fixed-for-every-unit): `QueueSettings` 49, `NO_STANDING` 68, `standingOf` 71 with `DEFAULT_RETRO_MIN_USD`, the check in `parseSettings` 146 beside the ceiling's, `formatSettings` 175, `setStandingKeys` 270. Leave `RunLimits`, `launchSettings` and `--skip-retro` as they are.
-(2) Point 4's form field: a number input `retro-min-usd` (step 0.01, min 0) beside the `skip-retro` checkbox in `scripts/runner-ui/index.html` 20–24, labelled as a dollar threshold; `retroMinUsd` in `SETTINGS_FIELDS`, `settingsBody`, `shown` and `refreshedInputs` of `scripts/runner-ui/settings-form.ts` (an empty input sends `null`); the wiring in `scripts/runner-ui/page.ts` 886–899 and 940–947; the server's `settings()` (`scripts/runner-ui.ts` 152–169) passes it to `setStandingKeys` as it does `parallel`, answering a refusal with `{ ok: false, message }`.
-(3) Tests: in `scripts/lib/run-queue-settings.test.ts` (`describe("run-queue settings file")` 41, beside the test at 58), a file with no `retroMinUsd` reads as `10` through `standingOf`, `0` and `12.5` read as written, `"ten"`, `-1` and `true` are refused with the message, and `setStandingKeys` writes and clears it; in `scripts/runner-ui.test.ts`, the server writes `retroMinUsd` and refuses a bad one (beside 204), and the form sends only `retroMinUsd` when it alone changed and refreshes it on a poll (beside 569 and 576).
-Run `npm test -- scripts/lib/run-queue-settings.test.ts scripts/runner-ui.test.ts`, `npm run typecheck` (it checks `scripts/runner-ui` with its own `tsconfig.json`) and `npm run verify -- --changed`.
-**May edit:** `scripts/lib/run-queue-settings.ts`, `scripts/lib/run-queue-settings.test.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/index.html`, `scripts/runner-ui/settings-form.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui.test.ts`; and, only to add the key to their settings literals and expectations, `scripts/lib/runner-status.test.ts` (its `RunnerSettings` literal, 19), `scripts/lib/run-queue-world.ts` (`settingsOf`, 23–31) and `scripts/run-queue.test.ts` (conductor, phase 1: the key is required in `QueueSettings`).
-
-**D1 The docs** (phase 1).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/procedures/queues.md` (*The settings file*, *The loop*, *Small stories*, *A story in the cloud*); `docs/meta/procedures/runs.md` (*Phase report*); `docs/meta/doc-style.md` for wording.
-(1) Point 5 of `retro-skip-small-stories.md#the-design`, in `docs/meta/procedures/queues.md`: the loop's step 7 (153) states the gate (the `spent` total under `retroMinUsd` and nothing unusual, with the five signals of point 2 as [fixed for every unit](#fixed-for-every-unit) reads them), the skipped entry, the log line, and that `skipRetro` skips every retro through the same entry; add `"retroMinUsd": 10` to the settings example (111–122), a bullet beside `skipRetro`'s (139) saying what it does, that `0` turns the gate off, and that the runner UI's form sets it, and its default in the sentence at 141; *Small stories* (213) says the retro is gated like any story's, which skips it for most small stories; *A story in the cloud* (56 and the landing's step 3 at 86) says the retro is run or recorded as skipped. Add the `stops` and `carryover` fields to *Story state files* in `docs/meta/procedures/backlog.md` (59), and make its *Definition of Done* (226) read *the retro has run or was skipped by the gate*; make the same change in `docs/meta/procedures/planning.md` 99.
-(2) The report field: in `docs/meta/procedures/runs.md` *Phase report* (83–97), add `**Incidents:**` after `**Units:**` per the report field bullet in [fixed for every unit](#fixed-for-every-unit), and say the runner's retro gate reads it, with **Outcome:**. Do not otherwise change `runs.md`: it never says a retro follows every story. In `docs/meta/procedures/optimizations.md` 19, say the queue runs the optimize after a retro that exits 0 and waits for it (it says *detached*, which is stale), and none when the gate skips the retro.
-(3) `.claude/agents/conductor.md` is the conductor's: give in the report the exact old and new text for its report list (70–81), a plain `- Incidents:` line after `- Units:` in the list's style. `.claude/agents/retro.md` needs no change.
-Run `npm run verify -- --changed`.
-**May edit:** `docs/meta/procedures/queues.md`, `docs/meta/procedures/backlog.md`, `docs/meta/procedures/planning.md`, `docs/meta/procedures/runs.md`, `docs/meta/procedures/optimizations.md`.
 
 **R1 The runner's retro step calls the gate** (phase 2).
 Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/queues.md` (*The loop*, step 7; *The settings file*).
@@ -106,10 +78,9 @@ Run `npm test -- scripts/run-story.test.ts scripts/lib/runner-status.test.ts scr
 
 ### After each merge
 
-1. Phase 1 only: apply D1's old and new text to `.claude/agents/conductor.md`, and check it says what D1's `runs.md` field says.
-2. `npm run test-doc-reads -- --write` for any new test file that `npm run test-doc-reads` lists as reading a doc.
-3. The full `npm run verify` against the phase's baseline. It runs the tests, so run no separate `npm test`. Phase 1 also runs `npm run typecheck`.
-4. Phase 2 only: reread the lines D1 wrote in `queues.md` step 7 against what R1 built (the log line, the entry, the order of the checks), and fix what drifted, as one commit.
+1. `npm run test-doc-reads -- --write` for any new test file that `npm run test-doc-reads` lists as reading a doc.
+2. The full `npm run verify` against the phase's baseline. It runs the tests, so run no separate `npm test`.
+3. Reread the lines D1 wrote in `queues.md` step 7 against what R1 built (the log line, the entry, the order of the checks), and fix what drifted, as one commit.
 
 ### The Definition of Done
 
@@ -145,22 +116,7 @@ At the end of phase 2, the story's Definition of Done (`retro-skip-small-stories
 
 The conductor commits each unit in its own worktree after its scoped check, then merges it with `unit-worktree merge`. A unit that changes nothing makes no commit.
 
-- **Phase 1:** about seven: G1, S1, C1, D1, the `conductor.md` field, the test-doc-reads record if any, the consolidation.
 - **Phase 2:** about five: R1, L1, the test-doc-reads record if any, the `queues.md` touch-up, the consolidation (the plan's removal when it lands).
 
-Messages start `retro-skip-small-stories G1:` and so on (`retro-skip-small-stories phase 1:` for a consolidation), then the co-author line.
+Messages start `retro-skip-small-stories R1:` and so on (`retro-skip-small-stories phase 2:` for a consolidation), then the co-author line.
 
-## Open decisions
-
-1. **How a report names a continuation, a failed or restarted unit, or a plan revision.**
-   - The story asks the gate to match the report's fields, not free text, but the report has no field for any of them (`runs.md` 83–97, `conductor.md` 70–81); real reports name them only in prose.
-   - **Recommendation:** one new field, `**Incidents:**`, `none` or each such event named; a report without it (written before, or by a conductor that left it out) counts as unusual, so the retro runs.
-   - Class: review later.
-2. **`retroMinUsd` as a standing key.**
-   - The settings file has run keys (`ceiling`, `stories`, `reload`, `skipRetro`), which a fresh start resets, and standing keys (`parallel`, `phasePrice`), which persist.
-   - **Recommendation:** standing, beside `parallel`: a threshold is a policy, not one run's choice, and the story's default of `10` for an older file fits `standingOf`'s defaults.
-   - Class: autonomous.
-3. **What the gate reads of a rest, and where it parses the reports.**
-   - A rest's report overwrites the `PARTIAL` one, and the state's `rest` flag is reset after the rest.
-   - **Recommendation:** a rest counts through the repeated `phase <name>` entry in `spent`; the gate takes parsed `outcome` and `incidents` values, so it stays free of imports, and the runner parses with `reportOutcome` and `reportIncidents`. A `phase` step with no report also counts as unusual.
-   - Class: autonomous.
