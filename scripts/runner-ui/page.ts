@@ -25,7 +25,7 @@ import {
   when,
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
-import { reloadMark, type StoryMark } from "./story-marks.ts";
+import { noRetroMark, reloadMark, type StoryMark } from "./story-marks.ts";
 import { epicSummary, phaseParts, spend, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
 import type { EndStep, Stage } from "../lib/story-stage.ts";
 
@@ -43,6 +43,8 @@ type RunnerSlot = {
   held: { by: string; paths: string[] } | null;
   /** Whether its front matter sets `"reload": true`. */
   reload: boolean;
+  /** Whether its front matter sets `"skipRetro": true`. */
+  skipRetro: boolean;
 };
 
 type RunnerStatus = {
@@ -81,6 +83,8 @@ type BacklogStoryView = {
   cloudSafe: boolean;
   /** Whether the story is marked to reload the runner after it merges. */
   reload: boolean;
+  /** Whether the story is marked to skip its retro and optimize. */
+  skipRetro: boolean;
   /** Ready but for its priority or its epic's, so the cloud launch may take it. */
   cloudReady: boolean;
   /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
@@ -386,14 +390,13 @@ function slotCards(status: RunnerStatus): HTMLElement {
 
 /**
  * A card for a story under way: `label`, its id, its stage badge (`storyCardView`; an `idle` one has no slot, and
- * `running` says whether a runner runs) and its `reload` mark, then its epic, phase, stop and hold.
+ * `running` says whether a runner runs) and its `reload` and `no retro` marks, then its epic, phase, stop and hold.
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
-  const reload = reloadMark(slot);
   const card = el("div", `slot${toneClass(stage.tone)}`);
   card.append(
-    el("div", "slot-head", label, storyIdCell(slot.id), stageBadge(stage), reload && markBadge(reload)),
+    el("div", "slot-head", label, storyIdCell(slot.id), stageBadge(stage), ...storyMarks(slot)),
     fields(rows.map(([name, parts]): [string, Child[]] => [name, parts.map(cardText)])),
   );
   return card;
@@ -547,6 +550,37 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
   return span;
 }
 
+/** A story's front-matter marks as badges, `reload` then `no retro`; none for a story with neither. */
+function storyMarks(story: { reload: boolean; skipRetro?: boolean; status: string | null }): HTMLSpanElement[] {
+  return [reloadMark(story), noRetroMark(story)].filter((mark): mark is StoryMark => mark !== null).map(markBadge);
+}
+
+/**
+ * The `no retro` toggle of a backlog story, in its row (`where` `row`) or the story viewer (`viewer`): a change writes
+ * the story's `skipRetro` through `POST /api/control/skip-retro` and shows the answer, as the priority input does; a
+ * refusal (its retro already recorded) puts the box back.
+ */
+function skipRetroToggle(story: BacklogStoryView, where: "row" | "viewer"): HTMLLabelElement {
+  const input = el("input");
+  input.type = "checkbox";
+  input.id = `story-skip-retro-${where}-${story.id}`;
+  input.checked = story.skipRetro;
+  input.addEventListener("change", () => {
+    const on = input.checked;
+    input.disabled = true;
+    void post("skip-retro", { name: story.id, on }).then((answer) => {
+      input.disabled = false;
+      if (!answer.ok) input.checked = !on;
+      input.blur();
+      void pollBacklog();
+    });
+  });
+  const label = el("label", "story-skip-retro", input, " no retro");
+  label.htmlFor = input.id;
+  label.title = `Skip ${story.id}'s retro and optimize (its "skipRetro"); refused once its retro is recorded`;
+  return label;
+}
+
 function renderBacklog(view: BacklogView): void {
   if (editingPriority()) return;
   const parts: Node[] = [];
@@ -612,12 +646,11 @@ function renderBacklog(view: BacklogView): void {
       const word = el("span", cell.tone === "ok" ? "running" : cell.tone === "warn" ? "warn" : undefined, cell.word);
       if (cell.title !== null) word.title = cell.title;
       const status = el("td", undefined, word, cell.where !== null && el("span", "muted", ` (${cell.where})`));
-      const reload = reloadMark(story);
-      if (reload) status.append(" ", markBadge(reload));
+      for (const mark of storyMarks(story)) status.append(" ", mark);
       const row = el(
         "tr",
         [story.id === shownStory && "shown", live && "live"].filter(Boolean).join(" ") || undefined,
-        el("td", undefined, storyIdCell(story.id, cloudButton(story))),
+        el("td", undefined, storyIdCell(story.id, cloudButton(story), skipRetroToggle(story, "row"))),
         epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
         status,
         el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
@@ -766,15 +799,19 @@ function renderStory(story: StoryView): void {
   renderStoryActions();
 }
 
-/** The shown story's actions, its cloud button; drawn again with each backlog render, since the backlog holds its state. */
+/**
+ * The shown story's actions: its `reload` and `no retro` marks, its cloud button and its `no retro` toggle; drawn again
+ * with each backlog render, since the backlog holds its state. None for a story not open in the backlog.
+ */
 let storyActions: HTMLDivElement | null = null;
 
 function renderStoryActions(): void {
   if (!storyActions || !storyBox.contains(storyActions)) return;
   const story = shownStory === null ? null : backlogStory(shownStory);
   const button = story ? cloudButton(story) : null;
-  storyActions.replaceChildren(...(button ? [button] : []));
-  storyActions.hidden = button === null;
+  const actions: Node[] = story ? [...storyMarks(story), ...(button ? [button] : []), skipRetroToggle(story, "viewer")] : [];
+  storyActions.replaceChildren(...actions);
+  storyActions.hidden = actions.length === 0;
 }
 
 async function pollStory(): Promise<void> {

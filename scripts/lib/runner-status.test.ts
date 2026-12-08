@@ -74,8 +74,8 @@ describe("runnerStatus", () => {
     assert.equal(s.started, "2026-12-06T10:00:00.000Z");
     assert.deepEqual(s.merged, ["a", "b"]);
     assert.deepEqual(s.stories, [
-      { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false },
-      { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false },
+      { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false, skipRetro: false },
+      { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false, skipRetro: false },
     ]);
     assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(parked at starting\\), 2 stories merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);
@@ -223,6 +223,12 @@ describe("runnerStatus", () => {
     writeStory(root, { ...story("s-run", "running", "e.md"), reload: true });
     const s = runnerStatus(root, {}, 0);
     assert.deepEqual(s.stories.map((x) => [x.id, x.reload]), [["s-run", true], ["s-stop", false]]);
+  });
+
+  it("marks a slot whose story sets skipRetro in its front matter", () => {
+    writeStory(root, { ...story("s-run", "running", "e.md"), skipRetro: true });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.stories.map((x) => [x.id, x.skipRetro]), [["s-run", true], ["s-stop", false]]);
   });
 
   it("reports a settings file that does not parse, and no lock as not running", () => {

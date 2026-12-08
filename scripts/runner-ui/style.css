@@ -353,6 +353,16 @@ input.priority::placeholder {
   color: var(--muted);
 }
 
+/* A story's `no retro` toggle, in its backlog row and the story viewer: small and muted, as the priority's label. */
+.story-skip-retro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .group-label {
   color: var(--muted);
 }

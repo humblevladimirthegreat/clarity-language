@@ -6,10 +6,11 @@
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
-// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,cloud,cancel}`, each answering `{ ok, message }`
-// (200, or 409 for a refusal); `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets `stories` as
-// `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or an epic's
-// priority in its file; `cloud` (`{ id, again? }`) runs
+// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,cloud,cancel}`, each answering
+// `{ ok, message }` (200, or 409 for a refusal); `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
+// `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or
+// an epic's priority in its file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
+// file alone; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
@@ -20,7 +21,7 @@
 // spell (the page polls every few seconds, so a gap means it lost the server), every refusal with its Host and Origin, a
 // thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
 // write as it starts and as it is answered, with its body and its answer. `--verbose` logs every request.
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -29,7 +30,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog, priorityProblem, readStory, setEpicPriority, setStoryPriority } from "./lib/backlog.ts";
+import { loadBacklog, priorityProblem, readStory, readStoryState, setEpicPriority, setStoryPriority, setStorySkipRetro } from "./lib/backlog.ts";
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
@@ -49,7 +50,7 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "cloud", "cancel"];
+const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "skip-retro", "cloud", "cancel"];
 /** An answer slower than this is logged. */
 const SLOW_MS = 3000;
 /** A request after this long without one is logged, with the gap: the page polls every 2 to 3 seconds. */
@@ -64,8 +65,18 @@ export type CloudLaunch = (root: string, id: string, again: boolean) => Promise<
 export type CloudCancel = (root: string, id: string) => Promise<{ code: number; out: string }>;
 /** Starts story `id`'s watcher, as `startWatcher` does. */
 export type StartWatcher = (root: string, id: string) => number | null;
-/** What the server runs: the runner's launch, the cloud launch and its cancel, and a watcher's start; tests pass stubs. */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher };
+/** Commits the file at `rel` (relative to `root`) alone with `message`; throws when git refuses. */
+export type CommitStory = (root: string, rel: string, message: string) => void;
+/**
+ * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the commit of a
+ * story file the `skip-retro` write makes; tests pass stubs.
+ */
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; commitStory: CommitStory };
+
+/** The default `commitStory`: `git commit -m <message> -- <rel>` in `root`, which commits that file alone. */
+const gitCommitStory: CommitStory = (root, rel, message) => {
+  execFileSync("git", ["commit", "-m", message, "--", rel], { cwd: root, stdio: "pipe" });
+};
 
 /** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
@@ -113,7 +124,7 @@ function runKey(body: Record<string, unknown>, key: string): number | null | und
 }
 
 /** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
-function control(root: string, action: string, body: Record<string, unknown>, launch: typeof launchRunner): Answer | null {
+function control(root: string, action: string, body: Record<string, unknown>, deps: Deps): Answer | null {
   switch (action) {
     case "settings":
       return settings(root, body);
@@ -134,10 +145,12 @@ function control(root: string, action: string, body: Record<string, unknown>, la
     }
     case "priority":
       return priority(root, body);
+    case "skip-retro":
+      return skipRetro(root, body, deps.commitStory);
     case "start":
-      return replied(launch(root, { resume: false }));
+      return replied(deps.launch(root, { resume: false }));
     case "resume":
-      return replied(launch(root, { resume: true }));
+      return replied(deps.launch(root, { resume: true }));
     default:
       return null;
   }
@@ -192,6 +205,37 @@ function priority(root: string, body: Record<string, unknown>): Answer {
   try {
     const was = set(root, name, value as number | null);
     return replied({ ok: true, message: `runner-ui: set the priority of ${kind} ${name} to ${p(value as number | null)} (was ${p(was)}) in ${relative(root, file)}` });
+  } catch (e) {
+    return replied({ ok: false, message: (e as Error).message });
+  }
+}
+
+/**
+ * Sets (`on` true) or clears story `name`'s `skipRetro` (`{ name, on }`), then commits its file alone through
+ * `commitStory`, as `docs/meta/procedures/queues.md#the-runner-ui` says. Refused once the story's `spent` has a `retro`
+ * entry, recorded or skipped, since the field no longer changes anything; a value the file already holds is no change
+ * and no commit.
+ */
+function skipRetro(root: string, body: Record<string, unknown>, commitStory: CommitStory): Answer {
+  const { name, on } = body;
+  if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
+  if (typeof on !== "boolean") return refused(400, "on must be true or false");
+  const file = storyFile(root, name);
+  if (!existsSync(file)) return refused(404, `no story named ${JSON.stringify(name)}`);
+  const word = (b: boolean): string => (b ? "on" : "off");
+  const rel = relative(root, file);
+  try {
+    if ((readStoryState(root, name).spent ?? []).some((entry) => entry.step === "retro")) {
+      return replied({ ok: false, message: `runner-ui: ${name}'s retro is already recorded, so skipRetro no longer changes it` });
+    }
+    const was = setStorySkipRetro(root, name, on);
+    if (was === on) return replied({ ok: true, message: `runner-ui: ${name}'s skipRetro is already ${word(on)} in ${rel}; nothing to commit` });
+    try {
+      commitStory(root, rel, `${name}.md: skipRetro ${word(on)} (runner UI)`);
+    } catch (e) {
+      return replied({ ok: false, message: `runner-ui: set ${name}'s skipRetro ${word(on)} in ${rel}, but the commit failed: ${(e as Error).message}` });
+    }
+    return replied({ ok: true, message: `runner-ui: set ${name}'s skipRetro ${word(on)} (was ${word(was)}) in ${rel} and committed it` });
   } catch (e) {
     return replied({ ok: false, message: (e as Error).message });
   }
@@ -329,13 +373,13 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
   if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
   if (action === "cloud") return sendJson(res, await cloud(root, body, deps.cloudLaunch));
   if (action === "cancel") return sendJson(res, await cancelCloud(root, body, deps.cloudCancel));
-  sendJson(res, control(root, action, body, deps.launch) ?? refused(404, "not found"));
+  sendJson(res, control(root, action, body, deps) ?? refused(404, "not found"));
 }
 
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
- * `o.launch`, `o.cloudLaunch`, `o.cloudCancel` and `o.startWatcher` stand in for the runner's launch, the cloud launch,
- * its cancel and B2's `startWatcher` in tests. `o.log` takes the terminal log's lines (none without it), every request's
+ * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher` and `o.commitStory` stand in for the runner's launch,
+ * the cloud launch, its cancel, B2's `startWatcher` and the `skip-retro` write's commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
  */
 export async function createRunnerUi(o: {
@@ -345,6 +389,7 @@ export async function createRunnerUi(o: {
   cloudLaunch?: CloudLaunch;
   cloudCancel?: CloudCancel;
   startWatcher?: StartWatcher;
+  commitStory?: CommitStory;
   log?: (line: string) => void;
   verbose?: boolean;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
@@ -356,6 +401,7 @@ export async function createRunnerUi(o: {
     cloudLaunch: o.cloudLaunch ?? runCloudLaunch,
     cloudCancel: o.cloudCancel ?? runCloudCancel,
     startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)),
+    commitStory: o.commitStory ?? gitCommitStory,
   };
   let port = o.port;
   const server = createServer((req, res) => {
