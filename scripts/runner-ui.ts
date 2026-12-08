@@ -172,16 +172,16 @@ function control(root: string, action: string, body: Record<string, unknown>, de
 }
 
 /**
- * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, and
- * the standing key `parallel`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
- * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first,
- * since the parser refuses a new file with no limit; a refused `parallel` leaves the file as they left it.
+ * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, the
+ * standing keys `parallel` and `fableOverride`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * the one field the user changed. A body with only standing keys leaves the run keys as they are. The run keys go first,
+ * since the parser refuses a new file with no limit; a refused `parallel` or a non-boolean `fableOverride` leaves the file as they left it.
  */
 function settings(root: string, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
-  const parallel = "parallel" in body;
+  const standingKeys = (["parallel", "fableOverride"] as const).filter((k) => k in body);
   let limits = "";
-  if (!parallel || "ceiling" in body || "stories" in body || "skipRetro" in body || "stopAt" in body) {
+  if (standingKeys.length === 0 || "ceiling" in body || "stories" in body || "skipRetro" in body || "stopAt" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
     const skipRetro = "skipRetro" in body ? (body.skipRetro as boolean) : undefined;
     // As is a stopAt that is not a string or null.
@@ -190,12 +190,16 @@ function settings(root: string, body: Record<string, unknown>): Answer {
     if (typeof set === "string") return replied({ ok: false, message: set });
     limits = limitsLine(set);
   }
-  if (!parallel) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
-  // A value of the wrong type goes to the parser as given, which names it.
-  const standing = setStandingKeys(root, { parallel: (body.parallel ?? null) as Parallel | null });
+  if (standingKeys.length === 0) return replied({ ok: true, message: `runner-ui: set the run keys in ${file}: ${limits}` });
+  // A value of the wrong type goes to the parser as given, which names it; an absent key is left out, so it keeps the file's value.
+  const standing = setStandingKeys(root, {
+    ...("parallel" in body ? { parallel: (body.parallel ?? null) as Parallel | null } : {}),
+    ...("fableOverride" in body ? { fableOverride: (body.fableOverride ?? null) as boolean | null } : {}),
+  });
   if (typeof standing === "string") return replied({ ok: false, message: standing });
-  const shown = `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
-  return replied({ ok: true, message: `runner-ui: set ${limits ? "the run keys and parallel" : "parallel"} in ${file}: ${[...(limits ? [limits] : []), shown].join(", ")}` });
+  const shown = standingKeys.map((k) => (k === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : `fableOverride ${standing.fableOverride ? "on" : "off"}`));
+  const names = standingKeys.join(" and ");
+  return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names} in ${file}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
 }
 
 /**

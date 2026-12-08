@@ -973,6 +973,7 @@ const ceilingInput = byId<HTMLInputElement>("ceiling");
 const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
+const fableOverrideInput = byId<HTMLInputElement>("fable-override");
 const stopAtInput = byId<HTMLInputElement>("stop-at");
 const stopAtShown = byId<HTMLSpanElement>("stop-at-label");
 const startButton = byId<HTMLButtonElement>("start");
@@ -984,6 +985,7 @@ const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement
   stories: storiesInput,
   parallel: parallelSelect,
   skipRetro: skipRetroInput,
+  fableOverride: fableOverrideInput,
   stopAt: stopAtInput,
 };
 // The fields typed into and not yet applied (until the input is left), and the fields applied with no answer yet: the

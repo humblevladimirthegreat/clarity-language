@@ -262,6 +262,33 @@ describe("runner-ui server", () => {
     }
   });
 
+  it("writes fableOverride true and false, keeps it when the body leaves it out, and refuses a non-boolean leaving the file as it was", async () => {
+    writeSettings(root, parseSettings('{"ceiling": 80, "stories": 1, "parallel": 2}') as RunnerSettings);
+    const read = () => {
+      const written = parseSettings(readFileSync(settingsPath(root), "utf8"));
+      assert.ok(typeof written !== "string");
+      return written;
+    };
+    const asked = read();
+    const on = await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: true }));
+    assert.equal(on.status, 200);
+    assert.match(JSON.parse(on.text).message, /set fableOverride in .*: fableOverride on$/);
+    assert.deepEqual(read(), { ...asked, fableOverride: true }, "fableOverride alone keeps the run keys and parallel");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ parallel: 3 }))).status, 200);
+    assert.deepEqual(read(), { ...asked, parallel: 3, fableOverride: true }, "parallel alone keeps fableOverride");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 70 }))).status, 200);
+    assert.equal(read().fableOverride, true, "a run key alone keeps fableOverride");
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: false }))).status, 200);
+    assert.deepEqual(read(), { ...asked, parallel: 3, ceiling: 70, fableOverride: false });
+    const before = readFileSync(settingsPath(root), "utf8");
+    for (const bad of ["yes", 1]) {
+      const refused = await send("POST", "/api/control/settings", JSON.stringify({ fableOverride: bad }));
+      assert.equal(refused.status, 409);
+      assert.deepEqual(JSON.parse(refused.text), { ok: false, message: "fableOverride must be null, true or false" });
+      assert.equal(readFileSync(settingsPath(root), "utf8"), before);
+    }
+  });
+
   it("writes stopAt through the settings parser, clears it sent as null, and refuses a bad one", async () => {
     writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
     const read = () => {
@@ -669,6 +696,8 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
+    assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
+    assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
     const now = new Date(2026, 11, 8, 12, 0);
     assert.deepEqual(settingsBody("stopAt", typed("18:00"), now), { stopAt: new Date(2026, 11, 8, 18, 0).toISOString() }, "a time still ahead is today's");
     assert.deepEqual(settingsBody("stopAt", typed("07:30"), now), { stopAt: new Date(2026, 11, 9, 7, 30).toISOString() }, "a time already passed is tomorrow's");
@@ -676,17 +705,19 @@ describe("runner-ui page", () => {
   });
 
   it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
-    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true };
+    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, fableOverride: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
     assert.deepEqual(all.get("ceiling"), { value: "80", checked: false });
     assert.deepEqual(all.get("stories"), { value: "1", checked: false }, "a stories a merge counted down shows");
     assert.deepEqual(all.get("parallel"), { value: "2", checked: false });
     assert.deepEqual(all.get("skipRetro"), { value: "", checked: true });
+    assert.deepEqual(all.get("fableOverride"), { value: "", checked: true }, "the checkbox shows the file's fableOverride");
+    assert.deepEqual(refreshedInputs({ ...settings, fableOverride: false }, new Set()).get("fableOverride"), typed(""));
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro", "stopAt"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro", "fableOverride", "stopAt"], "the input being edited is left alone, the others refresh");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("fableOverride")], [typed(""), typed(""), typed("1"), typed(""), typed("")]);
     assert.deepEqual(none.get("stopAt"), typed(""));
   });
 
