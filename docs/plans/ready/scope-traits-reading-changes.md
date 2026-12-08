@@ -1,6 +1,6 @@
 # Scope traits: the two reading changes
 
-**Status:** READY, 2026-12-07, planned by the run queue.
+**Status:** READY, 2026-12-07, planned by the run queue. *Decided by agent:* 2026-12-08, every `/h/` word with a frame reading of its own ends a restrictor's occasion list and keeps its frame (Open decisions 1, option (a)), medium, not flagged.
 
 **Epic:** `scope-traits.md` (the reading changes part, story `scope-traits-reading-changes.md`: a channel commutes with a sake on the clause, per settled decision 3, and FORMER gains the text-order form `helam hual …` beside the fixed `hual … helam`, per settled decision 4). The glossary has landed; row fields and badges are the epic's other stories.
 
@@ -93,4 +93,5 @@ Agent `style-editor`, `model: fable`, effort `high`. Procedure: no procedure; `d
 ## Open decisions
 
 1. **Which `/h/` words leave a restrictor's occasion list.** The epic says the list holds only occasion words. Options: (a) every `/h/` word with a frame reading of its own (an overlay or closed word that frames the clause: FORMER `helam`, RESIDUE `haram` and the like) ends the run and keeps its frame, while content words on `/h/` stay occasions, as `restrictors.md` teaches; (b) only FORMER leaves the list. Class: review later (*meanings*: (a) also changes how `haram hual …` reads), so its own commit and a *Decided by agent* entry.
+   **Settled (agent, medium):** (a), 2026-12-08.
    **Recommendation:** (medium) (a). It is the epic's rule as stated, *occasion words* is what the restrictor pages call the list, and a frame word read as an occasion *whatever its own reading* is the anomaly the change removes. F1 reports each doc example whose reading changes beyond FORMER's.
