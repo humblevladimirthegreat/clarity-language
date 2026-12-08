@@ -26,6 +26,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     checker: { model: "opus", effort: "high" },
     phasePrice: 1,
     parallel: 1,
+    retroMinUsd: 10,
     ...extra,
   };
 }

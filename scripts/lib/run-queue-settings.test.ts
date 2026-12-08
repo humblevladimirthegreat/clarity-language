@@ -70,7 +70,18 @@ describe("run-queue settings file", () => {
     assert.match(parseSettings('{"stories": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ planner: { model: "opus", effort: "max" }, phasePrice: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "ceiling", "stories", "reload", "skipRetro"]);
+    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "retroMinUsd", "ceiling", "stories", "reload", "skipRetro"]);
+  });
+
+  it("reads retroMinUsd as dollars, 0 or more, a missing one as 10, and refuses anything else", () => {
+    const missing = parseSettings('{"stories": 1}') as RunnerSettings;
+    assert.equal(missing.retroMinUsd, null);
+    assert.equal(standingOf(missing).retroMinUsd, 10, "a file written before the key reads as 10");
+    for (const v of [0, 12.5]) assert.equal(standingOf(parseSettings(`{"stories": 1, "retroMinUsd": ${v}}`) as RunnerSettings).retroMinUsd, v);
+    for (const v of ['"ten"', "-1", "true"]) assert.equal(parseSettings(`{"stories": 1, "retroMinUsd": ${v}}`), "retroMinUsd must be null or a number of dollars, 0 or more", v);
+    assert.match(standingLine({ ...NO_STANDING, retroMinUsd: 12.5 }), /, retro min \$12\.5$/);
+    const file = settingsOf({ retroMinUsd: 5, ceiling: 90, skipRetro: true });
+    assert.equal(launchSettings(file, { stories: 2 })!.retroMinUsd, 5, "a fresh start keeps it");
   });
 
   it("reads a file that sets no limit as the run's default ceiling and no stories cap", () => {
@@ -110,11 +121,11 @@ describe("run-queue settings file", () => {
   it("reads the standing keys, each null or missing one its default", () => {
     const s = parseSettings('{"stories": 1, "checker": {"model": "opus", "effort": "medium"}, "phasePrice": 2}') as RunnerSettings;
     assert.deepEqual([s.planner, s.checker, s.phasePrice], [null, { model: "opus", effort: "medium" }, 2]);
-    assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2, parallel: 1 });
-    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1 });
+    assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2, parallel: 1, retroMinUsd: 10 });
+    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1, retroMinUsd: 10 });
     assert.match(parseSettings('{"stories": 1, "phasePrice": 0}') as string, /phasePrice must be null or a positive number/);
     assert.match(parseSettings('{"stories": 1, "checker": {"model": "fable"}}') as string, /checker must be null or/);
-    assert.equal(standingLine(s), "planner opus/high (default), checker opus/medium, phase price 2, parallel 1 (default)");
+    assert.equal(standingLine(s), "planner opus/high (default), checker opus/medium, phase price 2, parallel 1 (default), retro min $10 (default)");
     assert.deepEqual(parseAgentSetting("fable/high"), { model: "fable", effort: "high" });
     assert.equal(parseAgentSetting("fable"), null);
   });
@@ -207,7 +218,7 @@ describe("run-queue settings file", () => {
   it("a launch writes its settings, and --status and --stop read and write them in place, never a stop or stopAfter", () => {
     checkout();
     writeSettings(root, settingsOf({ phasePrice: 2, ceiling: 75 }));
-    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)", "limits: ceiling 75%, stories no cap"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default), retro min $10 (default)", "limits: ceiling 75%, stories no cap"]);
     const asked = askRunner(root, (s) => stopLimits(s, "after-story", 1));
     assert.equal(asked.file, settingsPath(root));
     assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ phasePrice: 2, ceiling: 75, stories: 1 }), "the stop keeps the standing keys");
@@ -220,7 +231,7 @@ describe("run-queue settings file", () => {
 
   it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
     checkout();
-    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 1 (default), parallel 1 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: planner opus/high (default), checker opus/high (default), phase price 1 (default), parallel 1 (default), retro min $10 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
     assert.deepEqual(askRunner(root, (s) => stopLimits(s, "now")), { file: settingsPath(root), settings: null });
     assert.equal(existsSync(settingsPath(root)), false);
   });
@@ -252,8 +263,8 @@ describe("run-queue settings file", () => {
     const unset = parseSettings('{"stories": 1, "parallel": null}') as RunnerSettings;
     assert.equal(unset.parallel, null);
     assert.equal(standingOf(unset).parallel, 1);
-    assert.match(standingLine({ ...NO_STANDING, parallel: 2 }), /, parallel 2$/);
-    assert.match(standingLine({ ...NO_STANDING, parallel: 4 }), /, parallel 4$/);
+    assert.match(standingLine({ ...NO_STANDING, parallel: 2 }), /, parallel 2, /);
+    assert.match(standingLine({ ...NO_STANDING, parallel: 4 }), /, parallel 4, /);
     assert.equal(parseSettings('{"stories": 1, "parallel": 0}'), "parallel must be 1, 2, 3, 4 or 5, not 0");
     assert.equal(parseSettings('{"stories": 1, "parallel": 6}'), "parallel must be 1, 2, 3, 4 or 5, not 6");
     assert.equal(parseSettings('{"stories": 1, "parallel": "2"}'), 'parallel must be 1, 2, 3, 4 or 5, not "2"');
@@ -269,6 +280,10 @@ describe("run-queue settings file", () => {
     const before = readFileSync(settingsPath(root), "utf8");
     assert.equal(setStandingKeys(root, { parallel: 6 as 5 }), "parallel must be 1, 2, 3, 4 or 5, not 6");
     assert.equal(readFileSync(settingsPath(root), "utf8"), before, "a refusal writes nothing");
+    assert.equal((setStandingKeys(root, { retroMinUsd: 4.5 }) as RunnerSettings).retroMinUsd, 4.5);
+    assert.equal((readSettings(settingsPath(root)) as RunnerSettings).retroMinUsd, 4.5);
+    assert.equal(setStandingKeys(root, { retroMinUsd: -1 }), "retroMinUsd must be null or a number of dollars, 0 or more");
+    assert.deepEqual(setStandingKeys(root, { retroMinUsd: null }), settingsOf({ stories: 2, phasePrice: 3, parallel: 2 }), "null clears it");
   });
 
   it("names a file that does not parse", () => {

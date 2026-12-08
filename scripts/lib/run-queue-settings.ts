@@ -1,6 +1,6 @@
 // The runner's settings file (docs/meta/procedures/queues.md#the-settings-file): the standing settings (planner,
-// checker, phase price, parallel), which carry over from one launch to the next, and the run's limits (the ceiling, the stories
-// left, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
+// checker, phase price, parallel, the retro's minimum cost), which carry over from one launch to the next, and the
+// run's limits (the ceiling, the stories left, a reload and skipRetro). The running runner reads it again at each point that checks one, so the user
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -55,6 +55,8 @@ export type QueueSettings = {
   phasePrice: number;
   /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the file leaves it out. */
   parallel: Parallel;
+  /** The run's cost in dollars under which a story with nothing unusual skips its retro and optimize, 0 turning the gate off; `DEFAULT_RETRO_MIN_USD` when the file leaves it out. */
+  retroMinUsd: number;
 };
 
 /** The standing keys as the file holds them: null uses the default. */
@@ -65,11 +67,12 @@ export type RunnerSettings = StandingKeys & RunLimits;
 
 export const DEFAULT_PHASE_PRICE = 1;
 export const DEFAULT_PARALLEL = 1;
-export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null, parallel: null };
+export const DEFAULT_RETRO_MIN_USD = 10;
+export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null, parallel: null, retroMinUsd: null };
 
 /** The standing settings `keys` set, each left-out one its default. */
 export function standingOf(keys: StandingKeys): QueueSettings {
-  return { planner: keys.planner ?? { ...DEFAULT_PLANNER }, checker: keys.checker ?? { ...DEFAULT_CHECKER }, phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE, parallel: keys.parallel ?? DEFAULT_PARALLEL };
+  return { planner: keys.planner ?? { ...DEFAULT_PLANNER }, checker: keys.checker ?? { ...DEFAULT_CHECKER }, phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE, parallel: keys.parallel ?? DEFAULT_PARALLEL, retroMinUsd: keys.retroMinUsd ?? DEFAULT_RETRO_MIN_USD };
 }
 
 /** The run keys of `settings` alone. */
@@ -83,8 +86,8 @@ export const NO_RUN_KEYS: RunLimits = { ceiling: null, stories: null, reload: fa
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { planner, checker, phasePrice, parallel } = settings;
-  return { planner, checker, phasePrice, parallel };
+  const { planner, checker, phasePrice, parallel, retroMinUsd } = settings;
+  return { planner, checker, phasePrice, parallel, retroMinUsd };
 }
 
 /**
@@ -160,6 +163,8 @@ export function parseSettings(text: string): RunnerSettings | string {
   if (phasePrice !== null && !(typeof phasePrice === "number" && Number.isFinite(phasePrice) && phasePrice > 0)) return "phasePrice must be null or a positive number";
   const parallel = o.parallel ?? null;
   if (parallel !== null && !isParallel(parallel)) return parallelRefusal(parallel);
+  const retroMinUsd = o.retroMinUsd ?? null;
+  if (retroMinUsd !== null && !(typeof retroMinUsd === "number" && Number.isFinite(retroMinUsd) && retroMinUsd >= 0)) return "retroMinUsd must be null or a number of dollars, 0 or more";
   const ceiling = o.ceiling ?? null;
   if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
   const stories = o.stories ?? null;
@@ -168,7 +173,7 @@ export function parseSettings(text: string): RunnerSettings | string {
   if (typeof reload !== "boolean") return "reload must be true or false";
   const skipRetro = o.skipRetro ?? false;
   if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
-  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, stories, reload, skipRetro };
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, retroMinUsd: retroMinUsd as number | null, ceiling, stories, reload, skipRetro };
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
@@ -192,6 +197,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     checker: flags.checker ?? existing?.checker ?? null,
     phasePrice: flags.phasePrice ?? existing?.phasePrice ?? null,
     parallel: flags.parallel ?? existing?.parallel ?? null,
+    retroMinUsd: existing?.retroMinUsd ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
   if (flags.ceiling !== undefined || flags.stories !== undefined) return { ...standing, ...NO_RUN_KEYS, ceiling: flags.ceiling ?? null, stories: flags.stories ?? null, skipRetro };
@@ -289,9 +295,9 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
   return `${ceiling}, stories ${limits.stories === null ? "no cap" : `${limits.stories} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.reload ? ", reload asked" : ""}`;
 }
 
-/** One line for the log and `--status`: `planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)`. */
+/** One line for the log and `--status`: `planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default), retro min $10 (default)`. */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
-  return `planner ${s.planner.model}/${s.planner.effort}${dflt("planner")}, checker ${s.checker.model}/${s.checker.effort}${dflt("checker")}, phase price ${s.phasePrice}${dflt("phasePrice")}, parallel ${s.parallel}${dflt("parallel")}`;
+  return `planner ${s.planner.model}/${s.planner.effort}${dflt("planner")}, checker ${s.checker.model}/${s.checker.effort}${dflt("checker")}, phase price ${s.phasePrice}${dflt("phasePrice")}, parallel ${s.parallel}${dflt("parallel")}, retro min $${s.retroMinUsd}${dflt("retroMinUsd")}`;
 }

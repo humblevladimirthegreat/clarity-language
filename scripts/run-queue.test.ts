@@ -486,7 +486,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1, retro min $10"), w.lines.join("\n"));
   });
 
   it("the settings file's ceiling is the run's ceiling", async () => {
@@ -942,7 +942,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
     // alpha's merge wrote stories 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1, retro min \$10$/.test(l)));
     assert.equal(w.limits, "{ stories: 3 ");
   });
 

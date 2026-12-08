@@ -8,13 +8,13 @@
  */
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro", "retroMinUsd"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or the select) and whether it is checked (the checkbox). */
 export type InputState = { value: string; checked: boolean };
 
-/** An input's text as a run key: empty is null (no cap); any other text goes to the server's parser as a number. */
+/** An input's text as a key: empty is null (no cap, or the default); any other text goes to the server's parser as a number. */
 function numberOrNull(text: string): number | null {
   const trimmed = text.trim();
   return trimmed === "" ? null : Number(trimmed);
@@ -25,6 +25,7 @@ export function settingsBody(field: SettingsField, input: InputState): Record<st
   switch (field) {
     case "ceiling":
     case "stories":
+    case "retroMinUsd":
       return { [field]: numberOrNull(input.value) };
     case "parallel":
       return { parallel: Number(input.value) };
@@ -37,7 +38,7 @@ export function settingsBody(field: SettingsField, input: InputState): Record<st
   }
 }
 
-/** A run key as its input shows it: a number as its text, anything else (null, unset) as empty. */
+/** A number key as its input shows it: a number as its text, anything else (null, unset) as empty. */
 function runKeyText(value: unknown): string {
   return typeof value === "number" ? String(value) : "";
 }
@@ -47,6 +48,7 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null): 
   switch (field) {
     case "ceiling":
     case "stories":
+    case "retroMinUsd":
       return { value: runKeyText(settings?.[field]), checked: false };
     case "parallel":
       return { value: String(settings?.parallel ?? 1), checked: false };
