@@ -109,11 +109,15 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
-/** `spent`: the story's cost line (`storySpentLine`), each step's dollars, planning's included. */
-export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string): string {
+/**
+ * `spent`: the story's cost line (`storySpentLine`), each step's dollars, planning's included. `pack`: the retro pack's
+ * path (`retroPack` of run-queue-phases.ts), named in place of the session list; null, when the pack failed, for the
+ * session ids.
+ */
+export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string, pack: string | null): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session, planning included.`,
-    `Session ids (planners, conductors, merger): ${sessions.join(", ")}`,
+    pack === null ? `Session ids (planners, conductors, merger): ${sessions.join(", ")}` : `Measurement and ledger triage: ${pack}; read it first`,
     `Each step's cost: ${spent}`,
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");

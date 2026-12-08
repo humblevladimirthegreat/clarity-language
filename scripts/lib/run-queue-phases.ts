@@ -3,8 +3,9 @@
  * merge, the rebases onto `main`, the audit, the retro and the optimize step. `scripts/run-queue.ts` calls them,
  * with its `QueueRun` passed as `tr`.
  */
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, relative, join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, relative, join } from "node:path";
+import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { decidedByAgent, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -635,8 +636,12 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
  * optimize too. Else the retro gate (`retroGate`, `queues.md#the-loop`, step 7) decides, on the story's `spent`,
  * its stops and carryover, the run worktree's phase reports and the settings file read now: a small story with
  * nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its `spent` gets
- * a `retro` entry with `usd` 0 and the `skipped` reason. A retro that runs has its exit recorded in its `spent`
- * entry; returns it, or the one recorded earlier (null when that entry has none).
+ * a `retro` entry with `usd` 0 and the `skipped` reason. A story whose file, read now from the main checkout,
+ * carries `"skipRetro": true` skips them whatever the gate says (`skipped: "skipRetro on the story"`), and the log
+ * names the gate's reason when the gate would have run the retro. Before a retro that runs, `retroPack` writes the
+ * story's measurement and ledger triage to one file, which the prompt names in place of the session list. A retro
+ * that runs has its exit recorded in its `spent` entry; returns it, or the one recorded earlier (null when that entry
+ * has none).
  */
 async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const recorded = (tr.get(id).life.spent ?? []).find((e) => e.step === "retro");
@@ -645,12 +650,17 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const dir = join(cwd, "tmp", "state", "full-runs");
   const prefix = `${id}-phase-`;
   const reports = (existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".md")) : []).map((f) => ({ file: f, phase: f.slice(prefix.length, -".md".length), text: readFileSync(join(dir, f), "utf8") }));
-  const { life } = tr.get(id);
+  const { life, spec } = tr.get(id);
   const limits = tr.refreshLimits();
   const verdict = retroGate(
     { spent: life.spent ?? [], stops: life.stops ?? 0, carryover: life.carryover !== undefined, reports: reports.map((r) => ({ phase: r.phase, outcome: reportOutcome(r.text), incidents: reportIncidents(r.text) })) },
     { retroMinUsd: standingOf(limits).retroMinUsd, skipRetro: limits.skipRetro },
   );
+  if (spec.skipRetro === true) {
+    tr.update(id, (r) => addSpent(r, { step: "retro", points: 0, usd: 0, skipped: STORY_SKIP }));
+    tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${STORY_SKIP}${verdict.kind === "run" ? `; the gate would have run it: ${verdict.why}` : ""})`);
+    return { kind: "skipped" };
+  }
   if (verdict.kind === "skip") {
     tr.update(id, (r) => addSpent(r, { step: "retro", points: 0, usd: 0, skipped: verdict.reason }));
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${verdict.log})`);
@@ -662,13 +672,47 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   await tr.checkStop(id, "the retro");
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
-  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id)) });
+  const pack = await retroPack(tr, id, cwd);
+  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack) });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   tr.spend(id);
   // `spend` wrote the retro's entry last; its exit tells a later pass (a resume, the landing) whether to optimize.
   tr.update(id, (r) => setSpentExit(r, "retro", run.exit));
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
   return { kind: "ran", exit: run.exit };
+}
+
+/** The `skipped` reason, and the log's, of a story whose file carries `"skipRetro": true`. */
+const STORY_SKIP = "skipRetro on the story";
+
+/** The commands whose output, one after the other, makes the retro pack. */
+const PACK_COMMANDS = (id: string): string[][] => [
+  ["npm", "run", "-s", "token-report", "--", "--story", id, "--retro"],
+  ["npm", "run", "-s", "optimization-ledger", "--", "--triage", id],
+];
+
+/**
+ * The retro pack (`queues.md#the-loop`, step 7): runs `token-report --story <id> --retro` and `optimization-ledger
+ * --triage <id>` in the run worktree `cwd` and writes their stdout, one after the other, to
+ * `tmp/state/full-runs/<id>-retro-pack.md` there. Returns that path, relative to `cwd`, for the retro's prompt; on a
+ * command that fails, logs it and returns null, and the retro measures on its own from the session list.
+ */
+async function retroPack(tr: QueueRun, id: string, cwd: string): Promise<string | null> {
+  const outputs: string[] = [];
+  for (const [command, ...args] of PACK_COMMANDS(id)) {
+    const r = await tr.deps.capture(cwd, command!, args);
+    if (r.code === 0) {
+      outputs.push(r.stdout);
+      continue;
+    }
+    const why = r.stderr.split("\n").find((l) => l.trim() !== "")?.trim() ?? (r.code === null ? "it did not start" : `exit ${r.code}`);
+    tr.deps.log(`run-queue: retro pack for ${id} failed (${[command, ...args].join(" ")}: ${why}); the retro measures on its own`);
+    return null;
+  }
+  const rel = tmpRel("state", "full-runs", `${id}-retro-pack.md`);
+  mkdirSync(dirname(join(cwd, rel)), { recursive: true });
+  writeFileSync(join(cwd, rel), outputs.join(""));
+  return rel;
 }
 
 /**

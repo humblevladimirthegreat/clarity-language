@@ -395,6 +395,24 @@ export async function runLogged(cwd: string, log: string, command: string, args:
   }
 }
 
+/**
+ * Runs `command args` in `cwd` and waits for it, among the children a hard stop ends: its exit code (null when it did
+ * not start) and its stdout and stderr, apart.
+ */
+export async function capture(cwd: string, command: string, args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  const child = track(spawn(command, args, { cwd, stdio: ["ignore", "pipe", "pipe"], detached: true }));
+  const out: Buffer[] = [];
+  const err: Buffer[] = [];
+  child.stdout?.on("data", (b: Buffer) => out.push(b));
+  child.stderr?.on("data", (b: Buffer) => err.push(b));
+  return await new Promise((resolve) => {
+    const done = (code: number | null, extra = "") =>
+      resolve({ code, stdout: Buffer.concat(out).toString("utf8"), stderr: Buffer.concat(err).toString("utf8") + extra });
+    child.on("error", (e) => done(null, e.message));
+    child.on("close", (code) => done(code ?? 1));
+  });
+}
+
 /** Synchronous sleep, for a retry between git calls that are themselves synchronous. */
 export function pause(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);

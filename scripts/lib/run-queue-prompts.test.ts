@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
+import { type PlanAsk, type PlannerPromptArgs, plannerPrompt, retroPrompt } from "./run-queue-prompts.ts";
 
 const args: PlannerPromptArgs = {
   story: { id: "second", epic: null },
@@ -46,5 +46,24 @@ describe("plannerPrompt beside a story under way", () => {
       { mode: "trim", maxPhases: 3, fresh: false, issues: ["x"] },
     ];
     for (const ask of asks) assert.equal(plannerPrompt({ ...args, ask, others: [other, third] }), plannerPrompt({ ...args, ask }));
+  });
+});
+
+describe("retroPrompt", () => {
+  const sessions = ["s-1", "p-1"];
+  const inefficient = ["alpha-phase-P1.md: none"];
+  const spent = "alpha cost $3.10: planning $1.50, phase P1 $1.60";
+
+  it("names the retro pack in place of the session list", () => {
+    const prompt = retroPrompt("alpha", sessions, inefficient, spent, "tmp/state/full-runs/alpha-retro-pack.md");
+    assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
+    assert.ok(!prompt.includes("Session ids"), prompt);
+    assert.ok(prompt.includes(`Each step's cost: ${spent}`) && prompt.includes("1. alpha-phase-P1.md: none"), prompt);
+  });
+
+  it("lists the sessions when there is no pack", () => {
+    const prompt = retroPrompt("alpha", sessions, inefficient, spent, null);
+    assert.ok(prompt.includes("Session ids (planners, conductors, merger): s-1, p-1"), prompt);
+    assert.ok(!prompt.includes("Measurement and ledger triage"), prompt);
   });
 });

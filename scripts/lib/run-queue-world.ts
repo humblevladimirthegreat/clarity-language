@@ -80,6 +80,13 @@ export type World = {
   incidents: string | null;
   /** The logged processes run: `cwd log command args…`. */
   detached: string[];
+  /** The captured processes run (`deps.capture`): `cwd command args…`. */
+  captured: string[];
+  /**
+   * Answers a captured process before the default, which exits 0 with the stdout `output of <command args…>` and a
+   * newline; null to fall through.
+   */
+  captureHook: ((cwd: string, command: string, args: string[]) => { code: number | null; stdout: string; stderr: string } | null) | null;
   pauses: number[];
   /** The retro's exit code. */
   retroExit: number;
@@ -155,6 +162,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     reportBody: "",
     incidents: null,
     detached: [],
+    captured: [],
+    captureHook: null,
     pauses: [],
     retroExit: 0,
     gitHook: null,
@@ -255,6 +264,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
       return 0;
+    },
+    capture: async (cwd, command, args) => {
+      w.captured.push([cwd, command, ...args].join(" "));
+      return w.captureHook?.(cwd, command, args) ?? { code: 0, stdout: `output of ${[command, ...args].join(" ")}\n`, stderr: "" };
     },
     pause: (ms) => w.pauses.push(ms),
     // A fresh launch has had no signal: setting `signalAfterPhase` back to null clears it.
