@@ -948,3 +948,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another phase whose units each built the same mapping or format and needed a conductor fix after the merge
 - **Runs:**
   - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
+
+### OPT-038 Workers cap a flake reproduction at 3 runs
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `2609f59fd`, `tips-from_verify-worktree-fixes.md` #1
+- **Cause:** phase 2's F1 worker, fixing a test that had failed once in a full verify and passed alone, looped the test's shard company until a failure or 20 passes (all 20 passed, about 12 minutes) after it had already found the cause from the code and small race scripts; the conductor waited on it with nothing else to do (about 10 critical-path minutes avoidable, about 35k weighted tokens)
+- **Change:** `.claude/agents/worker.md`: beside the flake sentence, a worker fixing a test that failed once and passes alone gives a reproduction at most 3 runs or 3 minutes, then fixes the cause it can show and lets the brief's proof check the fix
+- **Expected:** about 10 critical-path minutes per run with a flaky-test item on the critical path
+- **Watch:** workers whose item is a test that failed once and passes alone: whether they loop the suite until it fails, and how many runs or minutes the reproduction took before the fix
+- **Harm:** workers that report a flaky-test item fixed after a short reproduction while the flake comes back in a later full verify, or that stop at 3 runs with no cause found and need a continuation
+- **Probe:** `worker: bash /until grep -qE? "[^"]*FAILED/` or `report /flak/i`
+- **Status:** trial
+- **Runs:**
