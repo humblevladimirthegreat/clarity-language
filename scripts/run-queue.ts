@@ -866,6 +866,8 @@ export class QueueRun {
     const fresh = text === null ? null : await skipGonePhase(this, id, planPhases(text));
     const phase = phaseOf(this.get(id).life);
     const file = planFile(cwd, id);
+    // `skipGonePhase` removed a plan its last phase left behind: nothing is left to restart, and the story merges.
+    if (file === null && text !== null) return;
     if (file === null) return this.stop(id, `the run worktree holds no plan of ${id} to note the restart of phase ${phase} in`);
     const plan = readFileSync(file, "utf8");
     if (!/^\*\*Status:\*\*/m.test(plan)) await this.stop(id, `the plan of ${id} has no Status line to note the restart of phase ${phase} in`);

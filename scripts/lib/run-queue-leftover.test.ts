@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { EPICS_READY_DIR, newPlanFile, planFile, runStateDir } from "./plan-paths.ts";
+import { readStory, writeStory } from "./backlog.ts";
 import { addLone, planWith, world, type World } from "./run-queue-world.ts";
 
 const REMOVED = "alpha.md: removed by the runner; phase P2, the plan's last, left it in the tree";
@@ -114,5 +115,22 @@ describe("run-queue: a plan its last phase left in the tree", () => {
     assert.ok(reason.includes("2026-12-02, a choice (high, not flagged, `abc123`)."), reason);
     assert.notEqual(planFile(lone.deps.worktree("alpha"), "alpha"), null);
     assert.ok(!lone.commits.includes(REMOVED));
+  });
+  it("lands a plan with no phase left on the resume after the user's decision, and merges", async () => {
+    const one = world(["alpha"], { planPhases: 1 });
+    worlds.push(one);
+    one.usage = [10];
+    one.outcomes = ["BLOCKED"];
+    one.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
+    assert.equal(await new QueueRun(one.deps, { resume: false }).run(), 3);
+    // Like a conductor that folded its parked phase, the plan's only one, into a Done bullet and left the plan.
+    const file = newPlanFile(one.deps.worktree("alpha"), "alpha");
+    writeFileSync(file, readFileSync(file, "utf8").replace(/^- \*\*P1,.*\n/m, "- **P1 part 1.** Done 2026-12-05.\n").replace(/^\*\*U1.*\n/gm, ""));
+    const story = readStory(one.root, "alpha");
+    writeStory(one.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    assert.equal(await new QueueRun(one.deps, { resume: true }).run(), 0);
+    assert.ok(one.commits.includes("alpha.md: removed by the runner; phase P1, the plan's last, left it in the tree"), one.lines.join("\n"));
+    assert.equal(planFile(one.deps.worktree("alpha"), "alpha"), null);
+    assert.equal(one.story("alpha").status, "done");
   });
 });
