@@ -3,7 +3,8 @@
  * untracked, from `git status --porcelain`), plus with `--since REV` the paths committed since REV,
  * mapped to the jobs that check them. The repo-wide lints always run, one at a time, under
  * build.mjs's labels and commands so their keys compare against the phase baseline; `tsc` runs only
- * when something other than Markdown or plain text changed. `lint ageben` runs on the changed grammar
+ * when something other than Markdown or plain text changed, and `tsc vitepress` and `tsc runner-ui`
+ * only when a file under their project's folder changed. `lint ageben` runs on the changed grammar
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
  * the test files that import a changed source directly (not only through another file, and not
  * type-only), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
@@ -23,8 +24,12 @@ export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Reco
  * `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page.
  * `code`: something other than Markdown or plain text changed, so `tsc` runs.
  * `docs`: the changed docs the doc-reads map tracks, whose reading tests are in `tests`.
+ * `projects`: the folders of {@link TSC_PROJECTS} with a changed path under them, whose `tsc -p` jobs run.
  */
-export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean; code: boolean; docs: string[] };
+export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean; code: boolean; docs: string[]; projects: string[] };
+
+/** The TypeScript projects build.mjs checks beside the root one, each with its own `tsc -p` job. */
+export const TSC_PROJECTS: readonly string[] = ["docs/grammar/.vitepress", "scripts/runner-ui"];
 
 /** Files outside the grammar pages that the corpus-only checkpoint checks read: the drill allowlist and the `core` columns. */
 export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
@@ -36,6 +41,8 @@ export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
 /** The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match it. */
 export const LINT_JOBS: readonly ScopedJob[] = [
   { label: "tsc", cmd: "node_modules/.bin/tsc", args: [] },
+  { label: "tsc vitepress", cmd: "node_modules/.bin/tsc", args: ["-p", "docs/grammar/.vitepress"] },
+  { label: "tsc runner-ui", cmd: "node_modules/.bin/tsc", args: ["-p", "scripts/runner-ui"] },
   { label: "lint md balance", cmd: "node", args: ["scripts/lint-md-balance.mjs"] },
   ...[
     ["lint sidebar", "scripts/lint-sidebar-pages.ts"],
@@ -71,7 +78,8 @@ export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
 export function scopedJobs(scope: ChangedScope, testShards = "1"): ScopedJob[] {
   const tsx = "node_modules/.bin/tsx";
   const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages] }] : [];
-  const jobs = [...pad, ...LINT_JOBS.filter((job) => scope.code || job.label !== "tsc")];
+  const runs = (job: ScopedJob) => (job.label === "tsc" ? scope.code : job.args[0] !== "-p" || scope.projects.includes(job.args[1]!));
+  const jobs = [...pad, ...LINT_JOBS.filter(runs)];
   if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
   else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages] });
   if (scope.tests.length) {
@@ -146,7 +154,8 @@ export function changedScope(
   }
   const changedDocs = [...docs].sort();
   for (const test of docTestsFor(changedDocs)) if (exists(test)) tests.add(test);
-  return { pages: [...pages].sort(), tests: [...tests].sort(), corpus, code, docs: changedDocs };
+  const projects = TSC_PROJECTS.filter((dir) => paths.some((p) => p.startsWith(`${dir}/`)));
+  return { pages: [...pages].sort(), tests: [...tests].sort(), corpus, code, docs: changedDocs, projects };
 }
 
 /** Files each generated cheat-sheet source reads (scripts/cheat-sheet-blocks.ts), besides the grammar pages its links name. */
@@ -171,7 +180,7 @@ const SHEETS = "docs/grammar/cheat-sheets/";
  * the cheat sheets (its links show section titles and stages), and leaves its sheet alone: a stale block on a sheet
  * the unit edited may be a hand edit. The other two kinds follow the same rule with their own inputs
  * ({@link regeneratedReaderKeys}, {@link regeneratedRowBlockKeys}). When every block key of a job is explained, the
- * job's header and footer keys are too.
+ * job's header and footer keys are too; the grammar-rows job's frame lines always are.
  */
 export function regeneratedBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
   const explained = regeneratedSheetKeys(keys, changedPaths);
@@ -243,21 +252,19 @@ const ROWS_INPUTS = ["data/closed-words.csv", "data/lexicon-overlays.csv"];
 /**
  * Keys of stale grammar-rows blocks (`npm run grammar-rows -- --render`) that the change explains, which the
  * orchestrator's `--render --write` after the merge refreshes: the change touches a file under `src/grammar/` or an
- * inventory input, and leaves the block's page alone. When every other key of the job is explained, so are its frame
- * lines ({@link ROWS_FRAME_KEY}).
+ * inventory input, and leaves the block's page alone. Its frame lines ({@link ROWS_FRAME_KEY}) are never new, whatever
+ * changed: a finding keeps its own key, so the frame around it adds nothing, and `--prose`'s line per judged page
+ * would otherwise come back as new beside any real finding.
  */
 function regeneratedRowBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
   const changed = new Set(changedPaths);
   const inputChanged = changedPaths.some((p) => p.startsWith("src/grammar/") || ROWS_INPUTS.includes(p));
   const jobKeys = keys.filter((k) => k.startsWith(`${ROWS_JOB} | `));
-  const explained = new Set<string>();
+  const explained = new Set(jobKeys.filter((k) => ROWS_FRAME_KEY.test(k)));
   if (!inputChanged) return explained;
   for (const key of jobKeys) {
     const m = ROWS_STALE_KEY.exec(key);
     if (m && !changed.has(m[1]!)) explained.add(key);
   }
-  // The header, the footer, and the summary lines of --check, --rulings and --prose, once every other key is explained:
-  // a finding (of the check, or of --prose under its own header) keeps its key and the frame.
-  if (explained.size > 0 && jobKeys.every((k) => explained.has(k) || ROWS_FRAME_KEY.test(k))) for (const k of jobKeys) if (ROWS_FRAME_KEY.test(k)) explained.add(k);
   return explained;
 }
