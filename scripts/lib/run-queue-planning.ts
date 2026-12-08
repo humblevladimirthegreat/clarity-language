@@ -5,6 +5,8 @@
  */
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { relative, join } from "node:path";
+import { z } from "zod";
+
 import type { QueueRun } from "../run-queue.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { cloudReadiness, parseStoryText, writeStory, readStory, loadBacklog, readiness } from "./backlog.ts";
@@ -15,7 +17,8 @@ import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
-import { type Carryover, type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
+import { type StoryRun, planPhases, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
+import { unusable } from "./runner-lock.ts";
 import { overCap } from "./unit-cap.ts";
 
 /**
@@ -23,7 +26,17 @@ import { overCap } from "./unit-cap.ts";
  * story cannot keep off the footprints of the plans under way in other slots, on `paths`
  * (`runner-parallel-slots.md#3-the-footprint-check`).
  */
-type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; small?: boolean; blocking?: string; overlaps?: boolean; paths?: string[] };
+const plannerResultSchema = z.object({
+  outcome: z.enum(["planned", "blocked"]),
+  carryover: z.object({ id: z.string(), part: z.string() }).nullable().optional(),
+  small: z.boolean().optional(),
+  blocking: z.string().optional(),
+  overlaps: z.boolean().optional(),
+  paths: z.array(z.string()).optional(),
+});
+
+/** The planner's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
+type PlannerResult = z.infer<typeof plannerResultSchema>;
 
 /** The plan's text in a worktree, ready or active; null once it was deleted. */
 export function planText(cwd: string, id: string): string | null {
@@ -58,12 +71,17 @@ export function queueRunSession(tr: QueueRun, story: StoryRun, session: string |
   (story.sessions ??= []).push(session);
 }
 
-function queueRunPlanned(tr: QueueRun, run: AgentRun, cwd: string, id: string): PlannerResult | null {
-  const r = run.result as PlannerResult | null;
-  if (!r || (r.outcome !== "planned" && r.outcome !== "blocked")) return null;
-  if (r.outcome === "planned" && planText(cwd, id) === null) return null;
-  const paths = Array.isArray(r.paths) ? r.paths.filter((p): p is string => typeof p === "string") : undefined;
-  return { ...r, overlaps: r.overlaps === true ? true : undefined, paths };
+/**
+ * The planner's result, read through its schema; null when it wrote none, or a plan it says it wrote is missing. A
+ * result that does not parse stops the story, naming the result file (the launch's `tag`) and zod's issue paths.
+ */
+async function queueRunPlanned(tr: QueueRun, story: StoryRun, run: AgentRun, cwd: string, tag?: string): Promise<PlannerResult | null> {
+  if (run.result === null) return null;
+  const parsed = plannerResultSchema.safeParse(run.result);
+  if (!parsed.success) return tr.stop(story, `the planner's result: ${unusable(resultPath(cwd, { id: story.id, role: "planner", tag }), parsed.error)}; see ${run.log}`);
+  const r = parsed.data;
+  if (r.outcome === "planned" && planText(cwd, story.id) === null) return null;
+  return { ...r, overlaps: r.overlaps === true ? true : undefined };
 }
 
 /** Plans the story: the planner, then the plan check with one revision, then the carryover story. */
@@ -79,7 +97,7 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
   // A worktree kept from a blocked stop carries no commits, so it catches up with the user's answer on main.
   // One whose branch has commits of its own refuses the fast-forward and stays as it was.
   // The result is ignored on purpose: a refused fast-forward is that case, and the plan starts from the branch as is.
-  tr.deps.git(cwd, "merge", "--ff-only", "main");
+  void tr.deps.git(cwd, "merge", "--ff-only", "main");
   const reading = tr.deps.usage(cwd, `before ${story.id}.md planning`);
   if (!reading) return tr.stop(story, "the usage reading failed before planning");
   tr.begin(story, cwd, "planning", reading, since);
@@ -88,7 +106,7 @@ export async function plan(tr: QueueRun, story: StoryRun): Promise<void> {
   const ask: PlanAsk = { mode: "plan", ...budget };
   const run = await planner(tr, story, ask, tr.settings.planner.model, cwd, undefined, undefined, otherPlans(tr, story));
   queueRunSession(tr, story, run.session);
-  const planned = queueRunPlanned(tr, run, cwd, story.id);
+  const planned = await queueRunPlanned(tr, story, run, cwd);
   if (!planned) return tr.stop(story, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
   if (planned.outcome === "blocked") {
     const where = story.spec.epic === null ? await decisionOnMain(tr, story, cwd) : await refiningOnMain(tr, story, story.spec.epic, cwd);
@@ -318,7 +336,7 @@ async function planRefill(tr: QueueRun, story: StoryRun): Promise<void> {
   if (!made.ok) await tr.stop(story, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(story.id);
   // The result is ignored on purpose: a kept worktree whose branch has its own commits refuses it and stays as it was.
-  tr.deps.git(cwd, "merge", "--ff-only", "main");
+  void tr.deps.git(cwd, "merge", "--ff-only", "main");
   let plan: { file: string; message: string };
   try {
     plan = writeRefillPlan(cwd, story.spec, tr.deps.now().toISOString().slice(0, 10));
@@ -352,7 +370,7 @@ async function queueRunChecked(tr: QueueRun, story: StoryRun, cwd: string, ask: 
     const revise: PlanAsk = { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: [...found.issues, ...found.notes], resumed: !!session };
     const run = await planner(tr, story, revise, tr.settings.planner.model, cwd, "revise", session || undefined);
     queueRunSession(tr, story, run.session);
-    const r = queueRunPlanned(tr, run, cwd, story.id);
+    const r = await queueRunPlanned(tr, story, run, cwd, "revise");
     if (!r || r.outcome !== "planned") return tr.stop(story, `the planner's revision failed (log ${run.log})`);
     result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover, small: r.small === undefined ? result.small : r.small, overlaps: r.overlaps ?? result.overlaps, paths: r.paths ?? result.paths };
   }
@@ -401,7 +419,7 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
   if (resumed && tr.single === null && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${story.id}`).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
-      tr.deps.git(cwd, "rebase", "--abort");
+      void tr.deps.git(cwd, "rebase", "--abort");
       await tr.stop(story, "main moved while the runner was stopped, and the plan does not rebase onto it cleanly");
     }
     await recheck(tr, story, cwd);
@@ -443,7 +461,7 @@ export async function checkPlanBudget(tr: QueueRun, story: StoryRun, resumed: bo
     tr.begin(story, cwd, "trim");
     const run = await planner(tr, story, { mode: "trim", maxPhases: g.room, fresh: false, issues: [why] }, tr.settings.planner.model, cwd, "trim");
     queueRunSession(tr, story, run.session);
-    const r = queueRunPlanned(tr, run, cwd, story.id);
+    const r = await queueRunPlanned(tr, story, run, cwd, "trim");
     if (!r || r.outcome !== "planned") return tr.stop(story, `the planner could not trim the plan (log ${run.log})`);
     const checked = await queueRunChecked(tr, story, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r, run.session);
     tr.spend(story);

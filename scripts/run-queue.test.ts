@@ -214,7 +214,12 @@ describe("run-queue loop", () => {
     w.deps.log = (line) => lines.push(line);
     // main moved after the last phase, the rebase conflicts, and the merger (no result) hands it to the user: a stop
     // inside the rebase step.
-    w.gitHook = (_cwd, args) => (w.phases.length === 2 && ((args[0] === "merge-base" && args[1] === "--is-ancestor") || args[0] === "rebase") ? { ok: false, out: "" } : null);
+    w.gitHook = (_cwd, args) =>
+      w.phases.length === 2 && args[0] === "merge-base" && args[1] === "--is-ancestor"
+        ? { ok: false, out: "" }
+        : w.phases.length === 2 && args[0] === "rebase"
+          ? { ok: false, out: "CONFLICT (content): Merge conflict in X" }
+          : null;
     w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const alpha = w.story("alpha");
@@ -297,7 +302,11 @@ describe("run-queue loop", () => {
       const w = world(["alpha"]);
       // main moved during P1, and the plain rebase before P2 conflicts.
       w.gitHook = (_cwd, args) =>
-        w.phases.length === 1 && ((args[0] === "merge-base" && args[1] === "--is-ancestor") || (args[0] === "rebase" && args[1] === "main")) ? { ok: false, out: "" } : null;
+        w.phases.length === 1 && args[0] === "merge-base" && args[1] === "--is-ancestor"
+          ? { ok: false, out: "" }
+          : w.phases.length === 1 && args[0] === "rebase" && args[1] === "main"
+            ? { ok: false, out: "CONFLICT (content): Merge conflict in X" }
+            : null;
       const agent = w.deps.agent;
       w.deps.agent = async (launch) => (launch.role === "run-merger" ? { session: "m", exit: 0, result: { outcome, note: "both sides changed X" }, log: "log" } : agent(launch));
       w.usage = [10];
@@ -321,9 +330,9 @@ describe("run-queue loop", () => {
     let dirtyOnce = true;
     w.gitHook = (_cwd, args) => {
       if (args[0] === "rebase") rebases.push(w.phases.length);
-      if (args[0] === "status" && args[1] === "--porcelain" && w.phases.length === 0 && dirtyOnce) {
+      if (args[0] === "status" && args[1] === "--porcelain=v1" && w.phases.length === 0 && dirtyOnce) {
         dirtyOnce = false;
-        return { ok: true, out: " M docs/meta/doc-style.md" };
+        return { ok: true, out: " M docs/meta/doc-style.md\0" };
       }
       return args[0] === "merge-base" && args[1] === "--is-ancestor" ? { ok: false, out: "" } : null;
     };
@@ -603,13 +612,13 @@ describe("run-queue loop", () => {
       args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" ? { ok: true, out: files } : null;
     const w = world(["alpha", "beta"]);
     w.usage = [10];
-    w.gitHook = hook("scripts/lib/runner-lock.ts\ndocs/meta/procedures/queues.md\n");
+    w.gitHook = hook("scripts/lib/runner-lock.ts\0docs/meta/procedures/queues.md\0");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
     assert.equal(w.story("beta").status, "todo");
     assert.ok(w.lines.includes("run-queue: reload after alpha: the merge changed scripts/lib/runner-lock.ts"));
     const d = world(["alpha", "beta"]);
     d.usage = [10];
-    d.gitHook = hook("docs/meta/procedures/queues.md\n");
+    d.gitHook = hook("docs/meta/procedures/queues.md\0");
     assert.equal(await new QueueRun(d.deps, { resume: false }).run(), 0);
     assert.deepEqual(d.merges, ["alpha", "beta"]);
     assert.ok(!d.lines.some((l) => l.includes("reload after")));

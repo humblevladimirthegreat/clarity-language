@@ -10,17 +10,22 @@ import { finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { epicFile } from "./plan-paths.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
-import { resultPath } from "./run-queue-procs.ts";
+import { z } from "zod";
+
+import { assertNever } from "./assert-never.ts";
+import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type StoryRun, planPhases, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
-import { optimizeLogPath, withMergeLock } from "./runner-lock.ts";
+import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 import { reloadDecision, skipLine } from "./run-queue-reload.ts";
 
-type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
+/** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
+const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
+type MergerResult = z.infer<typeof mergerResultSchema>;
 
 /** Each phase through `conduct`, as the runner does it (docs/meta/procedures/runs.md#after-each-phase). */
 export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
@@ -125,8 +130,13 @@ function driftCheck(tr: QueueRun, story: StoryRun): void {
   const slot = tr.busy.find((s) => s.story.id === story.id);
   if (!slot) return;
   const changed = (id: string): string[] => {
-    const r = tr.deps.git(tr.deps.root, "diff", "--name-only", `main...run/${id}`);
-    return r.ok ? handChanged(tr, id, r.out.split("\n").map((f) => f.trim()).filter(Boolean)) : [];
+    try {
+      return handChanged(tr, id, changedFiles(tr.deps.root, `main...run/${id}`, tr.deps.git));
+    } catch (e) {
+      // An unread diff finds no overlap, as before; the log says why.
+      tr.deps.log(`run-queue: ${story.id} drift check: ${(e as Error).message}`);
+      return [];
+    }
   };
   const mine = { story, seq: slot.seq };
   const mineDone = phasesDone(tr, story);
@@ -335,10 +345,8 @@ function closeEpic(root: string, story: Story): { files: string[]; line: string 
     case "delete":
       rmSync(file);
       return { files: [relative(root, file)], line: `${name} is finished: its file is deleted in ${story.id}'s done commit` };
-    default: {
-      const never: never = verdict;
-      return never;
-    }
+    default:
+      return assertNever(verdict, "epic verdict");
   }
 }
 
@@ -400,10 +408,13 @@ function reloadCheck(tr: QueueRun, story: StoryRun): void {
   const { root } = tr.deps;
   const head = tr.deps.git(root, "rev-parse", "HEAD");
   const sha = head.out.trim();
-  const diff = head.ok && sha ? tr.deps.git(root, "diff", "--name-only", `${sha}^1`, sha) : head;
   let files: string[] = [];
-  if (!head.ok || !sha || !diff.ok) tr.deps.log(`run-queue: ${story.id} merge diff unread (${diff.out.trim() || "no merge commit"}); only the story flag can reload`);
-  else files = diff.out.split("\n").map((f) => f.trim()).filter(Boolean);
+  try {
+    if (!head.ok || !sha) throw new Error(head.out.trim() || "no merge commit");
+    files = changedFiles(root, [`${sha}^1`, sha], tr.deps.git);
+  } catch (e) {
+    tr.deps.log(`run-queue: ${story.id} merge diff unread (${(e as Error).message}); only the story flag can reload`);
+  }
   const parallel = tr.settings.parallel;
   const { reason, skipped } = reloadDecision(story.spec.reload === true, files, tr.runnerFiles, parallel);
   if (skipped.length) {
@@ -432,18 +443,29 @@ export async function rebaseOntoMain(tr: QueueRun, story: StoryRun, cwd: string,
   const branch = `run/${story.id}`;
   tr.deps.log(`run-queue: ${story.id} rebasing ${branch} onto main (${step})`);
   tr.begin(story, cwd, step);
-  const base = tr.deps.git(cwd, "merge-base", "main", "HEAD").out;
-  const changed = tr.deps.git(tr.deps.root, "diff", "--name-only", base, "main").out.split("\n");
-  if (!tr.deps.git(cwd, "rebase", "main").ok) {
-    tr.deps.git(cwd, "rebase", "--abort");
-    tr.deps.log(`run-queue: ${story.id} rebase conflicted; the run-merger agent takes over`);
-    const result = resultPath(cwd, { id: story.id, role: "run-merger" });
-    const s = tr.settings;
-    const run = await tr.deps.agent({ role: "run-merger", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(story.id, cwd, result) });
-    queueRunSession(tr, story, run.session);
-    const r = run.result as MergerResult | null;
-    if (r?.outcome !== "rebased") await tr.stop(story, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
+  const base = tr.deps.git(cwd, "merge-base", "main", "HEAD");
+  if (!base.ok) return tr.stop(story, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`);
+  let changed: string[];
+  try {
+    changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.git);
+  } catch (e) {
+    return tr.stop(story, `the paths main changed could not be read before the rebase: ${(e as Error).message}`);
   }
+  const rebase = tr.deps.git(cwd, "rebase", "main");
+  if (rebase.ok) return changed;
+  // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
+  void tr.deps.git(cwd, "rebase", "--abort");
+  if (rebase.reason !== "conflict") return tr.stop(story, `git rebase main failed (${rebase.reason}): ${rebase.out}`);
+  tr.deps.log(`run-queue: ${story.id} rebase conflicted; the run-merger agent takes over`);
+  const result = resultPath(cwd, { id: story.id, role: "run-merger" });
+  const s = tr.settings;
+  const run = await tr.deps.agent({ role: "run-merger", id: story.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(story.id, cwd, result) });
+  queueRunSession(tr, story, run.session);
+  if (run.result === null) return tr.stop(story, `the rebase onto main needs the user: see ${run.log}`);
+  const parsed = mergerResultSchema.safeParse(run.result);
+  if (!parsed.success) return tr.stop(story, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`);
+  const merged: MergerResult = parsed.data;
+  if (merged.outcome !== "rebased") await tr.stop(story, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`);
   return changed;
 }
 
@@ -455,8 +477,14 @@ export async function rebaseOntoMain(tr: QueueRun, story: StoryRun, cwd: string,
  */
 async function rebaseBeforePhase(tr: QueueRun, story: StoryRun, cwd: string, phase: string): Promise<void> {
   if (tr.single !== null || story.rest || !mainMoved(tr, story)) return;
-  const dirty = tr.deps.git(cwd, "status", "--porcelain", "--untracked-files=no").out.trim();
-  if (dirty) {
+  let entries: { code: string; path: string }[];
+  try {
+    entries = statusEntries(cwd, tr.deps.git);
+  } catch (e) {
+    return tr.stop(story, `the run worktree's status could not be read before phase ${phase}: ${(e as Error).message}`);
+  }
+  // Only a tracked change holds the rebase off: an untracked file rides along.
+  if (entries.some((e) => e.code !== "??")) {
     tr.deps.log(`run-queue: ${story.id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
     return;
   }
@@ -539,10 +567,8 @@ function retroSucceeded(retro: RetroRun): boolean {
       return retro.exit === 0;
     case "skipped":
       return false;
-    default: {
-      const never: never = retro;
-      throw new Error(`unknown retro kind: ${JSON.stringify(never)}`);
-    }
+    default:
+      return assertNever(retro, "retro kind");
   }
 }
 
