@@ -15,7 +15,7 @@ import {
   type FindOptions,
 } from "./pass.js";
 import { poolBatch, poolPass, poolScopeDiff } from "./pool.js";
-import { FindDiffError, loadRevParser } from "./rev-parser.js";
+import { FindDiffError, loadRevParser, type RevParser } from "./rev-parser.js";
 import { diffScopeRecords, formatScopeDiff } from "./scope-diff.js";
 
 function usage(message: string, code = 2): never {
@@ -38,12 +38,10 @@ const print = (lines: string[]) => {
 /** The worker bundle `scripts/find.mjs` builds beside this one. */
 const workerUrl = new URL("./worker.bundle.mjs", import.meta.url);
 
-if (options.diff) {
-  const rev = options.diff;
-  const files = passFiles(options.paths);
-  let parser;
+/** The parser at REV for `--diff` or `--from`; a `FindDiffError` prints its message and exits 2. */
+async function revParserOrExit(rev: string, flag: string): Promise<RevParser> {
   try {
-    parser = await loadRevParser(rev);
+    return await loadRevParser(rev, undefined, flag);
   } catch (error) {
     if (error instanceof FindDiffError) {
       console.error(error.message);
@@ -51,6 +49,12 @@ if (options.diff) {
     }
     throw error;
   }
+}
+
+if (options.diff) {
+  const rev = options.diff;
+  const files = passFiles(options.paths);
+  const parser = await revParserOrExit(rev, "--diff");
   let now, atRev, sawScope;
   try {
     ({ now, atRev, sawScope } = await poolScopeDiff(files, options, workerUrl, parser));
@@ -99,6 +103,11 @@ function printText(record: FileRecord, pass: FindOptions): void {
     print(formatCapped({ items: replacements, render, file: (r) => r.file, noun: ["replacement", "replacements"], all }));
     for (const s of skips) console.error(`${s.file}:${s.line}  skip: ${s.text}`);
     for (const r of reviews) console.error(`${r.file}:${r.line}  review: ${r.raw} (${r.message})`);
+  } else if (pass.from) {
+    // With no edit flag, a `--from` pass lists what the current parser refuses, with its reason.
+    const render = (r: (typeof results)[number]) => [`${r.file}:${r.line}  ${r.shown}  (${r.reason})`];
+    const noun: [string, string] = ["broken example", "broken examples"];
+    print(formatCapped({ items: results, render, file: (r) => r.file, noun, all }));
   } else {
     const render = (r: (typeof results)[number]) => [`${r.file}:${r.line}  ${r.shown}`];
     print(formatCapped({ items: results, render, file: (r) => r.file, noun: ["example", "examples"], all }));
@@ -107,14 +116,21 @@ function printText(record: FileRecord, pass: FindOptions): void {
 
 const files = passFiles(options.paths);
 const batch = options.batch;
+/** `--from REV`: the parser examples are matched with; removed once the pass is done. */
+const fromParser = options.from ? await revParserOrExit(options.from, "--from") : undefined;
 /** Each pass with the options it ran under: one for a single run, one per query of a `--batch` file. */
-const passes: { label?: string; record: FileRecord; options: FindOptions }[] = batch
-  ? (await poolBatch(files, options, workerUrl)).map((record, i) => ({
-      label: batch[i]!.label,
-      record,
-      options: batchQueryOptions(options, batch[i]!),
-    }))
-  : [{ record: await poolPass(files, options, workerUrl), options }];
+let passes: { label?: string; record: FileRecord; options: FindOptions }[];
+try {
+  passes = batch
+    ? (await poolBatch(files, options, workerUrl)).map((record, i) => ({
+        label: batch[i]!.label,
+        record,
+        options: batchQueryOptions(options, batch[i]!),
+      }))
+    : [{ record: await poolPass(files, options, workerUrl, fromParser), options }];
+} finally {
+  fromParser?.cleanup();
+}
 const parseErrors = passes.flatMap((pass) => pass.record.parseErrors);
 for (const error of parseErrors) console.error(`${error.file}:${error.line}  ${error.reason}: ${error.span}`);
 

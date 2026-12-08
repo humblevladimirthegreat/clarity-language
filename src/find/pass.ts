@@ -9,7 +9,7 @@ import { relative } from "node:path";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { BatchLineError, readBatchLines } from "./batch.js";
-import { CURRENT_PARSER, type Example } from "./examples.js";
+import { CURRENT_PARSER, reparseSpan, type Example } from "./examples.js";
 import { matchScopeQuery, scopeStrings, type ScopeParser, type ScopeRecord } from "./scope-diff.js";
 import {
   fieldValues,
@@ -53,6 +53,8 @@ export type FindOptions = {
   list: { kind: "values"; key: TermKey } | { kind: "constructions" } | undefined;
   /** `--diff REV`: compare each matching example's scope order under the parser at REV with the current one. */
   diff: string | undefined;
+  /** `--from REV`: match with the parser at REV, check rewrites with the current one; with no edit flag, list what broke. */
+  from: string | undefined;
   /** `--jobs N`: worker threads for the pass; undefined is one per spare core, 1 scans inline. */
   jobs: number | undefined;
   /** `--batch FILE`: the file's queries in order, each with the options its line's flags give. */
@@ -71,6 +73,8 @@ export type FindResult = {
   words: HitWord[];
   /** Clause numbers of the hit words, ascending, without -1. */
   clauses: number[];
+  /** `--from REV` with no edit flag: why the current parser refuses the example (`reparseSpan`). */
+  reason?: string;
 };
 export type FindReplacement = { file: string; line: number; from: string; to: string };
 export type FindSkip = { file: string; line: number; text: string };
@@ -99,7 +103,7 @@ export class FindUsageError extends Error {
   }
 }
 
-export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--write] [--tests] [--check-ambiguity] [--batch FILE] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
+export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--from REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--write] [--tests] [--check-ambiguity] [--batch FILE] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
 
 /** `--help`: every key with what it holds and sample values, every flag, and how a construction ID is built. */
 export const FIND_HELP = `find.mjs: search docs examples by parse, not spelling; with --map, rewrite matched letter slots.
@@ -143,6 +147,11 @@ Flags:
                          current ones, and list each example whose frame order differs: - pairs only at REV,
                          + pairs only now; other query flags pick the examples (current parse); --count, --json,
                          --all work; REV must be a13f294c or later (the reader copies scope order)
+  --from REV             match with the parser and reader at commit REV (as --diff loads them), plan
+                         --map on that parse, and reparse each rewritten span with the current parser;
+                         with no --map, list each example that parses at REV and not now, with the
+                         current parser's reason (other query flags narrow it; --count, --json work);
+                         not with --diff or --batch
   --values KEY           count each value KEY takes (by word) over the matching examples, or every example
   --constructions        count each construction ID (by example) over the matching examples, or every example
   --map field=from:to,…  rewrite those letters on matched words (dry run; a swap is one map)
@@ -182,6 +191,7 @@ Examples:
   node scripts/find.mjs --word frame=stance,reach=adjective
   node scripts/find.mjs --over stance/channel --under occasion
   node scripts/find.mjs --diff HEAD~1 --count
+  node scripts/find.mjs --from HEAD --count
   node scripts/find.mjs --batch tmp/scratch/queries.tsv --count, where queries.tsv holds
     # label<TAB>flags
     joins\t--word family=joinMarker
@@ -278,6 +288,7 @@ export function parseFindArgs(args: string[]): FindOptions {
     sameClause: false,
     list: undefined,
     diff: undefined,
+    from: undefined,
     jobs: undefined,
     batch: undefined,
   };
@@ -308,6 +319,9 @@ export function parseFindArgs(args: string[]): FindOptions {
     else if (arg === "--diff") {
       if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--diff needs a commit");
       options.diff = args[++i]!;
+    } else if (arg === "--from") {
+      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--from needs a commit");
+      options.from = args[++i]!;
     } else if (arg === "--word") {
       if (!args[i + 1]) throw new FindUsageError("--word needs a term");
       options.queries.push({ kind: "word", term: term(args[++i]!) });
@@ -357,17 +371,19 @@ export function parseFindArgs(args: string[]): FindOptions {
   }
   if (batchFile !== undefined) {
     if (queryFlag) throw new FindUsageError(`--batch: ${queryFlag} goes in the batch file, not on the command line`);
-    if (options.maps || options.write || options.writeTests || options.checkAmbiguity || options.diff) {
-      throw new FindUsageError("--batch does not take --map, --write, --tests, --check-ambiguity or --diff");
+    if (options.maps || options.write || options.writeTests || options.checkAmbiguity || options.diff || options.from) {
+      throw new FindUsageError("--batch does not take --map, --write, --tests, --check-ambiguity, --diff or --from");
     }
     options.batch = readBatch(batchFile);
     return options;
   }
-  if (options.queries.length === 0 && !options.list && !options.diff) {
+  const fromListing = options.from !== undefined && !options.maps;
+  if (options.queries.length === 0 && !options.list && !options.diff && !fromListing) {
     throw new FindUsageError(
-      "give at least one --word, --seq, --construction, --over/--under or --unordered (or --values KEY / --constructions / --diff REV / --batch FILE)",
+      "give at least one --word, --seq, --construction, --over/--under or --unordered (or --values KEY / --constructions / --diff REV / --from REV / --batch FILE)",
     );
   }
+  if (options.from && options.diff) throw new FindUsageError("--from does not take --diff");
   if (options.diff && (options.maps || options.list)) {
     throw new FindUsageError("--diff does not take --map, --values or --constructions");
   }
@@ -423,10 +439,14 @@ export type ParsedFile = ReturnType<typeof collectFileSpans> & {
   original: string;
 };
 
-/** Reads `file` and parses its examples once. `cwd` makes the reported path relative. */
-export function parseFile(file: string, tables: ClassifyTables, cwd = process.cwd()): ParsedFile {
+/**
+ * Reads `file` and parses its examples once. `cwd` makes the reported path relative. `from` is the
+ * parser at `--from` REV with its tables; without it, the current parser parses with `tables`.
+ */
+export function parseFile(file: string, tables: ClassifyTables, cwd = process.cwd(), from?: ScopeParser): ParsedFile {
   const original = readFileSync(file, "utf8");
-  return { file, rel: relative(cwd, file), original, ...collectFileSpans(file, original, tables) };
+  const spans = from ? collectFileSpans(file, original, from.tables, from) : collectFileSpans(file, original, tables);
+  return { file, rel: relative(cwd, file), original, ...spans };
 }
 
 /**
@@ -434,8 +454,14 @@ export function parseFile(file: string, tables: ClassifyTables, cwd = process.cw
  * plans the rewrite. Under `--write` it writes the file itself, so a file must
  * belong to one scanner. `cwd` makes the reported paths relative.
  */
-export function scanFile(file: string, options: FindOptions, tables: ClassifyTables, cwd = process.cwd()): FileRecord {
-  return matchFile(parseFile(file, tables, cwd), options, tables);
+export function scanFile(
+  file: string,
+  options: FindOptions,
+  tables: ClassifyTables,
+  cwd = process.cwd(),
+  from?: ScopeParser,
+): FileRecord {
+  return matchFile(parseFile(file, tables, cwd, from), options, tables, from);
 }
 
 /** `scanFile` for a `--batch` pass: the file parsed once, then one record per batch query, in batch order. */
@@ -444,15 +470,19 @@ export function scanFileBatch(file: string, options: FindOptions, tables: Classi
   return (options.batch ?? []).map((query) => matchFile(parsed, batchQueryOptions(options, query), tables));
 }
 
-/** `scanFile` on a file already parsed: the record `options` give, and under `--write` the patched file. */
-export function matchFile(parsed: ParsedFile, options: FindOptions, tables: ClassifyTables): FileRecord {
+/**
+ * `scanFile` on a file already parsed: the record `options` give, and under `--write` the patched file.
+ * `from` is the parser `parsed` came from (`--from` REV); `tables` are always the current ones, which
+ * check each rewritten span and, with `from` and no `--map`, each matching example (only the broken are kept).
+ */
+export function matchFile(parsed: ParsedFile, options: FindOptions, tables: ClassifyTables, from?: ScopeParser): FileRecord {
   const { queries, maps, write, writeTests, checkAmbiguity, sameClause, list } = options;
   const record: FileRecord = { results: [], replacements: [], skips: [], reviews: [], parseErrors: [], tally: {} };
   const { file, rel, original, examples, unparsed } = parsed;
   const lineOf = (index: number) => original.slice(0, index).split("\n").length;
   if (maps) {
     for (const span of unparsed) {
-      if (skipWorthListing(span, queries, maps, tables)) {
+      if (skipWorthListing(span, queries, maps, from?.tables ?? tables)) {
         record.skips.push({ file: rel, line: lineOf(span.index), text: span.text });
       }
     }
@@ -467,6 +497,8 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
       tallyExample(record.tally, example, list);
       continue;
     }
+    const reason = from && !maps ? reparseSpan(example.source, example.cls, tables, checkAmbiguity) : null;
+    if (from && !maps && reason === null) continue;
     const hits = new Set(matches.flatMap((m) => m!));
     const hitWords = [...hits].sort((a, b) => a - b).map((i) => hitWord(example.words[i]!));
     const line = lineOf(example.index);
@@ -478,6 +510,7 @@ export function matchFile(parsed: ParsedFile, options: FindOptions, tables: Clas
       shown: highlight(example, hits),
       words: hitWords,
       clauses: [...new Set(hitWords.map((w) => w.clause))].filter((c) => c >= 0).sort((a, b) => a - b),
+      ...(reason === null ? {} : { reason }),
     });
     if (!maps) continue;
     const rewritten = rewriteExample(example, [...hits], maps);
@@ -567,9 +600,14 @@ export function scopeFile(
   return out;
 }
 
-/** Runs one pass over `files` and merges the records in that order. */
-export function runPass(files: string[], options: FindOptions, tables: ClassifyTables = loadDefaultTables()): FileRecord {
-  return mergeRecords(files.map((file) => scanFile(file, options, tables)));
+/** Runs one pass over `files` and merges the records in that order; `from` is the `--from` REV parser. */
+export function runPass(
+  files: string[],
+  options: FindOptions,
+  tables: ClassifyTables = loadDefaultTables(),
+  from?: ScopeParser,
+): FileRecord {
+  return mergeRecords(files.map((file) => scanFile(file, options, tables, process.cwd(), from)));
 }
 
 /** `runPass` for a `--batch` pass: each file parsed once, one merged record per batch query, in batch order. */
