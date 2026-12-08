@@ -10,10 +10,15 @@ Two phases left, P2 and P3: part 3 of the story, the realizer's word order. P1 (
 
 ### Phases
 
-- **P2, a channel beside an `el` member.** Units: S1, B1. S1 edits `src/realize/frames-stance.ts` and `src/realize/frames-stance.test.ts`. B1 edits `src/realize/frames-binder.ts` and a new `src/realize/frames-binder.test.ts`. Their sentences fail at different sites: S1's at `stancePlace`, B1's at `writeFrame` → `binderFrame`. Each unit checks only its own sentence, and the conductor checks both on the merged tree. No tail.
+- **P2, a channel beside an `el` member.** Units: G1, S1, B1. G1 (added by the P2 conductor, carrying out the user's decision (b) on `lexReading:standInNamed`) edits `src/parse/morph-gloss-labels.ts` and `src/parse/morph-gloss.test.ts`; at the merge the conductor accepts the key under `realizer.md`'s rule once its trips are `ok`. S1 edits `src/realize/frames-stance.ts` and `src/realize/frames-stance.test.ts`. B1 edits `src/realize/frames-binder.ts` and a new `src/realize/frames-binder.test.ts`. Their sentences fail at different sites: S1's at `stancePlace`, B1's at `writeFrame` → `binderFrame`. Each unit checks only its own sentence, and the conductor checks both on the merged tree. No tail.
 - **P3, restrictors and their neighbors.** Units: O1, H1. O1 edits `src/realize/frames-occasion.ts` and a new `src/realize/frames-occasion.test.ts`. H1 edits `src/realize/frames-stance.ts` (S1's `stancePlace`, now merged) and a new `src/realize/frames-phasal.test.ts`. No file is shared, and O1's sentence holds no phase word. Cut before P3 because H1 changes the cover check S1 changed. No tail. P3's full verify is the final check.
 
 ### Units
+
+**G1 Give the three colliding stand-in content words their own glosses.**
+Agent `worker`, `model: sonnet`, effort `medium`. `docs/meta/glosses.md` (*Round trip*); `docs/meta/realizer.md` (*Variants*).
+The user's decision (b) on `lexReading:standInNamed`: the stand-in side is renamed. In `namedContent` (`src/parse/morph-gloss-labels.ts` lines 113–126), `ae: "agreement"`, `ue: "decline"` and `uo: "denial"` share glosses with the nouns `danumom` (*agreement*), `doduhom` (*decline*) and `dobebum` (*denial*), so `daern`, `duern` and `duorn` spell back as those nouns and their variant trips fail `gap:noParse`. Settled by the conductor (review later, medium): the labels become `agreement-to` (`daern`, as the verb `vaern` agrees *to* an action), `refusal-to` (`duern`, the word `stand-in-roles.md` uses, beside the verb's `decline-to`) and `denial-that` (`duorn`, as the verb `vuorn` denies *that*). No lexicon row has those senses. Leave the other six labels as they are. (1) Change the three labels, and whatever reads them back (`gloss-inverse.ts` if it lists them, rather than deriving them from the table: report it if so, since it is not on your list). (2) Update `src/parse/morph-gloss.test.ts` lines 356–358 and add a case that each of the three glosses differs from the noun's (`danumom`, `doduhom`, `dobebum`). (3) Run `npm test -- src/parse/morph-gloss.test.ts src/parse/gloss-inverse.test.ts`, `npm run round-trip -- --variants --check` (the 4 trips under `lexReading:standInNamed` should now be `ok`: list them from `tmp/logs/round-trip-check.log`; report each key that fell or rose; write no ratchet file), `npm run round-trip -- --check`, and `npm run verify -- --changed`. A published example glossed with one of the old labels (`grep -rn 'd-agreement\b\|d-decline\b\|d-denial\b' docs/grammar`) is yours to update; report it under *Edited beyond the brief*.
+**May edit:** `src/parse/morph-gloss-labels.ts`, `src/parse/morph-gloss.test.ts`.
 
 **S1 Place an evidence channel before an `el` member.**
 Agent `worker`, `model: opus`, effort `high`. `docs/meta/realizer.md` (*Canonical choices*, *Code*).
@@ -71,7 +76,7 @@ Agent `worker`, `model: opus`, effort `high`. `docs/meta/realizer.md` (*Canonica
 
 The conductor makes the commits; workers never commit.
 
-- **P2:** `realizer-tidy-order S1: a channel before an el member`; `realizer-tidy-order B1: an el member under a bl- channel word`; `realizer-tidy-order P2: lower the ratchets`; the consolidation.
+- **P2:** `realizer-tidy-order.md: decide stand-in content glosses (agent, medium)` (G1); `realizer-tidy-order S1: a channel before an el member`; `realizer-tidy-order B1: an el member under a bl- channel word`; `realizer-tidy-order P2: lower the ratchets`; the consolidation.
 - **P3:** `realizer-tidy-order O1: a hooked occasion with its landmark`; `realizer-tidy-order H1: a phase word before the verb beside a restrictor`; `realizer-tidy-order P3: lower the ratchets`; the consolidation.
 - Expected: about 9 more, each ending with the co-author line.
 
