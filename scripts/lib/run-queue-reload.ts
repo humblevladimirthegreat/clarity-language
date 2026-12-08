@@ -1,5 +1,6 @@
 // When the runner reloads after a story (the story `runner-reload-after-story.md`): the runner's own code, as the closure
-// of relative imports from `scripts/run-queue.ts`, and the reason a merged story gives to reload on its new code.
+// of relative imports from `scripts/run-queue.ts`, the reason a merged story gives to reload on its new code, and,
+// above `parallel` 1, the code change it skips instead (story `runner-no-auto-reload-parallel.md`).
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -31,18 +32,43 @@ export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string
 /** How many changed runner files a reason names before it counts the rest. */
 const NAMED_FILES = 5;
 
+/** Names `files` for a reason, a skip line or the stale-code note: the first five, then `, and N more`. */
+function nameFiles(files: string[]): string {
+  const more = files.length > NAMED_FILES ? `, and ${files.length - NAMED_FILES} more` : "";
+  return `${files.slice(0, NAMED_FILES).join(", ")}${more}`;
+}
+
 /**
  * Why the runner reloads after a merged story, or null when it does not (story `runner-reload-after-story.md`): the
  * story's `"reload": true` (`flag`), and the merge's `changed` files that are in the runner's `code`, sorted, five
- * named and the rest counted. Both reasons are joined with `; `.
+ * named and the rest counted. Both reasons are joined with `; `. Above `parallel` 1 the runner asks it only for a story
+ * with the flag (`reloadDecision`), whose reason then also names any runner files the merge changed.
  */
 export function reloadReason(flag: boolean, changed: string[], code: ReadonlySet<string>): string | null {
   const reasons: string[] = [];
   if (flag) reasons.push("story flag");
   const hit = changed.filter((f) => code.has(f)).sort();
-  if (hit.length) {
-    const more = hit.length > NAMED_FILES ? `, and ${hit.length - NAMED_FILES} more` : "";
-    reasons.push(`the merge changed ${hit.slice(0, NAMED_FILES).join(", ")}${more}`);
-  }
+  if (hit.length) reasons.push(`the merge changed ${nameFiles(hit)}`);
   return reasons.length ? reasons.join("; ") : null;
+}
+
+/**
+ * Whether a merged story reloads the runner, at the runner's `parallel` (story `runner-no-auto-reload-parallel.md`).
+ * At `parallel` 1, or with the story's `flag`, `reason` is `reloadReason`'s and `skipped` is empty. Above 1 without
+ * the flag a code change alone does not reload: `reason` is null and `skipped` is the runner files the merge changed,
+ * sorted, which the runner logs and notes as stale in its lock.
+ */
+export function reloadDecision(flag: boolean, changed: string[], code: ReadonlySet<string>, parallel: number): { reason: string | null; skipped: string[] } {
+  if (flag || parallel <= 1) return { reason: reloadReason(flag, changed, code), skipped: [] };
+  return { reason: null, skipped: changed.filter((f) => code.has(f)).sort() };
+}
+
+/** The log line for a code change `id` merged that did not reload the runner at `parallel` (`reloadDecision`). */
+export function skipLine(id: string, files: string[], parallel: number): string {
+  return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); no reload at parallel ${parallel}, so the runner goes on with its launch code until a reload (--reload or the runner UI)`;
+}
+
+/** The stale-code note `--status` and the runner UI show: the first merge `by` that skipped a reload, and the files so far. */
+export function staleLine(by: string, files: string[]): string {
+  return `runner code changed since launch (by ${by}: ${nameFiles(files)}); reload to pick it up`;
 }

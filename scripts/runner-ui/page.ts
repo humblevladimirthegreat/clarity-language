@@ -25,6 +25,7 @@ import {
   liveStories,
   when,
 } from "./cloud-view.ts";
+import { reloadMark, type StoryMark } from "./story-marks.ts";
 
 // ---- The API's shapes ----
 
@@ -40,6 +41,8 @@ type RunnerSlot = {
   rest: boolean;
   stop: Stop | null;
   held: { by: string; paths: string[] } | null;
+  /** Whether its front matter sets `"reload": true`. */
+  reload: boolean;
 };
 
 type RunnerStatus = {
@@ -59,6 +62,8 @@ type RunnerStatus = {
   canResume: boolean;
   cloud: CloudView[];
   load: { at: string; line: string; overloaded: string[] } | null;
+  /** The stale-code note while the runner runs: a merge changed its code with no reload; null otherwise. */
+  staleCode: { by: string; files: string[]; line: string } | null;
 };
 
 type BacklogStoryView = {
@@ -74,6 +79,8 @@ type BacklogStoryView = {
   spent: { points: number; unmeasured: number };
   /** Whether the story is marked cloud-safe, so the cloud launch may take it. */
   cloudSafe: boolean;
+  /** Whether the story is marked to reload the runner after it merges. */
+  reload: boolean;
   /** Ready but for its priority or its epic's, so the cloud launch may take it. */
   cloudReady: boolean;
   /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
@@ -215,8 +222,9 @@ const statusBox = byId<HTMLDivElement>("status");
 let lastStatus: RunnerStatus | null = null;
 
 /**
- * The status panel: the runner's own rows, the cards (local slots, then each story in the cloud), then what this run
- * merged. Each stop shows on its story's card. The settings show in the controls, not here; only a settings file the parser refuses shows.
+ * The status panel: the runner's own rows (with a `code` row in amber after the load while the runner's code is stale),
+ * the cards (local slots, then each story in the cloud), then what this run merged. Each stop shows on its story's
+ * card. The settings show in the controls, not here; only a settings file the parser refuses shows.
  */
 function renderStatus(status: RunnerStatus): void {
   const rows: [string, Child | Child[]][] = [
@@ -225,6 +233,7 @@ function renderStatus(status: RunnerStatus): void {
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
   ];
+  if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
   if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
   const head = fields(rows);
   const cards = slotCards(status);
@@ -346,11 +355,12 @@ function idleStep(slot: RunnerSlot, running: boolean): [string, string | undefin
 }
 
 /**
- * A card for a story under way: `label`, its id and what it is doing (`step`, else `slotStep`), then its epic, status,
- * phase, stop and hold.
+ * A card for a story under way: `label`, its id, what it is doing (`step`, else `slotStep`) and its `reload` mark, then
+ * its epic, status, phase, stop and hold.
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, badgeStep?: [string, string | undefined]): HTMLElement {
   const [step, tone] = badgeStep ?? slotStep(slot);
+  const reload = reloadMark(slot);
   const rows: [string, Child | Child[]][] = [
     ["epic", slot.epic ?? el("span", "muted", "lone story")],
     ["status", slot.status ?? el("span", "muted", "unreadable")],
@@ -359,7 +369,7 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, badgeStep?: [string, st
   if (slot.stop) rows.push(["stop", el("span", "warn", stopText(slot.stop))]);
   if (slot.held) rows.push(["held", el("span", "warn", `for ${slot.held.by}: ${slot.held.paths.join(", ")}`)]);
   const card = el("div", `slot${tone === "ok" ? " live" : tone === "warn" ? " waiting" : ""}`);
-  card.append(el("div", "slot-head", label, storyIdCell(slot.id), badge(step, tone)), fields(rows));
+  card.append(el("div", "slot-head", label, storyIdCell(slot.id), badge(step, tone), reload && markBadge(reload)), fields(rows));
   return card;
 }
 
@@ -504,6 +514,13 @@ function badge(text: string, tone?: string): HTMLSpanElement {
   return el("span", tone ? `badge ${tone}` : "badge", text);
 }
 
+/** A story mark's badge, its title shown on hover. */
+function markBadge(mark: StoryMark): HTMLSpanElement {
+  const span = badge(mark.text);
+  span.title = mark.title;
+  return span;
+}
+
 /** One line for an epic's head: its story count, its stories' statuses and its spend. */
 function epicSummary(stories: BacklogStoryView[], runningIds: string[]): string {
   if (stories.length === 0) return "no open stories";
@@ -583,6 +600,8 @@ function renderBacklog(view: BacklogView): void {
       const status = live
         ? el("td", undefined, el("span", "running", "running"), el("span", "muted", ` (${where})`))
         : el("td", undefined, story.status, where !== null && el("span", "muted", ` (${where})`));
+      const reload = reloadMark(story);
+      if (reload) status.append(" ", markBadge(reload));
       table.append(
         el(
           "tr",

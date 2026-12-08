@@ -59,7 +59,12 @@
 // Reload: `reload` in the settings file ends the child where `plans` 0 would, or between stories, with no
 // stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the plans merged so
 // far, for `--status`; the plans left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's stop.
-// A story's `"reload": true`, or a merge that changes a file in the runner's import closure, ends the child between stories the same way.
+// A story's `"reload": true`, at any `parallel`, ends the child between stories the same way; so does a merge that
+// changes a file in the runner's import closure, but only at `parallel` 1. Above 1 that merge alone does not reload:
+// the runner logs `run-queue: <id> changed the runner's code (<files>); no reload at parallel <n>, so the runner goes
+// on with its launch code until a reload (--reload or the runner UI)` and keeps a stale-code note in the lock, which
+// `--status` and the runner UI show as `runner code changed since launch (by <id>: <files>); reload to pick it up`
+// until any reload, whose new child starts a fresh lock.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -158,6 +163,8 @@ export type Deps = {
   stories(ids: string[]): void;
   /** Told the end-of-story step a story under way is in (audit, retro, optimize, merge); null when it leaves them. */
   step(id: string, step: EndStep | null): void;
+  /** Told the runner files merge `id` changed with no reload at `parallel` above 1 (the lock's stale-code note). */
+  staleCode(id: string, files: string[]): void;
   /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
   unitCap: number;
   /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
@@ -1154,7 +1161,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, step: held.step, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(REPO_ROOT, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ file: machineLoadLog(mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT), stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

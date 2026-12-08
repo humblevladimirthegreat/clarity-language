@@ -23,6 +23,7 @@ import {
   launchNote,
   liveStories,
 } from "./runner-ui/cloud-view.ts";
+import { reloadMark } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -419,6 +420,20 @@ describe("runner-ui page", () => {
       path: "cancel",
       body: { id: "lone" },
     });
+  });
+
+  it("marks an open story flagged to reload the runner, and no unflagged or done one", () => {
+    assert.deepEqual(reloadMark({ reload: true, status: "todo" }), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.deepEqual(reloadMark({ reload: true, status: null }), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.equal(reloadMark({ reload: false, status: "todo" }), null);
+    assert.equal(reloadMark({ reload: true, status: "done" }), null);
+  });
+
+  it("marks a slot's story flagged to reload the runner while it is under way", () => {
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", phases: ["P1"], rest: false, stop: null, held: null, reload: true };
+    assert.deepEqual(reloadMark(slot), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.deepEqual(reloadMark({ ...slot, status: "merging" }), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.equal(reloadMark({ ...slot, reload: false }), null);
   });
 
   it("reads a held story's backlog row in cloud, held, and leaves held and stopped records out of the stories under way", () => {

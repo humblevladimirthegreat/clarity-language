@@ -20,6 +20,8 @@ export type QueueDepsOptions = {
   stories(ids: string[]): void;
   /** Told the end-of-story step a story is in (the lock's `step` lines). */
   step(id: string, step: EndStep | null): void;
+  /** Told the runner files a merge changed with no reload (the lock's `stale` line). */
+  staleCode(id: string, files: string[]): void;
   /** True once a signal asked for a graceful stop. */
   stopRequested(): boolean;
   unitCap: number;
@@ -53,6 +55,7 @@ export function queueDeps(root: string, opts: QueueDepsOptions): Deps {
     merged: opts.merged,
     stories: opts.stories,
     step: opts.step,
+    staleCode: opts.staleCode,
     runnerCode: () => runnerCode(root),
   };
 }

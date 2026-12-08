@@ -14,6 +14,7 @@ import { isRunning, readLock, runnerLogPath, type EndStep } from "./runner-lock.
 import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
+import { staleLine } from "./run-queue-reload.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
 export type StoryStop = { reason: string; parked: boolean };
@@ -25,8 +26,9 @@ export type StoryHeld = { by: string; paths: string[] };
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
  * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
  * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
- * lock says it is in (audit, retro, optimize, merge), null before its phases are done. For an idle story
- * (`RunnerStatus.idle`) `step` is the end step it goes on at, null while it still has phases.
+ * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
+ * matter sets `"reload": true`. For an idle story (`RunnerStatus.idle`) `step` is the end step it goes on at, null
+ * while it still has phases.
  */
 export type RunnerSlot = {
   id: string;
@@ -38,6 +40,7 @@ export type RunnerSlot = {
   rest: boolean;
   stop: StoryStop | null;
   held: StoryHeld | null;
+  reload: boolean;
 };
 
 /**
@@ -51,7 +54,9 @@ export type RunnerSlot = {
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
  * slot, a reload): its file says `running` or `merging`, yet no slot, hold or cloud record has it, so it goes on only
- * when a runner takes it up again; it is listed whether or not the runner runs.
+ * when a runner takes it up again; it is listed whether or not the runner runs. `staleCode` is the lock's stale-code
+ * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
+ * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -69,7 +74,11 @@ export type RunnerStatus = {
   canResume: boolean;
   cloud: CloudView[];
   load: RunnerLoad | null;
+  staleCode: StaleCode | null;
 };
+
+/** The runner's stale-code note: the merge `by` that first skipped a reload, the runner files changed since, its line. */
+export type StaleCode = { by: string; files: string[]; line: string };
 
 /** The machine load in the runner's status: the last sample's ISO time, its status line and the signals it tripped. */
 export type RunnerLoad = { at: string; line: string; overloaded: string[] };
@@ -94,7 +103,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     const state = readStoryState(root, id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const phases = [...(state.phases ?? [])];
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held };
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true };
   });
   // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
@@ -104,7 +113,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .map((spec) => {
       const state = readStoryState(root, spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held };
+      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true };
     });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
@@ -124,7 +133,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
       const state = readStoryState(root, spec.id);
       if (state.stop) return [];
       const step = spec.status === "merging" ? nextEndStep(spec.kind === REFILL_KIND, state, skipRetro) : null;
-      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null }];
+      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true }];
     });
   return {
     running,
@@ -142,6 +151,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     canResume: stops.length > 0,
     cloud,
     load: loadOf(root),
+    staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
   };
 }
 
@@ -170,13 +180,15 @@ function cap(env: NodeJS.ProcessEnv): number {
  * slot's story (`merging: retro` and the like once its phases are done; with
  * `, held for <by>: <paths>` on a held one), `, <id> held off a slot for <by> (<status>, phase <P>): <paths>` for each
  * held story that waits, the plans merged in this run, and, when `parallel` is above 1, the workers
- * line. The machine load follows on its own line (`load at HH:MM: …`, ending with the signals when overloaded), then,
- * when stories are in the cloud, one line for each (`cloudLines`).
+ * line. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
+ * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
+ * one line for each (`cloudLines`).
  */
 export function runnerLine(status: RunnerStatus): string {
+  const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  return `${lockLine(status)}${load}${cloud}`;
+  return `${lockLine(status)}${stale}${load}${cloud}`;
 }
 
 /** An ISO time's `HH:MM` in the machine's local time zone, as the log stamp gives it. */

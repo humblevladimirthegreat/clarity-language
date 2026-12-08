@@ -73,8 +73,8 @@ describe("runnerStatus", () => {
     assert.equal(s.started, "2026-12-06T10:00:00.000Z");
     assert.deepEqual(s.merged, ["a", "b"]);
     assert.deepEqual(s.stories, [
-      { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null },
-      { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null },
+      { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false },
+      { id: "s-stop", epic: null, status: "planned", step: null, phase: null, phases: [], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false },
     ]);
     assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(running, phase P2\\), at s-stop \\(planned, phase none\\), 2 plan\\(s\\) merged in this run$`));
     assert.deepEqual(s.settings, SETTINGS);
@@ -160,6 +160,31 @@ describe("runnerStatus", () => {
     const s = runnerStatus(root, {}, 0);
     assert.equal(s.load, null);
     assert.equal(runnerLine(s).split("\n").length, 1);
+  });
+
+  it("shows the lock's stale-code note on its own line after the lock line, before the load line", () => {
+    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a"], stories: ["s-run"], stale: { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"] } });
+    writeSamples(sample("2026-12-06T10:05:00.000Z"));
+    const s = runnerStatus(root, {}, 0);
+    const line = "runner code changed since launch (by s-a: scripts/lib/x.ts, scripts/run-queue.ts); reload to pick it up";
+    assert.deepEqual(s.staleCode, { by: "s-a", files: ["scripts/lib/x.ts", "scripts/run-queue.ts"], line });
+    const lines = runnerLine(s).split("\n");
+    assert.equal(lines.length, 3);
+    assert.match(lines[0]!, /^running, pid /);
+    assert.equal(lines[1], line);
+    assert.match(lines[2]!, /^load at /);
+  });
+
+  it("gives no stale-code note and no line for a lock without one", () => {
+    const s = runnerStatus(root, {}, 0);
+    assert.equal(s.staleCode, null);
+    assert.doesNotMatch(runnerLine(s), /runner code changed/);
+  });
+
+  it("marks a slot whose story sets reload in its front matter", () => {
+    writeStory(root, { ...story("s-run", "running", "e.md"), reload: true });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.stories.map((x) => [x.id, x.reload]), [["s-run", true], ["s-stop", false]]);
   });
 
   it("reports a settings file that does not parse, and no lock as not running", () => {

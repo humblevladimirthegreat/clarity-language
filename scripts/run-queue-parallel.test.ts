@@ -282,14 +282,39 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
   });
 
-  it("logs once why a free slot starts no story while a merge's reload waits for the other slot", async () => {
+  it("does not reload on a merge that changes the runner's code at parallel 2, logs the skip and notes the code as stale", async () => {
     const w = parallelWorld(["one", "two", "three"]);
+    let diffs = 0;
+    w.gitHook = (_cwd, args) =>
+      args[0] === "rev-parse" && args[1] === "HEAD"
+        ? { ok: true, out: "abc123\n" }
+        : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1"
+          ? { ok: true, out: diffs++ === 0 ? "scripts/lib/runner-lock.ts\ndocs/x.md\n" : "docs/x.md\n" }
+          : null;
+    const releaseTwo = w.gate("two", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.merges.includes("one"));
+    await until(() => w.merges.includes("three"));
+    assert.ok(await pending(run), "the run waits for two's running phase");
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("two:")), [], "two's gated phase has not ended");
+    releaseTwo();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "three", "two"]);
+    const skip = "run-queue: one changed the runner's code (scripts/lib/runner-lock.ts); no reload at parallel 2, so the runner goes on with its launch code until a reload (--reload or the runner UI)";
+    assert.equal(w.lines.filter((l) => l.replace(/^run-queue: \[\w+\] /, "run-queue: ") === skip).length, 1, w.lines.join("\n"));
+    assert.ok(!w.lines.some((l) => l.includes("reload after")), w.lines.join("\n"));
+    assert.deepEqual(w.staleMarks, ["one scripts/lib/runner-lock.ts"]);
+  });
+
+  it("logs once why a free slot starts no story while a flagged story's reload waits for the other slot", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    writeStory(w.root, storyOf("one", { epic: null, priority: 1, reload: true, body: "Do one.\n\n**Design authority:** `docs/meta/one.md`\n" }));
     w.gitHook = (_cwd, args) =>
       args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\n" } : null;
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.merges.includes("one"));
-    const hold = "run-queue: a slot is free, but no story starts beside two: reload after one (the merge changed scripts/lib/runner-lock.ts); the runner reloads at their next phase";
+    const hold = "run-queue: a slot is free, but no story starts beside two: reload after one (story flag; the merge changed scripts/lib/runner-lock.ts); the runner reloads at their next phase";
     await until(() => w.lines.includes(hold));
     assert.ok(await pending(run), "the run waits for two's running phase");
     releaseTwo();
