@@ -8,6 +8,8 @@ import { basename, join, relative, sep } from "node:path";
 import { classify, type ClassifyTables } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { parseWord } from "../parse/word.js";
+import { GRAMMAR_FILES } from "../grammar/index.js";
+import { reservedEntries } from "../grammar/render-reserved.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { sourceLiterals, vueLiterals } from "../retie/source.js";
 import {
@@ -105,11 +107,58 @@ function collectTsvSpans(text: string, tables: ClassifyTables, parser?: FindPars
   return { examples, unparsed };
 }
 
-/** Parsed Ageben bodies in a Markdown page, a source file, or a TSV. */
+/** Pages whose every span is deliberately wrong (rejected or reserved spellings), keyed by repo path; the value is `Example.fixed`. */
+const FIXED_PAGES = new Map([
+  ["docs/meta/unassigned-reserved.md", "unassigned-reserved.md"],
+  ["docs/meta/design-decisions.md", "design-decisions.md"],
+]);
+
+/** The folder whose literals may spell a row's rejected form. */
+const ROW_SOURCE_DIR = "src/grammar/";
+
+let rejectedSpellings: Map<string, string> | undefined;
+
+/**
+ * Every `reject` witness of the grammar rows, by text: `reservation row` for a spelling of a row
+ * `reservedEntries` lists (status `open` or `closed`), else `reject witness`. Built once.
+ */
+function rejectedSpellingReasons(): Map<string, string> {
+  if (rejectedSpellings) return rejectedSpellings;
+  const out = new Map<string, string>();
+  for (const file of GRAMMAR_FILES) {
+    for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
+      for (const witness of row.reject) out.set((typeof witness === "string" ? witness : witness.text).trim(), "reject witness");
+    }
+  }
+  for (const entry of reservedEntries(GRAMMAR_FILES)) {
+    for (const spelling of entry.spellings) out.set(spelling.trim(), "reservation row");
+  }
+  rejectedSpellings = out;
+  return out;
+}
+
+/** Why the file's examples may not be rewritten: the whole page (`FIXED_PAGES`) or each `src/grammar/` literal that spells a rejected form. */
+function markFixed(file: string, spans: PageSpans): PageSpans {
+  const rel = posixRel(file);
+  const page = FIXED_PAGES.get(rel);
+  if (page) return { ...spans, examples: spans.examples.map((e) => ({ ...e, fixed: page })) };
+  if (!rel.startsWith(ROW_SOURCE_DIR) || !SOURCE_FILE.test(rel)) return spans;
+  const reasons = rejectedSpellingReasons();
+  const examples = spans.examples.map((e) => {
+    const reason = e.fixed ?? reasons.get(e.source.trim());
+    return reason ? { ...e, fixed: reason } : e;
+  });
+  return { ...spans, examples };
+}
+
+/**
+ * Parsed Ageben bodies in a Markdown page, a source file, or a TSV. An example that is deliberately wrong
+ * (`Example.fixed`) is still returned, so it matches and lists; no edit rewrites it.
+ */
 export function collectFileSpans(file: string, text: string, tables: ClassifyTables, parser?: FindParser): PageSpans {
-  if (file.endsWith(".md")) return collectPageSpans(text, tables, parser);
+  if (file.endsWith(".md")) return markFixed(file, collectPageSpans(text, tables, parser));
   if (file.endsWith(".tsv")) return collectTsvSpans(text, tables, parser);
-  if (SOURCE_FILE.test(file)) return collectLiteralSpans(text, file, tables, parser);
+  if (SOURCE_FILE.test(file)) return markFixed(file, collectLiteralSpans(text, file, tables, parser));
   return { examples: [], unparsed: [] };
 }
 

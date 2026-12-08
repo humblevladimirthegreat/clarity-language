@@ -27,6 +27,13 @@ export type Example = {
   readings: Reading[];
   /** `readings` and every reading nested in them (`allReadings`): what scope queries and `--diff` read `order` and `unordered` from. */
   allReadings: Reading[];
+  /**
+   * Set when the example is deliberately wrong, so no edit may rewrite it; the value is the reason: `struck out`
+   * (inside a `~~…~~` pair), `unassigned-reserved.md` or `design-decisions.md` (any span of that page), or
+   * `reject witness` / `reservation row` (a literal under `src/grammar/` that spells a row's rejected form).
+   * It still matches and lists as any other example.
+   */
+  fixed?: string;
 };
 
 /**
@@ -190,6 +197,15 @@ function isExample(span: Example | UnparsedSpan): span is Example {
   return "words" in span;
 }
 
+/** True when the span at `index` sits between a `~~` and its closing `~~` on its own line (a struck-out negative). */
+function isStruckOut(markdown: string, index: number, length: number): boolean {
+  const lineStart = markdown.lastIndexOf("\n", index - 1) + 1;
+  const lineEnd = markdown.indexOf("\n", index + length);
+  const before = markdown.slice(lineStart, index).split("~~").length - 1;
+  const after = markdown.slice(index + length, lineEnd < 0 ? undefined : lineEnd).split("~~").length - 1;
+  return before % 2 === 1 && after > 0;
+}
+
 /**
  * Sentence, phrase, and single-word examples on a page (templates and fragments are skipped).
  * Walks the original Markdown; `SELF` is filled only when parsing a span.
@@ -200,7 +216,7 @@ export function collectPageSpans(markdown: string, tables: ClassifyTables, parse
   walkAgebenSpans(markdown, {
     text: (source, index) => {
       const span = collectBodySpan(source, index, tables, parser);
-      if (isExample(span)) examples.push(span);
+      if (isExample(span)) examples.push(isStruckOut(markdown, index, source.length) ? { ...span, fixed: "struck out" } : span);
       else unparsed.push(span);
     },
   });

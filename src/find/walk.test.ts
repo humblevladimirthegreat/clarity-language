@@ -5,8 +5,9 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadDefaultTables } from "../parse/index.js";
+import { REPO_ROOT } from "../repo-paths.js";
 import { parseTerm } from "./query.js";
-import { parseMap, rewriteExample, rewritePlainSpans } from "./rewrite.js";
+import { parseMap, rewriteExample, rewriteMarkdownSpans, rewritePlainSpans } from "./rewrite.js";
 import { collectFileSpans, isFindTestFile, listFindFiles, skipWorthListing } from "./walk.js";
 
 const tables = loadDefaultTables();
@@ -84,5 +85,50 @@ describe("source and TSV spans", () => {
       tables,
     );
     assert.equal(skip, true);
+  });
+});
+
+describe("deliberately wrong files", () => {
+  for (const page of ["unassigned-reserved.md", "design-decisions.md"]) {
+    it(`marks every span of ${page} and leaves it as written`, () => {
+      const file = join(REPO_ROOT, "docs/meta", page);
+      const text = "Rejected: `zazozon zol vowurol.`\n";
+      const { examples } = collectFileSpans(file, text, tables);
+      assert.deepEqual(
+        examples.map((e) => [e.source, e.fixed]),
+        [["zazozon zol vowurol.", page]],
+      );
+      const [example] = examples;
+      const hits = example!.words.flatMap((w, i) => (w.word.raw === "zol" ? [i] : []));
+      const rewritten = rewriteExample(example!, hits, parseMap("series=o:e"));
+      assert.deepEqual(rewritten.replacements, []);
+      assert.deepEqual(rewritten.reviews, [{ raw: "zol", message: `deliberately wrong: ${page}` }]);
+      const out = rewriteMarkdownSpans(text, [{ example: example!, nextSource: "zazozon zel vowurol." }], tables);
+      assert.equal(out.text, text);
+    });
+  }
+
+  it("marks a reject witness and a reservation row under src/grammar/ and leaves them as written", () => {
+    const file = join(REPO_ROOT, "src/grammar/roles/core.ts");
+    const source = readFileSync(file, "utf8");
+    const { examples } = collectFileSpans(file, source, tables);
+    const scopeMap = parseMap("scope=u:a");
+    const patches = [];
+    for (const [raw, reason] of [
+      ["gewuhothul", "reject witness"],
+      ["vwuzeduyol", "reservation row"],
+    ] as const) {
+      const example = examples.find((e) => e.source === raw);
+      assert.ok(example, raw);
+      assert.equal(example.fixed, reason);
+      const rewritten = rewriteExample(example, [0], scopeMap);
+      assert.equal(rewritten.nextSource, raw);
+      assert.deepEqual(rewritten.reviews, [{ raw, message: `deliberately wrong: ${reason}` }]);
+      patches.push({ example, nextSource: raw.replace("wu", "wa") });
+    }
+    const accepted = examples.find((e) => e.source === "zwozeduyol veruvol.");
+    assert.ok(accepted);
+    assert.equal(accepted.fixed, undefined);
+    assert.equal(rewritePlainSpans(source, patches, tables).text, source);
   });
 });
