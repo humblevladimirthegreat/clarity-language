@@ -2,7 +2,7 @@
 // repo's own worktrees: each test gets a fresh copy of one fixture made with `git init` (makeRepo).
 // The CLI tests call main() in-process, except the ones that run the script itself through tsx.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -20,7 +20,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import { after, afterEach, beforeEach, describe, it, mock } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { format } from "node:util";
 
 import { unitOwner } from "./lib/heavy-lock.mjs";
@@ -28,8 +28,6 @@ import {
   POST_MERGE_GENERATORS,
   UnitWorktreeError,
   addUnits,
-  baselineWarning,
-  engineDiffWarning,
   generatorCommand,
   listUnits,
   main,
@@ -46,6 +44,14 @@ import {
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
 /** tsx's loader, so a script run is one node process rather than the tsx CLI's two. */
 const TSX_LOADER = import.meta.resolve("tsx");
+const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+const HEAVY_LOCK_MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "lib", "heavy-lock.mjs")).href;
+// Takes the heavy lock exclusive (the checkout lock, then a slot), prints `held`, and keeps it until its stdin closes.
+const HOLDER = `import { holdHeavyLock } from ${JSON.stringify(HEAVY_LOCK_MODULE)};
+await holdHeavyLock(process.cwd());
+console.log("held");
+await new Promise((r) => process.stdin.on("end", r).resume());
+`;
 
 let repo = "";
 
@@ -87,6 +93,7 @@ function makeFixture(): string {
   mkdirSync(join(dir, "node_modules", "pkg"), { recursive: true });
   write(join(dir, "tmp", "cache", "eslint"), "cache");
   write(join(dir, "tmp", "state", "verify-baseline.json"), "{}");
+  write(join(dir, "tmp", "state", "other.json"), "{}");
   write(join(dir, "tmp", "state", "full-runs.jsonl"), "");
   write(join(dir, "tmp", "state", "full-runs", "x.json"), "{}");
   return dir;
@@ -123,7 +130,8 @@ describe("unit-worktree add", () => {
     assert.ok(existsSync(join(path, "node_modules", "pkg")));
     assert.ok(!existsSync(join(path, ".venv")), "no .venv in the main checkout, so none linked");
     assert.equal(readFileSync(join(path, "tmp", "cache", "eslint"), "utf8"), "cache");
-    assert.ok(existsSync(join(path, "tmp", "state", "verify-baseline.json")));
+    assert.ok(!existsSync(join(path, "tmp", "state", "verify-baseline.json")), "a unit reads the baseline from its parent");
+    assert.ok(existsSync(join(path, "tmp", "state", "other.json")));
     assert.ok(!existsSync(join(path, "tmp", "state", "full-runs.jsonl")), "only .json files");
     assert.ok(!existsSync(join(path, "tmp", "state", "full-runs")), "only top-level files");
     assert.ok(statSync(join(path, "tmp", "scratch")).isDirectory(), "an empty tmp/scratch/ for probes");
@@ -134,10 +142,14 @@ describe("unit-worktree add", () => {
     git(repo, "worktree", "add", "--quiet", "-b", "run/x", run);
     symlinkSync(join(repo, "node_modules"), join(run, "node_modules"), "dir");
     write(join(run, "tmp", "state", "verify-baseline.json"), '{"run":true}');
+    write(join(run, "tmp", "state", "engine-diff.json"), '{"run":true}');
+    write(join(run, "tmp", "state", "other.json"), '{"run":true}');
     write(join(run, "tmp", "cache", "eslint"), "run cache");
     const [path] = add(run, "U1");
     assert.equal(path, join(repo, "tmp", "worktrees", "run.U1"), "under the main checkout, keyed by the run's folder");
-    assert.equal(readFileSync(join(path, "tmp", "state", "verify-baseline.json"), "utf8"), '{"run":true}');
+    assert.equal(readFileSync(join(path, "tmp", "state", "other.json"), "utf8"), '{"run":true}');
+    assert.ok(!existsSync(join(path, "tmp", "state", "verify-baseline.json")), "a unit reads the baseline from its parent");
+    assert.ok(!existsSync(join(path, "tmp", "state", "engine-diff.json")), "and the engine-diff record");
     assert.equal(readFileSync(join(path, "tmp", "cache", "eslint"), "utf8"), "run cache");
     assert.equal(readlinkSync(join(path, "node_modules")), join(repo, "node_modules"));
   });
@@ -486,17 +498,57 @@ describe("unit-worktree CLI", () => {
     return { status: await status, stdout: stdout.join(""), stderr: stderr.join("") };
   }
 
-  it("runs as a script: add prints the absolute path, warns about the baseline and an engine-diff record from another tree, and goes on; a refusal exits 1", () => {
+  it("runs as a script: add prints the absolute path and no warning, even with a baseline and an engine-diff record from another tree; a refusal exits 1", () => {
     write(join(repo, "tmp", "state", "engine-diff.json"), JSON.stringify({ head: "b".repeat(40) }));
     const add = script("add", "U1");
     assert.equal(add.status, 0, add.stderr);
     assert.equal(add.stdout, join(repo, "tmp", "worktrees", "U1") + "\n");
-    assert.match(add.stderr, /^warning: baseline has no head: run verify -- --baseline --reuse first$/m);
-    assert.match(add.stderr, new RegExp(`^unit-worktree: the engine-diff record ran on ${"b".repeat(12)}, not HEAD `, "m"));
+    assert.equal(add.stderr, "");
     commit(join(repo, "tmp", "worktrees", "U1"), "b.txt", "b\n");
     const refused = script("remove", "U1");
     assert.equal(refused.status, 1);
     assert.match(refused.stderr, /not on the current branch/);
+  });
+
+  it("runs as a script: add makes the worktree at once while a heavy run holds the checkout lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, async () => {
+    const locks = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-lock-")));
+    // The temp lock and slots, so the test never contends with a real build; the HELD variables are
+    // cleared, since a check that runs this test holds the real lock and sets them.
+    const env = {
+      ...process.env,
+      HEAVY_LOCK_HELD: "",
+      HEAVY_CHECKOUT_HELD: "",
+      HEAVY_LOCK_PATH: join(locks, "heavy.lock"),
+      HEAVY_SLOTS: "",
+      HEAVY_SLOTS_DIR: join(locks, "slots"),
+      HEAVY_RUN_LOG: "",
+    };
+    writeFileSync(join(locks, "holder.mjs"), HOLDER);
+    const holder = spawn(process.execPath, [join(locks, "holder.mjs")], { cwd: repo, env, stdio: ["pipe", "pipe", "pipe"] });
+    holder.stdin.on("error", () => {}); // a killed holder's pipe
+    let out = "";
+    holder.stdout.on("data", (d) => (out += d));
+    holder.stderr.on("data", (d) => (out += d));
+    const closed = new Promise<void>((done) => holder.on("close", () => done()));
+    try {
+      const end = Date.now() + 20_000;
+      while (!/^held$/m.test(out)) {
+        assert.ok(Date.now() < end && holder.exitCode === null, `the holder never took the lock: ${out}`);
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      // Time-bound, so an add that waits for the lock fails here instead of hanging the test.
+      const add = spawnSync(process.execPath, ["--import", TSX_LOADER, SCRIPT, "add", "U1"], { cwd: repo, env, encoding: "utf8", timeout: 20_000 });
+      assert.equal(add.status, 0, `add did not return (signal ${add.signal}): ${add.stderr}`);
+      assert.equal(add.stdout, join(repo, "tmp", "worktrees", "U1") + "\n");
+      assert.equal(add.stderr, "");
+      assert.equal(git(join(repo, "tmp", "worktrees", "U1"), "rev-parse", "--abbrev-ref", "HEAD"), "unit/U1");
+      assert.equal(holder.exitCode, null, "the holder still holds the lock");
+    } finally {
+      holder.stdin.end();
+      if (holder.exitCode === null) setTimeout(() => holder.kill("SIGTERM"), 5_000).unref();
+      await closed;
+      rmSync(locks, { recursive: true, force: true });
+    }
   });
 
   it("prints absolute paths and list rows, and exits non-zero on a refusal or a usage error", async () => {
@@ -517,40 +569,5 @@ describe("unit-worktree CLI", () => {
     const noPlan = await cli("merge", "U1", "--generate");
     assert.equal(noPlan.status, 2);
     assert.match(noPlan.stderr, /--generate needs a value/);
-  });
-});
-
-describe("engineDiffWarning", () => {
-  const head = "a".repeat(40);
-  const tail = `not HEAD ${"a".repeat(12)}; workers would diff against it. Run npm run engine-diff -- --save --reuse before add.`;
-  it("is quiet with no record, or a record from HEAD", () => {
-    assert.equal(engineDiffWarning(null, head), null);
-    assert.equal(engineDiffWarning(JSON.stringify({ head }), head), null);
-  });
-  it("names the record's commit when it is another one", () => {
-    assert.equal(engineDiffWarning(JSON.stringify({ head: "b".repeat(40) }), head), `unit-worktree: the engine-diff record ran on ${"b".repeat(12)}, ${tail}`);
-  });
-  it("says an unrecorded tree for a record with no head or unparsable JSON", () => {
-    const none = `unit-worktree: the engine-diff record ran on an unrecorded tree, ${tail}`;
-    assert.equal(engineDiffWarning(JSON.stringify({ rows: [] }), head), none);
-    assert.equal(engineDiffWarning("{not json", head), none);
-    assert.equal(engineDiffWarning("null", head), none);
-  });
-});
-
-describe("baselineWarning", () => {
-  const head = "a".repeat(40);
-  it("is quiet when the baseline was saved at HEAD", () => {
-    assert.equal(baselineWarning(JSON.stringify({ head, keys: [] }), head), null);
-  });
-  it("names both commits when the baseline is from another one", () => {
-    assert.equal(baselineWarning(JSON.stringify({ head: "b".repeat(40) }), head), `baseline from ${"b".repeat(12)}, HEAD is ${"a".repeat(12)}`);
-  });
-  it("says there is no head for a missing file, a missing field, or unparsable JSON", () => {
-    const none = "baseline has no head: run verify -- --baseline --reuse first";
-    assert.equal(baselineWarning(null, head), none);
-    assert.equal(baselineWarning(JSON.stringify({ saved: "x", keys: [] }), head), none);
-    assert.equal(baselineWarning("{not json", head), none);
-    assert.equal(baselineWarning("null", head), none);
   });
 });

@@ -8,14 +8,13 @@
  *   worktree would not see them). Records in the unit's git directory which checkout it belongs to
  *   and so which heavy lock it shares (scripts/lib/heavy-lock.mjs). From the checkout it runs in (the
  *   main checkout or a run checkout), symlinks `node_modules` and `.venv` (to their real
- *   directories), copies `tmp/cache/` and the top-level `tmp/state/*.json`, makes an empty
- *   `tmp/scratch/` for the unit's probes and scripts, and prints each worktree's absolute path.
- *   Before it makes any worktree it takes the heavy lock shared, so it waits for a running baseline
- *   (a full verify) but never for scoped checks. Then, when `tmp/state/verify-baseline.json` names
- *   no `head` or another commit than HEAD, it prints one warning line and goes on (baselineWarning); so
- *   it does when `tmp/state/engine-diff.json` exists and ran on another tree than HEAD (engineDiffWarning).
- *   Each new worktree gets `tmp/state/unit-fork.json`, `{"head": "<sha>"}`: the commit it forked from,
- *   which `engine-diff` reads (the executor commits in the worktree, so its HEAD is not the fork).
+ *   directories), copies `tmp/cache/` and the top-level `tmp/state/*.json` but for the start
+ *   baseline (`verify-baseline.json`) and the `engine-diff` record (`engine-diff.json`), which may
+ *   still be running and which a unit reads from its parent checkout when its first check needs them
+ *   (PARENT_RECORDS), makes an empty `tmp/scratch/` for the unit's probes and scripts, and prints
+ *   each worktree's absolute path. It takes no lock and waits for nothing. Each new worktree gets
+ *   `tmp/state/unit-fork.json`, `{"head": "<sha>"}`: the commit it forked from, which `verify` and
+ *   `engine-diff` read (the executor commits in the worktree, so its HEAD is not the fork).
  * - `merge <ID>… [--generate <plan> [--trailer TEXT]]`: cherry-picks each unit branch's commits not yet on
  *   the current branch, in the order given. Stops at the first conflict, names the files, and leaves the
  *   cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running
@@ -36,13 +35,13 @@
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
-import { holdHeavyLock, holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
+import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -51,6 +50,11 @@ const USAGE =
   "usage: npm run unit-worktree -- add <ID>… | merge <ID>… [--generate <plan> [--trailer TEXT]] | remove [--force] <ID>… | list | path <ID>…";
 /** The file in a unit worktree's `tmp/state/` that names the commit it forked from, as `{"head": "<sha>"}`. */
 export const UNIT_FORK_FILE = "unit-fork.json";
+/**
+ * The `tmp/state/` records `add` does not copy: the phase's start baseline and `engine-diff` save may
+ * still be running, so a unit reads them from its parent checkout when its first check needs them.
+ */
+const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json"]);
 
 export class UnitWorktreeError extends Error {}
 
@@ -151,8 +155,8 @@ export function pendingCommits(checkout: string, id: string): string[] {
 /**
  * Copy the caches and saved state of `source`, the checkout the unit forks from, into a new worktree,
  * link its installed packages, and make its `tmp/scratch/` (git ignores `tmp/`, so a new worktree has
- * none, and a shell write there would fail). A run checkout saves its own baseline and round-trip snapshot, so
- * they come from there, not from the main checkout. A link points at the real directory, so a unit
+ * none, and a shell write there would fail). A run checkout saves its own state (a round-trip snapshot), so
+ * it comes from there, not from the main checkout; PARENT_RECORDS are not copied. A link points at the real directory, so a unit
  * made from a run checkout whose packages are links still works after that checkout is removed.
  */
 function seedWorktree(source: string, path: string): void {
@@ -167,7 +171,7 @@ function seedWorktree(source: string, path: string): void {
   if (!existsSync(state)) return;
   for (const name of readdirSync(state)) {
     const from = join(state, name);
-    if (!name.endsWith(".json") || !statSync(from).isFile()) continue;
+    if (!name.endsWith(".json") || PARENT_RECORDS.has(name) || !statSync(from).isFile()) continue;
     mkdirSync(join(path, tmpRel("state")), { recursive: true });
     cpSync(from, join(path, tmpRel("state"), name));
   }
@@ -420,63 +424,6 @@ export function listUnits(cwd: string): UnitInfo[] {
     });
 }
 
-/**
- * The warning `add` prints about the baseline it copies, or null when the baseline's `head` is
- * `head`. `text` is `verify-baseline.json`'s content, or null when there is none; a file that is
- * missing, unparsable or has no string `head` counts as having no head.
- */
-export function baselineWarning(text: string | null, head: string): string | null {
-  let saved: unknown = null;
-  try {
-    saved = text === null ? null : (JSON.parse(text) as { head?: unknown }).head;
-  } catch {
-    saved = null;
-  }
-  if (typeof saved !== "string" || !saved) return "baseline has no head: run verify -- --baseline --reuse first";
-  return saved === head ? null : `baseline from ${saved.slice(0, 12)}, HEAD is ${head.slice(0, 12)}`;
-}
-
-/** Prints baselineWarning for the checkout `cwd` is in, on stderr. */
-function warnBaseline(cwd: string): void {
-  const checkout = checkoutRoot(cwd);
-  const file = join(checkout, tmpRel("state", "verify-baseline.json"));
-  let text: string | null = null;
-  try {
-    text = readFileSync(file, "utf8");
-  } catch {
-    text = null;
-  }
-  const warning = baselineWarning(text, git(checkout, ["rev-parse", "HEAD"]));
-  if (warning) console.error(`warning: ${warning}`);
-}
-
-/**
- * The warning `add` prints when the engine-diff record is not from HEAD (workers would diff against
- * it), or null. `text` is `engine-diff.json`'s content, or null when there is none (no warning); a
- * record that is unparsable or has no string `head` ran on an unrecorded tree.
- */
-export function engineDiffWarning(text: string | null, head: string): string | null {
-  if (text === null) return null;
-  let saved: unknown = null;
-  try {
-    saved = (JSON.parse(text) as { head?: unknown } | null)?.head;
-  } catch {
-    saved = null;
-  }
-  if (saved === head) return null;
-  const ran = typeof saved === "string" && saved ? saved.slice(0, 12) : "an unrecorded tree";
-  return `unit-worktree: the engine-diff record ran on ${ran}, not HEAD ${head.slice(0, 12)}; workers would diff against it. Run npm run engine-diff -- --save --reuse before add.`;
-}
-
-/** Prints engineDiffWarning for the checkout `cwd` is in, on stderr. */
-function warnEngineDiff(cwd: string): void {
-  const checkout = checkoutRoot(cwd);
-  const file = join(checkout, tmpRel("state", "engine-diff.json"));
-  const text = existsSync(file) ? readFileSync(file, "utf8") : null;
-  const warning = engineDiffWarning(text, git(checkout, ["rev-parse", "HEAD"]));
-  if (warning) console.error(warning);
-}
-
 interface CliArgs {
   ids: string[];
   force: boolean;
@@ -513,9 +460,6 @@ export async function main(argv: string[], cwd = process.cwd()): Promise<number>
   const { ids, force, generate, trailer } = parsed;
   try {
     if (command === "add") {
-      await holdHeavyLock(checkoutRoot(cwd), { shared: true });
-      warnBaseline(cwd);
-      warnEngineDiff(cwd);
       for (const path of addUnits(cwd, ids)) console.log(path);
     } else if (command === "merge") {
       const checkout = checkoutRoot(cwd);
