@@ -22,13 +22,13 @@ type OwnedNounModule = typeof import('@claritish-owned-noun')
 
 /** A card opens on an English cue (`cue` and `trigger`) or on a slash command (`command`). */
 const props = defineProps<{
-  cue?: Cue
-  trigger?: EditorTrigger
-  command?: CommandAt
+  cue?: Cue | undefined
+  trigger?: EditorTrigger | undefined
+  command?: CommandAt | undefined
   /** Answers a command preselects. */
-  commandDefaults?: Record<string, string>
+  commandDefaults?: Record<string, string> | undefined
   /** Answers each emotion word preselects. */
-  wordDefaults?: Record<string, Record<string, string>>
+  wordDefaults?: Record<string, Record<string, string>> | undefined
   /** The other cues in the sentence (*Also here*). */
   also: Cue[]
   flow: EditorFlow
@@ -133,7 +133,7 @@ const changes = computed<PlacedChange[]>(() => {
     placement: placement.value,
     joiner: props.trigger!.joiner,
     dropCue: canDrop.value && !keepCue.value,
-    noun: noun.value,
+    ...(noun.value ? { noun: noun.value } : {}),
   })
 })
 

@@ -314,6 +314,9 @@ describe("changedScope: docs and code", () => {
   it("a change under the vitepress or runner-ui project runs its tsc job, and a change elsewhere neither", () => {
     const labels = (path: string) => scopedJobs(changedScope([path], tree(path))).map((j) => j.label).filter((l) => l.startsWith("tsc "));
     assert.deepEqual(labels("docs/grammar/.vitepress/theme/index.ts"), ["tsc vitepress"]);
+    assert.deepEqual(labels("docs/grammar/.vitepress/components/GlossOverlay.vue"), ["tsc vitepress"]);
+    const site = scopedJobs(changedScope(["docs/grammar/.vitepress/theme/Layout.vue"], tree("docs/grammar/.vitepress/theme/Layout.vue"))).find((j) => j.label === "tsc vitepress");
+    assert.equal(site?.cmd, "node_modules/.bin/vue-tsc");
     assert.deepEqual(labels("scripts/runner-ui/src/app.ts"), ["tsc runner-ui"]);
     assert.deepEqual(labels("scripts/runner-ui.ts"), []);
     assert.deepEqual(labels("src/a.ts"), []);

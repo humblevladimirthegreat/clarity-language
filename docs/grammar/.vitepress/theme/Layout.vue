@@ -22,6 +22,7 @@ watch(
 )
 
 watch(
+  // @ts-expect-error VitePress 1.6's Route has no `hash`, so this reads undefined and the redirect never runs; reading `location.hash` instead would change behaviour.
   () => [route.path, route.hash] as const,
   ([path, hash]) => {
     if (typeof location === 'undefined') return
