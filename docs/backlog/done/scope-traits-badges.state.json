@@ -2,8 +2,6 @@
   "phases": [
     "1"
   ],
-  "phase": "1",
-  "rest": false,
   "small": true,
   "costs": [
     {
@@ -27,6 +25,19 @@
     {
       "step": "phase 1",
       "points": 1
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "exit": 0
+    },
+    {
+      "step": "optimize",
+      "points": 0
+    },
+    {
+      "step": "rebase",
+      "points": 0
     }
   ],
   "sessions": [

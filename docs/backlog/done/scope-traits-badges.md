@@ -1,6 +1,6 @@
 ---
 {
-  "status": "merging",
+  "status": "done",
   "epic": "scope-traits.md",
   "priority": 3,
   "after": [
