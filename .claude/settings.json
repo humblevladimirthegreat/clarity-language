@@ -37,6 +37,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-release.mjs\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/nudge-read-before-edit.mjs\"",
+            "timeout": 10
           }
         ]
       },

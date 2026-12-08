@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/**
+ * PreToolUse hook on Bash: on a subagent's first `sed -n`, `cat` or `head` of one file under
+ * `scripts/`, `src/` or `docs/`, add one line of context: Edit and Write refuse a file read only
+ * through Bash. Workers that read a file with `cat` and then edited it had their Edits refused with
+ * *has not been read yet*, and made them again after a Read (OPT-028 in docs/meta/optimization-ledger.md).
+ * Wired in .claude/settings.json; the worker rule is in .claude/agents/worker.md.
+ *
+ * Fires at most once per agent, keyed by the hook input's `agent_id` in one small file per agent
+ * under tmp/cache/read-nudge/. Never denies: the main session (no `agent_id`), any other command and
+ * any internal error let the call through silently.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { tmpPath } from "../../src/tmp-paths.ts";
+import { logFire } from "./fire-log.mjs";
+
+export const TEXT =
+  "Edit and Write refuse a file read only through Bash: read the ranges you will change with Read.";
+
+/** A file path under `scripts/`, `src/` or `docs/`, relative or inside an absolute worktree path. */
+const WATCHED = /(?:^|\/)(?:scripts|src|docs)\/[^\s*?]+\.[A-Za-z0-9]+$/;
+
+/** The one watched file a command's `sed -n`, `cat` or `head` segment reads, or null. */
+export function bashReadFile(command) {
+  for (const segment of command.split(/&&|\|\||[;|\n]/)) {
+    const words = segment.trim().split(/\s+/).map((w) => w.replace(/^['"]|['"]$/g, ""));
+    const [tool, ...args] = words;
+    if (tool !== "cat" && tool !== "head" && tool !== "sed") continue;
+    if (tool === "sed" && !args.includes("-n")) continue;
+    const files = args.filter((arg) => WATCHED.test(arg));
+    if (files.length === 1) return files[0];
+  }
+  return null;
+}
+
+/** True once per `agentId` in `dir`: the first call marks the agent's file `fired`. */
+export function firstFire(dir, agentId) {
+  const file = join(dir, agentId.replace(/[^A-Za-z0-9_-]/g, "_"));
+  try {
+    if (readFileSync(file, "utf8") === "fired") return false;
+  } catch {
+    // No file yet: this agent has not been nudged.
+  }
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, "fired");
+  return true;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    const input = JSON.parse(readFileSync(0, "utf8"));
+    const agentId = input?.agent_id;
+    const command = input?.tool_input?.command;
+    if (
+      typeof agentId === "string" &&
+      agentId &&
+      typeof command === "string" &&
+      bashReadFile(command) !== null &&
+      firstFire(process.env.READ_NUDGE_DIR || tmpPath("cache", "read-nudge"), agentId)
+    ) {
+      logFire("nudge-read-before-edit", "nudge", input);
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: TEXT } }));
+    }
+  } catch {
+    // Never block on a hook failure.
+  }
+  process.exit(0);
+}
