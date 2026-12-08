@@ -126,9 +126,9 @@ Both need a reused pid or two waiters within microseconds of each other. Add one
 
 ## Part 2: types
 
-These are what keep the classes above from coming back. Each item replaces a pattern; it does not wrap it. Agent decisions, made 2026-12-07:
+These are what keep the classes above from coming back. Each item replaces a pattern; it does not wrap it. Decisions made 2026-12-07:
 
-- No new runtime dependency: no zod. Validators are hand-written.
+- **User decision (2026-12-07):** the JSON files are validated with zod, added as a dependency (the current major). Each file gets one schema, and its TypeScript type comes from the schema with `z.infer`, so the type and the check cannot drift apart.
 - No type-aware ESLint for `scripts/`. The `assertNever` switches and the lint in item 1 cover what it would add.
 - The story's lifecycle invariants (item 3) are checked by a function, not modelled as a separate type per status. A full type per status would change the state file's format for little gain over a check run at every save.
 
@@ -173,7 +173,7 @@ These are what keep the classes above from coming back. Each item replaces a pat
 - cloud records (`run-story-record.ts`);
 - agent result files (`PlannerResult`, `MergerResult` and the auditor's, written by a model).
 
-Each read goes through a hand-written validator that returns the value or a problem string. A problem stops the story with the file's path, never a crash deep in the loop.
+Each file gets a zod schema in the module that owns the file. The exported type is `z.infer` of the schema, and every hand-written type it replaces (`StoryState`, `RunnerLock`, `CloudRecord`, `PlannerResult`, `MergerResult`) is deleted. Each read goes through `schema.safeParse`. A failure stops the story with the file's path and zod's issue paths, never a crash deep in the loop. Agent result schemas keep today's leniency: an unknown key is dropped, never refused, since a model writes the file. Writes go through the same schema, so the runner never writes a file it would refuse to read.
 
 ## Docs
 
@@ -183,11 +183,11 @@ Each read goes through a hand-written validator that returns the value or a prob
 ## Definition of Done
 
 - A test per bug A to O (and P if a gap is left) fails before its fix and passes after.
-- `npm run typecheck` passes with the unions and brands in place. No `as` cast remains on a parsed JSON file in the runner's files.
+- `npm run typecheck` passes with the unions and brands in place. Every JSON file the runner reads goes through its zod schema, and no `as` cast remains on a parsed JSON file in the runner's files.
 - `npm run lint:unused-results` passes and runs in the build. A planted discarded `deps.git("commit", ...)` makes it fail (shown in a probe, not committed).
 - `npm test` passes, including `stateProblems` over the tracked state files.
 - `npm run verify` passes.
 
-**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/lib/run-story-*.ts`, `scripts/run-story.ts`, `scripts/lib/runner-*.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/fold-run-state.ts` (to share `mergeJsonl`), a new `scripts/lint-unused-results.ts`, and their tests.
+**Files:** `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/lib/run-story-*.ts`, `scripts/run-story.ts`, `scripts/lib/runner-*.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/fold-run-state.ts` (to share `mergeJsonl`), `package.json` and `package-lock.json` (zod), a new `scripts/lint-unused-results.ts`, and their tests.
 
 **Open decisions:** none.
