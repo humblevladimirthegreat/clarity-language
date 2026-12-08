@@ -1,6 +1,6 @@
 # Simplify joins: one join, a letter legend, and one ending gloss
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/joins.md`.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/joins.md`. Decided 2026-12-07 (user, recommendations applied): (1) named-phrases merges into set-joins beside `zan`, with a redirect; (2) plain `zem` and standalone `zuem` stay as the two named `-m` exceptions; (3) no `e`-vowel clause join (`xel`, `xem`, `xer`, `xen`, `xaen`) opens a sentence, D-90 restated as a vowel trait; (4) a scope island may hold a clause group, `A xol { B xel C }`.
 
 **Priority:** 7
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`.
 
-**Design authority:** stories 1 and 2 restate, with no reading change: one grouping rule, two letter traits (role-filling / stacking, head side), two SHARED rules with named exceptions, one `/w/`-before-a-join slot, the join endings as glosses of the ending-grade principle, `-n` on a join as a fixed unit of its letter's kind, and one arity grid. The accept / reject set and every reading stay as they are. Stories 3 and 4 change only what the user picks under [Open decisions](#open-decisions): merging `named-phrases` into `set-joins` (a page name and URL); plain `zem` / standalone `zuem` read by the open grade; sentence-initial `xel` (and every `e`-vowel clause join) rejected per D-90; a scope island around a clause group.
+**Design authority:** stories 1 and 2 restate, with no reading change: one grouping rule, two letter traits (role-filling / stacking, head side), two SHARED rules with named exceptions, one `/w/`-before-a-join slot, the join endings as glosses of the ending-grade principle, `-n` on a join as a fixed unit of its letter's kind, and one arity grid. The accept / reject set and every reading stay as they are. Stories 3 and 4 change only what the user picked under [Open decisions](#open-decisions): `named-phrases` merged into `set-joins` (a page name and URL); sentence-initial `xel`, `xem` and `xer` rejected with `xen` / `xaen` under one D-90; a scope island around a clause group. Plain `zem` / standalone `zuem` keep their readings.
 
 ## Problem
 
@@ -51,22 +51,26 @@ No reading change. Story 2 may add a row field in `src/grammar/joins/` for the a
 
 ### Story 3: named-phrases into set-joins {#merge}
 
-Only if [decision 1](#open-decisions) picks the merge. The `-n` package lesson moves to set-joins beside `zan` *null*, the page is removed with a redirect, and every link to it is retargeted. No reading change.
+[Decision 1](#open-decisions) picked the merge. The `-n` package lesson moves to set-joins beside `zan` *null*, the page is removed with a redirect, and every link to it is retargeted. No reading change.
 
 ### Story 4: grammar changes {#grammar-changes}
 
-Only the options the user picks in decisions 2 to 4. Each lands with its parser change, the grammar-doc edit that teaches it, a `design-decisions.md` entry or amendment, and `unassigned-reserved.md` for a newly rejected spelling, batched at the story's end.
+The options the user picked in decisions 3 and 4 (decision 2 kept the readings, so it needs no work here). Each lands with its parser change, the grammar-doc edit that teaches it, a `design-decisions.md` entry or amendment, and `unassigned-reserved.md` for a newly rejected spelling, batched at the story's end.
 
 ## Open decisions
 
 1. **Merge named-phrases into set-joins** (S10). named-phrases (about 750 words, advanced) teaches only the `z d b` `-n` package and repeats the `-n` table from join-limits and clause-sequence. Options: (a) merge it into set-joins, beside `zan`, with a redirect; (b) keep the page, its table cut to a link to story 2's `-n` statement.
    **Recommendation:** (medium) (a). The learner meets the package `-n` where `zan` *null* already is, and one page fewer. It moves an advanced lesson to an intermediate page, so the band placement follows the merge; choose (b) if the package naming should stay advanced.
+   **Decided: (a).**
 
 2. **Regularize `zem` / `zuem`** (S3b). Plain `zem` reads *optional* (you may pick none) and standalone `zuem` *anything offered*, against the open grade everywhere else. Options: (a) keep both as the named exceptions `ending-grades.md` lists; (b) make `-m` uniform: `zem` = *these options, possibly more*, standalone `zuem` = *as far as I know, anything*; the opt-out is then said by adding an empty item. The audit's form for that, `… zal zel`, is wrong: `zal` right after the items closes them (`dedudal dal del` parses as (tea) or). The working form is an island, `zazozon dedudal {dal} del vayebel.` (tea or nothing), as clauses already do with `zazozon vowurol xel xal.`
    **Recommendation:** (medium) (a). *You may decline* is a choice the grammar built a short word for (empowerment, authentic choice); under (b) it needs an island, longer and less salient. The uniform `-m` is the gain; two named exceptions are a small price.
+   **Decided: (a).**
 
 3. **An `e`-vowel clause join never opens a sentence** (S9). D-90 rejects sentence-initial `xen` / `xaen` because "a finished, asserted sentence can't become one of two options", but the parser accepts `zazozon vowurol. xel zalazun veruvol.` (*Azozon walks. Or Alazun runs.*), which D-90's reason covers. Options: (a) keep D-90 to `xen` / `xaen` and state on [sentence-linkers](../../../grammar/intermediate/sentence-linkers.md) why `xel` differs; (b) state D-90 as a vowel trait: no `e`-vowel clause join (`xel`, `xem`, `xer`, `xen`, `xaen`) opens a sentence, amend D-90, and reject the new spellings.
    **Recommendation:** (low) (b). One rule with its reason, and the reason already covers `xel`. What would settle it: a `find.mjs` count of doc examples with a sentence-initial `xel` / `xem` / `xer`; if pages use them as *or rather* corrections, (a) keeps a reading learners rely on.
+   **Decided: (b).** The count (`find.mjs`, construction `sentence.bodyClause.crossJoin`) found one example, and no *or rather* use: [stand-in-vowels](../../../grammar/intermediate/stand-in-vowels.md) teaches `zazozon vayebel derl zalazun vowurol. xel zahelan veruvol.` as the way to join a clause to the main sentence after a stand-in. Story 4 rewrites it with the joined clause first, `zahelan veruvol xel zazozon vayebel derl zalazun vowurol.` (parses with the dependent last), and states that route for set joins after a stand-in; [joins](../../../grammar/beginner/joins.md#clause-joins)'s new-sentence route for a right group names the `e` joins as the ones that move the group to the front instead.
 
 4. **A scope island around a clause group** (bold idea 3). Today a right group of clauses is said by ending the sentence and starting the next with the join, and after a stand-in every joined clause is the dependent's. Options: (a) no change; (b) let an island hold a clause group, so `A xol { B xel C }` groups on the right, the one right-grouping device for every letter.
    **Recommendation:** (low) (b). The grouping rule becomes the same for every letter, and a second way to say a thing costs the learner nothing. It widens the island from one phrase to a clause group and adds a second route beside *Stand-in dependents*, both needing [scope-islands](../../../grammar/intermediate/scope-islands.md#scope-islands) and design-decisions edits. What would settle it: whether the new-sentence route loses anything the island would keep (one assertion per sentence).
+   **Decided: (b).** The island's join is its binder, as for a phrase island; the island holds one clause group, still one island per clause and no nesting. In scope: a join inside the braces (`zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.`, the ranked comparison as one assertion). Out of scope: braces that end a stand-in's dependent early (`… derl { … } xel …`), which have no join inside to bind; after a stand-in, a clause reaches the main sentence by a new sentence (joins other than `e`) or by going first (`e` joins), as in decision 3.
