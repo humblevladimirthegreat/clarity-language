@@ -419,10 +419,11 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   }
 
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
-  if (stem.marker === "#_" || stem.marker === "rue") {
+  // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
+  if ((stem.marker === "#_" || stem.marker === "rue") && (body || !exp)) {
     return body ? `negative-label-${body}` : "negative-label";
   }
-  if (stem.marker === "+-" || stem.marker === "rua") {
+  if ((stem.marker === "+-" || stem.marker === "rua") && (body || !exp)) {
     return body ? `plus-minus-${body}` : "plus-minus-bound";
   }
   if (stem.marker === "_" || stem.marker === "re") {

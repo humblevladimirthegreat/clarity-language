@@ -174,8 +174,10 @@ const DIGITLESS: Record<string, string> = {
   // `re`, some code or label (digitless-exponents.md#a-number-with-no-digits); `ruo`, some rank from the end (stacked-markers.md).
   _: "some-label",
   "#-": "some-rank-from-end",
-  // A date with no fields keeps its marker (digit-strings.md#time).
+  // A date with no fields keeps its marker (digit-strings.md#time); so do a bare `rue` and `rua`, which no page reads.
   "_#": "_#",
+  "#_": "#_",
+  "+-": "+-",
 };
 
 /**
