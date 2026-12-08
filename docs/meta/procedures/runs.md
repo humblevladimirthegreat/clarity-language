@@ -105,7 +105,7 @@ The runner:
 
 1. Reads the launcher's `conduct:` line. On `FAIL report missing`, or on a nonzero exit, it stops the run and tells the user the line and the log's path, because a conductor that died can leave commits or half-made work behind. The one exception is `exit 127` with no report, where `claude` never started: the runner starts the [subagent fallback](#subagent-fallback) for the phase instead. Otherwise it reads the report at the path the line names.
 2. Runs the usage reading labeled `after`.
-3. Checks `git status --short`. If the tree is dirty, it stops and tells the user, because a conductor that crashed can leave half-made work. The one exception is a dirty path that looks like another session's work and that the build doesn't read. The runner goes on when every dirty path is all of these:
+3. Reads the checkout's status entries (`statusEntries`, `git status --porcelain=v1 -z` through the untrimmed `gitRaw`), each a two-letter code and a path, a rename's new one. If the tree is dirty, it stops and tells the user, because a conductor that crashed can leave half-made work. The one exception is a dirty path that looks like another session's work and that the build doesn't read. The runner goes on when every dirty path is all of these:
    - Markdown under `docs/meta/`, `docs/backlog/` or `docs/plans/`, which the build doesn't read (`npm run build` is skipped for them, per `AGENTS.md`)
    - not the running plan
    - not named in the running plan (`grep -c` on the path)
