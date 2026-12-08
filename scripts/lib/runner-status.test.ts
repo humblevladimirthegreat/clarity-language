@@ -3,8 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { mainCheckout } from "./checkouts.ts";
 
-import { writeStory, writeStoryState, type Story } from "./backlog.ts";
+import { STORY_STATUSES, writeStory, writeStoryState, type Story } from "./backlog.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
@@ -13,7 +14,7 @@ import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { cloudLogPath, writeCloudRecord } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
 
-let root = "";
+let root = mainCheckout("");
 
 const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, ceiling: 40, plans: 2, stop: false, stopAfter: null, reload: false, skipRetro: false };
 
@@ -38,7 +39,7 @@ function writeSamples(...samples: LoadSample[]): void {
 }
 
 function setUp(): void {
-  root = mkdtempSync(join(tmpdir(), "runner-status-"));
+  root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
   writeStory(root, story("s-run", "running", "e.md"));
   writeStoryState(root, "s-run", { phases: ["P1", "P2", "P3"], phase: "P2", rest: true });
   writeStory(root, story("s-stop", "planned", null));
@@ -59,7 +60,7 @@ function setUp(): void {
 
 function tearDown(): void {
   if (root) rmSync(root, { recursive: true, force: true });
-  root = "";
+  root = mainCheckout("");
 }
 
 describe("runnerStatus", () => {
@@ -120,6 +121,20 @@ describe("runnerStatus", () => {
     const stopped = runnerStatus(root, {}, 0);
     assert.equal(stopped.idle[0]!.step, "merge");
     assert.match(runnerLine(stopped), /^not running, idle with no slot: s-idle \(merging, goes on at merge\), /);
+  });
+
+  it("takes each status in turn: a stop shows on every open story, and only a running or merging one is idle", () => {
+    tearDown();
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
+    for (const status of STORY_STATUSES) writeStory(root, story(`s-${status}`, status, null));
+    for (const status of STORY_STATUSES) writeStoryState(root, `s-${status}`, { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
+    const stopped = runnerStatus(root, {}, 0);
+    assert.deepEqual(stopped.stops.map((x) => x.id).sort(), ["s-merging", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual(stopped.idle, []);
+    for (const status of STORY_STATUSES) writeStoryState(root, `s-${status}`, { phases: ["P1"], phase: "P1" });
+    const s = runnerStatus(root, {}, 0);
+    assert.deepEqual(s.stops, []);
+    assert.deepEqual(s.idle.map((x) => [x.id, x.status, x.step]).sort(), [["s-merging", "merging", "retro"], ["s-running", "running", null]]);
   });
 
   it("shows a held slot, and the workers line when parallel is 2", () => {

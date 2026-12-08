@@ -2,7 +2,8 @@
 // others are under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI.
-import { type Backlog, type Story, type StoryState, unblocks } from "./backlog.ts";
+import { assertNever } from "./assert-never.ts";
+import { type Backlog, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { covers } from "./plan-check.ts";
@@ -250,6 +251,25 @@ export function underWayOutside(by: Story | undefined, state: StoryState, holder
 }
 
 /**
+ * Whether a story at `status`, held `why`, waits on its hold: any hold before its phases are done; once they are
+ * (`merging`), not a drift hold, which its merge lifts when taken up (`queues.md#drift`); a done story never.
+ */
+function holdWaits(status: StoryStatus, why: NonNullable<StoryState["held"]>["why"]): boolean {
+  switch (status) {
+    case "todo":
+    case "planned":
+    case "running":
+      return true;
+    case "merging":
+      return why !== "drift";
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
+/**
  * The held stories that wait, each mapped to the story it waits for: an open story not in a slot (`inSlot`), with no
  * stop, whose state holds `held` for a story in a slot or one `underWayOutside` says is under way. A held story that
  * waits takes no slot, and the runner takes it up again once the story it is held for merges.
@@ -260,10 +280,9 @@ export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, st
   for (const s of open.values()) {
     if (inSlot.has(s.id)) continue;
     const state = stateOf(s);
-    const by = state.held?.by;
-    if (!by || state.stop || by === s.id) continue;
-    // A story whose phases are done never waits on drift: taken up, its merge lifts the hold (`queues.md#drift`).
-    if (s.status === "merging" && state.held?.why === "drift") continue;
+    const held = state.held;
+    if (!held || state.stop || held.by === s.id || !holdWaits(s.status, held.why)) continue;
+    const by = held.by;
     const other = open.get(by);
     if (inSlot.has(by) ? other !== undefined && stateOf(other).held?.by !== s.id : underWayOutside(other, other ? stateOf(other) : {}, s.id)) out.set(s.id, by);
   }

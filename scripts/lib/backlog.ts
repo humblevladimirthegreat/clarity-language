@@ -11,10 +11,12 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import { z } from "zod";
 
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
-import { type PhaseCost, PLAN_ID, type StepCost } from "./run-queue-state.ts";
+import type { MainCheckout } from "./checkouts.ts";
+import { PLAN_ID } from "./run-queue-state.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "merging" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "merging", "done"];
@@ -56,54 +58,85 @@ export type StoryFront = StoryLinks & {
 /** A story: its id (the file name without `.md`), its frontmatter and its body. */
 export type Story = StoryFront & { id: string; body: string };
 
-/** A story's execution state, `<id>.state.json`: the execution fields a queue ticket held. */
-export type StoryState = {
+// ---------------------------------------------------------------------------
+// The state file
+
+/** One phase's cost: its units and the window it used. */
+export const phaseCostSchema = z.strictObject({ phase: z.string(), units: z.number(), delta: z.number() });
+
+/** One step's usage of the 7-day window (`StepCost`, `run-queue-state.ts`). */
+export const stepCostSchema = z.strictObject({
+  step: z.string(),
+  points: z.number().nullable(),
+  shared: z.literal(true).optional(),
+  exit: z.number().optional(),
+});
+
+/**
+ * Why the runner stopped on a story; cleared when the story goes on. `parked`: a blocking decision, which the runner
+ * passes over to run the other stories until the decision is settled.
+ */
+export const stopSchema = z.strictObject({ reason: z.string(), at: z.string(), parked: z.boolean().optional() });
+
+/** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
+export const refillSchema = z.strictObject({ at: z.string(), written: z.number(), auto: z.number() });
+
+/** Why a story waits for another: the hold a plan's footprint or its planner's `overlaps` makes, and the drift a phase finds. */
+export const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
+
+/**
+ * The story waits for story `by` to merge: its plan's footprint overlaps `by`'s on `paths` (`footprint`), or its
+ * planner reported `overlaps` with those paths (`overlaps`), or the two branches' changes came to share `paths` after a
+ * phase (`drift`), among `whys`; `at` is when it was held (an ISO date).
+ */
+export const heldSchema = <const W extends readonly [string, ...string[]]>(whys: W) => z.strictObject({ by: z.string(), paths: z.array(z.string()), why: z.enum(whys), at: z.string() });
+
+/**
+ * The last step of a merge that ended, in their order, so a resumed merge goes on from the step after it: the rebase
+ * onto main and its verify, the merge commit, the fold of the run state, and the removal of the worktree and the branch.
+ */
+export const MERGE_STEPS = ["rebased", "merged", "folded", "cleaned"] as const;
+
+/**
+ * A story's execution state, `<id>.state.json`, every field optional: what any status may hold. `lifeSchema`
+ * (`run-queue-life.ts`) says which status holds which.
+ */
+export const stateFileSchema = z.strictObject({
   /** Phase names as the plan gives them, set when the plan passes the plan check. */
-  phases?: string[];
+  phases: z.array(z.string()).optional(),
   /** The next phase to run, and whether it was started before (`--rest`). */
-  phase?: string;
-  rest?: boolean;
+  phase: z.string().optional(),
+  rest: z.boolean().optional(),
   /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
-  trimmed?: boolean;
+  trimmed: z.boolean().optional(),
   /** Set when the planner called the story small and its plan is one phase with no carryover: it runs with no plan budget check. */
-  small?: boolean;
-  costs?: PhaseCost[];
+  small: z.boolean().optional(),
+  costs: z.array(phaseCostSchema).optional(),
   /**
    * The phases this story has finished, by the names the plan gives them, so a phase the conductor did not fold away
    * is never run again: each phase whose report said `DONE`, and a phase the plan no longer lists once the runner
    * moves past it.
    */
-  finished?: string[];
-  /**
-   * The last step of the merge that ended, so a resumed merge goes on from the step after it: the rebase onto main and
-   * its verify, the merge commit, the fold of the run state, and the removal of the worktree and the branch.
-   */
-  merge?: "rebased" | "merged" | "folded" | "cleaned";
+  finished: z.array(z.string()).optional(),
+  merge: z.enum(MERGE_STEPS).optional(),
   /** Every step's usage, in the order the steps ran. */
-  spent?: StepCost[];
+  spent: z.array(stepCostSchema).optional(),
   /** Every claude session the story started. */
-  sessions?: string[];
-  /**
-   * Why the runner stopped on this story; cleared when the story goes on. `parked`: a blocking decision, which the
-   * runner passes over to run the other stories until the decision is settled.
-   */
-  stop?: { reason: string; at: string; parked?: boolean };
-  /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
-  refill?: { at: string; written: number; auto: number };
-  /**
-   * The story waits for story `by` to merge: its plan's footprint overlaps `by`'s on `paths` (`footprint`), or its
-   * planner reported `overlaps` with those paths (`overlaps`), or the two branches' changes came to share `paths` after a
-   * phase (`drift`); `at` is when it was held (an ISO date).
-   */
-  held?: { by: string; paths: string[]; why: "footprint" | "overlaps" | "drift"; at: string };
+  sessions: z.array(z.string()).optional(),
+  stop: stopSchema.optional(),
+  refill: refillSchema.optional(),
+  held: heldSchema(HOLD_WHYS).optional(),
   /**
    * When the runner first took the story up (an ISO time, unique among the stories under way): the order of the
    * stories under way, kept across a reload and `--resume`, so a hold points to a story taken up earlier.
    */
-  takenUp?: string;
+  takenUp: z.string().optional(),
   /** The story's own runner log lines from a cloud run, the last 200, so the landing can show them. */
-  cloudLog?: string[];
-};
+  cloudLog: z.array(z.string()).optional(),
+});
+
+/** A story's execution state, `<id>.state.json`, as `stateFileSchema` reads and writes it. */
+export type StoryState = z.infer<typeof stateFileSchema>;
 
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
@@ -241,7 +274,7 @@ function rehome(root: string, id: string, status: StoryStatus): string[] {
  * file and its state file move to the folder that status belongs in (`storyDir`); returns the paths they left, for
  * the caller's commit, or none.
  */
-export function setStoryStatus(root: string, id: string, status: StoryStatus): string[] {
+export function setStoryStatus(root: MainCheckout, id: string, status: StoryStatus): string[] {
   if (!STORY_STATUSES.includes(status)) throw new Error(`story \`${id}\`: status \`${status}\` is not one of ${STORY_STATUSES.join(", ")}`);
   const file = storyFile(root, id);
   const text = readFileSync(file, "utf8");
@@ -291,14 +324,30 @@ function storyFromText(id: string, text: string): Story {
   return { ...storyFront(front), id, body };
 }
 
-/** Story `id`'s execution state; `{}` when it has no state file yet. */
+/** Story `id`'s state `value` checked against `stateFileSchema`: the parsed state, or an Error naming the file (relative to `root`) and zod's issues as `path: message`. */
+function checkedState(root: string, id: string, value: unknown): StoryState {
+  const parsed = stateFileSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  const issues = parsed.error.issues.map((i) => `${i.path.map(String).join(".") || "(root)"}: ${i.message}`);
+  throw new Error(`${relative(root, storyStateFile(root, id))}: ${issues.join("; ")}`);
+}
+
+/** Story `id`'s execution state; `{}` when it has no state file yet. A file that is not JSON or that `stateFileSchema` refuses throws, naming it. */
 export function readStoryState(root: string, id: string): StoryState {
   const file = storyStateFile(root, id);
   if (!existsSync(file)) return {};
-  return JSON.parse(readFileSync(file, "utf8")) as StoryState;
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`${relative(root, file)}: not JSON: ${(e as Error).message}`);
+  }
+  return checkedState(root, id, data);
 }
 
-export function writeStoryState(root: string, id: string, state: StoryState): void {
+/** Writes story `id`'s execution state, which `stateFileSchema` must accept, so the runner never writes a file it would refuse to read. */
+export function writeStoryState(root: MainCheckout, id: string, state: StoryState): void {
+  checkedState(root, id, state);
   const file = storyStateFile(root, id);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);

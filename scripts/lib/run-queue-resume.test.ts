@@ -6,16 +6,16 @@ import { QueueRun } from "../run-queue.ts";
 import { newPlanFile } from "./plan-paths.ts";
 import { planWith, world, type World } from "./run-queue-world.ts";
 
-/** Makes the run worktree of `id` dirty at the first `git status --short` after phase `after` of the world. */
+/** Makes the run worktree of `id` dirty at the first `git status --porcelain=v1` after phase `after` of the world. */
 function dirtyAfter(w: World, id: string, after: number): void {
   let dirty = false;
   w.afterPhase = (count) => {
     if (count === after) dirty = true;
   };
   w.gitHook = (cwd, args) => {
-    if (cwd !== w.deps.worktree(id) || args[0] !== "status" || args[1] !== "--short" || !dirty) return null;
+    if (cwd !== w.deps.worktree(id) || args[0] !== "status" || args[1] !== "--porcelain=v1" || !dirty) return null;
     dirty = false;
-    return { ok: true, out: " M src/stray.ts" };
+    return { ok: true, out: " M src/stray.ts\0" };
   };
 }
 

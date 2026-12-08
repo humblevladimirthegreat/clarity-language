@@ -4,12 +4,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
-let root = "";
+let root = mainCheckout("");
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -41,7 +42,7 @@ function commit(date: string): void {
 
 /** An empty git repository. */
 function repo(): void {
-  root = mkdtempSync(join(tmpdir(), "backlog-refine-"));
+  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-refine-")));
   git("init", "-q");
 }
 
@@ -64,7 +65,7 @@ const report = (): string[] => refineReport(load(), join(root, "no-ledger.md"));
 
 function cleanup(): void {
   if (root) rmSync(root, { recursive: true, force: true });
-  root = "";
+  root = mainCheckout("");
 }
 
 describe("backlog-refine: git dates", () => {

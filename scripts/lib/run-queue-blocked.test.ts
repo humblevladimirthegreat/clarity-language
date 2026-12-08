@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { readStory, type Story, writeStory } from "./backlog.ts";
 import { blockerOnMain, reportDecisions, settledStatusLine, withDecisions } from "./run-queue-blocked.ts";
-import { asGitResult, type GitResult } from "./run-queue-procs.ts";
+import { classifyGit, type GitResult } from "./run-queue-procs.ts";
 
 const DECISIONS = ["1. **Copy or cherry-pick?**", "   - (a) copy the files.", "   - (b) cherry-pick the commit.", "", "   **Recommendation:** (a)."].join("\n");
 
@@ -76,7 +76,9 @@ describe("blockerOnMain", () => {
   function git(cwd: string, ...args: string[]): GitResult {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
     const r = spawnSync("git", args, { cwd, encoding: "utf8", env });
-    return asGitResult({ ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}` });
+    const out = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+    if (r.status === 0) return { ok: true, out };
+    return { ok: false, out, reason: classifyGit(r.error ? null : (r.status ?? 128), r.stderr ?? "", r.stdout ?? "") };
   }
 
   function must(cwd: string, ...args: string[]): string {

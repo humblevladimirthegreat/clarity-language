@@ -1,6 +1,6 @@
 /**
- * What `npm run run-queue` keeps per story and the pure decisions the loop makes: a story's run (its story file and
- * its state file), a carryover story, how large a plan may be, whether a plan or a phase fits
+ * What `npm run run-queue` keeps per story and the pure decisions the loop makes: the cost records of a story's run
+ * (its run is `run-queue-life.ts`), a carryover story, how large a plan may be, whether a plan or a phase fits
  * under the ceiling (the plan and phase budget checks), a plan's phase names, a phase report's outcome,
  * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
@@ -8,7 +8,8 @@
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
 
-import { readStoryState, type Story, type StoryState, writeStory } from "./backlog.ts";
+import { assertNever } from "./assert-never.ts";
+import { type Story, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
 
@@ -29,23 +30,6 @@ export type StepCost = {
   /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
   exit?: number;
 };
-
-/**
- * A story the runner works on: its id, its story file as last read (`spec`) and the fields of its state file
- * (`<id>.state.json`), which the loop changes in place and writes back. A status change goes to the story file.
- */
-export type StoryRun = StoryState & { id: string; spec: Story };
-
-/** Story `spec`'s run, with the state file the checkout at `root` holds for it. */
-export function storyRun(root: string, spec: Story): StoryRun {
-  return { ...readStoryState(root, spec.id), id: spec.id, spec };
-}
-
-/** The state file's part of a story's run. */
-export function runState(run: StoryRun): StoryState {
-  const { id: _id, spec: _spec, ...state } = run;
-  return state;
-}
 
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
 export type Carryover = { id: string; part: string };
@@ -190,23 +174,65 @@ export function remainingLine(after: { phases?: string[]; phase?: string }[], cu
 }
 
 /**
- * The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. `units` counts the
- * wave and the tail; `wave` only the units that run at once, which the unit cap bounds.
+ * A phase of a plan, as `planPhases` reads it: one with units (`units` counts the wave and the tail; `wave` only the
+ * units that run at once, which the unit cap bounds), one that says it has none (`no units`, `no unit`) so its
+ * conductor works alone, or a folded `Done` bullet, which names no units and says neither.
  */
-export function planPhases(text: string): { name: string; units: number; wave: number; noWave?: true }[] {
+export type RunPhase = { name: string } & ({ kind: "units"; units: number; wave: number } | { kind: "conductor" } | { kind: "folded" });
+
+/** The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. */
+export function planPhases(text: string): RunPhase[] {
   const plan = parsePlan(text);
-  return plan.phases.map((p) => {
+  return plan.phases.map((p): RunPhase => {
     const prefixed = new RegExp(`^\\s*[-*]\\s+\\*\\*P${p.id}\\b`, "m").test(text);
-    return { name: prefixed ? `P${p.id}` : p.id, units: p.wave.length + p.tail.length, wave: p.wave.length, ...(p.noWave ? { noWave: true as const } : {}) };
+    const name = prefixed ? `P${p.id}` : p.id;
+    const units = p.wave.length + p.tail.length;
+    // A phase that says `no wave` but names a tail runs that tail: it has units.
+    if (units > 0) return { name, kind: "units", units, wave: p.wave.length };
+    return { name, kind: p.noWave ? "conductor" : "folded" };
   });
 }
 
+/** How many units a phase runs (the wave and the tail), 0 when it has none. */
+export function phaseUnits(p: RunPhase): number {
+  switch (p.kind) {
+    case "units":
+      return p.units;
+    case "conductor":
+    case "folded":
+      return 0;
+    default:
+      return assertNever(p, "phase kind");
+  }
+}
+
+/** How many units a phase runs at once, which the unit cap bounds; 0 when it has no wave. */
+export function phaseWave(p: RunPhase): number {
+  switch (p.kind) {
+    case "units":
+      return p.wave;
+    case "conductor":
+    case "folded":
+      return 0;
+    default:
+      return assertNever(p, "phase kind");
+  }
+}
+
 /**
- * Whether a phase of `planPhases` is one to run: it has units, or says it has none (`no units`, `no unit`), so its
- * conductor does its work alone. A folded `Done` bullet reads as a phase with 0 units and says neither, so it is not.
+ * Whether a phase of `planPhases` is one to run: it has units, or says it has none, so its conductor does its work
+ * alone. A folded `Done` bullet is not.
  */
-export function runnable(p: { units: number; noWave?: true }): boolean {
-  return p.units > 0 || p.noWave === true;
+export function runnable(p: RunPhase): boolean {
+  switch (p.kind) {
+    case "units":
+    case "conductor":
+      return true;
+    case "folded":
+      return false;
+    default:
+      return assertNever(p, "phase kind");
+  }
 }
 
 /**
@@ -214,7 +240,7 @@ export function runnable(p: { units: number; noWave?: true }): boolean {
  * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
  * this story finished is never taken again (`runner-skips-finished-phases.md`).
  */
-export function nextPhase<P extends { name: string; units: number; noWave?: true }>(phases: P[], finished: string[] = [], after?: string): P | undefined {
+export function nextPhase<P extends RunPhase>(phases: P[], finished: string[] = [], after?: string): P | undefined {
   const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
   return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
 }
@@ -242,19 +268,16 @@ export function reportInefficient(report: string): string {
 }
 
 /**
- * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/runs.md#after-each-phase,
- * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name, and
- * the story's own state file, which the runner writes: in a cloud run the run tree is the checkout that holds it.
- * `root` is the checkout `status` comes from, where the state file is found beside the story file; the current
- * directory when not given.
+ * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
+ * (docs/meta/procedures/runs.md#after-each-phase, step 3): every path but Markdown editor notes that are not the
+ * running plan and that the plan does not name, and the story's own state file, which the runner writes: in a cloud
+ * run the run tree is the checkout that holds it. `root` is the checkout the entries come from, where the state file
+ * is found beside the story file; the current directory when not given.
  */
-export function blockingDirtyPaths(status: string, planId: string, planText: string, root = "."): string[] {
+export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, planText: string, root = "."): string[] {
   const stateFile = relative(root, storyStateFile(root, planId));
   return status
-    .split("\n")
-    .filter((l) => l.trim())
-    // The git dep trims its output, so the first line may have lost the leading space of its ` M` code.
-    .map((l) => l.replace(/^\s*\S{1,2}\s+/, "").replace(/^.* -> /, "").trim())
+    .map((e) => e.path)
     .filter((path) => {
       if (path === stateFile) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;

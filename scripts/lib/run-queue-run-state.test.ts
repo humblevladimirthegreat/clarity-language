@@ -5,14 +5,14 @@ import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { runStateDir } from "./plan-paths.ts";
-import { storyRun, type StoryRun } from "./run-queue-state.ts";
-import { readStory } from "./backlog.ts";
-import { world, type World } from "./run-queue-world.ts";
+import { clearStop, narrow } from "./run-queue-life.ts";
+import { RunStore } from "./run-queue-store.ts";
+import { putRun, world, type World } from "./run-queue-world.ts";
 
-/** Story `id` of the world as the runner holds it while a phase runs. */
-function running(w: World, id: string): StoryRun {
-  const spec = readStory(w.root, id);
-  return storyRun(w.root, { ...spec, status: "running" });
+/** Story `id` of the world set as the runner holds it while its first phase runs; returns its id. */
+function running(w: World, id: string): string {
+  putRun(w.root, id, { status: "running", phases: ["P1", "P2", "P3"], phase: "P1", rest: false, finished: [] });
+  return id;
 }
 
 /** What phase `phase` of story `id` leaves in its run worktree: its report, and the launch log's `lines`. */
@@ -34,7 +34,7 @@ describe("the run state a stop moves", () => {
     // The launch log keeps every line: the next phase finishes its own and adds the next session's.
     const ended = { ...first, end: 5 };
     phaseLeft(w, "alpha", "P2", [ended, { proposal: "beta.md", session: "s-9", start: 2 }, { proposal: "alpha.md", session: "s-2", start: 6 }]);
-    delete story.stop;
+    new RunStore(w.root).update(story, (r) => clearStop(narrow(r, "running")));
     await assert.rejects(run.stop(story, "stopped on request, before P3"));
     const copy = readFileSync(join(runStateDir(w.deps.worktree("alpha"), "alpha"), "full-runs.jsonl"), "utf8");
     assert.deepEqual(

@@ -2,13 +2,13 @@
  * Standing epics (`backlog.md#standing-epics`): an epic in `epics/ready/` with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
  * the `## Kinds` table, decides when a standing epic is due a refill (`backlog.md#refill`), and builds the
- * refill story's id, frontmatter and plan. It imports only types from `backlog.ts`, which calls it; no CLI.
+ * refill story's id, frontmatter and plan. `backlog.ts` calls it, and it calls back only `readStoryState` there, from inside
+ * a function, so the two modules load in either order; no CLI.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Backlog, Story, StoryAudit, StoryFront, StoryState } from "./backlog.ts";
-import { storyStateFile } from "./plan-paths.ts";
+import { type Backlog, readStoryState, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 
 /** The **Standing:** line's two numbers. */
 export type Standing = {
@@ -105,11 +105,6 @@ export function epicKinds(text: string): Kind[] {
 /** The epic's stories: every story naming `epic`, done or not. */
 const epicStories = (backlog: Backlog, epic: string): Story[] => backlog.stories.filter((s) => s.epic !== null && md(s.epic) === md(epic));
 
-function readState(root: string, id: string): StoryState {
-  const file = storyStateFile(root, id);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as StoryState) : {};
-}
-
 /**
  * The epic's stories that await review: not done, `priority: null`, not a refill. A story whose `after` names another
  * open story does not count, so stories blocked only on each other count once.
@@ -133,7 +128,7 @@ function addDays(date: string, days: number): string {
 export function backOffUntil(backlog: Backlog, epic: string, standing: Standing): { until: string } | null {
   const last = epicStories(backlog, epic)
     .filter((s) => s.kind === REFILL_KIND && s.status === "done")
-    .map((s) => readState(backlog.root, s.id).refill)
+    .map((s) => readStoryState(backlog.root, s.id).refill)
     .filter((r): r is NonNullable<StoryState["refill"]> => r !== undefined)
     .sort((a, b) => a.at.localeCompare(b.at))
     .at(-1);

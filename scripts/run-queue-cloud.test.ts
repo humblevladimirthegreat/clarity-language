@@ -83,7 +83,7 @@ describe("run-queue single story", () => {
     const w = world(["alpha", "beta", "gamma"]);
     writeStory(w.root, storyOf("beta", { status: "planned" }));
     writeStory(w.root, storyOf("gamma", { status: "running" }));
-    writeStoryState(w.root, "beta", { held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
+    writeStoryState(w.root, "beta", { phases: ["P1"], phase: "P1", held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
     writeStoryState(w.root, "gamma", { phases: ["P1"], phase: "P1" });
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 0);
@@ -120,7 +120,7 @@ describe("run-queue single story", () => {
 
   it("retries a failed push at the end and exits 1 when it still fails", async () => {
     const w = world(["alpha"]);
-    w.gitHook = (_cwd, args) => (args[0] === "push" ? { ok: false, out: "fatal: unable to access origin\nmore" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "push" ? { ok: false, out: "fatal: unable to access origin\nmore", reason: "other" } : null);
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 1);
     assert.equal(w.story("alpha").status, "merging");

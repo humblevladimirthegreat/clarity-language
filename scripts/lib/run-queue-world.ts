@@ -3,12 +3,15 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import type { Deps } from "../run-queue.ts";
+import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
-import { asGitResult, type AgentLaunch, type Git, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
+import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
+import type { Life, StoryRun } from "./run-queue-life.ts";
+import { RunStore } from "./run-queue-store.ts";
 
 export function planWith(phases: number, prefix = "P"): string {
   const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
@@ -33,8 +36,8 @@ export function storyOf(id: string, front: Partial<Story> = {}): Story {
 }
 
 /** A temp checkout holding the given stories. */
-export function backlogRoot(stories: Story[]): string {
-  const root = mkdtempSync(join(tmpdir(), "run-queue-"));
+export function backlogRoot(stories: Story[]): MainCheckout {
+  const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-")));
   for (const s of stories) writeStory(root, s);
   return root;
 }
@@ -47,7 +50,7 @@ function writeEpic(root: string, name: string, priority: number | null, dir = EP
 
 export type World = {
   deps: Deps;
-  root: string;
+  root: MainCheckout;
   usage: number[];
   phases: string[];
   /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
@@ -71,8 +74,8 @@ export type World = {
   pauses: number[];
   /** The retro's exit code. */
   retroExit: number;
-  /** Answers a git call before the default success, or null to fall through. */
-  gitHook: ((cwd: string, args: string[]) => Git | null) | null;
+  /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
+  gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
   /** Answers an npm script before the default success, or null to fall through. */
   npmHook: ((cwd: string, script: string, args: string[]) => boolean | null) | null;
   /** The settings file's text; null when there is none. */
@@ -98,6 +101,8 @@ export type World = {
   story(id: string): Story & StoryState;
   /** Every story, by id, as `story` reads it. */
   stories(): (Story & StoryState)[];
+  /** Story `id`'s run, read through the store and its schema. */
+  run(id: string): StoryRun;
 };
 
 /** A settings file's text: the world's standing settings (`settingsOf(standing)`), and the limits given, unset limits as null. */
@@ -151,12 +156,27 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
+    run: (id) => new RunStore(root).get(id),
     deps: undefined as unknown as Deps,
   };
   let stop = false;
   const mergedBranches = new Set<string>();
-  const worktree = (id: string) => join(root, "wt", id);
+  const worktree = (id: string) => runCheckout(join(root, "wt", id));
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
+  /** The fake git, its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
+  const gitRaw = (cwd: string, ...args: string[]): GitResult => {
+    const hooked = w.gitHook?.(cwd, args);
+    if (hooked) return hooked;
+    if (cwd === root) w.mainGit.push(args);
+    if (args[0] === "commit") w.commits.push(args[2]!);
+    if (args[0] === "merge") w.commits.push(args.join(" "));
+    // Main holds a run branch once it is merged; every other ancestry check says yes.
+    if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
+    if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
+    // Every path asked about is tracked, as a local story's files are.
+    if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
+    return { ok: true, out: "" };
+  };
   w.deps = {
     root,
     unitCap: opts.unitCap ?? 4,
@@ -201,20 +221,12 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
+    // Trimmed when it succeeds, as the real `git` is: a reader handed it in place of `gitRaw` loses a first field's space.
     git: (cwd, ...args) => {
-      // A hook's failure may leave out its reason: it gets the one the real git's message would.
-      const hooked = w.gitHook?.(cwd, args);
-      if (hooked) return asGitResult(hooked);
-      if (cwd === root) w.mainGit.push(args);
-      if (args[0] === "commit") w.commits.push(args[2]!);
-      if (args[0] === "merge") w.commits.push(args.join(" "));
-      // Main holds a run branch once it is merged; every other ancestry check says yes.
-      if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
-      if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
-      // Every path asked about is tracked, as a local story's files are.
-      if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
-      return { ok: true, out: "" };
+      const r = gitRaw(cwd, ...args);
+      return r.ok ? { ok: true, out: r.out.trim() } : r;
     },
+    gitRaw,
     npm: async (cwd, script, ...args) => w.npmHook?.(cwd, script, args) ?? true,
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
@@ -233,6 +245,14 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     runnerCode: () => ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"],
   };
   return w;
+}
+
+/**
+ * Sets story `id`'s life in the checkout at `root` through the store, so its schema and the backlog's checks see it
+ * (a state no variant allows throws): a test's run part way through its life. Returns the run written.
+ */
+export function putRun(root: MainCheckout, id: string, life: Life): StoryRun {
+  return new RunStore(root).update(id, (run) => ({ ...run, life })).run;
 }
 
 /** Adds lone story `id` to the world's backlog, with a Design authority line. */

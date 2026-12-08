@@ -14,8 +14,6 @@ The run cost about 8.6M weighted tokens: planning 1.8M (the planner 1.0M, its 7 
    - The run resumed at 03:00 in a fresh window (0%, ceiling 20%), where all 5 phases fit. Only the trimmed 2 ran. P3 to P5 went back as the carryover story `runner-hardening-core.md`, which names no commit, so its planner will research and write those 7 units again. This plan's own planning (1.8M weighted, 14 minutes for 20 units) puts that at about 1M weighted tokens and 10 minutes.
    - It should have cost nothing: with the other slots and the planning point counted, the budget is 0 phases, the prompt says *plan for a fresh window*, the runner stops with the plan whole, and the resume runs all 5 phases. No stop was avoidable (P1's phase budget check, 2.4 points beside the other slots' 3.8, would have failed at 96% in any case), so the 49 minutes are not counted.
 
-2. **Ten Edits were refused on files the workers had read only through Bash (about 62k weighted tokens; should be 0).** Five of 14 workers each had one response refused with *has not been read yet*, then read the file with Read and made the same Edits again: O1 (calls 15 and 16, `backlog.test.ts`), K1 (call 9, `run-queue-settings.test.ts`), Q2 (call 11, `backlog.ts`), C2 (calls 23 to 25, `run-story-launch.test.ts`, 22k for the one response) and Q2's continuation (calls 13 to 15, `backlog.md` and `conducting.md`). `.claude/agents/worker.md` already tells workers to read the ranges they will Edit with Read, not `sed -n` (OPT-019, kept after five measured runs with no refusal), so this is one relapse of a rule that is in place.
-
 ## Sketch
 
 1. **The planner's budget counts what the plan budget check counts, and a trim that cannot run is not made.** Three parts, the first two in `scripts/lib/run-queue-planning.ts` and `scripts/lib/run-queue-state.ts`:
@@ -25,9 +23,6 @@ The run cost about 8.6M weighted tokens: planning 1.8M (the planner 1.0M, its 7 
 
    Confidence: high that the budget and the check should count the same things; medium for the rule on when not to trim.
    **Tier:** needs-user: the runner's machinery and its budget checks (`scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-state.ts`), and the `planner` agent file
-
-2. **A nudge at a worker's first Bash read of a file.** A new nudge-only hook, `scripts/hooks/nudge-read-before-edit.mjs`, registered under `PreToolUse` for Bash in `.claude/settings.json`: on a subagent's first `sed -n`, `cat` or `head` of one file under `scripts/`, `src/` or `docs/`, it adds one line of context, *Edit and Write refuse a file read only through Bash: read the ranges you will change with Read*. It fires once per agent and never denies. Confidence: medium; the sentence in `worker.md` held in five runs and slipped in this one, so one more run should show whether it is a pattern.
-   **Tier:** deferred: a later retro finds Edits refused with *has not been read yet* in 3 or more workers of one run
 
 ## Open questions
 

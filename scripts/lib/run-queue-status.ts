@@ -3,7 +3,8 @@
 // refill state, the planner, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
-import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story } from "./backlog.ts";
+import { assertNever } from "./assert-never.ts";
+import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story, type StoryStatus } from "./backlog.ts";
 import { refillDue } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { isHeld, readCloudRecord } from "./run-story-record.ts";
@@ -27,6 +28,21 @@ type Item = { kind: "epic" | "story"; name: string; priority: number | null; fil
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
+/** Whether a story with `status` shows in the backlog view: every status but `done`. */
+function shown(status: StoryStatus): boolean {
+  switch (status) {
+    case "todo":
+    case "planned":
+    case "running":
+    case "merging":
+      return true;
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
 /**
  * The open top-level items: epics holding an open story, standing epics, and lone stories not done, by priority, then
  * the older file, then the name; no priority last.
@@ -35,7 +51,7 @@ function openItems(backlog: Backlog): Item[] {
   const items: Item[] = [];
   const epics = new Map<string, Item>();
   for (const s of backlog.stories) {
-    if (s.status === "done") continue;
+    if (!shown(s.status)) continue;
     if (s.epic === null) {
       items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), stories: [s] });
       continue;

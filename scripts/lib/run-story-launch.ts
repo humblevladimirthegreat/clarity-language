@@ -16,7 +16,7 @@ import { dirname, join, relative } from "node:path";
 import { type Backlog, cloudReadiness, loadBacklog, readStoryState, type Story } from "./backlog.ts";
 import { allUnderWay, underWayNow } from "./backlog-queue.ts";
 import { storyFile } from "./plan-paths.ts";
-import { type Git, git as realGit } from "./run-queue-procs.ts";
+import { type GitResult, type GitRun, git as realGit } from "./run-queue-procs.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { type CloudRecord, cloudHeldBy, cloudLogPath, cloudRecords, isHeld, landingLive, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
@@ -132,7 +132,7 @@ export function launchBlock(root: string, backlog: Backlog, id: string, opts: { 
  * Pushes `main` to `origin` when it is ahead of `origin/main`, since the cloud clones `origin`; git's message when the
  * fetch, the count or the push fails, else null. It never pulls and never rebases `main`.
  */
-export function pushMain(root: string, git: (cwd: string, ...args: string[]) => Git): string | null {
+export function pushMain(root: string, git: GitRun): string | null {
   const fetched = git(root, "fetch", "origin", "main");
   if (!fetched.ok) return `git fetch origin main failed: ${fetched.out}`;
   const count = git(root, "rev-list", "--count", "origin/main..main");
@@ -173,7 +173,7 @@ export function startWatcher(root: string, id: string, spawnFn: typeof spawn = s
 
 export type LaunchDeps = {
   fire(payload: string, routine: Routine): Promise<FireResult>;
-  git(cwd: string, ...args: string[]): Git;
+  git(cwd: string, ...args: string[]): GitResult;
   spawn: typeof spawn;
   now(): Date;
   log(line: string): void;
@@ -183,14 +183,14 @@ export type LaunchDeps = {
    * Git for the launch's one read, `git status` of the story file (`uncommittedStory`), apart from `git`, the push's.
    * When absent, the real git in a root with a `.git`, and no read in a root without one, which has no commits.
    */
-  status?(cwd: string, ...args: string[]): Git;
+  status?(cwd: string, ...args: string[]): GitResult;
 };
 
 /**
  * Why story `id`'s file keeps the launch back: it has uncommitted changes (a hand edit, or a new story never
  * committed), which the cloud, seeing only pushed commits, would not see; or `git status` failed. Null when it is clean.
  */
-export function uncommittedStory(root: string, id: string, git: (cwd: string, ...args: string[]) => Git): string | null {
+export function uncommittedStory(root: string, id: string, git: GitRun): string | null {
   const file = relative(root, storyFile(root, id));
   const status = git(root, "status", "--porcelain", "--", file);
   if (!status.ok) return `git status -- ${file} failed: ${status.out}`;

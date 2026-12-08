@@ -5,7 +5,8 @@
 // them. The stories under way (`underWayNow`) are counted here for them and for a cloud launch's slot check. The
 // runner's own pick (`QueueRun.pick` in `scripts/run-queue.ts`) does not call this file yet, so a change to it reloads
 // no runner.
-import { type Backlog, next, type NextResult, type Story, type StoryState } from "./backlog.ts";
+import { assertNever } from "./assert-never.ts";
+import { type Backlog, next, type NextResult, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./run-queue-slots.ts";
 
 /**
@@ -38,6 +39,36 @@ export type UnderWay = {
   cloud: Story[];
 };
 
+/** Whether a story with `status` is open: every status but `done`. */
+function isOpen(status: StoryStatus): boolean {
+  switch (status) {
+    case "todo":
+    case "planned":
+    case "running":
+    case "merging":
+      return true;
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
+/** Whether a story with `status` has begun, so the runner's pick carries on with it: every status but `todo`. */
+function begun(status: StoryStatus): boolean {
+  switch (status) {
+    case "todo":
+      return false;
+    case "planned":
+    case "running":
+    case "merging":
+    case "done":
+      return true;
+    default:
+      return assertNever(status, "story status");
+  }
+}
+
 /**
  * The stories under way, in one place for the launch's slot check, `next --slots` and `next --count`: those in the
  * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the held ones
@@ -46,7 +77,7 @@ export type UnderWay = {
  * is in one of the three; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
  */
 export function underWayNow(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState, cloudIds: ReadonlySet<string>): UnderWay {
-  const open = backlog.stories.filter((s) => s.status !== "done");
+  const open = backlog.stories.filter((s) => isOpen(s.status));
   const byId = new Map(open.map((s) => [s.id, s]));
   const lock = lockStories.map((id) => byId.get(id)).filter((s): s is Story => s !== undefined);
   const holds = waitingStories(backlog, new Set(lock.map((s) => s.id)), stateOf);
@@ -54,7 +85,7 @@ export function underWayNow(backlog: Backlog, lockStories: readonly string[], st
   for (const s of open) {
     if (inSlot.includes(s) || holds.has(s.id) || cloudIds.has(s.id)) continue;
     const stop = stateOf(s).stop;
-    if ((s.status !== "todo" || stop) && !stop?.parked) inSlot.push(s);
+    if ((begun(s.status) || stop) && !stop?.parked) inSlot.push(s);
   }
   const waiting = open.flatMap((story) => (holds.has(story.id) && !cloudIds.has(story.id) ? [{ story, by: holds.get(story.id)! }] : []));
   return { inSlot, waiting, cloud: open.filter((s) => cloudIds.has(s.id)) };

@@ -7,10 +7,11 @@ import { dirname, join } from "node:path";
 import { loadBacklog, writeStory, writeStoryState } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
-import { storyRun } from "./lib/run-queue-state.ts";
+import { asOpen, holdFor, RunError } from "./lib/run-queue-life.ts";
+import { RunStore } from "./lib/run-queue-store.ts";
 import { QueueRun, RELOAD_EXIT } from "./run-queue.ts";
 import { writeCloudRecord } from "./lib/run-story-record.ts";
-import { addLone,limitsOf, planWith, storyOf, world, type World, type WorldOptions } from "./lib/run-queue-world.ts";
+import { addLone,limitsOf, planWith, putRun, storyOf, world, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -288,8 +289,8 @@ describe("run-queue parallel slots", () => {
     w.gitHook = (_cwd, args) =>
       args[0] === "rev-parse" && args[1] === "HEAD"
         ? { ok: true, out: "abc123\n" }
-        : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1"
-          ? { ok: true, out: diffs++ === 0 ? "scripts/lib/runner-lock.ts\ndocs/x.md\n" : "docs/x.md\n" }
+        : args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1"
+          ? { ok: true, out: diffs++ === 0 ? "scripts/lib/runner-lock.ts\0docs/x.md\0" : "docs/x.md\0" }
           : null;
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -310,7 +311,7 @@ describe("run-queue parallel slots", () => {
     const w = parallelWorld(["one", "two", "three"]);
     writeStory(w.root, storyOf("one", { epic: null, priority: 1, reload: true, body: "Do one.\n\n**Design authority:** `docs/meta/one.md`\n" }));
     w.gitHook = (_cwd, args) =>
-      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[2] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\n" } : null;
+      args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "abc123\n" } : args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1" ? { ok: true, out: "scripts/lib/runner-lock.ts\0" } : null;
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.merges.includes("one"));
@@ -478,7 +479,7 @@ describe("run-queue parallel slots", () => {
 
   it("pauses the later story at its next phase when both run branches change one file, until the other merges", async () => {
     const w = parallelWorld(["one", "two"]);
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -504,7 +505,7 @@ describe("run-queue parallel slots", () => {
       ["# Joins", "<!-- read-by (generated: npm run page-readers -- --write; do not edit)", readBy, "-->", prose].join("\n");
     const shown: Record<string, string> = { base: text("old", "Prose."), "run/one": text("new", "Prose."), "run/two": text("new", "Prose, edited.") };
     w.gitHook = (_cwd, args) => {
-      if (args[0] === "diff" && args[2]?.startsWith("main...run/")) return { ok: true, out: `${page}\n` };
+      if (args[0] === "diff" && args[3]?.startsWith("main...run/")) return { ok: true, out: `${page}\0` };
       if (args[0] === "merge-base" && args[2]?.startsWith("run/")) return { ok: true, out: "base" };
       if (args[0] === "show" && args[1]?.endsWith(`:${page}`)) return { ok: true, out: shown[args[1].split(":")[0]!]! };
       return null;
@@ -523,8 +524,8 @@ describe("run-queue parallel slots", () => {
 
   it("pauses the later of two overlapping run branches while a third slot runs on", async () => {
     const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
-    const changes: Record<string, string> = { one: "scripts/shared.ts\n", two: "scripts/other.ts\n", three: "scripts/shared.ts\n" };
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: changes[args[2].slice("main...run/".length)] ?? "" } : null);
+    const changes: Record<string, string> = { one: "scripts/shared.ts\0", two: "scripts/other.ts\0", three: "scripts/shared.ts\0" };
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: changes[args[3].slice("main...run/".length)] ?? "" } : null);
     const releases = Object.fromEntries(["one", "two", "three"].map((id) => [id, w.gate(id, "P1")]));
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => ["one", "two", "three"].every((id) => w.started.includes(`${id}:P1`)));
@@ -549,7 +550,7 @@ describe("run-queue parallel slots", () => {
     // As a reload finds them: two was taken up before one, though one comes first in the backlog.
     writeStoryState(w.root, "two", { takenUp: "2026-12-04T00:00:00.000Z" });
     writeStoryState(w.root, "one", { takenUp: "2026-12-04T00:00:01.000Z" });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -577,13 +578,14 @@ describe("run-queue parallel slots", () => {
 
   it("refuses a hold that would close a loop of holds, and logs the loop", () => {
     const w = parallelWorld(["one", "two", "three"]);
-    writeStoryState(w.root, "one", { held: { by: "two", paths: ["a.ts"], why: "drift", at: "2026-12-05" } });
-    writeStoryState(w.root, "two", { held: { by: "three", paths: ["b.ts"], why: "drift", at: "2026-12-05" } });
+    const running = { status: "running" as const, phases: ["P1"], phase: "P1", rest: false, finished: [] };
+    putRun(w.root, "one", { ...running, held: { by: "two", paths: ["a.ts"], why: "drift", at: "2026-12-05" } });
+    putRun(w.root, "two", { ...running, held: { by: "three", paths: ["b.ts"], why: "drift", at: "2026-12-05" } });
+    const at = new Date("2026-12-05T00:00:00Z");
+    // The store refuses the hold that closes the loop, and leaves the state file as it was.
+    assert.throws(() => new RunStore(w.root).update("three", (r) => holdFor(asOpen(r), "one", ["c.ts"], "footprint", at)), (e) => e instanceof RunError && /a loop of holds: one waits for two waits for three waits for one/.test(e.message));
     const tr = new QueueRun(w.deps, { resume: false });
-    assert.deepEqual(tr.holdLoop("three", "one"), ["one", "two"]);
-    assert.equal(tr.holdLoop("one", "three"), null);
-    const three = storyRun(w.root, loadBacklog(w.root).stories.find((s) => s.id === "three")!);
-    assert.equal(hold(tr, three, "one", ["c.ts"], "drift"), false);
+    assert.equal(hold(tr, "three", "one", ["c.ts"], "footprint"), false);
     assert.equal(w.story("three").held, undefined);
     assert.ok(w.lines.includes("run-queue: three not held for one: one waits for two waits for three, so a hold would wait forever; the merges take turns and a rebase settles c.ts"), w.lines.join("\n"));
   });
@@ -591,7 +593,7 @@ describe("run-queue parallel slots", () => {
   it("holds the story with phases left when the other's are done, whichever was taken up first", async () => {
     const w = parallelWorld(["one", "two"]);
     w.planHook = (launch) => ({ plan: planWith(launch.id === "one" ? 2 : 1) });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseTwo = w.gate("two", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -607,7 +609,7 @@ describe("run-queue parallel slots", () => {
   it("lifts a drift hold once the held story's phases are done, so it merges without waiting", async () => {
     const w = parallelWorld(["one", "two"]);
     w.planHook = (launch) => ({ plan: planWith(launch.id === "one" ? 2 : 1) });
-    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[2]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\n" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "diff" && args[3]?.startsWith("main...run/") ? { ok: true, out: "scripts/shared.ts\0" } : null);
     const releaseOne = w.gate("one", "P1");
     const releaseOneP2 = w.gate("one", "P2");
     const releaseTwo = w.gate("two", "P1");
@@ -722,6 +724,7 @@ describe("run-queue parallel slots", () => {
   it("does not take up a story past todo that is in the cloud", async () => {
     const w = parallelWorld(["one"]);
     writeStory(w.root, storyOf("one", { epic: null, status: "planned", priority: 1, body: "Do one.\n\n**Design authority:** `docs/meta/one.md`\n" }));
+    writeStoryState(w.root, "one", { phases: ["P1"], phase: "P1" });
     toCloud(w, "one");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.started, []);
@@ -732,9 +735,10 @@ describe("run-queue parallel slots", () => {
   it("never takes up a held cloud story, past todo or not", () => {
     const w = world(["alpha"]);
     toHeldCloud(w, "alpha", ["beta"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), null);
     writeStory(w.root, storyOf("alpha", { status: "planned" }));
-    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), null);
+    writeStoryState(w.root, "alpha", { phases: ["P1"], phase: "P1" });
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), null);
   });
 
   it("starts no other story of a held cloud story's epic", () => {
@@ -742,7 +746,7 @@ describe("run-queue parallel slots", () => {
     writeStory(w.root, storyOf("alpha", { status: "done" }));
     toHeldCloud(w, "beta", ["alpha"]);
     addLone(w, "lone", 4);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root))?.id, "lone");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), "lone");
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
@@ -750,17 +754,18 @@ describe("run-queue parallel slots", () => {
     const w = heldEpicWorld();
     writeStoryState(w.root, "alpha", { stop: { reason: "waits on a user decision", at: "2026-12-07T00:00:00.000Z", parked: true } });
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root))?.id, "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), "alpha");
     // Not a story beside it that the record does not wait for.
     writeStory(w.root, storyOf("alpha", { status: "done" }));
-    assert.equal(new QueueRun(w.deps, { resume: true }).pick(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), null);
   });
 
   it("carries on an unparked blocker a held cloud story waits for", () => {
     const w = heldEpicWorld();
     writeStory(w.root, storyOf("alpha", { status: "planned" }));
+    writeStoryState(w.root, "alpha", { phases: ["P1"], phase: "P1" });
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pick(loadBacklog(w.root))?.id, "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), "alpha");
   });
 
   it("ends with 0 when only a held cloud story and the stories it holds back are open", async () => {
@@ -771,5 +776,35 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.started, []);
     assert.ok(w.lines.some((l) => /each is in the cloud or waits on one/.test(l)), w.lines.join("\n"));
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
+  });
+
+  it("counts a story held at todo off its slot and a stopped one --resume carries as under way, as the launch does", () => {
+    // `alpha` stopped at todo, `beta` beside it in its epic; `gamma` held at todo for `x`, `delta` beside it in its epic.
+    const w = world(["alpha", "gamma"], { settings: { parallel: 3 } });
+    writeStory(w.root, storyOf("x", { epic: null, priority: 3, status: "running" }));
+    writeStoryState(w.root, "x", { phases: ["P1"], phase: "P1" });
+    writeStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
+    writeStory(w.root, storyOf("delta", { epic: "gamma-epic.md", priority: 2 }));
+    writeStoryState(w.root, "alpha", { stop: { reason: "window", at: "2026-12-05T00:00:00.000Z" } });
+    writeStoryState(w.root, "gamma", { held: { by: "x", paths: ["src/a.ts"], why: "footprint", at: "2026-12-07T00:00:00.000Z" } });
+    const q = new QueueRun(w.deps, { resume: true });
+    const taken: string[] = [];
+    // Each story picked takes a slot that never ends, as `fill` would start it.
+    for (let s = q.pickNext(loadBacklog(w.root)); s && taken.length < 5; s = q.pickNext(loadBacklog(w.root))) {
+      taken.push(s);
+      q.busy.push({ id: s, seq: taken.length, done: new Promise(() => {}) });
+    }
+    assert.deepEqual(taken.sort(), ["alpha", "x"], w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => /delta +blocked same epic as gamma/.test(l)), w.lines.join("\n"));
+  });
+
+  it("ends a story's commit with git's message when ls-files fails, never reading the error as paths", async () => {
+    const w = world(["alpha"]);
+    const git = w.deps.git;
+    const deps = { ...w.deps, git: (cwd: string, ...args: string[]) => (args[0] === "ls-files" ? { ok: false, out: "fatal: index file corrupt\n", reason: "other" as const } : git(cwd, ...args)) };
+    const q = new QueueRun(deps, { resume: false });
+    // The story has no state file yet, so its commit asks git whether that path is tracked.
+    await assert.rejects(q.commitStory("alpha", "planned"), /alpha commit "planned": git ls-files in the main checkout failed: fatal: index file corrupt/);
   });
 });

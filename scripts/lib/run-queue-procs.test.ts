@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { asGitResult, changedFiles, classifyGit, git, remoteTip, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { changedFiles, classifyGit, git, remoteTip, statusEntries, subagentSpans } from "./run-queue-procs.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -107,12 +107,6 @@ describe("run-queue procs: git", () => {
     assert.equal(classifyGit(1, "error: Your local changes to the following files would be overwritten by merge:"), "busy");
     assert.equal(classifyGit(1, "error: Your local changes to the following files would be overwritten by checkout:"), "dirty");
     assert.equal(classifyGit(1, "", "CONFLICT (content): Merge conflict in f.txt"), "conflict");
-  });
-
-  it("gives a fake's failure the reason its message would have, and keeps one it gives", () => {
-    assert.deepEqual(asGitResult({ ok: false, out: "fatal: Unable to create '/r/.git/index.lock': File exists." }), { ok: false, out: "fatal: Unable to create '/r/.git/index.lock': File exists.", reason: "busy" });
-    assert.deepEqual(asGitResult({ ok: false, out: "x", reason: "conflict" }), { ok: false, out: "x", reason: "conflict" });
-    assert.deepEqual(asGitResult({ ok: true, out: "x" }), { ok: true, out: "x" });
   });
 
   it("reads status entries: a leading-space code, a path with a space, an untracked file, a rename", () => {
