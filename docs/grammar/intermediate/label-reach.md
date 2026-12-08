@@ -29,7 +29,7 @@ You already say what kind something is by putting the kind on `/ɡ/` after the n
 >
 > "Azozon is a dog."
 
-To soften the kind (*sort of*), add a softening `/w/` word right before the kind word. The one in this page's examples is `waburom`, which has the same root as `haburom` (*kind of*). Any `/w/` degree word can go there, and it grades how well the kind fits: `welazem godozel` is *very much a dog*.
+To soften the kind (*sort of*), add a softening `/w/` word right before the kind word. The one in this page's examples is `waburom` (*sort of*), the [degree word](/very-and-slightly#grading-a-quality) that says a quality fits in part. Any `/w/` degree word can go there, and it grades how well the kind fits: `welazem godozel` is *very much a dog*.
 
 > `zazozon waburom godozel.`
 >

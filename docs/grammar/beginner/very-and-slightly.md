@@ -18,9 +18,9 @@ Inbound links: npm run page-refs -- very-and-slightly.md
 English grades with words like *very* and *kind of*, and Ageben puts such a word in one of two places. A degree word in `/w/`, right before an adjective or adverb, grades a quality or how something is done. One fixed word in `/h/` grades the action itself, saying it happened only to some degree, not fully.
 
 ### Grading a quality {#grading-a-quality}
-<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Five fixed words, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full. No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone as a short reply: fill-ask-jobs.md#short-replies. -->
+<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone as a short reply: fill-ask-jobs.md#short-replies. -->
 
-English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Four more fixed words go in the same place.
+English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Five more fixed words go in the same place.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | English | Cue |
@@ -30,8 +30,9 @@ English says how much of a quality something has with words like *very*, *slight
 | `welazem` | *very* | 🐘: big, as a degree |
 | `wohalal` | *extremely* / *overwhelmingly* | 🌊: an ocean of it |
 | `wuhuram` | *completely* / *totally* / *entirely* / *fully* | 💯: a hundred is the whole |
+| `waburom` | *sort of* / *somewhat* | 📈: some degree, not a full one |
 
-Four of them run from weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`. The fifth, `wuhuram`, says the quality holds in full.
+Four of them run from weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`. The fifth, `wuhuram`, says the quality holds in full. The sixth, `waburom`, hedges: the quality fits in part. It shares its root with `haburom` *kind of*, which grades the action itself (below).
 
 With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does. So when you are unsure how strong a quality is, leave the degree word out ([when unsure](knowing.md#when-unsure)).
 
@@ -65,7 +66,15 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 >
 > "A completely quiet dog walks."
 
-Each of the five also goes before an adverb, so you can grade how something is done as well as what it is like.
+`waburom` *sort of* says the adjective after it fits in part:
+
+> `zodozel waburom gonumul vowurol.`
+>
+> [z-dog | [w-degree | g-angry]] | v-walk
+>
+> "A sort of angry dog walks."
+
+Each of the six also goes before an adverb, so you can grade how something is done as well as what it is like.
 
 > `zodozel welazem hadurom vowurol.`
 >

@@ -97,13 +97,13 @@ Two letters differ from English. `x` is the sound in the middle of *vision*, nev
 Audio is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) by [Peter Isotalo](https://commons.wikimedia.org/wiki/User:Peter_Isotalo), except /ɹ/ by [Erutuon](https://commons.wikimedia.org/wiki/File:Alveolar_approximant.ogg).
 
 ### Word edges
-<!-- Agent summary: a content word ends in one of `-l`, `-m`, `-n`, `-r`. Inside a word a consonant only starts a syllable and never closes one → split just before each consonant: `azozon` = *a-zo-zon*, `odozel` = *o-do-zel*. The final consonant closes the last syllable and is the audible end of the word. -->
+<!-- Agent summary: a content word ends in one of `-l`, `-m`, `-n`, `-r`. Inside an ordinary word a consonant only starts a syllable and never closes one → split just before each consonant: `azozon` = *a-zo-zon*, `odozel` = *o-do-zel*. The final consonant closes the last syllable and is the audible end of the word. -->
 
-A consonant inside an ordinary word always starts a syllable and never closes one (a place name may keep a cluster from English, as the place-name roots page shows later), so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
+A consonant inside an ordinary word always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
 
 `azozon` = *a-zo-zon*. `odozel` = *o-do-zel*.
 
-No other syllable ends in a consonant, so the closing consonant is the audible end of the word: a listener hears `azozon` stop at the `n` of *zon*, and `odozel` at the `l` of *zel*.
+In an ordinary word no other syllable ends in a consonant, so the closing consonant is the audible end of the word: a listener hears `azozon` stop at the `n` of *zon*, and `odozel` at the `l` of *zel*.
 
 ### Rhythm and stress {#rhythm-and-stress}
 <!-- Agent summary: every syllable about the same length, its vowel always full, never weakened to *uh* (many words differ by one vowel: `ogorol` *calendar*, `ugorol` *clock*). Light stress on the first syllable of every word, not marked in spelling: `azozon` /ˈä.zo̞.zo̞n/. Stress = loudness only, with a crisp start; the vowel keeps its pitch and the syllable its one beat (a stressed `a` is loud and still low). Word boundaries: the closing consonant ends a word, the stressed first beat starts the next. Hold the final `-l`, `-m`, `-n` or `-r` for a moment; in singing, end the note on it. -->

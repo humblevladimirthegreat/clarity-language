@@ -117,7 +117,7 @@ A root's last consonant suggests the kind of thing. From [root tails](/root-tail
 | `h` | places and fixtures | `ohaha` *house* | [`/h/`](/clause#role-letters) where | B |
 | `l` | nature and raw stuff | `edalo` *tree* | [`-l`](/word-endings#concrete-l) concrete | B |
 | `d` | food, drink, kitchen | `alede` *apple* | [`/d/`](/clause#role-letters) what is done to | B |
-| `w` | tools | `anewu` *knife* | [`/w/`](/clause#role-letters) *with* | B |
+| `w` | tools | `anewu` *knife* | [`/w/`](/clause#role-letters) detail on the next word (cue: *with*) | B |
 | `g` | signs and marks | `ewugu` *warning* | [`/ɡ/`](/clause#role-letters) a mark on something | B |
 | `r` | counting, time, money | `ugoro` *clock* | `r` after a role letter starts a [number](/numbers#counts) | B |
 | `n` | titles, paper, named sports | `unona` *newspaper*, `ezuna` *soccer* | [`-n`](/word-endings#named-n-beginner) the name ending | B |

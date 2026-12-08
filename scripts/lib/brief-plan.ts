@@ -147,11 +147,15 @@ function bullets(body: readonly string[]): string[] {
   return out;
 }
 
+/** A Phases bullet's label, and the words that make it a phase with no wave (to the next stop, for brief's message). */
+const PHASE_LABEL = /^\*\*(?:Phase\s+|P)(\d+[a-z]?)\b/;
+const NO_WAVE = /\bno (?:wave|units?)\b[^.;,\n]*/i;
+
 function parsePhases(body: readonly string[] | null): { phases: PlanPhase[]; hasWaveLine: boolean } {
   const all = bullets(body ?? []).map((text) => {
-    const label = /^\*\*(?:Phase\s+|P)(\d+[a-z]?)\b/.exec(text);
+    const label = PHASE_LABEL.exec(text);
     // `Units: A, B.` / `Tail: S.`, or the older `Wave: A, B.`; `then the tail S` reads as `Tail: S`.
-    const noWave = /\bno (?:wave|units?)\b/i.test(text);
+    const noWave = NO_WAVE.test(text);
     const wave = noWave ? [] : (listAfter(text, [/\bWave:\s*/]) ?? waveAfterUnits(text));
     const tail = listAfter(text, [/\btail:\s*/i, /\bthe tail\s+/i]) ?? [];
     return { label: label?.[1] ?? null, wave, tail, noWave };
@@ -229,6 +233,13 @@ export function parsePlan(text: string): Plan {
   }
   const open = heads.find((h) => h.level >= 2 && /^Open decisions\b/i.test(headingText(h.raw)));
   return { phases, hasWaveLine, units, digest, openDecisionsLine: open ? open.line + 1 : null };
+}
+
+/** The words of phase `id`'s Phases bullet that read as *no wave* (`no unit needs another's output`), or null. */
+export function noWaveWords(text: string, id: string): string | null {
+  const lines = text.split("\n");
+  const bullet = bullets(sectionBody(lines, headings(lines), /^Phases\b/) ?? []).find((b) => PHASE_LABEL.exec(b)?.[1]?.toLowerCase() === id.toLowerCase());
+  return bullet ? (NO_WAVE.exec(bullet)?.[0].trim() ?? null) : null;
 }
 
 /** The phase `arg` names: `1`, `P1` or `Phase 1`, in any case. */

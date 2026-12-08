@@ -14,7 +14,7 @@ This page lays out the full shape of a content word, part by part. It then gives
 
 ### Phonotactics (word shape)
 <a id="phonotactics"></a>
-<!-- Agent summary: content word = one lowercase word, parts in this order: role letter; optional `l` after `g` (`gl-`, adjective before its noun) or after `b` (`bl-`, hosted extra noun); root(s), each V(CV)+; mid-word `x` = compound seam; mid-word `th` = stance seam (sake + stance vowel); dictionary compound = one stem, no `x`; ending `-l` / `-m` / `-n` / `-r`; optional plural `-x` after the ending; a stand-in ends `-rl` / `-rm`. A consonant closes a syllable only at the end of the word; `l` and `r` inside a root always have a vowel after them (`zobulol` = `z` + `obulo` + `-l`). One pronunciation per spelling. Vowel stack (some short grammar words) = two vowels side by side, two syllables, alphabetical order (`u`, `a`, `o`, `e`) → six: `ua`, `uo`, `ue`, `ao`, `ae`, `oe`. Each vowel keeps its pitch → the three `u` stacks fall, the other three rise; a `u` stack is usually the undo or set-aside member of its family; direction and vowels disagree → trust the vowels. `x` at the start of a word = the continue prefix, not a compound seam. -->
+<!-- Agent summary: content word = one lowercase word, parts in this order: role letter; optional `l` after `g` (`gl-`, adjective before its noun) or after `b` (`bl-`, hosted extra noun); root(s), each V(CV)+; mid-word `x` = compound seam; mid-word `th` = stance seam, three families: sake + vowel (`thunatham`), other root + reach vowel or stack (label reach, `gonumuthul`), direction root + facing person (viewpoint lateral); dictionary compound = one stem, no `x`; ending `-l` / `-m` / `-n` / `-r`; optional plural `-x` after the ending; a stand-in ends `-rl` / `-rm`. Edge table = every word edge and every mid-word close: word-final `-l` / `-m` / `-n` / `-r`, `-ln` (one of a name), `-lx` / `-mx` / `-nx` / `-rx` / `-lnx`, `-rl` / `-rm` (stand-in or pinned resume), `-rth` (stand-in pointing back); mid-word only `m` before `x` (hook prefix's `-m` zone; approximate numeric prefix), `m` or `r` before `x` (hooked join: `-m` zone or `-r` point-back), the syllabic `l` of `blr` / `blw` (a held beat, not a close), consonant runs in a place-name root. Any other consonant inside a word starts a syllable; `l` and `r` inside a root always have a vowel after them (`zobulol` = `z` + `obulo` + `-l`). One pronunciation per spelling. Vowel stack (some short grammar words) = two vowels side by side, two syllables, alphabetical order (`u`, `a`, `o`, `e`) → six: `ua`, `uo`, `ue`, `ao`, `ae`, `oe`. Each vowel keeps its pitch → the three `u` stacks fall, the other three rise; a `u` stack is usually the undo or set-aside member of its family; direction and vowels disagree → trust the vowels. `x` at the start of a word = the continue prefix, not a compound seam. -->
 
 Every content word you met in Beginner had a role letter, a root, and one of the endings `-l` / `-m` / `-n` / `-r`: `zazozon` is `z` + `azozo` + `-n`. Some had another part as well, such as the `l` of a `gl-` adjective or a plural `-x`. The table below gives the full shape, part by part in the order the parts come, so you can split any content word into its parts. However many parts it has, you write it as one lowercase word with no spaces.
 
@@ -26,10 +26,10 @@ Every content word you met in Beginner had a role letter, a root, and one of the
 | Optional `l` after `/b/` | [hosted extra noun](/clause#extra-nouns) | `bl-` completes the word right before it |
 | Root(s) **V(CV)+** | content | start with a vowel; each later consonant starts a new syllable |
 | Mid-word `x` | productive compound seam | joins two roots inside one word |
-| Mid-word `th` | stance seam | joins a sake to its stance vowel ([sakes](/sakes)) |
+| Mid-word `th` | stance seam | joins a sake to its stance vowel ([sakes](/sakes)), another root to a [reach vowel](/label-seams#reach-vowels) or stack, or a direction root to a facing person (a viewpoint lateral) |
 | Dictionary stem (no `x`) | dictionary compound | one long simple-looking root (`ebaheha` *bedroom*) |
 | `-l` / `-m` / `-n` / `-r` | [word ending](/word-endings) | audible end of the content word |
-| Optional `-x` | [plural](/plurality) after the ending | word-final `-lx` / `-mx` / `-nx` / `-rx` / `-lnx` (letter `x`) |
+| Optional `-x` | [plural](/plurality) after the ending | the last letter of the word (every word edge is in the table below) |
 | Stand-in `-rl` / `-rm` | [dependent clauses](/dependents#dependent-clauses) | word-final `rl` / `rm` |
 
 Here are words from Beginner split that way. Between them they use every row of the table:
@@ -46,7 +46,24 @@ Here are words from Beginner split that way. Between them they use every row of 
 
 In `thunatham` the first `th` is the role letter and the second is the seam. You can tell them apart by position, because a seam is always in the middle of a word.
 
-A syllable ends with a consonant only at the end of the word. `l` and `r` are endings too, so you might expect one in the middle of a word to close a syllable. Inside a root they always have a vowel after them, so they start a syllable there: `zobulol` is role letter `z`, root `obulo`, ending `-l`, said *zo-bu-lol*, and only the last `l` is the ending. Each spelling has only one pronunciation.
+A `th` seam comes in three families. After a sake it takes the stance vowel, as in `thunatham`. After another root it takes a reach vowel or a stacked pair of them, as in `gonumuthul` *angry this time*. After a direction root it takes a facing person, which makes a viewpoint lateral (a later page teaches it).
+
+A syllable ends with a consonant at the end of the word, and in the middle of a word only in the few places the next table lists. It gives every way a word can end and every consonant that may close a syllable inside a word:
+
+| Edge | Where | What it is |
+|------|-------|------------|
+| `-l` / `-m` / `-n` / `-r` | word-final | the [word ending](/word-endings) |
+| `-ln` | word-final | one of a name: one thing the name applies to, in place of `-n` |
+| `-lx` / `-mx` / `-nx` / `-rx` / `-lnx` | word-final | the [plural](/plurality) `-x` after the ending |
+| `-rl` / `-rm` | word-final | a stand-in for a [dependent clause](/dependents#dependent-clauses), or a resume pinned to one sense |
+| `-rth` | word-final | a stand-in that points back to a claim; the only word-final `th` |
+| `m` before `x` | mid-word | after the hook vowels of a hook prefix's `-m` zone <!-- D-57 --> |
+| `m` before `x` | mid-word | after the number body of an approximate numeric prefix <!-- D-57 --> |
+| `m` or `r` before `x` | mid-word | after the hook vowels of a hooked join: the hook's `-m` zone or its `-r` point-back <!-- design-decisions: Hooked joins --> |
+| `l` of `blr` / `blw` | mid-word | a syllabic `l` (below), a beat of its own held like a vowel, so it closes nothing <!-- D-51 --> |
+| Consonant runs | mid-word | inside a place-name root, kept from the English name |
+
+Any other consonant inside a word starts a syllable. <!-- D-56 --> `l` and `r` are endings too, so you might expect one in the middle of a word to close a syllable. Inside a root they always have a vowel after them, so they start a syllable there: `zobulol` is role letter `z`, root `obulo`, ending `-l`, said *zo-bu-lol*, and only the last `l` is the ending. Each spelling has only one pronunciation.
 
 Some short grammar words put two vowels side by side, a **vowel stack** (a join such as `ua`). A stack always puts its vowels in alphabetical order (`u`, `a`, `o`, `e`): `u` comes first and `e` comes last. That gives six stacks: `ua`, `uo`, `ue`, `ao`, `ae`, and `oe`. The two vowels stay two separate syllables.
 
@@ -85,7 +102,7 @@ A code (marker `re`) may hold letters as well as digits, and you spell it aloud 
 The role letter plus `r` already tells you a number is coming, so a code never sounds like a root. You'll meet the `'` only inside a code.
 
 ### Syllabic `l` {#syllabic-l}
-<!-- Agent summary: a hosted extra noun writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r` next), the `l` is a beat of its own, like the end of English *bottle*, and `r` starts the next beat: `bragel` /bɹä.ɡe̞l/ vs `blragel` /bl̩.ɹä.ɡe̞l/ = *bl-ra-gel*. So no syllable inside the word ends on a consonant, and a consonant that closes a beat still means the word has ended. The only beat with no vowel letter; it can be held like a vowel. -->
+<!-- Agent summary: a hosted extra noun writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r` next), the `l` is a beat of its own, like the end of English *bottle*, and `r` starts the next beat: `bragel` /bɹä.ɡe̞l/ vs `blragel` /bl̩.ɹä.ɡe̞l/ = *bl-ra-gel*. So no syllable inside the word ends on a consonant (the edge table counts it as a held beat, not a close), and the consonant that closes the last beat still ends the word. The only beat with no vowel letter; it can be held like a vowel. -->
 
 A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/). A number word has no vowel there, because its `r` comes next. When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r` then starts the next beat as usual.
 
@@ -98,7 +115,7 @@ The table sets a plain `/b/` number word beside the same word with the `l`. The 
 
 Spelled out beat by beat, `blragel` is *bl-ra-gel*.
 
-Because the `l` is a beat of its own, no syllable inside the word ends on a consonant. The rule from [Phonology](/phonology#word-edges) still holds: a consonant closes a beat only at the end of a word, so a closing consonant tells the listener the word has ended.
+Because the `l` is a beat of its own, no syllable inside the word ends on a consonant. That's why the [table of word edges](#phonotactics) lists it as a held beat that closes nothing. As in [Phonology](/phonology#word-edges), the consonant that closes the last beat tells the listener the word has ended.
 
 This is the only beat with no vowel letter. You can hold it as you would a vowel.
 

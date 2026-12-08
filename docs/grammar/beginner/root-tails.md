@@ -40,7 +40,7 @@ The tail consonant is one of twelve, one for each kind:
 | `h` | places and fixtures: buildings, landscapes, rooms, headings | `ohaha` *house* | [`/h/`](/clause#role-letters) is where |
 | `l` | nature and raw stuff: plants, weather, sky, materials, colors | `edalo` *tree* | [`-l`](/word-endings#concrete-l) is the concrete ending |
 | `d` | food and drink, with dishes and kitchen gear | `alede` *apple* | [`/d/`](/clause#role-letters) is what is done to (eaten) |
-| `w` | tools and things you use | `anewu` *knife* | [`/w/`](/clause#role-letters) is *with* |
+| `w` | tools and things you use | `anewu` *knife* | [`/w/`](/clause#role-letters) adds detail to the next word (cue: *with*) |
 | `g` | signs and marks: symbols, letters, religion marks | `ewugu` *warning* | [`/ɡ/`](/clause#role-letters) is a grade, a mark on something |
 | `r` | counting, time, money and rhythm | `ugoro` *clock* | — |
 | `n` | titles: mail, paper, labels, and named sports | `unona` *newspaper*, `ezuna` *soccer* | [`-n`](/word-endings#named-n-beginner) is the name ending |

@@ -268,7 +268,7 @@ Every blank so far has the join vowel `a` and asks *who* or *what*. To ask *who 
 **Compare with:** a blank isn't the only word that ends in `-r`. Pointing back at someone already named uses resume `-r` on a whole stem or a role pointer ([pronouns](pronouns.md)), and a fill-ask uses only the join `-r`. The spelling tells them apart: a resume spells a whole stem, and a role pointer has `w`, a reach vowel, a part consonant, and a pointer vowel. A join word has no stem, only its role letter, its join vowel or vowels, and its ending: `zar` is `z`, `a`, `r`.
 
 ### Question tone (`?`) {#question-tone}
-<!-- Agent summary: tone mark `?` = the raised voice of a question, in writing. Never required (`yel` / `yem` already makes the sentence a question); recommended. Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`). Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`). The sentence still ends in a period. -->
+<!-- Agent summary: tone mark `?` = the raised voice of a question, in writing. Never required (`yel` / `yem` already makes the sentence a question); optional, and leaving it out gives the same question. Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`). Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`). The sentence still ends in a period. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/questions/core.ts)
 row tone.mark.unsure | word | allowed
@@ -283,7 +283,7 @@ row tone.scope.rest | word | allowed
   accept: yel ? zazozon vowurol.
 -->
 
-The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. It's still recommended, because the reader then knows where your voice rises. Where it goes depends on the kind of question:
+The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. When you do write it, where it goes depends on the kind of question:
 
 | Question | Where `?` goes |
 |----------|----------------|
@@ -381,9 +381,9 @@ After a *yes* / *no* question, you often answer with a short word that means *ye
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`yaol`** / soft **`yaom`** | the claim matches, or *got it* | *yes* / *true* · *I think so* / *yeah* | `a` ≈ add + `o` ≈ command (the claim lines up) |
-| **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` ≈ not + `o` ≈ command (the claim does not line up) |
-| **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` ≈ add + `e` ≈ question (this option) |
+| **`yaol`** / soft **`yaom`** | the claim matches, or *got it* | *yes* / *true* · *I think so* / *yeah* | `a` add + `o` the claim or order (the claim lines up) |
+| **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` not + `o` the claim or order (the claim does not line up) |
+| **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` add + `e` this option |
 
 The two vowels are the part to learn, and the Cue column explains them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form:
 

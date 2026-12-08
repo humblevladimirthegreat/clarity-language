@@ -344,7 +344,7 @@ export const grammar = {
       { anchor: "word-endings.md#beginner-practice", quote: "Every answer is a citation (no first letter).", why: "practice instructions" },
       { anchor: "proper-names.md#proper-names-and-titled-phrases", quote: "This page puts the name ending from Beginner on every role letter, for titles, brands, and named events.", why: "a page overview" },
       { anchor: "proper-names.md#titled-phrases-hook-join-span", quote: "A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words.", why: "writing against speech, no rule of the parse" },
-      { anchor: "proper-names.md#multipart-names", quote: "Put the family name first, as an adjective before the noun (`golowon zalon`), only when your culture names people family first.", why: "usage advice: both orders parse" },
+      { anchor: "proper-names.md#multipart-names", quote: "Put the family name first, through [`gl-`](/left-bound-adjectives) (`glolowon zalon`), only when your culture names people family first.", why: "usage advice: both orders parse" },
       { anchor: "proper-names.md#multipart-names", quote: "A family name is an adjective, and the only noun that completes an adjective is a [`bl-` word](/clause#extra-nouns), the second person or thing of a relation word, right after it.", why: "restates clause.md#extra-nouns, whose family owns the rule" },
     ],
     pending: [
