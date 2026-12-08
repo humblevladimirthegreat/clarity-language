@@ -364,7 +364,7 @@ row numeric.body.groups | word | allowed
 row numeric.body.privativeLong | word | allowed
   slot: body(markers ru, digits 2.., decimal, groups)
   reads: label | key xFamily:numeric
-  also cites: more-numeric-prefixes.md#longer-part-count, more-numeric-prefixes.md#part-count-with-exponent
+  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
 -->
 
@@ -452,7 +452,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.magnitude | word | allowed
   slot: body(markers ra, digits 1.., tails wa)
   reads: label | key xFamily:numeric
-  also cites: more-numeric-prefixes.md#thousands-of-a-kind, more-numeric-prefixes.md#thousands-of-a-kind
+  also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
   accept: zrawagexolamal vayebel.
   reject: zrawamoxolamal vayebel.
 -->
@@ -599,7 +599,7 @@ row numeric.body.rankLong | word | allowed
 row numeric.body.rankGroups | word | allowed
   slot: body(markers ro, groups)
   reads: label | key xFamily:numeric
-  also cites: more-numeric-prefixes.md#longer-part-count
+  also cites: numeric-derivation.md#longer-part-count
   accept: zrobathemomomoxobewom vayebel.
 -->
 
@@ -691,7 +691,7 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: body(markers re, digits 0.., decimal, groups)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#label-code-sense, more-numeric-prefixes.md#longer-part-count, more-numeric-prefixes.md#longer-part-count
+  also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
 row numeric.body.codeLetters | word | allowed
   slot: body(markers re)
@@ -771,12 +771,12 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: body(markers ra|ro, digits 1.., tails wa|wu, decimal)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#hyperbole-sense, more-numeric-prefixes.md#part-count-with-exponent, more-numeric-prefixes.md#longer-part-count
+  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
   slot: body(markers ru, digits 1.., tails wa|wu, decimal)
   reads: label | key xFamily:numeric
-  also cites: more-numeric-prefixes.md#longer-part-count
+  also cites: numeric-derivation.md#hyperbole-sense
   accept: zrubawaxazulam vayebel.
 -->
 
