@@ -1,6 +1,6 @@
 # Retro pack: `token-report` measures a story, the ledger triages by probe, and a `skipRetro` story field
 
-**Status:** IN PROGRESS, 2026-12-08: phase 1 done (T1 split `token-report.mjs` into `token-report-parse.ts` and `token-report-sections.ts`, output byte-identical; K1 the `skipRetro` field, `setStorySkipRetro`, `backlog new --skip-retro`, the refine section; L1 `ledger-probe.ts` with `parseProbe`, the `Probe` field, `dormant`, `dormantChanges`/`--dormant`; full verify PASS); phase 2 next. Planned by the run queue. Decided by agent: 2026-12-08, the dormant streak counts the trailing **Runs:** sub-items whose verdict is `not exercised`, and the earlier status is kept as `dormant (was …)` (open decision 3; medium, not flagged; carried out in `58ee247df`).
+**Status:** IN PROGRESS, 2026-12-08: phase 1 done (T1 split `token-report.mjs` into `token-report-parse.ts` and `token-report-sections.ts`, output byte-identical; K1 the `skipRetro` field, `setStorySkipRetro`, `backlog new --skip-retro`, the refine section; L1 `ledger-probe.ts` with `parseProbe`, the `Probe` field, `dormant`, `dormantChanges`/`--dormant`; full verify PASS); phase 2 next. Planned by the run queue. Decided by agent: 2026-12-08, the dormant streak counts the trailing **Runs:** sub-items whose verdict is `not exercised`, and the earlier status is kept as `dormant (was …)` (open decision 3; medium, not flagged; carried out in `58ee247df`). 2026-12-08, the runner UI's `no retro` toggle commits the story file alone through an injectable `commitStory` (open decision 4; medium, not flagged; carried out by U1).
 
 **Story:** `retro-pack.md`
 
@@ -224,6 +224,7 @@ Messages start `retro-pack T1:` and so on (`retro-pack phase 1:` for a consolida
    - The story says the toggle commits the story file alone *as the priority write does*, but the priority write leaves its change uncommitted (`queues.md` 44; `priority` `scripts/runner-ui.ts` 181–197 calls no git).
    - **Recommendation:** commit, as the story's design and its Definition of Done say: a cloud launch refuses a story file with uncommitted changes, and the field must be committed before a cloud launch to count there. The commit goes through an injectable `commitStory`, so the tests need no git. The priority input stays as it is.
    - Class: review later.
+   - **Decided by agent** (medium), 2026-12-08: as recommended; U1 carries it out.
 5. **Where the dollar table lives.**
    - S1's Steps need dollars, and G1 holds `token-report-parse.ts` in the same wave.
    - **Recommendation:** `INPUT_USD_PER_TOKEN` in `token-report-story.ts` (S1's file); V1 may move it to `token-report-parse.ts` if another section needs it.
