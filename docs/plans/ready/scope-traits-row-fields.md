@@ -1,6 +1,6 @@
 # Scope traits: traits on the rows, the row check, the badge trial
 
-**Status:** READY, 2026-12-08, planned by the run queue. Phase 1 done 2026-12-08 (T1, M1): `src/grammar/traits.ts` (`TRAIT_REACHES` … `TRAIT_DOUBLINGS`, the `TraitReach` … `TraitDoubling` unions, `Traits`, `effectiveTraits`), the optional `traits` field on `FamilyRow` and `MemberRow`, the agreement test `src/grammar/traits.test.ts`, the notes in `docs/meta/grammar-tables.md` (*What a row holds*, *Changing a family with rows*) and `docs/meta/interpreter.md#trait-agreement`; engine-diff 0. Next: phase 2. Settled 2026-12-08 (autonomous): a member row states only the keys where it differs, and the test checks each member's effective traits; `traits.ts` joins the code files `src/lint/grammar-literals.ts` exempts (`EXEMPT`), since the plan puts a function there.
+**Status:** READY, 2026-12-08, planned by the run queue. Phase 1 done 2026-12-08 (T1, M1): `src/grammar/traits.ts` (`TRAIT_REACHES` … `TRAIT_DOUBLINGS`, the `TraitReach` … `TraitDoubling` unions, `Traits`, `effectiveTraits`), the optional `traits` field on `FamilyRow` and `MemberRow`, the agreement test `src/grammar/traits.test.ts`, the notes in `docs/meta/grammar-tables.md` (*What a row holds*, *Changing a family with rows*) and `docs/meta/interpreter.md#trait-agreement`; engine-diff 0. Phase 2 done 2026-12-08 (F1, F2, F3): `traits` stated on all 21 family rows, with the overrides on the stance channel member (layer ground, carry frame) and the sake feeling member (owner speaker); every cell of the audit's values table agreed with agreement rules 1–6 as given; `src/grammar/traits.test.ts` passes, `grammar-rows --check` 0 findings, engine-diff 0, full verify PASS. Next: phase 3. Settled 2026-12-08 (autonomous): quote and unknown take reach span, order none, layer claim, owner view (a quote is what the clause says was said; the words belong to whoever the clause reports), with a comment on each row. Settled 2026-12-08 (autonomous): a member row states only the keys where it differs, and the test checks each member's effective traits; `traits.ts` joins the code files `src/lint/grammar-literals.ts` exempts (`EXEMPT`), since the plan puts a function there.
 
 **Epic:** `scope-traits.md` (the row-fields part, story `scope-traits-row-fields.md`: `traits` on `FamilyRow` and `MemberRow`, filled on every family row with the member overrides, the agreement test, the row check, the plain-words badge renderer trialed on three headings, and the field documented in `docs/meta/grammar-tables.md` and `docs/meta/interpreter.md`). The badge rollout is the epic's story `scope-traits-badges`; deriving the box and carry tables from the traits is `trait-tables.md`.
 
@@ -10,7 +10,7 @@
 
 ## Implementation plan
 
-Three phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Phase 1 adds the trait vocabulary, the optional `traits` field and the agreement test, and documents the field. Phase 2 states the traits on all 21 family rows and the member overrides. Phase 3 adds the row check that refuses a family row with no traits, and the badge renderer with its trial on three headings. At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+Three phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Phase 1 adds the trait vocabulary, the optional `traits` field and the agreement test, and documents the field. Phase 2 stated the traits on all 21 family rows and the member overrides. Phase 3 adds the row check that refuses a family row with no traits, and the badge renderer with its trial on three headings. At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 The order is forced: the row files cannot name `traits` before the type has it (`tsc` refuses an unknown property on a `FamilyRow` literal), and the check cannot refuse a row with no traits before every row has them.
 
@@ -33,68 +33,20 @@ The epic's checks (`scope-traits.md#row-fields`), made exact. The test in `src/g
 
 ### Values table
 
-From the audit `traits-scope.md` §2a (an idea file under `docs/backlog/ideas/grammar-simplification/`), checked against the rows on 2026-12-08. A row's file and line are where its `family:` key sits today.
-
-| Family (file:line) | reach | order | layer | owner | carry | doubling | Member overrides |
-|---|---|---|---|---|---|---|---|
-| force (`speech/frames.ts`:12) | sentence | text | act | speaker | thread | intensify | none |
-| call (`speech/frames.ts`:51) | sentence | free | act | speaker | address | free | — |
-| stance (`knowing/core.ts`:214) | clause | text | claim | view | — | nest | channel: layer ground, carry frame |
-| holder (`knowing/holder.ts`:249) | clause | covers | ground | view | frame | — | — |
-| say (`knowing/say.ts`:165) | clause | text | claim | view | — | — | — |
-| binder (`joins/universals.ts`:241) | onward | text | claim | view | — | nest | — |
-| polarity (`joins/verbs.ts`:452) | clause | text | claim | view | — | — | — |
-| residue (`residue/core.ts`:102) | clause | text | claim | view | — | — | none |
-| notional (`residue/core.ts`:142) | clause | text | ground | view | frame | — | — |
-| contrary (`residue/contrary.ts`:137) | operand | none | remark | view | — | — | — |
-| mirative (`residue/contrary.ts`:163) | clause | text | remark | view | — | free | — |
-| phase (`residue/phase.ts`:8) | clause | text | claim | view | — | — | none |
-| hinge (`hinge.ts`:8) | clause | text | claim | view | — | — | none |
-| intention (`intention/core.ts`:9) | clause | text | claim | view | — | nest | none |
-| ability (`intention/ability.ts`:9) | clause | text | claim | view | — | — | — |
-| attitude (`feelings/more.ts`:9) | clause | text | remark | speaker | — | free | none |
-| sake (`sakes/core.ts`:9) | clause | text | remark | view | — | free | feeling: owner speaker |
-| bar (`sakes/bars.ts`:201) | operand | none | claim | view | — | — | — |
-| occasion (`restrictors/core.ts`:11) | clause | text | claim | view | — | — | — |
-| quote (`spans/core.ts`:277) | span | none | claim | view | — | — | — |
-| unknown (`spans/core.ts`:290) | span | none | claim | view | — | — | — |
-
-Files are under `src/grammar/`. *none* means the family has member rows and none overrides; *—* means no member rows (or, in the carry and doubling columns, the key is left out). The quote and unknown values are [Open decisions](#open-decisions) 1. Where a row's data contradicts this table under the agreement rules, today's row fields win, and the unit reports the cell. T1's probe (the table applied to the rows in memory) found every cell, both member overrides included, agreeing with rules 1–6. The test reads rule 3 for a member as: owner `speaker` exactly when the family's seat is `edge`, the family sets `escapes.holder`, or the member's `escapes` list is not empty; and rule 5 counts a row with no `carry` as not carry `frame`.
+Every family row now states its traits (phase 2), and they are the source: read a family's values from its row file, not from the audit. The member overrides are the stance channel member's (layer `ground`, carry `frame`) and the sake feeling member's (owner `speaker`). The test reads rule 3 for a member as: owner `speaker` exactly when the family's seat is `edge`, the family sets `escapes.holder`, or the member's `escapes` list is not empty; and rule 5 counts a row with no `carry` as not carry `frame`.
 
 ### Phases
 
-- **Phase 2, the traits on every family row.** Units: F1, F2, F3. Then the steps in [after each merge](#after-each-merge).
-  - Ownership: each unit holds the row files of its families in the [values table](#values-table); no file is on two lists.
-  - Each fills its own rows from the table and runs T1's test, which checks only rows that state traits, so none needs another's output.
-  - The phase ends here because the row check refuses a family row with no traits, and the badge renders from the filled rows.
 - **Phase 3, the row check and the badge trial.** Units: C1, B1. Tail: S1.
   - Ownership: C1 holds `src/grammar/check.ts`, `src/grammar/check.test.ts` and `docs/meta/interpreter.md`; B1 holds the badge code, `docs/meta/grammar-tables.md` and the three trial pages. They share no file.
   - C1's check and B1's renderer both read the filled rows of phase 2 and nothing of each other's.
   - S1 is the style tail: a review of the three trial badges' wording, which B1 renders from a label table.
 
-No unit edits `say-*.md`, `english.md` or `src/english-helper/`, so no recall check runs (paused). No unit edits `src/realize/`, `src/interpret/read*.ts`, `translate*.ts` or `src/grammar/joins/` beyond the two row files F1 fills (a new field the realizer is never handed), and no unit adds a doc example, so no round-trip check is needed.
+No unit edits `say-*.md`, `english.md` or `src/english-helper/`, so no recall check runs (paused). No unit edits `src/realize/`, `src/interpret/read*.ts`, `translate*.ts` or `src/grammar/joins/`, and no unit adds a doc example, so no round-trip check is needed.
 
 ### Units
 
 Every brief's **Reserved** list holds the files the other units of its wave may edit, and the conductor's files: `AGENTS.md`, `scripts/lib/test-doc-reads.json`, every `*.generated.ts`, and every generated block (`<!-- grammar-rows … -->`, `<!-- generated: … -->`, `<!-- read-by … -->`), except the badge regions B1 adds.
-
-**F1 Traits on the knowing and joins families** (phase 2).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/grammar-tables.md` (*Changing a family with rows*).
-(1) State `traits` on the families stance, holder, say, binder and polarity, and the channel member's override, from the [values table](#values-table), right after each row's `order` key (the member's after its `member` key). Run `npm test -- src/grammar/traits.test.ts`; a cell that fails a rule is set to what today's fields give, and reported with the rule. The `realize` warning `npm run brief` gives this unit does not apply: `traits` reaches no reader or realizer, so no round-trip check is needed.
-Then `npm run grammar-rows -- --check` and `npm run verify -- --changed`.
-**May edit:** `src/grammar/knowing/core.ts`, `src/grammar/knowing/holder.ts`, `src/grammar/knowing/say.ts`, `src/grammar/joins/universals.ts`, `src/grammar/joins/verbs.ts`.
-
-**F2 Traits on the residue, hinge and intention families** (phase 2).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/grammar-tables.md` (*Changing a family with rows*).
-(1) State `traits` on the families residue, notional, contrary, mirative, phase, hinge, intention and ability from the [values table](#values-table), right after each row's `order` key. Their members (former, the two phase members, the five hinge members, aim) take no override. Run `npm test -- src/grammar/traits.test.ts`; a cell that fails a rule is set to what today's fields give, and reported with the rule.
-Then `npm run grammar-rows -- --check` and `npm run verify -- --changed`.
-**May edit:** `src/grammar/residue/core.ts`, `src/grammar/residue/contrary.ts`, `src/grammar/residue/phase.ts`, `src/grammar/hinge.ts`, `src/grammar/intention/core.ts`, `src/grammar/intention/ability.ts`.
-
-**F3 Traits on the speech, spans, feelings, sakes and restrictor families** (phase 2).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/grammar-tables.md` (*Changing a family with rows*).
-(1) State `traits` on the families force, call, quote, unknown, attitude, sake, bar and occasion, and the sake feeling member's override, from the [values table](#values-table), right after each row's `order` key (the member's after its `id`). The force members (repeat, greeting) and the attitude member (speaker-attitude) take no override. Run `npm test -- src/grammar/traits.test.ts`; a cell that fails a rule is set to what today's fields give, and reported with the rule. For quote and unknown, apply [Open decisions](#open-decisions) 1.
-Then `npm run grammar-rows -- --check` and `npm run verify -- --changed`.
-**May edit:** `src/grammar/speech/frames.ts`, `src/grammar/spans/core.ts`, `src/grammar/feelings/more.ts`, `src/grammar/sakes/core.ts`, `src/grammar/sakes/bars.ts`, `src/grammar/restrictors/core.ts`.
 
 **C1 The row check: a family row states its traits** (phase 3).
 Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/grammar-tables.md` (*Tools*, *Changing a family with rows*).
@@ -146,10 +98,9 @@ Each item is a fenced commit of its own ([fence automated rewrites](../../meta/p
 ### Checks
 
 - **At the start of each phase:** `npm run verify -- --baseline`; then `npm run unit-worktree -- add` for the wave.
-- **Each unit:** its scoped check, `npm run verify -- --changed`, before its commit, and the tests its items name. Fill units, C1 and B1 also run `npm run grammar-rows -- --check`.
+- **Each unit:** its scoped check, `npm run verify -- --changed`, before its commit, and the tests its items name. C1 and B1 also run `npm run grammar-rows -- --check`.
 - **After each phase's merge:** the steps in [after each merge](#after-each-merge).
 - **The story's Definition of Done:**
-  - Every family row states its traits and `src/grammar/traits.test.ts` passes (phase 2).
   - `npm run grammar-rows -- --check` passes, with C1's check refusing a family row with no traits (phase 3).
   - `npm run engine-diff -- --diff` shows no difference (each phase).
   - The three trial badges render in the build: phase 3's full verify runs it.
@@ -160,14 +111,6 @@ Each item is a fenced commit of its own ([fence automated rewrites](../../meta/p
 
 The conductor commits each unit in its own worktree after its scoped check, then merges it with `unit-worktree merge`. A unit or tail that changes nothing makes no commit. B1's code and its page rewrite are two commits (the rewrite fenced), as are S1's label change and its rewrite.
 
-- **Phase 2:** about four: F1, F2, F3, the consolidation.
 - **Phase 3:** about seven: C1, B1's code, B1's page rewrite, S1's labels, S1's rewrite, the consolidation, and the epic's Status line (*plan `scope-traits-row-fields.md` landed <date>*).
 
 Messages start `scope-traits-row-fields T1:` and so on (`scope-traits-row-fields phase 1:` for a consolidation), then the co-author line.
-
-## Open decisions
-
-1. **Traits for quote and unknown.**
-   - The audit gives quote reach *span*, order *none*, and no layer or owner (*its speaker*), and gives unknown no values, but the epic makes layer and owner required.
-   - **Recommendation:** both get reach *span* (their forms are `nested`, which the audit maps to *span*), order *none* (no `clause` form), layer *claim* (a quote is what the clause says was said), owner *view* (the words belong to whoever the clause reports, not always to you).
-   - Class: autonomous.
