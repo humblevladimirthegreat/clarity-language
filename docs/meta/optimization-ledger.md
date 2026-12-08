@@ -71,7 +71,7 @@ Notified is none until the first notice.
 - **Fix size:** medium, a kept file of left-out candidates that the synthesizer appends to and the scouts read first, in the epic's `## Refill` template of `optimization.md`; it changes an epic, so it is for the user
 - **Source:** `tips-from_optimization-refill-2026-12-08.md`
 - **Notified:** none
-- **Status:** open
+- **Status:** done
 
 ### runner-test-folded-plan-fixture
 
