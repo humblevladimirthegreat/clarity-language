@@ -15,9 +15,27 @@ Inbound links: npm run page-refs -- cheat-sheets/word-reach.md
 
 This sheet summarizes [how far a word reaches](/word-reach). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
-## Which word covers which {#covers}
+## The seven traits {#traits}
 
-When two words both reach the whole clause, the earlier one covers the later one ([earlier covers later](/word-reach#earlier-covers-later)). The first row lists the words that follow text order. The rows after it are rules of their own: check them first, and use text order only when neither word has one.
+Each kind of word has seven traits, and each trait has a few values. Learn a word's values, and they tell you what it covers, what stays yours, and what lasts past the period.
+
+| Trait | Values | Rule | Taught in | Stage |
+|-------|--------|------|-----------|-------|
+| **Reach** | *word*, *operand*, *span*, *clause*, *onward*, *sentence*, *talk* | The stretch of talk a word is about, from one word to past the period; when two of one kind reach a word, the smaller reach wins | [Reach](/word-reach#reach-sizes) | I |
+| **Order** | *text*, *covers*, *free*, *none* | Of two words that reach the whole clause, the earlier covers the later, unless the word's order says otherwise | [Order](/word-reach#earlier-covers-later) | I |
+| **Layer** | *act*, *remark*, *ground*, *claim* | A question asks only the *claim*; a *remark* stays yours, and *ground* starts a frame your later statements carry | [Layer](/word-reach#layer) | I |
+| **Owner** | *speaker*, *view* | A *speaker* word is always yours; a *view* word belongs to whoever's view the clause gives | [Whose it is](/word-reach#whose-it-is) | I |
+| **Carry** | *frame*, *thread*, *pointer*, *address* | Who reads it in later sentences, and what ends it | [What carries past a period](/word-reach#past-the-period) | I |
+| **Box** | *part*, *argument*, *speech* | Which outside words reach into a box, and which words inside reach out | [What gets into a box](/word-reach#boxes) | I |
+| **Doubling** | *intensify*, *nest*, *free* | What two words of the same kind in one clause do together | [Doubling](/word-reach#doubling) | I |
+
+<PageBreak />
+
+## Order: which word covers which {#covers}
+
+When two words both reach the whole clause, their *order* says which covers which ([earlier covers later](/word-reach#earlier-covers-later)). The first row lists the words with *text* order: the earlier covers the later. The rows after it are the seam word that *covers* its clause, the *free* words whose place changes nothing, what a word's layer, owner, or doubling settles, and the fixed pairs.
+
+The fixed pairs keep one order wherever they sit, because when only one order makes sense, place doesn't matter: a channel covers a *because* or *if* hinge, a restrictor covers an *if* hinge, and FORMER covers a restrictor before it. A hinge takes its place from the clause it links: last when that clause comes after it, first when it points back with `blarth`. An *operand* word is about only the word or run it attaches to, so it takes no part.
 
 <!-- generated: scope-profiles take=8 -->
 | Word | Rule | Taught in | Stage |
@@ -34,7 +52,9 @@ When two words both reach the whole clause, the earlier one covers the later one
 
 <PageBreak />
 
-## Which word covers which {#covers-2}
+## Order, continued {#covers-2}
+
+More rows of [earlier covers later](/word-reach#earlier-covers-later): the *remark* words, the seam word, and FORMER over a restrictor.
 
 <!-- generated: scope-profiles skip=8 -->
 | Word | Rule | Taught in | Stage |
@@ -55,9 +75,11 @@ When two words both reach the whole clause, the earlier one covers the later one
 
 <PageBreak />
 
-## What gets into a box {#boxes}
+## Box: what gets into a box {#boxes}
 
-A box keeps words apart from the sentence around it: a clause in a join, a dependent, an island, a quote, or an aside ([what gets into a box](/word-reach#boxes)). Most columns name something from outside the box, and **yes** means it reaches in. The two columns about your frame run the other way: **yes** means a channel or a new frame inside the box starts or ends your frame. A dash means no page states it yet.
+A box keeps words apart from the sentence around it: a clause in a join, a dependent, an island, a quote, or an aside ([what gets into a box](/word-reach#boxes)). Each kind of box has one of three values. A *part*, such as a clause in a join or an island, is open to the words around it; an *argument*, a dependent, fills a role, so your act word and stance words stay out; and *speech*, a quote or an aside, makes a speech act of its own.
+
+Most columns name something from outside the box, and **yes** means it reaches in. The two columns about your frame run the other way: **yes** means a channel or a new frame inside the box starts or ends your frame. A dash means no page states it yet.
 
 <!-- generated: boundaries -->
 | Box | Framing words around it | Holder around it | A channel in it starts your frame | A frame in it ends yours | Your carried frame | *Every* phrase, new noun | Bound tag | Tone mark at the start | Stage |
@@ -73,9 +95,9 @@ A box keeps words apart from the sentence around it: a clause in a join, a depen
 
 <PageBreak />
 
-## What carries past a period {#past-the-period}
+## Carry: what carries past a period {#past-the-period}
 
-Most words stop at the period ([what carries past a period](/word-reach#past-the-period)). The things below carry on into later sentences, each until one of the events under **Ends with**. **Speakers** says whether each speaker keeps their own or both share one.
+Most words stop at the period ([what carries past a period](/word-reach#past-the-period)). The things below carry on into later sentences, each a *frame*, a *thread*, a *pointer*, or an *address*, until one of the events under **Ends with**. A goodbye ends every row of the first table, a quote begins with nothing carried in, and a written statement word ends only a frame. **Speakers** says whether each speaker keeps their own or both share one.
 
 <!-- generated: discourse-slots -->
 | What carries | Read by | Ends with | Speakers | Into a quote | Into an aside | Stage |
@@ -90,3 +112,13 @@ Most words stop at the period ([what carries past a period](/word-reach#past-the
 | Who *you* is | `zawan` (*you*) in a turn with no call | [a new one](/speech-moves#vocative), [a goodbye by either speaker](/speech-moves#vocative) | [each their own](/speech-moves#vocative) | [no](/spans#exact-approximate-proper) | [yes](/spans#asides-th) | B |
 | Who *you all* is: everyone you have called | `zawanx` (*you all*) | [a goodbye by either speaker](/collectives#addressing-several-people) | [each their own](/collectives#addressing-several-people) | [no](/collectives#addressing-several-people) | [yes](/collectives#addressing-several-people) | I |
 <!-- /generated -->
+
+Three more pointers carry on too:
+
+| What carries | Read by | Ends with | Stage |
+|--------------|---------|-----------|-------|
+| The most recent word with each stem | A resume on `-r`, such as `zazozor` | [a newer word with that stem](/pronouns#resume-r) | B |
+| The latest sentence with someone in each part | A role pointer, such as `zwuzer` | [a topic change](/pronouns#role-pointers) | B |
+| Who each tag names | A tag on `-r`, such as `zwar` | [a newer `zwal`](/tag-pronouns#naming-with-a-tag), [a goodbye](/tag-pronouns#naming-with-a-tag) | I |
+
+A sentence that starts with `xan` reads as one that starts with *next* (`xevewom`), so it ends the topic too ([sentence linkers](/sentence-linkers#sentence-linkers)).
