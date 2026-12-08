@@ -31,9 +31,9 @@ Inbound links: npm run page-refs -- numeric-derivation.md
 
 # Numeric prefixes {#numeric-derivation-page}
 
-To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x` compound, so the word is a kind of the root. (cue: number, then `x`, then the root)
+To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The body is the number word without its role letter and its ending. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x` compound, so the word is a kind of the root. (cue: number, then `x`, then the root)
 
-The first section gives the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A one-digit body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
+The first section gives the rule and the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A count body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Rule: any free number body may precede `x`; the word = the kind ROOT names, at that value of its structure; a `-` body is privative (lacks or undoes that structure). Shape: PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
@@ -54,7 +54,7 @@ row numeric.approx | word | allowed
   reject: zragelxezuyel vayebel.
 -->
 
-**The rule.** Any free [number](/numbers) body may precede `x`. Each such body names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence. The word is then the kind the root names, at that value of its structure, and a `-` body is privative: the kind lacks or undoes that structure.
+**The rule.** Any free [number](/numbers) body may precede `x`. As a body, the number gives a value of the kind's own structure, such as how many parts the kind has or which rank it holds. The word is then the kind the root names, at that value of its structure, and a `-` body is privative: the kind lacks or undoes that structure.
 
 English often names a *kind of thing* with a number idea built in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *sample #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role. (cue: the hyphen in *tri-dialogue*)
 
@@ -251,7 +251,7 @@ With `do`, the digit two, after `ruwu`, the commitment is only as if mutual: `za
 | **`-e-1xROOT`** | quasi-unit / as-if singleton: unit-shaped without being a real one (twin **`+1xROOT`**) | `zruwubaxadowem`: *a quasi-single voice* / as-if primary voice | `-e-` outline + `1` = as-if one |
 | **`-e-2xROOT`** | quasi-dual / imaginary duality: pair/mutual *as if*, not real reciprocity (twin **`+2xROOT`**) | `gruwudoxabewom`: *quasi-mutual commitment*; `zruwudoxewum`: *quasi-pair / as-if partnership* | `-e-` outline + `2` = as-if a pair |
 
-Each of the two has a twin with a plus body, `+1xROOT` or `+2xROOT`, which says the kind really has that many parts. Set beside that twin and the other minus bodies, with the root for *commitment*:
+Each of the two has a twin with a plus body, `+1xROOT` or `+2xROOT`, which says the kind really has that many parts. Here is the as-if pair beside that twin and the other minus bodies, each on the root for *commitment*:
 
 - `dradoxabewom` (`+2xROOT`): real mutual commitment
 - `drudoxabewom` (`-2xROOT`, the privative): one-sided commitment
@@ -303,7 +303,7 @@ In this pair the marker vowel is the difference. `ra` gives the kind with two si
 | **`+9xROOT`** | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* |
 | **`+0xROOT`** | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) |
 
-Each coined word above has its own English gloss. A coined word may settle on a narrower sense of its count (a *framed* judgment, a *handy* toolkit), and that sense belongs to the word; a new `+N` word you coin reads as the plain count, *has N parts*.
+Each coined word above has its own English gloss. A coined word may settle on a narrower sense of its count (a *framed* judgment, a *handy* toolkit), and that sense belongs to the word. A new `+N` word that you coin reads as the plain count, *has N parts*.
 
 **Not the same job as:** a rank body `#N`, which says which order. `+N` says how many parts.
 
@@ -324,7 +324,7 @@ English can call a thing wiped clean (*a wiped debt*) or stubbornly left over (*
 >
 > "Azozon sees a debt that won’t zero."
 
-The role letter says *what kind of thing* is emptied or resists, as on any word, and the `-0` word stays the privative, a residue that resists the wipe:
+The role letter says *what kind of thing* is emptied or resists, as on any word, and in each pair the `-0` word is the privative:
 
 - `zramoxaram`: *a wiped debt*; `zrumoxaram`: *a debt that won’t zero*
 - `vramoxodoram`: *to null the score*; `vrumoxodoram`: *to refuse to zero the score*
@@ -368,7 +368,7 @@ row numeric.body.privativeLong | word | allowed
   accept: zrudodoxezuyol vayebel.
 -->
 
-Any free [number](/numbers) can be the body of a [numeric prefix](#numeric-derivation), and for a count the word names the kind with that many parts. English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). A number body before the `x` takes as many digits as a free number does. The word still says what kind the thing is, and it counts nothing in the sentence.
+English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). Any free [number](/numbers) can be the body of a [numeric prefix](#numeric-derivation), and for a count the word names the kind with that many parts. A number body before the `x` takes as many digits as a free number does.
 
 In this pair the *twelve* is first a free number after the noun, and then a prefix inside the noun:
 
@@ -431,7 +431,7 @@ row numeric.body.partsExponent | word | allowed
   accept: zrawubayazaxaram vayebel.
 -->
 
-A free number [with an exponent](/digitless-exponents#exponents), such as `g+3e3` for 3000, is a body as well, so a [numeric prefix](#numeric-derivation) can give its part count that way and name the kind its plain digits name. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count.
+A free number [with an exponent](/digitless-exponents#exponents), such as `g+3e3` for 3000, can be the body of a [numeric prefix](#numeric-derivation) as well. The word then names the same kind as the word with that count in plain digits. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count.
 
 The body `+3e3` gives the puzzle of the last section again:
 
@@ -457,7 +457,7 @@ row numeric.body.magnitude | word | allowed
   reject: zrawamoxolamal vayebel.
 -->
 
-Any free number can be the body of a [numeric prefix](#numeric-derivation), and that includes the [bare order of magnitude](/digitless-exponents#bare-oom). English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is *thousands*. Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`, then `wa`, then the exponent digit, with no `ya`.
+English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is *thousands*. Any free number can be the body of a [numeric prefix](#numeric-derivation), and that includes the [bare order of magnitude](/digitless-exponents#bare-oom). Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`, then `wa`, then the exponent digit, with no `ya`.
 
 As a free number after the noun, the thousands give a band, a range of sizes, for how many voices there are: `zazozon dadowemx grawagel vebal.` is *Azozon hears thousands of voices*. As a prefix they are part of the kind. Azozon then hears one thing, and its kind is voices by the thousand:
 
@@ -483,7 +483,7 @@ row numeric.body.percent | word | allowed
   accept: zrageyoxezuyol vayebel.
 -->
 
-A free [percent](/measures-and-percent#percent-and-percentage-points), a count number closed by `yo`, can be the body of a [numeric prefix](#numeric-derivation) too. English *half-truth* names something that is a kind only in part. Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully. The `yo` comes last in the body, right before the `x`, so `+50%` is `ra` `za` `mo` `yo`.
+English *half-truth* names something that is a kind only in part. A free [percent](/measures-and-percent#percent-and-percentage-points), a count number closed by `yo`, can be the body of a [numeric prefix](#numeric-derivation) too. Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully. The `yo` comes last in the body, right before the `x`, so `+50%` is `ra` `za` `mo` `yo`.
 
 Compare a plain claim with the half one. The role letter, the root and the ending are the same:
 
@@ -629,7 +629,7 @@ The plus body `+1` is a third thing. `ra` with one says how many parts the kind 
 
 `#N` names a stage between the digitless ends `#e-` (first form) and `#e` (final form); `#0e` is [rank annihilated](#rank-annihilated-morph), the wiped rank of a disqualified kind. For *lacks N parts*, use the minus body `-N`. When the digits are a code and not a rank, use the label marker `_`.
 
-The body reads as a free [rank](/numbers#ordinals) does, first, second, third, with the kind in the place of the item. The first three ranks have English words of their own:
+The body reads as a free [rank](/numbers#ordinals) does, first, second, third, with the kind in the place of the item. The list starts with the first three ranks, which have English words of their own:
 
 - `#1xROOT`, first-class, premiere, first-order: `drobaxobewom` is *a first draft* (as a kind), where `dobewom g#1` is *the first draft in this stack*.
 - `#2xROOT`, secondary, second-order, backup: `grodoxumunom` is *a secondary adventure*.
@@ -707,7 +707,7 @@ When English makes a code part of what a thing is (*sample #1*, *room 12* as a k
 >
 > "Azozon sees sample #1."
 
-The body reads as a free [label](/digit-strings#digit-strings) does: its digits are a name, not a count. What the prefix adds is that the name is part of the kind, so `_NxROOT` is *item #N* of that kind:
+The body reads as a free [label](/digit-strings#digit-strings) does: its digits are a name. What the prefix adds is that the name is part of the kind, so `_NxROOT` is *item #N* of that kind:
 
 - `zrebaxubewal`: *sample #1*
 - `zrebadoxurahal`: *room-12* as a coded kind; `brebadoxurahal` is the same word as `/b/`
