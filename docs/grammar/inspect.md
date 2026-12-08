@@ -20,6 +20,15 @@ Some words frame the whole clause, such as a stance or an intention. When the se
 
 <GlossViewer />
 
+The **Map** view draws the passage as a tree you can fold: the topic at the root, one node per sentence, then each claim's roles, with details folded below. A label on a node, such as *reported* or *although*, marks something that changes the claim, like whose claim it is or how sure, so it stays visible even when the branch is folded. A line labelled with the joining word spans the items of a list or a join, and shows what they share. A marker on a pronoun, an answer or a stand-in names the node it points to, and says *also in* with the path when that node is folded; numbered markers (①, ②) pair the members of two lists that go together. A sentence that does not parse stays in the tree as its raw text.
+
+| Control | What it does |
+|---------|--------------|
+| **Gloss** / **Map** | Switches between the word-by-word gloss and the tree. |
+| **Layers** | Sets how many layers show before nodes fold, from 1 to 3; the page remembers your choice. |
+| **English labels** | Shows each node's English gloss in place of the Ageben word. |
+| A node | Click it, or press Enter or Space, to fold or unfold it. Arrow keys move between nodes. |
+
 ## English helper
 <!-- Agent summary: Input = English. Output, clause by clause = the roots and grammar sections that could express each word; suggestions only, never the finished sentence. Word with several jobs (by, for, could) → all shown side by side; pick by meaning. Dashed suggestion = not a dictionary match: a related WordNet word, a pattern the lessons teach, or a compound built for this word. Words with no suggestion are listed at the end. Force a reading with a suffix: saw/n, saw/v, light/adj, fast/adv. -->
 
